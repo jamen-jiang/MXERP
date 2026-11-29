@@ -1,0 +1,46 @@
+using MXERP.Application.Config;
+using MXERP.Domain;
+using Snow.EventBus;
+using Snow.Messaging;
+using Snow.Modularity;
+
+namespace MXERP.Application;
+
+/// <summary>
+/// 应用层模块: 承载命令/查询与处理器(对应 Java 的 mxerp-application)
+/// <para>处理器由 Snow.Messaging 的约定扫描注册, 不需要手写登记; 但扫描范围是显式程序集,
+/// 不登记就一个处理器都扫不到 —— 所以本模块在自己的 <c>PreConfigureServices</c> 里把自己登记进去。</para>
+/// <para>登记必须写在 <c>PreConfigureServices</c>: 消息模块在它的 <c>ConfigureServices</c> 里就取选项快照,
+/// 而本模块依赖它(拓扑序在后面), 写进 <c>ConfigureServices</c> 就晚了。</para>
+/// </summary>
+[DependsOn(typeof(DomainModule))]
+[DependsOn(typeof(SnowMessagingModule))]
+public sealed class ApplicationModule : SnowModule
+{
+    /// <inheritdoc />
+    public override void PreConfigureServices(ServiceConfigurationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        // 事件总线同样按显式程序集扫描订阅者: 不配就没有任何订阅者。
+        Configure<SnowEventBusOptions>(options =>
+            options.RegisterServicesFromAssemblyContaining<ApplicationModule>()
+        );
+
+        // 业务配置绑定 appsettings 的 MXERP 节(对应 Java 侧 @ConfigurationProperties(prefix = "mxerp") 的 MXERPConfig)。
+        Configure<MXERPOptions>(context.Configuration.GetSection(MXERPOptions.SectionName));
+
+        // 消息模块按显式程序集扫描处理器: 不配就没有 handler。
+        // 命令/查询处理器全在本程序集; 宿主与 Web 层一个都没有, 且本层看不到它们(反向引用会循环), 所以只登记自己。
+        Configure<SnowMessagingOptions>(options =>
+        {
+            options.RegisterServicesFromAssemblyContaining<ApplicationModule>();
+
+            // 管道行为: 一行登记一个开放泛型行为, 对所有命令/查询生效(默认瞬态)。
+            //options.AddOpenBehavior(typeof(LoggingBehavior<,>));
+
+            // 需要指定生命周期时: options.AddOpenBehavior(typeof(LoggingBehavior<,>), ServiceLifetime.Scoped);
+            // 只对某一个封闭类型生效时: options.Behaviors.Add(new SnowMessagingBehavior(typeof(LoggingBehavior<GetUserQuery, string>), ServiceLifetime.Transient));
+        });
+    }
+}

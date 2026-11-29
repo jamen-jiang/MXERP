@@ -49,4 +49,19 @@ public interface IUserRepository : IRepository<User>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>存在返回 true</returns>
     Task<bool> IsExistByEmailExcludeIdAsync(string email, long? id = null, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// 按账号查询用户, 同时带出角色与岗位(登录取权限要用)
+    /// </summary>
+    /// <param name="userName">账号</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>用户, 不存在返回 null</returns>
+    Task<User?> GetByUserNameWithDetailsAsync(string userName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按主键查询用户, 同时带出角色与岗位
+    /// </summary>
+    /// <param name="id">用户Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>用户, 不存在返回 null</returns>
+    Task<User?> GetWithDetailsAsync(long id, CancellationToken cancellationToken = default);
 }

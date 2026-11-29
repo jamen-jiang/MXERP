@@ -37,6 +37,8 @@
     <PackageVersion Include="Snow.Localization" Version="1.0.0" />
     <PackageVersion Include="Snow.Messaging" Version="1.0.0" />
     <PackageVersion Include="Snow.ObjectMapping" Version="1.0.0" />
+    <!-- 对象映射: Mapster 编译期映射, Snow.ObjectMapping 的实现引擎 -->
+    <PackageVersion Include="Mapster" Version="10.0.12" />
     <PackageVersion Include="Snow.OpenApi" Version="1.0.0" />
     <PackageVersion Include="Snow.Security" Version="1.0.0" />
     <PackageVersion Include="Snow.Settings" Version="1.0.0" />
@@ -49,6 +51,8 @@
     <PackageVersion Include="Snow.Workflows" Version="1.0.0" />
   </ItemGroup>
   <ItemGroup Label="第三方依赖">
+    <!-- Excel 读写: 选 ClosedXML(无需 Excel 环境, 与 Java 侧 POI 的列模型规则对齐) -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- Hangfire 持久化存储：示例用 SQLite 文件库，换库改成 Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql -->
     <PackageVersion Include="Hangfire.Storage.SQLite" Version="0.4.3" />
     <!-- 分布式锁后端：Snow 的 MedallionSnowDistributedLock 需要 Medallion 的 IDistributedLockProvider，

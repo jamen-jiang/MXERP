@@ -1,15 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <PackageReference Include="Snow.EntityFrameworkCore" />
-    <PackageReference Include="Snow.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="Snow.AspNetCore.Authentication" />
     <PackageReference Include="Snow.DistributedLocking" />
+    <PackageReference Include="Snow.EntityFrameworkCore" />
+    <PackageReference Include="Snow.ObjectMapping" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MXERP.Application\MXERP.Application.csproj" />
     <ProjectReference Include="..\MXERP.Common\MXERP.Common.csproj" />
     <ProjectReference Include="..\MXERP.Domain\MXERP.Domain.csproj" />
-    <ProjectReference Include="..\MXERP.Application\MXERP.Application.csproj" />
+    <ProjectReference Include="..\MXERP.Infrastructure.EFCore\MXERP.Infrastructure.EFCore.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

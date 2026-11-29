@@ -16,6 +16,22 @@ public interface IDepartmentRepository : IRepository<Department>
     Task<Department?> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 按Id列表批量获取部门(不存在返回空列表)
+    /// </summary>
+    /// <param name="ids">部门Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>部门列表</returns>
+    Task<List<Department>> GetListByIdsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按Id列表批量获取部门及其所有子孙部门(对应 Java findByIdsOrDescendants)
+    /// </summary>
+    /// <param name="ids">部门Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>部门列表(含子孙)</returns>
+    Task<List<Department>> GetListByIdsOrDescendantsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 获取部门及其所有子级
     /// </summary>
     /// <param name="id">主键, 为空表示不排除</param>

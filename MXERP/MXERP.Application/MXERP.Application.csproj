@@ -1,7 +1,14 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Snow.Application" />
+    <PackageReference Include="Snow.Caching" />
+    <PackageReference Include="Snow.Guids" />
     <PackageReference Include="Snow.Core" />
+    <PackageReference Include="Snow.Messaging" />
+    <PackageReference Include="Snow.Security" />
+    <PackageReference Include="Snow.Ftping" />
+    <PackageReference Include="Snow.Emailing" />
   </ItemGroup>
 
   <ItemGroup>

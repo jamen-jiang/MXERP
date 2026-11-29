@@ -37,4 +37,14 @@ public interface IAttributeRepository : IRepository<Attribute>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>true 表示已存在</returns>
     Task<bool> IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(string productType, string scope, string code, long? id = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按Id查询属性, 同时带出属性项与校验规则
+    /// </summary>
+    /// <param name="id">属性Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>属性, 不存在返回 null</returns>
+    /// <remarks>Snow 的 FindAsync 不 Include 导航属性, 修改命令同步子集合前必须用本方法拿到库里的现有项,
+    /// 否则已有项会被当成新项重复插入。</remarks>
+    Task<Attribute?> GetWithItemsAsync(long id, CancellationToken cancellationToken = default);
 }

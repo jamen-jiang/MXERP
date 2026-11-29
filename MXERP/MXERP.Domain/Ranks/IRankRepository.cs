@@ -16,6 +16,22 @@ public interface IRankRepository : IRepository<Rank>
     Task<List<Rank>> GetWithChildrenAsync(long id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 按Id列表批量获取职级(不存在返回空列表)
+    /// </summary>
+    /// <param name="ids">职级Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>职级列表</returns>
+    Task<List<Rank>> GetListByIdsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按Id列表批量获取职级及其所有子孙职级(对应 Java findByIdsOrDescendants)
+    /// </summary>
+    /// <param name="ids">职级Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>职级列表(含子孙)</returns>
+    Task<List<Rank>> GetListByIdsOrDescendantsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 获取指定上级下的职级列表
     /// </summary>
     /// <param name="parentId">上级Id</param>

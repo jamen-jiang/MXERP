@@ -126,7 +126,7 @@ public class RetailOrderItem : DeletionAuditedEntity
     /// <param name="axis">轴位(可空)</param>
     /// <param name="pd">瞳距(可空)</param>
     /// <param name="ph">镜高(可空)</param>
-    /// <param name="base">面弯(可空)</param>
+    /// <param name="baseCurve">面弯(可空)</param>
     /// <param name="centerThickness">中心厚度(可空)</param>
     /// <param name="knifeSide">刀边(可空)</param>
     /// <param name="decenter">移心(可空)</param>

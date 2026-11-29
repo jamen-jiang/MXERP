@@ -1,0 +1,114 @@
+namespace MXERP.Application.CommandLogs.Queries;
+
+/// <summary>
+/// 命令日志响应: 与 Java 侧 CommandLogResponse 字段一致
+/// <para>Java 的这个类不继承 BaseResponse(没有审计字段), 所以这里也不继承 <c>AuditedEntityDto</c>, 只带主键。</para>
+/// <para>Request/Response/ErrorMessage/Exception 是大字段: 列表查询不返回内容, 只返回对应的 Has* 标记; 详情查询才带原值。</para>
+/// </summary>
+public sealed class CommandLogDto
+{
+    /// <summary>
+    /// 命令日志Id
+    /// </summary>
+    public long Id { get; set; }
+
+    /// <summary>
+    /// TraceId(可空)
+    /// </summary>
+    public string? TraceId { get; set; }
+
+    /// <summary>
+    /// 用户Id(可空)
+    /// </summary>
+    public long? UserId { get; set; }
+
+    /// <summary>
+    /// 用户名称(可空)
+    /// </summary>
+    public string? UserName { get; set; }
+
+    /// <summary>
+    /// 开始时间
+    /// </summary>
+    public DateTime StartedOn { get; set; }
+
+    /// <summary>
+    /// 结束时间
+    /// </summary>
+    public DateTime EndedOn { get; set; }
+
+    /// <summary>
+    /// 耗时(毫秒)
+    /// </summary>
+    public long ElapsedMilliseconds { get; set; }
+
+    /// <summary>
+    /// 接口模块(可空, 来自 OperationLog 关联)
+    /// </summary>
+    public string? ApiModule { get; set; }
+
+    /// <summary>
+    /// 接口名称(可空, 来自 OperationLog 关联)
+    /// </summary>
+    public string? ApiName { get; set; }
+
+    /// <summary>
+    /// 接口地址(可空, 来自 OperationLog 关联)
+    /// </summary>
+    public string? ApiUrl { get; set; }
+
+    /// <summary>
+    /// 命令名称
+    /// </summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 命令类型名称
+    /// </summary>
+    public string TypeName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 请求数据(可空; 列表查询为 null)
+    /// </summary>
+    public string? Request { get; set; }
+
+    /// <summary>
+    /// 是否有请求数据
+    /// </summary>
+    public bool HasRequest { get; set; }
+
+    /// <summary>
+    /// 返回数据(可空; 列表查询为 null)
+    /// </summary>
+    public string? Response { get; set; }
+
+    /// <summary>
+    /// 是否有返回数据
+    /// </summary>
+    public bool HasResponse { get; set; }
+
+    /// <summary>
+    /// 是否成功
+    /// </summary>
+    public bool IsSuccess { get; set; }
+
+    /// <summary>
+    /// 错误信息(可空; 列表查询为 null)
+    /// </summary>
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>
+    /// 是否有错误信息
+    /// </summary>
+    public bool HasErrorMessage { get; set; }
+
+    /// <summary>
+    /// 异常信息(可空; 列表查询为 null)
+    /// </summary>
+    public string? Exception { get; set; }
+
+    /// <summary>
+    /// 是否有异常信息
+    /// </summary>
+    public bool HasException { get; set; }
+}

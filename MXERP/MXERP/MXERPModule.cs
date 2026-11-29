@@ -12,8 +12,10 @@ using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MXERP.Application;
 using MXERP.Infrastructure;
 using MXERP.Web;
+using MXERP.Web.ExceptionHandling;
 using Serilog;
 using Serilog.Sinks.MSSqlServer;
 using Snow.AspNetCore;
@@ -57,6 +59,7 @@ namespace MXERP;
 [DependsOn(
     typeof(WebModule),
     typeof(InfrastructureModule),
+    typeof(ApplicationModule),
     typeof(SnowCastleCoreModule),
     typeof(SnowAspNetCoreModule),
     typeof(SnowAspNetCoreMvcModule),
@@ -99,22 +102,6 @@ public sealed class MXERPModule : SnowModule
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
         Configure<RedisCacheOptions>(context.Configuration.GetSection("Redis"));
         Configure<SnowOpenApiOptions>(context.Configuration.GetSection("OpenApi"));
-        // 事件总线同样按显式程序集扫描处理器: 不配就没有任何订阅者。
-        Configure<SnowEventBusOptions>(options =>
-            options.RegisterServicesFromAssemblyContaining<MXERPModule>()
-        );
-        // 消息模块按显式程序集扫描处理器: 不配就没有 handler, 这里登记示例宿主自身程序集。
-        Configure<SnowMessagingOptions>(options =>
-        {
-            // 处理器扫描范围: 示例宿主自身程序集。
-            options.RegisterServicesFromAssemblyContaining<MXERPModule>();
-
-            // 管道行为: 一行登记一个开放泛型行为, 对所有命令/查询生效(默认瞬态)。
-            //options.AddOpenBehavior(typeof(LoggingBehavior<,>));
-
-            // 需要指定生命周期时: options.AddOpenBehavior(typeof(LoggingBehavior<,>), ServiceLifetime.Scoped);
-            // 只对某一个封闭类型生效时: options.Behaviors.Add(new SnowMessagingBehavior(typeof(LoggingBehavior<GetUserQuery, string>), ServiceLifetime.Transient));
-        });
         // ==== Elsa: 全部配置由宿主通过 PreConfigure<IModule> 给, 框架模块只保留最小内置特性 ====
         // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
         string sqliteConnectionString = context.Configuration.GetConnectionString("SQLite")
@@ -272,8 +259,12 @@ public sealed class MXERPModule : SnowModule
         // 下面把框架各能力包提供的 UseSnowXxx 逐一接上, 书写顺序即中间件的嵌套顺序(先挂的在最外层)。
         IApplicationBuilder app = context.GetApplicationBuilder();
 
-        // 0) 异常处理: 最外层, 把后续管道抛出的所有异常翻译成统一错误信封(JSON)
-        app.UseSnowExceptionHandling();
+        // 0) 异常兜底: 必须比 Snow 的异常处理更外层 —— 本项目要的是 Java 侧契约(HTTP 恒 200 + body.status),
+        //    而 Snow 的中间件会把异常换成它自己的 error 信封并给 500, 让它在内层兜住它自己关心的场景即可。
+        app.UseMiddleware<ApiExceptionHandlingMiddleware>();
+
+        // 0.1) 不再挂 Snow 的异常处理中间件: 它会把异常换成自己的 {error:{...}} 信封并给 500,
+        //     Java 侧契约要求 HTTP 恒 200 + body.status, 两者不可共存; 由上面的兜底中间件统一负责。
 
         // 1) 链路标识: 必须最外层 —— 认证失败 / 授权拒绝 / 路由没匹配(404) 的响应也要带回 X-Correlation-Id
         app.UseSnowCorrelationId();
@@ -290,6 +281,10 @@ public sealed class MXERPModule : SnowModule
 
         // 5) 认证
         app.UseAuthentication();
+
+        // 5.1) 授权结果翻译: 必须在认证之后、授权之前 —— 授权中间件是短路式的, 只有在外层才能改写它写下的 403。
+        //      401 保留原样(前端 alova 的 tokenRefresher 靠真 401 触发刷新), 403 翻成 200 + body.status。
+        app.UseMiddleware<AuthorizationResponseMiddleware>();
 
         // 6) 授权
         app.UseAuthorization();

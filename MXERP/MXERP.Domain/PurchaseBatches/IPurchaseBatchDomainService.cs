@@ -6,12 +6,6 @@ namespace MXERP.Domain.PurchaseBatches;
 public interface IPurchaseBatchDomainService
 {
     /// <summary>
-    /// 从批量订单项生成采购批次
-    /// </summary>
-    /// <param name="bulkOrderItemId">批量订单项Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>采购批次列表(无采购计划时返回空列表)</returns>
-/// <summary>
     /// 从审核申购单生成采购批次
     /// </summary>
     /// <param name="purchaseRequisitionOrderId">申购单Id</param>
@@ -19,6 +13,12 @@ public interface IPurchaseBatchDomainService
     /// <returns>采购批次, 无采购计划时返回 null</returns>
     Task<PurchaseBatch?> GenerateFromCheckPurchaseRequisitionOrderAsync(long purchaseRequisitionOrderId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// 从批量订单项生成采购批次
+    /// </summary>
+    /// <param name="bulkOrderItemId">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>采购批次列表(无采购计划时返回空列表)</returns>
     Task<List<PurchaseBatch>> GenerateFromBulkOrderItemAsync(long bulkOrderItemId, CancellationToken cancellationToken = default);
 
     /// <summary>

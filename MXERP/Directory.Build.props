@@ -6,7 +6,10 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- 打开 XML 注释: Snow.OpenApi 会把 <summary>/<remarks>/<param> 贴到 OpenAPI 文档上 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- 1591: 公开类型缺少 XML 注释; 迁移期逐个模块补注释, 先不当作噪音 -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
     <AnalysisLevel>latest</AnalysisLevel>
   </PropertyGroup>
 

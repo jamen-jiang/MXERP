@@ -24,4 +24,14 @@ public interface IDictionaryRepository : IRepository<Dictionary>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>true 表示已存在</returns>
     Task<bool> IsExistByNameExcludeIdAsync(string name, long? id = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按Id取字典并带出字典项
+    /// </summary>
+    /// <remarks>Snow 的 <c>FindAsync</c> 不 Include 导航属性, 而同步字典项必须拿到库里的现有项,
+    /// 否则会把已有项当成新项重复插入, 所以这里单独给一个带集合的方法。</remarks>
+    /// <param name="id">字典Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>字典聚合, 不存在返回 null</returns>
+    Task<Dictionary?> GetWithItemsAsync(long id, CancellationToken cancellationToken = default);
 }
