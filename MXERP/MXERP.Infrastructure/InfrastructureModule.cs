@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using MXERP.Domain;
 using Snow.EntityFrameworkCore;
 using Snow.Modularity;
@@ -18,6 +19,25 @@ public sealed class InfrastructureModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        Configure<SnowDbContextOptions>(options => options.UseSqlServer());
+        // UseSqlServer 的第二个参数就是 Action<SqlServerDbContextOptionsBuilder>, 所有"连接级"细项都塞这里,
+        // 不需要绕到 DbContext 自己的 OnConfiguring 里再配一遍。
+        Configure<SnowDbContextOptions>(options =>
+            options.UseSqlServer(sqlServer =>
+            {
+                // 单条 SQL 的超时(秒)。默认 30s 对报表/批量导入不够; 取消注释可完全关闭超时。
+                //sqlServer.CommandTimeout(int.MaxValue);
+                sqlServer.CommandTimeout(60 * 5);
+
+                // 一次查询带多个集合导航时, 拆成多条 SQL 而不是一条笛卡尔积大 SQL(避免数据量放大)。
+                sqlServer.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+
+                // 瞬时故障(连接抖动/死锁)自动重试: 3 次, 退避上限 5s。注意: 与手动事务组合时要自己保证幂等。
+                sqlServer.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(5),
+                    errorNumbersToAdd: null
+                );
+            })
+        );
     }
 }
