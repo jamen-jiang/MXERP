@@ -1,7 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 
 namespace MXERP.Domain.Skus;
 
@@ -102,7 +101,7 @@ public class Sku : AuditedAggregateRoot
         SortedDictionary<string, object?>? keyAttributes,
         SortedDictionary<string, object?>? otherAttributes)
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         SpuId = spuId;
         Opc = opc;
         PurchasePrice = purchasePrice;
@@ -219,7 +218,7 @@ public class Sku : AuditedAggregateRoot
             builder.Append('|').Append(joined);
         }
 
-        return HashUtils.ComputeMd5(builder.ToString());
+        return builder.ToString().ToMd5().ToLowerInvariant();
     }
 
     /// <summary>

@@ -37,6 +37,7 @@ public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainServ
     /// <inheritdoc />
     public async Task ModifyAsync(EndProductCodeConfig model, string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
+        degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         if (await _repository.IsExistBySpuIdAndDegreesTypeExcludeIdAsync(spuId, degreesType, model.Id, cancellationToken))
         {
             throw new UserFriendlyException($"产品Id {spuId} {degreesType} 已存在!");
@@ -48,6 +49,7 @@ public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainServ
     /// <inheritdoc />
     public async Task<EndProductCodeConfig> ImportGenerateAsync(string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
+        degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         EndProductCodeConfig? model = await _repository.GetBySpuIdAndDegreesTypeAsync(spuId, degreesType, cancellationToken);
         if (model is null)
         {

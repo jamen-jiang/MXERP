@@ -68,8 +68,8 @@ public class Currency : AuditedAggregateRoot
         }
 
         Code = code.Trim();
-        Name = (name ?? string.Empty).Trim();
-        Symbol = (symbol ?? string.Empty).Trim();
+        Name = name.Trim();
+        Symbol = symbol.Trim();
         AcceptRate = acceptRate;
         AdjustRate = adjustRate;
         IsStandard = isStandard;
@@ -81,8 +81,8 @@ public class Currency : AuditedAggregateRoot
     /// </summary>
     public void Modify(string name, string symbol, decimal acceptRate, decimal adjustRate, bool isStandard, bool isEnable)
     {
-        Name = (name ?? string.Empty).Trim();
-        Symbol = (symbol ?? string.Empty).Trim();
+        Name = name.Trim();
+        Symbol = symbol.Trim();
         AcceptRate = acceptRate;
         AdjustRate = adjustRate;
         IsStandard = isStandard;

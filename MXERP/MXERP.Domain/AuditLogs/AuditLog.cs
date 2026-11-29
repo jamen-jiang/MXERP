@@ -1,5 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.AuditLogs;
 
@@ -51,7 +52,7 @@ public class AuditLog : CreationAuditedAggregateRoot
 
         EntityType = entityType.Trim();
         EntityId = entityId;
-        Action = action;
+        Action = action.ToEnumName<AuditActionEnum>("操作");
         Remark = remark;
     }
 }

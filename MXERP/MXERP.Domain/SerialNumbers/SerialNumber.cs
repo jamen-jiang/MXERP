@@ -89,7 +89,7 @@ public class SerialNumber : AuditedAggregateRoot
     /// <param name="rule">规则(可空)</param>
     internal SerialNumber(string type, string prefix, string? dateFormat, int pad, string padSymbol, bool isSplit, string splitSymbol, string? rule)
     {
-        Type = type;
+        Type = type.ToEnumName<SerialNumberTypeEnum>("类型");
         Number = 1;
         Prefix = prefix;
 
@@ -119,7 +119,7 @@ public class SerialNumber : AuditedAggregateRoot
     /// <param name="rule">规则(可空)</param>
     public void Modify(string type, string prefix, string? dateFormat, int pad, string padSymbol, bool isSplit, string splitSymbol, string? rule)
     {
-        Type = type;
+        Type = type.ToEnumName<SerialNumberTypeEnum>("类型");
         Prefix = prefix;
         DateFormat = dateFormat;
         Pad = pad;

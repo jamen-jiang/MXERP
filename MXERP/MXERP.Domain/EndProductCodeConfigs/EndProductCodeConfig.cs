@@ -41,13 +41,13 @@ public class EndProductCodeConfig : AuditedAggregateRoot
     /// </summary>
     /// <param name="category">分类(Total / Inactive)</param>
     /// <param name="spuId">产品Id</param>
-    /// <param name="degreesType">度数类型</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
     /// <param name="sort">排序(可空)</param>
     internal EndProductCodeConfig(string category, long spuId, string degreesType, int? sort)
     {
-        Category = category;
+        Category = category.ToEnumName<EndProductCodeCategoryEnum>("分类");
         SpuId = spuId;
-        DegreesType = degreesType;
+        DegreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         Sort = sort;
     }
 
@@ -56,13 +56,13 @@ public class EndProductCodeConfig : AuditedAggregateRoot
     /// </summary>
     /// <param name="category">分类(Total / Inactive)</param>
     /// <param name="spuId">产品Id</param>
-    /// <param name="degreesType">度数类型</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
     /// <param name="sort">排序(可空)</param>
     internal void Modify(string category, long spuId, string degreesType, int? sort)
     {
-        Category = category;
+        Category = category.ToEnumName<EndProductCodeCategoryEnum>("分类");
         SpuId = spuId;
-        DegreesType = degreesType;
+        DegreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         Sort = sort;
     }
 

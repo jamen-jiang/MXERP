@@ -10,12 +10,12 @@ public enum EndProductCodeCategoryEnum
     /// <summary>
     /// 总计
     /// </summary>
-    [Description("总计")]
-    Active,
+    [Description("Total")]
+    Total,
 
     /// <summary>
     /// 停用
     /// </summary>
-    [Description("停用")]
+    [Description("Inactive")]
     Inactive
 }

@@ -245,7 +245,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
         string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         StoreId = storeId;
         CompanyId = companyId;
         CustomerOrderNumber = customerOrderNumber;

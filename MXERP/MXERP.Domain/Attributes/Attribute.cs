@@ -139,13 +139,13 @@ public class Attribute : AuditedAggregateRoot
             throw new UserFriendlyException("属性名称不能为空");
         }
 
-        ProductType = productType;
-        Scope = scope;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
+        Scope = scope.ToEnumName<AttributeScopeEnum>("作用域");
         Code = trimmedCode;
         Name = trimmedName;
         IsKey = isKey;
-        InputType = inputType;
-        DataType = dataType;
+        InputType = inputType.ToEnumName<InputTypeEnum>("输入类型");
+        DataType = dataType.ToEnumName<DataTypeEnum>("数据类型");
         IsRequired = isRequired;
         IsFilter = isFilter;
         Sort = sort;
@@ -170,7 +170,7 @@ public class Attribute : AuditedAggregateRoot
         }
 
         Name = trimmedName;
-        InputType = inputType;
+        InputType = inputType.ToEnumName<InputTypeEnum>("输入类型");
         IsRequired = isRequired;
         IsFilter = isFilter;
         Sort = sort;

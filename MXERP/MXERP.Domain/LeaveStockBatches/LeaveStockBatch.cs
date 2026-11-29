@@ -201,7 +201,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     internal LeaveStockBatch(string productType, long? leaveStockPlanId, long? purchaseBatchId, string? purchaseBatchNumber, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         LeaveStockPlanId = leaveStockPlanId;
         PurchaseBatchId = purchaseBatchId;
         PurchaseBatchNumber = purchaseBatchNumber;
@@ -234,7 +234,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     internal LeaveStockBatch(string productType, long? leaveStockPlanId, long? purchaseBatchId, string? purchaseBatchNumber, long departmentId, long companyId, string relationType, long relationId, string relationNumber, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         LeaveStockPlanId = leaveStockPlanId;
         PurchaseBatchId = purchaseBatchId;
         PurchaseBatchNumber = purchaseBatchNumber;

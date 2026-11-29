@@ -1,5 +1,6 @@
 using Snow.Domain.Entities;
 using Snow.Domain.Entities.Auditing;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.Works;
 
@@ -27,10 +28,10 @@ public class WorkLog : DeletionAuditedEntity
     /// <param name="remark">备注(可空)</param>
     internal WorkLog(string taskName, long handlerId, string handlerName, string status, string? remark)
     {
-        TaskName = taskName;
+        TaskName = taskName.ToEnumName<TaskEnum>("任务名称");
         HandlerId = handlerId;
         HandlerName = handlerName;
-        Status = status;
+        Status = status.ToEnumName<UserTaskStatusEnum>("任务状态");
         Remark = remark;
         HandledOn = DateTime.Now;
     }

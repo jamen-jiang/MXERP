@@ -40,8 +40,8 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
     internal LeaveWarehouseOrder(string productType, string type, long companyId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress)
         : this()
     {
-        ProductType = productType;
-        Type = type;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
+        Type = type.ToEnumName<LeaveWarehouseOrderTypeEnum>("类型");
         CompanyId = companyId;
         SendCompanyId = sendCompanyId;
         Sender = sender;

@@ -128,8 +128,8 @@ public class Spu : AuditedAggregateRoot
         IReadOnlyCollection<long>? companyIds,
         IReadOnlyCollection<long>? attachmentIds)
     {
-        ProductType = productType;
-        Group = group;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
+        Group = string.IsNullOrWhiteSpace(group) ? null : group.ToEnumName<SpuGroupEnum>("组别");
         SupplierId = supplierId;
         BrandId = brandId;
         Code = code;
@@ -180,7 +180,7 @@ public class Spu : AuditedAggregateRoot
         IReadOnlyCollection<long>? companyIds,
         IReadOnlyCollection<long>? attachmentIds)
     {
-        Group = group;
+        Group = string.IsNullOrWhiteSpace(group) ? null : group.ToEnumName<SpuGroupEnum>("组别");
         SupplierId = supplierId;
         BrandId = brandId;
         Code = code;

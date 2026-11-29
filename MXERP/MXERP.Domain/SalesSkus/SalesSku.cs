@@ -1,7 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 
 namespace MXERP.Domain.SalesSkus;
 
@@ -63,7 +62,7 @@ public class SalesSku : AuditedAggregateRoot
     /// <param name="otherAttributes">非关键属性值</param>
     internal SalesSku(string productType, long companyId, long salesSpuId, string? opc, SortedDictionary<string, object?>? keyAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         CompanyId = companyId;
         SalesSpuId = salesSpuId;
         Opc = opc;
@@ -134,7 +133,7 @@ public class SalesSku : AuditedAggregateRoot
             builder.Append('|').Append(joined);
         }
 
-        return HashUtils.ComputeMd5(builder.ToString());
+        return builder.ToString().ToMd5().ToLowerInvariant();
     }
 
     /// <summary>

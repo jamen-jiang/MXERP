@@ -9,41 +9,46 @@
 
   <!-- Snow 框架全能力模块(版本由 Directory.Packages.props 集中管理, 这里一律不写 Version) -->
   <ItemGroup>
-    <PackageReference Include="Snow.Aop.Castle" />
+    <PackageReference Include="Serilog.Sinks.MSSqlServer" />
     <PackageReference Include="Snow.AspNetCore" />
+    <PackageReference Include="Snow.AspNetCore.Authentication" />
     <PackageReference Include="Snow.AspNetCore.Mvc" />
     <PackageReference Include="Snow.AspNetCore.RateLimiting" />
     <PackageReference Include="Snow.AspNetCore.Serilog" />
     <PackageReference Include="Snow.AspNetCore.SignalR" />
-    <PackageReference Include="Snow.Authentication" />
     <PackageReference Include="Snow.Authorization" />
-    <PackageReference Include="Snow.BackgroundJobs" />
-    <PackageReference Include="Snow.BackgroundJobs.Hangfire" />
     <PackageReference Include="Snow.Caching.StackExchangeRedis" />
+    <PackageReference Include="Snow.Castle" />
     <PackageReference Include="Snow.Data" />
-    <PackageReference Include="Snow.DistributedLocking.Redis" />
-    <PackageReference Include="Snow.Emailing.MailKit" />
+    <PackageReference Include="Snow.DistributedLocking" />
+    <PackageReference Include="Snow.Emailing" />
     <PackageReference Include="Snow.EntityFrameworkCore" />
     <PackageReference Include="Snow.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Snow.EventBus" />
-    <PackageReference Include="Snow.Ftping.FluentFTP" />
+    <PackageReference Include="Snow.Ftping" />
+    <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Json" />
     <PackageReference Include="Snow.Localization" />
     <PackageReference Include="Snow.Messaging" />
-    <PackageReference Include="Snow.ObjectMapping.Mapster" />
+    <PackageReference Include="Snow.ObjectMapping" />
     <PackageReference Include="Snow.OpenApi" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Timing" />
     <PackageReference Include="Snow.Tracing" />
     <PackageReference Include="Snow.Uow" />
     <PackageReference Include="Snow.Validation.FluentValidation" />
-    <PackageReference Include="Snow.Workflows.Elsa" />
+    <PackageReference Include="Snow.Workflows" />
   </ItemGroup>
 
   <!-- Hangfire 持久化存储: 只宿主需要, 框架包本身不引 -->
   <ItemGroup>
     <PackageReference Include="Hangfire.Storage.SQLite" />
+  </ItemGroup>
+
+  <!-- 分布式锁后端: 与 ABP 一样, 框架包不带远程后端, 宿主自己引用并注册 Medallion 的 IDistributedLockProvider -->
+  <ItemGroup>
+    <PackageReference Include="DistributedLock.Redis" />
   </ItemGroup>
 
   <!-- Elsa 持久化: 用 Dapper 而不是 EF Core —— Elsa 3.10.2 的 EF 存储调用 EF10 的 API, 与基座的 EF11 不兼容 -->

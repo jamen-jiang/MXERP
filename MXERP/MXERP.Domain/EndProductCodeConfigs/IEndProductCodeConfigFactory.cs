@@ -12,7 +12,7 @@ public interface IEndProductCodeConfigFactory
     /// </summary>
     /// <param name="category">分类(Total / Inactive)</param>
     /// <param name="spuId">产品Id</param>
-    /// <param name="degreesType">度数类型</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
     /// <param name="sort">排序(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>配置聚合</returns>

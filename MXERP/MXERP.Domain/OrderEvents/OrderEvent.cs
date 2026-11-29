@@ -1,4 +1,5 @@
 using Snow.Domain.Entities.Auditing;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.OrderEvents;
 
@@ -99,7 +100,7 @@ public class OrderEvent : AuditedAggregateRoot
         IReadOnlyCollection<long>? departmentIds)
         : this()
     {
-        OrderType = orderType.Trim();
+        OrderType = orderType.Trim().ToEnumName<BusinessOrderTypeEnum>("订单类型");
         OrderStatus = orderStatus.Trim();
         To = to;
         Cc = cc;
@@ -130,7 +131,7 @@ public class OrderEvent : AuditedAggregateRoot
         string? remark,
         IReadOnlyCollection<long>? departmentIds)
     {
-        OrderType = orderType.Trim();
+        OrderType = orderType.Trim().ToEnumName<BusinessOrderTypeEnum>("订单类型");
         OrderStatus = orderStatus.Trim();
         To = to;
         Cc = cc;

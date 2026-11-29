@@ -129,7 +129,7 @@ public class SalesSpu : AuditedAggregateRoot
         IReadOnlyCollection<long>? markingAttachmentIds)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         CompanyId = companyId;
         Code = code.Trim();
         Name = name.Trim();

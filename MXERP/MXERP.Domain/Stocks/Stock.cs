@@ -64,7 +64,7 @@ public class Stock : AuditedAggregateRoot
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     public Stock(string productType, long spuId, long skuId, long warehouseId, SortedDictionary<string, object?>? skuAttributes)
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         SpuId = spuId;
         SkuId = skuId;
         WarehouseId = warehouseId;

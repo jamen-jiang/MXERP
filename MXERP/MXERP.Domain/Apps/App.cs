@@ -1,5 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.Apps;
 
@@ -78,7 +79,7 @@ public class App : AuditedAggregateRoot
     /// <param name="sort">排序(可空)</param>
     internal App(string type, long? parentId, string? level, string? name, string? path, string? component, string? redirect, string? license, string? remark, string title, string? i18nKey, string? icon, bool isKeepAlive, int? fixedIndexInTab, bool isMultiTab, bool isHide, int? sort)
     {
-        Type = type;
+        Type = type.ToEnumName<AppTypeEnum>("类型");
         ParentId = parentId;
         Level = level?.Trim();
         Name = name?.Trim();

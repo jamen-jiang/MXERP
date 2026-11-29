@@ -30,9 +30,9 @@ public class LeaveStockOrder : OrderAggregateRoot
     internal LeaveStockOrder(string productType, long? originalId, string businessType, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         OriginalId = originalId;
-        BusinessType = businessType;
+        BusinessType = businessType.ToEnumName<LeaveStockBusinessTypeEnum>("业务类型");
         Remark = remark;
         Status = nameof(LeaveStockOrderStatusEnum.Pending);
     }
@@ -146,7 +146,7 @@ public class LeaveStockOrder : OrderAggregateRoot
         {
             throw new UserFriendlyException($"出库单{Number}当前状态不允许修改!");
         }
-        BusinessType = businessType;
+        BusinessType = businessType.ToEnumName<LeaveStockBusinessTypeEnum>("业务类型");
         Remark = remark;
         Audit(nameof(AuditActionEnum.Modify));
     }

@@ -1,5 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.Processes;
 
@@ -80,7 +81,7 @@ public class Process : AuditedAggregateRoot
             throw new UserFriendlyException("工序名称不能为空");
         }
 
-        Type = type;
+        Type = type.ToEnumName<ProcessTypeEnum>("工序类型");
         Code = trimmedCode;
         Name = trimmedName;
         Price = price;
@@ -115,7 +116,7 @@ public class Process : AuditedAggregateRoot
             throw new UserFriendlyException("工序名称不能为空");
         }
 
-        Type = type;
+        Type = type.ToEnumName<ProcessTypeEnum>("工序类型");
         Code = trimmedCode;
         Name = trimmedName;
         Price = price;

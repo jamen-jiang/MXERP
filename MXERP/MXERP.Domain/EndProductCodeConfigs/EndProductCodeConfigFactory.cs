@@ -21,6 +21,7 @@ public class EndProductCodeConfigFactory : IEndProductCodeConfigFactory
     /// <inheritdoc />
     public async Task<EndProductCodeConfig> CreateAsync(string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
+        degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         if (await _repository.IsExistBySpuIdAndDegreesTypeExcludeIdAsync(spuId, degreesType, null, cancellationToken))
         {
             throw new UserFriendlyException($"产品Id {spuId} {degreesType} 已存在!");

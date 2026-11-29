@@ -30,9 +30,9 @@ public class EnterStockOrder : OrderAggregateRoot
     internal EnterStockOrder(string productType, long? originalId, string businessType, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         OriginalId = originalId;
-        BusinessType = businessType;
+        BusinessType = businessType.ToEnumName<EnterStockBusinessTypeEnum>("业务类型");
         Remark = remark;
         Status = nameof(EnterStockOrderStatusEnum.Pending);
     }
@@ -146,7 +146,7 @@ public class EnterStockOrder : OrderAggregateRoot
         {
             throw new UserFriendlyException($"入库单{Number}当前状态不允许修改!");
         }
-        BusinessType = businessType;
+        BusinessType = businessType.ToEnumName<EnterStockBusinessTypeEnum>("业务类型");
         Remark = remark;
         Audit(nameof(AuditActionEnum.Modify));
     }

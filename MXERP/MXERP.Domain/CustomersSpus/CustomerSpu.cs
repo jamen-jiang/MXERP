@@ -58,7 +58,7 @@ public class CustomerSpu : AuditedAggregateRoot
     /// <param name="bagNumber">镜袋编号（可空）</param>
     internal CustomerSpu(string productType, long salesSpuId, long brandId, string code, string name, string? bagNumber)
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         SalesSpuId = salesSpuId;
         BrandId = brandId;
         Code = code.Trim();

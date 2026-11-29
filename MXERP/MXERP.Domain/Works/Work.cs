@@ -1,5 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.Works;
 
@@ -32,7 +33,7 @@ public class Work : AuditedAggregateRoot
     {
         WorkflowId = workflowId;
         Name = name;
-        BusinessType = businessType;
+        BusinessType = businessType.ToEnumName<WorkBusinessTypeEnum>("业务类型");
         BusinessId = businessId;
         BusinessNumber = businessNumber;
         Status = nameof(WorkStatusEnum.Running);

@@ -100,7 +100,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
     internal LeaveStockPlan(string productType, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         StoreId = storeId;
         CompanyId = companyId;
         RelationType = relationType;
@@ -126,7 +126,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
     internal LeaveStockPlan(string productType, long departmentId, long companyId, string relationType, long relationId, string relationNumber, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         DepartmentId = departmentId;
         CompanyId = companyId;
         RelationType = relationType;

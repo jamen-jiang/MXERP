@@ -57,7 +57,7 @@ public class CustomerInvoiceTitleNumber : AuditedAggregateRoot
     /// <param name="customerInvoiceTitlePadNumber">补充数字</param>
     internal CustomerInvoiceTitleNumber(string invoiceTitle, int customerInvoiceTitlePadNumber)
     {
-        InvoiceTitle = (invoiceTitle ?? string.Empty).Trim();
+        InvoiceTitle = invoiceTitle.Trim();
         Number = 1;
 
         DateTime now = DateTime.Now;

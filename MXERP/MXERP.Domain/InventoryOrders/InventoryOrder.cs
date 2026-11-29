@@ -91,7 +91,7 @@ public class InventoryOrder : OrderAggregateRoot
     internal InventoryOrder(string productType, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         Remark = remark;
         Status = nameof(InventoryOrderStatusEnum.Pending);
     }

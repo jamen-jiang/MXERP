@@ -21,14 +21,14 @@ public class SerialNumberGenerator : ISerialNumberGenerator
     private const string LockPrefix = "SerialNumber";
 
     private readonly ISerialNumberRepository _repository;
-    private readonly ISnowDistributedLock _distributedLock;
+    private readonly IDistributedLock _distributedLock;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">流水号仓储</param>
     /// <param name="distributedLock">分布式锁</param>
-    public SerialNumberGenerator(ISerialNumberRepository repository, ISnowDistributedLock distributedLock)
+    public SerialNumberGenerator(ISerialNumberRepository repository, IDistributedLock distributedLock)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _distributedLock = distributedLock ?? throw new ArgumentNullException(nameof(distributedLock));
@@ -37,7 +37,7 @@ public class SerialNumberGenerator : ISerialNumberGenerator
     /// <inheritdoc />
     public async Task<string> NextAsync(string type, CancellationToken cancellationToken = default)
     {
-        await using ISnowDistributedLockHandle handle = await _distributedLock.TryAcquireAsync($"{LockPrefix}:{type}", cancellationToken: cancellationToken)
+        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync($"{LockPrefix}:{type}", cancellationToken: cancellationToken)
             ?? throw new UserFriendlyException($"流水号类型 {type} 加锁失败!");
 
         SerialNumber? serialNumber = await _repository.GetByTypeAsync(type, cancellationToken);

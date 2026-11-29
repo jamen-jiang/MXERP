@@ -385,10 +385,14 @@ dist-ssr
 # DSH agent worktrees / caches
 .agents/
 
-# 运行时数据库文件(Hangfire SQLite: 库 + 预写日志 + 共享内存)
+# 运行时数据库文件: 库 + 预写日志 + 共享内存(除 App_Data 外一律忽略)
 *.db
 *.db-shm
 *.db-wal
 
-# Elsa 运行时目录(默认的文件锁根目录, 启动时自动重建, 不入库)
-App_Data/
+# App_Data 入库: 开发用的 SQLite 库随仓库走(含 Elsa / Hangfire 的建表结果), 上面的 *.db 规则在这里作废
+!**/App_Data/**
+
+# WAL / SHM 是进程运行期的伴生文件(退出即重建), 一并入库会让每次启动都产生改动, 仍然忽略
+**/App_Data/*.db-wal
+**/App_Data/*.db-shm

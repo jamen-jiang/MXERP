@@ -1,5 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.Privileges;
 
@@ -45,9 +46,9 @@ public class Privilege : DeletionAuditedAggregateRoot
     /// <param name="accessValue">权限通道值</param>
     public Privilege(string master, long masterValue, string access, long accessValue)
     {
-        Master = master;
+        Master = master.ToEnumName<MasterEnum>("权限对象");
         MasterValue = masterValue;
-        Access = access;
+        Access = access.ToEnumName<AccessEnum>("权限通道");
         AccessValue = accessValue;
         Operation = 0;
     }

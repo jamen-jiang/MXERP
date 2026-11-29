@@ -1,59 +1,59 @@
 <Project>
-
   <!-- 对应 Java 父 pom 的 dependencyManagement：集中管理 NuGet 版本 -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
-
   <ItemGroup Label="Snow 框架">
     <!-- 版本与 D:\Project\Snow\.nuget-packages 里的本地包一致。
          Snow 重新打包后版本号不变，消费方需先清全局包缓存（dotnet nuget locals global-packages 加 clear 参数），否则会一直用旧 dll。 -->
-    <PackageVersion Include="Snow.Core" Version="1.0.0" />
-    <PackageVersion Include="Snow.Aop.Castle" Version="1.0.0" />
+    <PackageVersion Include="Serilog.Sinks.MSSqlServer" Version="10.0.1" />
+    <PackageVersion Include="Snow" Version="1.0.0" />
+    <PackageVersion Include="Snow.Application" Version="1.0.0" />
     <PackageVersion Include="Snow.AspNetCore" Version="1.0.0" />
+    <PackageVersion Include="Snow.AspNetCore.Authentication" Version="1.0.0" />
     <PackageVersion Include="Snow.AspNetCore.Mvc" Version="1.0.0" />
     <PackageVersion Include="Snow.AspNetCore.RateLimiting" Version="1.0.0" />
     <PackageVersion Include="Snow.AspNetCore.Serilog" Version="1.0.0" />
     <PackageVersion Include="Snow.AspNetCore.SignalR" Version="1.0.0" />
-    <PackageVersion Include="Snow.Authentication" Version="1.0.0" />
     <PackageVersion Include="Snow.Authorization" Version="1.0.0" />
-    <PackageVersion Include="Snow.BackgroundJobs" Version="1.0.0" />
-    <PackageVersion Include="Snow.BackgroundJobs.Hangfire" Version="1.0.0" />
     <PackageVersion Include="Snow.Caching" Version="1.0.0" />
     <PackageVersion Include="Snow.Caching.StackExchangeRedis" Version="1.0.0" />
+    <PackageVersion Include="Snow.Castle" Version="1.0.0" />
+    <PackageVersion Include="Snow.Core" Version="1.0.0" />
     <PackageVersion Include="Snow.Data" Version="1.0.0" />
     <PackageVersion Include="Snow.DistributedLocking" Version="1.0.0" />
-    <PackageVersion Include="Snow.DistributedLocking.Redis" Version="1.0.0" />
     <PackageVersion Include="Snow.Domain" Version="1.0.0" />
     <PackageVersion Include="Snow.Emailing" Version="1.0.0" />
-    <PackageVersion Include="Snow.Emailing.MailKit" Version="1.0.0" />
     <PackageVersion Include="Snow.EntityFrameworkCore" Version="1.0.0" />
     <PackageVersion Include="Snow.EntityFrameworkCore.SqlServer" Version="1.0.0" />
     <PackageVersion Include="Snow.EventBus" Version="1.0.0" />
+    <PackageVersion Include="Snow.ExceptionHandling" Version="1.0.0" />
     <PackageVersion Include="Snow.Ftping" Version="1.0.0" />
-    <PackageVersion Include="Snow.Ftping.FluentFTP" Version="1.0.0" />
+    <PackageVersion Include="Snow.Guids" Version="1.0.0" />
+    <PackageVersion Include="Snow.Hangfire" Version="1.0.0" />
     <PackageVersion Include="Snow.Http.Client" Version="1.0.0" />
     <PackageVersion Include="Snow.Json" Version="1.0.0" />
+    <PackageVersion Include="Snow.Json.Newtonsoft" Version="1.0.0" />
     <PackageVersion Include="Snow.Localization" Version="1.0.0" />
     <PackageVersion Include="Snow.Messaging" Version="1.0.0" />
-    <PackageVersion Include="Snow.MultiTenancy" Version="1.0.0" />
     <PackageVersion Include="Snow.ObjectMapping" Version="1.0.0" />
-    <PackageVersion Include="Snow.ObjectMapping.Mapster" Version="1.0.0" />
     <PackageVersion Include="Snow.OpenApi" Version="1.0.0" />
     <PackageVersion Include="Snow.Security" Version="1.0.0" />
+    <PackageVersion Include="Snow.Settings" Version="1.0.0" />
     <PackageVersion Include="Snow.Timing" Version="1.0.0" />
     <PackageVersion Include="Snow.Tracing" Version="1.0.0" />
     <PackageVersion Include="Snow.Uow" Version="1.0.0" />
     <PackageVersion Include="Snow.Validation" Version="1.0.0" />
     <PackageVersion Include="Snow.Validation.FluentValidation" Version="1.0.0" />
+    <PackageVersion Include="Snow.VirtualFileSystem" Version="1.0.0" />
     <PackageVersion Include="Snow.Workflows" Version="1.0.0" />
-    <PackageVersion Include="Snow.Workflows.Elsa" Version="1.0.0" />
   </ItemGroup>
-
   <ItemGroup Label="第三方依赖">
     <!-- Hangfire 持久化存储：示例用 SQLite 文件库，换库改成 Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql -->
     <PackageVersion Include="Hangfire.Storage.SQLite" Version="0.4.3" />
-
+    <!-- 分布式锁后端：Snow 的 MedallionSnowDistributedLock 需要 Medallion 的 IDistributedLockProvider，
+         Redis 实现由宿主注册（与 ABP 的做法一致）。版本与 Snow 声明的一致。 -->
+    <PackageVersion Include="DistributedLock.Redis" Version="1.1.1" />
     <!-- Elsa 的 Dapper 持久化: 绕开 EF Core(Snow 基座是 EF11, Elsa 3.10.2 的 EF 存储只认 EF10)。
          Dapper 版直接用 Microsoft.Data.Sqlite.Core 10.0.9, 与 Hangfire 的 SQLitePCLRaw 2.1.11 同版, 不冲突。
          Migrations 走 FluentMigrator 7.2.0(与 Elsa 声明一致), 建表由它负责。 -->
@@ -61,5 +61,4 @@
     <PackageVersion Include="Elsa.Persistence.Dapper.Migrations" Version="3.10.2" />
     <PackageVersion Include="FluentMigrator.Runner.SQLite" Version="7.2.0" />
   </ItemGroup>
-
 </Project>

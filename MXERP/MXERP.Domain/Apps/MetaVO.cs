@@ -60,7 +60,7 @@ public class MetaVO : ValueObject
     /// <param name="sort">排序(可空)</param>
     internal MetaVO(string title, string? i18nKey, string? icon, bool isKeepAlive, int? fixedIndexInTab, bool isMultiTab, bool isHide, int? sort)
     {
-        Title = title?.Trim() ?? string.Empty;
+        Title = title.Trim();
         I18nKey = i18nKey?.Trim();
         Icon = icon?.Trim();
         IsKeepAlive = isKeepAlive;

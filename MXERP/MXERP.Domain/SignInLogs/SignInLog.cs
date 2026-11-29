@@ -1,5 +1,6 @@
 using MXERP.Domain.Common;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.SignInLogs;
 
@@ -89,7 +90,7 @@ public class SignInLog : LogAggregateRoot
     public SignInLog(string type, long? userId, string? userCode, string? userName, DateTime startedOn, DateTime endedOn, long elapsedMilliseconds, string? token, string? refreshToken, string? oldRefreshToken, string? ip, string? city, string? userAgent, string? browser, string? os, bool isSuccess, string? errorMessage, string? exception)
         : base(userId, userName, startedOn, endedOn, elapsedMilliseconds, null, null, isSuccess, errorMessage, exception)
     {
-        Type = type;
+        Type = type.ToEnumName<SignEntryTypeEnum>("登录类型");
         UserCode = userCode;
         Token = token;
         RefreshToken = refreshToken;

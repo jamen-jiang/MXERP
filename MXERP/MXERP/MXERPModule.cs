@@ -1,42 +1,52 @@
+using Elsa.Extensions;
+using Elsa.Features.Services;
+using Elsa.Persistence.Dapper.Extensions;
+using Elsa.Persistence.Dapper.Services;
+using FluentMigrator.Runner;
+using Hangfire;
+using Hangfire.Storage.SQLite;
+using Medallion.Threading;
+using Medallion.Threading.Redis;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MXERP.Infrastructure;
 using MXERP.Web;
-using Snow.Aop.Castle;
+using Serilog;
+using Serilog.Sinks.MSSqlServer;
 using Snow.AspNetCore;
+using Snow.AspNetCore.Authentication;
 using Snow.AspNetCore.Mvc;
 using Snow.AspNetCore.RateLimiting;
 using Snow.AspNetCore.Serilog;
 using Snow.AspNetCore.SignalR;
-using Snow.Authentication;
 using Snow.Authorization;
-using Snow.BackgroundJobs;
-using Snow.BackgroundJobs.Hangfire;
 using Snow.Caching.StackExchangeRedis;
+using Snow.Castle;
 using Snow.Data;
 using Snow.DistributedLocking;
-using Snow.Emailing.MailKit;
+using Snow.Emailing;
 using Snow.EntityFrameworkCore;
 using Snow.EventBus;
-using Snow.Ftping.FluentFTP;
+using Snow.Exceptions;
+using Snow.Ftping;
+using Snow.Hangfire;
 using Snow.Http.Client;
 using Snow.Json;
 using Snow.Localization;
 using Snow.Messaging;
 using Snow.Modularity;
-using Snow.ObjectMapping.Mapster;
+using Snow.ObjectMapping;
 using Snow.OpenApi;
 using Snow.Security;
 using Snow.Timing;
 using Snow.Tracing;
 using Snow.Uow;
 using Snow.Validation.FluentValidation;
-using Elsa.Extensions;
-using Elsa.Persistence.Dapper.Extensions;
-using Elsa.Persistence.Dapper.Services;
-using FluentMigrator.Runner;using Snow.Workflows.Elsa;
-using Hangfire;
-using Hangfire.Storage.SQLite;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+using Snow.Workflows;
+using StackExchange.Redis;
 
 namespace MXERP;
 
@@ -47,7 +57,7 @@ namespace MXERP;
 [DependsOn(
     typeof(WebModule),
     typeof(InfrastructureModule),
-    typeof(SnowAopModule),
+    typeof(SnowCastleCoreModule),
     typeof(SnowAspNetCoreModule),
     typeof(SnowAspNetCoreMvcModule),
     typeof(SnowRateLimitingModule),
@@ -55,28 +65,27 @@ namespace MXERP;
     typeof(SnowSignalRModule),
     typeof(SnowAuthenticationModule),
     typeof(SnowAuthorizationModule),
-    typeof(BackgroundJobsModule),
     typeof(SnowHangfireModule),
     typeof(SnowCachingStackExchangeRedisModule),
     typeof(SnowDataModule),
-    typeof(SnowDistributedLockRedisModule),
-    typeof(SnowEmailingMailKitModule),
+    typeof(SnowDistributedLockingModule),
+    typeof(SnowEmailingModule),
     typeof(SnowEntityFrameworkCoreModule),
     typeof(SnowEntityFrameworkCoreSqlServerModule),
     typeof(SnowEventBusModule),
-    typeof(SnowFtpingFluentFTPModule),
+    typeof(SnowFtpingModule),
     typeof(SnowHttpClientModule),
     typeof(SnowJsonModule),
     typeof(SnowLocalizationModule),
     typeof(SnowMessagingModule),
-    typeof(SnowObjectMappingMapsterModule),
+    typeof(SnowObjectMappingModule),
     typeof(SnowOpenApiModule),
     typeof(SnowSecurityModule),
     typeof(SnowTimingModule),
     typeof(SnowTracingModule),
     typeof(SnowUowModule),
     typeof(SnowValidationFluentValidationModule),
-    typeof(SnowElsaModule)
+    typeof(SnowWorkflowsModule)
 )]
 public sealed class MXERPModule : SnowModule
 {
@@ -85,64 +94,133 @@ public sealed class MXERPModule : SnowModule
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        // Elsa 选项不读配置节(与 ABP 一致): 选项全由宿主用代码给, 照 Snow.Sample.Web/SampleModule 的写法。
-        string elsaDbPath = Path.Combine(
-            context.Services.GetHostingEnvironment().ContentRootPath,
-            context.Configuration.GetConnectionString("Sqlite")
-                ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Sqlite: Elsa 需要持久化存储的位置(文件路径)。"));
-        Directory.CreateDirectory(Path.GetDirectoryName(elsaDbPath)!);
-        string elsaConnectionString = $"Data Source={elsaDbPath}";
-
-        Configure<SnowElsaOptions>(options =>
+        // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
+        // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。
+        Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
+        Configure<RedisCacheOptions>(context.Configuration.GetSection("Redis"));
+        Configure<SnowOpenApiOptions>(context.Configuration.GetSection("OpenApi"));
+        // 事件总线同样按显式程序集扫描处理器: 不配就没有任何订阅者。
+        Configure<SnowEventBusOptions>(options =>
+            options.RegisterServicesFromAssemblyContaining<MXERPModule>()
+        );
+        // 消息模块按显式程序集扫描处理器: 不配就没有 handler, 这里登记示例宿主自身程序集。
+        Configure<SnowMessagingOptions>(options =>
         {
-            // ① 持久化: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删),
-            //    所以这里留空让框架别挂 EF, 改由 Dapper 接管(见下方 ConfigureElsa)。
-            options.ConnectionString = null;
+            // 处理器扫描范围: 示例宿主自身程序集。
+            options.RegisterServicesFromAssemblyContaining<MXERPModule>();
 
-            // ② 工作流 HTTP 端点: 关掉时管理 API 仍在。
-            options.EnableHttp = true;
-            options.HttpBasePath = "/workflows";
+            // 管道行为: 一行登记一个开放泛型行为, 对所有命令/查询生效(默认瞬态)。
+            //options.AddOpenBehavior(typeof(LoggingBehavior<,>));
 
-            // ③ 管理 API(/elsa/api): 工作流定义的增删改查与手动触发。
-            options.EnableApi = true;
+            // 需要指定生命周期时: options.AddOpenBehavior(typeof(LoggingBehavior<,>), ServiceLifetime.Scoped);
+            // 只对某一个封闭类型生效时: options.Behaviors.Add(new SnowMessagingBehavior(typeof(LoggingBehavior<GetUserQuery, string>), ServiceLifetime.Transient));
+        });
+        // ==== Elsa: 全部配置由宿主通过 PreConfigure<IModule> 给, 框架模块只保留最小内置特性 ====
+        // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
+        string sqliteConnectionString = context.Configuration.GetConnectionString("SQLite")
+            ?? throw new InvalidOperationException(
+                "缺少配置 ConnectionStrings:SQLite: Elsa 需要持久化存储的位置(文件路径或连接串)。"
+            );
 
-            // ④ 代码方式定义的工作流: 有工作流类时逐个 options.WorkflowTypes.Add(typeof(XxxWorkflow));
-            //    MXERP 目前还没有工作流定义, 留空。
+        context.Services.PreConfigure<IModule>(elsa =>
+        {
+            // ① 持久化: 管理与运行时都换成 Dapper 存储(框架默认挂的是 EF Core)。
+            elsa.UseWorkflowManagement(management => management.UseDapper(_ => { }));
+            elsa.UseWorkflowRuntime(runtime => runtime.UseDapper(_ => { }));
 
-            // ⑤ 直接拿 Elsa 的 IModule 追加特性(内置之后补一刀)。
-            options.ConfigureElsa = elsa =>
+            // ② Dapper 存储: 连接提供者 + 启动即迁移(表结构与包版本对不上时先建/补)。
+            elsa.UseDapper(dapper =>
             {
-                // 管理与运行时都换成 Dapper 存储(框架默认挂的是 EF Core)。
-                elsa.UseWorkflowManagement(management => management.UseDapper(_ => { }));
-                elsa.UseWorkflowRuntime(runtime => runtime.UseDapper(_ => { }));
+                dapper.DbConnectionProvider = _ => new SqliteDbConnectionProvider(
+                    sqliteConnectionString
+                );
+                dapper.UseMigrations(migrations =>
+                    migrations.ConfigureRunner = runner =>
+                        runner
+                            .AddSQLite()
+                            .WithGlobalConnectionString(sqliteConnectionString)
+                            .WithMigrationsIn(
+                                typeof(Elsa.Persistence.Dapper.Migrations.Identity.Initial).Assembly
+                            )
+                );
+            });
 
-                // Dapper 存储: 连接提供者 + 启动即迁移(表结构与包版本对不上时先建/补)。
-                elsa.UseDapper(dapper =>
+            // ③ 工作流 HTTP 端点(/workflows): 关掉时管理 API 仍在。
+            elsa.UseHttp(http =>
+            {
+                http.UseCache(_ => { });
+                http.ConfigureHttpOptions = httpOptions => httpOptions.BasePath = "/workflows";
+            });
+
+            // ④ 管理 API(/elsa/api): 工作流定义的增删改查与手动触发。
+            elsa.UseWorkflowsApi();
+
+            // ⑤ 代码方式定义的工作流: 有工作流类时用 context.Services.AddWorkflow<XxxWorkflow>() 登记; MXERP 目前还没有。
+
+            // ⑥ 身份(Identity): 一样是 Dapper 存储, 管理员账号与令牌有效期由宿主给。
+            elsa.UseIdentity(identity =>
+            {
+                identity.UseDapper(_ => { });
+
+                // 管理员账号: 每个租户激活时按用户名/密码/角色建一次(幂等)。
+                identity.UseDefaultAdmin("admin", "Admin@123456", "admin");
+
+                // 令牌: 签名密钥不配就用 Elsa 的默认值, 这里用代码改有效期。
+                identity.TokenOptions = token =>
                 {
-                    dapper.DbConnectionProvider = _ => new SqliteDbConnectionProvider(elsaConnectionString);
-                    dapper.UseMigrations(migrations => migrations.ConfigureRunner = runner => runner
-                        .AddSQLite()
-                        .WithGlobalConnectionString(elsaConnectionString)
-                        .WithMigrationsIn(typeof(Elsa.Persistence.Dapper.Migrations.Identity.Initial).Assembly));
-                });
+                    token.AccessTokenLifetime = TimeSpan.FromHours(8);
+                    token.RefreshTokenLifetime = TimeSpan.FromDays(7);
+                };
+            });
+        });
 
-                // 身份(Identity): 一样是代码写法。
-                elsa.UseIdentity(identity =>
-                {
-                    identity.UseDapper(_ => { });
-
-                    // 管理员账号: 每个租户激活时按用户名/密码/角色建一次(幂等)。
-                    // 用 UseAdminUserProvider 只是内存里的静态账号, Dapper 存储下库里没人, 登录仍然不通。
-                    identity.UseDefaultAdmin("admin", "Admin@123456", "admin");
-
-                    // 令牌: 签名密钥不配就用 Elsa 的默认值, 这里用代码改有效期。
-                    identity.TokenOptions = token =>
+        // Hangfire 的配置全由宿主给: 框架不绑定任何存储库(与 ABP 一样), 用 PreConfigure 登记兼容级别、序列化器与存储。
+        // 换库换包与 UseXxxStorage 即可: Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql。
+        // 注意: SQLite 提供程序把这个参数当"数据库文件名"; 换成关系库时填真实连接串。
+        context.Services.PreConfigure<IGlobalConfiguration>(configuration =>
+            configuration
+                .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                .UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UseSQLiteStorage(sqliteConnectionString)
+                .UseFilter(
+                    new AutomaticRetryAttribute
                     {
-                        token.AccessTokenLifetime = TimeSpan.FromHours(8);
-                        token.RefreshTokenLifetime = TimeSpan.FromDays(7);
-                    };
-                });
+                        Attempts = 3,
+                        ExceptOn = [typeof(BusinessException)],
+                        //OnAttemptsExceeded = AttemptsExceededAction.Fail,
+                    }
+                )
+        );
+
+        // Hangfire 服务端参数: 队列、心跳、WorkerCount, 由 SnowHangfireModule 的 AddHangfireServer 统一执行。
+        context.Services.PreConfigure<BackgroundJobServerOptions>(options =>
+        {
+            options.HeartbeatInterval = TimeSpan.FromMilliseconds(10000);
+            options.WorkerCount = 100;
+        });
+
+        // Serilog 的输出目标、级别、Enrich 等全部由宿主给, SnowAspNetCoreSerilogModule 统一执行。
+        context.Services.PreConfigure<LoggerConfiguration>(loggerConfiguration =>
+        {
+            // MSSQL 表名与列结构由宿主决定; 示例沿用 SystemLog 表, 表需预先存在。
+            var columnOptions = new ColumnOptions();
+            var sinkOptions = new MSSqlServerSinkOptions
+            {
+                TableName = "SystemLog",
+                AutoCreateSqlTable = false,
             };
+
+            loggerConfiguration
+                .MinimumLevel.Error()
+                .Enrich.FromLogContext()
+                .WriteTo.Console()
+                .WriteTo.MSSqlServer(
+                    connectionString: context.Configuration.GetConnectionString("Log")
+                        ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Log。"),
+                    sinkOptions: sinkOptions,
+                    columnOptions: columnOptions
+                );
         });
     }
 
@@ -151,22 +229,13 @@ public sealed class MXERPModule : SnowModule
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        // 认证选项: 框架不读配置节, 由宿主绑定(与 Snow.Sample.Web 同形)。
-        Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
-
-        // Hangfire 的存储由宿主选: 框架不绑定任何存储库(与 ABP 一样), 用 Hangfire 自己的 AddHangfire 追加。
-        // 模块已经给过兼容级别与序列化器这些设置, 这里后加的存储排在后面, 持久化存储就盖掉默认值。
-        // 换库换包与 UseXxxStorage 即可: Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql。
-        // 注意: SQLite 提供程序把这个参数当"数据库文件名"(不是连接串), 相对路径还按进程工作目录解析 ——
-        // 从 IIS / 计划任务启动时库文件就跑到别处去了。以内容根为基准拼一次即可: 配成绝对路径时 Path.Combine 原样返回。
-        string hangfireDbPath = Path.Combine(
-            context.Services.GetHostingEnvironment().ContentRootPath,
-            context.Configuration.GetConnectionString("Sqlite")
-                ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Sqlite: Hangfire 需要持久化存储的位置(文件路径)。"));
-        Directory.CreateDirectory(Path.GetDirectoryName(hangfireDbPath)!);
-        context.Services.AddHangfire(configuration => configuration.UseSQLiteStorage(hangfireDbPath));
+        // 分布式锁: 与 ABP 一样, 框架包不带任何远程后端 —— 宿主自己引用 DistributedLock.Redis 并注册锁提供者。
+        context.Services.TryAddSingleton<IDistributedLockProvider>(
+            provider => new RedisDistributedSynchronizationProvider(
+                provider.GetRequiredService<IConnectionMultiplexer>().GetDatabase()
+            )
+        );
     }
-
 
     /// <inheritdoc />
     public override void OnApplicationInitialization(ApplicationInitializationContext context)
@@ -187,28 +256,25 @@ public sealed class MXERPModule : SnowModule
         //    要能读到链路标识, 所以排在 UseSnowCorrelationId 之内
         app.UseSnowSerilogEnrichers();
 
-        // 3) 登录态异常转 401/403: 必须在 UseAuthentication() 之前, 才能包住 JwtBearer 认证阶段抛出的令牌异常
-        app.UseSnowTokenExceptionHandling();
-
-        // 4) 路由: 后续限流与端点映射都依赖它先把 endpoint 解析出来
+        // 3) 路由: 后续限流与端点映射都依赖它先把 endpoint 解析出来
         app.UseRouting();
 
-        // 5) 限流: 必须在 UseRouting() 之后 —— 限流策略挂在端点元数据上, 路由之前读不到会静默失效
+        // 4) 限流: 必须在 UseRouting() 之后 —— 限流策略挂在端点元数据上, 路由之前读不到会静默失效
         app.UseSnowRateLimiting();
 
-        // 6) 认证
+        // 5) 认证
         app.UseAuthentication();
 
-        // 7) 授权
+        // 6) 授权
         app.UseAuthorization();
 
-        // 8) 后台作业仪表盘(/hangfire): 授权之后、端点之前 —— 终端分支, 早于授权就对匿名请求可见
+        // 7) 后台作业仪表盘(/hangfire): 授权之后、端点之前 —— 终端分支, 早于授权就对匿名请求可见
         app.UseSnowHangfireDashboard();
 
-        // 9) 工作流 HTTP 端点(/workflows): 同上, 终端分支, 落点必须在授权之后
+        // 8) 工作流 HTTP 端点(/workflows): 同上, 终端分支, 落点必须在授权之后
         app.UseSnowWorkflows();
 
-        // 10) 端点映射: 管道最后一步, 统一展开各模块登记的端点(含 OpenAPI / Scalar 文档)
+        // 9) 端点映射: 管道最后一步, 统一展开各模块登记的端点(含 OpenAPI / Scalar 文档)
         app.UseSnowEndpoints();
     }
 }

@@ -42,7 +42,7 @@ public class RetailOrderItem : DeletionAuditedEntity
     /// </summary>
     public long WarehouseId { get; private set; }
     /// <summary>
-    /// 度数类型
+    /// 度数类型(+/- 正散 / -/- 负散)
     /// </summary>
     public string DegreesType { get; private set; } = string.Empty;
     /// <summary>
@@ -139,7 +139,7 @@ public class RetailOrderItem : DeletionAuditedEntity
             throw new UserFriendlyException("一个眼只允许最多下1片!");
         }
 
-        EyeType = eyeType;
+        EyeType = eyeType.ToEnumName<EyeTypeEnum>("眼睛类型");
         SalesSpuId = salesSpuId;
         SalesSpuCode = salesSpuCode;
         CustomerSpuId = customerSpuId;
@@ -148,14 +148,7 @@ public class RetailOrderItem : DeletionAuditedEntity
         WarehouseId = warehouseId;
         Sph = sph;
         Cyl = cyl;
-        if (sph > 0)
-        {
-            DegreesType = nameof(DegreesTypeEnum.ZhengSan);
-        }
-        else
-        {
-            DegreesType = nameof(DegreesTypeEnum.FuSan);
-        }
+        DegreesType = DegreesTypeEnumExtensions.FromSph(sph).GetEnumDescription();
         Add = add;
         Diameter = diameter;
         Axis = axis;
@@ -174,7 +167,7 @@ public class RetailOrderItem : DeletionAuditedEntity
     /// </summary>
     internal void Modify(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? baseCurve, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
     {
-        EyeType = eyeType;
+        EyeType = eyeType.ToEnumName<EyeTypeEnum>("眼睛类型");
         SalesSpuId = salesSpuId;
         SalesSpuCode = salesSpuCode;
         CustomerSpuId = customerSpuId;
@@ -183,14 +176,7 @@ public class RetailOrderItem : DeletionAuditedEntity
         WarehouseId = warehouseId;
         Sph = sph;
         Cyl = cyl;
-        if (sph > 0)
-        {
-            DegreesType = nameof(DegreesTypeEnum.ZhengSan);
-        }
-        else
-        {
-            DegreesType = nameof(DegreesTypeEnum.FuSan);
-        }
+        DegreesType = DegreesTypeEnumExtensions.FromSph(sph).GetEnumDescription();
         Add = add;
         Diameter = diameter;
         Axis = axis;

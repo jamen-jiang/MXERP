@@ -147,7 +147,7 @@ public class PurchaseBatch : OrderAggregateRoot
     internal PurchaseBatch(string productType, long? purchasePlanId, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         PurchasePlanId = purchasePlanId;
         StoreId = storeId;
         CompanyId = companyId;
@@ -192,7 +192,7 @@ public class PurchaseBatch : OrderAggregateRoot
     internal PurchaseBatch(string productType, long departmentId, long companyId, string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         DepartmentId = departmentId;
         CompanyId = companyId;
         Remark = remark;

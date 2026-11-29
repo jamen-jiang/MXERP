@@ -1,5 +1,6 @@
 using Snow.Domain.Entities.Auditing;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.Attachments;
 
@@ -60,8 +61,8 @@ public class Attachment : AuditedAggregateRoot
     public Attachment(long? ownerId, string ownerType, string fileExtend, long fileSize)
     {
         OwnerId = ownerId;
-        OwnerType = ownerType;
-        FileExtend = (fileExtend ?? string.Empty).Replace(".", string.Empty).Trim();
+        OwnerType = ownerType.ToEnumName<AttachmentOwnerTypeEnum>("持有者类型");
+        FileExtend = fileExtend.Replace(".", string.Empty).Trim();
         FileSize = fileSize;
 
         string datePart = DateTime.Now.ToString("yyyyMMdd");
@@ -84,12 +85,12 @@ public class Attachment : AuditedAggregateRoot
     public Attachment(long? ownerId, string ownerType, string fileName, string fileExtend, long fileSize, string savePath, string basePath)
     {
         OwnerId = ownerId;
-        OwnerType = ownerType;
-        FileName = (fileName ?? string.Empty).Trim();
-        FileExtend = (fileExtend ?? string.Empty).Replace(".", string.Empty).Trim();
+        OwnerType = ownerType.ToEnumName<AttachmentOwnerTypeEnum>("持有者类型");
+        FileName = fileName.Trim();
+        FileExtend = fileExtend.Replace(".", string.Empty).Trim();
         FileSize = fileSize;
-        SavePath = (savePath ?? string.Empty).Trim();
-        BasePath = (basePath ?? string.Empty).Trim();
+        SavePath = savePath.Trim();
+        BasePath = basePath.Trim();
     }
 
     /// <summary>

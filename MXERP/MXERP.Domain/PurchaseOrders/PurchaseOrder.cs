@@ -175,7 +175,7 @@ public class PurchaseOrder : OrderAggregateRoot
         string? remark)
         : this()
     {
-        ProductType = productType;
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         RelationType = relationType;
         CompanyId = companyId;
         PositionId = positionId;

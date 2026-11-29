@@ -1,5 +1,6 @@
 using MXERP.Domain.Common;
 using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.ExternalOrderLogs;
 
@@ -108,7 +109,7 @@ public class ExternalOrderLog : LogAggregateRoot
         : base(userId, userName, startedOn, endedOn, elapsedMilliseconds, request, response, isSuccess, errorMessage, exception)
     {
         TraceId = traceId;
-        Type = type;
+        Type = type.ToEnumName<ExternalOrderLogTypeEnum>("类型");
         HKNumber = hkNumber;
         DocumentaryBarCode = documentaryBarCode;
         CustomerOrderNumber = customerOrderNumber;
