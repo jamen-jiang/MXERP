@@ -216,8 +216,10 @@ public sealed class MXERPModule : SnowModule
                 .Enrich.FromLogContext()
                 .WriteTo.Console()
                 .WriteTo.MSSqlServer(
-                    connectionString: context.Configuration.GetConnectionString("Log")
-                        ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Log。"),
+                    connectionString: context.Configuration.GetConnectionString("Default")
+                        ?? throw new InvalidOperationException(
+                            "缺少配置 ConnectionStrings:Default。"
+                        ),
                     sinkOptions: sinkOptions,
                     columnOptions: columnOptions
                 );
