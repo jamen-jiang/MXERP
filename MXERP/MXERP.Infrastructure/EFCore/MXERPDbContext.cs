@@ -1,73 +1,73 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using MXERP.Domain.Brands;
-using MXERP.Domain.Currencies;
-using MXERP.Domain.Units;
-using MXERP.Domain.TaxRates;
-using MXERP.Domain.Roles;
-using MXERP.Domain.Positions;
-using MXERP.Domain.Diameters;
-using MXERP.Domain.Jobs;
-using MXERP.Domain.Warehouses;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Departments;
-using MXERP.Domain.WorkSteps;
-using MXERP.Domain.Ranks;
-using MXERP.Domain.AuditLogs;
-using MXERP.Domain.CommandLogs;
-using MXERP.Domain.OperationLogs;
-using MXERP.Domain.SystemLogs;
-using MXERP.Domain.SignInLogs;
-using MXERP.Domain.Attachments;
-using MXERP.Domain.Emails;
-using MXERP.Domain.Dictionaries;
-using MXERP.Domain.Employees;
-using MXERP.Domain.Privileges;
 using MXERP.Domain.Apps;
-using MXERP.Domain.Companies;
-using MXERP.Domain.Stores;
-using MXERP.Domain.Posts;
-using MXERP.Domain.Users;
+using MXERP.Domain.Attachments;
 using MXERP.Domain.Attributes;
-using AttributeEntity = MXERP.Domain.Attributes.Attribute;
-using MXERP.Domain.Spus;
-using MXERP.Domain.Skus;
-using MXERP.Domain.SalesSpus;
-using MXERP.Domain.SalesSkus;
-using MXERP.Domain.SalesSpuOtherAssignItems;
-using MXERP.Domain.SpuBrands;
-using MXERP.Domain.SpuCompanies;
-using MXERP.Domain.Routings;
-using MXERP.Domain.SerialNumbers;
+using MXERP.Domain.AuditLogs;
+using MXERP.Domain.Brands;
+using MXERP.Domain.BulkOrderItems;
+using MXERP.Domain.BulkOrders;
+using MXERP.Domain.CommandLogs;
+using MXERP.Domain.Companies;
+using MXERP.Domain.Currencies;
 using MXERP.Domain.CustomerInvoiceTitleNumbers;
-using MXERP.Domain.EndProductCodeConfigs;
-using MXERP.Domain.Processes;
-using MXERP.Domain.RetailOrders;
-using MXERP.Domain.RetailOrderWorkSteps;
 using MXERP.Domain.CustomersSpus;
-using MXERP.Domain.TripleInvoices;
-using MXERP.Domain.LeaveStockBatches;
+using MXERP.Domain.Departments;
+using MXERP.Domain.Diameters;
+using MXERP.Domain.Dictionaries;
+using MXERP.Domain.Emails;
+using MXERP.Domain.Employees;
+using MXERP.Domain.EndProductCodeConfigs;
+using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.ExpressOrders;
+using MXERP.Domain.ExternalLeaveStockOrders;
 using MXERP.Domain.ExternalOrderLogs;
 using MXERP.Domain.ExternalRetailOrderTrackings;
-using MXERP.Domain.OrderEvents;
-using MXERP.Domain.ExternalLeaveStockOrders;
-using MXERP.Domain.PackingSlips;
+using MXERP.Domain.InventoryOrders;
+using MXERP.Domain.Jobs;
+using MXERP.Domain.LeaveStockBatches;
+using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.LeaveStockPlans;
-using MXERP.Domain.Stocks;
-using MXERP.Domain.PurchasePlans;
-using MXERP.Domain.BulkOrders;
-using MXERP.Domain.BulkOrderItems;
+using MXERP.Domain.LeaveWarehouseOrders;
+using MXERP.Domain.OperationLogs;
+using MXERP.Domain.OrderEvents;
+using MXERP.Domain.PackingSlips;
+using MXERP.Domain.Positions;
+using MXERP.Domain.Posts;
+using MXERP.Domain.Privileges;
+using MXERP.Domain.Processes;
 using MXERP.Domain.PurchaseBatches;
 using MXERP.Domain.PurchaseOrders;
-using MXERP.Domain.InventoryOrders;
+using MXERP.Domain.PurchasePlans;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using MXERP.Domain.Ranks;
+using MXERP.Domain.RetailOrders;
+using MXERP.Domain.RetailOrderWorkSteps;
+using MXERP.Domain.Roles;
+using MXERP.Domain.Routings;
+using MXERP.Domain.SalesSkus;
+using MXERP.Domain.SalesSpuOtherAssignItems;
+using MXERP.Domain.SalesSpus;
+using MXERP.Domain.SerialNumbers;
+using MXERP.Domain.SignInLogs;
+using MXERP.Domain.Skus;
+using MXERP.Domain.SpuBrands;
+using MXERP.Domain.SpuCompanies;
+using MXERP.Domain.Spus;
+using MXERP.Domain.Stocks;
+using MXERP.Domain.Stores;
+using MXERP.Domain.Suppliers;
+using MXERP.Domain.SystemLogs;
+using MXERP.Domain.TaxRates;
+using MXERP.Domain.TripleInvoices;
+using MXERP.Domain.Units;
+using MXERP.Domain.Users;
+using MXERP.Domain.Warehouses;
 using MXERP.Domain.Works;
-using MXERP.Domain.LeaveWarehouseOrders;
-using MXERP.Domain.EnterStockOrders;
-using MXERP.Domain.LeaveStockOrders;
+using MXERP.Domain.WorkSteps;
 using Snow.EntityFrameworkCore;
+using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 
 namespace MXERP.Infrastructure.EFCore;
 
@@ -76,6 +76,7 @@ namespace MXERP.Infrastructure.EFCore;
 /// <para>表名/列类型/索引等细项走 Fluent 配置(见 Configurations/), 不写数据注解;
 /// 审计字段与软删除过滤由 SnowDbContext 统一处理, 这里不重复。</para>
 /// </summary>
+[ConnectionStringName("Default")]
 public class MXERPDbContext : SnowDbContext
 {
     /// <summary>
@@ -83,9 +84,7 @@ public class MXERPDbContext : SnowDbContext
     /// </summary>
     /// <param name="options">EF Core 选项</param>
     public MXERPDbContext(DbContextOptions<MXERPDbContext> options)
-        : base(options)
-    {
-    }
+        : base(options) { }
 
     /// <summary>
     /// 品牌
@@ -315,7 +314,8 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 销售产品其他分配项
     /// </summary>
-    public DbSet<SalesSpuOtherAssignItem> SalesSpuOtherAssignItems => Set<SalesSpuOtherAssignItem>();
+    public DbSet<SalesSpuOtherAssignItem> SalesSpuOtherAssignItems =>
+        Set<SalesSpuOtherAssignItem>();
 
     /// <summary>
     /// 产品品牌
@@ -345,7 +345,8 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 客户票号
     /// </summary>
-    public DbSet<CustomerInvoiceTitleNumber> CustomerInvoiceTitleNumbers => Set<CustomerInvoiceTitleNumber>();
+    public DbSet<CustomerInvoiceTitleNumber> CustomerInvoiceTitleNumbers =>
+        Set<CustomerInvoiceTitleNumber>();
 
     /// <summary>
     /// 成品代码配置
@@ -400,12 +401,14 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 出库批次工序
     /// </summary>
-    public DbSet<LeaveStockBatchWorkStep> LeaveStockBatchWorkSteps => Set<LeaveStockBatchWorkStep>();
+    public DbSet<LeaveStockBatchWorkStep> LeaveStockBatchWorkSteps =>
+        Set<LeaveStockBatchWorkStep>();
 
     /// <summary>
     /// 出库批次跟踪
     /// </summary>
-    public DbSet<LeaveStockBatchTracking> LeaveStockBatchTrackings => Set<LeaveStockBatchTracking>();
+    public DbSet<LeaveStockBatchTracking> LeaveStockBatchTrackings =>
+        Set<LeaveStockBatchTracking>();
 
     /// <summary>
     /// 出库计划
@@ -440,7 +443,8 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 外部散镜订单跟踪
     /// </summary>
-    public DbSet<ExternalRetailOrderTracking> ExternalRetailOrderTrackings => Set<ExternalRetailOrderTracking>();
+    public DbSet<ExternalRetailOrderTracking> ExternalRetailOrderTrackings =>
+        Set<ExternalRetailOrderTracking>();
 
     /// <summary>
     /// 采购计划
@@ -480,12 +484,14 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 外部出库单
     /// </summary>
-    public DbSet<ExternalLeaveStockOrder> ExternalLeaveStockOrders => Set<ExternalLeaveStockOrder>();
+    public DbSet<ExternalLeaveStockOrder> ExternalLeaveStockOrders =>
+        Set<ExternalLeaveStockOrder>();
 
     /// <summary>
     /// 外部出库单跟踪
     /// </summary>
-    public DbSet<ExternalLeaveStockOrderTracking> ExternalLeaveStockOrderTrackings => Set<ExternalLeaveStockOrderTracking>();
+    public DbSet<ExternalLeaveStockOrderTracking> ExternalLeaveStockOrderTrackings =>
+        Set<ExternalLeaveStockOrderTracking>();
 
     /// <summary>
     /// 批量订单
@@ -540,12 +546,14 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 申购单
     /// </summary>
-    public DbSet<PurchaseRequisitionOrder> PurchaseRequisitionOrders => Set<PurchaseRequisitionOrder>();
+    public DbSet<PurchaseRequisitionOrder> PurchaseRequisitionOrders =>
+        Set<PurchaseRequisitionOrder>();
 
     /// <summary>
     /// 申购单项
     /// </summary>
-    public DbSet<PurchaseRequisitionOrderItem> PurchaseRequisitionOrderItems => Set<PurchaseRequisitionOrderItem>();
+    public DbSet<PurchaseRequisitionOrderItem> PurchaseRequisitionOrderItems =>
+        Set<PurchaseRequisitionOrderItem>();
 
     /// <summary>
     /// 工作
@@ -565,7 +573,8 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 出仓单项
     /// </summary>
-    public DbSet<LeaveWarehouseOrderItem> LeaveWarehouseOrderItems => Set<LeaveWarehouseOrderItem>();
+    public DbSet<LeaveWarehouseOrderItem> LeaveWarehouseOrderItems =>
+        Set<LeaveWarehouseOrderItem>();
 
     /// <summary>
     /// 入库单
@@ -580,7 +589,8 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 入库单关联
     /// </summary>
-    public DbSet<EnterStockOrderRelation> EnterStockOrderRelations => Set<EnterStockOrderRelation>();
+    public DbSet<EnterStockOrderRelation> EnterStockOrderRelations =>
+        Set<EnterStockOrderRelation>();
 
     /// <summary>
     /// 出库单
@@ -595,7 +605,8 @@ public class MXERPDbContext : SnowDbContext
     /// <summary>
     /// 出库单关联
     /// </summary>
-    public DbSet<LeaveStockOrderRelation> LeaveStockOrderRelations => Set<LeaveStockOrderRelation>();
+    public DbSet<LeaveStockOrderRelation> LeaveStockOrderRelations =>
+        Set<LeaveStockOrderRelation>();
 
     /// <inheritdoc />
     protected override void ConfigureByConvention(ModelBuilder modelBuilder)
@@ -611,7 +622,9 @@ public class MXERPDbContext : SnowDbContext
                 if (clrType.IsEnum)
                 {
                     Type converterType = typeof(EnumToStringConverter<>).MakeGenericType(clrType);
-                    property.SetValueConverter((ValueConverter)Activator.CreateInstance(converterType)!);
+                    property.SetValueConverter(
+                        (ValueConverter)Activator.CreateInstance(converterType)!
+                    );
                 }
             }
         }

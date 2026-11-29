@@ -115,12 +115,31 @@ public sealed class MXERPModule : SnowModule
             // 需要指定生命周期时: options.AddOpenBehavior(typeof(LoggingBehavior<,>), ServiceLifetime.Scoped);
             // 只对某一个封闭类型生效时: options.Behaviors.Add(new SnowMessagingBehavior(typeof(LoggingBehavior<GetUserQuery, string>), ServiceLifetime.Transient));
         });
+        Configure<SnowDbContextOptions>(options => options.UseSqlServer());
         // ==== Elsa: 全部配置由宿主通过 PreConfigure<IModule> 给, 框架模块只保留最小内置特性 ====
         // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
         string sqliteConnectionString = context.Configuration.GetConnectionString("SQLite")
             ?? throw new InvalidOperationException(
                 "缺少配置 ConnectionStrings:SQLite: Elsa 需要持久化存储的位置(文件路径或连接串)。"
             );
+
+        // Elsa 与 Hangfire 共用一个 SQLite 库, 但两个消费方对参数的解析方式不同:
+        //   ① Elsa(Dapper + FluentMigrator) 走 Microsoft.Data.Sqlite, 认 "Data Source=..." 连接串;
+        //   ② Hangfire.Storage.SQLite 走 sqlite-net-pcl, 把参数当裸文件名, 直接给连接串会 CannotOpen。
+        // 两者都把相对路径按"进程工作目录"解析(不是内容根), 从 IIS / 计划任务 / 别的目录启动时库文件会跑到别处,
+        // 所以这里统一取出 DataSource 并按内容根补成绝对路径, 再各自拼回需要的形态。
+        SqliteConnectionStringBuilder sqliteDatabase = new(sqliteConnectionString);
+
+        if (!Path.IsPathRooted(sqliteDatabase.DataSource))
+        {
+            sqliteDatabase.DataSource = Path.Combine(
+                context.Services.GetHostingEnvironment().ContentRootPath,
+                sqliteDatabase.DataSource
+            );
+        }
+
+        // sqlite 不会自动建目录: 目录不存在时连接直接 CannotOpen。
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(sqliteDatabase.DataSource)!);
 
         context.Services.PreConfigure<IModule>(elsa =>
         {
@@ -132,13 +151,13 @@ public sealed class MXERPModule : SnowModule
             elsa.UseDapper(dapper =>
             {
                 dapper.DbConnectionProvider = _ => new SqliteDbConnectionProvider(
-                    sqliteConnectionString
+                    sqliteDatabase.ToString()
                 );
                 dapper.UseMigrations(migrations =>
                     migrations.ConfigureRunner = runner =>
                         runner
                             .AddSQLite()
-                            .WithGlobalConnectionString(sqliteConnectionString)
+                            .WithGlobalConnectionString(sqliteDatabase.ToString())
                             .WithMigrationsIn(
                                 typeof(Elsa.Persistence.Dapper.Migrations.Identity.Initial).Assembly
                             )
@@ -168,6 +187,8 @@ public sealed class MXERPModule : SnowModule
                 // 令牌: 签名密钥不配就用 Elsa 的默认值, 这里用代码改有效期。
                 identity.TokenOptions = token =>
                 {
+                    // 签发 JWT 必须有密钥: 不给就抛 "No signing key configured", 登录端点直接 500。
+                    token.SigningKey = "mxerp-elsa-signing-key-please-change-0123456789";
                     token.AccessTokenLifetime = TimeSpan.FromHours(8);
                     token.RefreshTokenLifetime = TimeSpan.FromDays(7);
                 };
@@ -176,13 +197,12 @@ public sealed class MXERPModule : SnowModule
 
         // Hangfire 的配置全由宿主给: 框架不绑定任何存储库(与 ABP 一样), 用 PreConfigure 登记兼容级别、序列化器与存储。
         // 换库换包与 UseXxxStorage 即可: Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql。
-        // 注意: SQLite 提供程序把这个参数当"数据库文件名"; 换成关系库时填真实连接串。
         context.Services.PreConfigure<IGlobalConfiguration>(configuration =>
             configuration
                 .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
                 .UseSimpleAssemblyNameTypeSerializer()
                 .UseRecommendedSerializerSettings()
-                .UseSQLiteStorage(sqliteConnectionString)
+                .UseSQLiteStorage(sqliteDatabase.DataSource)
                 .UseFilter(
                     new AutomaticRetryAttribute
                     {
