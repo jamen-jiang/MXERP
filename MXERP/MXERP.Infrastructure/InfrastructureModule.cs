@@ -30,13 +30,6 @@ public sealed class InfrastructureModule : SnowModule
 
                 // 一次查询带多个集合导航时, 拆成多条 SQL 而不是一条笛卡尔积大 SQL(避免数据量放大)。
                 sqlServer.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-
-                // 瞬时故障(连接抖动/死锁)自动重试: 3 次, 退避上限 5s。注意: 与手动事务组合时要自己保证幂等。
-                sqlServer.EnableRetryOnFailure(
-                    maxRetryCount: 3,
-                    maxRetryDelay: TimeSpan.FromSeconds(5),
-                    errorNumbersToAdd: null
-                );
             })
         );
     }

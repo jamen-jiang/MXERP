@@ -206,7 +206,12 @@ public sealed class MXERPModule : SnowModule
                     new AutomaticRetryAttribute
                     {
                         Attempts = 3,
-                        ExceptOn = [typeof(BusinessException)],
+                        ExceptOn =
+                        [
+                            typeof(BusinessException),
+                            typeof(EntityNotFoundException),
+                            typeof(UserFriendlyException),
+                        ],
                         //OnAttemptsExceeded = AttemptsExceededAction.Fail,
                     }
                 )
