@@ -49,8 +49,6 @@ public sealed class GetAttributeByIdQueryHandler : IQueryHandler<GetAttributeByI
     /// <inheritdoc />
     public async Task<AttributeDto> HandleAsync(GetAttributeByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("属性不存在!");
     }
 }

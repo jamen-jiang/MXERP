@@ -6,9 +6,13 @@
     <PackageReference Include="Snow.Guids" />
     <PackageReference Include="Snow.Core" />
     <PackageReference Include="Snow.Messaging" />
+    <PackageReference Include="Snow.ObjectMapping" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Ftping" />
     <PackageReference Include="Snow.Emailing" />
+    <PackageReference Include="Snow.DistributedLocking" />
+    <PackageReference Include="Snow.Uow" />
+    <PackageReference Include="ClosedXML" />
   </ItemGroup>
 
   <ItemGroup>

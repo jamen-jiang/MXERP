@@ -85,8 +85,6 @@ public sealed class DiameterController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddDiameterCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -101,8 +99,6 @@ public sealed class DiameterController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyDiameterCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -131,8 +127,6 @@ public sealed class DiameterController : ApiControllerBase
     [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
-        ArgumentNullException.ThrowIfNull(ids);
-
         foreach (long id in ids)
         {
             await _commandBus.SendAsync(new RemoveDiameterCommand(id));

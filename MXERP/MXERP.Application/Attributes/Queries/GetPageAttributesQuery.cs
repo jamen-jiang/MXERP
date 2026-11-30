@@ -48,8 +48,6 @@ public sealed class GetPageAttributesQueryHandler : IQueryHandler<GetPageAttribu
     /// <inheritdoc />
     public Task<PagedResultDto<AttributeDto>> HandleAsync(GetPageAttributesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

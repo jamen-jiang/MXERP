@@ -68,8 +68,6 @@ public sealed class DictionaryController : ApiControllerBase
     [HttpPost]
     public Task Add([FromBody] AddDictionaryCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -83,8 +81,6 @@ public sealed class DictionaryController : ApiControllerBase
     [HttpPut]
     public Task Modify([FromBody] ModifyDictionaryCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -98,8 +94,6 @@ public sealed class DictionaryController : ApiControllerBase
     [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
-        ArgumentNullException.ThrowIfNull(ids);
-
         foreach (long id in ids)
         {
             await _commandBus.SendAsync(new RemoveDictionaryCommand(id));

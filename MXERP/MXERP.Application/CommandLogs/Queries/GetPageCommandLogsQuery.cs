@@ -73,8 +73,6 @@ public sealed class GetPageCommandLogsQueryHandler : IQueryHandler<GetPageComman
     /// <inheritdoc />
     public Task<PagedResultDto<CommandLogDto>> HandleAsync(GetPageCommandLogsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

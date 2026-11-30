@@ -41,11 +41,9 @@ public sealed class DiameterService
     /// <returns>表示导入过程的任务</returns>
     public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(stream);
-
         List<DiameterImportFormat> rows = _excelAccessor.ReadExcel<DiameterImportFormat>(stream, HeaderRowCount);
 
-        StringBuilder message = new();
+        var message = new StringBuilder();
         int rowNumber = FirstDataRowNumber;
 
         foreach (DiameterImportFormat row in rows)

@@ -49,8 +49,6 @@ public sealed class GetEmailByIdQueryHandler : IQueryHandler<GetEmailByIdQuery, 
     /// <inheritdoc />
     public async Task<EmailDto> HandleAsync(GetEmailByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         EmailDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
 
         return response ?? throw new ApiException("邮件不存在!");

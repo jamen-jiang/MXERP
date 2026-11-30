@@ -38,8 +38,6 @@ public sealed class GetDepartmentsQueryHandler : IQueryHandler<GetDepartmentsQue
     /// <inheritdoc />
     public Task<List<DepartmentDto>> HandleAsync(GetDepartmentsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetListAsync(query, cancellationToken);
     }
 }

@@ -16,8 +16,8 @@ namespace MXERP.Infrastructure.Brands;
 /// <para>投影用 Mapster 的 <c>ProjectToType</c>: 成员按名称自动对齐(领域基类的 CreatorId/Creator/CreationTime/LastModifierId/
 /// LastModifier/LastModificationTime 与 <see cref="AuditedEntityDto"/> 同名), 所以不再手写 ToDto —— 加了字段也不用改这里。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>), 与 BookAppService 示例一致。</para>
-/// <para>注意 <c>ProjectToType</c> 只按成员名对齐, 不套 <c>TypeAdapterConfig</c> 里 <c>NewConfig</c> 声明的自定义规则;
-/// 要改映射就在 SnowMapsterProfile 里改, 前提是规则能被 EF 翻译成 SQL。</para>
+/// <para>投影走 Mapster 的 <c>ProjectToType</c>: 没有声明映射的类型按成员名对齐; 需要改映射就在本程序集的
+/// <see cref="IRegister"/> 实现里声明(<c>ForType</c> 链式), 前提是规则能被 EF 翻译成 SQL。</para>
 /// </summary>
 [ScopedService]
 public class BrandQueryService : IBrandQueryService
@@ -59,8 +59,6 @@ public class BrandQueryService : IBrandQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<BrandDto>> GetPageAsync(GetPageBrandsQuery query, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         IQueryable<Brand> queryable = await _brandRepository.GetQueryableAsync();
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支

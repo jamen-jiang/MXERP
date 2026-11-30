@@ -1,4 +1,6 @@
 using MXERP.Domain.Diameters;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -43,10 +45,9 @@ public sealed class MarkDefaultDiameterCommandHandler : ICommandHandler<MarkDefa
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Diameter, "command.Id")]
     public async Task HandleAsync(MarkDefaultDiameterCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         MarkDefaultResult result = await _domainService.MarkDefaultAsync(command.Id, cancellationToken);
 
         // 1. 保存旧默认(如果有)

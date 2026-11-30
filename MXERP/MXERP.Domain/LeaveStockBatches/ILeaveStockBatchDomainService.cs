@@ -1,3 +1,5 @@
+using MXERP.Domain.Common.Contracts;
+
 namespace MXERP.Domain.LeaveStockBatches;
 
 /// <summary>
@@ -33,4 +35,50 @@ public interface ILeaveStockBatchDomainService
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>任务</returns>
     Task SyncLeaveStockBatchWorkStepsAsync(LeaveStockBatch leaveStockBatch, IEnumerable<long>? workStepIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 从采购批次生成出库批次（按指定Sku明细）
+    /// </summary>
+    /// <param name="purchaseBatchId">采购批次Id</param>
+    /// <param name="remark">备注（可空）</param>
+    /// <param name="skuInfos">Sku明细</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次列表</returns>
+    Task<List<LeaveStockBatch>> GenerateFromPurchaseBatchAsync(long purchaseBatchId, string? remark, IReadOnlyCollection<SkuInfoData> skuInfos, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 从采购批次自动生成出库批次（数据取自采购批次项）
+    /// </summary>
+    /// <param name="purchaseBatchId">采购批次Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次列表</returns>
+    Task<List<LeaveStockBatch>> GenerateFromPurchaseBatchAsync(long purchaseBatchId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 从已审核申购单生成出库批次
+    /// </summary>
+    /// <param name="purchaseRequisitionOrderId">申购单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次, 无出库计划时返回 null</returns>
+    /// <summary>
+    /// 更新出库批次明细的出库数量(含冲销到零的跨聚合校验)
+    /// </summary>
+    /// <param name="leaveStockBatch">出库批次</param>
+    /// <param name="itemId">出库批次项Id</param>
+    /// <param name="qty">出库数量增量</param>
+    /// <param name="userId">操作人Id</param>
+    /// <param name="userName">操作人名称</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    Task UpdateLeaveStockQtyAsync(LeaveStockBatch leaveStockBatch, long itemId, double qty, long userId, string userName, CancellationToken cancellationToken = default);
+
+    Task<LeaveStockBatch?> GenerateFromCheckPurchaseRequisitionOrderAsync(long purchaseRequisitionOrderId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 从批量订单项生成出库批次
+    /// </summary>
+    /// <param name="bulkOrderItemId">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次列表</returns>
+    Task<List<LeaveStockBatch>> GenerateFromBulkOrderItemAsync(long bulkOrderItemId, CancellationToken cancellationToken = default);
 }

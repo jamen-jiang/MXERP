@@ -73,8 +73,6 @@ public sealed class AddDictionaryCommandHandler : ICommandHandler<AddDictionaryC
     /// <inheritdoc />
     public async Task HandleAsync(AddDictionaryCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         // 1. 工厂创建聚合根(内部校验类型/名称唯一)
         Dictionary model = await _factory.CreateAsync(command.Category, command.Name, command.Remark, cancellationToken);
 

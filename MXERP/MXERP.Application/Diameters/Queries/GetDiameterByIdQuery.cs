@@ -42,8 +42,6 @@ public sealed class GetDiameterByIdQueryHandler : IQueryHandler<GetDiameterByIdQ
     /// <inheritdoc />
     public async Task<DiameterDto> HandleAsync(GetDiameterByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
             ?? throw new ApiException("直径不存在!");
     }

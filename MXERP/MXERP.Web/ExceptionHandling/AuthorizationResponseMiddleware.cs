@@ -38,8 +38,6 @@ public sealed class AuthorizationResponseMiddleware
     /// <param name="context">HTTP 上下文</param>
     public async Task InvokeAsync(HttpContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         await _next(context);
 
         // 已经写出内容(或本来就是 200)就不要动它

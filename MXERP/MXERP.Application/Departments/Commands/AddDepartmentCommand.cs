@@ -128,8 +128,6 @@ public sealed class AddDepartmentCommandHandler : ICommandHandler<AddDepartmentC
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddDepartmentCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         // 1. 通过领域服务创建部门(内部算 level + 递归子部门)
         DepartmentGenerateResult result = await _domainService.CreateAsync(
             command.CompanyId,

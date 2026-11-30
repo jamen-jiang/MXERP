@@ -81,8 +81,6 @@ public sealed class UnitController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddUnitCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -97,8 +95,6 @@ public sealed class UnitController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyUnitCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 

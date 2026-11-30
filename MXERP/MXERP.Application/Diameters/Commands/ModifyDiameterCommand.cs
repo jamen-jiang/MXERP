@@ -1,4 +1,6 @@
 using MXERP.Domain.Diameters;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -49,10 +51,9 @@ public sealed class ModifyDiameterCommandHandler : ICommandHandler<ModifyDiamete
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Diameter, "command.Id")]
     public async Task<long> HandleAsync(ModifyDiameterCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         // 与 Java 一致: 直径只能改颜色与备注, size 不动(领域服务内部校验颜色唯一)
         Diameter diameter = await _domainService.ModifyAsync(command.Id, command.Color, command.Remark, cancellationToken);
 

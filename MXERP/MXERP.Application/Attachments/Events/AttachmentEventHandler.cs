@@ -110,7 +110,7 @@ public sealed class AttachmentEventHandler :
                 throw new ApiException("文件格式错误");
             }
 
-            Attachment attachment = new(ownerId, ownerType, fileExtend, item.Value.LongLength);
+            var attachment = new Attachment(ownerId, ownerType, fileExtend, item.Value.LongLength);
             await using (MemoryStream stream = new(item.Value, writable: false))
             {
                 await _ftpClient.UploadAsync(stream, attachment.SavePath, overwrite: true, cancellationToken);
@@ -160,7 +160,7 @@ public sealed class AttachmentEventHandler :
             if (attachment.OwnerId is not null && (attachment.OwnerId != ownerId || attachment.OwnerType != ownerType))
             {
                 // 已被别的归属占用: 复制一条新记录, 原记录不动
-                Attachment copy = new(ownerId, ownerType, attachment.FileName, attachment.FileExtend, attachment.FileSize, attachment.SavePath, attachment.BasePath);
+                var copy = new Attachment(ownerId, ownerType, attachment.FileName, attachment.FileExtend, attachment.FileSize, attachment.SavePath, attachment.BasePath);
                 await _attachmentRepository.InsertAsync(copy, autoSave: true, cancellationToken);
                 continue;
             }

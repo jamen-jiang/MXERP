@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Dictionaries;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Dictionaries.Commands;
@@ -41,10 +43,9 @@ public sealed class RemoveDictionaryCommandHandler : ICommandHandler<RemoveDicti
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Dictionary, "command.Id")]
     public async Task HandleAsync(RemoveDictionaryCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Dictionary model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException($"字典{command.Id}不存在!");
 

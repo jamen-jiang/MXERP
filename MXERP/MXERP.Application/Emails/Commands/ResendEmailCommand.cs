@@ -48,8 +48,6 @@ public sealed class ResendEmailCommandHandler : ICommandHandler<ResendEmailComma
     /// <inheritdoc />
     public async Task HandleAsync(ResendEmailCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         foreach (long id in command.Ids)
         {
             // 附件随聚合一起取: 重发要把原始附件重新挂上
@@ -62,7 +60,7 @@ public sealed class ResendEmailCommandHandler : ICommandHandler<ResendEmailComma
             Exception? exception = null;
             try
             {
-                EmailMessage message = new()
+                var message = new EmailMessage()
                 {
                     Subject = model.Subject,
                     HtmlBody = model.Content,

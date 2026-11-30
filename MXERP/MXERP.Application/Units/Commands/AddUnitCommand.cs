@@ -68,8 +68,6 @@ public sealed class AddUnitCommandHandler : ICommandHandler<AddUnitCommand, long
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddUnitCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         UnitEntity unit = await _factory.CreateAsync(command.Code, command.Name, command.Sort, command.Remark, cancellationToken);
 
         await _repository.InsertAsync(unit, autoSave: true, cancellationToken: cancellationToken);

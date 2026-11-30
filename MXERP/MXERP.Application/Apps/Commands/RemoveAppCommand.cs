@@ -1,4 +1,6 @@
 using MXERP.Domain.Apps;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Apps.Commands;
@@ -45,10 +47,9 @@ public sealed class RemoveAppCommandHandler : ICommandHandler<RemoveAppCommand>
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.App, "command.Id")]
     public async Task HandleAsync(RemoveAppCommand command, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         List<App> list = await _domainService.RemoveWithChildrenAsync(command.Id, cancellationToken);
 
         foreach (App item in list)

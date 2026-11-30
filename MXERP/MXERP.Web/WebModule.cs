@@ -23,8 +23,6 @@ public sealed class WebModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         // 前端(alova)直接读 data.status / data.message, 是大小写敏感的, 必须显式 camelCase。
         // Snow 的 AddSnowJson 只配了转换器, 没有命名策略。
         context.Services.Configure<JsonOptions>(options =>

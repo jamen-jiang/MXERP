@@ -105,6 +105,81 @@ public class SkuInfoDto
     public decimal Price { get; set; }
 
     /// <summary>
+    /// 冻结库存数量
+    /// </summary>
+    public double? FreezeQty { get; set; }
+
+    /// <summary>
+    /// 上限库存数量
+    /// </summary>
+    public double? UpperLimitQty { get; set; }
+
+    /// <summary>
+    /// 下限库存数量
+    /// </summary>
+    public double? LowerLimitQty { get; set; }
+
+    /// <summary>
+    /// 已入库数量
+    /// </summary>
+    public double? EnterStockQty { get; set; }
+
+    /// <summary>
+    /// 已出货数量
+    /// </summary>
+    public double? LeaveStockQty { get; set; }
+
+    /// <summary>
+    /// 已采购数量
+    /// </summary>
+    public double? PurchaseQty { get; set; }
+
+    /// <summary>
+    /// 盘盈数量
+    /// </summary>
+    public double? ProfitQty { get; set; }
+
+    /// <summary>
+    /// 盘亏数量
+    /// </summary>
+    public double? LossQty { get; set; }
+
+    /// <summary>
+    /// 抽仓数量
+    /// </summary>
+    public double? DeductQty { get; set; }
+
+    /// <summary>
+    /// 订购数量
+    /// </summary>
+    public double? CustomizedQty { get; set; }
+
+    /// <summary>
+    /// 欠数
+    /// </summary>
+    public double? OweQty { get; set; }
+
+    /// <summary>
+    /// 实际库存
+    /// </summary>
+    public double? ActualQty { get; set; }
+
+    /// <summary>
+    /// 冲销数量
+    /// </summary>
+    public double? ReversalQty { get; set; }
+
+    /// <summary>
+    /// 待出货数量
+    /// </summary>
+    public double? PendingLeaveStockQty { get; set; }
+
+    /// <summary>
+    /// 可出货数量
+    /// </summary>
+    public double? CanLeaveStockQty { get; set; }
+
+    /// <summary>
     /// 产品属性值
     /// </summary>
     public SortedDictionary<string, object?>? SpuAttributes { get; set; }

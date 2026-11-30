@@ -42,8 +42,6 @@ public sealed class GetCurrencyByIdQueryHandler : IQueryHandler<GetCurrencyByIdQ
     /// <inheritdoc />
     public async Task<CurrencyDto> HandleAsync(GetCurrencyByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
             ?? throw new ApiException("币种不存在!");
     }

@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.TaxRates;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.TaxRates.Commands;
@@ -49,10 +51,9 @@ public sealed class ModifyTaxRateCommandHandler : ICommandHandler<ModifyTaxRateC
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.TaxRate, "command.Id")]
     public async Task<long> HandleAsync(ModifyTaxRateCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         TaxRate taxRate = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException("税率不存在!");
 

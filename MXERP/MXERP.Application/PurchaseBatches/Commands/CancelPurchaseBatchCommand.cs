@@ -1,0 +1,67 @@
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
+using MXERP.Common.Exceptions;
+using MXERP.Domain.PurchaseBatches;
+using Snow.Messaging;
+using Snow.Security.Users;
+
+namespace MXERP.Application.PurchaseBatches.Commands;
+
+/// <summary>
+/// 取消采购批次命令: 对应 Java 侧 CancelPurchaseBatchCommand
+/// </summary>
+public sealed class CancelPurchaseBatchCommand : ICommand
+{
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="id">采购批次Id</param>
+    /// <param name="remark">备注(可空)</param>
+    public CancelPurchaseBatchCommand(long id, string? remark)
+    {
+        Id = id;
+        Remark = remark;
+    }
+
+    /// <summary>
+    /// 采购批次Id
+    /// </summary>
+    public long Id { get; private set; }
+
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
+    public string? Remark { get; private set; }
+}
+
+/// <summary>
+/// 取消采购批次命令处理器
+/// </summary>
+public sealed class CancelPurchaseBatchCommandHandler : ICommandHandler<CancelPurchaseBatchCommand>
+{
+    private readonly IPurchaseBatchRepository _repository;
+    private readonly ICurrentUser _currentUser;
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="repository">采购批次仓储</param>
+    /// <param name="currentUser">当前用户</param>
+    public CancelPurchaseBatchCommandHandler(IPurchaseBatchRepository repository, ICurrentUser currentUser)
+    {
+        _repository = repository;
+        _currentUser = currentUser;
+    }
+
+    /// <inheritdoc />
+    [DistributedLock(EntityConst.PurchaseBatch, "command.Id")]
+    public async Task HandleAsync(CancelPurchaseBatchCommand command, CancellationToken cancellationToken = default)
+    {
+        PurchaseBatch model = await _repository.FindAsync(command.Id, true, cancellationToken)
+            ?? throw new ApiException($"采购批次:{command.Id}不存在!");
+
+        model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
+        await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
+    }
+}
+

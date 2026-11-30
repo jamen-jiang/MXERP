@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using MXERP.Application.Common.Locking;
 using MXERP.Application.Config;
 using MXERP.Domain;
 using Snow.EventBus;
@@ -20,7 +22,9 @@ public sealed class ApplicationModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
+        // 分布式锁 AOP: 标了 [DistributedLock] 的处理器由 DistributedLockInterceptor 代理。
+        // 与 SnowUowModule / SnowValidationModule 同构 —— 谁提供能力谁接线, 业务侧只标特性。
+        context.Services.OnRegistered<DistributedLockAttribute, DistributedLockInterceptor>();
 
         // 事件总线同样按显式程序集扫描订阅者: 不配就没有任何订阅者。
         Configure<SnowEventBusOptions>(options =>

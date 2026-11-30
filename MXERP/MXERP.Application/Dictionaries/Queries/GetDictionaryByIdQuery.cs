@@ -49,8 +49,6 @@ public sealed class GetDictionaryByIdQueryHandler : IQueryHandler<GetDictionaryB
     /// <inheritdoc />
     public async Task<DictionaryDto> HandleAsync(GetDictionaryByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         DictionaryDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         return dto ?? throw new ApiException("字典不存在!");
     }

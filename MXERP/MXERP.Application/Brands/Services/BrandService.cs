@@ -47,11 +47,9 @@ public sealed class BrandService
     /// <returns>表示导入过程的任务</returns>
     public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(stream);
-
         List<BrandImportFormat> rows = _excelAccessor.ReadExcel<BrandImportFormat>(stream, HeaderRowCount);
 
-        StringBuilder messageBuilder = new();
+        var messageBuilder = new StringBuilder();
 
         for (int index = 0; index < rows.Count; index++)
         {

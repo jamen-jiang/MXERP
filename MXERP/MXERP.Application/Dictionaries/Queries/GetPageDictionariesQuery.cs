@@ -38,8 +38,6 @@ public sealed class GetPageDictionariesQueryHandler : IQueryHandler<GetPageDicti
     /// <inheritdoc />
     public Task<PagedResultDto<DictionaryDto>> HandleAsync(GetPageDictionariesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

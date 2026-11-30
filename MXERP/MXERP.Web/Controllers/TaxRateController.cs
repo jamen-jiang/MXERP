@@ -81,8 +81,6 @@ public sealed class TaxRateController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddTaxRateCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -97,8 +95,6 @@ public sealed class TaxRateController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyTaxRateCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 

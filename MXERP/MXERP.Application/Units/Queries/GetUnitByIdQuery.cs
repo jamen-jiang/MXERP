@@ -42,8 +42,6 @@ public sealed class GetUnitByIdQueryHandler : IQueryHandler<GetUnitByIdQuery, Un
     /// <inheritdoc />
     public async Task<UnitDto> HandleAsync(GetUnitByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
             ?? throw new ApiException("单位不存在!");
     }

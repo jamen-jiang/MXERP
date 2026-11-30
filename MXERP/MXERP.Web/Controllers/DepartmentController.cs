@@ -80,8 +80,6 @@ public sealed class DepartmentController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddDepartmentCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -96,8 +94,6 @@ public sealed class DepartmentController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyDepartmentCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 

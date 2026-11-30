@@ -83,8 +83,6 @@ public sealed class GetPageExternalOrderLogsQueryHandler : IQueryHandler<GetPage
     /// <inheritdoc />
     public Task<PagedResultDto<ExternalOrderLogDto>> HandleAsync(GetPageExternalOrderLogsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

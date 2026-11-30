@@ -56,8 +56,6 @@ public class TaxRateQueryService : ITaxRateQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<TaxRateDto>> GetPageAsync(GetPageTaxRatesQuery query, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         IQueryable<TaxRate> queryable = await _taxRateRepository.GetQueryableAsync();
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支

@@ -236,9 +236,7 @@ public sealed class AddExternalOrderLogCommandHandler : ICommandHandler<AddExter
     /// <inheritdoc />
     public async Task HandleAsync(AddExternalOrderLogCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
-        ExternalOrderLog model = new(
+        var model = new ExternalOrderLog(
             command.TraceId,
             command.Type,
             command.UserId,

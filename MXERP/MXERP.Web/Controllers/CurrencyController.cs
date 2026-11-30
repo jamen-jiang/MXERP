@@ -86,8 +86,6 @@ public sealed class CurrencyController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddCurrencyCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -102,8 +100,6 @@ public sealed class CurrencyController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyCurrencyCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 

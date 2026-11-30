@@ -38,8 +38,6 @@ public sealed class GetPageCurrenciesQueryHandler : IQueryHandler<GetPageCurrenc
     /// <inheritdoc />
     public Task<PagedResultDto<CurrencyDto>> HandleAsync(GetPageCurrenciesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

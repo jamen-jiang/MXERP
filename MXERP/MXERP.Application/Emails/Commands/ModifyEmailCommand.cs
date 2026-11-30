@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Emails;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Emails.Commands;
@@ -83,10 +85,9 @@ public sealed class ModifyEmailCommandHandler : ICommandHandler<ModifyEmailComma
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Email, "command.Id")]
     public async Task HandleAsync(ModifyEmailCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Email model = await _repository.FindAsync(command.Id, includeDetails: false, cancellationToken)
             ?? throw new ApiException("邮件不存在!");
 

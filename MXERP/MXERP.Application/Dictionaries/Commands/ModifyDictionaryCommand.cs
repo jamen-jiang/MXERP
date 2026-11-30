@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Dictionaries;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Dictionaries.Commands;
@@ -50,10 +52,9 @@ public sealed class ModifyDictionaryCommandHandler : ICommandHandler<ModifyDicti
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Dictionary, "command.Id")]
     public async Task HandleAsync(ModifyDictionaryCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         // 1. 先按带字典项的方式装载聚合: 同步字典项要跟"库里的现有项"比对,
         //    Snow 的 FindAsync 不 Include 导航, 直接改会把已有项当成新项重复插入。
         Dictionary model = await _repository.GetWithItemsAsync(command.Id, cancellationToken)

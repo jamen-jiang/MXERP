@@ -1,0 +1,225 @@
+using MXERP.Common.Consts;
+using MXERP.Common.Exceptions;
+using MXERP.Domain.BulkOrderItems;
+using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.Utils;
+using MXERP.Domain.LeaveStockBatches;
+using MXERP.Domain.LeaveStockOrders;
+using MXERP.Domain.LeaveWarehouseOrders;
+using MXERP.Domain.PurchaseRequisitionOrders;
+using MXERP.Domain.RetailOrders;
+using MXERP.Domain.Skus;
+using Snow.DistributedLocking;
+using Snow.EventBus;
+using Snow.Security.Users;
+
+namespace MXERP.Application.LeaveStockBatches.Events;
+
+/// <summary>
+/// 出库批次领域事件处理器: 对齐 Java 侧 LeaveStockBatchEventHandler
+/// </summary>
+public sealed class LeaveStockBatchEventHandler :
+    IEventHandler<RetailOrderCheckedEvent>,
+    IEventHandler<BulkOrderItemConfirmedEvent>,
+    IEventHandler<PurchaseRequisitionOrderPurchaseCheckedEvent>,
+    IEventHandler<LeaveStockOrderFinishedEvent>,
+    IEventHandler<LeaveWarehouseOrderItemAddedEvent>,
+    IEventHandler<LeaveWarehouseOrderItemDeletedEvent>
+{
+    private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
+    private readonly ILeaveStockBatchFactory _leaveStockBatchFactory;
+    private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;
+    private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
+    private readonly ISkuRepository _skuRepository;
+    private readonly ICurrentUser _currentUser;
+    private readonly IDistributedLock _distributedLock;
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
+    /// <param name="leaveStockBatchFactory">出库批次工厂</param>
+    /// <param name="leaveStockBatchDomainService">出库批次领域服务</param>
+    /// <param name="leaveStockOrderRepository">出库单仓储</param>
+    /// <param name="skuRepository">Sku仓储</param>
+    /// <param name="currentUser">当前用户</param>
+    /// <param name="distributedLock">分布式锁</param>
+    public LeaveStockBatchEventHandler(
+        ILeaveStockBatchRepository leaveStockBatchRepository,
+        ILeaveStockBatchFactory leaveStockBatchFactory,
+        ILeaveStockBatchDomainService leaveStockBatchDomainService,
+        ILeaveStockOrderRepository leaveStockOrderRepository,
+        ISkuRepository skuRepository,
+        ICurrentUser currentUser,
+        IDistributedLock distributedLock)
+    {
+        _leaveStockBatchRepository = leaveStockBatchRepository;
+        _leaveStockBatchFactory = leaveStockBatchFactory;
+        _leaveStockBatchDomainService = leaveStockBatchDomainService;
+        _leaveStockOrderRepository = leaveStockOrderRepository;
+        _skuRepository = skuRepository;
+        _currentUser = currentUser;
+        _distributedLock = distributedLock;
+    }
+
+    /// <summary>
+    /// 散镜订单审核通过后: 逐项生成出库批次
+    /// </summary>
+    /// <param name="event">散镜订单审核通过事件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    public async Task HandleAsync(RetailOrderCheckedEvent @event, CancellationToken cancellationToken = default)
+    {
+        RetailOrder retailOrder = @event.RetailOrder;
+        foreach (RetailOrderItem retailOrderItem in retailOrder.RetailOrderItems)
+        {
+            SortedDictionary<string, object?> otherAttributes = new()
+            {
+                ["Size"] = retailOrderItem.Diameter,
+            };
+            if (retailOrderItem.Qty <= 0)
+            {
+                continue;
+            }
+
+            SortedDictionary<string, object?> keyAttributes = new()
+            {
+                ["SPH"] = retailOrderItem.Sph,
+                ["CYL"] = retailOrderItem.Cyl,
+            };
+            string signature = Sku.CalculateSignature(retailOrderItem.SpuId, keyAttributes);
+            Sku? sku = await _skuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
+            if (sku is null)
+            {
+                throw new ApiException("产品Sku:" + SkuAttributeUtils.ToText(keyAttributes) + "不存在!");
+            }
+
+            LeaveStockBatch model = await _leaveStockBatchFactory.CreateAsync(
+                nameof(ProductTypeEnum.EndProduct),
+                null,
+                null,
+                null,
+                retailOrder.StoreId,
+                retailOrder.CompanyId,
+                nameof(BusinessOrderTypeEnum.RetailOrder),
+                @event.AggregateRoot.Id,
+                null,
+                retailOrder.Number,
+                retailOrder.CustomerOrderNumber,
+                retailOrder.CustomerPONumber,
+                null,
+                retailOrder.Remark,
+                cancellationToken);
+            model.AddItem(
+                null,
+                retailOrderItem.Id,
+                retailOrderItem.SalesSpuId,
+                retailOrderItem.SalesSpuCode,
+                retailOrderItem.CustomerSpuId,
+                retailOrderItem.CustomerSpuCode,
+                retailOrderItem.SpuId,
+                sku.Id,
+                retailOrderItem.WarehouseId,
+                retailOrderItem.Qty,
+                sku.KeyAttributes,
+                otherAttributes);
+            await _leaveStockBatchRepository.InsertAsync(model, autoSave: true, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// 批量订单项确认后: 生成出库批次
+    /// </summary>
+    /// <param name="event">批量订单项确认事件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    public async Task HandleAsync(BulkOrderItemConfirmedEvent @event, CancellationToken cancellationToken = default)
+    {
+        List<LeaveStockBatch> list = await _leaveStockBatchDomainService.GenerateFromBulkOrderItemAsync(@event.AggregateRoot.Id, cancellationToken);
+        foreach (LeaveStockBatch model in list)
+        {
+            await _leaveStockBatchRepository.InsertAsync(model, autoSave: true, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// 申购单审核通过后: 生成出库批次
+    /// </summary>
+    /// <param name="event">申购单审核通过事件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    public async Task HandleAsync(PurchaseRequisitionOrderPurchaseCheckedEvent @event, CancellationToken cancellationToken = default)
+    {
+        LeaveStockBatch? model = await _leaveStockBatchDomainService.GenerateFromCheckPurchaseRequisitionOrderAsync(@event.AggregateRoot.Id, cancellationToken);
+        if (model is null)
+        {
+            return;
+        }
+
+        await _leaveStockBatchRepository.InsertAsync(model, autoSave: true, cancellationToken);
+    }
+
+    /// <summary>
+    /// 出库单完成后: 累加出库批次出库数量
+    /// </summary>
+    /// <param name="event">出库单完成事件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    public async Task HandleAsync(LeaveStockOrderFinishedEvent @event, CancellationToken cancellationToken = default)
+    {
+        long leaveStockOrderId = @event.AggregateRoot.Id;
+        LeaveStockOrder leaveStockOrder = await _leaveStockOrderRepository.FindAsync(leaveStockOrderId, true, cancellationToken) ?? throw new ApiException("出库单" + leaveStockOrderId + "不存在!");
+        Dictionary<long, LeaveStockBatch> dict = [];
+        foreach (LeaveStockOrderItem leaveStockOrderItem in leaveStockOrder.LeaveStockOrderItems)
+        {
+            List<LeaveStockOrderRelation> relations = leaveStockOrderItem.LeaveStockOrderRelations
+                .Where(x => x.RelationType == nameof(BusinessOrderTypeEnum.LeaveStockBatch))
+                .ToList();
+            foreach (LeaveStockOrderRelation relation in relations)
+            {
+                long leaveStockBatchId = relation.RelationId;
+                await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(EntityConst.LeaveStockBatch + ":" + leaveStockBatchId, cancellationToken: cancellationToken) ?? throw new ApiException("出库批次" + leaveStockBatchId + "加锁失败!");
+                if (!dict.TryGetValue(leaveStockBatchId, out LeaveStockBatch? leaveStockBatch))
+                {
+                    leaveStockBatch = await _leaveStockBatchRepository.FindAsync(leaveStockBatchId, true, cancellationToken) ?? throw new ApiException("出库批次" + leaveStockBatchId + "不存在!");
+                    dict[leaveStockBatchId] = leaveStockBatch;
+                }
+
+                await _leaveStockBatchDomainService.UpdateLeaveStockQtyAsync(leaveStockBatch, relation.RelationItemId, relation.Qty, _currentUser.GetId(), _currentUser.Name ?? string.Empty, cancellationToken);
+            }
+        }
+
+        foreach (LeaveStockBatch leaveStockBatch in dict.Values)
+        {
+            await _leaveStockBatchRepository.UpdateAsync(leaveStockBatch, autoSave: true, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// 出仓单项新增后: 累加出库批次开票数量
+    /// </summary>
+    /// <param name="event">出仓单项新增事件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    public async Task HandleAsync(LeaveWarehouseOrderItemAddedEvent @event, CancellationToken cancellationToken = default)
+    {
+        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId, cancellationToken: cancellationToken) ?? throw new ApiException("出库批次" + @event.LeaveStockBatchId + "加锁失败!");
+        LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, true, cancellationToken) ?? throw new ApiException("出库批次" + @event.LeaveStockBatchId + "不存在!");
+        model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.Qty);
+        await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+    }
+
+    /// <summary>
+    /// 出仓单项删除后: 扣减出库批次开票数量
+    /// </summary>
+    /// <param name="event">出仓单项删除事件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
+    public async Task HandleAsync(LeaveWarehouseOrderItemDeletedEvent @event, CancellationToken cancellationToken = default)
+    {
+        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId, cancellationToken: cancellationToken) ?? throw new ApiException("出库批次" + @event.LeaveStockBatchId + "加锁失败!");
+        LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, true, cancellationToken) ?? throw new ApiException("出库批次" + @event.LeaveStockBatchId + "不存在!");
+        model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, -@event.Qty);
+        await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+    }
+}

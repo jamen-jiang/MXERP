@@ -68,8 +68,6 @@ public sealed class GetPageEmailsQueryHandler : IQueryHandler<GetPageEmailsQuery
     /// <inheritdoc />
     public Task<PagedResultDto<EmailDto>> HandleAsync(GetPageEmailsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

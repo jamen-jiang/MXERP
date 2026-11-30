@@ -26,8 +26,6 @@ public sealed class FileDto
     /// <param name="contentType">内容类型, 为空按 application/octet-stream</param>
     public FileDto(string fileName, byte[] buffer, string? contentType)
     {
-        ArgumentNullException.ThrowIfNull(buffer);
-
         FileName = fileName;
         Buffer = buffer;
         ContentType = string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType;

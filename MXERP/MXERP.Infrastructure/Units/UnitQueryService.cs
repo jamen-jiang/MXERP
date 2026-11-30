@@ -56,8 +56,6 @@ public class UnitQueryService : IUnitQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<UnitDto>> GetPageAsync(GetPageUnitsQuery query, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         IQueryable<Unit> queryable = await _unitRepository.GetQueryableAsync();
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支

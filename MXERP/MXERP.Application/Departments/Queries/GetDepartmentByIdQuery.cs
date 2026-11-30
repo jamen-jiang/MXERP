@@ -42,8 +42,6 @@ public sealed class GetDepartmentByIdQueryHandler : IQueryHandler<GetDepartmentB
     /// <inheritdoc />
     public async Task<DepartmentDto> HandleAsync(GetDepartmentByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
             ?? throw new ApiException("部门不存在!");
     }

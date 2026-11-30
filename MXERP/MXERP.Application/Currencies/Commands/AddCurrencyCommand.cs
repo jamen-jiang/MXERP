@@ -90,8 +90,6 @@ public sealed class AddCurrencyCommandHandler : ICommandHandler<AddCurrencyComma
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddCurrencyCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Currency currency = await _factory.CreateAsync(
             command.Code,
             command.Name,

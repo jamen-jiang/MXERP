@@ -53,8 +53,6 @@ public sealed class PermissionAttribute : AuthorizeAttribute, IAsyncAuthorizatio
     /// <inheritdoc />
     public Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         if (context.ActionDescriptor.EndpointMetadata.Any(item => item is IAllowAnonymous))
         {
             return Task.CompletedTask;
@@ -71,7 +69,7 @@ public sealed class PermissionAttribute : AuthorizeAttribute, IAsyncAuthorizatio
             return Task.CompletedTask;
         }
 
-        HashSet<string> owned = new(StringComparer.Ordinal);
+        var owned = new HashSet<string>(StringComparer.Ordinal);
         foreach (Claim claim in context.HttpContext.User.FindAll(PermissionClaimType))
         {
             owned.Add(claim.Value);

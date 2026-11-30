@@ -23,15 +23,13 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
     public List<T> ReadExcel<T>(Stream stream, int headerRowCount)
         where T : new()
     {
-        ArgumentNullException.ThrowIfNull(stream);
-
         List<Dictionary<string, object?>> rows = ReadRawExcel(stream, headerRowCount);
         List<ExcelColumn> columns = BuildColumns(typeof(T));
-        List<T> result = new(rows.Count);
+        var result = new List<T>(rows.Count);
 
         foreach (Dictionary<string, object?> row in rows)
         {
-            T item = new();
+            var item = new T();
 
             foreach (ExcelColumn column in columns)
             {
@@ -52,8 +50,6 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
     /// <inheritdoc />
     public List<Dictionary<string, object?>> ReadRawExcel(Stream stream, int headerRowCount = 1)
     {
-        ArgumentNullException.ThrowIfNull(stream);
-
         if (headerRowCount < 1)
         {
             headerRowCount = 1;
@@ -61,7 +57,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 
         try
         {
-            using XLWorkbook workbook = new(stream);
+            using var workbook = new XLWorkbook(stream);
             IXLWorksheet sheet = workbook.Worksheets.First();
             List<Dictionary<string, object?>> rows = [];
 
@@ -122,8 +118,6 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
     /// <inheritdoc />
     public byte[] WriteExcel<T>(IReadOnlyList<T> data)
     {
-        ArgumentNullException.ThrowIfNull(data);
-
         return BuildWorkbook(data, typeof(T), template: false);
     }
 
@@ -155,7 +149,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
     {
         List<ExcelColumn> columns = BuildColumns(type);
 
-        using XLWorkbook workbook = new();
+        using var workbook = new XLWorkbook();
         IXLWorksheet sheet = workbook.Worksheets.Add("Sheet1");
 
         int headerRowCount = template ? 2 : 1;
@@ -204,7 +198,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
             }
         }
 
-        using MemoryStream buffer = new();
+        using var buffer = new MemoryStream();
         workbook.SaveAs(buffer);
 
         return buffer.ToArray();

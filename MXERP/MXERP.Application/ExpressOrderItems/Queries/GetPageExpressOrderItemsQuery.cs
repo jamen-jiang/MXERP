@@ -58,8 +58,6 @@ public sealed class GetPageExpressOrderItemsQueryHandler : IQueryHandler<GetPage
     /// <inheritdoc />
     public Task<PagedResultDto<ExpressOrderItemDto>> HandleAsync(GetPageExpressOrderItemsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

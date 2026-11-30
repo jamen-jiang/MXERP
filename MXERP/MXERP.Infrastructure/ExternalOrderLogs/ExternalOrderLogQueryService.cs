@@ -32,8 +32,6 @@ public class ExternalOrderLogQueryService : IExternalOrderLogQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalOrderLogDto>> GetPageAsync(GetPageExternalOrderLogsQuery query, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         IQueryable<ExternalOrderLog> queryable = await _repository.GetQueryableAsync();
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支

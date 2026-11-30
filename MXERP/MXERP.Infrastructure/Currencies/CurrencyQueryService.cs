@@ -57,8 +57,6 @@ public class CurrencyQueryService : ICurrencyQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CurrencyDto>> GetPageAsync(GetPageCurrenciesQuery query, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         IQueryable<Currency> queryable = await _currencyRepository.GetQueryableAsync();
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支

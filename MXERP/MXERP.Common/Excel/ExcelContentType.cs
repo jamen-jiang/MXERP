@@ -9,4 +9,9 @@ public static class ExcelContentType
     /// .xlsx
     /// </summary>
     public const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    /// <summary>
+    /// .zip
+    /// </summary>
+    public const string Zip = "application/zip";
 }

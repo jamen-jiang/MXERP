@@ -99,7 +99,7 @@ public sealed class AddAttachmentCommandHandler : ICommandHandler<AddAttachmentC
         int dotIndex = command.FileName.LastIndexOf('.');
         string fileExtend = dotIndex < 0 ? string.Empty : command.FileName[dotIndex..];
 
-        Attachment attachment = new(command.OwnerId, command.OwnerType, fileExtend, command.Content.Length);
+        var attachment = new Attachment(command.OwnerId, command.OwnerType, fileExtend, command.Content.Length);
         try
         {
             await _ftpClient.UploadAsync(command.Content, attachment.SavePath, overwrite: true, cancellationToken);

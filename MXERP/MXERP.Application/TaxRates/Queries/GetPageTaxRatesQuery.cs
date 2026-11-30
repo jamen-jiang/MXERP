@@ -38,8 +38,6 @@ public sealed class GetPageTaxRatesQueryHandler : IQueryHandler<GetPageTaxRatesQ
     /// <inheritdoc />
     public Task<PagedResultDto<TaxRateDto>> HandleAsync(GetPageTaxRatesQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

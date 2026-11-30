@@ -1,6 +1,8 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Attributes.Commands;
@@ -42,10 +44,9 @@ public sealed class RemoveAttributeCommandHandler : ICommandHandler<RemoveAttrib
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Attribute, "command.Id")]
     public async Task HandleAsync(RemoveAttributeCommand command, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         AttributeEntity model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException("属性" + command.Id + "不存在!");
 

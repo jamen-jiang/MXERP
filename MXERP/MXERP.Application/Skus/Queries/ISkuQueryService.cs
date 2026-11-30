@@ -1,0 +1,60 @@
+namespace MXERP.Application.Skus.Queries;
+
+using MXERP.Application.Common.Contracts;
+
+/// <summary>
+/// Sku 区间查询服务: 对应 Java 侧 BasicQueryService
+/// </summary>
+/// <remarks>
+/// 只给导出场景用: 按产品(或销售产品)取全部 Sku 的度数属性, 不做分页与过滤。
+/// </remarks>
+public interface ISkuQueryService
+{
+    /// <summary>
+    /// 按产品Id取 Sku 度数区间
+    /// </summary>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>Sku 区间列表</returns>
+    Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按销售产品Id取 Sku 度数区间
+    /// </summary>
+    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>Sku 区间列表</returns>
+    Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按产品Id集合取 Sku 度数区间(对应 Java 侧 getListBySpuIds(Long[]))
+    /// </summary>
+    /// <param name="spuIds">产品Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>Sku 区间列表</returns>
+    Task<List<SkuRangeDto>> GetListBySpuIdListAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按销售产品Id集合取 Sku 度数区间(对应 Java 侧 getListBySalesSpuIds(Long[]))
+    /// </summary>
+    /// <param name="salesSpuIds">销售产品Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>Sku 区间列表</returns>
+    Task<List<SkuRangeDto>> GetListBySalesSpuIdListAsync(IReadOnlyCollection<long> salesSpuIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按产品Id取产品摘要(类型/代码/名称 + Sku 度数区间), 不存在抛 ApiException
+    /// </summary>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>产品摘要</returns>
+    Task<SpuSummaryDto> GetSpuSummaryAsync(long? spuId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按销售产品Id取产品摘要(类型/代码/名称 + Sku 度数区间), 不存在抛 ApiException
+    /// </summary>
+    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>产品摘要</returns>
+    Task<SpuSummaryDto> GetSalesSpuSummaryAsync(long? salesSpuId, CancellationToken cancellationToken = default);
+}

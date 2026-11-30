@@ -48,7 +48,7 @@ public sealed class GetCurrentUserAppsQueryHandler : IQueryHandler<GetCurrentUse
         long userId = _currentUser.GetId();
         User? user = await _userRepository.GetWithDetailsAsync(userId, cancellationToken);
 
-        CurrentUserPermissionDto response = new();
+        var response = new CurrentUserPermissionDto();
         if (user is null)
         {
             return response;

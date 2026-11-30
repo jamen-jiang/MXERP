@@ -40,8 +40,6 @@ public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<Tripl
     /// <inheritdoc />
     public async Task HandleAsync(TripleInvoiceAddedEvent @event, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(@event);
-
         Store? store = await _storeRepository.FindAsync(@event.StoreId, includeDetails: false, cancellationToken);
         if (store is null)
         {

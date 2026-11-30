@@ -27,9 +27,7 @@ public sealed class AuditLogEventHandler : IEventHandler<AddAuditLogEvent>
     /// <inheritdoc />
     public async Task HandleAsync(AddAuditLogEvent @event, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(@event);
-
-        AuditLog auditLog = new(
+        var auditLog = new AuditLog(
             @event.AggregateRoot.GetType().Name,
             @event.AggregateRoot.Id,
             @event.Action,

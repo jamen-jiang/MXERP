@@ -60,8 +60,6 @@ public sealed class AddDiameterCommandHandler : ICommandHandler<AddDiameterComma
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddDiameterCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Diameter diameter = await _factory.CreateAsync(command.Size, command.Color, command.Remark, cancellationToken);
 
         await _repository.InsertAsync(diameter, autoSave: true, cancellationToken: cancellationToken);

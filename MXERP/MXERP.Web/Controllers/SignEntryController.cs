@@ -37,8 +37,6 @@ public sealed class SignEntryController : ApiControllerBase
     [HttpPost]
     public Task<SignInDto> SignIn([FromBody] SignInCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 

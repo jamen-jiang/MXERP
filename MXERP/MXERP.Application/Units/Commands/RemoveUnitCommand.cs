@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Units;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Units.Commands;
@@ -41,10 +43,9 @@ public sealed class RemoveUnitCommandHandler : ICommandHandler<RemoveUnitCommand
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Unit, "command.Id")]
     public async Task HandleAsync(RemoveUnitCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException($"单位{command.Id}不存在!");
 

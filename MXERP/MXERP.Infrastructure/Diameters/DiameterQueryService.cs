@@ -54,8 +54,6 @@ public class DiameterQueryService : IDiameterQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<DiameterDto>> GetPageAsync(GetPageDiametersQuery query, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         IQueryable<Diameter> queryable = await _diameterRepository.GetQueryableAsync();
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支

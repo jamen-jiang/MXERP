@@ -57,7 +57,6 @@ public sealed class AttachmentController : ApiControllerBase
     [HttpGet]
     public Task<List<AttachmentDto>> Get([FromQuery] GetAttachmentsByIdsQuery query)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return _queryBus.QueryAsync(query);
     }
 
@@ -70,7 +69,6 @@ public sealed class AttachmentController : ApiControllerBase
     [HttpGet]
     public Task<List<AttachmentDto>> GetAttachments([FromQuery] GetAttachmentsByOwnerQuery query)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return _queryBus.QueryAsync(query);
     }
 }

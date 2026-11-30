@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Brands;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Brands.Commands;
@@ -41,10 +43,9 @@ public sealed class RemoveBrandCommandHandler : ICommandHandler<RemoveBrandComma
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Brand, "command.Id")]
     public async Task HandleAsync(RemoveBrandCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException($"品牌{command.Id}不存在!");
 

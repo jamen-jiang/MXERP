@@ -49,7 +49,7 @@ public class DictionaryDomainService : IDictionaryDomainService
             dictionary.DeleteItem(item.Id);
         }
 
-        Dictionary<string, long> existingDict = new();
+        var existingDict = new Dictionary<string, long>();
         foreach (DictionaryItem item in dictionary.GetDictionaryItems())
         {
             existingDict.TryAdd(item.Value, item.Id);

@@ -65,8 +65,6 @@ public sealed class EmailController : ApiControllerBase
     [HttpPut]
     public Task Modify([FromBody] ModifyEmailCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -80,8 +78,6 @@ public sealed class EmailController : ApiControllerBase
     [HttpPut]
     public Task Resend([FromQuery(Name = "ids")] long[] ids)
     {
-        ArgumentNullException.ThrowIfNull(ids);
-
         return _commandBus.SendAsync(new ResendEmailCommand(ids));
     }
 
@@ -95,8 +91,6 @@ public sealed class EmailController : ApiControllerBase
     [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
-        ArgumentNullException.ThrowIfNull(ids);
-
         foreach (long id in ids)
         {
             await _commandBus.SendAsync(new RemoveEmailCommand(id));

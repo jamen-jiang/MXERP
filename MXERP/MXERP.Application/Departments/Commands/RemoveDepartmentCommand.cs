@@ -1,4 +1,6 @@
 using MXERP.Domain.Departments;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Commands;
@@ -47,10 +49,9 @@ public sealed class RemoveDepartmentCommandHandler : ICommandHandler<RemoveDepar
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Department, "command.Id")]
     public async Task HandleAsync(RemoveDepartmentCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         List<Department> list = await _domainService.RemoveWithChildrenAsync(command.Id, cancellationToken);
         foreach (Department item in list)
         {

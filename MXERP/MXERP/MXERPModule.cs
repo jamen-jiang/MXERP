@@ -95,8 +95,6 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
         // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
@@ -114,7 +112,7 @@ public sealed class MXERPModule : SnowModule
         //   ② Hangfire.Storage.SQLite 走 sqlite-net-pcl, 把参数当裸文件名, 直接给连接串会 CannotOpen。
         // 两者都把相对路径按"进程工作目录"解析(不是内容根), 从 IIS / 计划任务 / 别的目录启动时库文件会跑到别处,
         // 所以这里统一取出 DataSource 并按内容根补成绝对路径, 再各自拼回需要的形态。
-        SqliteConnectionStringBuilder sqliteDatabase = new(sqliteConnectionString);
+        var sqliteDatabase = new SqliteConnectionStringBuilder(sqliteConnectionString);
 
         if (!Path.IsPathRooted(sqliteDatabase.DataSource))
         {
@@ -240,8 +238,6 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         // 分布式锁: 与 ABP 一样, 框架包不带任何远程后端 —— 宿主自己引用 DistributedLock.Redis 并注册锁提供者。
         context.Services.TryAddSingleton<IDistributedLockProvider>(
             provider => new RedisDistributedSynchronizationProvider(
@@ -253,8 +249,6 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void OnApplicationInitialization(ApplicationInitializationContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         // Snow 约定: 模块不铺管道, 整条管道由宿主模块在这里按行序手写(对齐 ABP 模板)。
         // 下面把框架各能力包提供的 UseSnowXxx 逐一接上, 书写顺序即中间件的嵌套顺序(先挂的在最外层)。
         IApplicationBuilder app = context.GetApplicationBuilder();

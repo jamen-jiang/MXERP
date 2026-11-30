@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Diameters;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -41,10 +43,9 @@ public sealed class RemoveDiameterCommandHandler : ICommandHandler<RemoveDiamete
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Diameter, "command.Id")]
     public async Task HandleAsync(RemoveDiameterCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Diameter diameter = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException($"直径{command.Id}不存在!");
 

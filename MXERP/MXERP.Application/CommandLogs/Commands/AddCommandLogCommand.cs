@@ -142,9 +142,7 @@ public sealed class AddCommandLogCommandHandler : ICommandHandler<AddCommandLogC
     /// <inheritdoc />
     public async Task HandleAsync(AddCommandLogCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
-        CommandLog model = new(
+        var model = new CommandLog(
             command.TraceId,
             command.UserId,
             command.UserName,

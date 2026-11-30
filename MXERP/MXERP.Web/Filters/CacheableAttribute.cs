@@ -40,9 +40,6 @@ public sealed class CacheableAttribute : ActionFilterAttribute
     /// <inheritdoc />
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(next);
-
         IDistributedCache cache = context.HttpContext.RequestServices.GetRequiredService<IDistributedCache>();
         string cacheKey = NormalizeKey(Key);
 

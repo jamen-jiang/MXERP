@@ -80,8 +80,6 @@ public sealed class AttributeController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddAttributeCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -96,8 +94,6 @@ public sealed class AttributeController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyAttributeCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -112,8 +108,6 @@ public sealed class AttributeController : ApiControllerBase
     [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
-        ArgumentNullException.ThrowIfNull(ids);
-
         foreach (long id in ids)
         {
             await _commandBus.SendAsync(new RemoveAttributeCommand(id));

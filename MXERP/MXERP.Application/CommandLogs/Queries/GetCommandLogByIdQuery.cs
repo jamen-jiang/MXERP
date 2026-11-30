@@ -42,8 +42,6 @@ public sealed class GetCommandLogByIdQueryHandler : IQueryHandler<GetCommandLogB
     /// <inheritdoc />
     public async Task<CommandLogDto> HandleAsync(GetCommandLogByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
             ?? throw new ApiException("命令日志不存在!");
     }

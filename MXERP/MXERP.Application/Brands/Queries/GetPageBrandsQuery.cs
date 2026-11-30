@@ -38,8 +38,6 @@ public sealed class GetPageBrandsQueryHandler : IQueryHandler<GetPageBrandsQuery
     /// <inheritdoc />
     public Task<PagedResultDto<BrandDto>> HandleAsync(GetPageBrandsQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

@@ -1,5 +1,7 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Currencies;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Commands;
@@ -51,10 +53,9 @@ public sealed class ModifyCurrencyCommandHandler : ICommandHandler<ModifyCurrenc
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Currency, "command.Id")]
     public async Task<long> HandleAsync(ModifyCurrencyCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Currency currency = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
             ?? throw new ApiException($"币种{command.Id}不存在!");
 

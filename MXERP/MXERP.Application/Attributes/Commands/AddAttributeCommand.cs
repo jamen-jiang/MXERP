@@ -133,8 +133,6 @@ public sealed class AddAttributeCommandHandler : ICommandHandler<AddAttributeCom
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddAttributeCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         // 1. 工厂创建聚合(内部校验 产品类型+范围+代码 唯一)
         Domain.Attributes.Attribute model = await _factory.CreateAsync(
             command.ProductType,

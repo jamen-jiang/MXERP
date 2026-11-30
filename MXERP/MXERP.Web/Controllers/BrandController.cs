@@ -86,8 +86,6 @@ public sealed class BrandController : ApiControllerBase
     [HttpPost]
     public Task<long> Add([FromBody] AddBrandCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 
@@ -102,8 +100,6 @@ public sealed class BrandController : ApiControllerBase
     [HttpPut]
     public Task<long> Modify([FromBody] ModifyBrandCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         return _commandBus.SendAsync(command);
     }
 

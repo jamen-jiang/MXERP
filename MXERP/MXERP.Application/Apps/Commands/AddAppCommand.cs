@@ -102,9 +102,6 @@ public sealed class AddAppCommandHandler : ICommandHandler<AddAppCommand, long>
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddAppCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-        ArgumentNullException.ThrowIfNull(command.Meta);
-
         // 领域服务内部算 level 并重排子孙
         AppGenerateResult result = await _domainService.CreateAsync(
             command.Type,

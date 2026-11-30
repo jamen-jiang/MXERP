@@ -87,8 +87,6 @@ public sealed class ImportCurrencyCommandHandler : ICommandHandler<ImportCurrenc
     /// <inheritdoc />
     public async Task HandleAsync(ImportCurrencyCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Currency currency = await _domainService.ImportGenerateAsync(
             command.Code,
             command.Name,

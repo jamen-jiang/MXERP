@@ -44,8 +44,6 @@ public sealed class ApiExceptionHandlingMiddleware
     /// <param name="context">HTTP 上下文</param>
     public async Task InvokeAsync(HttpContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         try
         {
             await _next(context);

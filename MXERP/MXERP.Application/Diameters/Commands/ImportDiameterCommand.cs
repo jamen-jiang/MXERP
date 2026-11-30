@@ -59,8 +59,6 @@ public sealed class ImportDiameterCommandHandler : ICommandHandler<ImportDiamete
     /// <inheritdoc />
     public async Task HandleAsync(ImportDiameterCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Diameter diameter = await _domainService.ImportGenerateAsync(command.Size, command.Color, command.Remark, cancellationToken);
 
         // 与 Java 的 repository.save 语义一致: Id 为 0 说明是新建, 否则是更新

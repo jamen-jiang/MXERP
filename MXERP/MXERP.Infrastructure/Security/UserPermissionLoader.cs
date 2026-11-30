@@ -54,8 +54,6 @@ public class UserPermissionLoader : IUserPermissionLoader
     /// <inheritdoc />
     public async Task<UserPermissionData> LoadAsync(User user, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(user);
-
         long[] userRoleIds = user.UserRoles.Select(x => x.RoleId).Distinct().ToArray();
         long[] userPostIds = user.UserPosts.Select(x => x.PostId).Distinct().ToArray();
 

@@ -59,8 +59,6 @@ public sealed class ImportBrandCommandHandler : ICommandHandler<ImportBrandComma
     /// <inheritdoc />
     public async Task HandleAsync(ImportBrandCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Brand brand = await _domainService.ImportGenerateAsync(
             command.Code,
             command.Name,

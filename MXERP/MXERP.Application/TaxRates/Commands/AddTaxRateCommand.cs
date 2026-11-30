@@ -74,8 +74,6 @@ public sealed class AddTaxRateCommandHandler : ICommandHandler<AddTaxRateCommand
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddTaxRateCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         TaxRate taxRate = await _factory.CreateAsync(
             command.Code,
             command.Name,

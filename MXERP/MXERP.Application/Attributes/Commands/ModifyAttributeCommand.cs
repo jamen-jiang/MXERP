@@ -1,6 +1,8 @@
 using MXERP.Common.Exceptions;
 using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Attributes.Commands;
@@ -61,10 +63,9 @@ public sealed class ModifyAttributeCommandHandler : ICommandHandler<ModifyAttrib
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Attribute, "command.Id")]
     public async Task<long> HandleAsync(ModifyAttributeCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         // Snow 的 FindAsync 不 Include 导航: 同步子集合必须拿到库里的现有项, 否则会把已有项当成新项重复插入
         AttributeEntity model = await _repository.GetWithItemsAsync(command.Id, cancellationToken)
             ?? throw new ApiException("属性" + command.Id + "不存在!");

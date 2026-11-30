@@ -144,7 +144,7 @@ public class RetailOrderWorkStepDomainService : IRetailOrderWorkStepDomainServic
             others = await _repository.GetListExcludeIdAsync(excludeId.Value, cancellationToken);
         }
 
-        List<RetailOrderWorkStep> result = new(others.Count);
+        var result = new List<RetailOrderWorkStep>(others.Count);
         int sequence = 1;
         foreach (RetailOrderWorkStep other in others.OrderBy(x => x.Sequence))
         {

@@ -39,7 +39,6 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     [HttpGet]
     public Task<PagedResultDto<ExternalRetailOrderTrackingDto>> Query([FromQuery] GetPageExternalRetailOrderTrackingsQuery query)
     {
-        ArgumentNullException.ThrowIfNull(query);
         return _queryBus.QueryAsync(query);
     }
 
@@ -52,7 +51,6 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     [HttpPost]
     public Task Add([FromBody] AddExternalRetailOrderTrackingCommand command)
     {
-        ArgumentNullException.ThrowIfNull(command);
         return _commandBus.SendAsync(command);
     }
 

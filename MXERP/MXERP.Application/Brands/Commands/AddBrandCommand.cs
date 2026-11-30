@@ -60,8 +60,6 @@ public sealed class AddBrandCommandHandler : ICommandHandler<AddBrandCommand, lo
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddBrandCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         Brand brand = await _factory.CreateAsync(command.Code, command.Name, command.Remark, cancellationToken);
         await _repository.InsertAsync(brand, autoSave: true, cancellationToken: cancellationToken);
 

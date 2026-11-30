@@ -29,9 +29,6 @@ public sealed class CacheEvictAttribute : ActionFilterAttribute
     /// <inheritdoc />
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(next);
-
         ActionExecutedContext executed = await next();
 
         if (executed.Exception is not null && !executed.ExceptionHandled)

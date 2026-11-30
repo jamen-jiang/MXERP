@@ -18,8 +18,6 @@ public sealed class ApiDtoResultFilter : IAsyncResultFilter, IOrderedFilter
     /// <inheritdoc />
     public async Task OnResultExecutionAsync(ResultExecutingContext context, ResultExecutionDelegate next)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
         if (context.Result is ObjectResult objectResult && objectResult.Value is not IApiDto)
         {
             object? value = objectResult.Value;

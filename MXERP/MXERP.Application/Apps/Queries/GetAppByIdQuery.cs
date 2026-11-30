@@ -42,8 +42,6 @@ public sealed class GetAppByIdQueryHandler : IQueryHandler<GetAppByIdQuery, AppD
     /// <inheritdoc />
     public async Task<AppDto> HandleAsync(GetAppByIdQuery query, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(query);
-
         return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("应用不存在!");
     }
 }

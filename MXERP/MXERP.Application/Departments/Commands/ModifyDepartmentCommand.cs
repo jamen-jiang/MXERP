@@ -1,4 +1,6 @@
 using MXERP.Domain.Departments;
+using MXERP.Application.Common.Locking;
+using MXERP.Common.Consts;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Commands;
@@ -67,10 +69,9 @@ public sealed class ModifyDepartmentCommandHandler : ICommandHandler<ModifyDepar
     }
 
     /// <inheritdoc />
+    [DistributedLock(EntityConst.Department, "command.Id")]
     public async Task<long> HandleAsync(ModifyDepartmentCommand command, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         DepartmentGenerateResult result = await _domainService.ModifyAsync(
             command.Id,
             command.CompanyId,

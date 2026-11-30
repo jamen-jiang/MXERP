@@ -9,6 +9,19 @@
 *.db-shm binary
 
 ###############################################################################
+# 行尾策略: 源码一律 CRLF
+#
+# 背景: 只用 * text=auto 时, git 只在入库时把 CRLF 归一化成 LF, 检出时按平台
+# 决定, 编辑器各自为政就会写出「混合行尾」的文件, Visual Studio 会弹
+# 「不一致的行尾」提示。显式声明 eol=crlf 后, 检出恒为 CRLF, 不会再漂。
+###############################################################################
+*.cs text eol=crlf
+*.csproj text eol=crlf
+*.props text eol=crlf
+*.slnx text eol=crlf
+*.sln text eol=crlf
+
+###############################################################################
 # Set default behavior for command prompt diff.
 #
 # This is need for earlier builds of msysgit that does not have it on by
