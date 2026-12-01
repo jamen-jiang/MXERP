@@ -1,0 +1,210 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="10/16/2026 13:50:09" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    private int RowCount = 7;
+    
+    private void Table2_ManualBuild(object sender, EventArgs e)
+    {
+      // get the parent data source by its name
+      DataSourceBase parentData = Report.GetDataSource(&quot;Bills&quot;);
+      // get the data source by its name
+      DataSourceBase rowData = Report.GetDataSource(&quot;Bills.PurchaseRequisitionOrderItems&quot;);
+      // init the data source. Pass parentData to allow master-detail relation
+      rowData.Init(parentData);
+      
+      // print the first table row - it is a header
+      Table2.PrintRow(0);
+      // each PrintRow call must be followed by either PrintColumn or PrintColumns call
+      // to print cells on the row
+      Table2.PrintColumns();
+      int row = 0;
+      // now enumerate the data source and print the table body 
+      while (rowData.HasMoreRows)
+      {
+        // print the table body  
+        Table2.PrintRow(1);
+        Cell70.Text = (row+1).ToString();
+        
+        // ===== 取 SpuAttributes 里指定 Key 的 Value =====
+        DataSourceBase spuAttrsDS = Report.GetDataSource(&quot;Bills.PurchaseRequisitionOrderItems.SpuAttributes&quot;);
+        if (spuAttrsDS != null)
+        {
+          spuAttrsDS.Init(rowData);
+            
+          string targetKey = &quot;SupplierProductCode&quot;; // 你要找的 Key
+          string foundValue = &quot;&quot;;
+            
+          // 遍历当前 SkuInfo 下的所有 SpuAttributes
+          while (spuAttrsDS.HasMoreRows)
+          {
+            string key = spuAttrsDS[&quot;Key&quot;]==null ? &quot;&quot; : spuAttrsDS[&quot;Key&quot;].ToString();
+            if (key == targetKey)
+            {
+              foundValue = spuAttrsDS[&quot;Value&quot;]==null ? &quot;&quot; : spuAttrsDS[&quot;Value&quot;].ToString();
+              break;
+            }
+            spuAttrsDS.Next();
+          }
+            
+          Cell127.Text = foundValue;
+        }
+        else
+        {
+          Cell127.Text = &quot;&quot;;
+        }
+        
+        Table2.PrintColumns();
+        //if((row+1)%RowCount == 0 || row+1 == rowData.RowCount)
+        //{
+          //Table2.PrintRow(2);
+          //Table2.PrintColumns(); 
+        //}
+        row++;
+        // go next data source row
+        rowData.Next();
+      }
+    } 
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="Number" DataType="System.String"/>
+      <Column Name="SerialNumber" DataType="System.String"/>
+      <Column Name="DepartmentCode" DataType="System.String"/>
+      <Column Name="DepartmentName" DataType="System.String"/>
+      <Column Name="CompanyCode" DataType="System.String"/>
+      <Column Name="CompanyName" DataType="System.String"/>
+      <Column Name="CompanyTelephone" DataType="System.String"/>
+      <Column Name="Qty" DataType="System.Double"/>
+      <Column Name="Remark" DataType="System.String"/>
+      <Column Name="CreatedByName" DataType="System.String"/>
+      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="CheckedName" DataType="System.String"/>
+      <Column Name="CheckedOn" DataType="System.DateTime"/>
+      <Column Name="ApprovedName" DataType="System.String"/>
+      <Column Name="ApprovedOn" DataType="System.DateTime"/>
+      <BusinessObjectDataSource Name="PurchaseRequisitionOrderItems" ReferenceName="SkuInfos" DataType="System.Int32" Enabled="true">
+        <Column Name="IsFirst" DataType="System.Boolean"/>
+        <Column Name="WeeklyUsage" DataType="System.Double"/>
+        <Column Name="CurrentQty" DataType="System.Double"/>
+        <Column Name="Purpose" DataType="System.String"/>
+        <Column Name="MustDeliveryOn" DataType="System.DateTime"/>
+        <Column Name="DeliveryAddress" DataType="System.String"/>
+        <Column Name="DeliveryOn" DataType="System.DateTime"/>
+        <Column Name="SpuCode" DataType="System.String"/>
+        <Column Name="SpuName" DataType="System.String"/>
+        <Column Name="SpuDescription" DataType="System.String"/>
+        <Column Name="SupplierCode" DataType="System.String"/>
+        <Column Name="SupplierName" DataType="System.String"/>
+        <Column Name="Unit" DataType="System.String"/>
+        <Column Name="Qty" DataType="System.Double"/>
+        <Column Name="Remark" DataType="System.String"/>
+        <BusinessObjectDataSource Name="SpuAttributes" ReferenceName="SpuAttributes" DataType="System.Int32" Enabled="true">
+          <Column Name="Key" DataType="System.String"/>
+          <Column Name="Value" DataType="System.String"/>
+        </BusinessObjectDataSource>
+      </BusinessObjectDataSource>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <PageHeaderBand Name="PageHeader1" Width="793.8" Height="132.3">
+      <TextObject Name="Text1" Left="189" Top="17.01" Width="415.8" Height="22.68" Text="[Bills.CompanyName]" HorzAlign="Center" Font="Microsoft YaHei UI, 12pt, style=Bold"/>
+      <TextObject Name="Text52" Left="636.93" Top="17.01" Width="134.19" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" HorzAlign="Right" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+      <TextObject Name="Text3" Left="189" Top="39.69" Width="415.8" Height="15.12" Text="物料申請表" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text63" Left="92.61" Top="75.6" Width="151.2" Height="15.12" Text="[Bills.DepartmentName]" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text65" Left="37.8" Top="75.6" Width="54.81" Height="15.12" Text="申請部門:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text88" Left="92.61" Top="90.72" Width="151.2" Height="15.12" Text="[Bills.SerialNumber]" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text89" Left="37.8" Top="90.72" Width="54.81" Height="15.12" Text="申請編號:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text90" Left="623.7" Top="75.6" Width="151.2" Height="15.12" Text="[Bills.Number]" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text91" Left="568.89" Top="75.6" Width="54.81" Height="15.12" Text="文件編號:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text92" Left="623.7" Top="90.72" Width="151.2" Height="15.12" Text="[Bills.CreatedOn]" Format="Date" Format.Format="MM/dd/yyyy" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text93" Left="568.89" Top="90.72" Width="54.81" Height="15.12" Text="申請日期:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+    </PageHeaderBand>
+    <DataBand Name="Data" Top="134.13" Width="793.8" Height="60.48" StartNewPage="true" DataSource="Bills">
+      <TableObject Name="Table2" Left="18.9" Top="1.89" Width="756" Height="58.59" Border.Lines="All" FixedRows="1" ManualBuildEvent="Table2_ManualBuild">
+        <TableColumn Name="Column7" Width="24.57"/>
+        <TableColumn Name="Column20" Width="56.7"/>
+        <TableColumn Name="Column13" Width="68.04"/>
+        <TableColumn Name="Column19" Width="113.4"/>
+        <TableColumn Name="Column16" Width="30.24"/>
+        <TableColumn Name="Column11" Width="45.36"/>
+        <TableColumn Name="Column21" Width="56.7"/>
+        <TableColumn Name="Column22" Width="56.7"/>
+        <TableColumn Name="Column24" Width="37.8"/>
+        <TableColumn Name="Column23" Width="45.36"/>
+        <TableColumn Name="Column15" Width="56.7"/>
+        <TableColumn Name="Column25" Width="24.57"/>
+        <TableColumn Name="Column26" Width="35.91"/>
+        <TableColumn Name="Column27" Width="56.7"/>
+        <TableColumn Name="Column28" Width="47.25"/>
+        <TableRow Name="Row5" Height="34.02">
+          <TableCell Name="Cell25" Border.Lines="All" Text="序號" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell147" Border.Lines="All" Text="本司物料編號" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell126" Border.Lines="All" Text="供應商產品型號" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell144" Border.Lines="All" Text="產品名稱" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell135" Border.Lines="All" Text="單位" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell29" Border.Lines="All" Text="數量" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell150" Border.Lines="All" Text="要求交期" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell153" Border.Lines="All" Text="用途" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell159" Border.Lines="All" Text="周用量" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell156" Border.Lines="All" Text="現有庫存" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell132" Border.Lines="All" Text="指定供應商" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell162" Border.Lines="All" Text="是否首次採購" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell165" Border.Lines="All" Text="交貨地點" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell168" Border.Lines="All" Text="預計交期" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell171" Border.Lines="All" Text="備註" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+        </TableRow>
+        <TableRow Name="Row7" Height="24.57">
+          <TableCell Name="Cell70" Border.Lines="All" Text="1" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell148" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.SpuCode]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell127" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell145" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.SpuName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell136" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.Unit]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell74" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.Qty]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell151" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.MustDeliveryOn]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell154" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.Purpose]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell160" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.WeeklyUsage]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell157" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.CurrentQty]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell133" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.SupplierName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell163" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.IsFirst]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell166" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.DeliveryAddress]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell169" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.DeliveryOn]" Format="Date" Format.Format="MM/dd/yy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+          <TableCell Name="Cell172" Border.Lines="All" Text="[Bills.PurchaseRequisitionOrderItems.Remark]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 6pt, style=Bold"/>
+        </TableRow>
+      </TableObject>
+      <DataFooterBand Name="DataFooter1" Top="196.44" Width="793.8" Height="151.2">
+        <TextObject Name="Text94" Left="92.61" Top="75.6" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.ApprovedName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text95" Left="37.8" Top="75.6" Width="54.81" Height="15.12" Text="批准人:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text96" Left="92.61" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.ApprovedOn]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text97" Left="37.8" Top="90.72" Width="54.81" Height="15.12" Text="批准時間:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text98" Left="368.55" Top="75.6" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text99" Left="313.74" Top="75.6" Width="54.81" Height="15.12" Text="審核人:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text100" Left="368.55" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedOn]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text101" Left="313.74" Top="90.72" Width="54.81" Height="15.12" Text="審核時間:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text102" Left="661.5" Top="75.6" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CreatedByName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text103" Left="606.69" Top="75.6" Width="54.81" Height="15.12" Text="制單人:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text104" Left="661.5" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedOn]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text105" Left="606.69" Top="90.72" Width="54.81" Height="15.12" Text="制單時間:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      </DataFooterBand>
+    </DataBand>
+    <PageFooterBand Name="PageFooter1" Top="349.47" Width="793.8"/>
+  </ReportPage>
+</Report>

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="09/15/2025 14:30:27" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="MirrorSpecies" DataType="System.String"/>
+      <Column Name="Description" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="EyeType" DataType="System.String"/>
+      <Column Name="Sph" DataType="System.Int32"/>
+      <Column Name="Cyl" DataType="System.Int32"/>
+      <Column Name="SphText" DataType="System.String"/>
+      <Column Name="CylText" DataType="System.String"/>
+      <Column Name="Axis" DataType="System.Int32"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="80" PaperHeight="15" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="302.4" Height="56.7" Guides="45.36,58.59,15.12,28.35,41.58" DataSource="Bills">
+      <TextObject Name="Text112" Left="37.8" Top="39.69" Width="226.8" Height="13.23" Text="[Bills.Description]" HorzAlign="Center" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <BarcodeObject Name="Barcode1" Left="37.8" Top="9.45" Width="226.8" Height="28.35" AutoSize="false" Text="[Bills.MirrorSpecies] [Bills.SphText][Bills.CylText]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+    </DataBand>
+  </ReportPage>
+</Report>

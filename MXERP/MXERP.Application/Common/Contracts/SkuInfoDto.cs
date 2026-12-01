@@ -75,6 +75,11 @@ public class SkuInfoDto
     public string? SupplierCode { get; set; }
 
     /// <summary>
+    /// 供应商旧代码
+    /// </summary>
+    public string? SupplierOldCode { get; set; }
+
+    /// <summary>
     /// 供应商名称
     /// </summary>
     public string? SupplierName { get; set; }

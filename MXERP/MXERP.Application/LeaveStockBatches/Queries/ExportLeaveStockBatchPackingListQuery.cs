@@ -185,7 +185,21 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
             return null;
         }
 
-        return attributes.TryGetValue(key, out object? value) ? value : null;
+        if (attributes.TryGetValue(key, out object? value))
+        {
+            return value;
+        }
+
+        // JSON 落库时键名可能被转成 camelCase(SPH -> sph), 这里按忽略大小写再兜一次
+        foreach (KeyValuePair<string, object?> pair in attributes)
+        {
+            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
+            {
+                return pair.Value;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

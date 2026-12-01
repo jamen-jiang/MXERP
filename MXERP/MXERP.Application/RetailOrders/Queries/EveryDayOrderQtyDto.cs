@@ -16,6 +16,11 @@ public sealed class EveryDayOrderQtyDto
     public string? Group { get; set; }
 
     /// <summary>
+    /// 公司Id(可空)
+    /// </summary>
+    public long? CompanyId { get; set; }
+
+    /// <summary>
     /// 数量
     /// </summary>
     public double Value { get; set; }

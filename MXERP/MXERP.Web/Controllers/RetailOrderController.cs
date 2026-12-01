@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.RetailOrders.Commands;
 using MXERP.Application.RetailOrders.Queries;
+using MXERP.Application.TripleInvoices.Commands;
+using MXERP.Application.TripleInvoices.Queries;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
@@ -327,6 +329,22 @@ public sealed class RetailOrderController : ApiControllerBase
     public async Task<IActionResult> ExportYjjdk([FromBody] ExportRetailOrderYjjdkQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
+        Response.Headers.ContentDisposition = file.ContentDisposition;
+        return File(file.Buffer, file.ContentType);
+    }
+
+    /// <summary>
+    /// 导出三联发票
+    /// </summary>
+    /// <param name="id">零售单Id</param>
+    /// <returns>文件</returns>
+    [EndpointSummary("导出三联发票")]
+    [HttpPost]
+    public async Task<IActionResult> ExportTripleInvoice([FromQuery] long id)
+    {
+        await _commandBus.SendAsync(new AddTripleInvoiceCommand(id));
+
+        FileDto file = await _queryBus.QueryAsync(new ExportTripleInvoiceBillQuery(id));
         Response.Headers.ContentDisposition = file.ContentDisposition;
         return File(file.Buffer, file.ContentType);
     }

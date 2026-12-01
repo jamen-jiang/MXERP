@@ -36,6 +36,14 @@ public class LeaveStockBatchRepository : EfCoreRepository<MXERPDbContext, LeaveS
     }
 
     /// <inheritdoc />
+    public async Task<LeaveStockBatch?> GetWithItemsAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.LeaveStockBatchItems)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<List<LeaveStockBatch>> GetListByRelationAsync(string relationType, long relationId, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync()).Where(x => x.RelationType == relationType && x.RelationId == relationId && x.Status != nameof(LeaveStockBatchStatusEnum.Canceled)).ToListAsync(cancellationToken);

@@ -38,7 +38,7 @@ public class OrderEventDomainService : IOrderEventDomainService
         {
             throw new UserFriendlyException("订单事件已存在!");
         }
-        OrderEvent? model = await _orderEventRepository.FindAsync(id, true, cancellationToken);
+        OrderEvent? model = await _orderEventRepository.GetWithDetailsAsync(id, cancellationToken);
         if (model == null)
         {
             throw new UserFriendlyException("订单事件不存在!");

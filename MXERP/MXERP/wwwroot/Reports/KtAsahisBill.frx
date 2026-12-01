@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="10/21/2024 09:06:05" ReportInfo.CreatorVersion="2025.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="MirrorSpecies" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="EyeType" DataType="System.String"/>
+      <Column Name="Sph" DataType="System.Int32"/>
+      <Column Name="Cyl" DataType="System.Int32"/>
+      <Column Name="Axis" DataType="System.Int32"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="80" PaperHeight="20" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="302.4" Height="75.6" DataSource="Bills">
+      <TextObject Name="Text105" Left="224.91" Top="52.92" Width="58.59" Height="13.23" Text="[Date]" Format="Date" Format.Format="d" HorzAlign="Right" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text106" Left="196.56" Top="52.92" Width="28.35" Height="13.23" Text="Date:" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text107" Left="13.23" Top="11.34" Width="58.59" Height="13.23" Text="CUSTOMER:" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text108" Left="71.82" Top="11.34" Width="141.75" Height="13.23" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text109" Left="251.37" Top="11.34" Width="32.13" Height="13.23" Text="[Bills.EyeType]" HorzAlign="Right" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text110" Left="13.23" Top="24.57" Width="58.59" Height="13.23" Text="TYPE:" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text111" Left="71.82" Top="24.57" Width="141.75" Height="13.23" Text="[Bills.MirrorSpecies]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text112" Left="66.15" Top="41.58" Width="15.12" Height="13.23" Text="S:" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text113" Left="81.27" Top="41.58" Width="30.24" Height="13.23" Text="[Bills.Sph]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text115" Left="111.51" Top="41.58" Width="43.47" Height="13.23" Text="[IIf([Bills.Cyl]==0,&quot;&quot;,&quot;C:&quot;+[Bills.Cyl])]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text116" Left="160.65" Top="41.58" Width="35.91" Height="13.23" Text="*[Bills.Axis]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+    </DataBand>
+  </ReportPage>
+</Report>

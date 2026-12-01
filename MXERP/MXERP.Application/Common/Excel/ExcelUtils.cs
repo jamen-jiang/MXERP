@@ -203,6 +203,56 @@ public static class ExcelUtils
     }
 
     /// <summary>
+    /// 把一张 Map 表写入工作簿: 对应 Java 侧 ExcelUtils.writeMapSheet
+    /// </summary>
+    /// <param name="workbook">目标工作簿</param>
+    /// <param name="sheetName">sheet 名</param>
+    /// <param name="headers">列顺序</param>
+    /// <param name="rows">行数据(列名 -> 值)</param>
+    /// <returns>工作表</returns>
+    public static IXLWorksheet WriteMapSheet(
+        XLWorkbook workbook,
+        string sheetName,
+        IReadOnlyList<string> headers,
+        IReadOnlyList<Dictionary<string, object?>> rows)
+    {
+        IXLWorksheet sheet = workbook.Worksheets.Add(SafeSheetName(workbook, sheetName));
+        sheet.Style.Font.FontName = DefaultFontName;
+
+        // 表头: 加粗 + 居中 + 自动换行, 行高 24
+        for (int index = 0; index < headers.Count; index++)
+        {
+            IXLCell cell = sheet.Cell(1, index + 1);
+            cell.Value = headers[index];
+            cell.Style.Font.Bold = true;
+            cell.Style.Alignment.WrapText = true;
+            ApplyCenter(cell);
+        }
+
+        sheet.Row(1).Height = 24d;
+
+        // 数据行: 行高 20
+        for (int rowIndex = 0; rowIndex < rows.Count; rowIndex++)
+        {
+            Dictionary<string, object?> row = rows[rowIndex];
+            int rowNumber = rowIndex + 2;
+
+            for (int index = 0; index < headers.Count; index++)
+            {
+                row.TryGetValue(headers[index], out object? value);
+                IXLCell cell = sheet.Cell(rowNumber, index + 1);
+                SetCellValue(cell, value);
+                ApplyCenter(cell);
+            }
+
+            sheet.Row(rowNumber).Height = 20d;
+        }
+
+        AutoSetWidth(sheet);
+        return sheet;
+    }
+
+    /// <summary>
     /// 写文本单元格并居中
     /// </summary>
     /// <param name="sheet">工作表</param>

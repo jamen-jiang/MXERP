@@ -31,6 +31,14 @@ public class BulkOrderItemRepository : EfCoreRepository<MXERPDbContext, BulkOrde
     }
 
     /// <inheritdoc />
+    public async Task<BulkOrderItem?> GetWithDetailsAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.BulkOrderItemSalesSkus)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsExistByBulkOrderIdAndSalesSpuIdExcludeIdAsync(long bulkOrderId, long salesSpuId, long? id = null, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync()).AnyAsync(x => x.BulkOrderId == bulkOrderId && x.SalesSpuId == salesSpuId && x.Id != id, cancellationToken);

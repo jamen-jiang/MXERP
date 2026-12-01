@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="12/05/2025 15:39:02" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="MirrorSpecies" DataType="System.String"/>
+      <Column Name="Description" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="EyeType" DataType="System.String"/>
+      <Column Name="Sph" DataType="System.Int32"/>
+      <Column Name="Cyl" DataType="System.Int32"/>
+      <Column Name="Axis" DataType="System.Int32"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="80" PaperHeight="15" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="302.4" Height="56.7" DataSource="Bills">
+      <TextObject Name="Text105" Left="234.36" Top="41.58" Width="56.7" Height="11.34" Text="[Date]" Format="Date" Format.Format="d" HorzAlign="Right" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text106" Left="198.45" Top="41.58" Width="35.91" Height="11.34" Text="Date:" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text107" Left="9.45" Top="9.45" Width="60.48" Height="11.34" Text="CUSTOMER:" VertAlign="Center" WordWrap="false" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text108" Left="69.93" Top="9.45" Width="189" Height="11.34" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text109" Left="258.93" Top="9.45" Width="32.13" Height="11.34" Text="[Bills.EyeType]" HorzAlign="Right" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text110" Left="9.45" Top="20.79" Width="60.48" Height="7.56" Text="TYPE:" VertAlign="Center" WordWrap="false" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text111" Left="69.93" Top="20.79" Width="75.6" Height="7.56" Text="[Bills.MirrorSpecies]" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text112" Left="9.45" Top="41.58" Width="13.23" Height="11.34" Text="S:" VertAlign="Center" WordWrap="false" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text113" Left="22.68" Top="41.58" Width="37.8" Height="11.34" Text="[IIf([Bills.Sph]&gt;=0,&quot;+&quot;+Abs([Bills.Sph]),&quot;-&quot;+Abs([Bills.Sph]))]&#13;&#10;" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text115" Left="71.82" Top="41.58" Width="37.8" Height="11.34" Text="[IIf([Bills.Cyl]==0,&quot;&quot;,&quot;C: &quot;+IIf([Bills.Cyl]&gt;=0,&quot;+&quot;+Abs([Bills.Cyl]),&quot;-&quot;+Abs([Bills.Cyl])))]" VertAlign="Center" Font="Arial Black, 6pt, style=Bold"/>
+      <TextObject Name="Text116" Left="145.53" Top="20.79" Width="145.53" Height="20.79" Text="[Bills.Description]" Font="Arial Black, 5pt, style=Bold"/>
+    </DataBand>
+  </ReportPage>
+</Report>

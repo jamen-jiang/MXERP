@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="04/01/2026 15:14:20" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="CustomerCode" DataType="System.String"/>
+      <Column Name="CustomerName" DataType="System.String"/>
+      <Column Name="SalesLensCode" DataType="System.String"/>
+      <Column Name="SalesLensName" DataType="System.String"/>
+      <Column Name="BarCode" DataType="System.String"/>
+      <Column Name="EyeType" DataType="System.String"/>
+      <Column Name="Sph2" DataType="System.String"/>
+      <Column Name="Cyl2" DataType="System.String"/>
+      <Column Name="Sph3" DataType="System.String"/>
+      <Column Name="Cyl3" DataType="System.String"/>
+      <Column Name="Add" DataType="System.Int32"/>
+      <Column Name="Axis" DataType="System.Int32"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="76" PaperHeight="54" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="279.72,7.56" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="287.28" Height="204.12" Guides="18.9,189" DataSource="Bills">
+      <BarcodeObject Name="Barcode1" Left="196.56" Top="18.9" Width="83.16" Height="30.24" AutoSize="false" Text="[Bills.BarCode]" ShowText="false" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text106" Left="7.56" Top="18.9" Width="30.24" Height="18.9" Text="[Bills.EyeType]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text107" Left="43.47" Top="18.9" Width="145.53" Height="18.9" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text108" Left="43.47" Top="37.8" Width="145.53" Height="26.46" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text109" Left="196.56" Top="49.14" Width="83.16" Height="18.9" Text="[Bills.BarCode]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text110" Left="43.47" Top="64.26" Width="145.53" Height="18.9" Text="[Bills.SalesLensCode]" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text111" Left="43.47" Top="83.16" Width="236.25" Height="18.9" Text="[Bills.SalesLensName]" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text112" Left="43.47" Top="102.06" Width="56.7" Height="18.9" Text="SPH" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text113" Left="100.17" Top="102.06" Width="56.7" Height="18.9" Text="CYL" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text114" Left="156.87" Top="102.06" Width="56.7" Height="18.9" Text="AXIS" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text115" Left="213.57" Top="102.06" Width="56.7" Height="18.9" Text="ADD" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text116" Left="43.47" Top="124.74" Width="56.7" Height="18.9" Text="[Bills.Sph2]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text117" Left="100.17" Top="124.74" Width="56.7" Height="18.9" Text="[Bills.Cyl2]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text118" Left="156.87" Top="124.74" Width="56.7" Height="18.9" Text="[IIf([Bills.Axis]&gt;=90,[Bills.Axis]-90,[Bills.Axis]+90)]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text119" Left="213.57" Top="124.74" Width="56.7" Height="18.9" Text="[Bills.Add]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text120" Left="43.47" Top="147.42" Width="56.7" Height="18.9" Text="[Bills.Sph3]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text121" Left="100.17" Top="147.42" Width="56.7" Height="18.9" Text="[Bills.Cyl3]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text122" Left="156.87" Top="147.42" Width="56.7" Height="18.9" Text="[Bills.Axis]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text123" Left="213.57" Top="147.42" Width="56.7" Height="18.9" Text="[Bills.Add]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+      <TextObject Name="Text2" Left="198.45" Top="170.1" Width="81.27" Height="18.9" Text="[Date]" Format="Custom" Format.Format="yyyy/M/d" HorzAlign="Right" VertAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
+    </DataBand>
+  </ReportPage>
+</Report>

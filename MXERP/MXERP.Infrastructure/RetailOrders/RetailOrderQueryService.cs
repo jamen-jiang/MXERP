@@ -302,7 +302,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             new EveryDayOrderQtyDto { Name = "海外", Group = nameof(CompanyGroupEnum.Overseas), Value = overseas },
             new EveryDayOrderQtyDto { Name = "东南亚", Group = nameof(CompanyGroupEnum.Sea), Value = sea },
             new EveryDayOrderQtyDto { Name = "其他分工厂", Group = nameof(CompanyGroupEnum.Other), Value = other },
-            new EveryDayOrderQtyDto { Name = smdName, Group = null, Value = smd },
+            new EveryDayOrderQtyDto { Name = smdName, CompanyId = SmdCompanyId, Value = smd },
             new EveryDayOrderQtyDto { Name = "国内", Group = nameof(CompanyGroupEnum.Domestic), Value = domestic },
         ];
     }

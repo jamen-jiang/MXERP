@@ -1,0 +1,281 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/03/2023 22:50:54" ReportInfo.Modified="08/22/2023 12:03:36" ReportInfo.CreatorVersion="2023.2.0.0">
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="OrderNumber" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="TrayNumber" DataType="System.String"/>
+      <Column Name="CustomerCode" DataType="System.String"/>
+      <Column Name="CustomerName" DataType="System.String"/>
+      <Column Name="SalesLensCodeR" DataType="System.String"/>
+      <Column Name="LensCodeR" DataType="System.String"/>
+      <Column Name="SPHR" DataType="System.Int32"/>
+      <Column Name="CYLR" DataType="System.Int32"/>
+      <Column Name="ADDR" DataType="System.Int32"/>
+      <Column Name="AxisR" DataType="System.Int32"/>
+      <Column Name="QtyR" DataType="System.Int32"/>
+      <Column Name="SalesLensCodeL" DataType="System.String"/>
+      <Column Name="LensCodeL" DataType="System.String"/>
+      <Column Name="SPHL" DataType="System.Int32"/>
+      <Column Name="CYLL" DataType="System.Int32"/>
+      <Column Name="ADDL" DataType="System.Int32"/>
+      <Column Name="AxisL" DataType="System.Int32"/>
+      <Column Name="QtyL" DataType="System.Int32"/>
+      <Column Name="Remark" DataType="System.String"/>
+      <Column Name="CreatedByName" DataType="System.String"/>
+      <Column Name="CreatedOn" DataType="System.DateTime"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="18.9,302.4,103.95,198.45,85.05,774.9,170.1,406.35,217.35,472.5,708.75,500.85,519.75,207.9,249.48,245.7,283.5,325.08,321.3,359.1,400.68,510.3,551.88,548.1,585.9,627.48,623.7,661.5,703.08,538.65,614.25,652.05,737.1,689.85,415.8,576.45,604.8,9.45,396.9,784.35,28.35,311.85,113.4,94.5,179.55,226.8,481.95,718.2,529.2,258.93,255.15,292.95,334.53,330.75,368.55,410.13,746.55,561.33,557.55,595.35,636.9301,633.15,670.95,712.53,699.3,425.25,793.8" Watermark.Font="宋体, 60pt">
+    <GroupHeaderBand Name="GroupHeader1" Width="793.8" Condition="[Bills.OrderNumber]">
+      <DataBand Name="Data1" Top="4" Width="793.8" Height="1105.65" Guides="18.9,47.25,75.6,85.05,103.95,122.85,94.5,311.85,179.55,141.75,132.3,151.2,170.1,217.35,236.25,349.65,321.3,340.2,37.8,368.55,756,784.35,812.7,822.15,841.05,859.95,831.6,1048.95,916.65,878.85,869.4,888.3,907.2,954.45,973.35,1086.75,1058.4,1077.3,774.9,1105.65,387.45,415.8,444.15,453.6,472.5,491.4,463.05,680.4,548.1,510.3,500.85,519.75,538.65,585.9,604.8,718.2,689.85,708.7501,406.35,737.1" DataSource="Bills">
+        <TextObject Name="Text1" Left="18.9" Top="18.9" Width="283.5" Height="28.35" Text="广州市明视康光学科技有限公司" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text2" Left="18.9" Top="47.25" Width="283.5" Height="28.35" Text="武漢寶島光穀加工中心" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text3" Left="103.95" Top="85.05" Width="94.5" Height="18.9" Text="寄:武汉公司" VertAlign="Center" Font="微软雅黑, 11pt"/>
+        <TextObject Name="Text4" Left="103.95" Top="103.95" Width="94.5" Height="18.9" Text="027-87423499" VertAlign="Center" Font="微软雅黑, 9pt"/>
+        <TableObject Name="Table1" Left="18.9" Top="94.5" Width="66.15" Height="28.35" Border.Lines="All">
+          <TableColumn Name="Column1"/>
+          <TableRow Name="Row1" Height="28.35">
+            <TableCell Name="Cell1" Border.Lines="All" Text="MX" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table2" Left="18.9" Top="122.85" Width="756" Height="189" Border.Lines="All">
+          <TableColumn Name="Column2" Width="151.2"/>
+          <TableColumn Name="Column3" Width="236.25"/>
+          <TableColumn Name="Column4"/>
+          <TableColumn Name="Column5" Width="236.25"/>
+          <TableColumn Name="Column6"/>
+          <TableRow Name="Row2" Height="56.7">
+            <TableCell Name="Cell2" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text9" Width="151.2" Height="18.9" Text="客户单号OrderNumber" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text10" Top="18.9" Width="151.2" Height="37.8" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell3" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text11" Top="9.45" Width="28.35" Height="18.9" Text="R:" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text13" Left="47.25" Top="9.45" Width="189" Height="18.9" Text="[Bills.SalesLensCodeR]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text14" Left="47.25" Top="28.35" Width="189" Height="18.9" Text="[Bills.LensCodeR]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell4" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt">
+              <TextObject Name="Text5" Width="66.15" Height="28.35" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text6" Top="28.35" Width="66.15" Height="28.35" Border.Lines="All" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+            <TableCell Name="Cell5" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text12" Top="9.45" Width="28.35" Height="18.9" Text="L:" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text15" Left="47.25" Top="9.45" Width="189" Height="18.9" Text="[Bills.SalesLensCodeL]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text16" Left="47.25" Top="28.35" Width="189" Height="18.9" Text="[Bills.LensCodeL]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell6" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt">
+              <TextObject Name="Text7" Width="66.15" Height="28.35" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text8" Top="28.35" Width="66.15" Height="28.35" Border.Lines="All" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+          </TableRow>
+          <TableRow Name="Row3" Height="132.3">
+            <TableCell Name="Cell7" Border.Lines="All" Text="备注" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            <TableCell Name="Cell8" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text17" Top="37.8" Width="37.8" Height="18.9" Text="SPH:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text18" Left="37.8" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.SPHR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text19" Left="75.6" Top="37.8" Width="37.8" Height="18.9" Text="CYL:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text20" Left="113.4" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.CYLR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text21" Left="151.2" Top="37.8" Width="37.8" Height="18.9" Text="Axis:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text22" Left="189" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.AxisR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell9" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text29" Top="37.8" Width="66.15" Height="18.9" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell10" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text23" Top="37.8" Width="37.8" Height="18.9" Text="SPH:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text24" Left="37.8" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.SPHL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text25" Left="75.6" Top="37.8" Width="37.8" Height="18.9" Text="CYL:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text26" Left="113.4" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.CYLL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text27" Left="151.2" Top="37.8" Width="37.8" Height="18.9" Text="Axis:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text28" Left="189" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.AxisL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell11" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text30" Top="37.8" Width="66.15" Height="18.9" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table3" Left="406.35" Top="311.85" Width="368.55" Height="37.8">
+          <TableColumn Name="Column7" Width="368.55"/>
+          <TableRow Name="Row4" Height="37.8">
+            <TableCell Name="Cell12" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text31" Left="132.3" Top="9.45" Width="75.6" Height="18.9" Text="总金额:￥" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text32" Left="245.7" Top="9.45" Width="85.05" Height="18.9" Text="10000" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TextObject Name="Text34" Left="689.85" Top="103.95" Width="85.05" Height="18.9" Text="[Bills.CreatedOn]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text35" Left="614.25" Top="103.95" Width="75.6" Height="18.9" Text="列印时间:" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text36" Left="415.8" Top="103.95" Width="198.45" Height="18.9" Text="[Bills.CreatedByName]" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text37" Left="576.45" Top="18.9" Width="28.35" Height="18.9" Text="DN" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 8pt"/>
+        <TextObject Name="Text39" Left="9.45" Top="321.3" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text40" Left="396.9" Top="47.25" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" HorzAlign="Right" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text41" Left="604.8" Top="18.9" Width="170.1" Height="18.9" Border.Lines="All" Text="[Bills.TrayNumber]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text81" Left="28.35" Top="756" Width="283.5" Height="28.35" Text="广州市明视康光学科技有限公司" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text82" Left="28.35" Top="784.35" Width="283.5" Height="28.35" Text="武漢寶島光穀加工中心" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text83" Left="113.4" Top="822.15" Width="94.5" Height="18.9" Text="寄:武汉公司" VertAlign="Center" Font="微软雅黑, 11pt"/>
+        <TextObject Name="Text84" Left="113.4" Top="841.05" Width="94.5" Height="18.9" Text="027-87423499" VertAlign="Center" Font="微软雅黑, 9pt"/>
+        <TableObject Name="Table7" Left="28.35" Top="831.6" Width="66.15" Height="28.35" Border.Lines="All">
+          <TableColumn Name="Column15"/>
+          <TableRow Name="Row9" Height="28.35">
+            <TableCell Name="Cell25" Border.Lines="All" Text="MX" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table8" Left="28.35" Top="859.95" Width="756" Height="189" Border.Lines="All">
+          <TableColumn Name="Column16" Width="151.2"/>
+          <TableColumn Name="Column17" Width="236.25"/>
+          <TableColumn Name="Column18"/>
+          <TableColumn Name="Column19" Width="236.25"/>
+          <TableColumn Name="Column20"/>
+          <TableRow Name="Row10" Height="56.7">
+            <TableCell Name="Cell26" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text85" Width="151.2" Height="18.9" Text="客户单号OrderNumber" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text86" Top="18.9" Width="151.2" Height="37.8" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell27" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text87" Top="9.45" Width="28.35" Height="18.9" Text="R:" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text88" Left="47.25" Top="9.45" Width="189" Height="18.9" Text="[Bills.SalesLensCodeR]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text89" Left="47.25" Top="28.35" Width="189" Height="18.9" Text="[Bills.LensCodeR]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell28" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt">
+              <TextObject Name="Text90" Width="66.15" Height="28.35" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text91" Top="28.35" Width="66.15" Height="28.35" Border.Lines="All" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+            <TableCell Name="Cell29" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text92" Top="9.45" Width="28.35" Height="18.9" Text="L:" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text93" Left="47.25" Top="9.45" Width="189" Height="18.9" Text="[Bills.SalesLensCodeL]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text94" Left="47.25" Top="28.35" Width="189" Height="18.9" Text="[Bills.LensCodeL]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell30" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt">
+              <TextObject Name="Text95" Width="66.15" Height="28.35" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text96" Top="28.35" Width="66.15" Height="28.35" Border.Lines="All" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+          </TableRow>
+          <TableRow Name="Row11" Height="132.3">
+            <TableCell Name="Cell31" Border.Lines="All" Text="备注" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            <TableCell Name="Cell32" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text97" Top="37.8" Width="37.8" Height="18.9" Text="SPH:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text98" Left="37.8" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.SPHR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text99" Left="75.6" Top="37.8" Width="37.8" Height="18.9" Text="CYL:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text100" Left="113.4" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.CYLR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text101" Left="151.2" Top="37.8" Width="37.8" Height="18.9" Text="Axis:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text102" Left="189" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.AxisR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell33" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text103" Top="37.8" Width="66.15" Height="18.9" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableObject Name="Table9" Top="132.3" Width="368.55" Height="37.8" PrintOnParent="true">
+                <TableColumn Name="Column21" Width="368.55"/>
+                <TableRow Name="Row12" Height="37.8">
+                  <TableCell Name="Cell36" Border.Lines="All" Font="宋体, 9pt">
+                    <TextObject Name="Text111" Left="132.3" Top="9.45" Width="75.6" Height="18.9" Text="总金额:￥" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+                    <TextObject Name="Text112" Left="245.7" Top="9.45" Width="85.05" Height="18.9" Text="10000" VertAlign="Center" Font="微软雅黑, 10pt"/>
+                  </TableCell>
+                </TableRow>
+              </TableObject>
+            </TableCell>
+            <TableCell Name="Cell34" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text104" Top="37.8" Width="37.8" Height="18.9" Text="SPH:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text105" Left="37.8" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.SPHL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text106" Left="75.6" Top="37.8" Width="37.8" Height="18.9" Text="CYL:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text107" Left="113.4" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.CYLL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text108" Left="151.2" Top="37.8" Width="37.8" Height="18.9" Text="Axis:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text109" Left="189" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.AxisL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell35" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text110" Top="37.8" Width="66.15" Height="18.9" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TextObject Name="Text113" Left="699.3" Top="841.05" Width="85.05" Height="18.9" Text="[Bills.CreatedOn]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text114" Left="623.7" Top="841.05" Width="75.6" Height="18.9" Text="列印时间:" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text115" Left="425.25" Top="841.05" Width="198.45" Height="18.9" Text="[Bills.CreatedByName]" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text116" Left="585.9" Top="756" Width="28.35" Height="18.9" Text="DN" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 8pt"/>
+        <TextObject Name="Text117" Left="18.9" Top="1058.4" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text118" Left="406.35" Top="784.35" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" HorzAlign="Right" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text119" Left="614.25" Top="756" Width="170.1" Height="18.9" Border.Lines="All" Text="[Bills.TrayNumber]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text120" Left="18.9" Top="387.45" Width="283.5" Height="28.35" Text="广州市明视康光学科技有限公司" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text121" Left="18.9" Top="415.8" Width="283.5" Height="28.35" Text="武漢寶島光穀加工中心" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text122" Left="103.95" Top="453.6" Width="94.5" Height="18.9" Text="寄:武汉公司" VertAlign="Center" Font="微软雅黑, 11pt"/>
+        <TextObject Name="Text123" Left="103.95" Top="472.5" Width="94.5" Height="18.9" Text="027-87423499" VertAlign="Center" Font="微软雅黑, 9pt"/>
+        <TableObject Name="Table10" Left="18.9" Top="463.05" Width="66.15" Height="28.35" Border.Lines="All">
+          <TableColumn Name="Column22"/>
+          <TableRow Name="Row13" Height="28.35">
+            <TableCell Name="Cell37" Border.Lines="All" Text="MX" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table11" Left="18.9" Top="491.4" Width="756" Height="189" Border.Lines="All">
+          <TableColumn Name="Column23" Width="151.2"/>
+          <TableColumn Name="Column24" Width="236.25"/>
+          <TableColumn Name="Column25"/>
+          <TableColumn Name="Column26" Width="236.25"/>
+          <TableColumn Name="Column27"/>
+          <TableRow Name="Row14" Height="56.7">
+            <TableCell Name="Cell38" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text124" Width="151.2" Height="18.9" Text="客户单号OrderNumber" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text125" Top="18.9" Width="151.2" Height="37.8" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell39" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text126" Top="9.45" Width="28.35" Height="18.9" Text="R:" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text127" Left="47.25" Top="9.45" Width="189" Height="18.9" Text="[Bills.SalesLensCodeR]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text128" Left="47.25" Top="28.35" Width="189" Height="18.9" Text="[Bills.LensCodeR]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell40" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt">
+              <TextObject Name="Text129" Width="66.15" Height="28.35" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text130" Top="28.35" Width="66.15" Height="28.35" Border.Lines="All" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+            <TableCell Name="Cell41" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text131" Top="9.45" Width="28.35" Height="18.9" Text="L:" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text132" Left="47.25" Top="9.45" Width="189" Height="18.9" Text="[Bills.SalesLensCodeL]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TextObject Name="Text133" Left="47.25" Top="28.35" Width="189" Height="18.9" Text="[Bills.LensCodeL]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableCell>
+            <TableCell Name="Cell42" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt">
+              <TextObject Name="Text134" Width="66.15" Height="28.35" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text135" Top="28.35" Width="66.15" Height="28.35" Border.Lines="All" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+          </TableRow>
+          <TableRow Name="Row15" Height="132.3">
+            <TableCell Name="Cell43" Border.Lines="All" Text="备注" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            <TableCell Name="Cell44" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text136" Top="37.8" Width="37.8" Height="18.9" Text="SPH:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text137" Left="37.8" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.SPHR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text138" Left="75.6" Top="37.8" Width="37.8" Height="18.9" Text="CYL:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text139" Left="113.4" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.CYLR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text140" Left="151.2" Top="37.8" Width="37.8" Height="18.9" Text="Axis:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text141" Left="189" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.AxisR]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell45" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text142" Top="37.8" Width="66.15" Height="18.9" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell46" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text143" Top="37.8" Width="37.8" Height="18.9" Text="SPH:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text144" Left="37.8" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.SPHL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text145" Left="75.6" Top="37.8" Width="37.8" Height="18.9" Text="CYL:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text146" Left="113.4" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.CYLL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text147" Left="151.2" Top="37.8" Width="37.8" Height="18.9" Text="Axis:" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TextObject Name="Text148" Left="189" Top="37.8" Width="41.58" Height="18.9" Text="[Bills.AxisL]" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+            <TableCell Name="Cell47" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text149" Top="37.8" Width="66.15" Height="18.9" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table12" Left="406.35" Top="680.4" Width="368.55" Height="37.8">
+          <TableColumn Name="Column28" Width="368.55"/>
+          <TableRow Name="Row16" Height="37.8">
+            <TableCell Name="Cell48" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text150" Left="132.3" Top="9.45" Width="75.6" Height="18.9" Text="总金额:￥" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+              <TextObject Name="Text151" Left="245.7" Top="9.45" Width="85.05" Height="18.9" Text="10000" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TextObject Name="Text152" Left="689.85" Top="472.5" Width="85.05" Height="18.9" Text="[Bills.CreatedOn]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text153" Left="614.25" Top="472.5" Width="75.6" Height="18.9" Text="列印时间:" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text154" Left="415.8" Top="472.5" Width="198.45" Height="18.9" Text="[Bills.CreatedByName]" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text155" Left="576.45" Top="387.45" Width="28.35" Height="18.9" Text="DN" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 8pt"/>
+        <TextObject Name="Text156" Left="9.45" Top="689.85" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text157" Left="396.9" Top="415.8" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" HorzAlign="Right" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text158" Left="604.8" Top="387.45" Width="170.1" Height="18.9" Border.Lines="All" Text="[Bills.TrayNumber]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+      </DataBand>
+    </GroupHeaderBand>
+  </ReportPage>
+</Report>

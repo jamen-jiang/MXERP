@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="08/10/2023 08:26:12" ReportInfo.CreatorVersion="2023.2.0.0">
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="ADDL" DataType="System.Int32" PropName="Column"/>
+      <Column Name="ADDR" DataType="System.Int32" PropName="Column3"/>
+      <Column Name="AxisL" DataType="System.Int32" PropName="Column7"/>
+      <Column Name="AxisR" DataType="System.Int32" PropName="Column2"/>
+      <Column Name="CustomerCode" DataType="System.String" PropName="Column"/>
+      <Column Name="CustomerName" DataType="System.String" PropName="Column1"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String" PropName="Column"/>
+      <Column Name="CYLL" DataType="System.Int32" PropName="Column6"/>
+      <Column Name="CYLR" DataType="System.Int32" PropName="Column1"/>
+      <Column Name="LensCodeL" DataType="System.String" PropName="Column5"/>
+      <Column Name="LensCodeR" DataType="System.String" PropName="Column4"/>
+      <Column Name="OrderNumber" DataType="System.String" PropName="Column"/>
+      <Column Name="QtyL" DataType="System.Int32" PropName="Column1"/>
+      <Column Name="QtyR" DataType="System.Int32" PropName="Column4"/>
+      <Column Name="Remark" DataType="System.String" PropName="Column"/>
+      <Column Name="SalesLensCodeL" DataType="System.String" PropName="Column3"/>
+      <Column Name="SalesLensCodeR" DataType="System.String" PropName="Column2"/>
+      <Column Name="SPHL" DataType="System.Int32" PropName="Column5"/>
+      <Column Name="SPHR" DataType="System.Int32" PropName="Column"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" Landscape="true" PaperWidth="297" PaperHeight="210" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="22.68,98.28,24.57,100.17,1099.98,230.58,32.13,211.68,551.88,258.93,287.28,532.98,665.28,986.58,693.6299,721.98,967.68,277.83,334.53,381.78,438.48,495.18,712.53,769.23,816.48,873.1799,929.8799,145.53,117.18,136.08,646.38,1109.43,13.23,476.28" Watermark.Font="宋体, 60pt">
+    <GroupHeaderBand Name="GroupHeader1" Width="1122.66" Condition="[Bills.OrderNumber]">
+      <DataBand Name="Data" Top="4" Width="1122.66" Height="633.15" Guides="132.3,170.1,562.22,259.82,179.55,198.45,217.35,236.25,226.8,245.7,297.62,316.52,18.9,56.7,75.6,94.5,576.45,633.15" DataSource="Bills">
+        <TableObject Name="Table1" Left="22.68" Top="132.3" Width="75.6" Height="37.8" Border.Lines="All">
+          <TableColumn Name="Column1" Width="75.6"/>
+          <TableRow Name="Row1" Height="37.8">
+            <TableCell Name="Cell1" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="宋体, 9pt">
+              <TextObject Name="Text2" Left="1.89" Width="75.6" Height="37.8" Text="MX" HorzAlign="Center" VertAlign="Center" Font="Arial, 10pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table2" Left="22.68" Top="170.1" Width="1077.3" Height="392.12" Border.Lines="All">
+          <TableColumn Name="Column2" Width="207.9"/>
+          <TableColumn Name="Column3" Width="321.3"/>
+          <TableColumn Name="Column4" Width="113.4"/>
+          <TableColumn Name="Column5" Width="321.3"/>
+          <TableColumn Name="Column6" Width="113.4"/>
+          <TableRow Name="Row2" Height="89.72">
+            <TableCell Name="Cell2" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text1" Left="9.45" Top="9.45" Width="198.45" Height="18.9" Text="客户单号OrderNumber" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text10" Left="9.45" Top="47.25" Width="179.55" Height="18.9" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+            <TableCell Name="Cell3" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text3" Top="9.45" Width="28.35" Height="18.9" Text="R:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text11" Left="56.7" Top="9.45" Width="245.7" Height="18.9" Text="[Bills.SalesLensCodeR]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text12" Left="56.7" Top="56.7" Width="245.7" Height="18.9" Text="[Bills.LensCodeR]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+            <TableCell Name="Cell4" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            <TableCell Name="Cell5" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text4" Top="9.45" Width="28.35" Height="18.9" Text="L:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text13" Left="56.7" Top="9.45" Width="245.7" Height="18.9" Text="[Bills.SalesLensCodeL]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text14" Left="56.7" Top="56.7" Width="245.7" Height="18.9" Text="[Bills.LensCodeL]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+            <TableCell Name="Cell6" Border.Lines="All" Text="片数QTY" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+          </TableRow>
+          <TableRow Name="Row3" Height="302.4">
+            <TableCell Name="Cell7" Border.Lines="All" Text="[Bills.Remark]" Padding="5, 10, 5, 10" Font="微软雅黑, 12pt"/>
+            <TableCell Name="Cell8" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text15" Top="37.8" Width="47.25" Height="18.9" Text="SPH:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text16" Left="103.95" Top="37.8" Width="47.25" Height="18.9" Text="CYL:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text17" Left="207.9" Top="37.8" Width="56.7" Height="18.9" Text="ADD:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text18" Left="47.25" Top="37.8" Width="56.7" Height="18.9" Text="[Bills.SPHR]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text19" Left="151.2" Top="37.8" Width="56.7" Height="18.9" Text="[Bills.CYLR]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text20" Left="264.6" Top="37.8" Width="56.7" Height="18.9" Text="[Bills.ADDR]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+            <TableCell Name="Cell9" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text27" Top="37.8" Width="113.4" Height="18.9" Text="[Bills.QtyR]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+            <TableCell Name="Cell10" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text21" Top="37.8" Width="47.25" Height="18.9" Text="SPH:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text22" Left="103.95" Top="37.8" Width="47.25" Height="18.9" Text="CYL:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text23" Left="207.9" Top="37.8" Width="56.7" Height="18.9" Text="ADD:" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text24" Left="47.25" Top="37.8" Width="56.7" Height="18.9" Text="[Bills.SPHL]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text25" Left="151.2" Top="37.8" Width="56.7" Height="18.9" Text="[Bills.CYLL]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TextObject Name="Text26" Left="264.6" Top="37.8" Width="56.7" Height="18.9" Text="[Bills.ADDL]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+            <TableCell Name="Cell11" Border.Lines="All" Font="宋体, 9pt">
+              <TextObject Name="Text28" Top="37.8" Width="113.4" Height="18.9" Text="[Bills.QtyL]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableCell>
+          </TableRow>
+        </TableObject>
+        <TextObject Name="Text7" Left="22.68" Top="18.9" Width="122.85" Height="37.8" Text="销售成品出库单" VertAlign="Center" Font="微软雅黑, 16pt, style=Bold"/>
+        <TextObject Name="Text8" Left="22.68" Top="75.6" Width="94.5" Height="18.9" Text="[Bills.CustomerCode]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+        <TextObject Name="Text9" Left="136.08" Top="75.6" Width="415.8" Height="18.9" Text="[Bills.CustomerName]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+        <TextObject Name="Text29" Left="646.38" Top="75.6" Width="463.05" Height="56.7" Text="[Bills.OrderNumber]" HorzAlign="Right" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text30" Left="13.23" Top="576.45" Width="463.05" Height="56.7" Text="[Bills.OrderNumber]" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+      </DataBand>
+    </GroupHeaderBand>
+  </ReportPage>
+</Report>

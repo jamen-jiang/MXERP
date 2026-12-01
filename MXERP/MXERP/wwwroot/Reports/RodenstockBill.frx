@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="10/21/2024 10:00:21" ReportInfo.CreatorVersion="2025.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="BT" DataType="System.String"/>
+      <Column Name="BW" DataType="System.String"/>
+      <Column Name="WZ" DataType="System.String"/>
+      <Column Name="MirrorSpecies" DataType="System.String"/>
+      <Column Name="BarCode" DataType="System.String"/>
+      <Column Name="Size" DataType="System.String"/>
+      <Column Name="SPH1" DataType="System.String"/>
+      <Column Name="CYL1" DataType="System.String"/>
+      <Column Name="SPH" DataType="System.String"/>
+      <Column Name="CYL" DataType="System.String"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="65" PaperHeight="35" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="245.7" Height="132.3" DataSource="Bills">
+      <BarcodeObject Name="Barcode1" Left="37.8" Top="32.13" Width="147.89" Height="28.35" AutoSize="false" Text="[[Bills.MirrorSpecies]+&quot; &quot;+[Bills.BarCode]]" ShowText="false" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text105" Left="37.8" Top="60.48" Width="134.19" Height="13.23" Text="[Bills.MirrorSpecies]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text106" Left="11.34" Top="32.13" Width="9.45" Height="13.23" Text="∅" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text107" Left="185.22" Top="34.02" Width="22.68" Height="13.23" Text="SPH" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text108" Left="185.22" Top="47.25" Width="22.68" Height="13.23" Text="CYL" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text109" Left="200.34" Top="34.02" Width="28.35" Height="13.23" Text="[Bills.SPH1]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text110" Left="200.34" Top="47.25" Width="28.35" Height="13.23" Text="[Bills.CYL1]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text111" Left="171.99" Top="60.48" Width="28.35" Height="13.23" Text="[Bills.SPH1]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text112" Left="200.34" Top="60.48" Width="28.35" Height="13.23" Text="[Bills.CYL1]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text113" Left="20.79" Top="32.13" Width="17.01" Height="13.23" Text="[Bills.Size]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text114" Left="11.34" Top="88.83" Width="217.35" Height="13.23" Text="[Bills.WZ]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 10pt, style=Bold"/>
+      <TextObject Name="Text115" Left="11.34" Top="103.95" Width="217.35" Height="13.23" Text="[Bills.BW]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 10pt, style=Bold"/>
+      <TextObject Name="Text116" Left="11.34" Top="18.9" Width="217.35" Height="13.23" Text="[Bills.BT]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 10pt, style=Bold"/>
+    </DataBand>
+  </ReportPage>
+</Report>

@@ -8,6 +8,14 @@ namespace MXERP.Domain.Routings;
 public interface IRoutingRepository : IRepository<Routing>
 {
     /// <summary>
+    /// 按Id查询路线并带出工序行集合(聚合根操作前必须显式 Include, 否则工序行集合为空)
+    /// </summary>
+    /// <param name="id">路线Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>路线, 不存在返回 null</returns>
+    Task<Routing?> GetWithStepsAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 按代码查询
     /// </summary>
     /// <param name="code">路线代码</param>

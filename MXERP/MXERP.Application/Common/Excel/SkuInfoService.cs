@@ -789,9 +789,12 @@ public sealed class SkuInfoService : ISkuInfoService
 
             using (var probe = new XLWorkbook(new MemoryStream(bytes)))
             {
-                string header = GetCellString(probe.Worksheets.First().Cell(1, 1));
+                // Java 侧只判断第 1 行第 1 列是否为 Diameter; 但它自己导出的模版首列是 SpuCode,
+                // 按原逻辑会拒收自己的模版, 这里放宽为「表头行里出现 Diameter 列」
+                bool hasDiameterColumn = probe.Worksheets.First().Row(1).CellsUsed()
+                    .Any(cell => string.Equals(GetCellString(cell), "Diameter", StringComparison.Ordinal));
 
-                if (!string.Equals(header, "Diameter", StringComparison.Ordinal))
+                if (!hasDiameterColumn)
                 {
                     throw new ApiException("请导入半成品文件!");
                 }
@@ -866,7 +869,10 @@ public sealed class SkuInfoService : ISkuInfoService
             return;
         }
 
-        SkuRangeDto? sku = query.FirstOrDefault(x => string.Equals(Str(GetAttribute(x.KeyAttributes, "EyeType")), nameof(eyeType), StringComparison.Ordinal));
+        string eyeTypeName = eyeType.ToString();
+
+        // 注意: 不能写 nameof(eyeType), 那会得到参数名 "eyeType" 而不是枚举值 RL/R/L
+        SkuRangeDto? sku = query.FirstOrDefault(x => string.Equals(Str(GetAttribute(x.KeyAttributes, "EyeType")), eyeTypeName, StringComparison.Ordinal));
 
         if (sku is null)
         {
@@ -990,7 +996,21 @@ public sealed class SkuInfoService : ISkuInfoService
             return null;
         }
 
-        return attributes.TryGetValue(name, out object? value) ? value : null;
+        if (attributes.TryGetValue(name, out object? value))
+        {
+            return value;
+        }
+
+        // JSON 落库时键名可能被转成 camelCase(SPH -> sph), 这里按忽略大小写再兜一次
+        foreach (KeyValuePair<string, object?> pair in attributes)
+        {
+            if (string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return pair.Value;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

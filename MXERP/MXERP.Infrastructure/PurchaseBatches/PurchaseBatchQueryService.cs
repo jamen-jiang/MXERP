@@ -164,8 +164,11 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     public async Task<List<PurchaseBatchItemDto>> GetItemListAsync(long purchaseBatchId, CancellationToken cancellationToken = default)
     {
         IQueryable<PurchaseBatchItemJoinShape> queryable = await BuildItemQueryableAsync([purchaseBatchId], cancellationToken);
+        List<PurchaseBatchItemDto> list = await queryable.ProjectToType<PurchaseBatchItemDto>().ToListAsync(cancellationToken);
 
-        return await queryable.ProjectToType<PurchaseBatchItemDto>().ToListAsync(cancellationToken);
+        await FillItemQuantitiesAsync(list, cancellationToken);
+
+        return list;
     }
 
     /// <inheritdoc />
@@ -280,6 +283,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         List<long> batchIds = list.Select(x => x.Id).ToList();
         IQueryable<PurchaseBatchItemJoinShape> itemQueryable = await BuildItemQueryableAsync(batchIds, cancellationToken);
         List<PurchaseBatchItemDto> itemList = await itemQueryable.ProjectToType<PurchaseBatchItemDto>().ToListAsync(cancellationToken);
+        await FillItemQuantitiesAsync(itemList, cancellationToken);
         ILookup<long, PurchaseBatchItemDto> itemLookup = itemList.ToLookup(x => x.PurchaseBatchId);
 
         foreach (PurchaseBatchDto dto in list)
@@ -561,6 +565,63 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         {
             dto.PendingLeaveStockQty = qtyByBatchId.TryGetValue(dto.Id, out double qty) ? qty : 0d;
         }
+    }
+
+    /// <summary>
+    /// 回填采购批次项的待出货数量与可出货数量
+    /// </summary>
+    /// <remarks>
+    /// 对齐 Java 侧 mapper 的相关子查询: 待出货数量 = 状态为 Pending 的出库批次项数量合计;
+    /// 可出货数量 = 欠数 - 待出货数量(Java 侧是 PurchaseBatchItemResponse 的计算属性)。
+    /// </remarks>
+    /// <param name="list">采购批次项列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    private async Task FillItemQuantitiesAsync(List<PurchaseBatchItemDto> list, CancellationToken cancellationToken)
+    {
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        List<long> itemIds = list.Select(x => x.Id).ToList();
+        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatchItem> batchItemQueryable = await _leaveStockBatchItemRepository.GetQueryableAsync();
+
+        List<PendingLeaveStockItemRow> rows = await (
+                from batch in batchQueryable
+                join batchItem in batchItemQueryable on (long?)batch.Id equals batchItem.LeaveStockBatchId
+                where batch.Status == nameof(LeaveStockBatchStatusEnum.Pending)
+                    && batchItem.PurchaseBatchItemId != null
+                    && itemIds.Contains(batchItem.PurchaseBatchItemId.Value)
+                group batchItem by batchItem.PurchaseBatchItemId!.Value
+                into g
+                select new PendingLeaveStockItemRow { PurchaseBatchItemId = g.Key, Qty = g.Sum(x => x.Qty) })
+            .ToListAsync(cancellationToken);
+
+        Dictionary<long, double> qtyByItemId = rows.ToDictionary(x => x.PurchaseBatchItemId, x => x.Qty);
+
+        foreach (PurchaseBatchItemDto dto in list)
+        {
+            double pendingQty = qtyByItemId.TryGetValue(dto.Id, out double qty) ? qty : 0d;
+            dto.PendingLeaveStockQty = pendingQty;
+            dto.CanLeaveStockQty = (dto.OweQty ?? 0d) - pendingQty;
+        }
+    }
+
+    /// <summary>
+    /// 采购批次项待出货数量行
+    /// </summary>
+    private sealed class PendingLeaveStockItemRow
+    {
+        /// <summary>
+        /// 采购批次项Id
+        /// </summary>
+        public long PurchaseBatchItemId { get; set; }
+
+        /// <summary>
+        /// 待出货数量
+        /// </summary>
+        public double Qty { get; set; }
     }
 
     /// <summary>

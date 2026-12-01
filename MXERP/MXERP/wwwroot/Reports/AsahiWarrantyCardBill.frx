@@ -1,0 +1,153 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="11/15/2024 20:11:31" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="Number" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="CustomerPONumber" DataType="System.String"/>
+      <Column Name="OutGood" DataType="System.Int32"/>
+      <Column Name="OutGoodTime" DataType="System.String"/>
+      <Column Name="Material" DataType="System.String"/>
+		<Column Name="StoreCode" DataType="System.String"/>
+		<Column Name="StoreName" DataType="System.String"/>
+		<Column Name="CompanyCode" DataType="System.String"/>
+		<Column Name="CompanyName" DataType="System.String"/>
+      <Column Name="SupplierCodeR" DataType="System.String"/>
+      <Column Name="SupplierNameR" DataType="System.String"/>
+      <Column Name="SalesSpuCodeR" DataType="System.String"/>
+      <Column Name="SalesSpuNameR" DataType="System.String"/>
+      <Column Name="SalesSpuPacketInfoR" DataType="System.String"/>
+      <Column Name="CustomerSpuCodeR" DataType="System.String"/>
+      <Column Name="CustomerSpuNameR" DataType="System.String"/>
+      <Column Name="BrandCodeR" DataType="System.String"/>
+      <Column Name="BrandNameR" DataType="System.String"/>
+      <Column Name="SpuCodeR" DataType="System.String"/>
+      <Column Name="SpuNameR" DataType="System.String"/>
+      <Column Name="SpuDescriptionR" DataType="System.String"/>
+      <Column Name="WarehouseCodeR" DataType="System.String"/>
+      <Column Name="WarehouseNameR" DataType="System.String"/>
+      <Column Name="DegreesTypeR" DataType="System.String"/>
+      <Column Name="SPHR" DataType="System.Int32"/>
+      <Column Name="CYLR" DataType="System.Int32"/>
+      <Column Name="ADDR" DataType="System.Int32"/>
+      <Column Name="DiameterR" DataType="System.Int32"/>
+      <Column Name="AXISR" DataType="System.Int32"/>
+      <Column Name="PDR" DataType="System.Double"/>
+      <Column Name="PHR" DataType="System.Int32"/>
+      <Column Name="BaseR" DataType="System.String"/>
+      <Column Name="CenterThicknessR" DataType="System.Double"/>
+      <Column Name="KnifeSideR" DataType="System.Boolean"/>
+      <Column Name="DecenterR" DataType="System.String"/>
+      <Column Name="PrismR" DataType="System.String"/>
+      <Column Name="QtyR" DataType="System.Int32"/>
+      <Column Name="SupplierCodeL" DataType="System.String"/>
+      <Column Name="SupplierNameL" DataType="System.String"/>
+      <Column Name="SalesSpuCodeL" DataType="System.String"/>
+      <Column Name="SalesSpuNameL" DataType="System.String"/>
+      <Column Name="SalesSpuPacketInfoL" DataType="System.String"/>
+      <Column Name="CustomerSpuCodeR" DataType="System.String"/>
+      <Column Name="CustomerSpuNameR" DataType="System.String"/>
+      <Column Name="BrandCodeR" DataType="System.String"/>
+      <Column Name="BrandNameR" DataType="System.String"/>
+      <Column Name="SpuCodeL" DataType="System.String"/>
+      <Column Name="SpuNameL" DataType="System.String"/>
+      <Column Name="SpuDescriptionL" DataType="System.String"/>
+      <Column Name="WarehouseCodeL" DataType="System.String"/>
+      <Column Name="WarehouseNameL" DataType="System.String"/>
+      <Column Name="CustomerSpuCodeL" DataType="System.String"/>
+      <Column Name="DegreesTypeL" DataType="System.String"/>
+      <Column Name="SPHL" DataType="System.Int32"/>
+      <Column Name="CYLL" DataType="System.Int32"/>
+      <Column Name="ADDL" DataType="System.Int32"/>
+      <Column Name="DiameterL" DataType="System.Int32"/>
+      <Column Name="AXISL" DataType="System.Int32"/>
+      <Column Name="PDL" DataType="System.Double"/>
+      <Column Name="PHL" DataType="System.Int32"/>
+      <Column Name="BaseL" DataType="System.String"/>
+      <Column Name="CenterThicknessL" DataType="System.Double"/>
+      <Column Name="KnifeSideL" DataType="System.Boolean"/>
+      <Column Name="DecenterL" DataType="System.String"/>
+      <Column Name="PrismL" DataType="System.String"/>
+      <Column Name="QtyL" DataType="System.Int32"/>
+      <Column Name="Coating" DataType="System.String"/>
+      <Column Name="TintingColor" DataType="System.String"/>
+      <Column Name="Mirror" DataType="System.String"/>
+      <Column Name="TintingCode" DataType="System.String"/>
+      <Column Name="TintingName" DataType="System.String"/>
+      <Column Name="UV" DataType="System.Boolean"/>
+      <Column Name="PaoGuang" DataType="System.Boolean"/>
+      <Column Name="CaiBian" DataType="System.String"/>
+      <Column Name="Hard" DataType="System.Boolean"/>
+      <Column Name="CheBian" DataType="System.String"/>
+      <Column Name="KaiKeng" DataType="System.String"/>
+      <Column Name="PiHua" DataType="System.String"/>
+      <Column Name="ZuanKong" DataType="System.String"/>
+      <Column Name="Frame" DataType="System.String"/>
+      <Column Name="Polish" DataType="System.String"/>
+      <Column Name="Auro" DataType="System.String"/>
+      <Column Name="Edge" DataType="System.String"/>
+      <Column Name="Super" DataType="System.String"/>
+      <Column Name="Special" DataType="System.String"/>
+      <Column Name="SpecialCode" DataType="System.String"/>
+      <Column Name="Remark" DataType="System.String"/>
+      <Column Name="CreatedByName" DataType="System.String"/>
+      <Column Name="CreatedOn" DataType="System.DateTime"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" Landscape="true" PaperWidth="85.1" PaperHeight="55.1" RawPaperSize="127" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="24.57,47.25,223.02,86.94,139.86,39.69,145.53,177.66,209.79,241.92,274.05" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="321.68" Height="204.12" Guides="45.36,64.26,83.16,102.06,120.96" DataSource="Bills">
+      <TextObject Name="Text1" Left="22.68" Top="96.39" Width="28.35" Height="11.34" Text="INV:" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text2" Left="45.36" Top="96.39" Width="103.95" Height="24.57" Text="[Bills.CustomerOrderNumber]" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text3" Left="149.3" Top="96.39" Width="69.97" Height="11.34" Text="Date of issued:" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text4" Left="219.24" Top="96.39" Width="58.59" Height="11.34" Text="[Date]" Format="Custom" Format.Format="dd.MM.yy" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text5" Left="24.57" Top="120.96" Width="22.68" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0" Text="R:" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text6" Left="39.69" Top="120.96" Width="109.62" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0" Text="[Bills.SalesSpuCodeR]" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text7" Left="24.57" Top="136.08" Width="15.12" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0 &amp;&amp; [Bills.QtyL]&gt;0" Text="L:" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text8" Left="39.69" Top="136.08" Width="109.62" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0 &amp;&amp; [Bills.QtyL]&gt;0" Text="[Bills.SalesSpuCodeL]" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text9" Left="149.31" Top="107.73" Width="32.13" Height="11.34" Text="SPH" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text10" Left="149.31" Top="120.96" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0" Text="[IIf([Bills.SPHRDecimal]&gt;=0,&quot;+&quot;+Abs([Bills.SPHRDecimal]),&quot;-&quot;+Abs([Bills.SPHRDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text11" Left="181.44" Top="107.73" Width="32.13" Height="11.34" Text="CYL" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text12" Left="181.44" Top="120.96" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0" Text="[IIf([Bills.CYLRDecimal]&gt;=0,&quot;-&quot;+Abs([Bills.CYLRDecimal]),&quot;-&quot;+Abs([Bills.CYLRDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text13" Left="213.57" Top="107.73" Width="32.13" Height="11.34" Text="AXIS" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text14" Left="213.57" Top="120.96" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0" Text="[Bills.AXISR]" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text15" Left="245.7" Top="107.73" Width="32.13" Height="11.34" Text="ADD" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text16" Left="245.7" Top="120.96" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0" Text="[IIf([Bills.ADDRDecimal]&gt;=0,&quot;+&quot;+Abs([Bills.ADDRDecimal]),&quot;-&quot;+Abs([Bills.ADDRDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text17" Left="149.31" Top="136.08" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0 &amp;&amp; [Bills.QtyL]&gt;0" Text="[IIf([Bills.SPHLDecimal]&gt;=0,&quot;+&quot;+Abs([Bills.SPHLDecimal]),&quot;-&quot;+Abs([Bills.SPHLDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text18" Left="181.44" Top="136.08" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0 &amp;&amp; [Bills.QtyL]&gt;0" Text="[IIf([Bills.CYLLDecimal]&gt;=0,&quot;-&quot;+Abs([Bills.CYLLDecimal]),&quot;-&quot;+Abs([Bills.CYLLDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text19" Left="213.57" Top="136.08" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0 &amp;&amp; [Bills.QtyL]&gt;0" Text="[Bills.AXISL]" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text20" Left="245.7" Top="136.08" Width="32.13" Height="15.12" VisibleExpression="[Bills.QtyR]&gt;0 &amp;&amp; [Bills.QtyL]&gt;0" Text="[IIf([Bills.ADDLDecimal]&gt;=0,&quot;+&quot;+Abs([Bills.ADDLDecimal]),&quot;-&quot;+Abs([Bills.ADDLDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text21" Left="22.68" Top="79.38" Width="49.14" Height="17.01" Text="Customer:" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <TextObject Name="Text22" Left="71.82" Top="79.38" Width="206.01" Height="17.01" Text="[Bills.StoreCode]" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      <ContainerObject Name="Container1" Left="17.01" Top="117.18" Width="264.6" Height="22.68" VisibleExpression="[Bills.QtyL]&gt;0 &amp;&amp; [Bills.QtyR]&lt;=0">
+        <TextObject Name="Text23" Left="7.56" Top="3.78" Width="15.12" Height="15.12" Text="L:" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+        <TextObject Name="Text24" Left="22.68" Top="3.78" Width="109.62" Height="15.12" Text="[Bills.SalesSpuCodeL]" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+        <TextObject Name="Text25" Left="132.3" Top="3.78" Width="32.13" Height="15.12" Text="[IIf([Bills.SPHLDecimal]&gt;=0,&quot;+&quot;+Abs([Bills.SPHLDecimal]),&quot;-&quot;+Abs([Bills.SPHLDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+        <TextObject Name="Text26" Left="164.43" Top="3.78" Width="32.13" Height="15.12" Text="[IIf([Bills.CYLLDecimal]&gt;=0,&quot;-&quot;+Abs([Bills.CYLLDecimal]),&quot;-&quot;+Abs([Bills.CYLLDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+        <TextObject Name="Text27" Left="196.56" Top="3.78" Width="32.13" Height="15.12" Text="[Bills.AXISL]" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+        <TextObject Name="Text28" Left="228.69" Top="3.78" Width="32.13" Height="15.12" Text="[IIf([Bills.ADDLDecimal]&gt;=0,&quot;+&quot;+Abs([Bills.ADDLDecimal]),&quot;-&quot;+Abs([Bills.ADDLDecimal]))]&#13;&#10;" HorzAlign="Center" VertAlign="Center" Font="Arial, 6pt, style=Bold"/>
+      </ContainerObject>
+    </DataBand>
+  </ReportPage>
+</Report>

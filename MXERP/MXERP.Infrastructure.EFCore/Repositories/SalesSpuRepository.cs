@@ -35,4 +35,14 @@ public class SalesSpuRepository : EfCoreRepository<MXERPDbContext, SalesSpu>, IS
         return await (await GetQueryableAsync())
             .AnyAsync(x => x.ProductType == productType && x.CompanyId == companyId && x.Code == code && x.Id != id, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<SalesSpu?> GetWithDetailsAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.SalesSpuAssignItems)
+            .Include(x => x.SalesSpuWorkSteps)
+            .Include(x => x.SalesSpuRoutings)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
 }

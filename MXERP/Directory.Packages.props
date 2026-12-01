@@ -53,6 +53,8 @@
   <ItemGroup Label="第三方依赖">
     <!-- Excel 读写: 选 ClosedXML(无需 Excel 环境, 与 Java 侧 POI 的列模型规则对齐) -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- zip 打包: 选 SharpZipLib, 对应 Java 侧 java.util.zip.ZipOutputStream 的用法 -->
+    <PackageVersion Include="SharpZipLib" Version="1.4.2" />
     <!-- Hangfire 持久化存储：示例用 SQLite 文件库，换库改成 Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql -->
     <PackageVersion Include="Hangfire.Storage.SQLite" Version="0.4.3" />
     <!-- 分布式锁后端：Snow 的 MedallionSnowDistributedLock 需要 Medallion 的 IDistributedLockProvider，

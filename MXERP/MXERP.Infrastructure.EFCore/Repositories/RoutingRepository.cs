@@ -22,6 +22,14 @@ public class RoutingRepository : EfCoreRepository<MXERPDbContext, Routing>, IRou
     }
 
     /// <inheritdoc />
+    public async Task<Routing?> GetWithStepsAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.RoutingSteps)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<Routing?> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync()).FirstOrDefaultAsync(x => x.Code == code, cancellationToken);

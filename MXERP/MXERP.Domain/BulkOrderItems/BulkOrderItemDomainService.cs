@@ -132,7 +132,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <inheritdoc />
     public async Task<BulkOrderItem> ModifyAsync(long id, long? customerSpuId, string? customerSpuCode, string? packetInfo, string? remark, IReadOnlyCollection<long>? attachmentIds, IReadOnlyDictionary<string, byte[]>? attachments, CancellationToken cancellationToken = default)
     {
-        BulkOrderItem? item = await _bulkOrderItemRepository.FindAsync(id, true, cancellationToken);
+        BulkOrderItem? item = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (item is null)
         {
             throw new UserFriendlyException("批量订单项" + id + "不存在!");
@@ -156,7 +156,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <inheritdoc />
     public async Task<BulkOrderItem> UnConfirmAsync(long id, CancellationToken cancellationToken = default)
     {
-        BulkOrderItem? model = await _bulkOrderItemRepository.FindAsync(id, true, cancellationToken);
+        BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (model is null)
         {
             throw new UserFriendlyException("批量订单项" + id + "不存在!");
@@ -231,7 +231,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <inheritdoc />
     public async Task<BulkOrderItemAssignResult> AssignItemAsync(long id, IReadOnlyCollection<SkuInfoData> leaveStockPlanSkuInfos, IReadOnlyCollection<SkuInfoData> purchasePlanSkuInfos, CancellationToken cancellationToken = default)
     {
-        BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.FindAsync(id, true, cancellationToken);
+        BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (bulkOrderItem is null)
         {
             throw new UserFriendlyException("批量订单项:" + id + "不存在!");
@@ -346,7 +346,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <inheritdoc />
     public async Task<BulkOrderItemAssignResult> AutomaticAssignItemAsync(long id, CancellationToken cancellationToken = default)
     {
-        BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.FindAsync(id, true, cancellationToken);
+        BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (bulkOrderItem is null)
         {
             throw new UserFriendlyException("批量订单项:" + id + "不存在!");
@@ -380,7 +380,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <inheritdoc />
     public async Task<BulkOrderItemAssignResult> AllCustomizedAssignItemAsync(long id, CancellationToken cancellationToken = default)
     {
-        BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.FindAsync(id, true, cancellationToken);
+        BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (bulkOrderItem is null)
         {
             throw new UserFriendlyException("批量订单项:" + id + "不存在!");
@@ -420,7 +420,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <returns>分配结果</returns>
     private async Task<BulkOrderItemAssignResult> DoAutomaticAssignAsync(BulkOrder bulkOrder, BulkOrderItem bulkOrderItem, CancellationToken cancellationToken = default)
     {
-        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(bulkOrderItem.SalesSpuId, true, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.GetWithDetailsAsync(bulkOrderItem.SalesSpuId, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException("批量订单" + bulkOrder.Number + ":销售产品不存在!");
@@ -428,7 +428,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
 
         string businessOrderType = nameof(BusinessOrderTypeEnum.BulkOrder);
 
-        LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetByRelationAsync(businessOrderType, bulkOrder.Id, bulkOrderItem.Id, cancellationToken);
+        LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetWithItemsByRelationAsync(businessOrderType, bulkOrder.Id, bulkOrderItem.Id, cancellationToken);
         if (leaveStockPlan is null)
         {
             leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CompanyId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
@@ -533,7 +533,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <returns>分配结果</returns>
     private async Task<BulkOrderItemAssignResult> DoAllCustomizedAssignAsync(BulkOrder bulkOrder, BulkOrderItem bulkOrderItem, CancellationToken cancellationToken = default)
     {
-        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(bulkOrderItem.SalesSpuId, true, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.GetWithDetailsAsync(bulkOrderItem.SalesSpuId, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException("销售产品:" + bulkOrderItem.SalesSpuId + "不存在!");
@@ -541,7 +541,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
 
         string businessOrderType = nameof(BusinessOrderTypeEnum.BulkOrder);
 
-        LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetByRelationAsync(businessOrderType, bulkOrderItem.BulkOrderId, bulkOrderItem.Id, cancellationToken);
+        LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetWithItemsByRelationAsync(businessOrderType, bulkOrderItem.BulkOrderId, bulkOrderItem.Id, cancellationToken);
         if (leaveStockPlan is null)
         {
             leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CompanyId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);

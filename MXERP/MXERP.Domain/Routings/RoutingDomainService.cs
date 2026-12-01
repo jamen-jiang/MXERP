@@ -31,7 +31,7 @@ public class RoutingDomainService : IRoutingDomainService
     /// <inheritdoc />
     public async Task<Routing> ModifyAsync(long id, string name, string? remark, List<RoutingStepData>? steps, CancellationToken cancellationToken = default)
     {
-        Routing? model = await _repository.FindAsync(id, true, cancellationToken);
+        Routing? model = await _repository.GetWithStepsAsync(id, cancellationToken);
         if (model is null)
         {
             throw new UserFriendlyException($"路线{id}不存在!");

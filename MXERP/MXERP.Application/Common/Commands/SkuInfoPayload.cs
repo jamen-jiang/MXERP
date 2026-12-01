@@ -8,6 +8,13 @@ public sealed class SkuInfoPayload
     /// <summary>
     /// 构造器
     /// </summary>
+    public SkuInfoPayload()
+    {
+    }
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
     /// <param name="skuId">产品SkuId</param>
     /// <param name="warehouseId">仓库Id</param>
     /// <param name="qty">数量(可空, 为空视为0)</param>
@@ -21,15 +28,15 @@ public sealed class SkuInfoPayload
     /// <summary>
     /// 产品SkuId
     /// </summary>
-    public long SkuId { get; }
+    public long SkuId { get; set; }
 
     /// <summary>
     /// 仓库Id
     /// </summary>
-    public long WarehouseId { get; }
+    public long WarehouseId { get; set; }
 
     /// <summary>
     /// 数量
     /// </summary>
-    public double Qty { get; }
+    public double Qty { get; set; }
 }

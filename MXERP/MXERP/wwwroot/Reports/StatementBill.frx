@@ -1,0 +1,178 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="07/23/2026 13:01:20" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>
+		using System;
+		using System.Collections;
+		using System.Collections.Generic;
+		using System.ComponentModel;
+		using System.Windows.Forms;
+		using System.Drawing;
+		using System.Data;
+		using FastReport;
+		using FastReport.Data;
+		using FastReport.Dialog;
+		using FastReport.Barcode;
+		using FastReport.Table;
+		using FastReport.Utils;
+
+		namespace FastReport
+		{
+		public class ReportScript
+		{
+		private int RowCount = 7;
+
+		private void Table2_ManualBuild(object sender, EventArgs e)
+		{
+		// get the parent data source by its name
+		DataSourceBase parentData = Report.GetDataSource(&quot;Bills&quot;);
+		// get the data source by its name
+		DataSourceBase rowData = Report.GetDataSource(&quot;Bills.StatementItems&quot;);
+		// init the data source. Pass parentData to allow master-detail relation
+		rowData.Init(parentData);
+
+		// print the first table row - it is a header
+		Table2.PrintRow(0);
+		// each PrintRow call must be followed by either PrintColumn or PrintColumns call
+		// to print cells on the row
+		Table2.PrintColumns();
+		int row = 0;
+		// now enumerate the data source and print the table body
+		while (rowData.HasMoreRows)
+		{
+		// print the table body
+		Table2.PrintRow(1);
+		Cell70.Text = (row+1).ToString();
+		Table2.PrintColumns();
+		//if((row+1)%RowCount == 0 || row+1 == rowData.RowCount)
+		//{
+		//Table2.PrintRow(2);
+		//Table2.PrintColumns();
+		//}
+		row++;
+		// go next data source row
+		rowData.Next();
+		}
+		Table2.PrintRow(2);
+		Table2.PrintColumns();
+		}
+		}
+		}
+	</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="StatementNumber" DataType="System.String"/>
+      <Column Name="CompanyCode" DataType="System.String"/>
+      <Column Name="CompanyName" DataType="System.String"/>
+      <Column Name="CompanyBillingAddress" DataType="System.String"/>
+      <Column Name="CompanyPayMode" DataType="System.String"/>
+      <Column Name="Qty" DataType="System.Int32"/>
+      <Column Name="Money" DataType="System.Decimal"/>
+      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="CurrentDateOfMonth" DataType="System.String"/>
+      <Column Name="Title1" DataType="System.String"/>
+      <Column Name="Title2" DataType="System.String"/>
+      <Column Name="Title3" DataType="System.String"/>
+      <BusinessObjectDataSource Name="StatementItems" ReferenceName="StatementItems" DataType="System.Int32" Enabled="true">
+        <Column Name="Number" DataType="System.String"/>
+        <Column Name="LeaveStockOrderNumber" DataType="System.String"/>
+        <Column Name="RelationNumber" DataType="System.String"/>
+        <Column Name="RelationCustomerOrderNumber" DataType="System.String"/>
+        <Column Name="RelationCustomerPONumber" DataType="System.String"/>
+        <Column Name="RelationOrderRef" DataType="System.String"/>
+        <Column Name="RelationCustomerSerialNumber" DataType="System.String"/>
+        <Column Name="SalesSpuCode" DataType="System.String"/>
+        <Column Name="SalesSpuName" DataType="System.String"/>
+        <Column Name="Qty" DataType="System.Int32"/>
+        <Column Name="Price" DataType="System.Decimal"/>
+        <Column Name="Money" DataType="System.Decimal"/>
+        <Column Name="CurrencyCode" DataType="System.String"/>
+        <Column Name="Remark" DataType="System.String"/>
+      </BusinessObjectDataSource>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" Landscape="true" PaperWidth="297" PaperHeight="210" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="18.9,262.71,969.57,1101.87,340.2,994.14,489.51,494.24,628.43,29.1,83.91,386.31,755.61,799.08,798.91,1101.31,799.09,1101.49,84.11,386.51,797.39,1099.79,1098.09,52.92,234.36,415.8,597.24,748.4401,899.64,946.89,977.13,1037.61,81.27,219.24" Watermark.Font="宋体, 60pt">
+    <PageHeaderBand Name="PageHeader1" Width="1122.66" Height="189" Guides="18.9,47.25,37.8,75.6,51.03,96.39,94.5,132.3,151.2,160.65,179.55">
+      <TextObject Name="Text1" Left="18.9" Top="18.9" Width="243.81" Height="28.35" Text="[Bills.Title1]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+      <TextObject Name="Text52" Left="969.57" Top="18.9" Width="132.3" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+      <TextObject Name="Text2" Left="18.9" Top="47.25" Width="321.3" Height="28.35" Text="[Bills.Title2]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+      <TextObject Name="Text53" Left="994.14" Top="51.03" Width="107.73" Height="24.57" Text="对账单编号" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 12pt, style=Bold"/>
+      <TextObject Name="Text3" Left="18.9" Top="75.6" Width="470.61" Height="20.79" Text="[Bills.Title3]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt"/>
+      <TextObject Name="Text54" Left="994.14" Top="75.6" Width="107.73" Height="18.9" Text="[Bills.StatementNumber]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 10pt, style=Bold"/>
+      <TextObject Name="Text40" Left="494.24" Top="96.39" Width="134.19" Height="35.91" Text="对账单" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 20pt, style=Bold"/>
+      <TextObject Name="Text41" Left="29.1" Top="132.3" Width="54.81" Height="18.9" Text="公司名称:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text42" Left="83.91" Top="132.3" Width="302.4" Height="18.9" Text="[Bills.CompanyName]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <LineObject Name="Line1" Left="83.91" Top="151.2" Width="302.4"/>
+      <TextObject Name="Text43" Left="29.1" Top="160.65" Width="54.81" Height="18.9" Text="公司地址:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text44" Left="83.91" Top="160.65" Width="302.4" Height="18.9" Text="[Bills.CompanyBillingAddress]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text60" Left="755.61" Top="132.3" Width="43.47" Height="18.9" Text="时间:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text61" Left="798.91" Top="132.3" Width="302.4" Height="18.9" Text="[Bills.CurrentDateOfMonth]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <LineObject Name="Line8" Left="798.91" Top="151.2" Width="302.4"/>
+      <TextObject Name="Text62" Left="755.61" Top="160.65" Width="43.47" Height="18.9" Text="联系人:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text63" Left="799.09" Top="160.65" Width="302.4" Height="18.9" Text="财务部" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <LineObject Name="Line2" Left="84.11" Top="179.55" Width="302.4"/>
+      <LineObject Name="Line9" Left="797.39" Top="179.55" Width="302.4"/>
+    </PageHeaderBand>
+    <DataBand Name="Data" Top="190.6" Width="1122.66" Height="81.27" Guides="1.889999,81.27,28.34999,58.59" DataSource="Bills">
+      <TableObject Name="Table2" Left="18.9" Top="1.89" Width="1082.97" Height="79.38" Border.Lines="All" FixedRows="1" ManualBuildEvent="Table2_ManualBuild">
+        <TableColumn Name="Column7" Width="34.02"/>
+        <TableColumn Name="Column18" Width="162.54"/>
+        <TableColumn Name="Column16" Width="162.54"/>
+        <TableColumn Name="Column17" Width="162.54"/>
+        <TableColumn Name="Column8" Width="151.2"/>
+        <TableColumn Name="Column9" Width="151.2"/>
+        <TableColumn Name="Column11" Width="47.25"/>
+        <TableColumn Name="Column12" Width="30.24"/>
+        <TableColumn Name="Column14" Width="54.81"/>
+        <TableColumn Name="Column19"/>
+        <TableColumn Name="Column15" Width="60.48"/>
+        <TableRow Name="Row5" Height="26.46">
+          <TableCell Name="Cell25" Border.Lines="All" Text="序号" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell139" Border.Lines="All" Text="出仓单号" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell133" Border.Lines="All" Text="客户单号" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell136" Border.Lines="All" Text="客户PO号" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell26" Border.Lines="All" Text="销售镜种代码" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell27" Border.Lines="All" Text="销售镜种名称" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell29" Border.Lines="All" Text="数量" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell50" Border.Lines="All" Text="单位" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell127" Border.Lines="All" Text="币种" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell145" Border.Lines="All" Text="单价" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell130" Border.Lines="All" Text="金额合计" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        </TableRow>
+        <TableRow Name="Row7" Height="30.24">
+          <TableCell Name="Cell70" Border.Lines="All" Text="1" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell140" Border.Lines="All" Text="[Bills.StatementItems.Number]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell134" Border.Lines="All" Text="[Bills.StatementItems.RelationCustomerOrderNumber]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell137" Border.Lines="All" Text="[Bills.StatementItems.RelationCustomerPONumber]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell71" Border.Lines="All" Text="[Bills.StatementItems.SalesSpuCode]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell72" Border.Lines="All" Text="[Bills.StatementItems.SalesSpuName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell74" Border.Lines="All" Text="[Bills.StatementItems.Qty]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell75" Border.Lines="All" Text="pcs" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell128" Border.Lines="All" Text="[Bills.StatementItems.CurrencyCode]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell146" Border.Lines="All" Text="[Bills.StatementItems.Price]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TableCell Name="Cell131" Border.Lines="All" Text="[Bills.StatementItems.Money]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+        </TableRow>
+        <TableRow Name="Row11" Height="22.68">
+          <TableCell Name="Cell120" Border.Lines="All" Text="Total" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell141" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell135" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell138" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell121" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell122" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell124" Border.Lines="All" Text="[Sum(Cell74)]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell125" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell129" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+          <TableCell Name="Cell144" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="宋体, 9pt"/>
+          <TableCell Name="Cell132" Border.Lines="All" Text="[Sum(Cell131)]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        </TableRow>
+      </TableObject>
+    </DataBand>
+    <PageFooterBand Name="PageFooter1" Top="273.47" Width="1122.66" Height="94.5" Guides="58.59,77.48999,39.69,20.79001">
+      <TextObject Name="Text57" Left="18.9" Top="58.59" Width="62.37" Height="18.9" Text="送货方式:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text59" Left="81.27" Top="58.59" Width="137.97" Height="18.9" Text="送貨到指定地點" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text56" Left="18.9" Top="39.69" Width="62.37" Height="18.9" Text="付款方式:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text58" Left="81.27" Top="39.69" Width="137.97" Height="18.9" Text="[Bills.CompanyPayMode]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text55" Left="18.9" Top="20.79" Width="62.37" Height="18.9" Text="Remarks:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text64" Left="81.27" Top="20.79" Width="137.97" Height="18.9" Text="-" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+    </PageFooterBand>
+  </ReportPage>
+</Report>

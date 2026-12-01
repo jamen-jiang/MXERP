@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="10/17/2024 19:58:32" ReportInfo.CreatorVersion="2024.2.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="MirrorSpecies" DataType="System.String"/>
+      <Column Name="BarCode" DataType="System.String"/>
+      <Column Name="CT" DataType="System.String"/>
+      <Column Name="Size" DataType="System.String"/>
+      <Column Name="SPH1" DataType="System.String"/>
+      <Column Name="CYL1" DataType="System.String"/>
+      <Column Name="SPH2" DataType="System.String"/>
+      <Column Name="CYL2" DataType="System.String"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="100" PaperHeight="20" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="378" Height="75.6" DataSource="Bills">
+      <BarcodeObject Name="Barcode1" Left="209.79" Top="13.23" Width="149.78" Height="28.35" AutoSize="false" Text="[Bills.BarCode]" ShowText="false" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text65" Left="51.03" Top="39.69" Width="119.07" Height="13.23" Text="[Bills.CT]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text70" Left="18.9" Top="13.23" Width="20.79" Height="13.23" Text="S:" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text91" Left="39.69" Top="13.23" Width="41.58" Height="13.23" Text="[Bills.SPH1]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text92" Left="81.27" Top="13.23" Width="20.79" Height="13.23" Text="D" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text93" Left="122.85" Top="13.23" Width="39.69" Height="13.23" Text="[Bills.CYL1]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text94" Left="164.43" Top="13.23" Width="20.79" Height="13.23" Text="D" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text95" Left="18.9" Top="39.69" Width="32.13" Height="13.23" Text="CT:" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text96" Left="102.06" Top="13.23" Width="20.79" Height="13.23" Text="C:" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text97" Left="18.9" Top="26.46" Width="20.79" Height="13.23" Text="S:" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text98" Left="39.69" Top="26.46" Width="41.58" Height="13.23" Text="[Bills.SPH2]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text99" Left="81.27" Top="26.46" Width="20.79" Height="13.23" Text="D" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text100" Left="122.85" Top="26.46" Width="41.58" Height="13.23" Text="[Bills.CYL2]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text101" Left="164.43" Top="26.46" Width="20.79" Height="13.23" Text="D" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text102" Left="102.06" Top="26.46" Width="20.79" Height="13.23" Text="C:" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text103" Left="51.03" Top="52.92" Width="119.07" Height="13.23" Text="[Bills.CT]" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text104" Left="18.9" Top="52.92" Width="32.13" Height="13.23" Text="SIZE:" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text105" Left="209.79" Top="52.92" Width="149.31" Height="13.23" Text="[Bills.MirrorSpecies]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+      <TextObject Name="Text106" Left="209.79" Top="39.69" Width="149.31" Height="13.23" Text="[Bills.BarCode]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 6pt, style=Bold"/>
+    </DataBand>
+  </ReportPage>
+</Report>

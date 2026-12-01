@@ -12,6 +12,7 @@
     <PackageReference Include="Snow.Emailing" />
     <PackageReference Include="Snow.DistributedLocking" />
     <PackageReference Include="Snow.Uow" />
+    <PackageReference Include="Snow.Workflows" />
     <PackageReference Include="ClosedXML" />
   </ItemGroup>
 

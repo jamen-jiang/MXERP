@@ -81,6 +81,11 @@ public static class CacheConst
     public const string RetailOrderWorkSteps = "Sys:RetailOrderWorkSteps";
 
     /// <summary>
+    /// 成品代码配置
+    /// </summary>
+    public const string EndProductCodeConfigs = "Sys:EndProductCodeConfigs";
+
+    /// <summary>
     /// 角色
     /// </summary>
     public const string Roles = "Sys:Roles";

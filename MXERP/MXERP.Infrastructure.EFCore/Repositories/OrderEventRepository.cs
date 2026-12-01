@@ -32,4 +32,14 @@ public class OrderEventRepository : EfCoreRepository<MXERPDbContext, OrderEvent>
     {
         return await (await GetQueryableAsync()).AnyAsync(x => x.OrderType == orderType && x.OrderStatus == orderStatus && x.Id != id, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<OrderEvent?> GetWithDetailsAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.OrderEventDepartments)
+            .Include(x => x.OrderEventItems)
+            .ThenInclude(x => x.OrderEventItemCompanys)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
 }

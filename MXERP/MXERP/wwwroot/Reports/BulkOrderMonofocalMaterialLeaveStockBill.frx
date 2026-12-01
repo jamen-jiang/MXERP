@@ -1,0 +1,172 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ConvertNulls="false" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="11/20/2023 16:55:48" ReportInfo.CreatorVersion="2023.2.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;    
+
+namespace FastReport
+{    
+  public class ReportScript
+  {   
+    private float GetHeight(int row)
+    {
+      float tableHeight = 915f;
+      float height = tableHeight/67;   
+      for(int i=20; i&lt;=60; i+=5)
+      {
+        if(row&lt;=i)
+        {
+          height = tableHeight/i;
+          break;
+        } 
+      }
+      return height;
+    }         
+
+    private void Table1_ManualBuild(object sender, EventArgs e)
+    {
+      // get the parent data source by its name
+      DataSourceBase parentData = Report.GetDataSource(&quot;Bills&quot;);
+      // get the data source by its name
+      DataSourceBase rowData = Report.GetDataSource(&quot;Bills.MonofocalMaterialDetails&quot;);
+      // init the data source
+      rowData.Init(parentData);   
+      // print the first table row - it is a header
+      Table1.PrintRow(0);
+      // each PrintRow call must be followed by either PrintColumn or PrintColumns call
+      // to print cells on the row
+      Table1.PrintColumns(); 
+      // now enumerate the data source and print the table body
+      while (rowData.HasMoreRows)
+      {
+        // print the table body  
+        Table1.PrintRow(1);
+        Table1.PrintColumns();
+        // go next data source row
+        rowData.Next();
+      }   
+      // print the last table row - it is a footer
+      Table1.PrintRow(2);
+      Table1.PrintColumns();
+      Table1.ResultTable.AfterCalcBounds += new EventHandler(ResultTable_AfterCalcBounds);
+    }
+    private void ResultTable_AfterCalcBounds(object sender, EventArgs e)
+    {
+      TableResult table = sender as TableResult;
+      int row = table.RowCount;
+      float height = GetHeight(row);
+      foreach(TableRow tr in table.Rows)
+      {                               
+        tr.Height = height; 
+      }  
+    }
+  }  
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="Id" DataType="System.String"/>
+      <Column Name="LeaveStockOrderNumber" DataType="System.String"/>
+      <Column Name="OrderNumber" DataType="System.String"/>
+      <Column Name="OrderRef" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="CustomerCode" DataType="System.String"/>
+      <Column Name="CustomerName" DataType="System.String"/>
+      <Column Name="SupplierCode" DataType="System.String"/>
+      <Column Name="SupplierName" DataType="System.String"/>
+      <Column Name="SupplierNumber" DataType="System.String"/>
+      <Column Name="WarehouseCode" DataType="System.String"/>
+      <Column Name="WarehouseName" DataType="System.String"/>
+      <Column Name="SalesLensCode" DataType="System.String"/>
+      <Column Name="LensCode" DataType="System.String"/>
+      <Column Name="PacketInfo" DataType="System.String"/>
+      <Column Name="Remark" DataType="System.String"/>
+      <Column Name="DetailRemark" DataType="System.String"/>
+      <Column Name="CreatedByName" Enabled="false" DataType="System.String"/>
+      <Column Name="DeliveryOn" DataType="System.DateTime" PropName="CreatedOn"/>
+      <BusinessObjectDataSource Name="MonofocalMaterialDetails" ReferenceName="MonofocalMaterialDetails" DataType="System.Int32" Enabled="true">
+        <Column Name="Diameter" DataType="System.Int32"/>
+        <Column Name="Base" DataType="System.Int32"/>
+        <Column Name="Qty" DataType="System.Int32"/>
+        <Column Name="Remark" DataType="System.String"/>
+      </BusinessObjectDataSource>
+      <BusinessObjectDataSource Name="GlassesBags" ReferenceName="GlassesBags" DataType="System.Int32" Enabled="true">
+        <Column Name="File" DataType="System.Byte[]"/>
+      </BusinessObjectDataSource>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="17.01,69.93,387.45,451.71,773.01,207.9,260.82,111.51,206.01,300.51,206.48,18.9" Watermark.Font="宋体, 60pt" LastPageSource="1" FirstPageSource="1">
+    <GroupHeaderBand Name="GroupHeader1" Width="793.8" StartNewPage="true" Condition="[Bills.Id]" SortOrder="None">
+      <DataBand Name="Data" Top="3.2" Width="793.8" Height="294.84" StartNewPage="true" Guides="139.86,154.98,109.62,124.74,62.37,85.05,32.13,47.25,17.01,181.44,294.84,219.24,257.04,92.61,107.73,177.66" DataSource="Bills">
+        <TextObject Name="Text8" Left="17.01" Top="139.86" Width="52.92" Height="15.12" Text="打印时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text10" Left="387.45" Top="139.86" Width="64.26" Height="15.12" Text="预出货时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 7pt, style=Bold"/>
+        <TextObject Name="Text30" Left="69.93" Top="139.86" Width="317.52" Height="15.12" Text="[Date]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy/MM/dd" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text31" Left="451.71" Top="139.86" Width="321.3" Height="15.12" Text="[Bills.DeliveryOn]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy/MM/dd" VertAlign="Center" Font="Consolas, 7pt, style=Bold"/>
+        <TextObject Name="Text12" Left="387.45" Top="109.62" Width="64.26" Height="15.12" Text="Order ref:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text14" Left="207.9" Top="62.37" Width="52.92" Height="22.68" Text="Packets:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text29" Left="260.82" Top="62.37" Width="512.19" Height="22.68" Text="[Bills.PacketInfo]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text35" Left="451.71" Top="109.62" Width="321.3" Height="15.12" Text="[Bills.OrderRef]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text5" Left="17.01" Top="124.74" Width="52.92" Height="15.12" Text="销售镜种:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text6" Left="387.45" Top="124.74" Width="64.26" Height="15.12" Text="镜种:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text26" Left="69.93" Top="124.74" Width="317.52" Height="15.12" Text="[Bills.SalesLensCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text27" Left="451.71" Top="124.74" Width="321.3" Height="15.12" Text="[Bills.LensCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text7" Left="207.9" Top="32.13" Width="52.92" Height="15.12" Text="客户:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text9" Left="207.9" Top="47.25" Width="52.92" Height="15.12" Text="供应商:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text32" Left="260.82" Top="32.13" Width="512.19" Height="15.12" Text="[Bills.CustomerCode]([Bills.CustomerName])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text33" Left="260.82" Top="47.25" Width="512.19" Height="15.12" Text="[Bills.SupplierCode]([Bills.SupplierName])([Bills.SupplierNumber])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text11" Left="207.9" Top="17.01" Width="52.92" Height="15.12" Text="Order:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text13" Left="17.01" Top="109.62" Width="52.92" Height="15.12" Text="客户单号:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text28" Left="69.93" Top="109.62" Width="317.52" Height="15.12" Text="[Bills.CustomerOrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text34" Left="260.82" Top="17.01" Width="512.19" Height="15.12" Text="[Bills.OrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TableObject Name="Table1" Left="17.01" Top="181.44" Width="756" Height="113.4" Border.Lines="All" ManualBuildEvent="Table1_ManualBuild">
+          <TableColumn Name="Column1" Width="94.5"/>
+          <TableColumn Name="Column2" Width="94.5"/>
+          <TableColumn Name="Column3" Width="94.5"/>
+          <TableColumn Name="Column4" Width="472.5"/>
+          <TableRow Name="Row1" Height="37.8">
+            <TableCell Name="Cell1" Border.Lines="All" Text="Diameter" HorzAlign="Center" VertAlign="Center" Font="Consolas, 10pt, style=Bold"/>
+            <TableCell Name="Cell7" Border.Lines="All" Text="Base" HorzAlign="Center" VertAlign="Center" Font="Consolas, 10pt, style=Bold"/>
+            <TableCell Name="Cell9" Border.Lines="All" Text="Qty" HorzAlign="Center" VertAlign="Center" Font="Consolas, 10pt, style=Bold"/>
+            <TableCell Name="Cell11" Border.Lines="All" Text="Remark" HorzAlign="Center" VertAlign="Center" Font="Consolas, 10pt, style=Bold"/>
+          </TableRow>
+          <TableRow Name="Row2" Height="37.8">
+            <TableCell Name="Cell6" Border.Lines="All" Text="[Bills.MonofocalMaterialDetails.Diameter]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt, style=Bold"/>
+            <TableCell Name="Cell8" Border.Lines="All" Text="[Bills.MonofocalMaterialDetails.Base]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt, style=Bold"/>
+            <TableCell Name="Cell10" Border.Lines="All" Text="[Bills.MonofocalMaterialDetails.Qty]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt, style=Bold"/>
+            <TableCell Name="Cell12" Border.Lines="All" Text="[Bills.MonofocalMaterialDetails.Remark]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt, style=Bold"/>
+          </TableRow>
+          <TableRow Name="Row3" Height="37.8">
+            <TableCell Name="Cell13" Border.Lines="All" Text="Total" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt, style=Bold" ColSpan="2"/>
+            <TableCell Name="Cell14" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt, style=Bold"/>
+            <TableCell Name="Cell15" Border.Lines="All" Text="[Sum(Cell10)]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt, style=Bold"/>
+            <TableCell Name="Cell16" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Consolas, 9pt"/>
+          </TableRow>
+        </TableObject>
+        <BarcodeObject Name="Barcode1" Left="17.01" Top="17.01" Width="189.47" Height="75.6" AutoSize="false" Text="[Bills.LeaveStockOrderNumber]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+        <TextObject Name="Text36" Left="207.9" Top="85.05" Width="52.92" Height="22.68" Text="订单备注:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text37" Left="260.82" Top="85.05" Width="512.19" Height="22.68" Text="[Bills.Remark]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text38" Left="69.93" Top="154.98" Width="703.08" Height="22.68" Text="[Bills.DetailRemark]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <TextObject Name="Text39" Left="17.01" Top="154.98" Width="52.92" Height="22.68" Text="镜种备注:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Consolas, 6pt, style=Bold"/>
+        <DataFooterBand Name="DataFooter1" Top="301.24" Width="793.8" Height="470.61" CanGrow="true" StartNewPage="true" Guides="28.35001,49.14001">
+          <SubreportObject Name="Subreport1" Left="18.9" Top="28.35" Width="754.11" Height="20.79" ReportPage="Page2"/>
+        </DataFooterBand>
+      </DataBand>
+      <GroupFooterBand Name="GroupFooter1" Top="775.05" Width="793.8" StartNewPage="true"/>
+    </GroupHeaderBand>
+  </ReportPage>
+  <ReportPage Name="Page2" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="0,340.2" Watermark.Font="宋体, 60pt" LastPageSource="1" FirstPageSource="1">
+    <DataBand Name="Data1" Width="378" Height="340.2" CanGrow="true" Guides="0,340.2" DataSource="GlassesBags" Columns.Count="2" Columns.Width="378">
+      <PictureObject Name="Picture1" Width="340.2" Height="340.2" CanGrow="true" DataColumn="Bills.GlassesBags.File"/>
+    </DataBand>
+  </ReportPage>
+</Report>

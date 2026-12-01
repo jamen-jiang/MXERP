@@ -25,6 +25,14 @@ public interface ILeaveStockBatchRepository : IRepository<LeaveStockBatch>
     Task<LeaveStockBatch?> GetByNumberAsync(string number, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 按主键查询并加载出库批次项, 不存在返回 null
+    /// </summary>
+    /// <param name="id">主键</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次, 不存在返回 null</returns>
+    Task<LeaveStockBatch?> GetWithItemsAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 按关联类型 + 关联Id查询列表（不含已取消）
     /// </summary>
     /// <param name="relationType">关联类型</param>

@@ -29,6 +29,14 @@ public class LeaveStockPlanRepository : EfCoreRepository<MXERPDbContext, LeaveSt
     }
 
     /// <inheritdoc />
+    public async Task<LeaveStockPlan?> GetWithItemsByRelationAsync(string relationType, long relationId, long? relationItemId, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.LeaveStockPlanItems)
+            .FirstOrDefaultAsync(x => x.RelationType == relationType && x.RelationId == relationId && x.RelationItemId == relationItemId, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsExistByRelationAsync(string relationType, long relationId, long? relationItemId, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync()).AnyAsync(x => x.RelationType == relationType && x.RelationId == relationId && x.RelationItemId == relationItemId, cancellationToken);

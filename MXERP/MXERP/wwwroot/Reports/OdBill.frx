@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="10/21/2024 08:17:23" ReportInfo.CreatorVersion="2025.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="DateCode" DataType="System.String"/>
+      <Column Name="BarCode" DataType="System.String"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="80" PaperHeight="15" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="302.4" Height="56.7" DataSource="Bills">
+      <BarcodeObject Name="Barcode1" Left="17.01" Top="11.34" Width="210.26" Height="26.46" AutoSize="false" Text="[Bills.BarCode]" ShowText="false" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text105" Left="234.36" Top="11.34" Width="49.14" Height="13.23" Text="[Bills.DateCode]" HorzAlign="Right" VertAlign="Center" Font="Segoe UI Black, 8pt, style=Bold"/>
+      <TextObject Name="Text106" Left="17.01" Top="37.8" Width="209.79" Height="9.45" Text="[Bills.BarCode]" HorzAlign="Center" VertAlign="Center" Font="Segoe UI Black, 8pt, style=Bold"/>
+    </DataBand>
+  </ReportPage>
+</Report>

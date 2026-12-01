@@ -3,6 +3,7 @@ using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SpuStocks.Queries;
+using MXERP.Common.Compression;
 using MXERP.Common.Excel;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
@@ -122,24 +123,20 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             List<SpuUsageMonthItemDto> items = await _queryService.GetUsageByMonthAsync(
                 query.ProductType, query.SpuId, query.WarehouseId, query.Types, firstDayOfMonth, endDateExclusive, cancellationToken);
 
-            using var buffer = new MemoryStream();
+            using ZipPackage zipPackage = new();
 
-            // leaveOpen: 关闭 ZipArchive 时不要把 MemoryStream 一起关掉, 之后还要 ToArray
-            using (var zipArchive = new System.IO.Compression.ZipArchive(buffer, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            if (query.ProductType == nameof(ProductTypeEnum.EndProduct))
             {
-                if (query.ProductType == nameof(ProductTypeEnum.EndProduct))
-                {
-                    await WriteEndProductEntriesAsync(zipArchive, stocks, items, query.Year, startMonth, endMonth, cancellationToken);
-                }
-                else
-                {
-                    await WriteSemiProductEntriesAsync(zipArchive, stocks, items, query.Year, startMonth, endMonth, cancellationToken);
-                }
+                await WriteEndProductEntriesAsync(zipPackage, stocks, items, query.Year, startMonth, endMonth, cancellationToken);
+            }
+            else
+            {
+                await WriteSemiProductEntriesAsync(zipPackage, stocks, items, query.Year, startMonth, endMonth, cancellationToken);
             }
 
             string fileName = $"产品用量明细{DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture)}.zip";
 
-            return new FileDto(fileName, buffer.ToArray(), ExcelContentType.Zip);
+            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
         catch (Exception exception) when (exception is not ApiException)
         {
@@ -150,7 +147,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <summary>
     /// 成品分支: 每个 (仓库, 产品) 一份 xlsx, 条目名 仓库代码/产品代码.xlsx
     /// </summary>
-    /// <param name="zipArchive">zip 归档</param>
+    /// <param name="zipPackage">zip 打包器</param>
     /// <param name="stocks">产品库存列表</param>
     /// <param name="items">月度用量列表</param>
     /// <param name="year">年份</param>
@@ -158,7 +155,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <param name="endMonth">结束月份</param>
     /// <param name="cancellationToken">取消令牌</param>
     private static Task WriteEndProductEntriesAsync(
-        System.IO.Compression.ZipArchive zipArchive,
+        ZipPackage zipPackage,
         List<SpuStockDto> stocks,
         List<SpuUsageMonthItemDto> items,
         int year,
@@ -171,9 +168,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             byte[] content = BuildEndProductWorkbook(stock, items, year, startMonth, endMonth);
             string entryName = stock.WarehouseCode + "/" + stock.SpuCode + ".xlsx";
 
-            System.IO.Compression.ZipArchiveEntry entry = zipArchive.CreateEntry(entryName, System.IO.Compression.CompressionLevel.Optimal);
-            using Stream entryStream = entry.Open();
-            entryStream.Write(content, 0, content.Length);
+            zipPackage.AddEntry(entryName, content);
         }
 
         return Task.CompletedTask;
@@ -182,7 +177,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <summary>
     /// 半成品分支: 每个月一份 xlsx, 条目名 月份.xlsx
     /// </summary>
-    /// <param name="zipArchive">zip 归档</param>
+    /// <param name="zipPackage">zip 打包器</param>
     /// <param name="stocks">产品库存列表</param>
     /// <param name="items">月度用量列表</param>
     /// <param name="year">年份</param>
@@ -190,7 +185,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <param name="endMonth">结束月份</param>
     /// <param name="cancellationToken">取消令牌</param>
     private async Task WriteSemiProductEntriesAsync(
-        System.IO.Compression.ZipArchive zipArchive,
+        ZipPackage zipPackage,
         List<SpuStockDto> stocks,
         List<SpuUsageMonthItemDto> items,
         int year,
@@ -242,9 +237,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             }
 
             byte[] content = ExcelUtils.ToBytes(workbook);
-            System.IO.Compression.ZipArchiveEntry entry = zipArchive.CreateEntry(month.ToString(CultureInfo.InvariantCulture) + ".xlsx", System.IO.Compression.CompressionLevel.Optimal);
-            using Stream entryStream = entry.Open();
-            await entryStream.WriteAsync(content, cancellationToken);
+            await zipPackage.AddEntryAsync(month.ToString(CultureInfo.InvariantCulture) + ".xlsx", content, cancellationToken);
         }
     }
 

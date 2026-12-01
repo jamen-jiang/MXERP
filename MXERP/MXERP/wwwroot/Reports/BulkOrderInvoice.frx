@@ -1,0 +1,258 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="08/17/2023 09:19:17" ReportInfo.CreatorVersion="2023.2.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+
+    private void Table2_ManualBuild(object sender, EventArgs e)
+    {
+      // get the parent data source by its name
+      DataSourceBase parentData = Report.GetDataSource(&quot;Bills.Details&quot;);
+      // get the data source by its name
+      DataSourceBase rowData = Report.GetDataSource(&quot;Bills.Details.LensDetails&quot;);
+      // init the data source. Pass parentData to allow master-detail relation
+      rowData.Init(parentData);
+      
+      // print the first table row - it is a header
+      Table2.PrintRow(0);
+      // each PrintRow call must be followed by either PrintColumn or PrintColumns call
+      // to print cells on the row
+      Table2.PrintColumns();
+      
+      // now enumerate the data source and print the table body
+      while (rowData.HasMoreRows)
+      {
+        // print the table body  
+        Table2.PrintRow(1);
+        Table2.PrintColumns();
+        
+        // go next data source row
+        rowData.Next();
+      }
+      
+      // print the last table row - it is a footer
+      Table2.PrintRow(2);
+      Table2.PrintColumns();
+    }
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="CustomerCode" DataType="System.String"/>
+      <Column Name="CustomerName" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="OrderNumber" DataType="System.String"/>
+      <Column Name="TrayNumber" DataType="System.String" PropName="Column"/>
+      <Column Name="Remark" DataType="System.String"/>
+      <Column Name="CreatedByName" DataType="System.String"/>
+      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <BusinessObjectDataSource Name="Details" ReferenceName="Details" DataType="System.Int32" Enabled="true">
+        <Column Name="WarehouseCode" DataType="System.String"/>
+        <Column Name="WarehouseName" DataType="System.String"/>
+        <Column Name="SalesLensCode" DataType="System.String"/>
+        <Column Name="LensCode" DataType="System.String"/>
+        <BusinessObjectDataSource Name="LensDetails" ReferenceName="LensDetails" DataType="System.Int32" Enabled="true">
+          <Column Name="SPH" DataType="System.Int32"/>
+          <Column Name="CELL0" DataType="System.Int32"/>
+          <Column Name="CELL25" DataType="System.Int32"/>
+          <Column Name="CELL50" DataType="System.Int32"/>
+          <Column Name="CELL75" DataType="System.Int32"/>
+          <Column Name="CELL100" DataType="System.Int32"/>
+          <Column Name="CELL125" DataType="System.Int32"/>
+          <Column Name="CELL150" DataType="System.Int32"/>
+          <Column Name="CELL175" DataType="System.Int32"/>
+          <Column Name="CELL200" DataType="System.Int32"/>
+          <Column Name="CELL225" DataType="System.Int32"/>
+          <Column Name="CELL250" DataType="System.Int32"/>
+          <Column Name="CELL275" DataType="System.Int32"/>
+          <Column Name="CELL300" DataType="System.Int32"/>
+          <Column Name="CELL325" DataType="System.Int32"/>
+          <Column Name="CELL350" DataType="System.Int32"/>
+          <Column Name="CELL375" DataType="System.Int32"/>
+          <Column Name="CELL400" DataType="System.Int32"/>
+          <Column Name="CELL425" DataType="System.Int32"/>
+          <Column Name="CELL450" DataType="System.Int32"/>
+        </BusinessObjectDataSource>
+      </BusinessObjectDataSource>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="18.91,774.89,107.63,234.16,322.88,449.41,538.13,18.9,85.05,302.4,102.06,196.56,689.85,774.9,614.25,415.8,576.45,604.8,396.9,784.35,111.04,489.03,60.03,95.49,130.95,166.41,201.87,237.33,272.79,308.25,343.71,379.17,414.63,450.09,485.55,521.01,556.47,591.9301,627.3901,662.85,698.3101,733.77,9.45,597.24,672.84" Watermark.Font="宋体, 60pt">
+    <GroupHeaderBand Name="GroupHeader1" Width="793.8" StartNewPage="true" Condition="[Bills.OrderNumber]">
+      <DataBand Name="Data" Top="4" Width="793.8" Height="196.56" Guides="120.96,196.56,158.76,92.61,17.01,45.36,73.71,83.16,102.06,35.91" DataSource="Bills">
+        <TableObject Name="Table1" Left="18.91" Top="120.96" Width="755.98" Height="75.6" Border.Lines="All">
+          <TableColumn Name="Column1" Width="88.72"/>
+          <TableColumn Name="Column2" Width="126.53"/>
+          <TableColumn Name="Column3" Width="88.72"/>
+          <TableColumn Name="Column4" Width="126.53"/>
+          <TableColumn Name="Column5" Width="88.72"/>
+          <TableColumn Name="Column6" Width="236.76"/>
+          <TableRow Name="Row2" Height="37.8">
+            <TableCell Name="Cell6" Border.Lines="All" Text="客户单号:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            <TableCell Name="Cell7" Border.Lines="All" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            <TableCell Name="Cell8" Border.Lines="All" Text="客户代号:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            <TableCell Name="Cell9" Border.Lines="All" Text="[Bills.CustomerCode]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+            <TableCell Name="Cell10" Border.Lines="All" Text="客户名称:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            <TableCell Name="Cell22" Border.Lines="All" Text="[Bills.CustomerName]" VertAlign="Center" Font="微软雅黑, 9pt"/>
+          </TableRow>
+          <TableRow Name="Row4" Height="37.8">
+            <TableCell Name="Cell16" Border.Lines="All" Text="备注" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            <TableCell Name="Cell17" Border.Lines="All" Text="[Bills.Remark]" VertAlign="Center" Font="微软雅黑, 10pt" ColSpan="5"/>
+            <TableCell Name="Cell18" Border.Lines="All" Font="宋体, 9pt"/>
+            <TableCell Name="Cell19" Border.Lines="All" Font="宋体, 9pt"/>
+            <TableCell Name="Cell20" Border.Lines="All" Font="宋体, 9pt"/>
+            <TableCell Name="Cell24" Border.Lines="All" Font="宋体, 9pt"/>
+          </TableRow>
+        </TableObject>
+        <TableObject Name="Table5" Left="18.9" Top="92.61" Width="66.15" Height="28.35" Border.Lines="All">
+          <TableColumn Name="Column33"/>
+          <TableRow Name="Row1" Height="28.35">
+            <TableCell Name="Cell1" Border.Lines="All" Text="MX" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 12pt"/>
+          </TableRow>
+        </TableObject>
+        <TextObject Name="Text1" Left="18.9" Top="17.01" Width="283.5" Height="28.35" Text="广州市明视康光学科技有限公司" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text2" Left="18.9" Top="45.36" Width="283.5" Height="28.35" Text="武漢寶島光穀加工中心" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 14pt, style=Bold"/>
+        <TextObject Name="Text3" Left="102.06" Top="83.16" Width="94.5" Height="18.9" Text="寄:武汉公司" VertAlign="Center" Font="微软雅黑, 11pt"/>
+        <TextObject Name="Text4" Left="102.06" Top="102.06" Width="94.5" Height="18.9" Text="027-87423499" VertAlign="Center" Font="微软雅黑, 9pt"/>
+        <TextObject Name="Text34" Left="689.85" Top="102.06" Width="85.05" Height="18.9" Text="[Bills.CreatedOn]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text35" Left="614.25" Top="102.06" Width="75.6" Height="18.9" Text="列印时间:" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text36" Left="415.8" Top="102.06" Width="198.45" Height="18.9" Text="[Bills.CreatedByName]" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text37" Left="576.45" Top="17.01" Width="28.35" Height="18.9" Text="DN" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 8pt"/>
+        <TextObject Name="Text40" Left="396.9" Top="45.36" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" HorzAlign="Right" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text41" Left="604.8" Top="17.01" Width="170.1" Height="18.9" Border.Lines="All" Text="[Bills.TrayNumber]" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <DataBand Name="Data1" Top="204.56" Width="793.8" Height="175.77" CanGrow="true" CanShrink="true" CanBreak="true" Guides="19.85001,95.45001,57.64999,96.39001,175.77,122.85,149.31" DataSource="Details">
+          <TableObject Name="Table3" Left="18.91" Top="19.85" Width="755.98" Height="75.6" Border.Lines="All" FixedRows="1" PrintOnParent="true">
+            <TableColumn Name="Column28" Width="92.13"/>
+            <TableColumn Name="Column29" Width="285.86"/>
+            <TableColumn Name="Column30" Width="92.13"/>
+            <TableColumn Name="Column31" Width="285.86"/>
+            <TableRow Name="Row9" Height="37.8">
+              <TableCell Name="Cell112" Text="仓库代码:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TableCell Name="Cell113" Border.Lines="All" Text="[Bills.Details.WarehouseCode]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TableCell Name="Cell114" Border.Lines="All" Text="仓库名称:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TableCell Name="Cell115" Border.Lines="All" Text="[Bills.Details.WarehouseName]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableRow>
+            <TableRow Name="Row10" Height="37.8">
+              <TableCell Name="Cell116" Border.Lines="All" Text="销售镜种:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TableCell Name="Cell117" Border.Lines="All" Text="[Bills.Details.SalesLensCode]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TableCell Name="Cell118" Border.Lines="All" Text="镜种:" HorzAlign="Right" VertAlign="Center" Font="微软雅黑, 12pt"/>
+              <TableCell Name="Cell119" Border.Lines="All" Text="[Bills.Details.LensCode]" VertAlign="Center" Font="微软雅黑, 12pt"/>
+            </TableRow>
+          </TableObject>
+          <TableObject Name="Table2" Left="18.9" Top="96.39" Width="756" Height="79.38" Border.Lines="All" FixedRows="1" PrintOnParent="true" ManualBuildEvent="Table2_ManualBuild">
+            <TableColumn Name="Column7" Width="41.13"/>
+            <TableColumn Name="Column8" Width="35.46"/>
+            <TableColumn Name="Column9" Width="35.46"/>
+            <TableColumn Name="Column10" Width="35.46"/>
+            <TableColumn Name="Column11" Width="35.46"/>
+            <TableColumn Name="Column12" Width="35.46"/>
+            <TableColumn Name="Column13" Width="35.46"/>
+            <TableColumn Name="Column14" Width="35.46"/>
+            <TableColumn Name="Column15" Width="35.46"/>
+            <TableColumn Name="Column16" Width="35.46"/>
+            <TableColumn Name="Column17" Width="35.46"/>
+            <TableColumn Name="Column18" Width="35.46"/>
+            <TableColumn Name="Column19" Width="35.46"/>
+            <TableColumn Name="Column20" Width="35.46"/>
+            <TableColumn Name="Column21" Width="35.46"/>
+            <TableColumn Name="Column22" Width="35.46"/>
+            <TableColumn Name="Column23" Width="35.46"/>
+            <TableColumn Name="Column24" Width="35.46"/>
+            <TableColumn Name="Column25" Width="35.46"/>
+            <TableColumn Name="Column26" Width="35.46"/>
+            <TableColumn Name="Column27" Width="41.13"/>
+            <TableRow Name="Row5" Height="26.46">
+              <TableCell Name="Cell25" Border.Lines="All" Text="S/C" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell26" Border.Lines="All" Text="0" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell27" Border.Lines="All" Text="-25" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell28" Border.Lines="All" Text="-50" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell29" Border.Lines="All" Text="-75" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell50" Border.Lines="All" Text="-100" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell51" Border.Lines="All" Text="-125" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell52" Border.Lines="All" Text="-150" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell53" Border.Lines="All" Text="-175" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell54" Border.Lines="All" Text="-200" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell55" Border.Lines="All" Text="-225" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell56" Border.Lines="All" Text="-250" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell57" Border.Lines="All" Text="-275" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell58" Border.Lines="All" Text="-300" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell59" Border.Lines="All" Text="-325" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell60" Border.Lines="All" Text="-350" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell61" Border.Lines="All" Text="-375" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell62" Border.Lines="All" Text="-400" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell63" Border.Lines="All" Text="-425" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell64" Border.Lines="All" Text="-450" VertAlign="Center" Font="微软雅黑, 9pt"/>
+              <TableCell Name="Cell65" Border.Lines="All" Text="Total" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 9pt"/>
+            </TableRow>
+            <TableRow Name="Row7" Height="26.46">
+              <TableCell Name="Cell70" Border.Lines="All" Text="[Bills.Details.LensDetails.SPH]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell71" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL0]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell72" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL25]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell73" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL50]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell74" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL75]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell75" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL100]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell76" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL125]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell77" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL150]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell78" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL175]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell79" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL200]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell80" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL225]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell81" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL250]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell82" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL275]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell83" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL300]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell84" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL325]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell85" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL350]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell86" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL375]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell87" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL400]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell88" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL425]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell89" Border.Lines="All" Text="[Bills.Details.LensDetails.CELL450]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell90" Border.Lines="All" Text="[[Bills.Details.LensDetails.CELL0]+[Bills.Details.LensDetails.CELL25]+[Bills.Details.LensDetails.CELL50]+[Bills.Details.LensDetails.CELL75]+[Bills.Details.LensDetails.CELL100]+[Bills.Details.LensDetails.CELL125]+[Bills.Details.LensDetails.CELL150]+[Bills.Details.LensDetails.CELL175]+[Bills.Details.LensDetails.CELL200]+[Bills.Details.LensDetails.CELL225]+[Bills.Details.LensDetails.CELL250]+[Bills.Details.LensDetails.CELL275]+[Bills.Details.LensDetails.CELL300]+[Bills.Details.LensDetails.CELL325]+[Bills.Details.LensDetails.CELL350]+[Bills.Details.LensDetails.CELL375]+[Bills.Details.LensDetails.CELL400]+[Bills.Details.LensDetails.CELL425]+[Bills.Details.LensDetails.CELL450]]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableRow>
+            <TableRow Name="Row11" Height="26.46">
+              <TableCell Name="Cell120" Border.Lines="All" Text="Total" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell121" Border.Lines="All" Text="[Sum(Cell71)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell122" Border.Lines="All" Text="[Sum(Cell72)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell123" Border.Lines="All" Text="[Sum(Cell73)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell124" Border.Lines="All" Text="[Sum(Cell74)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell125" Border.Lines="All" Text="[Sum(Cell75)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell126" Border.Lines="All" Text="[Sum(Cell76)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell127" Border.Lines="All" Text="[Sum(Cell77)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell128" Border.Lines="All" Text="[Sum(Cell78)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell129" Border.Lines="All" Text="[Sum(Cell79)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell130" Border.Lines="All" Text="[Sum(Cell80)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell131" Border.Lines="All" Text="[Sum(Cell81)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell132" Border.Lines="All" Text="[Sum(Cell82)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell133" Border.Lines="All" Text="[Sum(Cell83)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell134" Border.Lines="All" Text="[Sum(Cell84)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell135" Border.Lines="All" Text="[Sum(Cell85)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell136" Border.Lines="All" Text="[Sum(Cell86)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell137" Border.Lines="All" Text="[Sum(Cell87)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell138" Border.Lines="All" Text="[Sum(Cell88)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell139" Border.Lines="All" Text="[Sum(Cell89)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+              <TableCell Name="Cell140" Border.Lines="All" Text="[Sum(Cell90)]" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 8pt"/>
+            </TableRow>
+          </TableObject>
+        </DataBand>
+      </DataBand>
+      <GroupFooterBand Name="GroupFooter1" Top="384.33" Width="793.8" Height="54.81" Guides="5.670013,52.92001,28.35001,47.25">
+        <TextObject Name="Text39" Left="9.45" Top="5.67" Width="387.45" Height="47.25" Text="[Bills.OrderNumber]" VertAlign="Center" Font="C39HrP24DhTt, 36pt"/>
+        <TextObject Name="Text31" Left="597.24" Top="28.35" Width="75.6" Height="18.9" Text="总金额:￥" HorzAlign="Center" VertAlign="Center" Font="微软雅黑, 10pt"/>
+        <TextObject Name="Text32" Left="689.85" Top="28.35" Width="85.05" Height="18.9" Text="10000" VertAlign="Center" Font="微软雅黑, 10pt"/>
+      </GroupFooterBand>
+    </GroupHeaderBand>
+  </ReportPage>
+</Report>

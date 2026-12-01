@@ -1,5 +1,6 @@
 using MXERP.Domain;
 using MXERP.Infrastructure.EFCore;
+using Snow.Hangfire;
 using Snow.Modularity;
 using Snow.ObjectMapping;
 
@@ -13,6 +14,7 @@ namespace MXERP.Infrastructure;
 [DependsOn(typeof(DomainModule))]
 [DependsOn(typeof(EFCoreModule))]
 [DependsOn(typeof(SnowObjectMappingModule))]
+[DependsOn(typeof(SnowHangfireModule))]
 public sealed class InfrastructureModule : SnowModule
 {
 }

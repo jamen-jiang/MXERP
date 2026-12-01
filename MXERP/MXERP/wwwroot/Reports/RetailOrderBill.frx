@@ -1,0 +1,252 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="11/05/2026 17:57:18" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="Number" DataType="System.String"/>
+      <Column Name="OutArea" DataType="System.String"/>
+      <Column Name="SequenceNumber" DataType="System.String"/>
+      <Column Name="CustomerOrderNumber" DataType="System.String"/>
+      <Column Name="CustomerPONumber" DataType="System.String"/>
+      <Column Name="DocumentaryBarCode" DataType="System.String"/>
+      <Column Name="OutGood" DataType="System.Int32"/>
+      <Column Name="OutGoodTime" DataType="System.String"/>
+      <Column Name="Material" DataType="System.String"/>
+      <Column Name="StoreCode" DataType="System.String"/>
+      <Column Name="StoreName" DataType="System.String"/>
+      <Column Name="StoreCityCode" DataType="System.String"/>
+      <Column Name="CompanyCode" DataType="System.String"/>
+      <Column Name="CompanyName" DataType="System.String"/>
+      <Column Name="SalesSpuCodeR" DataType="System.String"/>
+      <Column Name="SalesSpuNameR" DataType="System.String"/>
+      <Column Name="SalesSpuDescriptionR" DataType="System.String"/>
+      <Column Name="SalesSpuPacketInfoR" DataType="System.String"/>
+      <Column Name="CustomerSpuCodeR" DataType="System.String"/>
+      <Column Name="CustomerSpuNameR" DataType="System.String"/>
+      <Column Name="CustomerSpuBagNumberR" DataType="System.String"/>
+      <Column Name="BrandCodeR" DataType="System.String"/>
+      <Column Name="BrandNameR" DataType="System.String"/>
+      <Column Name="SpuCodeR" DataType="System.String"/>
+      <Column Name="SpuNameR" DataType="System.String"/>
+      <Column Name="SpuDescriptionR" DataType="System.String"/>
+      <Column Name="SupplierCodeR" DataType="System.String"/>
+      <Column Name="SupplierNameR" DataType="System.String"/>
+      <Column Name="SupplierNumberR" DataType="System.String"/>
+      <Column Name="WarehouseCodeR" DataType="System.String"/>
+      <Column Name="WarehouseNameR" DataType="System.String"/>
+      <Column Name="DegreesTypeR" DataType="System.String"/>
+      <Column Name="SPHR" DataType="System.Int32"/>
+      <Column Name="SPHRDecimal" DataType="System.Decimal"/>
+      <Column Name="CYLR" DataType="System.Int32"/>
+      <Column Name="CYLRDecimal" DataType="System.Decimal"/>
+      <Column Name="ADDR" DataType="System.Int32"/>
+      <Column Name="ADDRDecimal" DataType="System.Decimal"/>
+      <Column Name="DiameterR" DataType="System.Int32"/>
+      <Column Name="AXISR" DataType="System.Int32"/>
+      <Column Name="PDR" DataType="System.Double"/>
+      <Column Name="PHR" DataType="System.Double"/>
+      <Column Name="BaseR" DataType="System.String"/>
+      <Column Name="CenterThicknessR" DataType="System.Double"/>
+      <Column Name="KnifeSideR" DataType="System.Boolean"/>
+      <Column Name="DecenterR" DataType="System.String"/>
+      <Column Name="PrismR" DataType="System.String"/>
+      <Column Name="QtyR" DataType="System.Int32"/>
+      <Column Name="SalesSpuCodeL" DataType="System.String"/>
+      <Column Name="SalesSpuNameL" DataType="System.String"/>
+      <Column Name="SalesSpuDescriptionL" DataType="System.String"/>
+      <Column Name="SalesSpuPacketInfoL" DataType="System.String"/>
+      <Column Name="CustomerSpuCodeL" DataType="System.String"/>
+      <Column Name="CustomerSpuNameL" DataType="System.String"/>
+      <Column Name="CustomerSpuBagNumberL" DataType="System.String"/>
+      <Column Name="BrandCodeL" DataType="System.String"/>
+      <Column Name="BrandNameL" DataType="System.String"/>
+      <Column Name="SpuCodeL" DataType="System.String"/>
+      <Column Name="SpuNameL" DataType="System.String"/>
+      <Column Name="SpuDescriptionL" DataType="System.String"/>
+      <Column Name="SupplierCodeL" DataType="System.String"/>
+      <Column Name="SupplierNameL" DataType="System.String"/>
+      <Column Name="SupplierNumberL" DataType="System.String"/>
+      <Column Name="WarehouseCodeL" DataType="System.String"/>
+      <Column Name="WarehouseNameL" DataType="System.String"/>
+      <Column Name="DegreesTypeL" DataType="System.String"/>
+      <Column Name="SPHL" DataType="System.Int32"/>
+      <Column Name="SPHLDecimal" DataType="System.Decimal"/>
+      <Column Name="CYLL" DataType="System.Int32"/>
+      <Column Name="CYLLDecimal" DataType="System.Decimal"/>
+      <Column Name="ADDL" DataType="System.Int32"/>
+      <Column Name="ADDLDecimal" DataType="System.Decimal"/>
+      <Column Name="DiameterL" DataType="System.Int32"/>
+      <Column Name="AXISL" DataType="System.Int32"/>
+      <Column Name="PDL" DataType="System.Double"/>
+      <Column Name="PHL" DataType="System.Double"/>
+      <Column Name="BaseL" DataType="System.String"/>
+      <Column Name="CenterThicknessL" DataType="System.Double"/>
+      <Column Name="KnifeSideL" DataType="System.Boolean"/>
+      <Column Name="DecenterL" DataType="System.String"/>
+      <Column Name="PrismL" DataType="System.String"/>
+      <Column Name="QtyL" DataType="System.Int32"/>
+      <Column Name="Coating" DataType="System.String"/>
+      <Column Name="TintingColor" DataType="System.String"/>
+      <Column Name="Mirror" DataType="System.String"/>
+      <Column Name="TintingCode" DataType="System.String"/>
+      <Column Name="TintingName" DataType="System.String"/>
+      <Column Name="UV" DataType="System.Boolean"/>
+      <Column Name="PaoGuang" DataType="System.Boolean"/>
+      <Column Name="CaiBian" DataType="System.String"/>
+      <Column Name="Hard" DataType="System.Boolean"/>
+      <Column Name="CheBian" DataType="System.String"/>
+      <Column Name="KaiKeng" DataType="System.String"/>
+      <Column Name="PiHua" DataType="System.String"/>
+      <Column Name="ZuanKong" DataType="System.String"/>
+      <Column Name="Frame" DataType="System.String"/>
+      <Column Name="Polish" DataType="System.String"/>
+      <Column Name="Auro" DataType="System.String"/>
+      <Column Name="Edge" DataType="System.String"/>
+      <Column Name="Super" DataType="System.String"/>
+      <Column Name="Special" DataType="System.String"/>
+      <Column Name="SpecialCode" DataType="System.String"/>
+      <Column Name="Remark" DataType="System.String"/>
+      <Column Name="CreatedByName" DataType="System.String"/>
+      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="DocumentaryBarCodeNumber" DataType="System.String"/>
+      <Column Name="MarkingAttachmentR" DataType="System.Byte[]"/>
+      <Column Name="MarkingAttachmentL" DataType="System.Byte[]"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="18.9,18.9,18.9" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="793.8" Height="1122.66" DataSource="Bills">
+      <TextObject Name="Text65" Left="18.9" Top="52.92" Width="75.6" Height="18.9" Text="[Bills.StoreCode]" HorzAlign="Center" VertAlign="Center" Font="Arial, 10pt, style=Bold"/>
+      <TextObject Name="Text66" Left="18.9" Top="85.05" Width="370.44" Height="18.9" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="Arial, 8pt, style=Bold"/>
+      <BarcodeObject Name="Barcode2" Left="18.9" Top="591.57" Width="189.47" Height="45.36" AutoSize="false" Text="[Bills.CustomerPONumber]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <BarcodeObject Name="Barcode3" Left="574.56" Top="653.94" Width="144.11" Height="43.47" AutoSize="false" Text="[Bills.Number]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text93" Left="94.5" Top="52.92" Width="35.91" Height="18.9" Text="[Bills.OutGood]" HorzAlign="Center" VertAlign="Center" Font="Arial, 10pt, style=Bold"/>
+      <TextObject Name="Text96" Left="83.16" Top="264.6" Width="430.92" Height="30.24" Text="[Bills.Remark]" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <BarcodeObject Name="Barcode4" Left="130.41" Top="35.91" Width="144.11" Height="43.47" AutoSize="false" Text="[Bills.Number]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text105" Left="41.58" Top="206.01" Width="39.69" Height="13.23" Text="[Bills.CenterThicknessR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text106" Left="98.28" Top="206.01" Width="39.69" Height="13.23" Text="[Bills.KnifeSideR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text107" Left="217.35" Top="206.01" Width="69.93" Height="13.23" Text="[Bills.PrismR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text108" Left="302.4" Top="206.01" Width="69.93" Height="13.23" Text="[Bills.DecenterR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text110" Left="268.38" Top="221.13" Width="58.59" Height="13.23" Text="[Bills.TintingCode]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text111" Left="565.11" Top="221.13" Width="69.93" Height="13.23" Text="[Bills.UV]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text112" Left="686.07" Top="221.13" Width="69.93" Height="13.23" Text="[Bills.Hard]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text113" Left="160.65" Top="236.25" Width="94.5" Height="22.68" Text="[IIf([Bills.Material]==&quot;P&quot;,[Bills.Coating],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+      <TextObject Name="Text114" Left="449.82" Top="245.7" Width="122.85" Height="13.23" Text="[Bills.Mirror]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text116" Left="436.59" Top="206.01" Width="39.69" Height="13.23" Text="[Bills.CenterThicknessL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text117" Left="493.29" Top="206.01" Width="39.69" Height="13.23" Text="[Bills.KnifeSideL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text118" Left="612.36" Top="206.01" Width="69.93" Height="13.23" Text="[Bills.PrismL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text119" Left="697.41" Top="206.01" Width="69.93" Height="13.23" Text="[Bills.DecenterL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text120" Left="24.57" Top="317.52" Width="378" Height="22.68" Text="[Bills.CreatedOn]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
+      <TextObject Name="Text121" Left="24.57" Top="340.2" Width="378" Height="22.68" Text="[Date]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
+      <TextObject Name="Text153" Left="292.95" Top="236.25" Width="94.5" Height="22.68" Text="[IIf([Bills.Material]==&quot;G&quot;,[Bills.Coating],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+      <TextObject Name="Text186" Left="154.98" Top="206.01" Width="62.37" Height="13.23" Text="[Bills.BaseR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text187" Left="549.99" Top="206.01" Width="62.37" Height="13.23" Text="[Bills.BaseL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text222" Left="43.47" Top="35.91" Width="35.91" Height="15.12" Text="[IIf([Bills.OutArea] == &quot;&quot;,Substring([Bills.CustomerOrderNumber],0,2),[Bills.OutArea])]" HorzAlign="Center" VertAlign="Center" Font="Arial, 10pt, style=Bold"/>
+      <TextObject Name="Text223" Left="68.04" Top="697.41" Width="35.91" Height="15.12" Text="[IIf([Bills.OutArea] == &quot;&quot;,Substring([Bills.CustomerOrderNumber],0,2),[Bills.OutArea])]" HorzAlign="Center" VertAlign="Center" Font="Arial, 10pt, style=Bold"/>
+      <TextObject Name="Text226" Left="18.9" Top="712.53" Width="370.44" Height="18.9" Text="[Bills.CustomerOrderNumber]" VertAlign="Center" Font="Arial, 8pt, style=Bold"/>
+      <TextObject Name="Text235" Left="83.16" Top="892.08" Width="430.92" Height="30.24" Text="[Bills.Remark]" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text244" Left="41.58" Top="833.49" Width="39.69" Height="13.23" Text="[Bills.CenterThicknessR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text245" Left="98.28" Top="833.49" Width="39.69" Height="13.23" Text="[Bills.KnifeSideR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text246" Left="217.35" Top="833.49" Width="69.93" Height="13.23" Text="[Bills.PrismR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text247" Left="302.4" Top="833.49" Width="69.93" Height="13.23" Text="[Bills.DecenterR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text248" Left="268.38" Top="848.61" Width="58.59" Height="13.23" Text="[Bills.TintingCode]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text249" Left="565.11" Top="848.61" Width="69.93" Height="13.23" Text="[Bills.UV]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text250" Left="686.07" Top="848.61" Width="69.93" Height="13.23" Text="[Bills.Hard]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text251" Left="160.65" Top="863.73" Width="94.5" Height="22.68" Text="[IIf([Bills.Material]==&quot;P&quot;,[Bills.Coating],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+      <TextObject Name="Text252" Left="449.82" Top="873.18" Width="122.85" Height="13.23" Text="[Bills.Mirror]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text253" Left="436.59" Top="833.49" Width="39.69" Height="13.23" Text="[Bills.CenterThicknessL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text254" Left="493.29" Top="833.49" Width="39.69" Height="13.23" Text="[Bills.KnifeSideL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text255" Left="612.36" Top="833.49" Width="69.93" Height="13.23" Text="[Bills.PrismL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text256" Left="697.41" Top="833.49" Width="69.93" Height="13.23" Text="[Bills.DecenterL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text257" Left="292.95" Top="863.73" Width="94.5" Height="22.68" Text="[IIf([Bills.Material]==&quot;G&quot;,[Bills.Coating],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+      <TextObject Name="Text258" Left="154.98" Top="833.49" Width="62.37" Height="13.23" Text="[Bills.BaseR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text259" Left="549.99" Top="833.49" Width="62.37" Height="13.23" Text="[Bills.BaseL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text266" Left="24.57" Top="946.89" Width="378.01" Height="22.68" Text="[Bills.CreatedOn]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
+      <TextObject Name="Text267" Left="24.57" Top="969.57" Width="378" Height="22.68" Text="[Date]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
+      <ContainerObject Name="r1" Left="37.8" Top="103.95" Width="364.77" Height="90.72" VisibleExpression="[Bills.QtyR]&gt;0">
+        <TextObject Name="Text71" Left="20.79" Top="71.82" Width="94.5" Height="18.9" Text="[IIf([Bills.SPHR]&gt;0,&quot;S+&quot;+Abs([Bills.SPHR]),&quot;S-&quot;+Abs([Bills.SPHR]))+&quot;C-&quot;+Abs([Bills.CYLR])]&#13;&#10;" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text72" Left="151.2" Top="71.82" Width="37.8" Height="18.9" Text="[Bills.AXISR]" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text69" Left="7.56" Top="52.92" Width="277.83" Height="18.9" Text="[Bills.SpuDescriptionR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text94" Left="18.9" Top="39.69" Width="113.4" Height="13.23" Text="[Bills.CustomerSpuCodeR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text68" Left="18.9" Top="26.46" Width="113.4" Height="13.23" Text="[Bills.SpuCodeR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text91" Left="151.2" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.DiameterR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text92" Left="285.39" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.QtyR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text67" Left="18.9" Top="13.23" Width="113.4" Height="13.23" Text="[Bills.SalesSpuCodeR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text224" Left="132.3" Top="13.23" Width="219.24" Height="13.23" Text="[Bills.SalesSpuPacketInfoR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text262" Left="139.86" Width="211.68" Height="13.23" Text="[IIf([Bills.CustomerSpuBagNumberR]!=&quot;&quot;,&quot;包装袋:&quot;+[Bills.CustomerSpuBagNumberR],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <PictureObject Name="Picture1" Left="285.39" Top="39.69" Width="52.92" Height="49.14" DataColumn="Bills.MarkingAttachmentR"/>
+        <TextObject Name="Text273" Left="194.67" Top="71.82" Width="85.05" Height="18.9" Text="[IIf([Bills.PDR]!=null,&quot;PD:&quot;+[Bills.PDR],&quot;&quot;)]" VertAlign="Center" Font="Microsoft YaHei UI, 10pt, style=Bold"/>
+      </ContainerObject>
+      <ContainerObject Name="l1" Left="425.25" Top="103.95" Width="364.77" Height="90.72" VisibleExpression="[Bills.QtyL]&gt;0">
+        <TextObject Name="Text100" Left="30.24" Top="71.82" Width="94.5" Height="18.9" Text="[IIf([Bills.SPHL]&gt;0,&quot;S+&quot;+Abs([Bills.SPHL]),&quot;S-&quot;+Abs([Bills.SPHL]))+&quot;C-&quot;+Abs([Bills.CYLL])]" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text101" Left="160.65" Top="71.82" Width="37.8" Height="18.9" Text="[Bills.AXISL]" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text99" Left="17.01" Top="52.92" Width="277.83" Height="18.9" Text="[Bills.SpuDescriptionL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text104" Left="28.35" Top="39.69" Width="113.4" Height="13.23" Text="[Bills.CustomerSpuCodeL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text98" Left="28.35" Top="26.46" Width="113.4" Height="13.23" Text="[Bills.SpuCodeL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text102" Left="160.65" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.DiameterR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text103" Left="294.84" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.QtyL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text97" Left="28.35" Top="13.23" Width="113.4" Height="13.23" Text="[Bills.SalesSpuCodeL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text225" Left="141.75" Top="13.23" Width="219.24" Height="13.23" Text="[Bills.SalesSpuPacketInfoL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text263" Left="149.31" Width="211.68" Height="13.23" Text="[IIf([Bills.CustomerSpuBagNumberL]!=&quot;&quot;,&quot;包装袋:&quot;+[Bills.CustomerSpuBagNumberL],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <PictureObject Name="Picture2" Left="294.84" Top="39.69" Width="52.92" Height="49.14" DataColumn="Bills.MarkingAttachmentL"/>
+        <TextObject Name="Text274" Left="204.12" Top="71.82" Width="85.05" Height="18.9" Text="[IIf([Bills.PDL]!=null,&quot;PD:&quot;+[Bills.PDL],&quot;&quot;)]" VertAlign="Center" Font="Microsoft YaHei UI, 10pt, style=Bold"/>
+      </ContainerObject>
+      <ContainerObject Name="r2" Left="37.8" Top="731.43" Width="364.77" Height="90.72" VisibleExpression="[Bills.QtyR]&gt;0">
+        <TextObject Name="Text264" Left="139.86" Width="211.68" Height="13.23" Text="[IIf([Bills.CustomerSpuBagNumberR]!=&quot;&quot;,&quot;包装袋:&quot;+[Bills.CustomerSpuBagNumberR],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text227" Left="18.9" Top="13.23" Width="113.4" Height="13.23" Text="[Bills.SalesSpuCodeR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text260" Left="132.3" Top="13.23" Width="219.24" Height="13.23" Text="[Bills.SalesSpuPacketInfoR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text228" Left="18.9" Top="26.46" Width="113.4" Height="13.23" Text="[Bills.SpuCodeR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text232" Left="151.2" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.DiameterR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text233" Left="285.39" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.QtyR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text234" Left="18.9" Top="39.69" Width="113.4" Height="13.23" Text="[Bills.CustomerSpuCodeR]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text229" Left="7.56" Top="52.92" Width="277.83" Height="18.9" Text="[Bills.SpuDescriptionR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text230" Left="20.79" Top="71.82" Width="94.5" Height="18.9" Text="[IIf([Bills.SPHR]&gt;0,&quot;S+&quot;+Abs([Bills.SPHR]),&quot;S-&quot;+Abs([Bills.SPHR]))+&quot;C-&quot;+Abs([Bills.CYLR])]&#13;&#10;" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text231" Left="151.2" Top="71.82" Width="37.8" Height="18.9" Text="[Bills.AXISR]" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <PictureObject Name="Picture3" Left="285.39" Top="39.69" Width="52.92" Height="49.14" DataColumn="Bills.MarkingAttachmentR"/>
+        <TextObject Name="Text275" Left="194.67" Top="71.82" Width="85.05" Height="18.9" Text="[IIf([Bills.PDR]!=null,&quot;PD:&quot;+[Bills.PDR],&quot;&quot;)]" VertAlign="Center" Font="Microsoft YaHei UI, 10pt, style=Bold"/>
+      </ContainerObject>
+      <ContainerObject Name="l2" Left="425.25" Top="731.43" Width="364.77" Height="90.72" VisibleExpression="[Bills.QtyL]&gt;0">
+        <TextObject Name="Text236" Left="28.35" Top="13.23" Width="113.4" Height="13.23" Text="[Bills.SalesSpuCodeL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text261" Left="141.75" Top="13.23" Width="219.24" Height="13.23" Text="[Bills.SalesSpuPacketInfoL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text237" Left="28.35" Top="26.46" Width="113.4" Height="13.23" Text="[Bills.SpuCodeL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text241" Left="160.65" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.DiameterR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text242" Left="294.84" Top="26.46" Width="66.15" Height="13.23" Text="[Bills.QtyL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text243" Left="28.35" Top="39.69" Width="113.4" Height="13.23" Text="[Bills.CustomerSpuCodeL]" VertAlign="Center" WordWrap="false" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text238" Left="17.01" Top="52.92" Width="277.83" Height="18.9" Text="[Bills.SpuDescriptionL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <TextObject Name="Text239" Left="30.24" Top="71.82" Width="94.5" Height="18.9" Text="[IIf([Bills.SPHL]&gt;0,&quot;S+&quot;+Abs([Bills.SPHL]),&quot;S-&quot;+Abs([Bills.SPHL]))+&quot;C-&quot;+Abs([Bills.CYLL])]" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text240" Left="160.65" Top="71.82" Width="37.8" Height="18.9" Text="[Bills.AXISL]" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>
+        <TextObject Name="Text265" Left="149.31" Width="211.68" Height="13.23" Text="[IIf([Bills.CustomerSpuBagNumberL]!=&quot;&quot;,&quot;包装袋:&quot;+[Bills.CustomerSpuBagNumberL],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+        <PictureObject Name="Picture4" Left="294.84" Top="39.69" Width="52.92" Height="45.36" DataColumn="Bills.MarkingAttachmentL"/>
+        <TextObject Name="Text276" Left="204.12" Top="71.82" Width="85.05" Height="18.9" Text="[IIf([Bills.PDL]!=null,&quot;PD:&quot;+[Bills.PDL],&quot;&quot;)]" VertAlign="Center" Font="Microsoft YaHei UI, 10pt, style=Bold"/>
+      </ContainerObject>
+      <BarcodeObject Name="Barcode5" Left="602.91" Top="264.6" Width="144.11" Height="43.47" VisibleExpression="[Bills.DocumentaryBarCodeNumber]!=&quot;&quot;" AutoSize="false" Text="[Bills.DocumentaryBarCodeNumber]" AllowExpressions="true" Barcode="EAN13"/>
+      <BarcodeObject Name="Barcode6" Left="602.91" Top="264.6" Width="144.11" Height="43.47" VisibleExpression="[Bills.DocumentaryBarCodeNumber]==&quot;&quot;" AutoSize="false" Text="[Bills.DocumentaryBarCode]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+      <TextObject Name="Text269" Left="602.91" Top="308.07" Width="143.64" Height="18.9" VisibleExpression="[Bills.DocumentaryBarCodeNumber]!=&quot;&quot;" Text="[Bills.DocumentaryBarCodeNumber]" HorzAlign="Right" VertAlign="Center" Font="Microsoft Sans Serif, 8pt, style=Bold"/>
+      <TextObject Name="Text270" Left="336.42" Top="221.13" Width="64.26" Height="13.23" Text="[Bills.TintingName]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
+      <TextObject Name="Text271" Left="249.48" Top="379.89" Width="291.06" Height="83.16" VisibleExpression="[Bills.Remark].Contains(&quot;今&quot;) ||[Bills.Remark].Contains(&quot;急&quot;)" Border.Lines="All" Border.Width="5" Text="今日必出" Font="Microsoft JhengHei UI, 48pt, style=Bold"/>
+      <TextObject Name="Text272" Left="245.7" Top="591.57" Width="291.06" Height="83.16" VisibleExpression="[Bills.Remark].Contains(&quot;今&quot;) || [Bills.Remark].Contains(&quot;急&quot;)" Border.Lines="All" Border.Width="5" Text="今日必出" Font="Microsoft JhengHei UI, 48pt, style=Bold"/>
+      <TextObject Name="Text340" Left="20.79" Top="646.38" Width="54.81" Height="43.47" VisibleExpression="[Bills.Frame] != &quot;&quot; &amp;&amp; [Bills.Frame] != null &amp;&amp; [Bills.CompanyCode]==&quot;TL&quot;" Border.Lines="All" Border.Width="5" Text="裁" WordWrap="false" Font="Microsoft JhengHei UI, 28pt, style=Bold"/>
+      <TextObject Name="Text341" Left="410.13" Top="35.91" Width="24.57" Height="18.9" VisibleExpression="[Bills.Remark].Contains(&quot;HCL=2&quot;) &amp;&amp; [Bills.CompanyCode] == &quot;TL&quot;" Border.Lines="All" Border.Width="1.5" Text="裁" Font="Microsoft JhengHei UI, 12pt, style=Bold"/>
+    </DataBand>
+  </ReportPage>
+</Report>

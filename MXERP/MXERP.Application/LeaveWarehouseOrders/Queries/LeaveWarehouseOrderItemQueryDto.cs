@@ -216,4 +216,14 @@ public sealed class LeaveWarehouseOrderItemQueryDto : AuditedEntityDto
     /// 打印时间(可空)
     /// </summary>
     public DateTime? PrintedOn { get; set; }
+
+    /// <summary>
+    /// 对账单号(计算属性: 公司代码 + "-" + 创建时间 yyMM)
+    /// </summary>
+    public string StatementNumber => (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// 开票金额(计算属性: 出仓数量 * 单价)
+    /// </summary>
+    public decimal Money => Qty is null || Price is null ? decimal.Zero : (decimal)Qty.Value * Price.Value;
 }

@@ -489,7 +489,7 @@ public class PackingSlip : AuditedAggregateRoot
     /// 修改
     /// </summary>
     /// <param name="data">装箱单数据</param>
-    internal void Modify(PackingSlipData data)
+    public void Modify(PackingSlipData data)
     {
         Orderer = data.Orderer;
         Brand = data.Brand;
@@ -567,7 +567,7 @@ public class PackingSlip : AuditedAggregateRoot
     /// 修改出货时间
     /// </summary>
     /// <param name="deliveredOn">出货时间</param>
-    internal void Modify(DateTime deliveredOn)
+    public void Modify(DateTime deliveredOn)
     {
         DeliveredOn = deliveredOn;
     }

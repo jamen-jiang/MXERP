@@ -1,0 +1,39 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using MXERP.Application.LeaveWarehouseOrders.Queries;
+using MXERP.Web.Filters;
+using Snow.Application.Dtos;
+using Snow.Messaging;
+
+namespace MXERP.Web.Controllers;
+
+/// <summary>
+/// 出仓单项管理
+/// </summary>
+[Tags("出仓单项管理", "出仓单项查询")]
+public sealed class LeaveWarehouseOrderItemController : ApiControllerBase
+{
+    private readonly IQueryBus _queryBus;
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="queryBus">查询总线</param>
+    public LeaveWarehouseOrderItemController(IQueryBus queryBus)
+    {
+        _queryBus = queryBus;
+    }
+
+    /// <summary>
+    /// 出仓单项分页列表
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <returns>分页结果</returns>
+    [EndpointSummary("出仓单项分页列表")]
+    [Permission("System_LeaveWarehouseOrderItem_View")]
+    [HttpGet]
+    public Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> Query([FromQuery] GetPageLeaveWarehouseOrderItemsQuery query)
+    {
+        return _queryBus.QueryAsync(query);
+    }
+}

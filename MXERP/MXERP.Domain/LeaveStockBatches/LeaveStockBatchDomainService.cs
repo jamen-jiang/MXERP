@@ -43,6 +43,10 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
     /// <param name="leaveStockBatchFactory">出库批次工厂</param>
     /// <param name="purchaseBatchRepository">采购批次仓储</param>
     /// <param name="skuRepository">产品Sku仓储</param>
+    /// <param name="purchaseRequisitionOrderRepository">申购单仓储</param>
+    /// <param name="leaveStockPlanRepository">出库计划仓储</param>
+    /// <param name="bulkOrderRepository">批量订单仓储</param>
+    /// <param name="bulkOrderItemRepository">批量订单项仓储</param>
     public LeaveStockBatchDomainService(ILeaveStockBatchRepository leaveStockBatchRepository, ISalesSpuRepository salesSpuRepository, IEmployeeRepository employeeRepository, IWorkStepRepository workStepRepository, ILeaveStockBatchFactory leaveStockBatchFactory, IPurchaseBatchRepository purchaseBatchRepository, ISkuRepository skuRepository, IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository)
     {
         _leaveStockBatchRepository = leaveStockBatchRepository;
@@ -630,7 +634,6 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
     /// <param name="WarehouseId">仓库Id</param>
     private sealed record SpuWarehouseKey(long SpuId, long WarehouseId);
 
-    /// <summary>
     /// <summary>
     /// 判断两组属性是否相同
     /// </summary>

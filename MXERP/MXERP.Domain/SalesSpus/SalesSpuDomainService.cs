@@ -54,6 +54,9 @@ public class SalesSpuDomainService : ISalesSpuDomainService
         }
         else
         {
+            // 子集合同步需要加载分配项/工序/路线, FindAsync 不会 Include
+            model = await _salesSpuRepository.GetWithDetailsAsync(model.Id, cancellationToken) ?? model;
+
             List<Attachment> attachments = await _attachmentRepository.GetByOwnerTypeAndOwnerIdAsync(nameof(AttachmentOwnerTypeEnum.SalesLens), model.Id, cancellationToken);
             List<Attachment> markingAttachments = await _attachmentRepository.GetByOwnerTypeAndOwnerIdAsync(nameof(AttachmentOwnerTypeEnum.SalesLensMarking), model.Id, cancellationToken);
             await ModifyAsync(model, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachments.Select(x => x.Id).ToList(), markingAttachments.Select(x => x.Id).ToList(), cancellationToken);
@@ -68,7 +71,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
     /// <inheritdoc />
     public async Task<SalesSpu> ModifyAsync(long id, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
     {
-        SalesSpu? model = await _salesSpuRepository.FindAsync(id, true, cancellationToken);
+        SalesSpu? model = await _salesSpuRepository.GetWithDetailsAsync(id, cancellationToken);
         if (model == null)
         {
             throw new UserFriendlyException("销售产品不存在!");

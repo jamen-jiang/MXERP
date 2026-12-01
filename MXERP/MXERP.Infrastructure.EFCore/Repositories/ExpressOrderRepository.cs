@@ -32,4 +32,12 @@ public class ExpressOrderRepository : EfCoreRepository<MXERPDbContext, ExpressOr
     {
         return await (await GetQueryableAsync()).AnyAsync(x => x.Number == number && x.Id != id, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<ExpressOrder?> GetWithItemsByNumberAsync(string number, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.ExpressOrderItems)
+            .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
+    }
 }

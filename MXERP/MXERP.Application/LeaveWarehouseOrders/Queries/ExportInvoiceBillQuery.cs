@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.IO.Compression;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
+using MXERP.Common.Compression;
 using MXERP.Common.Excel;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
@@ -85,20 +85,16 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
             bool isShowTitle = query.IsShowTitle ?? false;
 
-            using MemoryStream buffer = new();
-            using (ZipArchive archive = new(buffer, ZipArchiveMode.Create, leaveOpen: true))
+            using ZipPackage zipPackage = new();
+
+            foreach (LeaveWarehouseOrderDto order in orders)
             {
-                foreach (LeaveWarehouseOrderDto order in orders)
-                {
-                    byte[] content = BuildWorkbook(order, isShowTitle);
-                    ZipArchiveEntry entry = archive.CreateEntry(order.Number + ".xlsx");
-                    using Stream entryStream = entry.Open();
-                    entryStream.Write(content, 0, content.Length);
-                }
+                byte[] content = BuildWorkbook(order, isShowTitle);
+                zipPackage.AddEntry(order.Number + ".xlsx", content);
             }
 
             string fileName = "发票列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";
-            return new FileDto(fileName, buffer.ToArray(), ExcelContentType.Zip);
+            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
         catch (Exception exception) when (exception is not ApiException)
         {

@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="05/29/2026 16:39:55" ReportInfo.CreatorVersion="2024.1.0.0">
+  <ScriptText>using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Data;
+using FastReport;
+using FastReport.Data;
+using FastReport.Dialog;
+using FastReport.Barcode;
+using FastReport.Table;
+using FastReport.Utils;
+
+namespace FastReport
+{
+  public class ReportScript
+  {                                                                      
+    
+  }
+}
+</ScriptText>
+  <Dictionary>
+    <BusinessObjectDataSource Name="Bills" ReferenceName="Bills" DataType="System.Int32" Enabled="true">
+      <Column Name="QrCode" DataType="System.String"/>
+      <Column Name="StoreId" DataType="System.Int32"/>
+      <Column Name="StoreCode" DataType="System.String"/>
+      <Column Name="StoreName" DataType="System.String"/>
+      <Column Name="StoreAreaCode" DataType="System.String"/>
+    </BusinessObjectDataSource>
+  </Dictionary>
+  <ReportPage Name="Page1" PaperWidth="70" PaperHeight="50" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="7.56,257.04" Watermark.Font="宋体, 60pt">
+    <DataBand Name="Data" Width="264.6" Height="189" DataSource="Bills">
+      <BarcodeObject Name="Barcode1" Left="37.8" Top="5.67" Width="56.7" Height="56.7" AutoSize="false" Text="[Bills.QrCode]" ShowText="false" AllowExpressions="true" Barcode="QR Code" Barcode.ErrorCorrection="L" Barcode.Encoding="UTF8" Barcode.QuietZone="true" Barcode.ShowMarker="true"/>
+      <TextObject Name="Text1" Left="39.69" Top="62.37" Width="217.35" Height="18.9" Text="[Bills.QrCode]" VertAlign="Center" Font="Microsoft YaHei UI, 9pt"/>
+      <TextObject Name="Text2" Left="149.31" Top="35.91" Width="107.73" Height="18.9" Text="[Bills.StoreCode]" HorzAlign="Right" VertAlign="Center" Font="Microsoft YaHei UI, 9pt"/>
+      <TextObject Name="Text3" Left="37.8" Top="130.41" Width="219.24" Height="18.9" Text="[Bills.StoreAreaCode]" VertAlign="Center" Font="Microsoft YaHei UI, 9pt"/>
+      <TextObject Name="Text4" Left="37.8" Top="100.17" Width="219.24" Height="30.24" Text="[Bills.StoreName]" Font="Microsoft YaHei UI, 9pt"/>
+    </DataBand>
+  </ReportPage>
+</Report>

@@ -55,12 +55,6 @@ public interface ILeaveStockBatchDomainService
     Task<List<LeaveStockBatch>> GenerateFromPurchaseBatchAsync(long purchaseBatchId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 从已审核申购单生成出库批次
-    /// </summary>
-    /// <param name="purchaseRequisitionOrderId">申购单Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>出库批次, 无出库计划时返回 null</returns>
-    /// <summary>
     /// 更新出库批次明细的出库数量(含冲销到零的跨聚合校验)
     /// </summary>
     /// <param name="leaveStockBatch">出库批次</param>
@@ -72,6 +66,12 @@ public interface ILeaveStockBatchDomainService
     /// <returns>任务</returns>
     Task UpdateLeaveStockQtyAsync(LeaveStockBatch leaveStockBatch, long itemId, double qty, long userId, string userName, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// 从已审核申购单生成出库批次
+    /// </summary>
+    /// <param name="purchaseRequisitionOrderId">申购单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次, 无出库计划时返回 null</returns>
     Task<LeaveStockBatch?> GenerateFromCheckPurchaseRequisitionOrderAsync(long purchaseRequisitionOrderId, CancellationToken cancellationToken = default);
 
     /// <summary>

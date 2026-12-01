@@ -1,9 +1,9 @@
 using System.Globalization;
-using System.IO.Compression;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Warehouses.Queries;
+using MXERP.Common.Compression;
 using Snow.DependencyInjection;
 
 namespace MXERP.Infrastructure.Excel;
@@ -38,29 +38,22 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
     /// <inheritdoc />
     public async Task<byte[]> BuildZipAsync(IReadOnlyList<EndProductSheetExportRequest> requests, CancellationToken cancellationToken = default)
     {
-        using var buffer = new MemoryStream();
+        using ZipPackage zipPackage = new();
 
-        // leaveOpen: 关闭 ZipArchive 时不要把 MemoryStream 一起关掉, 之后还要 ToArray
-        using (var zipArchive = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        foreach (EndProductSheetExportRequest request in requests)
         {
-            foreach (EndProductSheetExportRequest request in requests)
+            byte[]? content = await BuildEntryAsync(request, cancellationToken);
+
+            if (content is null)
             {
-                byte[]? content = await BuildEntryAsync(request, cancellationToken);
-
-                if (content is null)
-                {
-                    continue;
-                }
-
-                string entryName = await BuildEntryNameAsync(request, cancellationToken);
-                ZipArchiveEntry entry = zipArchive.CreateEntry(entryName, CompressionLevel.Optimal);
-
-                await using Stream entryStream = entry.Open();
-                await entryStream.WriteAsync(content, cancellationToken);
+                continue;
             }
+
+            string entryName = await BuildEntryNameAsync(request, cancellationToken);
+            await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
         }
 
-        return buffer.ToArray();
+        return zipPackage.ToArray();
     }
 
     /// <summary>

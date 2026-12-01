@@ -16,6 +16,15 @@ public interface IBulkOrderItemRepository : IRepository<BulkOrderItem>
     Task<List<BulkOrderItem>> GetListByBulkOrderIdAsync(long bulkOrderId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 按Id查询聚合(含销售Sku行)
+    /// </summary>
+    /// <remarks>Snow 的 FindAsync 忽略 includeDetails, 集合恒为空, 这里显式 Include。</remarks>
+    /// <param name="id">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>批量订单项(可空)</returns>
+    Task<BulkOrderItem?> GetWithDetailsAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 判断批量订单下销售产品是否存在
     /// </summary>
     /// <param name="bulkOrderId">批量订单Id</param>

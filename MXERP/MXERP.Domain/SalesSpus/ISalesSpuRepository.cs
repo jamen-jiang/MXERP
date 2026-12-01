@@ -28,4 +28,12 @@ public interface ISalesSpuRepository : IRepository<SalesSpu>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>true 表示已存在</returns>
     Task<bool> IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(string productType, long companyId, string code, long? id = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按主键查询并加载子集合(分配项/工序/路线)
+    /// </summary>
+    /// <param name="id">销售产品Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>销售产品, 不存在返回 null</returns>
+    Task<SalesSpu?> GetWithDetailsAsync(long id, CancellationToken cancellationToken = default);
 }

@@ -22,6 +22,15 @@ public class LeaveStockOrderRepository : EfCoreRepository<MXERPDbContext, LeaveS
     }
 
     /// <inheritdoc />
+    public async Task<LeaveStockOrder?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.LeaveStockOrderItems)
+            .ThenInclude(x => x.LeaveStockOrderRelations)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<List<LeaveStockOrder>> GetListByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken = default)
     {
         List<long> idList = ids.ToList();

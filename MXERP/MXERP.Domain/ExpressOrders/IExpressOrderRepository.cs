@@ -23,4 +23,16 @@ public interface IExpressOrderRepository : IRepository<ExpressOrder>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>true 表示已存在</returns>
     Task<bool> IsExistByNumberExcludeIdAsync(string number, long? id = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按快递单号查询(含快递单项), 不存在返回 null
+    /// </summary>
+    /// <remarks>
+    /// Snow 的 FindAsync 忽略 includeDetails, 不会 Include 导航集合;
+    /// 需要操作 ExpressOrderItems 的场景必须用本方法, 否则集合为空导致累加失效。
+    /// </remarks>
+    /// <param name="number">快递单号</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>快递单, 不存在返回 null</returns>
+    Task<ExpressOrder?> GetWithItemsByNumberAsync(string number, CancellationToken cancellationToken = default);
 }

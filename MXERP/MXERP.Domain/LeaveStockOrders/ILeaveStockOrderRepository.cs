@@ -8,6 +8,14 @@ namespace MXERP.Domain.LeaveStockOrders;
 public interface ILeaveStockOrderRepository : IRepository<LeaveStockOrder>
 {
     /// <summary>
+    /// 按Id查询（含出库单项与关联）
+    /// </summary>
+    /// <param name="id">出库单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库单（可空），不存在时返回 null</returns>
+    Task<LeaveStockOrder?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 按Id列表查询
     /// </summary>
     /// <param name="ids">Id列表</param>

@@ -1,8 +1,8 @@
 using System.Globalization;
-using System.IO.Compression;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
+using MXERP.Common.Compression;
 using MXERP.Common.Excel;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
@@ -86,49 +86,45 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                 .Distinct()
                 .ToList();
 
-            using MemoryStream buffer = new();
-            using (ZipArchive archive = new(buffer, ZipArchiveMode.Create, leaveOpen: true))
+            using ZipPackage zipPackage = new();
+
+            foreach (SpuKey spu in spus)
             {
-                foreach (SpuKey spu in spus)
+                List<PurchaseBatchDto> matchedBatches = batches
+                    .Where(x => x.SkuInfos.Any(s => s.SpuId == spu.SpuId))
+                    .ToList();
+
+                if (matchedBatches.Count == 0)
                 {
-                    List<PurchaseBatchDto> matchedBatches = batches
-                        .Where(x => x.SkuInfos.Any(s => s.SpuId == spu.SpuId))
-                        .ToList();
-
-                    if (matchedBatches.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    List<PurchaseBatchItemDto> skuInfos = matchedBatches.SelectMany(x => x.SkuInfos).ToList();
-
-                    using XLWorkbook workbook = new();
-                    List<IXLWorksheet> sheets = await BuildSheetsAsync(
-                        workbook, skuInfos, spu.SpuId, isEndProduct, qtyType, cancellationToken);
-
-                    if (sheets.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    foreach (IXLWorksheet sheet in sheets)
-                    {
-                        WriteHeadRow(sheet, matchedBatches, spu, isEndProduct);
-                        ExcelUtils.AutoSetBorder(sheet);
-                    }
-
-                    byte[] content = ExcelUtils.ToBytes(workbook);
-                    double qty = PickSummaryQty(skuInfos, qtyType);
-                    string entryName = (spu.SpuCode ?? string.Empty) + "-" + (spu.SpuName ?? string.Empty)
-                        + "-(" + qty.ToString(CultureInfo.InvariantCulture) + ").xlsx";
-
-                    ZipArchiveEntry entry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
-                    await using Stream entryStream = entry.Open();
-                    await entryStream.WriteAsync(content, cancellationToken);
+                    continue;
                 }
+
+                List<PurchaseBatchItemDto> skuInfos = matchedBatches.SelectMany(x => x.SkuInfos).ToList();
+
+                using XLWorkbook workbook = new();
+                List<IXLWorksheet> sheets = await BuildSheetsAsync(
+                    workbook, skuInfos, spu.SpuId, isEndProduct, qtyType, cancellationToken);
+
+                if (sheets.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (IXLWorksheet sheet in sheets)
+                {
+                    WriteHeadRow(sheet, matchedBatches, spu, isEndProduct);
+                    ExcelUtils.AutoSetBorder(sheet);
+                }
+
+                byte[] content = ExcelUtils.ToBytes(workbook);
+                double qty = PickSummaryQty(skuInfos, qtyType);
+                string entryName = (spu.SpuCode ?? string.Empty) + "-" + (spu.SpuName ?? string.Empty)
+                    + "-(" + qty.ToString(CultureInfo.InvariantCulture) + ").xlsx";
+
+                await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
             }
 
-            return new FileDto(fileName, buffer.ToArray(), ExcelContentType.Zip);
+            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
         catch (Exception exception) when (exception is not ApiException)
         {
