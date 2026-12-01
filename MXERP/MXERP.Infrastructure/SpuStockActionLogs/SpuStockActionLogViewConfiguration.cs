@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.SpuStockActionLogs;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.SpuStockActionLogs;
 
 /// <summary>
 /// Spu 出入库记录视图配置

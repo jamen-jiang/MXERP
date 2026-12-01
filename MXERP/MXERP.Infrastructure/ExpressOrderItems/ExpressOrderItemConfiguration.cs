@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.ExpressOrders;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.ExpressOrderItems;
 
 /// <summary>
 /// 快递单项配置

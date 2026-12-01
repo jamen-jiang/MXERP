@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.Companies;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.Companies;
 
 /// <summary>
 /// Company表映射(对应 Java 的 @Table/@Column/@Index)

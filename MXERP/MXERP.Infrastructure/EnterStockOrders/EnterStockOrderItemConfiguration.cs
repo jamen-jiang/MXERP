@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.EnterStockOrders;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+using MXERP.Infrastructure.EFCore.Configurations;
+
+namespace MXERP.Infrastructure.EnterStockOrders;
 
 /// <summary>
 /// 入库单项配置

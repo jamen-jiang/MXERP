@@ -5,7 +5,9 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories.EntityFrameworkCore;
 using Snow.EntityFrameworkCore;
 
-namespace MXERP.Infrastructure.EFCore.Repositories;
+using MXERP.Infrastructure.EFCore;
+
+namespace MXERP.Infrastructure.Processes;
 
 /// <summary>
 /// 工序仓储实现

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.Warehouses;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.Warehouses;
 
 /// <summary>
 /// 仓库表映射(对应 Java 的 @Table/@Column/@Index)

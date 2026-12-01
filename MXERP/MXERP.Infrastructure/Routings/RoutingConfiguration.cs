@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.Routings;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.Routings;
 
 /// <summary>
 /// Routing表映射

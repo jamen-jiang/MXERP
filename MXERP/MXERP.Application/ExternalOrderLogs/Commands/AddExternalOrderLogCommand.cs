@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Cqrs;
+using MXERP.Application.Common.Commands;
 using MXERP.Domain.ExternalOrderLogs;
 using Snow.Messaging;
 

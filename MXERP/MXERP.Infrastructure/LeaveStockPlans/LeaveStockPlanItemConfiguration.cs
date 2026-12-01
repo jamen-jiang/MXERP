@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.LeaveStockPlans;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+using MXERP.Infrastructure.EFCore.Configurations;
+
+namespace MXERP.Infrastructure.LeaveStockPlans;
 
 /// <summary>
 /// 出库计划项配置

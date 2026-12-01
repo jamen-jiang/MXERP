@@ -23,6 +23,7 @@ namespace MXERP.Application;
 /// </summary>
 [DependsOn(typeof(DomainModule))]
 [DependsOn(typeof(SnowMessagingModule))]
+[DependsOn(typeof(SnowEventBusModule))]
 public sealed class ApplicationModule : SnowModule
 {
     /// <inheritdoc />

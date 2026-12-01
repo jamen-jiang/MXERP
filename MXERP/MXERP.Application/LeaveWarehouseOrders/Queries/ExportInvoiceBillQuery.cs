@@ -1,8 +1,5 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Compression;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -13,9 +10,9 @@ namespace MXERP.Application.LeaveWarehouseOrders.Queries;
 /// 导出发票查询
 /// </summary>
 /// <remarks>
-/// Java 侧走 FastReport 模板(InvoiceBill.xlsx) 逐单渲染再打包 zip, .NET 侧降级为 ClosedXML 生成。
+/// 与 Java 的 ExportInvoiceBillQueryHandler 一致: 按 FastReport 模板 InvoiceBill.frx 一次性渲染多张发票。
 /// </remarks>
-public sealed class ExportInvoiceBillQuery : IQuery<FileDto>
+public class ExportInvoiceBillQuery : IQuery<FileDto>
 {
     /// <summary>
     /// 构造器
@@ -59,17 +56,25 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
     /// </summary>
     private const string Title3 = "珠海市金湾区三灶镇定湾三路 118 号 1 栋 2 楼，TEL: 0755-28369469 , FAX:0755-29785058";
 
+    private const string TemplateName = "InvoiceBill";
+
+    private const string ContentType = "application/octet-stream";
+
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
     private readonly ILeaveWarehouseOrderQueryService _queryService;
+
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出仓单查询服务</param>
-    public ExportInvoiceBillQueryHandler(ILeaveWarehouseOrderQueryService queryService)
+    /// <param name="renderer">FastReport 渲染器</param>
+    public ExportInvoiceBillQueryHandler(ILeaveWarehouseOrderQueryService queryService, IFastReportRenderer renderer)
     {
         _queryService = queryService;
+        _renderer = renderer;
     }
 
     /// <summary>
@@ -77,84 +82,39 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
     /// </summary>
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>文件(zip)</returns>
+    /// <returns>文件(fpx)</returns>
     public async Task<FileDto> HandleAsync(ExportInvoiceBillQuery query, CancellationToken cancellationToken = default)
     {
         try
         {
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
-            bool isShowTitle = query.IsShowTitle ?? false;
-
-            using ZipPackage zipPackage = new();
-
-            foreach (LeaveWarehouseOrderDto order in orders)
+            if (orders.Count == 0)
             {
-                byte[] content = BuildWorkbook(order, isShowTitle);
-                zipPackage.AddEntry(order.Number + ".xlsx", content);
+                throw new ApiException("发票不存在!");
             }
 
-            string fileName = "发票列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";
-            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
+            if (query.IsShowTitle ?? false)
+            {
+                foreach (LeaveWarehouseOrderDto order in orders)
+                {
+                    order.Title1 = Title1;
+                    order.Title2 = Title2;
+                    order.Title3 = Title3;
+                }
+            }
+
+            MemoryStream stream = _renderer.Render(TemplateName, orders, "发票模板不存在!", "发票模板加载失败: ");
+            if (stream.Length == 0)
+            {
+                throw new ApiException("发票生成失败!");
+            }
+
+            string fileName = "发票" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+            return new FileDto(fileName, stream.ToArray(), ContentType);
         }
         catch (Exception exception) when (exception is not ApiException)
         {
-            throw new ApiException($"打包发票 Excel 失败: {exception.Message}");
+            throw new ApiException($"发票生成失败: {exception.Message}");
         }
-    }
-
-    /// <summary>
-    /// 构建单个出仓单的发票工作簿
-    /// </summary>
-    /// <param name="order">出仓单</param>
-    /// <param name="isShowTitle">是否显示抬头</param>
-    /// <returns>工作簿字节</returns>
-    private static byte[] BuildWorkbook(LeaveWarehouseOrderDto order, bool isShowTitle)
-    {
-        using XLWorkbook workbook = new();
-        IXLWorksheet sheet = workbook.Worksheets.Add("Invoice");
-
-        int row = 1;
-        if (isShowTitle)
-        {
-            sheet.Cell(row, 1).Value = Title1;
-            row++;
-            sheet.Cell(row, 1).Value = Title2;
-            row++;
-            sheet.Cell(row, 1).Value = Title3;
-            row++;
-        }
-
-        sheet.Cell(row, 1).Value = "发票号:";
-        sheet.Cell(row, 2).Value = order.StatementNumber;
-        sheet.Cell(row, 4).Value = "日期:";
-        sheet.Cell(row, 5).Value = order.CreatedOnStr;
-        row += 2;
-
-        string[] headers = ["产品代码", "产品名称", "数量", "单价", "金额", "币种", "备注"];
-        for (int column = 0; column < headers.Length; column++)
-        {
-            sheet.Cell(row, column + 1).Value = headers[column];
-        }
-        row++;
-
-        foreach (LeaveWarehouseOrderItemDto item in order.LeaveWarehouseOrderItems)
-        {
-            sheet.Cell(row, 1).Value = item.SpuCode ?? string.Empty;
-            sheet.Cell(row, 2).Value = item.SpuName ?? string.Empty;
-            sheet.Cell(row, 3).Value = item.Qty;
-            sheet.Cell(row, 4).Value = item.Price;
-            sheet.Cell(row, 5).Value = item.Money;
-            sheet.Cell(row, 6).Value = item.CurrencyCode ?? string.Empty;
-            sheet.Cell(row, 7).Value = item.Remark ?? string.Empty;
-            row++;
-        }
-
-        sheet.Cell(row, 2).Value = "合计:";
-        sheet.Cell(row, 3).Value = order.Qty;
-        sheet.Cell(row, 5).Value = order.Money;
-
-        ExcelUtils.AutoSetWidth(sheet);
-        ExcelUtils.AutoSetBorder(sheet);
-        return ExcelUtils.ToBytes(workbook);
     }
 }

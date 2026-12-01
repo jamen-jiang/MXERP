@@ -1,7 +1,5 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -10,10 +8,7 @@ namespace MXERP.Application.PackingSlips.Queries;
 /// <summary>
 /// 导出 AS501 盒子贴纸(对应 Java ExportPackingSlipBoxBillQuery)
 /// </summary>
-/// <remarks>
-/// Java 侧用 FastReport("As501BoxBill" .fpx) 输出; .NET 侧没有报表网关, 按同一份数据直接生成 xlsx。
-/// 分组键与日期码规则与 Java 完全一致。
-/// </remarks>
+/// <remarks>Java 侧用 FastReport 渲染 As501BoxBill.frx 输出 .fpx; 分组键与日期码规则与 Java 完全一致。</remarks>
 public sealed class ExportPackingSlipBoxBillQuery : PackingSlipQueryRequest, IQuery<FileDto>
 {
 }
@@ -24,21 +19,21 @@ public sealed class ExportPackingSlipBoxBillQuery : PackingSlipQueryRequest, IQu
 public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportPackingSlipBoxBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-
-    private static readonly string[] Headers =
-    [
-        "二维码", "门店Id", "门店代码", "门店名称", "门店地区", "创建时间", "更新时间",
-    ];
+    private const string TemplateName = "As501BoxBill";
+    private const string FileNamePrefix = "盒子贴纸";
 
     private readonly IPackingSlipQueryService _packingSlipQueryService;
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="packingSlipQueryService">装箱单查询服务</param>
-    public ExportPackingSlipBoxBillQueryHandler(IPackingSlipQueryService packingSlipQueryService)
+    /// <param name="renderer">FastReport 渲染器</param>
+    public ExportPackingSlipBoxBillQueryHandler(IPackingSlipQueryService packingSlipQueryService, IFastReportRenderer renderer)
     {
         _packingSlipQueryService = packingSlipQueryService;
+        _renderer = renderer;
     }
 
     /// <inheritdoc />
@@ -74,37 +69,15 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
             .ThenByDescending(x => x.CreatedOn.HasValue)
             .ThenByDescending(x => x.CreatedOn)];
 
-        using XLWorkbook workbook = new();
-        IXLWorksheet sheet = workbook.Worksheets.Add("盒子贴纸");
+        using MemoryStream stream = _renderer.Render(
+            TemplateName,
+            bills,
+            FileNamePrefix + "模板不存在!",
+            FileNamePrefix + "模板加载失败: ");
 
-        for (int index = 0; index < Headers.Length; index++)
-        {
-            IXLCell cell = sheet.Cell(1, index + 1);
-            cell.Value = Headers[index];
-            cell.Style.Font.Bold = true;
-            cell.Style.Font.FontFamilyNumbering = XLFontFamilyNumberingValues.NotApplicable;
-        }
+        string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
 
-        int rowIndex = 2;
-
-        foreach (As501BoxBill bill in bills)
-        {
-            sheet.Cell(rowIndex, 1).Value = bill.QrCode;
-            sheet.Cell(rowIndex, 2).Value = bill.StoreId ?? 0;
-            sheet.Cell(rowIndex, 3).Value = bill.StoreCode;
-            sheet.Cell(rowIndex, 4).Value = bill.StoreName;
-            sheet.Cell(rowIndex, 5).Value = bill.StoreAreaCode ?? string.Empty;
-            sheet.Cell(rowIndex, 6).Value = bill.CreatedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-            sheet.Cell(rowIndex, 7).Value = bill.UpdatedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-            rowIndex++;
-        }
-
-        ExcelUtils.AutoSetBorder(sheet);
-        ExcelUtils.AutoSetWidth(sheet);
-
-        string fileName = "盒子贴纸" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-
-        return new FileDto(fileName, ExcelUtils.ToBytes(workbook), ExcelContentType.Xlsx);
+        return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }
 
     /// <summary>

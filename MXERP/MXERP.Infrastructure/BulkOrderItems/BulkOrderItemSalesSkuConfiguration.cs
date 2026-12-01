@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.BulkOrderItems;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+using MXERP.Infrastructure.EFCore.Configurations;
+
+namespace MXERP.Infrastructure.BulkOrderItems;
 
 /// <summary>
 /// 批量订单项销售SKU行实体配置

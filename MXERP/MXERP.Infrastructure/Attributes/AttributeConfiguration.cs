@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.Attributes;
 
 /// <summary>
 /// Attribute表映射

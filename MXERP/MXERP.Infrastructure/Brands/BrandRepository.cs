@@ -4,7 +4,9 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories.EntityFrameworkCore;
 using Snow.EntityFrameworkCore;
 
-namespace MXERP.Infrastructure.EFCore.Repositories;
+using MXERP.Infrastructure.EFCore;
+
+namespace MXERP.Infrastructure.Brands;
 
 /// <summary>
 /// 品牌仓储实现: 复用框架的 EfCoreRepository, 只补按代码查询

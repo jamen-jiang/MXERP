@@ -241,17 +241,11 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        // 数据库结构迁移: FluentMigrator 只扫本程序集(MXERP/Migrations), 连接串取 SQL Server 业务库,
-        // 与 Elsa 那套跑在 SQLite 上的迁移完全隔离。迁移在 OnApplicationInitialization 里执行。
-        string migrationConnectionString = context.Configuration.GetConnectionString("Default")
-            ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Default。");
 
-        context.Services
-            .AddFluentMigratorCore()
-            .ConfigureRunner(runner => runner
-                .AddSqlServer()
-                .WithGlobalConnectionString(migrationConnectionString)
-                .ScanIn(typeof(MXERPModule).Assembly).For.Migrations());
+        // 数据库结构迁移: FluentMigrator 只扫本程序集(MXERP/Migrations), 连接串取 SQL Server 业务库。
+        // 这里不往应用容器里注册: ① Elsa 也给自己的 SQLite 迁移注册了一套 FluentMigrator, 共用一个容器
+        // 会报 'More than one processor registered'; ② IMigrationRunner 是 scoped, 从根容器解析会被作用域
+        // 校验拒绝。因此在 OnApplicationInitialization 里单独建容器执行迁移。
 
         // 分布式锁: 与 ABP 一样, 框架包不带任何远程后端 —— 宿主自己引用 DistributedLock.Redis 并注册锁提供者。
         context.Services.TryAddSingleton<IDistributedLockProvider>(
@@ -268,7 +262,22 @@ public sealed class MXERPModule : SnowModule
         // 下面把框架各能力包提供的 UseSnowXxx 逐一接上, 书写顺序即中间件的嵌套顺序(先挂的在最外层)。
         // 数据库结构先对齐再铺管道: 已执行过的迁移会跳过, 所以每次启动都是幂等的;
         // 迁移失败直接抛出, 让应用启动失败, 避免表结构没对齐还带着跑。
-        context.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
+        string migrationConnectionString = context.ServiceProvider
+            .GetRequiredService<IConfiguration>()
+            .GetConnectionString("Default")
+            ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Default。");
+        using (ServiceProvider migrationProvider = new ServiceCollection()
+            .AddFluentMigratorCore()
+            .ConfigureRunner(runner => runner
+                .AddSqlServer()
+                .WithGlobalConnectionString(migrationConnectionString)
+                .ScanIn(typeof(MXERPModule).Assembly).For.All())
+            .BuildServiceProvider())
+        using (IServiceScope migrationScope = migrationProvider.CreateScope())
+        {
+
+            migrationScope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
+        }
 
         // 任务上下文过滤器: 入队时记下登录用户, 执行时恢复身份(对应 Java 侧 JobContextFilter)。
         // Hangfire 的全局过滤器是静态集合, 而过滤器要拿 DI 里的作用域工厂, 只能在 DI 就绪后挂。

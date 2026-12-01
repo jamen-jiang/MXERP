@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.LeaveStockBatches;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+using MXERP.Infrastructure.EFCore.Configurations;
+
+namespace MXERP.Infrastructure.LeaveStockBatches;
 
 /// <summary>
 /// 出库批次项配置

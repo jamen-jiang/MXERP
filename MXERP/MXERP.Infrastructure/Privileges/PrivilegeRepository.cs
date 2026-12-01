@@ -5,7 +5,9 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories.EntityFrameworkCore;
 using Snow.EntityFrameworkCore;
 
-namespace MXERP.Infrastructure.EFCore.Repositories;
+using MXERP.Infrastructure.EFCore;
+
+namespace MXERP.Infrastructure.Privileges;
 
 /// <summary>
 /// 权限仓储实现(对应 Java 的 PrivilegeRepository), 复用框架 EfCoreRepository

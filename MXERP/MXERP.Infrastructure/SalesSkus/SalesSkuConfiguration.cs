@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.SalesSkus;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+using MXERP.Infrastructure.EFCore.Configurations;
+
+namespace MXERP.Infrastructure.SalesSkus;
 
 /// <summary>
 /// SalesSku表映射

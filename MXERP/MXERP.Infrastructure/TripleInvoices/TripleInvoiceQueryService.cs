@@ -119,6 +119,7 @@ public sealed class TripleInvoiceQueryService : ITripleInvoiceQueryService
                 Id = invoice.Id,
                 Number = invoice.Number,
                 CustomerInvoiceTitleNumber = invoice.CustomerInvoiceTitleNumber,
+                CreatedOn = invoice.CreationTime,
                 RetailOrderId = invoice.RetailOrderId,
                 RetailOrderNumber = invoice.RetailOrderNumber,
                 RetailOrderCustomerOrderNumber = invoice.RetailOrderCustomerOrderNumber,

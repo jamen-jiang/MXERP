@@ -53,6 +53,10 @@
   <ItemGroup Label="第三方依赖">
     <!-- Excel 读写: 选 ClosedXML(无需 Excel 环境, 与 Java 侧 POI 的列模型规则对齐) -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- Excel 报表模板渲染: ClosedXML.Report(XLTemplate), 对应 Java 侧 ReportGateway.exportExcelReport + reports/*.xlsx -->
+    <PackageVersion Include="ClosedXML.Report" Version="0.2.12" />
+    <!-- .xls(BIFF8) 读写: 旧系统 DataTable2MicrosoftExcel 通过 ACE.OLEDB 写 .xls, 新系统用 NPOI 免驱动写出同格式 -->
+    <PackageVersion Include="NPOI" Version="2.8.1" />
     <!-- zip 打包: 选 SharpZipLib, 对应 Java 侧 java.util.zip.ZipOutputStream 的用法 -->
     <PackageVersion Include="SharpZipLib" Version="1.4.2" />
     <!-- 报表打印: FastReport 开源版, 渲染 wwwroot/Reports 下的 .frx 模板(对应 Java 侧 ReportGateway) -->

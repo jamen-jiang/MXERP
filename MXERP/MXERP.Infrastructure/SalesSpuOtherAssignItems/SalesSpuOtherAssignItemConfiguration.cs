@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.SalesSpuOtherAssignItems;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.SalesSpuOtherAssignItems;
 
 /// <summary>
 /// SalesSpuOtherAssignItem表映射

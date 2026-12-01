@@ -1,7 +1,5 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -12,7 +10,7 @@ namespace MXERP.Application.LeaveWarehouseOrders.Queries;
 /// 导出出仓单查询
 /// </summary>
 /// <remarks>
-/// Java 侧走 FastReport(.fpx 模板), .NET 侧无报表网关, 降级为 ClosedXML 生成 xlsx。
+/// 与 Java 的 ExportLeaveWarehouseOrderBillQueryHandler 一致: 按 FastReport 模板 LeaveWarehouseOrderBill.frx 渲染出仓单。
 /// </remarks>
 public sealed class ExportLeaveWarehouseOrderBillQuery : IQuery<FileDto>
 {
@@ -36,23 +34,25 @@ public sealed class ExportLeaveWarehouseOrderBillQuery : IQuery<FileDto>
 /// </summary>
 public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<ExportLeaveWarehouseOrderBillQuery, FileDto>
 {
+    private const string TemplateName = "LeaveWarehouseOrderBill";
+
+    private const string ContentType = "application/octet-stream";
+
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
-    private static readonly string[] Headers =
-    [
-        "出仓单号", "出仓日期", "公司", "发货公司", "收货公司", "出库批次号", "关联号",
-        "销售产品", "产品代码", "产品名称", "数量", "单价", "金额", "币种", "备注"
-    ];
-
     private readonly ILeaveWarehouseOrderQueryService _queryService;
+
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出仓单查询服务</param>
-    public ExportLeaveWarehouseOrderBillQueryHandler(ILeaveWarehouseOrderQueryService queryService)
+    /// <param name="renderer">FastReport 渲染器</param>
+    public ExportLeaveWarehouseOrderBillQueryHandler(ILeaveWarehouseOrderQueryService queryService, IFastReportRenderer renderer)
     {
         _queryService = queryService;
+        _renderer = renderer;
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
     /// </summary>
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>文件</returns>
+    /// <returns>文件(fpx)</returns>
     public async Task<FileDto> HandleAsync(ExportLeaveWarehouseOrderBillQuery query, CancellationToken cancellationToken = default)
     {
         try
@@ -71,42 +71,20 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
                 throw new ApiException("出仓单不存在!");
             }
 
-            using XLWorkbook workbook = new();
-            IXLWorksheet sheet = workbook.Worksheets.Add("出仓单");
-            for (int column = 0; column < Headers.Length; column++)
-            {
-                sheet.Cell(1, column + 1).Value = Headers[column];
-            }
-
-            int row = 2;
             foreach (LeaveWarehouseOrderDto order in orders)
             {
-                foreach (LeaveWarehouseOrderItemDto item in order.LeaveWarehouseOrderItems)
-                {
-                    sheet.Cell(row, 1).Value = order.Number;
-                    sheet.Cell(row, 2).Value = order.CreationTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                    sheet.Cell(row, 3).Value = order.CompanyName ?? string.Empty;
-                    sheet.Cell(row, 4).Value = order.SendCompanyName ?? string.Empty;
-                    sheet.Cell(row, 5).Value = order.DeliveryCompanyName ?? string.Empty;
-                    sheet.Cell(row, 6).Value = item.LeaveStockBatchNumber ?? string.Empty;
-                    sheet.Cell(row, 7).Value = item.RelationNumber ?? string.Empty;
-                    sheet.Cell(row, 8).Value = item.SalesSpuCode ?? string.Empty;
-                    sheet.Cell(row, 9).Value = item.SpuCode ?? string.Empty;
-                    sheet.Cell(row, 10).Value = item.SpuName ?? string.Empty;
-                    sheet.Cell(row, 11).Value = item.Qty;
-                    sheet.Cell(row, 12).Value = item.Price;
-                    sheet.Cell(row, 13).Value = item.Money;
-                    sheet.Cell(row, 14).Value = item.CurrencyCode ?? string.Empty;
-                    sheet.Cell(row, 15).Value = item.Remark ?? string.Empty;
-                    row++;
-                }
+                order.LeaveWarehouseOrderItems = [.. order.LeaveWarehouseOrderItems
+                    .OrderByDescending(x => x.RelationCustomerOrderNumber ?? string.Empty, StringComparer.Ordinal)];
             }
 
-            ExcelUtils.AutoSetWidth(sheet);
-            ExcelUtils.AutoSetBorder(sheet);
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
-            string fileName = "出仓单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+            MemoryStream stream = _renderer.Render(TemplateName, orders, "出仓单模板不存在!", "出仓单模板加载失败: ");
+            if (stream.Length == 0)
+            {
+                throw new ApiException("出仓单生成失败!");
+            }
+
+            string fileName = "出仓单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+            return new FileDto(fileName, stream.ToArray(), ContentType);
         }
         catch (Exception exception) when (exception is not ApiException)
         {

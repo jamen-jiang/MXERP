@@ -1,4 +1,4 @@
-namespace MXERP.Application.Common.Cqrs;
+namespace MXERP.Application.Common.Commands;
 
 /// <summary>
 /// 免命令日志标记(对应 Java 的 NoLogCommand)

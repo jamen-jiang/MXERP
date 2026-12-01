@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using MXERP.Application.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
 using MXERP.Application.PackingSlips.Queries;
@@ -42,6 +44,7 @@ public sealed class PackingSlipService
     private readonly IPackingSlipRepository _packingSlipRepository;
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly IStoreRepository _storeRepository;
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
@@ -53,7 +56,8 @@ public sealed class PackingSlipService
         IPackingSlipQueryService packingSlipQueryService,
         IPackingSlipRepository packingSlipRepository,
         IRetailOrderRepository retailOrderRepository,
-        IStoreRepository storeRepository)
+        IStoreRepository storeRepository,
+        IFastReportRenderer renderer)
     {
         _commandBus = commandBus;
         _excelAccessor = excelAccessor;
@@ -62,6 +66,7 @@ public sealed class PackingSlipService
         _packingSlipRepository = packingSlipRepository;
         _retailOrderRepository = retailOrderRepository;
         _storeRepository = storeRepository;
+        _renderer = renderer;
     }
 
     /// <summary>
@@ -104,7 +109,24 @@ public sealed class PackingSlipService
 
         PackingSlipDto dto = await _packingSlipQueryService.GetByIdAsync(model.Id, cancellationToken) ?? ToDto(model, store);
 
-        return As501BillExcelWriter.Write([dto], "镜袋贴纸");
+        List<As501BillRow> bills = [];
+        As501BillRow? right = As501BillRow.Create(dto, rightEye: true);
+        if (right is not null)
+        {
+            bills.Add(right);
+        }
+
+        As501BillRow? left = As501BillRow.Create(dto, rightEye: false);
+        if (left is not null)
+        {
+            bills.Add(left);
+        }
+
+        using MemoryStream stream = _renderer.Render("As501Bill", bills, "镜袋贴纸模板不存在!", "镜袋贴纸模板加载失败: ");
+
+        string fileName = "镜袋贴纸" + DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) + ".fpx";
+
+        return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }
 
     /// <summary>

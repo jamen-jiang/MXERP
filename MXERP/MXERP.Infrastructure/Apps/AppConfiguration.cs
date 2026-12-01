@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.Apps;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.Apps;
 
 /// <summary>
 /// App表映射(对应 Java 的 @Table/@Column/@Index, 含内嵌 MetaVO)

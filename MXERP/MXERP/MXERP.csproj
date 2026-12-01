@@ -64,6 +64,12 @@
     <PackageReference Include="FluentMigrator.Runner.SqlServer" />
   </ItemGroup>
 
+  <!-- 迁移脚本以嵌入资源随程序集发布, 由 Migrations 下的 Migration 类用 Execute.EmbeddedScript 执行 -->
+  <ItemGroup>
+    <None Remove="Migrations\RenameLegacyColumns.sql" />
+    <EmbeddedResource Include="Migrations\RenameLegacyColumns.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\MXERP.Application\MXERP.Application.csproj" />
     <ProjectReference Include="..\MXERP.Infrastructure\MXERP.Infrastructure.csproj" />

@@ -4,7 +4,9 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories.EntityFrameworkCore;
 using Snow.EntityFrameworkCore;
 
-namespace MXERP.Infrastructure.EFCore.Repositories;
+using MXERP.Infrastructure.EFCore;
+
+namespace MXERP.Infrastructure.Diameters;
 
 /// <summary>
 /// 直径仓储实现(对应 Java DiameterRepository), 复用框架 EfCoreRepository

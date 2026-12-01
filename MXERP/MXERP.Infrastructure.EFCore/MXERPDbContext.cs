@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -617,7 +618,13 @@ public class MXERPDbContext : SnowDbContext
     /// <inheritdoc />
     protected override void ConfigureByConvention(ModelBuilder modelBuilder)
     {
+        // 属性字典统一按 JSON 列映射(见 SortedDictionaryJsonExtensions), 不应作为实体参与约定发现。
+        modelBuilder.Ignore(typeof(SortedDictionary<string, object>));
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MXERPDbContext).Assembly);
+
+        // 实体配置已按模块拆到 MXERP.Infrastructure 的对应目录(与查询服务同址)。本项目被
+        // MXERP.Infrastructure 引用, 不能反向引用它的类型, 因此按程序集名加载后再扫描一遍。
+        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.Load("MXERP.Infrastructure"));
 
         // 审计列口径统一在此套用(与下面的枚举转换同址): 各实体的 Configurations 不重复声明
         AuditColumnsConfiguration.Apply(modelBuilder);

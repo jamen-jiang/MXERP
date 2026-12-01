@@ -5,17 +5,21 @@
     <PackageReference Include="Snow.Caching" />
     <PackageReference Include="Snow.Guids" />
     <PackageReference Include="Snow.Core" />
+    <PackageReference Include="Snow.Domain" />
     <PackageReference Include="Snow.Messaging" />
     <PackageReference Include="Snow.ObjectMapping" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Ftping" />
     <PackageReference Include="Snow.Emailing" />
     <PackageReference Include="Snow.DistributedLocking" />
+    <PackageReference Include="Snow.EventBus" />
     <PackageReference Include="Snow.Uow" />
     <PackageReference Include="Snow.Workflows" />
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="ClosedXML" />
+    <PackageReference Include="ClosedXML.Report" />
+    <PackageReference Include="NPOI" />
     <PackageReference Include="FastReport.OpenSource" />
     <PackageReference Include="Scriban" />
   </ItemGroup>
@@ -33,6 +37,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- NPOI 2.8 起需要显式接受 OSMF EULA, 否则构建输出警告 -->
+    <AcceptNPOIOSMFLicense>true</AcceptNPOIOSMFLicense>
   </PropertyGroup>
 
 </Project>

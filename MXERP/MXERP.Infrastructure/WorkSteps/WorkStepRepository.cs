@@ -4,7 +4,9 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories.EntityFrameworkCore;
 using Snow.EntityFrameworkCore;
 
-namespace MXERP.Infrastructure.EFCore.Repositories;
+using MXERP.Infrastructure.EFCore;
+
+namespace MXERP.Infrastructure.WorkSteps;
 
 /// <summary>
 /// 工序仓储实现(对应 Java WorkStepRepository), 复用框架 EfCoreRepository

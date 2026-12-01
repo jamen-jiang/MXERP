@@ -11,6 +11,11 @@ public static class ExcelContentType
     public const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     /// <summary>
+    /// .xls(Excel 97-2003, BIFF8)
+    /// </summary>
+    public const string Xls = "application/vnd.ms-excel";
+
+    /// <summary>
     /// .zip
     /// </summary>
     public const string Zip = "application/zip";

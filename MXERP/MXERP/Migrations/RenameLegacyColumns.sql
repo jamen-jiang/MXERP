@@ -8,7 +8,7 @@
 SET NOCOUNT ON;
 SET XACT_ABORT OFF;
 
-BEGIN TRAN;
+-- 事务由 FluentMigrator 统一管理: 脚本内自开事务会与 MigrateUp 的包裹冲突(提交后回滚报"事务已完成")。
 
 DECLARE @map TABLE (OldName sysname NOT NULL PRIMARY KEY, NewName sysname NOT NULL);
 
@@ -138,7 +138,7 @@ FROM sys.columns AS c
 WHERE t.is_ms_shipped = 0
 GROUP BY m.OldName;
 
-COMMIT TRAN;
+
 
 -- 后置: 视图刷新 + 仍引用旧列名的对象清单(改名后这些对象需要重建)
 DECLARE @objectName nvarchar(776), @objectType char(2);

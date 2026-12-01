@@ -22,6 +22,11 @@ public sealed class TripleInvoiceDto : EntityDto
     public string CustomerInvoiceTitleNumber { get; set; } = string.Empty;
 
     /// <summary>
+    /// 开单时间
+    /// </summary>
+    public DateTime CreatedOn { get; set; }
+
+    /// <summary>
     /// 零售单Id
     /// </summary>
     public long RetailOrderId { get; set; }

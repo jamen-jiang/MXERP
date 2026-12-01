@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.RetailOrderWorkSteps;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.RetailOrderWorkSteps;
 
 /// <summary>
 /// RetailOrderWorkStep表映射

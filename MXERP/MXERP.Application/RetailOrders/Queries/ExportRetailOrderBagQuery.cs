@@ -1,7 +1,5 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.SalesSpus;
@@ -11,8 +9,11 @@ namespace MXERP.Application.RetailOrders.Queries;
 
 /// <summary>
 /// 导出散镜订单镜袋: 对齐 Java 侧 ExportRetailOrderBagQueryHandler
-/// <para>Java 走 FastReport(.fpx) 模板, .NET 无报表网关, 降级为 xlsx。</para>
 /// </summary>
+/// <remarks>
+/// 用 FastReport 渲染 wwwroot/Reports 下的 RodenstockBagBill.frx(RodenStock) 或 PhBagBill.frx(Common),
+/// 输出 .fpx 预编译报表, 文件名、异常文案与 Java 侧一致。
+/// </remarks>
 public sealed class ExportRetailOrderBagQuery : IQuery<FileDto>
 {
     /// <summary>
@@ -43,25 +44,27 @@ public sealed class ExportRetailOrderBagQuery : IQuery<FileDto>
 public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetailOrderBagQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-
-    private static readonly string[] Headers =
-    [
-        "客户单号", "客户PO号", "跟单条码", "门店", "公司", "销售产品(R)", "销售产品(L)",
-        "SPH(R)", "CYL(R)", "SPH(L)", "CYL(L)", "数量", "镜袋类型",
-    ];
+    private const string ContentType = "application/octet-stream";
+    private const string RodenStockType = "RodenStock";
+    private const string CommonType = "Common";
+    private const string RodenStockTemplate = "RodenstockBagBill";
+    private const string CommonTemplate = "PhBagBill";
 
     private readonly IRetailOrderQueryService _queryService;
     private readonly ISalesSpuRepository _salesSpuRepository;
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">散镜订单查询服务</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
-    public ExportRetailOrderBagQueryHandler(IRetailOrderQueryService queryService, ISalesSpuRepository salesSpuRepository)
+    /// <param name="renderer">报表渲染器</param>
+    public ExportRetailOrderBagQueryHandler(IRetailOrderQueryService queryService, ISalesSpuRepository salesSpuRepository, IFastReportRenderer renderer)
     {
         _queryService = queryService;
         _salesSpuRepository = salesSpuRepository;
+        _renderer = renderer;
     }
 
     /// <inheritdoc />
@@ -82,44 +85,77 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
             }
         }
 
-        if (!BagTypes.Contains(query.Type, StringComparer.OrdinalIgnoreCase))
+        string templateName = ResolveTemplate(query.Type);
+        List<RetailOrderBagRow> rows = [BuildRow(model)];
+        MemoryStream stream = _renderer.Render(
+            templateName,
+            rows,
+            templateName + " 模板不存在!",
+            templateName + " 模板加载失败: ");
+
+        if (stream.Length == 0)
         {
-            throw new ApiException($"不支持的镜袋类型: {query.Type}");
+            throw new ApiException("镜袋生成失败!");
         }
 
-        using XLWorkbook workbook = new();
-        IXLWorksheet sheet = workbook.Worksheets.Add("镜袋");
+        string fileName = "镜袋" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
 
-        for (int i = 0; i < Headers.Length; i++)
-        {
-            IXLCell cell = sheet.Cell(1, i + 1);
-            cell.Value = Headers[i];
-            cell.Style.Font.Bold = true;
-        }
-
-        sheet.Cell(2, 1).Value = model.CustomerOrderNumber;
-        sheet.Cell(2, 2).Value = model.CustomerPONumber ?? string.Empty;
-        sheet.Cell(2, 3).Value = model.DocumentaryBarCode ?? string.Empty;
-        sheet.Cell(2, 4).Value = model.StoreCode;
-        sheet.Cell(2, 5).Value = model.CompanyCode;
-        sheet.Cell(2, 6).Value = model.SalesSpuCodeR;
-        sheet.Cell(2, 7).Value = model.SalesSpuCodeL;
-        sheet.Cell(2, 8).Value = model.SphR;
-        sheet.Cell(2, 9).Value = model.CylR;
-        sheet.Cell(2, 10).Value = model.SphL;
-        sheet.Cell(2, 11).Value = model.CylL;
-        sheet.Cell(2, 12).Value = model.QtyR + model.QtyL;
-        sheet.Cell(2, 13).Value = query.Type;
-
-        ExcelUtils.AutoSetBorder(sheet);
-        ExcelUtils.AutoSetWidth(sheet);
-
-        string fileName = "镜袋" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-        return new FileDto(fileName, ExcelUtils.ToBytes(workbook), ExcelContentType.Xlsx);
+        return new FileDto(fileName, stream.ToArray(), ContentType);
     }
 
     /// <summary>
-    /// 支持的镜袋类型
+    /// 按镜袋类型取模板名
     /// </summary>
-    private static readonly string[] BagTypes = ["RodenStock", "Common"];
+    /// <param name="type">镜袋类型</param>
+    /// <returns>模板名(不含 .frx)</returns>
+    private static string ResolveTemplate(string type)
+    {
+        if (RodenStockType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return RodenStockTemplate;
+        }
+
+        if (CommonType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return CommonTemplate;
+        }
+
+        throw new ApiException($"不支持的镜袋类型: {type}");
+    }
+
+    /// <summary>
+    /// 组装镜袋报表行
+    /// </summary>
+    /// <param name="model">散镜订单</param>
+    /// <returns>报表行</returns>
+    private static RetailOrderBagRow BuildRow(RetailOrderDto model)
+    {
+        return new RetailOrderBagRow
+        {
+            CustomerOrderNumber = model.CustomerOrderNumber,
+            StoreCode = model.StoreCode,
+            StoreName = model.StoreName,
+            SalesSpuCodeR = model.SalesSpuCodeR,
+            SalesSpuNameR = model.SalesSpuNameR,
+            SalesSpuCodeL = model.SalesSpuCodeL,
+            SalesSpuNameL = model.SalesSpuNameL,
+            Remark = model.Remark,
+            SPHR = model.SphR,
+            CYLR = model.CylR,
+            AXISR = model.AxisR ?? 0,
+            ADDR = model.AddR ?? 0,
+            SPHL = model.SphL,
+            CYLL = model.CylL,
+            AXISL = model.AxisL ?? 0,
+            ADDL = model.AddL ?? 0,
+            SPHRDecimal = model.SphRDecimal,
+            CYLRDecimal = model.CylRDecimal,
+            AXISRDecimal = Math.Round((model.AxisR ?? 0) / 100m, 2, MidpointRounding.AwayFromZero),
+            ADDRDecimal = model.AddRDecimal,
+            SPHLDecimal = model.SphLDecimal,
+            CYLLDecimal = model.CylLDecimal,
+            AXISLDecimal = Math.Round((model.AxisL ?? 0) / 100m, 2, MidpointRounding.AwayFromZero),
+            ADDLDecimal = model.AddLDecimal,
+        };
+    }
 }

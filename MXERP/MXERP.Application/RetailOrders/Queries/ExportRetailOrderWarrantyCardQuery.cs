@@ -1,7 +1,5 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -10,8 +8,11 @@ namespace MXERP.Application.RetailOrders.Queries;
 
 /// <summary>
 /// 导出散镜订单质保卡: 对齐 Java 侧 ExportRetailOrderWarrantyCardQueryHandler
-/// <para>Java 走 FastReport(.fpx) 模板, .NET 无报表网关, 降级为 xlsx。</para>
 /// </summary>
+/// <remarks>
+/// 直接用 RetailOrderDto 作为报表数据源(等同 Java 侧把 RetailOrderResponse 传进 FastReportRequest),
+/// 模板里有 [Bills.SPHRDecimal]/[Bills.CYLLDecimal]/[Bills.QtyR] 这类绑定, 属性名与模板一致故不做二次映射。
+/// </remarks>
 public sealed class ExportRetailOrderWarrantyCardQuery : IQuery<FileDto>
 {
     /// <summary>
@@ -42,22 +43,30 @@ public sealed class ExportRetailOrderWarrantyCardQuery : IQuery<FileDto>
 public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<ExportRetailOrderWarrantyCardQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-
-    private static readonly string[] Headers =
-    [
-        "客户单号", "客户PO号", "跟单条码", "门店", "公司", "销售产品(R)", "销售产品(L)",
-        "SPH(R)", "CYL(R)", "SPH(L)", "CYL(L)", "数量", "完成时间", "质保卡类型",
-    ];
+    private const string ContentType = "application/octet-stream";
+    private const string SeaType = "SEA";
+    private const string SmdType = "SMD";
+    private const string AsahiType = "ASAHI";
+    private const string AfcType = "AFC";
+    private const string KhType = "KH";
+    private const string SeaTemplate = "SeaWarrantyCardBill";
+    private const string SmdTemplate = "SmdWarrantyCardBill";
+    private const string AsahiTemplate = "AsahiWarrantyCardBill";
+    private const string AfcTemplate = "AfcWarrantyCardBill";
+    private const string KhTemplate = "KhWarrantyCardBill";
 
     private readonly IRetailOrderQueryService _queryService;
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">散镜订单查询服务</param>
-    public ExportRetailOrderWarrantyCardQueryHandler(IRetailOrderQueryService queryService)
+    /// <param name="renderer">报表渲染器</param>
+    public ExportRetailOrderWarrantyCardQueryHandler(IRetailOrderQueryService queryService, IFastReportRenderer renderer)
     {
         _queryService = queryService;
+        _renderer = renderer;
     }
 
     /// <inheritdoc />
@@ -69,45 +78,56 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
             throw new ApiException($"散镜订单{query.Number}不存在!");
         }
 
-        if (!WarrantyCardTypes.Contains(query.Type, StringComparer.OrdinalIgnoreCase))
+        string templateName = ResolveTemplate(query.Type);
+        RetailOrderDto[] rows = [model];
+        MemoryStream stream = _renderer.Render(
+            templateName,
+            rows,
+            templateName + " 模板不存在!",
+            templateName + " 模板加载失败: ");
+
+        if (stream.Length == 0)
         {
-            throw new ApiException($"不支持的质保卡类型: {query.Type}");
+            throw new ApiException("质保卡生成失败!");
         }
 
-        using XLWorkbook workbook = new();
-        IXLWorksheet sheet = workbook.Worksheets.Add("质保卡");
+        string fileName = "质保卡" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
 
-        for (int i = 0; i < Headers.Length; i++)
-        {
-            IXLCell cell = sheet.Cell(1, i + 1);
-            cell.Value = Headers[i];
-            cell.Style.Font.Bold = true;
-        }
-
-        sheet.Cell(2, 1).Value = model.CustomerOrderNumber;
-        sheet.Cell(2, 2).Value = model.CustomerPONumber ?? string.Empty;
-        sheet.Cell(2, 3).Value = model.DocumentaryBarCode ?? string.Empty;
-        sheet.Cell(2, 4).Value = model.StoreCode;
-        sheet.Cell(2, 5).Value = model.CompanyCode;
-        sheet.Cell(2, 6).Value = model.SalesSpuCodeR;
-        sheet.Cell(2, 7).Value = model.SalesSpuCodeL;
-        sheet.Cell(2, 8).Value = model.SphR;
-        sheet.Cell(2, 9).Value = model.CylR;
-        sheet.Cell(2, 10).Value = model.SphL;
-        sheet.Cell(2, 11).Value = model.CylL;
-        sheet.Cell(2, 12).Value = model.QtyR + model.QtyL;
-        sheet.Cell(2, 13).Value = model.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-        sheet.Cell(2, 14).Value = query.Type;
-
-        ExcelUtils.AutoSetBorder(sheet);
-        ExcelUtils.AutoSetWidth(sheet);
-
-        string fileName = "质保卡" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-        return new FileDto(fileName, ExcelUtils.ToBytes(workbook), ExcelContentType.Xlsx);
+        return new FileDto(fileName, stream.ToArray(), ContentType);
     }
 
     /// <summary>
-    /// 支持的质保卡类型
+    /// 按质保卡类型取模板名
     /// </summary>
-    private static readonly string[] WarrantyCardTypes = ["AFC", "ASAHI", "VAT", "HKVAT", "SEA", "SMD", "KH"];
+    /// <param name="type">质保卡类型</param>
+    /// <returns>模板名(不含 .frx)</returns>
+    private static string ResolveTemplate(string type)
+    {
+        if (SeaType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return SeaTemplate;
+        }
+
+        if (SmdType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return SmdTemplate;
+        }
+
+        if (AsahiType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return AsahiTemplate;
+        }
+
+        if (AfcType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return AfcTemplate;
+        }
+
+        if (KhType.Equals(type, StringComparison.OrdinalIgnoreCase))
+        {
+            return KhTemplate;
+        }
+
+        throw new ApiException($"不支持的质保卡类型: {type}");
+    }
 }

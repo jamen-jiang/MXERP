@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.ExternalRetailOrderTrackings;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.ExternalRetailOrderTrackings;
 
 /// <summary>
 /// 外部散镜订单跟踪配置

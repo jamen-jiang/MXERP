@@ -1,6 +1,6 @@
+using System.Data;
 using System.Globalization;
 using System.IO.Compression;
-using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
@@ -12,8 +12,9 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// 导出批量订单眼镜袋(对应 Java ExportBulkOrderYjjdkQuery)
 /// </summary>
 /// <remarks>
-/// Java 侧用 ReportGateway.exportMicrosoftExcel + "SJDLDC"/"VTable" 模板输出 xls 再打 zip;
-/// .NET 侧没有报表网关, 这里按同一份列定义直接生成 xlsx 再打 zip, 文件名与异常文案保持一致。
+/// Java 侧走 ReportGateway.exportMicrosoftExcel(SJDLDC / VTable 模板) 输出 xls 再打 zip;
+/// .NET 侧没有报表网关, 改为"列模型 -> DataTable -> DataTable2MicrosoftExcel"的旧系统写法,
+/// 直接产出 BIFF8 .xls 再打 zip, 文件名、列顺序与异常文案保持一致。
 /// </remarks>
 public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
 {
@@ -51,18 +52,6 @@ public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
 /// </summary>
 public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkOrderYjjdkQuery, FileDto>
 {
-    private static readonly string[] ColHeaders =
-    [
-        "流水號", "擬出貨", "擬出時段", "客戶單號", "鏡大R", "鏡種類R", "SPHR", "CYLR", "AXISR", "ADDR", "片數R",
-        "鏡大L", "鏡種類L", "SPHL", "CYLL", "AXISL", "ADDL", "片數L", "輸入日期", "特別注明", "玻璃膠片",
-    ];
-
-    private static readonly string[] PoiHeaders =
-    [
-        "SEQUENCE_NUM", "OUT_GOOD", "OUT_GOODTIME", "ORDER_NO", "RLENS_SIZE", "RLENS_TYPE", "RSPH", "RCYL", "RAXIS", "RADDS", "RQTY",
-        "LLENS_SIZE", "LLENS_TYPE", "LSPH", "LCYL", "LAXIS", "LADDS", "LQTY", "INPUT_DATE", "REMARK", "LENS_MATERIAL",
-    ];
-
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
 
     /// <summary>
@@ -90,7 +79,6 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
         }
 
         bool isCol = "COL".Equals(query.Type, StringComparison.OrdinalIgnoreCase);
-        string outGood = DateTime.Now.AddDays(3).Day.ToString(CultureInfo.InvariantCulture);
 
         using var zipStream = new MemoryStream();
 
@@ -100,12 +88,14 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
             {
                 foreach (BulkOrderDto item in list)
                 {
-                    List<string[]> rows = isCol
-                        ? BuildColRows(item, outGood)
-                        : BuildPoiRows(item, outGood);
+                    DataTable table = isCol
+                        ? BuildCfyjjdkList(item).ToDataTable("SJDLDC")
+                        : BuildPoiList(item).ToDataTable("VTable");
 
-                    byte[] content = BuildWorkbook(isCol ? ColHeaders : PoiHeaders, rows);
-                    ZipArchiveEntry entry = archive.CreateEntry(item.Number + "-" + item.Qty.ToString(CultureInfo.InvariantCulture) + ".xlsx", CompressionLevel.Optimal);
+                    byte[] content = DataTableExcelExporter.ToXlsBytes(table);
+                    ZipArchiveEntry entry = archive.CreateEntry(
+                        item.Number + "-" + item.Qty.ToString(CultureInfo.InvariantCulture) + ".xls",
+                        CompressionLevel.Optimal);
 
                     using Stream entryStream = entry.Open();
                     entryStream.Write(content, 0, content.Length);
@@ -123,20 +113,20 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
     }
 
     /// <summary>
-    /// 构造车房眼镜袋行
+    /// 构造车房眼镜袋列表(对齐 Java buildCfyjjdkList)
     /// </summary>
     /// <param name="model">批量订单</param>
-    /// <param name="outGood">擬出貨(日)</param>
-    /// <returns>行数据</returns>
-    private static List<string[]> BuildColRows(BulkOrderDto model, string outGood)
+    /// <returns>车房眼镜袋行</returns>
+    private static List<CfyjjdkResponse> BuildCfyjjdkList(BulkOrderDto model)
     {
-        var rows = new List<string[]>();
+        var rows = new List<CfyjjdkResponse>();
+        string outGood = DateTime.Now.AddDays(3).Day.ToString(CultureInfo.InvariantCulture);
 
-        foreach (BulkOrderItemDto item in model.BulkOrderItems)
+        foreach (BulkOrderItemDto bulkOrderItem in model.BulkOrderItems)
         {
-            foreach (BulkOrderItemSalesSkuInfoDto sku in item.SkuInfos)
+            foreach (BulkOrderItemSalesSkuInfoDto skuInfo in bulkOrderItem.SkuInfos)
             {
-                double qty = sku.Qty;
+                double qty = skuInfo.Qty;
 
                 if (qty <= 0)
                 {
@@ -144,39 +134,45 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                 }
 
                 var count = (int)Math.Ceiling(qty / 2.0);
-                int sph = GetInt(sku.SkuAttributes, "SPH");
-                int cyl = GetInt(sku.SkuAttributes, "CYL");
-                int size = GetInt(sku.OtherAttributes, "Size");
-                string createdOn = model.CreationTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                int sph = GetInt(skuInfo.SkuAttributes, "SPH");
+                int cyl = GetInt(skuInfo.SkuAttributes, "CYL");
+                int size = GetInt(skuInfo.OtherAttributes, "Size");
 
                 for (var index = 0; index < count; index++)
                 {
-                    double rest = qty - (index * 2);
+                    var row = new CfyjjdkResponse
+                    {
+                        流水號 = model.Number,
+                        擬出貨 = outGood,
+                        擬出時段 = "AM",
+                        客戶單號 = model.CustomerOrderNumber,
+                        鏡大R = size,
+                        鏡種類R = bulkOrderItem.SalesSpuCode ?? string.Empty,
+                        SPHR = sph,
+                        CYLR = cyl,
+                        AXISR = 0,
+                        ADDR = 0,
+                        片數R = 1,
+                        鏡大L = size,
+                        鏡種類L = bulkOrderItem.SalesSpuCode ?? string.Empty,
+                        SPHL = sph,
+                        CYLL = cyl,
+                        AXISL = 0,
+                        ADDL = 0,
+                        片數L = 0,
+                        輸入日期 = model.CreationTime,
+                        特別注明 = bulkOrderItem.Remark ?? string.Empty,
+                        玻璃膠片 = "P",
+                    };
 
-                    rows.Add(
-                    [
-                        model.Number,
-                        outGood,
-                        "AM",
-                        model.CustomerOrderNumber,
-                        size.ToString(CultureInfo.InvariantCulture),
-                        item.SalesSpuCode ?? string.Empty,
-                        sph.ToString(CultureInfo.InvariantCulture),
-                        cyl.ToString(CultureInfo.InvariantCulture),
-                        "0",
-                        "0",
-                        "1",
-                        size.ToString(CultureInfo.InvariantCulture),
-                        item.SalesSpuCode ?? string.Empty,
-                        sph.ToString(CultureInfo.InvariantCulture),
-                        cyl.ToString(CultureInfo.InvariantCulture),
-                        "0",
-                        "0",
-                        rest > 1 ? "1" : "0",
-                        createdOn,
-                        item.Remark ?? string.Empty,
-                        "P",
-                    ]);
+                    qty -= 2;
+
+                    if (qty > -1)
+                    {
+                        row.片數L = 1;
+                    }
+
+                    rows.Add(row);
                 }
             }
         }
@@ -185,20 +181,20 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
     }
 
     /// <summary>
-    /// 构造 POI 行
+    /// 构造 POI 列表(对齐 Java buildPoiList)
     /// </summary>
     /// <param name="model">批量订单</param>
-    /// <param name="outGood">OUT_GOOD(日)</param>
-    /// <returns>行数据</returns>
-    private static List<string[]> BuildPoiRows(BulkOrderDto model, string outGood)
+    /// <returns>POI 行</returns>
+    private static List<PoiResponse> BuildPoiList(BulkOrderDto model)
     {
-        var rows = new List<string[]>();
+        var rows = new List<PoiResponse>();
+        string outGood = DateTime.Now.AddDays(3).Day.ToString(CultureInfo.InvariantCulture);
 
-        foreach (BulkOrderItemDto item in model.BulkOrderItems)
+        foreach (BulkOrderItemDto bulkOrderItem in model.BulkOrderItems)
         {
-            foreach (BulkOrderItemSalesSkuInfoDto sku in item.SkuInfos)
+            foreach (BulkOrderItemSalesSkuInfoDto skuInfo in bulkOrderItem.SkuInfos)
             {
-                double qty = sku.Qty;
+                double qty = skuInfo.Qty;
 
                 if (qty <= 0)
                 {
@@ -206,76 +202,50 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                 }
 
                 var count = (int)Math.Ceiling(qty / 2.0);
-                int sph = GetInt(sku.SkuAttributes, "SPH");
-                int cyl = GetInt(sku.SkuAttributes, "CYL");
-                int size = GetInt(sku.OtherAttributes, "Size");
-                string createdOn = model.CreationTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                int sph = GetInt(skuInfo.SkuAttributes, "SPH");
+                int cyl = GetInt(skuInfo.SkuAttributes, "CYL");
+                int size = GetInt(skuInfo.OtherAttributes, "Size");
 
                 for (var index = 0; index < count; index++)
                 {
-                    double rest = qty - (index * 2);
+                    var row = new PoiResponse
+                    {
+                        SEQUENCE_NUM = model.Number,
+                        OUT_GOOD = outGood,
+                        OUT_GOODTIME = "AM",
+                        ORDER_NO = model.CustomerOrderNumber,
+                        RLENS_SIZE = size,
+                        RLENS_TYPE = bulkOrderItem.SalesSpuCode ?? string.Empty,
+                        RSPH = sph,
+                        RCYL = cyl,
+                        RAXIS = 0,
+                        RADDS = 0,
+                        RQTY = 1,
+                        LLENS_SIZE = size,
+                        LLENS_TYPE = bulkOrderItem.SalesSpuCode ?? string.Empty,
+                        LSPH = sph,
+                        LCYL = cyl,
+                        LAXIS = 0,
+                        LADDS = 0,
+                        LQTY = 0,
+                        INPUT_DATE = model.CreationTime,
+                        REMARK = bulkOrderItem.Remark ?? string.Empty,
+                        LENS_MATERIAL = "P",
+                    };
 
-                    rows.Add(
-                    [
-                        model.Number,
-                        outGood,
-                        "AM",
-                        model.CustomerOrderNumber,
-                        size.ToString(CultureInfo.InvariantCulture),
-                        item.SalesSpuCode ?? string.Empty,
-                        sph.ToString(CultureInfo.InvariantCulture),
-                        cyl.ToString(CultureInfo.InvariantCulture),
-                        "0",
-                        "0",
-                        "1",
-                        size.ToString(CultureInfo.InvariantCulture),
-                        item.SalesSpuCode ?? string.Empty,
-                        sph.ToString(CultureInfo.InvariantCulture),
-                        cyl.ToString(CultureInfo.InvariantCulture),
-                        "0",
-                        "0",
-                        rest > 1 ? "1" : "0",
-                        createdOn,
-                        item.Remark ?? string.Empty,
-                        "P",
-                    ]);
+                    qty -= 2;
+
+                    if (qty > -1)
+                    {
+                        row.LQTY = 1;
+                    }
+
+                    rows.Add(row);
                 }
             }
         }
 
         return rows;
-    }
-
-    /// <summary>
-    /// 生成单表 xlsx 字节
-    /// </summary>
-    /// <param name="headers">表头</param>
-    /// <param name="rows">行数据</param>
-    /// <returns>xlsx 字节</returns>
-    private static byte[] BuildWorkbook(string[] headers, IReadOnlyList<string[]> rows)
-    {
-        using var workbook = new XLWorkbook();
-        IXLWorksheet sheet = workbook.Worksheets.Add("Sheet1");
-
-        for (var index = 0; index < headers.Length; index++)
-        {
-            sheet.Cell(1, index + 1).Value = headers[index];
-        }
-
-        for (var rowIndex = 0; rowIndex < rows.Count; rowIndex++)
-        {
-            string[] row = rows[rowIndex];
-
-            for (var colIndex = 0; colIndex < row.Length; colIndex++)
-            {
-                sheet.Cell(rowIndex + 2, colIndex + 1).Value = row[colIndex];
-            }
-        }
-
-        ExcelUtils.AutoSetWidth(sheet);
-        ExcelUtils.AutoSetBorder(sheet);
-
-        return ExcelUtils.ToBytes(workbook);
     }
 
     /// <summary>

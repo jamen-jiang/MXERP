@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.SignInLogs;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.SignInLogs;
 
 /// <summary>
 /// SignInLog表映射(对应 Java 的 @Table/@Column/@Index)

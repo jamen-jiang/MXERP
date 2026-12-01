@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http;
 using MXERP.Application.CommandLogs.Commands;
-using MXERP.Application.Common.Cqrs;
+using MXERP.Application.Common.Commands;
 using Snow.Hangfire;
 using Snow.Messaging;
 using Snow.Security.Users;

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.CommandLogs;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.CommandLogs;
 
 /// <summary>
 /// CommandLog表映射(对应 Java 的 @Table/@Column/@Index)

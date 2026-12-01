@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.CustomerInvoiceTitleNumbers;
 
-namespace MXERP.Infrastructure.EFCore.Configurations;
+namespace MXERP.Infrastructure.CustomerInvoiceTitleNumbers;
 
 /// <summary>
 /// CustomerInvoiceTitleNumber表映射

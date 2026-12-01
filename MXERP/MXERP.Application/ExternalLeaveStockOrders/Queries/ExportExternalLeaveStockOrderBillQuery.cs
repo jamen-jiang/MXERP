@@ -1,10 +1,7 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
-using MXERP.Domain.ExternalLeaveStockOrders;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Queries;
@@ -12,8 +9,7 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Queries;
 /// <summary>
 /// 导出外部出库单(对应 Java ExportExternalLeaveStockOrderBillQuery)
 /// </summary>
-/// <remarks>Java 侧用 FastReport(ReportGateway + ExternalLeaveStockOrderBill.frx) 输出 .fpx; .NET 侧没有报表网关,
-/// 这里按同一份数据直接生成 xlsx, 文件名与异常文案保持一致。</remarks>
+/// <remarks>Java 侧用 FastReport 渲染 ExternalLeaveStockOrderBill.frx 输出 .fpx, 这里走同一个渲染器。</remarks>
 public sealed class ExportExternalLeaveStockOrderBillQuery : IQuery<FileDto>
 {
     /// <summary>
@@ -37,27 +33,27 @@ public sealed class ExportExternalLeaveStockOrderBillQuery : IQuery<FileDto>
 public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandler<ExportExternalLeaveStockOrderBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-
-    private static readonly string[] Headers =
-    [
-        "单号", "产品类型", "客户单号", "客户PO号", "门店代码", "门店名称", "公司代码", "公司名称",
-        "销售产品代码", "销售产品名称", "产品代码", "产品名称", "供应商代码", "来单数量", "出库数量",
-        "状态", "订单时间", "预出货时间", "是否打印", "打印人", "打印时间", "完成人", "完成时间",
-        "取消人", "取消时间", "备注",
-    ];
+    private const string TemplateName = "ExternalLeaveStockOrderBill";
+    private const string FileNamePrefix = "外部出库单";
 
     private readonly ICommandBus _commandBus;
     private readonly IExternalLeaveStockOrderQueryService _queryService;
+    private readonly IFastReportRenderer _renderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
     /// <param name="queryService">外部出库单查询服务</param>
-    public ExportExternalLeaveStockOrderBillQueryHandler(ICommandBus commandBus, IExternalLeaveStockOrderQueryService queryService)
+    /// <param name="renderer">FastReport 渲染器</param>
+    public ExportExternalLeaveStockOrderBillQueryHandler(
+        ICommandBus commandBus,
+        IExternalLeaveStockOrderQueryService queryService,
+        IFastReportRenderer renderer)
     {
         _commandBus = commandBus;
         _queryService = queryService;
+        _renderer = renderer;
     }
 
     /// <inheritdoc />
@@ -75,61 +71,19 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
             throw new ApiException("外部出库单为空!");
         }
 
-        try
+        using MemoryStream stream = _renderer.Render(
+            TemplateName,
+            list,
+            FileNamePrefix + "模板不存在!",
+            FileNamePrefix + "模板加载失败: ");
+
+        if (stream.Length == 0)
         {
-            using XLWorkbook workbook = new();
-            IXLWorksheet sheet = workbook.Worksheets.Add("ExternalLeaveStockOrder");
-
-            for (int i = 0; i < Headers.Length; i++)
-            {
-                IXLCell cell = sheet.Cell(1, i + 1);
-                cell.Value = Headers[i];
-                cell.Style.Font.Bold = true;
-            }
-
-            int rowIndex = 2;
-            foreach (ExternalLeaveStockOrderDto item in list)
-            {
-                sheet.Cell(rowIndex, 1).Value = item.Number;
-                sheet.Cell(rowIndex, 2).Value = item.ProductType;
-                sheet.Cell(rowIndex, 3).Value = item.CustomerOrderNumber;
-                sheet.Cell(rowIndex, 4).Value = item.CustomerPONumber ?? string.Empty;
-                sheet.Cell(rowIndex, 5).Value = item.StoreCode ?? string.Empty;
-                sheet.Cell(rowIndex, 6).Value = item.StoreName ?? string.Empty;
-                sheet.Cell(rowIndex, 7).Value = item.CompanyCode ?? string.Empty;
-                sheet.Cell(rowIndex, 8).Value = item.CompanyName ?? string.Empty;
-                sheet.Cell(rowIndex, 9).Value = item.SalesSpuCode ?? string.Empty;
-                sheet.Cell(rowIndex, 10).Value = item.SalesSpuName ?? string.Empty;
-                sheet.Cell(rowIndex, 11).Value = item.SpuCode ?? string.Empty;
-                sheet.Cell(rowIndex, 12).Value = item.SpuName ?? string.Empty;
-                sheet.Cell(rowIndex, 13).Value = item.SupplierCode ?? string.Empty;
-                sheet.Cell(rowIndex, 14).Value = item.OrderQty;
-                sheet.Cell(rowIndex, 15).Value = item.Qty;
-                sheet.Cell(rowIndex, 16).Value = item.Status;
-                sheet.Cell(rowIndex, 17).Value = item.OrderOn.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
-                sheet.Cell(rowIndex, 18).Value = item.DeliveryOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-                sheet.Cell(rowIndex, 19).Value = item.IsPrinted ? "是" : "否";
-                sheet.Cell(rowIndex, 20).Value = item.Printer ?? string.Empty;
-                sheet.Cell(rowIndex, 21).Value = item.PrintedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-                sheet.Cell(rowIndex, 22).Value = item.Finisher ?? string.Empty;
-                sheet.Cell(rowIndex, 23).Value = item.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-                sheet.Cell(rowIndex, 24).Value = item.Canceler ?? string.Empty;
-                sheet.Cell(rowIndex, 25).Value = item.CanceledTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-                sheet.Cell(rowIndex, 26).Value = item.Remark ?? string.Empty;
-                rowIndex++;
-            }
-
-            ExcelUtils.AutoSetWidth(sheet);
-            ExcelUtils.AutoSetBorder(sheet);
-
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
-            string fileName = "外部出库单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+            throw new ApiException(FileNamePrefix + "生成失败!");
         }
-        catch (Exception exception) when (exception is not ApiException)
-        {
-            throw new ApiException("外部出库单生成失败:" + exception.Message);
-        }
+
+        string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+
+        return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }
 }
