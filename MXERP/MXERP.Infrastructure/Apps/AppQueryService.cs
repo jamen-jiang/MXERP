@@ -40,7 +40,9 @@ public class AppQueryService : IAppQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>ids 为空时直接返回空列表, 对应 Java Mapper 里的 AND 1 = 0。</remarks>
+    /// <remarks>
+    /// ids 为空时直接返回空列表, 对应 Java Mapper 里的 AND 1 = 0。
+    /// </remarks>
     public async Task<List<AppDto>> GetListByIdsAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken = default)
     {
         if (ids.Count == 0)

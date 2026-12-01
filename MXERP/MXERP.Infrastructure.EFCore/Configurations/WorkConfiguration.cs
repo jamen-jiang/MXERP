@@ -14,13 +14,15 @@ public class WorkConfiguration : IEntityTypeConfiguration<Work>
     {
         builder.ToTable("Work");
 
-        builder.Property(x => x.WorkflowId).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.BusinessType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.BusinessNumber).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.CurrentTask).HasMaxLength(50);
-        builder.Property(x => x.CurrentTaskAssigner).HasMaxLength(500);
-        builder.Property(x => x.Status).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.WorkflowId).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.BusinessType).HasMaxLength(50);
+        builder.Property(x => x.BusinessId);
+        builder.Property(x => x.BusinessNumber).HasMaxLength(30);
+        builder.Property(x => x.CurrentTask).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CurrentTaskAssigner).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.FinishedTime).IsRequired(false);
 
         builder.HasIndex(x => x.WorkflowId).HasDatabaseName("IX_Work_WorkflowId");
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Work_Name");

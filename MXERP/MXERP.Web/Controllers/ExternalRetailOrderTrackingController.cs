@@ -6,6 +6,7 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -37,6 +38,7 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     [EndpointSummary("外部散镜订单跟踪分页列表")]
     [Permission("System_ExternalRetailOrderTracking_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<ExternalRetailOrderTrackingDto>> Query([FromQuery] GetPageExternalRetailOrderTrackingsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -49,6 +51,7 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     [EndpointSummary("外部散镜订单跟踪添加")]
     [Permission("System_ExternalRetailOrderTracking_Add")]
     [HttpPost]
+    [OperationLog]
     public Task Add([FromBody] AddExternalRetailOrderTrackingCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -60,6 +63,7 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出最新时间外部散镜订单跟踪")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> LastDateExport()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLastDateExternalRetailOrderTrackingQuery());

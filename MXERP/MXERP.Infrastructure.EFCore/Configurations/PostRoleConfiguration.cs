@@ -14,8 +14,8 @@ public sealed class PostRoleConfiguration : IEntityTypeConfiguration<PostRole>
     {
         builder.ToTable("Post_Role");
 
-        builder.Property(x => x.PostId).IsRequired();
-        builder.Property(x => x.RoleId).IsRequired();
+        builder.Property(x => x.PostId).IsRequired(false);
+        builder.Property(x => x.RoleId);
 
         builder.HasIndex(x => x.PostId).HasDatabaseName("IX_Post_Role_PostId");
         builder.HasIndex(x => x.RoleId).HasDatabaseName("IX_Post_Role_RoleId");

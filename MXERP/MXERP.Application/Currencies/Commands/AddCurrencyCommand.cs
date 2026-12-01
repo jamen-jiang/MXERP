@@ -6,7 +6,9 @@ namespace MXERP.Application.Currencies.Commands;
 /// <summary>
 /// 添加币种命令: 返回新币种Id(对应 Java 的 AddCurrencyCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyCurrencyCommand extends AddCurrencyCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyCurrencyCommand extends AddCurrencyCommand。
+/// </remarks>
 public class AddCurrencyCommand : ICommand<long>
 {
     /// <summary>
@@ -19,7 +21,9 @@ public class AddCurrencyCommand : ICommand<long>
     /// <param name="adjustRate">调整率</param>
     /// <param name="isStandard">是否本位币</param>
     /// <param name="isEnable">是否启用</param>
-    /// <remarks>参数不用 bool?: System.Text.Json 要求构造器参数类型与属性类型一致, 缺字段自然为 false, 与 Java 的 requireNonNullElse(..., false) 等价。</remarks>
+    /// <remarks>
+    /// 参数不用 bool?: System.Text.Json 要求构造器参数类型与属性类型一致, 缺字段自然为 false, 与 Java 的 requireNonNullElse(..., false) 等价。
+    /// </remarks>
     public AddCurrencyCommand(string code, string name, string symbol, decimal acceptRate, decimal adjustRate, bool isStandard, bool isEnable)
     {
         Code = code;

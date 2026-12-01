@@ -29,12 +29,12 @@ public sealed class ExternalOrderLogDto
     /// <summary>
     /// 开始时间
     /// </summary>
-    public DateTime StartedOn { get; set; }
+    public DateTime StartedTime { get; set; }
 
     /// <summary>
     /// 结束时间
     /// </summary>
-    public DateTime EndedOn { get; set; }
+    public DateTime EndedTime { get; set; }
 
     /// <summary>
     /// 耗时(毫秒)

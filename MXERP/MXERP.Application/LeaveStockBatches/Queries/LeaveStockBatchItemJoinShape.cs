@@ -14,20 +14,36 @@ namespace MXERP.Application.LeaveStockBatches.Queries;
 /// </summary>
 public sealed class LeaveStockBatchItemJoinShape
 {
-    /// <summary>出库批次项</summary>
+    /// <summary>
+    /// 出库批次项
+    /// </summary>
     public LeaveStockBatchItem Item { get; set; } = null!;
-    /// <summary>销售产品(可空)</summary>
+    /// <summary>
+    /// 销售产品(可空)
+    /// </summary>
     public SalesSpu? SalesSpu { get; set; }
-    /// <summary>客人产品(可空)</summary>
+    /// <summary>
+    /// 客人产品(可空)
+    /// </summary>
     public CustomerSpu? CustomerSpu { get; set; }
-    /// <summary>品牌(可空)</summary>
+    /// <summary>
+    /// 品牌(可空)
+    /// </summary>
     public Brand? Brand { get; set; }
-    /// <summary>产品(可空)</summary>
+    /// <summary>
+    /// 产品(可空)
+    /// </summary>
     public Spu? Spu { get; set; }
-    /// <summary>供应商(可空)</summary>
+    /// <summary>
+    /// 供应商(可空)
+    /// </summary>
     public Supplier? Supplier { get; set; }
-    /// <summary>仓库(可空)</summary>
+    /// <summary>
+    /// 仓库(可空)
+    /// </summary>
     public Warehouse? Warehouse { get; set; }
-    /// <summary>Sku(可空)</summary>
+    /// <summary>
+    /// Sku(可空)
+    /// </summary>
     public Sku? Sku { get; set; }
 }

@@ -11,8 +11,8 @@ namespace MXERP.Infrastructure.ExternalOrderLogs;
 /// <summary>
 /// 外部订单日志查询服务实现: 对应 Java 侧 ExternalOrderLogQueryServiceImpl + ExternalOrderLogQueryMapper.xml
 /// <para>Java 的 XML 里手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>过滤条件与 Java 侧一一对应: type 与 isSuccess 等值, 其余文本模糊; startedOn 是下界、endedOn 是上界(都作用在 StartedOn 上)。</para>
-/// <para>投影用 Mapster 的 <c>ProjectToType</c>: 成员按名称自动对齐(含基类 UserId/UserName/StartedOn/EndedOn/ElapsedMilliseconds/
+/// <para>过滤条件与 Java 侧一一对应: type 与 isSuccess 等值, 其余文本模糊; startedOn 是下界、endedOn 是上界(都作用在 StartedTime 上)。</para>
+/// <para>投影用 Mapster 的 <c>ProjectToType</c>: 成员按名称自动对齐(含基类 UserId/UserName/StartedTime/EndedTime/ElapsedMilliseconds/
 /// Request/Response/IsSuccess/ErrorMessage/Exception), 不手写映射。过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展。</para>
 /// </summary>
 [ScopedService]
@@ -44,8 +44,8 @@ public class ExternalOrderLogQueryService : IExternalOrderLogQueryService
             .WhereIf(!query.CustomerPONumber.IsNullOrWhiteSpace(), x => x.CustomerPONumber!.Contains(query.CustomerPONumber!))
             .WhereIf(!query.OrderRef.IsNullOrWhiteSpace(), x => x.OrderRef!.Contains(query.OrderRef!))
             .WhereIf(!query.CustomerSerialNumber.IsNullOrWhiteSpace(), x => x.CustomerSerialNumber!.Contains(query.CustomerSerialNumber!))
-            .WhereIf(query.StartedOn is not null, x => x.StartedOn >= query.StartedOn!.Value)
-            .WhereIf(query.EndedOn is not null, x => x.StartedOn <= query.EndedOn!.Value)
+            .WhereIf(query.StartedTime is not null, x => x.StartedTime >= query.StartedTime!.Value)
+            .WhereIf(query.EndedTime is not null, x => x.StartedTime <= query.EndedTime!.Value)
             .WhereIf(query.IsSuccess is not null, x => x.IsSuccess == query.IsSuccess!.Value);
 
         // 总数要在分页之前取
@@ -53,7 +53,7 @@ public class ExternalOrderLogQueryService : IExternalOrderLogQueryService
 
         // 排序与 Java 侧一致: ORDER BY l.StartedOn DESC
         List<ExternalOrderLogDto> list = await queryable
-            .OrderByDescending(x => x.StartedOn)
+            .OrderByDescending(x => x.StartedTime)
             .PageBy(query)
             .ProjectToType<ExternalOrderLogDto>()
             .ToListAsync(cancellationToken);

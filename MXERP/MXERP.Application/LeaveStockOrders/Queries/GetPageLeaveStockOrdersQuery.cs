@@ -61,12 +61,12 @@ public sealed class GetPageLeaveStockOrdersQuery : PagedResultRequestDto, IQuery
     /// <summary>
     /// 完成开始时间(可空)
     /// </summary>
-    public DateTime? FinishedOnStart { get; set; }
+    public DateTime? FinishedTimeStart { get; set; }
 
     /// <summary>
     /// 完成结束时间(可空)
     /// </summary>
-    public DateTime? FinishedOnEnd { get; set; }
+    public DateTime? FinishedTimeEnd { get; set; }
 
     /// <summary>
     /// 状态(可空; 不传时默认排除 Canceled)

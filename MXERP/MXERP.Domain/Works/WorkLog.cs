@@ -15,7 +15,7 @@ public class WorkLog : DeletionAuditedEntity
     protected WorkLog()
     {
         TaskName = string.Empty;
-        HandlerName = string.Empty;
+        Handler = string.Empty;
     }
 
     /// <summary>
@@ -30,10 +30,10 @@ public class WorkLog : DeletionAuditedEntity
     {
         TaskName = taskName.ToEnumName<TaskEnum>("任务名称");
         HandlerId = handlerId;
-        HandlerName = handlerName;
+        Handler = handlerName;
         Status = status.ToEnumName<UserTaskStatusEnum>("任务状态");
         Remark = remark;
-        HandledOn = DateTime.Now;
+        HandledTime = DateTime.Now;
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public class WorkLog : DeletionAuditedEntity
     /// <summary>
     /// 处理人名称
     /// </summary>
-    public string HandlerName { get; private set; }
+    public string Handler { get; private set; }
 
     /// <summary>
     /// 审批状态
@@ -69,5 +69,5 @@ public class WorkLog : DeletionAuditedEntity
     /// <summary>
     /// 处理时间
     /// </summary>
-    public DateTime? HandledOn { get; private set; }
+    public DateTime? HandledTime { get; private set; }
 }

@@ -40,7 +40,9 @@ public class WarehouseQueryService : IWarehouseQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>Java 侧 getList 的 SQL 没有 ORDER BY, 这里也保持不加排序。</remarks>
+    /// <remarks>
+    /// Java 侧 getList 的 SQL 没有 ORDER BY, 这里也保持不加排序。
+    /// </remarks>
     public async Task<List<WarehouseDto>> GetListAsync(GetWarehousesQuery query, CancellationToken cancellationToken = default)
     {
         IQueryable<Warehouse> queryable = await _warehouseRepository.GetQueryableAsync();

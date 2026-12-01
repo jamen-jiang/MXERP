@@ -19,7 +19,9 @@ public sealed class ModifyExternalLeaveStockOrderCommand : AddExternalLeaveStock
     {
     }
 
-    /// <summary>外部出库单Id</summary>
+    /// <summary>
+    /// 外部出库单Id
+    /// </summary>
     public long Id { get; set; }
 }
 

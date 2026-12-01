@@ -16,10 +16,20 @@ public sealed class BulkOrderItemConfiguration : IEntityTypeConfiguration<BulkOr
     public void Configure(EntityTypeBuilder<BulkOrderItem> builder)
     {
         builder.ToTable("BulkOrderItem");
-        builder.Property(x => x.SalesSpuCode).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100);
-        builder.Property(x => x.PacketInfo).HasMaxLength(500);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.BulkOrderId);
+        builder.Property(x => x.SalesSpuId);
+        builder.Property(x => x.SalesSpuCode).HasMaxLength(100);
+        builder.Property(x => x.CustomerSpuId).IsRequired(false);
+        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.PacketInfo).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.DeductQty);
+        builder.Property(x => x.CustomizedQty);
+        builder.Property(x => x.LeaveStockQty);
+        builder.Property(x => x.IsConfirm);
 
         builder.HasMany(x => x.BulkOrderItemSalesSkus)
             .WithOne()

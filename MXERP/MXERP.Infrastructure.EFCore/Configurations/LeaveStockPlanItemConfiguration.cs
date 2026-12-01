@@ -14,15 +14,18 @@ public sealed class LeaveStockPlanItemConfiguration : IEntityTypeConfiguration<L
     {
         builder.ToTable("LeaveStockPlanItem");
 
-        builder.Property(x => x.RelationItemId).IsRequired();
-        builder.Property(x => x.SalesSpuCode).HasMaxLength(100);
-        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100);
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.SkuId).IsRequired();
-        builder.Property(x => x.WarehouseId).IsRequired();
-        builder.Property(x => x.Qty).IsRequired();
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.LeaveStockPlanId).IsRequired(false);
+        builder.Property(x => x.RelationItemId);
+        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SalesSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerSpuId).IsRequired(false);
+        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.SkuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.LeaveStockPlanId).HasDatabaseName("IX_LeaveStockPlanItem_LeaveStockPlanId");
         builder.HasIndex(x => x.RelationItemId).HasDatabaseName("IX_LeaveStockPlanItem_RelationItemId");

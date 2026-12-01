@@ -13,7 +13,15 @@
     <PackageReference Include="Snow.DistributedLocking" />
     <PackageReference Include="Snow.Uow" />
     <PackageReference Include="Snow.Workflows" />
+    <PackageReference Include="Snow.Http.Client" />
+    <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="ClosedXML" />
+    <PackageReference Include="FastReport.OpenSource" />
+    <PackageReference Include="Scriban" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>

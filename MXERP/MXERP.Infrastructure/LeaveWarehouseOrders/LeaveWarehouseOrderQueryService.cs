@@ -450,9 +450,9 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
                 Price = x.Item.Price,
                 IsPrinted = x.Order != null && x.Order.IsPrinted,
                 Remark = x.Item.Remark,
-                PrintedBy = x.Order == null ? null : x.Order.PrintedBy,
-                PrintedByName = x.Order == null ? null : x.Order.PrintedByName,
-                PrintedOn = x.Order == null ? null : x.Order.PrintedOn,
+                PrinterId = x.Order == null ? null : x.Order.PrinterId,
+                Printer = x.Order == null ? null : x.Order.Printer,
+                PrintedTime = x.Order == null ? null : x.Order.PrintedTime,
                 CreationTime = x.Order == null ? default : x.Order.CreationTime,
                 Creator = x.Order == null ? string.Empty : x.Order.Creator
             })

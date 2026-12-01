@@ -98,7 +98,7 @@ namespace FastReport
       <Column Name="CreatedByName" DataType="System.String"/>
       <Column Name="CreatedOn" DataType="System.DateTime"/>
       <Column Name="CheckedName" DataType="System.String"/>
-      <Column Name="CheckedOn" DataType="System.DateTime"/>
+      <Column Name="CheckedTime" DataType="System.DateTime"/>
       <Column Name="ApprovedName" DataType="System.String"/>
       <Column Name="ApprovedOn" DataType="System.DateTime"/>
       <BusinessObjectDataSource Name="PurchaseRequisitionOrderItems" ReferenceName="SkuInfos" DataType="System.Int32" Enabled="true">
@@ -197,11 +197,11 @@ namespace FastReport
         <TextObject Name="Text97" Left="37.8" Top="90.72" Width="54.81" Height="15.12" Text="批准時間:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text98" Left="368.55" Top="75.6" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text99" Left="313.74" Top="75.6" Width="54.81" Height="15.12" Text="審核人:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
-        <TextObject Name="Text100" Left="368.55" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedOn]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text100" Left="368.55" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedTime]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text101" Left="313.74" Top="90.72" Width="54.81" Height="15.12" Text="審核時間:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text102" Left="661.5" Top="75.6" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CreatedByName]" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text103" Left="606.69" Top="75.6" Width="54.81" Height="15.12" Text="制單人:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
-        <TextObject Name="Text104" Left="661.5" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedOn]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text104" Left="661.5" Top="90.72" Width="113.4" Height="15.12" Border.Lines="Bottom" Text="[Bills.CheckedTime]" Format="Date" Format.Format="MM/dd/yyyy" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text105" Left="606.69" Top="90.72" Width="54.81" Height="15.12" Text="制單時間:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
       </DataFooterBand>
     </DataBand>

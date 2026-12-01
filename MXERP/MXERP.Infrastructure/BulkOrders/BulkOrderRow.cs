@@ -9,10 +9,16 @@ namespace MXERP.Infrastructure.BulkOrders;
 /// </summary>
 public sealed class BulkOrderRow
 {
-    /// <summary>批量订单</summary>
+    /// <summary>
+    /// 批量订单
+    /// </summary>
     public BulkOrderEntity BulkOrder { get; set; } = null!;
-    /// <summary>门店(可空)</summary>
+    /// <summary>
+    /// 门店(可空)
+    /// </summary>
     public StoreEntity? Store { get; set; }
-    /// <summary>公司(可空)</summary>
+    /// <summary>
+    /// 公司(可空)
+    /// </summary>
     public CompanyEntity? Company { get; set; }
 }

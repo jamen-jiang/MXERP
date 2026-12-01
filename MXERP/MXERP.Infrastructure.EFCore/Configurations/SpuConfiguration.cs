@@ -14,21 +14,21 @@ public sealed class SpuConfiguration : IEntityTypeConfiguration<Spu>
     {
         builder.ToTable("Spu");
 
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Group).HasColumnName("Group").HasMaxLength(50);
-        builder.Property(x => x.SupplierId).IsRequired();
-        builder.Property(x => x.BrandId);
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.Description).HasMaxLength(200);
-        builder.Property(x => x.PurchasePrice).IsRequired().HasPrecision(18, 2);
-        builder.Property(x => x.CurrencyId).IsRequired();
-        builder.Property(x => x.UnitId).IsRequired();
-        builder.Property(x => x.TaxRateId);
-        builder.Property(x => x.Moq).HasPrecision(18, 2);
-        builder.Property(x => x.Disabled).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
-        builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes");
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.Group).HasColumnName("Group").HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.SupplierId);
+        builder.Property(x => x.BrandId).IsRequired(false);
+        builder.Property(x => x.Code).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.Description).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.PurchasePrice).HasPrecision(18, 2);
+        builder.Property(x => x.CurrencyId);
+        builder.Property(x => x.UnitId);
+        builder.Property(x => x.TaxRateId).IsRequired(false);
+        builder.Property(x => x.Moq).HasPrecision(18, 2).IsRequired(false);
+        builder.Property(x => x.Disabled);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_Spu_ProductType");
         builder.HasIndex(x => x.Group).HasDatabaseName("IX_Spu_Group");

@@ -16,8 +16,15 @@ public sealed class InventoryOrderItemConfiguration : IEntityTypeConfiguration<I
     public void Configure(EntityTypeBuilder<InventoryOrderItem> builder)
     {
         builder.ToTable("InventoryOrderItem");
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.InventoryOrderId).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.SkuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.ProfitQty);
+        builder.Property(x => x.LossQty);
+        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.InventoryOrderId).HasDatabaseName("IX_InventoryOrderItem_InventoryOrderId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_InventoryOrderItem_SpuId");

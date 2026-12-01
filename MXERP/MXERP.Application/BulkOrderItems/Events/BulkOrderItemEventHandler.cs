@@ -21,11 +21,17 @@ public sealed class BulkOrderItemEventHandler :
     IEventHandler<PurchasePlanItemDeletedEvent>,
     IEventHandler<LeaveStockOrderFinishedEvent>
 {
-    /// <summary>批量订单项仓储</summary>
+    /// <summary>
+    /// 批量订单项仓储
+    /// </summary>
     private readonly IBulkOrderItemRepository _bulkOrderItemRepository;
-    /// <summary>出库单仓储</summary>
+    /// <summary>
+    /// 出库单仓储
+    /// </summary>
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
-    /// <summary>出库批次仓储</summary>
+    /// <summary>
+    /// 出库批次仓储
+    /// </summary>
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
 
     /// <summary>

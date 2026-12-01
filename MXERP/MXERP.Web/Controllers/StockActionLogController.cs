@@ -4,13 +4,16 @@ using MXERP.Application.StockActionLogs.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 出入库记录
 /// </summary>
-/// <remarks>对应 Java 侧 StockActionLogController, 只有分页查询一个动作。</remarks>
+/// <remarks>
+/// 对应 Java 侧 StockActionLogController, 只有分页查询一个动作。
+/// </remarks>
 [Tags("出入库记录")]
 public sealed class StockActionLogController : ApiControllerBase
 {
@@ -33,6 +36,7 @@ public sealed class StockActionLogController : ApiControllerBase
     [EndpointSummary("出入库记录分页查询")]
     [Permission("System_StockActionLog_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<StockActionLogDto>> Query([FromQuery] GetPageStockActionLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

@@ -14,15 +14,15 @@ public sealed class SalesSpuConfiguration : IEntityTypeConfiguration<SalesSpu>
     {
         builder.ToTable("SalesSpu");
 
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.CompanyId).IsRequired();
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.Description).HasMaxLength(200);
-        builder.Property(x => x.Price).IsRequired().HasPrecision(18, 2);
-        builder.Property(x => x.BulkOrderPacketInfo).HasMaxLength(500);
-        builder.Property(x => x.RetailOrderPacketInfo).HasMaxLength(500);
-        builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes");
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.Code).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.Description).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.Price).HasPrecision(18, 2);
+        builder.Property(x => x.BulkOrderPacketInfo).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.RetailOrderPacketInfo).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_SalesSpu_ProductType");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_SalesSpu_CompanyId");

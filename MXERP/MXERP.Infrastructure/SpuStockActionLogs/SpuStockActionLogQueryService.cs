@@ -85,9 +85,9 @@ public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryServi
                 .WhereIf(query.CompanyId.HasValue, x => x.CompanyId == query.CompanyId)
                 .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
                 .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-                .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.FinishedByName != null && x.FinishedByName.Contains(createdByName!))
-                .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedOn >= query.CreatedOnStart)
-                .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedOn <= query.CreatedOnEnd)
+                .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.Finisher != null && x.Finisher.Contains(createdByName!))
+                .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedTime >= query.CreatedOnStart)
+                .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedTime <= query.CreatedOnEnd)
             join spu in spuQueryable on log.SpuId equals (long?)spu.Id into spuJoin
             from spu in spuJoin.DefaultIfEmpty()
             join supplier in supplierQueryable on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierJoin
@@ -125,16 +125,16 @@ public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryServi
                 WarehouseName = warehouse == null ? string.Empty : warehouse.Name,
                 Qty = log.Qty,
                 Remark = log.Remark,
-                FinishedBy = log.FinishedBy,
-                FinishedByName = log.FinishedByName,
-                FinishedOn = log.FinishedOn,
+                FinisherId = log.FinisherId,
+                Finisher = log.Finisher,
+                FinishedTime = log.FinishedTime,
                 SpuAttributes = spu == null ? null : spu.Attributes,
             };
 
         int totalCount = await projected.CountAsync(cancellationToken);
 
         List<SpuStockActionLogDto> items = await projected
-            .OrderByDescending(x => x.FinishedOn)
+            .OrderByDescending(x => x.FinishedTime)
             .PageBy(query)
             .ToListAsync(cancellationToken);
 

@@ -14,12 +14,12 @@ public sealed class CustomerSpuConfiguration : IEntityTypeConfiguration<Customer
     {
         builder.ToTable("CustomerSpu");
 
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.SalesSpuId).IsRequired();
-        builder.Property(x => x.BrandId).IsRequired();
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.BagNumber).HasMaxLength(50);
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.SalesSpuId);
+        builder.Property(x => x.BrandId);
+        builder.Property(x => x.Code).HasMaxLength(100);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.BagNumber).HasMaxLength(50).IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_CustomerSpu_ProductType");
         builder.HasIndex(x => x.SalesSpuId).HasDatabaseName("IX_CustomerSpu_SalesSpuId");

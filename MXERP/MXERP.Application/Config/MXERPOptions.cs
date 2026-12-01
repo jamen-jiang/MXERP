@@ -6,11 +6,6 @@ namespace MXERP.Application.Config;
 public sealed class MXERPOptions
 {
     /// <summary>
-    /// 配置节名
-    /// </summary>
-    public const string SectionName = "MXERP";
-
-    /// <summary>
     /// 客户票号补充数字(生成票号时叠加的基数)
     /// </summary>
     public int CustomerInvoiceTitlePadNumber { get; set; } = 200000;

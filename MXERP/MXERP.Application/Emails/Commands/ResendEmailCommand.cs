@@ -28,7 +28,9 @@ public sealed class ResendEmailCommand : ICommand
 /// <summary>
 /// 重发邮件处理器
 /// </summary>
-/// <remarks>与 Java 的 ResendEmailCommandHandler 一致: 逐封重发, 单封失败只把异常记到该封邮件上, 不影响其余邮件。</remarks>
+/// <remarks>
+/// 与 Java 的 ResendEmailCommandHandler 一致: 逐封重发, 单封失败只把异常记到该封邮件上, 不影响其余邮件。
+/// </remarks>
 public sealed class ResendEmailCommandHandler : ICommandHandler<ResendEmailCommand>
 {
     private readonly IEmailRepository _repository;

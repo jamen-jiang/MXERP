@@ -8,7 +8,9 @@ namespace MXERP.Application.Suppliers.Commands;
 /// <summary>
 /// 导入供应商命令: 不存在则新建, 存在则修改(对应 Java 的 ImportSupplierCommand)
 /// </summary>
-/// <remarks>税率用代码而非Id: Excel 里填的是税率代码, 由处理器换成Id。</remarks>
+/// <remarks>
+/// 税率用代码而非Id: Excel 里填的是税率代码, 由处理器换成Id。
+/// </remarks>
 public sealed class ImportSupplierCommand : ICommand
 {
     /// <summary>

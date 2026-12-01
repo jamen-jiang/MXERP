@@ -4,13 +4,14 @@ using MXERP.Application.LeaveWarehouseOrders.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 出仓单项管理
 /// </summary>
-[Tags("出仓单项管理", "出仓单项查询")]
+[Tags("出仓单项管理")]
 public sealed class LeaveWarehouseOrderItemController : ApiControllerBase
 {
     private readonly IQueryBus _queryBus;
@@ -32,6 +33,7 @@ public sealed class LeaveWarehouseOrderItemController : ApiControllerBase
     [EndpointSummary("出仓单项分页列表")]
     [Permission("System_LeaveWarehouseOrderItem_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> Query([FromQuery] GetPageLeaveWarehouseOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);

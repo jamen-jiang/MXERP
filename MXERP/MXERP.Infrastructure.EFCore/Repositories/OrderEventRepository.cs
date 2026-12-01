@@ -24,7 +24,12 @@ public class OrderEventRepository : EfCoreRepository<MXERPDbContext, OrderEvent>
     /// <inheritdoc />
     public async Task<OrderEvent?> GetByOrderTypeAndOrderStatusAsync(string orderType, string orderStatus, CancellationToken cancellationToken = default)
     {
-        return await (await GetQueryableAsync()).FirstOrDefaultAsync(x => x.OrderType == orderType && x.OrderStatus == orderStatus, cancellationToken);
+        // 收件人要取订单事件部门与订单事件项(含公司), 这里必须带出导航, 否则调用方拿到的集合恒为空
+        return await (await GetQueryableAsync())
+            .Include(x => x.OrderEventDepartments)
+            .Include(x => x.OrderEventItems)
+            .ThenInclude(x => x.OrderEventItemCompanys)
+            .FirstOrDefaultAsync(x => x.OrderType == orderType && x.OrderStatus == orderStatus, cancellationToken);
     }
 
     /// <inheritdoc />

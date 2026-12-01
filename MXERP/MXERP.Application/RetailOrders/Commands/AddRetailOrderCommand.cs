@@ -139,127 +139,249 @@ public class AddRetailOrderCommand : ICommand<string>
         Remark = remark;
     }
 
-    /// <summary>门店Id</summary>
+    /// <summary>
+    /// 门店Id
+    /// </summary>
     public long StoreId { get; private set; }
-    /// <summary>公司Id</summary>
+    /// <summary>
+    /// 公司Id
+    /// </summary>
     public long CompanyId { get; private set; }
-    /// <summary>传出区(可空)</summary>
+    /// <summary>
+    /// 传出区(可空)
+    /// </summary>
     public string? OutArea { get; private set; }
-    /// <summary>流水號(可空)</summary>
+    /// <summary>
+    /// 流水號(可空)
+    /// </summary>
     public string? SequenceNumber { get; private set; }
-    /// <summary>流水號HK(可空)</summary>
+    /// <summary>
+    /// 流水號HK(可空)
+    /// </summary>
     public string? HkNumber { get; private set; }
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string CustomerOrderNumber { get; private set; }
-    /// <summary>客户PO号(可空)</summary>
+    /// <summary>
+    /// 客户PO号(可空)
+    /// </summary>
     public string? CustomerPONumber { get; private set; }
-    /// <summary>跟单条码(可空)</summary>
+    /// <summary>
+    /// 跟单条码(可空)
+    /// </summary>
     public string? DocumentaryBarCode { get; private set; }
-    /// <summary>擬出貨</summary>
+    /// <summary>
+    /// 擬出貨
+    /// </summary>
     public int OutGood { get; private set; }
-    /// <summary>擬出時段(可空)</summary>
+    /// <summary>
+    /// 擬出時段(可空)
+    /// </summary>
     public string? OutGoodTime { get; private set; }
-    /// <summary>玻璃胶片(可空)</summary>
+    /// <summary>
+    /// 玻璃胶片(可空)
+    /// </summary>
     public string? Material { get; private set; }
-    /// <summary>销售产品Id(R)</summary>
+    /// <summary>
+    /// 销售产品Id(R)
+    /// </summary>
     public long SalesSpuIdR { get; private set; }
-    /// <summary>客人产品Id(R)(可空)</summary>
+    /// <summary>
+    /// 客人产品Id(R)(可空)
+    /// </summary>
     public long? CustomerSpuIdR { get; private set; }
-    /// <summary>产品Id(R)</summary>
+    /// <summary>
+    /// 产品Id(R)
+    /// </summary>
     public long SpuIdR { get; private set; }
-    /// <summary>仓库Id(R)</summary>
+    /// <summary>
+    /// 仓库Id(R)
+    /// </summary>
     public long WarehouseIdR { get; private set; }
-    /// <summary>SPH(R)</summary>
+    /// <summary>
+    /// SPH(R)
+    /// </summary>
     public int SphR { get; private set; }
-    /// <summary>CYL(R)</summary>
+    /// <summary>
+    /// CYL(R)
+    /// </summary>
     public int CylR { get; private set; }
-    /// <summary>ADD(R)(可空)</summary>
+    /// <summary>
+    /// ADD(R)(可空)
+    /// </summary>
     public int? AddR { get; private set; }
-    /// <summary>直径(R)(可空)</summary>
+    /// <summary>
+    /// 直径(R)(可空)
+    /// </summary>
     public int? DiameterR { get; private set; }
-    /// <summary>轴位(R)(可空)</summary>
+    /// <summary>
+    /// 轴位(R)(可空)
+    /// </summary>
     public int? AxisR { get; private set; }
-    /// <summary>瞳距(R)(可空)</summary>
+    /// <summary>
+    /// 瞳距(R)(可空)
+    /// </summary>
     public double? PdR { get; private set; }
-    /// <summary>镜高(R)(可空)</summary>
+    /// <summary>
+    /// 镜高(R)(可空)
+    /// </summary>
     public double? PhR { get; private set; }
-    /// <summary>面弯(R)(可空)</summary>
+    /// <summary>
+    /// 面弯(R)(可空)
+    /// </summary>
     public string? BaseR { get; private set; }
-    /// <summary>中心厚度(R)(可空)</summary>
+    /// <summary>
+    /// 中心厚度(R)(可空)
+    /// </summary>
     public double? CenterThicknessR { get; private set; }
-    /// <summary>刀边(R)(可空)</summary>
+    /// <summary>
+    /// 刀边(R)(可空)
+    /// </summary>
     public bool? KnifeSideR { get; private set; }
-    /// <summary>移心(R)(可空)</summary>
+    /// <summary>
+    /// 移心(R)(可空)
+    /// </summary>
     public string? DecenterR { get; private set; }
-    /// <summary>棱镜(R)(可空)</summary>
+    /// <summary>
+    /// 棱镜(R)(可空)
+    /// </summary>
     public string? PrismR { get; private set; }
-    /// <summary>数量(R)</summary>
+    /// <summary>
+    /// 数量(R)
+    /// </summary>
     public double QtyR { get; private set; }
-    /// <summary>销售产品Id(L)</summary>
+    /// <summary>
+    /// 销售产品Id(L)
+    /// </summary>
     public long SalesSpuIdL { get; private set; }
-    /// <summary>客人产品Id(L)(可空)</summary>
+    /// <summary>
+    /// 客人产品Id(L)(可空)
+    /// </summary>
     public long? CustomerSpuIdL { get; private set; }
-    /// <summary>产品Id(L)</summary>
+    /// <summary>
+    /// 产品Id(L)
+    /// </summary>
     public long SpuIdL { get; private set; }
-    /// <summary>仓库Id(L)</summary>
+    /// <summary>
+    /// 仓库Id(L)
+    /// </summary>
     public long WarehouseIdL { get; private set; }
-    /// <summary>SPH(L)</summary>
+    /// <summary>
+    /// SPH(L)
+    /// </summary>
     public int SphL { get; private set; }
-    /// <summary>CYL(L)</summary>
+    /// <summary>
+    /// CYL(L)
+    /// </summary>
     public int CylL { get; private set; }
-    /// <summary>ADD(L)(可空)</summary>
+    /// <summary>
+    /// ADD(L)(可空)
+    /// </summary>
     public int? AddL { get; private set; }
-    /// <summary>直径(L)(可空)</summary>
+    /// <summary>
+    /// 直径(L)(可空)
+    /// </summary>
     public int? DiameterL { get; private set; }
-    /// <summary>轴位(L)(可空)</summary>
+    /// <summary>
+    /// 轴位(L)(可空)
+    /// </summary>
     public int? AxisL { get; private set; }
-    /// <summary>瞳距(L)(可空)</summary>
+    /// <summary>
+    /// 瞳距(L)(可空)
+    /// </summary>
     public double? PdL { get; private set; }
-    /// <summary>镜高(L)(可空)</summary>
+    /// <summary>
+    /// 镜高(L)(可空)
+    /// </summary>
     public double? PhL { get; private set; }
-    /// <summary>面弯(L)(可空)</summary>
+    /// <summary>
+    /// 面弯(L)(可空)
+    /// </summary>
     public string? BaseL { get; private set; }
-    /// <summary>中心厚度(L)(可空)</summary>
+    /// <summary>
+    /// 中心厚度(L)(可空)
+    /// </summary>
     public double? CenterThicknessL { get; private set; }
-    /// <summary>刀边(L)(可空)</summary>
+    /// <summary>
+    /// 刀边(L)(可空)
+    /// </summary>
     public bool? KnifeSideL { get; private set; }
-    /// <summary>移心(L)(可空)</summary>
+    /// <summary>
+    /// 移心(L)(可空)
+    /// </summary>
     public string? DecenterL { get; private set; }
-    /// <summary>棱镜(L)(可空)</summary>
+    /// <summary>
+    /// 棱镜(L)(可空)
+    /// </summary>
     public string? PrismL { get; private set; }
-    /// <summary>数量(L)</summary>
+    /// <summary>
+    /// 数量(L)
+    /// </summary>
     public double QtyL { get; private set; }
-    /// <summary>焗色(可空)</summary>
+    /// <summary>
+    /// 焗色(可空)
+    /// </summary>
     public string? Coating { get; private set; }
-    /// <summary>茶色(可空)</summary>
+    /// <summary>
+    /// 茶色(可空)
+    /// </summary>
     public string? TintingColor { get; private set; }
-    /// <summary>水银(可空)</summary>
+    /// <summary>
+    /// 水银(可空)
+    /// </summary>
     public string? Mirror { get; private set; }
-    /// <summary>染色(可空)</summary>
+    /// <summary>
+    /// 染色(可空)
+    /// </summary>
     public string? TintingCode { get; private set; }
-    /// <summary>染色名称(可空)</summary>
+    /// <summary>
+    /// 染色名称(可空)
+    /// </summary>
     public string? TintingName { get; private set; }
-    /// <summary>UV(可空)</summary>
+    /// <summary>
+    /// UV(可空)
+    /// </summary>
     public bool? Uv { get; private set; }
-    /// <summary>加硬(可空)</summary>
+    /// <summary>
+    /// 加硬(可空)
+    /// </summary>
     public bool? Hard { get; private set; }
-    /// <summary>拋光(可空)</summary>
+    /// <summary>
+    /// 拋光(可空)
+    /// </summary>
     public bool? Polish { get; private set; }
-    /// <summary>彩边(可空)</summary>
+    /// <summary>
+    /// 彩边(可空)
+    /// </summary>
     public string? Auro { get; private set; }
-    /// <summary>裁型/车边(可空)</summary>
+    /// <summary>
+    /// 裁型/车边(可空)
+    /// </summary>
     public string? Edge { get; private set; }
-    /// <summary>开坑(可空)</summary>
+    /// <summary>
+    /// 开坑(可空)
+    /// </summary>
     public string? SuperHole { get; private set; }
-    /// <summary>批花(可空)</summary>
+    /// <summary>
+    /// 批花(可空)
+    /// </summary>
     public string? Special { get; private set; }
-    /// <summary>批花代号(可空)</summary>
+    /// <summary>
+    /// 批花代号(可空)
+    /// </summary>
     public string? SpecialCode { get; private set; }
-    /// <summary>钻孔(可空)</summary>
+    /// <summary>
+    /// 钻孔(可空)
+    /// </summary>
     public string? ZuanKong { get; private set; }
-    /// <summary>镜架(可空)</summary>
+    /// <summary>
+    /// 镜架(可空)
+    /// </summary>
     public string? Frame { get; private set; }
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; private set; }
 }
 

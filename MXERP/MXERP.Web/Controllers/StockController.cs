@@ -4,6 +4,7 @@ using MXERP.Application.Stocks.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -32,6 +33,7 @@ public sealed class StockController : ApiControllerBase
     [EndpointSummary("库存分页查询")]
     [Permission("System_Stock_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<StockDto>> Query([FromQuery] GetPageStocksQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -44,6 +46,7 @@ public sealed class StockController : ApiControllerBase
     /// <returns>库存</returns>
     [EndpointSummary("获取库存")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<StockDto?> Detail([FromQuery] GetStockBySkuAndWarehouseQuery query)
     {
         return _queryBus.QueryAsync(query);

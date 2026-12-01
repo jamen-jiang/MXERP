@@ -14,11 +14,11 @@ public sealed class SalesSpuAssignItemConfiguration : IEntityTypeConfiguration<S
     {
         builder.ToTable("SalesSpuAssignItem");
 
-        builder.Property(x => x.SalesSpuId);
-        builder.Property(x => x.Sequence).IsRequired();
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.WarehouseId).IsRequired();
-        builder.Property(x => x.IsPriorityCustomized).IsRequired();
+        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.Sequence);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.IsPriorityCustomized);
 
         builder.HasIndex(x => x.SalesSpuId).HasDatabaseName("IX_SalesSpuAssignItem_SalesSpuId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_SalesSpuAssignItem_SpuId");

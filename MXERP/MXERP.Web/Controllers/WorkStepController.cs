@@ -7,13 +7,14 @@ using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 工作步骤接口(对应 Java WorkStepController)
 /// </summary>
-[Tags("工作步骤管理", "工作步骤增删改查")]
+[Tags("工作步骤管理")]
 public sealed class WorkStepController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -51,6 +52,7 @@ public sealed class WorkStepController : ApiControllerBase
     [EndpointSummary("查询工作步骤分页列表")]
     [Permission("System_WorkStep_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<WorkStepDto>> Query([FromQuery] GetPageWorkStepsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +66,7 @@ public sealed class WorkStepController : ApiControllerBase
     [EndpointSummary("按Id查询工作步骤详情")]
     [Permission("System_WorkStep_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<WorkStepDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetWorkStepByIdQuery(id));
@@ -78,6 +81,7 @@ public sealed class WorkStepController : ApiControllerBase
     [Permission("System_WorkStep_Add")]
     [CacheEvict(CacheConst.WorkSteps)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -91,6 +95,7 @@ public sealed class WorkStepController : ApiControllerBase
     [Permission("System_WorkStep_Modify")]
     [CacheEvict(CacheConst.WorkSteps)]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -104,6 +109,7 @@ public sealed class WorkStepController : ApiControllerBase
     [Permission("System_WorkStep_Remove")]
     [CacheEvict(CacheConst.WorkSteps)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

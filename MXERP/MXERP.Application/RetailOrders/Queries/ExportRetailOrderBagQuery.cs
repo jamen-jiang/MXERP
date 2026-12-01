@@ -26,10 +26,14 @@ public sealed class ExportRetailOrderBagQuery : IQuery<FileDto>
         Number = number ?? string.Empty;
     }
 
-    /// <summary>镜袋类型</summary>
+    /// <summary>
+    /// 镜袋类型
+    /// </summary>
     public string Type { get; private set; }
 
-    /// <summary>散镜订单号</summary>
+    /// <summary>
+    /// 散镜订单号
+    /// </summary>
     public string Number { get; private set; }
 }
 
@@ -39,7 +43,6 @@ public sealed class ExportRetailOrderBagQuery : IQuery<FileDto>
 public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetailOrderBagQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -85,7 +88,6 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
         }
 
         using XLWorkbook workbook = new();
-        ExcelUtils.ApplyCalibriFont(workbook);
         IXLWorksheet sheet = workbook.Worksheets.Add("镜袋");
 
         for (int i = 0; i < Headers.Length; i++)
@@ -93,7 +95,6 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
             IXLCell cell = sheet.Cell(1, i + 1);
             cell.Value = Headers[i];
             cell.Style.Font.Bold = true;
-            cell.Style.Font.FontName = FontName;
         }
 
         sheet.Cell(2, 1).Value = model.CustomerOrderNumber;
@@ -117,6 +118,8 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
         return new FileDto(fileName, ExcelUtils.ToBytes(workbook), ExcelContentType.Xlsx);
     }
 
-    /// <summary>支持的镜袋类型</summary>
+    /// <summary>
+    /// 支持的镜袋类型
+    /// </summary>
     private static readonly string[] BagTypes = ["RodenStock", "Common"];
 }

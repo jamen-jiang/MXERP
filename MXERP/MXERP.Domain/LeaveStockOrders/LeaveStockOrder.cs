@@ -94,32 +94,32 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// <summary>
     /// 完成人Id（可空）
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
 
     /// <summary>
     /// 完成人（可空）
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
 
     /// <summary>
     /// 完成时间（可空）
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
 
     /// <summary>
     /// 取消人Id（可空）
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
 
     /// <summary>
     /// 取消人（可空）
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
 
     /// <summary>
     /// 取消时间（可空）
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
 
     /// <summary>
     /// 出库单项列表
@@ -167,9 +167,9 @@ public class LeaveStockOrder : OrderAggregateRoot
         {
             throw new UserFriendlyException($"出库单{Number}当前状态不允许审核!");
         }
-        FinishedBy = userId;
-        FinishedByName = name;
-        FinishedOn = DateTime.Now;
+        FinisherId = userId;
+        Finisher = name;
+        FinishedTime = DateTime.Now;
         Status = nameof(LeaveStockOrderStatusEnum.Finished);
         AddDomainEvent(new LeaveStockOrderFinishedEvent(this));
         Audit(nameof(AuditActionEnum.Finish));
@@ -192,9 +192,9 @@ public class LeaveStockOrder : OrderAggregateRoot
         {
             throw new UserFriendlyException($"出库单{Number}当前状态不允许取消!");
         }
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Status = nameof(LeaveStockOrderStatusEnum.Canceled);
         AddDomainEvent(new LeaveStockOrderCanceledEvent(this));
         Audit(nameof(AuditActionEnum.Cancel), remark);

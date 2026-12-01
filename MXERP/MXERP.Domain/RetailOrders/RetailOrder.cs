@@ -82,51 +82,51 @@ public class RetailOrder : OrderAggregateRoot
     /// <summary>
     /// 打印人Id(可空)
     /// </summary>
-    public long? PrintedBy { get; private set; }
+    public long? PrinterId { get; private set; }
     /// <summary>
     /// 打印人(可空)
     /// </summary>
-    public string? PrintedByName { get; private set; }
+    public string? Printer { get; private set; }
     /// <summary>
     /// 打印时间(可空)
     /// </summary>
-    public DateTime? PrintedOn { get; private set; }
+    public DateTime? PrintedTime { get; private set; }
     /// <summary>
     /// 审核人Id(可空)
     /// </summary>
-    public long? CheckedBy { get; private set; }
+    public long? CheckerId { get; private set; }
     /// <summary>
     /// 审核人(可空)
     /// </summary>
-    public string? CheckedByName { get; private set; }
+    public string? Checker { get; private set; }
     /// <summary>
     /// 审核时间(可空)
     /// </summary>
-    public DateTime? CheckedOn { get; private set; }
+    public DateTime? CheckedTime { get; private set; }
     /// <summary>
     /// 完成人Id(可空)
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
     /// <summary>
     /// 完成人名称(可空)
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
     /// <summary>
     /// 取消人Id(可空)
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
     /// <summary>
     /// 取消人(可空)
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
     /// <summary>
     /// 取消时间(可空)
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
     /// <summary>
     /// 是否同步到HkoTracking
     /// </summary>
@@ -253,9 +253,9 @@ public class RetailOrder : OrderAggregateRoot
     public void Print(long userId, string name)
     {
         IsPrinted = true;
-        PrintedBy = userId;
-        PrintedByName = name;
-        PrintedOn = DateTime.Now;
+        PrinterId = userId;
+        Printer = name;
+        PrintedTime = DateTime.Now;
         Audit(nameof(AuditActionEnum.Print));
     }
 
@@ -271,9 +271,9 @@ public class RetailOrder : OrderAggregateRoot
             throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许审核!");
         }
 
-        CheckedBy = userId;
-        CheckedByName = name;
-        CheckedOn = DateTime.Now;
+        CheckerId = userId;
+        Checker = name;
+        CheckedTime = DateTime.Now;
         Status = nameof(RetailOrderStatusEnum.Delivery);
         AddDomainEvent(new RetailOrderCheckedEvent(this));
         Audit(nameof(AuditActionEnum.Check));
@@ -290,9 +290,9 @@ public class RetailOrder : OrderAggregateRoot
             throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许弃审!");
         }
 
-        CheckedBy = null;
-        CheckedByName = null;
-        CheckedOn = null;
+        CheckerId = null;
+        Checker = null;
+        CheckedTime = null;
         Status = nameof(RetailOrderStatusEnum.Pending);
         Audit(nameof(AuditActionEnum.UnCheck), remark);
     }
@@ -310,9 +310,9 @@ public class RetailOrder : OrderAggregateRoot
             throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许取消!");
         }
 
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Status = nameof(RetailOrderStatusEnum.Canceled);
         Audit(nameof(AuditActionEnum.Cancel), remark);
     }
@@ -329,9 +329,9 @@ public class RetailOrder : OrderAggregateRoot
             throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许完成!");
         }
 
-        FinishedBy = userId;
-        FinishedByName = name;
-        FinishedOn = DateTime.Now;
+        FinisherId = userId;
+        Finisher = name;
+        FinishedTime = DateTime.Now;
         Status = nameof(RetailOrderStatusEnum.Finished);
         AddDomainEvent(new RetailOrderFinishedEvent(this));
         Audit(nameof(AuditActionEnum.Finish));
@@ -348,9 +348,9 @@ public class RetailOrder : OrderAggregateRoot
             throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许退回!");
         }
 
-        FinishedBy = null;
-        FinishedByName = null;
-        FinishedOn = null;
+        FinisherId = null;
+        Finisher = null;
+        FinishedTime = null;
         Status = nameof(RetailOrderStatusEnum.Delivered);
         Audit(nameof(AuditActionEnum.UnFinish), remark);
     }

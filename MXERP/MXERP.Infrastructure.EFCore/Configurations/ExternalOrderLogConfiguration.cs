@@ -14,21 +14,31 @@ public sealed class ExternalOrderLogConfiguration : IEntityTypeConfiguration<Ext
     {
         builder.ToTable("ExternalOrderLog");
 
-        builder.Property(x => x.TraceId).HasMaxLength(50);
-        builder.Property(x => x.Type).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.HKNumber).HasMaxLength(100);
-        builder.Property(x => x.DocumentaryBarCode).HasMaxLength(100);
-        builder.Property(x => x.CustomerOrderNumber).HasMaxLength(100).IsRequired();
-        builder.Property(x => x.CustomerPONumber).HasMaxLength(100);
-        builder.Property(x => x.OrderRef).HasMaxLength(100);
-        builder.Property(x => x.CustomerSerialNumber).HasMaxLength(100);
-        builder.Property(x => x.ApiUrl).HasMaxLength(500).IsRequired();
-        builder.Property(x => x.ApiMethod).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Ip).HasColumnName("IP").HasMaxLength(200);
-        builder.Property(x => x.City).HasMaxLength(50);
-        builder.Property(x => x.UserAgent).HasMaxLength(500);
-        builder.Property(x => x.Browser).HasMaxLength(200);
-        builder.Property(x => x.Os).HasMaxLength(200);
+        builder.Property(x => x.UserId).IsRequired(false);
+        builder.Property(x => x.UserName).IsRequired(false);
+        builder.Property(x => x.StartedTime);
+        builder.Property(x => x.EndedTime);
+        builder.Property(x => x.ElapsedMilliseconds);
+        builder.Property(x => x.Request).IsRequired(false);
+        builder.Property(x => x.Response).IsRequired(false);
+        builder.Property(x => x.IsSuccess);
+        builder.Property(x => x.ErrorMessage).IsRequired(false);
+        builder.Property(x => x.Exception).IsRequired(false);
+        builder.Property(x => x.TraceId).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Type).HasMaxLength(50);
+        builder.Property(x => x.HKNumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.DocumentaryBarCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerOrderNumber).HasMaxLength(100);
+        builder.Property(x => x.CustomerPONumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.OrderRef).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerSerialNumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.ApiUrl).HasMaxLength(500);
+        builder.Property(x => x.ApiMethod).HasMaxLength(50);
+        builder.Property(x => x.Ip).HasColumnName("IP").HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.City).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.UserAgent).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Browser).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.Os).HasMaxLength(200).IsRequired(false);
 
         builder.HasIndex(x => x.Type).HasDatabaseName("IX_ExternalOrderLog_Type");
         builder.HasIndex(x => x.HKNumber).HasDatabaseName("IX_ExternalOrderLog_HKNumber");

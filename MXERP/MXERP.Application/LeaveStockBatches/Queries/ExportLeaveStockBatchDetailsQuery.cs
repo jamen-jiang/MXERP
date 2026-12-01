@@ -13,7 +13,9 @@ namespace MXERP.Application.LeaveStockBatches.Queries;
 /// <summary>
 /// 导出出库批次明细列表: 对齐 Java 侧 ExportLeaveStockBatchDetailsQueryHandler
 /// </summary>
-/// <remarks>单文件 xlsx: 总表 + 明细总数 + 逐 (产品, 仓库) 分 sheet。</remarks>
+/// <remarks>
+/// 单文件 xlsx: 总表 + 明细总数 + 逐 (产品, 仓库) 分 sheet。
+/// </remarks>
 public sealed class ExportLeaveStockBatchDetailsQuery : IQuery<FileDto>
 {
     /// <summary>
@@ -27,10 +29,14 @@ public sealed class ExportLeaveStockBatchDetailsQuery : IQuery<FileDto>
         QtyType = qtyType;
     }
 
-    /// <summary>出库批次Id列表</summary>
+    /// <summary>
+    /// 出库批次Id列表
+    /// </summary>
     public List<long> Ids { get; private set; }
 
-    /// <summary>数量类型(可空)</summary>
+    /// <summary>
+    /// 数量类型(可空)
+    /// </summary>
     public string? QtyType { get; private set; }
 }
 
@@ -40,7 +46,6 @@ public sealed class ExportLeaveStockBatchDetailsQuery : IQuery<FileDto>
 public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<ExportLeaveStockBatchDetailsQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
     private const int MaxSheetNameLength = 30;
 
     private static readonly string[] SummaryHeaders =
@@ -71,8 +76,6 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
             List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
             using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
-
             // 1. 总表
             WriteSummarySheet(workbook, list, qtyType);
 
@@ -113,7 +116,7 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
                         sheet.Cell(1, 10).Value = "客人产品:";
                         sheet.Cell(1, 11).Value = Nvl(batch.CustomerSpuCode);
                         sheet.Cell(1, 13).Value = "扣账时间:";
-                        sheet.Cell(1, 14).Value = batch.FinishedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+                        sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
                         ExcelUtils.AutoSetBorder(sheet);
                     }
                 }
@@ -143,7 +146,6 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
             IXLCell cell = sheet.Cell(1, i + 1);
             cell.Value = SummaryHeaders[i];
             cell.Style.Font.Bold = true;
-            cell.Style.Font.FontName = FontName;
         }
 
         int rowIndex = 2;
@@ -160,7 +162,7 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
             sheet.Cell(rowIndex, 2).Value = Nvl(batch.SalesSpuCode);
             sheet.Cell(rowIndex, 3).Value = Nvl(batch.CustomerSpuCode);
             sheet.Cell(rowIndex, 4).Value = warehouseProducts;
-            sheet.Cell(rowIndex, 5).Value = batch.FinishedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+            sheet.Cell(rowIndex, 5).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
             sheet.Cell(rowIndex, 6).Value = near;
             sheet.Cell(rowIndex, 7).Value = presbyopia;
             sheet.Cell(rowIndex, 8).Value = near + presbyopia;
@@ -317,6 +319,8 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
         return candidate;
     }
 
-    /// <summary>产品 + 仓库去重键</summary>
+    /// <summary>
+    /// 产品 + 仓库去重键
+    /// </summary>
     private sealed record SpuWarehouseKey(long? SpuId, long? WarehouseId, string? SpuCode, string? WarehouseCode);
 }

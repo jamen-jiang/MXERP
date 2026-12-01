@@ -2,14 +2,13 @@ using System.Globalization;
 using System.Text.Json;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
+using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
+using MXERP.Application.Spus.Queries;
 using MXERP.Common.Excel;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.SalesSpus;
-using MXERP.Domain.Spus;
-using Snow.Domain.Repositories;
 using Snow.Messaging;
 
 namespace MXERP.Application.Basics.Queries;
@@ -17,7 +16,9 @@ namespace MXERP.Application.Basics.Queries;
 /// <summary>
 /// 导出范围 Excel: 对应 Java 侧 ExportRangeExcelQuery
 /// </summary>
-/// <remarks>成品走 SPH x CYL 矩阵, 半成品按 (Diameter, Base, Add) 汇总 R / L / RL 三列并追加合计行。</remarks>
+/// <remarks>
+/// 成品走 SPH x CYL 矩阵, 半成品按 (Diameter, Base, Add) 汇总 R / L / RL 三列并追加合计行。
+/// </remarks>
 public sealed class ExportRangeExcelQuery : IQuery<FileDto>
 {
     /// <summary>
@@ -41,8 +42,8 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     private readonly ISkuInfoService _skuInfoService;
     private readonly ISkuQueryService _skuQueryService;
     private readonly IExcelAccessor _excelAccessor;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
+    private readonly ISalesSpuQueryService _salesSpuQueryService;
+    private readonly ISpuQueryService _spuQueryService;
 
     /// <summary>
     /// 构造器
@@ -50,20 +51,20 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     /// <param name="skuInfoService">Sku 明细服务</param>
     /// <param name="skuQueryService">Sku 区间查询服务</param>
     /// <param name="excelAccessor">Excel 读写端口</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
+    /// <param name="salesSpuQueryService">销售产品查询服务</param>
+    /// <param name="spuQueryService">产品查询服务</param>
     public ExportRangeExcelQueryHandler(
         ISkuInfoService skuInfoService,
         ISkuQueryService skuQueryService,
         IExcelAccessor excelAccessor,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<Spu> spuRepository)
+        ISalesSpuQueryService salesSpuQueryService,
+        ISpuQueryService spuQueryService)
     {
         _skuInfoService = skuInfoService;
         _skuQueryService = skuQueryService;
         _excelAccessor = excelAccessor;
-        _salesSpuRepository = salesSpuRepository;
-        _spuRepository = spuRepository;
+        _salesSpuQueryService = salesSpuQueryService;
+        _spuQueryService = spuQueryService;
     }
 
     /// <summary>
@@ -176,7 +177,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     {
         if (first.SalesSpuId.HasValue)
         {
-            SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(first.SalesSpuId.Value, includeDetails: false, cancellationToken);
+            SalesSpuDto? salesSpu = await _salesSpuQueryService.GetByIdAsync(first.SalesSpuId.Value, cancellationToken);
 
             if (salesSpu is not null)
             {
@@ -186,7 +187,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
 
         if (first.SpuId.HasValue)
         {
-            Spu? spu = await _spuRepository.FindAsync(first.SpuId.Value, includeDetails: false, cancellationToken);
+            SpuDto? spu = await _spuQueryService.GetByIdAsync(first.SpuId.Value, cancellationToken);
 
             if (spu is not null)
             {

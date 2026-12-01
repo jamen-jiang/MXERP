@@ -74,15 +74,15 @@ public class SpuStockActionLogView
     /// <summary>
     /// 完成人Id
     /// </summary>
-    public long? FinishedBy { get; set; }
+    public long? FinisherId { get; set; }
 
     /// <summary>
     /// 完成人
     /// </summary>
-    public string? FinishedByName { get; set; }
+    public string? Finisher { get; set; }
 
     /// <summary>
     /// 完成时间
     /// </summary>
-    public DateTime? FinishedOn { get; set; }
+    public DateTime? FinishedTime { get; set; }
 }

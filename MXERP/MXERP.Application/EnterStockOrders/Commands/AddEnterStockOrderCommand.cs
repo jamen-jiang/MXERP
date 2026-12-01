@@ -8,7 +8,9 @@ namespace MXERP.Application.EnterStockOrders.Commands;
 /// <summary>
 /// 添加入库单命令(对应 Java AddEnterStockOrderCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyEnterStockOrderCommand extends AddEnterStockOrderCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyEnterStockOrderCommand extends AddEnterStockOrderCommand。
+/// </remarks>
 public class AddEnterStockOrderCommand : ICommand<string>
 {
     /// <summary>

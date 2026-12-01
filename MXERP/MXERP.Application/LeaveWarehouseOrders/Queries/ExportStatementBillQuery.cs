@@ -115,9 +115,9 @@ public sealed class ExportStatementBillQueryHandler : IQueryHandler<ExportStatem
         }
 
         sheet.Cell(row, 1).Value = "对账单号:";
-        sheet.Cell(row, 2).Value = bill.GetStatementNumber();
+        sheet.Cell(row, 2).Value = bill.StatementNumber;
         sheet.Cell(row, 4).Value = "账期:";
-        sheet.Cell(row, 5).Value = bill.GetCurrentDateOfMonth();
+        sheet.Cell(row, 5).Value = bill.CurrentDateOfMonth;
         row += 2;
 
         string[] headers = ["出仓单号", "出库批次号", "关联号", "销售产品", "产品代码", "产品名称", "数量", "单价", "金额", "币种"];
@@ -137,7 +137,7 @@ public sealed class ExportStatementBillQueryHandler : IQueryHandler<ExportStatem
             sheet.Cell(row, 6).Value = item.SpuName ?? string.Empty;
             sheet.Cell(row, 7).Value = item.Qty;
             sheet.Cell(row, 8).Value = item.Price;
-            sheet.Cell(row, 9).Value = item.GetMoney();
+            sheet.Cell(row, 9).Value = item.Money;
             sheet.Cell(row, 10).Value = item.CurrencyCode ?? string.Empty;
             row++;
         }

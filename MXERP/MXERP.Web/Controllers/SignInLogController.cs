@@ -4,6 +4,7 @@ using MXERP.Application.SignInLogs.Queries;
 using Snow.Application.Dtos;
 using Snow.Authorization;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -33,6 +34,7 @@ public sealed class SignInLogController : ApiControllerBase
     [EndpointSummary("查询登录日志分页列表")]
     [Permission("System_SignInLog_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SignInLogDto>> Query([FromQuery] GetPageSignInLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

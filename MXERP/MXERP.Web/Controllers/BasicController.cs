@@ -11,7 +11,9 @@ namespace MXERP.Web.Controllers;
 /// <summary>
 /// 基础接口
 /// </summary>
-/// <remarks>对应 Java 侧 BasicController: Excel 与镜种范围相关接口, Java 侧四个动作都没有权限注解。</remarks>
+/// <remarks>
+/// 对应 Java 侧 BasicController: Excel 与镜种范围相关接口, Java 侧四个动作都没有权限注解。
+/// </remarks>
 [Tags("基础接口")]
 public sealed class BasicController : ApiControllerBase
 {
@@ -46,7 +48,9 @@ public sealed class BasicController : ApiControllerBase
     /// <param name="spuId">产品Id</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>SKU 明细列表</returns>
-    /// <remarks>Java 侧是 multipart 表单字段, 这里同样从表单读取销售产品Id与产品Id。</remarks>
+    /// <remarks>
+    /// Java 侧是 multipart 表单字段, 这里同样从表单读取销售产品Id与产品Id。
+    /// </remarks>
     [EndpointSummary("Excel转SKU明细")]
     [HttpPost]
     public async Task<List<SkuInfoDto>> GetSkuInfos(

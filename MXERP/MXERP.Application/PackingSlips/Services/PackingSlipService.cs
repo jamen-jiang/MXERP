@@ -75,14 +75,14 @@ public sealed class PackingSlipService
         RetailOrder? retailOrder = await _retailOrderRepository.GetByNumberAsync(number, cancellationToken);
         string? customerOrderNumber = retailOrder?.CustomerOrderNumber;
 
-        PackingSlipPayload? payload = await _orderSource.GetByOrderNumberAsync(customerOrderNumber ?? number, cancellationToken);
+        PackingSlipPayload? payload = await _orderSource.GetByOrderNumberAsync(number, customerOrderNumber ?? number, cancellationToken);
 
         if (payload is null)
         {
             throw new ApiException("原始单数据为空!");
         }
 
-        PackingSlip? model = await _packingSlipRepository.GetByCustomerOrderNumberAsync(payload.OrderNumber, cancellationToken);
+        PackingSlip? model = await _packingSlipRepository.GetByCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken);
 
         if (model is null)
         {
@@ -116,14 +116,14 @@ public sealed class PackingSlipService
     {
         string? customerOrderNumber = await _orderSource.GetCustomerOrderNumberByColNumberAsync(number, cancellationToken);
 
-        PackingSlipPayload? payload = await _orderSource.GetByOrderNumberAsync(customerOrderNumber ?? number, cancellationToken);
+        PackingSlipPayload? payload = await _orderSource.GetByOrderNumberAsync(number, customerOrderNumber ?? number, cancellationToken);
 
         if (payload is null)
         {
             throw new ApiException("原始单数据为空!");
         }
 
-        if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(payload.OrderNumber, cancellationToken))
+        if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken))
         {
             throw new ApiException("装箱单订单号" + number + "已存在!");
         }
@@ -155,18 +155,25 @@ public sealed class PackingSlipService
 
             try
             {
-                string? customerOrderNumber = await ResolveCustomerOrderNumberAsync(orderNumber, cancellationToken);
-                PackingSlipPayload? payload = await _orderSource.GetByOrderNumberAsync(orderNumber, cancellationToken);
+                RetailOrder? retailOrder = await _retailOrderRepository.GetByCustomerOrderNumberAsync(orderNumber, cancellationToken);
+                string number;
+
+                if (retailOrder is null)
+                {
+                    string? serialNumber = await _orderSource.GetSerialNumberByCustomerOrderNumberAsync(orderNumber, cancellationToken);
+                    number = serialNumber ?? orderNumber;
+                }
+                else
+                {
+                    number = retailOrder.Number;
+                }
+
+                PackingSlipPayload? payload = await _orderSource.GetByOrderNumberAsync(number, orderNumber, cancellationToken);
 
                 if (payload is null)
                 {
                     message.Append("订单" + orderNumber + "原始单数据为空!\n");
                     continue;
-                }
-
-                if (!string.IsNullOrWhiteSpace(customerOrderNumber))
-                {
-                    payload.CustomerOrderNumber = customerOrderNumber;
                 }
 
                 await _commandBus.SendAsync(new ImportPackingSlipCommand(payload), cancellationToken);
@@ -182,21 +189,6 @@ public sealed class PackingSlipService
         {
             throw new ApiException(ApiStatus.AppShowTip, message.ToString());
         }
-    }
-
-    /// <summary>
-    /// 解析客户单号: 散镜订单优先, 取不到时向采集单号端口要
-    /// </summary>
-    private async Task<string?> ResolveCustomerOrderNumberAsync(string orderNumber, CancellationToken cancellationToken)
-    {
-        RetailOrder? retailOrder = await _retailOrderRepository.GetByCustomerOrderNumberAsync(orderNumber, cancellationToken);
-
-        if (retailOrder is not null)
-        {
-            return orderNumber;
-        }
-
-        return await _orderSource.GetCustomerOrderNumberByColNumberAsync(orderNumber, cancellationToken);
     }
 
     /// <summary>

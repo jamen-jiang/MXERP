@@ -16,18 +16,31 @@ public sealed class BulkOrderConfiguration : IEntityTypeConfiguration<BulkOrder>
     public void Configure(EntityTypeBuilder<BulkOrder> builder)
     {
         builder.ToTable("BulkOrder");
-        builder.Property(x => x.Number).IsRequired().HasMaxLength(30);
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.CustomerOrderNumber).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.OrderRef).HasMaxLength(100);
-        builder.Property(x => x.CustomerPONumber).HasMaxLength(100);
-        builder.Property(x => x.CustomerSerialNumber).HasMaxLength(100);
-        builder.Property(x => x.TransportWay).HasMaxLength(50);
-        builder.Property(x => x.Status).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.PassedByName).HasMaxLength(50);
-        builder.Property(x => x.FinishedByName).HasMaxLength(50);
-        builder.Property(x => x.CanceledByName).HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Number).HasMaxLength(30);
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.CustomerOrderNumber).HasMaxLength(100);
+        builder.Property(x => x.OrderRef).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerPONumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerSerialNumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.StoreId);
+        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.TransportWay).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.DeliveryOn).IsRequired(false);
+        builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.PasserId).IsRequired(false);
+        builder.Property(x => x.Passer).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.PassedTime).IsRequired(false);
+        builder.Property(x => x.FinisherId).IsRequired(false);
+        builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.FinishedTime).IsRequired(false);
+        builder.Property(x => x.CancelerId).IsRequired(false);
+        builder.Property(x => x.Canceler).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CanceledTime).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.DeductQty);
+        builder.Property(x => x.CustomizedQty);
+        builder.Property(x => x.LeaveStockQty);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_BulkOrder_ProductType");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_BulkOrder_StoreId");

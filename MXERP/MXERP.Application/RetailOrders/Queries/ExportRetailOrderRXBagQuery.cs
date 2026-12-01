@@ -26,10 +26,14 @@ public sealed class ExportRetailOrderRXBagQuery : IQuery<FileDto>
         Number = number ?? string.Empty;
     }
 
-    /// <summary>镜袋类型</summary>
+    /// <summary>
+    /// 镜袋类型
+    /// </summary>
     public string Type { get; private set; }
 
-    /// <summary>散镜订单号</summary>
+    /// <summary>
+    /// 散镜订单号
+    /// </summary>
     public string Number { get; private set; }
 }
 
@@ -39,7 +43,6 @@ public sealed class ExportRetailOrderRXBagQuery : IQuery<FileDto>
 public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRetailOrderRXBagQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -91,7 +94,6 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
         }
 
         using XLWorkbook workbook = new();
-        ExcelUtils.ApplyCalibriFont(workbook);
         IXLWorksheet sheet = workbook.Worksheets.Add("RX镜袋");
 
         for (int i = 0; i < Headers.Length; i++)
@@ -99,7 +101,6 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
             IXLCell cell = sheet.Cell(1, i + 1);
             cell.Value = Headers[i];
             cell.Style.Font.Bold = true;
-            cell.Style.Font.FontName = FontName;
         }
 
         sheet.Cell(2, 1).Value = model.CustomerOrderNumber;

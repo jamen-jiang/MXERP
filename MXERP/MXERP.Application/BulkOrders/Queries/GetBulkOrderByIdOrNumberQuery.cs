@@ -5,7 +5,9 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// <summary>
 /// 按Id或单号获取批量订单
 /// </summary>
-/// <remarks>对应 Java 侧 GetBulkOrderByIdOrNumberQuery。</remarks>
+/// <remarks>
+/// 对应 Java 侧 GetBulkOrderByIdOrNumberQuery。
+/// </remarks>
 public sealed class GetBulkOrderByIdOrNumberQuery : IQuery<BulkOrderDto?>
 {
     /// <summary>
@@ -34,10 +36,14 @@ public sealed class GetBulkOrderByIdOrNumberQuery : IQuery<BulkOrderDto?>
         Number = number;
     }
 
-    /// <summary>批量订单Id(可空)</summary>
+    /// <summary>
+    /// 批量订单Id(可空)
+    /// </summary>
     public long? Id { get; set; }
 
-    /// <summary>批量订单号(可空)</summary>
+    /// <summary>
+    /// 批量订单号(可空)
+    /// </summary>
     public string? Number { get; set; }
 }
 

@@ -15,17 +15,17 @@ public sealed class AttributeConfiguration : IEntityTypeConfiguration<AttributeE
     {
         builder.ToTable("Attribute");
 
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Scope).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.IsKey).IsRequired();
-        builder.Property(x => x.InputType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.DataType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.IsRequired).IsRequired();
-        builder.Property(x => x.IsFilter).IsRequired();
-        builder.Property(x => x.Sort);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.Scope).HasMaxLength(50);
+        builder.Property(x => x.Code).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.IsKey);
+        builder.Property(x => x.InputType).HasMaxLength(50);
+        builder.Property(x => x.DataType).HasMaxLength(50);
+        builder.Property(x => x.IsRequired);
+        builder.Property(x => x.IsFilter);
+        builder.Property(x => x.Sort).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_Attribute_ProductType");
         builder.HasIndex(x => x.Scope).HasDatabaseName("IX_Attribute_Scope");

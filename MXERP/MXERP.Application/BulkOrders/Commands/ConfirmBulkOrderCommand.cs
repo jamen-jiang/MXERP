@@ -26,7 +26,9 @@ public sealed class ConfirmBulkOrderCommand : ICommand
         Id = id;
     }
 
-    /// <summary>批量订单Id</summary>
+    /// <summary>
+    /// 批量订单Id
+    /// </summary>
     public long Id { get; set; }
 }
 

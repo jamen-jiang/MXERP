@@ -14,12 +14,12 @@ public sealed class RoutingStepConfiguration : IEntityTypeConfiguration<RoutingS
     {
         builder.ToTable("RoutingStep");
 
-        builder.Property(x => x.RoutingId);
-        builder.Property(x => x.Sequence).IsRequired();
-        builder.Property(x => x.WorkStepId).IsRequired();
-        builder.Property(x => x.IsMust).IsRequired();
-        builder.Property(x => x.TimeInMins);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.RoutingId).IsRequired(false);
+        builder.Property(x => x.Sequence);
+        builder.Property(x => x.WorkStepId);
+        builder.Property(x => x.IsMust);
+        builder.Property(x => x.TimeInMins).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.RoutingId).HasDatabaseName("IX_RoutingStep_RoutingId");
         builder.HasIndex(x => x.WorkStepId).HasDatabaseName("IX_RoutingStep_WorkStepId");

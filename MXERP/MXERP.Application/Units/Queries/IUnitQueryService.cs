@@ -5,7 +5,9 @@ namespace MXERP.Application.Units.Queries;
 /// <summary>
 /// 单位查询服务接口: 对应 Java 侧 UnitQueryService
 /// </summary>
-/// <remarks>缓存挂在控制器动作上(对应 Java 侧 @Cacheable/@CacheEvict 的位置), 接口与实现都不带缓存注解。</remarks>
+/// <remarks>
+/// 缓存挂在控制器动作上(对应 Java 侧 @Cacheable/@CacheEvict 的位置), 接口与实现都不带缓存注解。
+/// </remarks>
 public interface IUnitQueryService
 {
     /// <summary>

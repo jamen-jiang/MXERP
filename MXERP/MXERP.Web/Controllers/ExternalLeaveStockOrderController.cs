@@ -8,13 +8,14 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 外部出库单接口
 /// </summary>
-[Tags("外部出库单管理", "外部出库单增删改查")]
+[Tags("外部出库单管理")]
 public sealed class ExternalLeaveStockOrderController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -46,6 +47,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpGet]
     [Permission("System_ExternalLeaveStockOrder_View")]
     [EndpointSummary("外部出库单分页列表")]
+    [OperationLog(false)]
     public Task<PagedResultDto<ExternalLeaveStockOrderDto>> Query([FromQuery] GetPageExternalLeaveStockOrdersQuery query, CancellationToken cancellationToken)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -60,6 +62,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpGet]
     [Permission("System_ExternalLeaveStockOrder_View")]
     [EndpointSummary("获取外部出库单详情")]
+    [OperationLog(false)]
     public Task<ExternalLeaveStockOrderDto> Detail([FromQuery] GetExternalLeaveStockOrderByIdQuery query, CancellationToken cancellationToken)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -73,6 +76,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpPost]
     [Permission("System_ExternalLeaveStockOrder_Add")]
     [EndpointSummary("外部出库单添加")]
+    [OperationLog]
     public Task Add([FromBody] AddExternalLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
         return _commandBus.SendAsync(command, cancellationToken);
@@ -86,6 +90,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_Modify")]
     [EndpointSummary("外部出库单修改")]
+    [OperationLog]
     public Task Modify([FromBody] ModifyExternalLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
         return _commandBus.SendAsync(command, cancellationToken);
@@ -100,6 +105,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_Cancel")]
     [EndpointSummary("外部出库单取消")]
+    [OperationLog]
     public async Task Cancel([FromQuery] long[] ids, [FromQuery] string? remark, CancellationToken cancellationToken)
     {
         if (ids.Length == 0)
@@ -121,6 +127,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_AddTracking")]
     [EndpointSummary("外部出库单跟踪添加")]
+    [OperationLog]
     public Task AddTracking([FromBody] AddExternalLeaveStockOrderTrackingCommand command, CancellationToken cancellationToken)
     {
         return _commandBus.SendAsync(command, cancellationToken);
@@ -134,6 +141,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <returns>文件</returns>
     [HttpPost]
     [EndpointSummary("外部出库单导出打印单据")]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportBill([FromBody] ExportExternalLeaveStockOrderBillQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -150,6 +158,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <returns>文件</returns>
     [HttpPost]
     [EndpointSummary("外部出库单导入模版导出")]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate(CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportExternalLeaveStockOrderImportTemplateQuery(), cancellationToken);
@@ -168,6 +177,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [HttpPost]
     [Permission("System_ExternalLeaveStockOrder_Import")]
     [EndpointSummary("外部出库单导入")]
+    [OperationLog]
     public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null)

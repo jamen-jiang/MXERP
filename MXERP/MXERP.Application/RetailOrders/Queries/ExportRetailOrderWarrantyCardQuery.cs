@@ -25,10 +25,14 @@ public sealed class ExportRetailOrderWarrantyCardQuery : IQuery<FileDto>
         Number = number ?? string.Empty;
     }
 
-    /// <summary>质保卡类型</summary>
+    /// <summary>
+    /// 质保卡类型
+    /// </summary>
     public string Type { get; private set; }
 
-    /// <summary>散镜订单号</summary>
+    /// <summary>
+    /// 散镜订单号
+    /// </summary>
     public string Number { get; private set; }
 }
 
@@ -38,7 +42,6 @@ public sealed class ExportRetailOrderWarrantyCardQuery : IQuery<FileDto>
 public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<ExportRetailOrderWarrantyCardQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -72,7 +75,6 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
         }
 
         using XLWorkbook workbook = new();
-        ExcelUtils.ApplyCalibriFont(workbook);
         IXLWorksheet sheet = workbook.Worksheets.Add("质保卡");
 
         for (int i = 0; i < Headers.Length; i++)
@@ -80,7 +82,6 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
             IXLCell cell = sheet.Cell(1, i + 1);
             cell.Value = Headers[i];
             cell.Style.Font.Bold = true;
-            cell.Style.Font.FontName = FontName;
         }
 
         sheet.Cell(2, 1).Value = model.CustomerOrderNumber;
@@ -95,7 +96,7 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
         sheet.Cell(2, 10).Value = model.SphL;
         sheet.Cell(2, 11).Value = model.CylL;
         sheet.Cell(2, 12).Value = model.QtyR + model.QtyL;
-        sheet.Cell(2, 13).Value = model.FinishedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+        sheet.Cell(2, 13).Value = model.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
         sheet.Cell(2, 14).Value = query.Type;
 
         ExcelUtils.AutoSetBorder(sheet);
@@ -105,6 +106,8 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
         return new FileDto(fileName, ExcelUtils.ToBytes(workbook), ExcelContentType.Xlsx);
     }
 
-    /// <summary>支持的质保卡类型</summary>
+    /// <summary>
+    /// 支持的质保卡类型
+    /// </summary>
     private static readonly string[] WarrantyCardTypes = ["AFC", "ASAHI", "VAT", "HKVAT", "SEA", "SMD", "KH"];
 }

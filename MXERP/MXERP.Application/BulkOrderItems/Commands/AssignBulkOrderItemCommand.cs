@@ -34,13 +34,19 @@ public sealed class AssignBulkOrderItemCommand : ICommand
         PurchasePlanSkuInfos = purchasePlanSkuInfos ?? [];
     }
 
-    /// <summary>批量订单项Id</summary>
+    /// <summary>
+    /// 批量订单项Id
+    /// </summary>
     public long Id { get; set; }
 
-    /// <summary>出库计划Sku行</summary>
+    /// <summary>
+    /// 出库计划Sku行
+    /// </summary>
     public List<SkuInfoPayload> LeaveStockPlanSkuInfos { get; set; } = [];
 
-    /// <summary>采购计划Sku行</summary>
+    /// <summary>
+    /// 采购计划Sku行
+    /// </summary>
     public List<SkuInfoPayload> PurchasePlanSkuInfos { get; set; } = [];
 }
 

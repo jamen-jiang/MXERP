@@ -14,15 +14,18 @@ public sealed class PurchasePlanItemConfiguration : IEntityTypeConfiguration<Pur
     {
         builder.ToTable("PurchasePlanItem");
 
-        builder.Property(x => x.RelationItemId).IsRequired();
-        builder.Property(x => x.SalesSpuCode).HasMaxLength(100);
-        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100);
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.SkuId).IsRequired();
-        builder.Property(x => x.WarehouseId).IsRequired();
-        builder.Property(x => x.Qty).IsRequired();
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.PurchasePlanId).IsRequired(false);
+        builder.Property(x => x.RelationItemId);
+        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SalesSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerSpuId).IsRequired(false);
+        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.SkuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.PurchasePlanId).HasDatabaseName("IX_PurchasePlanItem_PurchasePlanId");
         builder.HasIndex(x => x.RelationItemId).HasDatabaseName("IX_PurchasePlanItem_RelationItemId");

@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Cqrs;
 using MXERP.Domain.ExternalOrderLogs;
 using Snow.Messaging;
 
@@ -7,7 +8,7 @@ namespace MXERP.Application.ExternalOrderLogs.Commands;
 /// 添加外部订单日志命令(对应 Java 的 AddExternalOrderLogCommand)
 /// <para>Java 侧实现 NoLogCommand(写日志的命令本身不再被日志拦截器记录), C# 侧没有对应的拦截器, 不声明。</para>
 /// </summary>
-public sealed class AddExternalOrderLogCommand : ICommand
+public sealed class AddExternalOrderLogCommand : ICommand, INoLogCommand
 {
     /// <summary>
     /// 构造器
@@ -68,8 +69,8 @@ public sealed class AddExternalOrderLogCommand : ICommand
         Type = type;
         UserId = userId;
         UserName = userName;
-        StartedOn = startedOn;
-        EndedOn = endedOn;
+        StartedTime = startedOn;
+        EndedTime = endedOn;
         ElapsedMilliseconds = elapsedMilliseconds;
         HKNumber = hkNumber;
         DocumentaryBarCode = documentaryBarCode;
@@ -114,12 +115,12 @@ public sealed class AddExternalOrderLogCommand : ICommand
     /// <summary>
     /// 开始时间
     /// </summary>
-    public DateTime StartedOn { get; private set; }
+    public DateTime StartedTime { get; private set; }
 
     /// <summary>
     /// 结束时间
     /// </summary>
-    public DateTime EndedOn { get; private set; }
+    public DateTime EndedTime { get; private set; }
 
     /// <summary>
     /// 耗时(毫秒)
@@ -241,8 +242,8 @@ public sealed class AddExternalOrderLogCommandHandler : ICommandHandler<AddExter
             command.Type,
             command.UserId,
             command.UserName,
-            command.StartedOn,
-            command.EndedOn,
+            command.StartedTime,
+            command.EndedTime,
             command.ElapsedMilliseconds,
             command.HKNumber,
             command.DocumentaryBarCode,

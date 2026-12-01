@@ -20,7 +20,9 @@ public sealed class SyncToHkoTrackingRetailOrderCommand : ICommand
         Id = id;
     }
 
-    /// <summary>散镜订单Id</summary>
+    /// <summary>
+    /// 散镜订单Id
+    /// </summary>
     public long Id { get; }
 }
 

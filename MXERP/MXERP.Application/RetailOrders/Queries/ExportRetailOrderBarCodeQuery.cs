@@ -1,7 +1,6 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Common.Integration.Mddb;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -10,7 +9,6 @@ namespace MXERP.Application.RetailOrders.Queries;
 
 /// <summary>
 /// 导出散镜订单条码贴纸: 对齐 Java 侧 ExportRetailOrderBarCodeQueryHandler
-/// <para>Java 走 FastReport(.fpx) 模板 + Mddb65127Gateway 取镜种基础资料, .NET 无报表网关, 降级为 xlsx。</para>
 /// </summary>
 public sealed class ExportRetailOrderBarCodeQuery : IQuery<FileDto>
 {
@@ -25,42 +23,51 @@ public sealed class ExportRetailOrderBarCodeQuery : IQuery<FileDto>
         Number = number ?? string.Empty;
     }
 
-    /// <summary>条码贴纸类型</summary>
+    /// <summary>
+    /// 条码贴纸类型
+    /// </summary>
     public string Type { get; private set; }
 
-    /// <summary>散镜订单号</summary>
+    /// <summary>
+    /// 散镜订单号
+    /// </summary>
     public string Number { get; private set; }
 }
 
 /// <summary>
 /// 导出散镜订单条码贴纸处理器
+/// <para>与 Java 一致: 按类型组装模板行, 用 FastReport 渲染为 .fpx; JINS/JINS_174/TW_JINS/RODEN_STOCK 的镜种基础资料只做校验, 行为空(Java 侧 toJinsBill/toRodenstockBill 即返回空对象)。</para>
 /// </summary>
 public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportRetailOrderBarCodeQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
-    /// <summary>支持的类型(对齐 Java 分支)</summary>
-    private static readonly string[] SupportedTypes =
-    [
-        "JINS", "JINS_174", "TW_JINS", "KTASAHIS", "OD", "TWOD", "RODEN_STOCK",
-        "SMD", "SEA", "KT", "AS704", "AS214", "KH",
-    ];
+    private const string TemplateMissingMessage = "条码贴纸模板不存在!";
 
-    private static readonly string[] Headers =
-    [
-        "日期码", "条码", "客户单号", "镜种类", "眼别", "SPH", "CYL", "AXIS", "数量", "度数文本", "附加内容",
-    ];
+    private const string TemplateFailedPrefix = "条码贴纸模板加载失败: ";
+
+    private const string NoBaseDataMessage = "眼鏡種無基礎資料，無法進行打印操作!";
 
     private readonly IRetailOrderQueryService _queryService;
+
+    private readonly IMddb65127Client _mddbClient;
+
+    private readonly IFastReportRenderer _fastReportRenderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">散镜订单查询服务</param>
-    public ExportRetailOrderBarCodeQueryHandler(IRetailOrderQueryService queryService)
+    /// <param name="mddbClient">MDDB 65127 客户端</param>
+    /// <param name="fastReportRenderer">FastReport 渲染器</param>
+    public ExportRetailOrderBarCodeQueryHandler(
+        IRetailOrderQueryService queryService,
+        IMddb65127Client mddbClient,
+        IFastReportRenderer fastReportRenderer)
     {
         _queryService = queryService;
+        _mddbClient = mddbClient;
+        _fastReportRenderer = fastReportRenderer;
     }
 
     /// <inheritdoc />
@@ -72,60 +79,513 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             throw new ApiException($"散镜订单{query.Number}不存在!");
         }
 
-        if (!SupportedTypes.Contains(query.Type, StringComparer.OrdinalIgnoreCase))
+        MemoryStream stream = query.Type.ToUpperInvariant() switch
         {
-            throw new ApiException($"不支持的条码贴纸类型: {query.Type}");
+            "JINS" => await BuildJinsAsync(model, "JinsBill", isTw: false, cancellationToken),
+            "JINS_174" => await BuildJinsAsync(model, "Jins174Bill", isTw: false, cancellationToken),
+            "TW_JINS" => await BuildJinsAsync(model, "JinsTWBill", isTw: true, cancellationToken),
+            "KTASAHIS" => await BuildKtAsahisAsync(model, cancellationToken),
+            "OD" => BuildOdBills(model),
+            "TWOD" => await BuildTwOdAsync(model, cancellationToken),
+            "RODEN_STOCK" => await BuildRodenstockAsync(model, cancellationToken),
+            "SMD" => await BuildSmdAsync(model, cancellationToken),
+            "SEA" => BuildSeaBills(model),
+            "KT" => BuildKtBills(model),
+            "AS704" => BuildAs704Bills(model),
+            "AS214" => await BuildAs214Async(model, cancellationToken),
+            "KH" => BuildKhBills(model),
+            _ => throw new ApiException($"不支持的条码贴纸类型: {query.Type}"),
+        };
+
+        if (stream.Length == 0)
+        {
+            throw new ApiException("条码贴纸生成失败!");
         }
 
-        if (string.Equals(query.Type, "KTASAHIS", StringComparison.OrdinalIgnoreCase) && model.QtyR + model.QtyL > 2)
+        string fileName = "条码贴纸" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+
+        return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
+    }
+
+    /// <summary>
+    /// JINS / JINS_174 / TW_JINS: 只校验镜种基础资料, 行内为空(对齐 Java toJinsBill)
+    /// </summary>
+    private async Task<MemoryStream> BuildJinsAsync(RetailOrderDto model, string templateName, bool isTw, CancellationToken cancellationToken)
+    {
+        string spuCodeR = model.SalesSpuCodeR;
+        string spuCodeL = model.SalesSpuCodeL;
+
+        if (isTw)
+        {
+            // Java: TW 侧镜种里的 OJZ 需要替换成 A
+            spuCodeR = spuCodeR.Replace("OJZ", "A", StringComparison.Ordinal);
+            spuCodeL = spuCodeL.Replace("OJZ", "A", StringComparison.Ordinal);
+        }
+
+        if (isTw)
+        {
+            ApiDto<BaseJinsLensTwResult>? lensR = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
+            if (lensR?.Data is null)
+            {
+                throw new ApiException("R" + NoBaseDataMessage);
+            }
+
+            ApiDto<BaseJinsLensTwResult>? lensL = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
+            if (lensL?.Data is null)
+            {
+                throw new ApiException("L" + NoBaseDataMessage);
+            }
+        }
+        else
+        {
+            ApiDto<BaseJinsLensResult>? lensR = await _mddbClient.GetBaseJinsLensAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
+            if (lensR?.Data is null)
+            {
+                throw new ApiException("R" + NoBaseDataMessage);
+            }
+
+            ApiDto<BaseJinsLensResult>? lensL = await _mddbClient.GetBaseJinsLensAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
+            if (lensL?.Data is null)
+            {
+                throw new ApiException("L" + NoBaseDataMessage);
+            }
+        }
+
+        int qtyR = (int)model.QtyR;
+        int qtyL = (int)model.QtyL;
+
+        List<JinsBillRow> rows = [];
+
+        for (int i = 0; i < qtyR; i++)
+        {
+            rows.Add(new JinsBillRow());
+        }
+
+        for (int i = 0; i < qtyL; i++)
+        {
+            rows.Add(new JinsBillRow());
+        }
+
+        return _fastReportRenderer.Render(templateName, rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// KTASAHIS: R数量+L数量 > 2 不允许打印
+    /// </summary>
+    private async Task<MemoryStream> BuildKtAsahisAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    {
+        if (model.QtyR + model.QtyL > 2)
         {
             throw new ApiException("R数量+L数量>2，無法進行打印操作!");
         }
 
-        string dateCode = BuildDateCode(model.CreationTime);
-        string barCode = string.IsNullOrWhiteSpace(model.DocumentaryBarCode) ? model.Number : model.DocumentaryBarCode;
-
-        using XLWorkbook workbook = new();
-        ExcelUtils.ApplyCalibriFont(workbook);
-        IXLWorksheet sheet = workbook.Worksheets.Add("条码贴纸");
-
-        for (int i = 0; i < Headers.Length; i++)
+        ApiDto<BaseKtLensResult>? lensR = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        if (lensR?.Data is null)
         {
-            IXLCell cell = sheet.Cell(1, i + 1);
-            cell.Value = Headers[i];
-            cell.Style.Font.Bold = true;
-            cell.Style.Font.FontFamilyNumbering = XLFontFamilyNumberingValues.NotApplicable;
-            cell.Style.Font.FontName = FontName;
+            throw new ApiException("R" + NoBaseDataMessage);
         }
 
-        int rowIndex = 2;
-        rowIndex = WriteEye(sheet, rowIndex, model, "R", dateCode, barCode, model.SphR, model.CylR, model.AxisR, model.QtyR, model.SalesSpuCodeR);
-        rowIndex = WriteEye(sheet, rowIndex, model, "L", dateCode, barCode, model.SphL, model.CylL, model.AxisL, model.QtyL, model.SalesSpuCodeL);
+        ApiDto<BaseKtLensResult>? lensL = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        if (lensL?.Data is null)
+        {
+            throw new ApiException("L" + NoBaseDataMessage);
+        }
 
-        ExcelUtils.AutoSetBorder(sheet);
-        ExcelUtils.AutoSetWidth(sheet);
+        List<KtBillRow> rows = [];
 
-        string fileName = "条码贴纸" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-        return new FileDto(fileName, ExcelUtils.ToBytes(workbook), ExcelContentType.Xlsx);
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new KtBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = lensR.Data.MirrorSpecies,
+                Sph = lensR.Data.Sph,
+                Cyl = lensR.Data.Cyl,
+                Axis = model.AxisR ?? 0,
+                EyeType = model.QtyR == 2 ? "RL" : "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new KtBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = lensL.Data.MirrorSpecies,
+                Sph = lensL.Data.Sph,
+                Cyl = lensL.Data.Cyl,
+                Axis = model.AxisL ?? 0,
+                EyeType = model.QtyL == 2 ? "RL" : "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("KtAsahisBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
     }
 
     /// <summary>
-    /// 写一行眼别明细
+    /// OD: 日期码 + 销售产品编号/度数
     /// </summary>
-    private static int WriteEye(IXLWorksheet sheet, int rowIndex, RetailOrderDto model, string eyeType, string dateCode, string barCode, int sph, int cyl, int? axis, double qty, string salesSpuCode)
+    private MemoryStream BuildOdBills(RetailOrderDto model)
     {
-        sheet.Cell(rowIndex, 1).Value = dateCode;
-        sheet.Cell(rowIndex, 2).Value = barCode;
-        sheet.Cell(rowIndex, 3).Value = model.CustomerOrderNumber;
-        sheet.Cell(rowIndex, 4).Value = salesSpuCode;
-        sheet.Cell(rowIndex, 5).Value = eyeType;
-        sheet.Cell(rowIndex, 6).Value = sph;
-        sheet.Cell(rowIndex, 7).Value = cyl;
-        sheet.Cell(rowIndex, 8).Value = axis?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-        sheet.Cell(rowIndex, 9).Value = qty;
-        sheet.Cell(rowIndex, 10).Value = FormatDegrees(sph, cyl);
-        sheet.Cell(rowIndex, 11).Value = FormatSphText(sph) + "/" + FormatCylText(cyl);
-        return rowIndex + 1;
+        string dateCode = BuildDateCode(model.CreationTime);
+        List<OdBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new OdBillRow
+            {
+                DateCode = dateCode,
+                BarCode = model.SalesSpuCodeR + " " + FormatDegrees(model.SphR, model.CylR),
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new OdBillRow
+            {
+                DateCode = dateCode,
+                BarCode = model.SalesSpuCodeL + " " + FormatDegrees(model.SphL, model.CylL),
+            });
+        }
+
+        return _fastReportRenderer.Render("OdBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// TWOD: 日期码为 yyMMdd + 年月码, 条码取 MDDB 镜种/条码
+    /// </summary>
+    private async Task<MemoryStream> BuildTwOdAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    {
+        ApiDto<BaseTwOdLensResult>? lensR = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        if (lensR?.Data is null)
+        {
+            throw new ApiException("R" + NoBaseDataMessage);
+        }
+
+        ApiDto<BaseTwOdLensResult>? lensL = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        if (lensL?.Data is null)
+        {
+            throw new ApiException("L" + NoBaseDataMessage);
+        }
+
+        string dateCode = model.CreationTime.ToString("yyMMdd", CultureInfo.InvariantCulture) + " " + BuildDateCode(model.CreationTime);
+
+        List<OdBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new OdBillRow
+            {
+                DateCode = dateCode,
+                BarCode = lensR.Data.MirrorSpecies + " " + lensR.Data.BarCode,
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new OdBillRow
+            {
+                DateCode = dateCode,
+                BarCode = lensL.Data.MirrorSpecies + " " + lensL.Data.BarCode,
+            });
+        }
+
+        return _fastReportRenderer.Render("OdTWBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// RODEN_STOCK: 只校验镜种基础资料, 行内为空(对齐 Java toRodenstockBill)
+    /// </summary>
+    private async Task<MemoryStream> BuildRodenstockAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    {
+        ApiDto<BaseRodenstockLensResult>? lensR = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        if (lensR?.Data is null)
+        {
+            throw new ApiException("R" + NoBaseDataMessage);
+        }
+
+        ApiDto<BaseRodenstockLensResult>? lensL = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        if (lensL?.Data is null)
+        {
+            throw new ApiException("L" + NoBaseDataMessage);
+        }
+
+        List<RodenstockBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new RodenstockBillRow());
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new RodenstockBillRow());
+        }
+
+        return _fastReportRenderer.Render("RodenstockBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// SMD: 先按镜种取 2 表校验, 再按度数取 1 表校验; 双眼同号同度数时眼别合并为 R/L
+    /// </summary>
+    private async Task<MemoryStream> BuildSmdAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    {
+        ApiDto<BaseSumindaLens2Result>? sumindaR = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeR, cancellationToken);
+        if (sumindaR?.Data is null)
+        {
+            throw new ApiException("R" + NoBaseDataMessage);
+        }
+
+        ApiDto<BaseSumindaLens2Result>? sumindaL = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeL, cancellationToken);
+        if (sumindaL?.Data is null)
+        {
+            throw new ApiException("L" + NoBaseDataMessage);
+        }
+
+        ApiDto<BaseSumindaLens1Result>? lensR = await _mddbClient.GetBaseSumindaLens1Async(model.SphR, model.CylR, cancellationToken);
+        if (lensR?.Data is null)
+        {
+            throw new ApiException("R" + NoBaseDataMessage);
+        }
+
+        ApiDto<BaseSumindaLens1Result>? lensL = await _mddbClient.GetBaseSumindaLens1Async(model.SphL, model.CylL, cancellationToken);
+        if (lensL?.Data is null)
+        {
+            throw new ApiException("L" + NoBaseDataMessage);
+        }
+
+        bool same = lensR.Data.No is not null && lensR.Data.No == lensL.Data.No && model.SphR == model.SphL;
+
+        List<SmdBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new SmdBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeR,
+                Sph = model.SphR,
+                Cyl = model.CylR,
+                Add = model.AddR,
+                EyeType = same ? "R/L" : "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new SmdBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeL,
+                Sph = model.SphL,
+                Cyl = model.CylL,
+                Add = model.AddL,
+                EyeType = same ? "R/L" : "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("SmdBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// SEA: 无镜种基础资料校验
+    /// </summary>
+    private MemoryStream BuildSeaBills(RetailOrderDto model)
+    {
+        List<SeaBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new SeaBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeR,
+                Sph = model.SphR,
+                Cyl = model.CylR,
+                Axis = model.AxisR ?? 0,
+                EyeType = model.QtyR == 2 ? "RL" : "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new SeaBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeL,
+                Sph = model.SphL,
+                Cyl = model.CylL,
+                Axis = model.AxisL ?? 0,
+                EyeType = model.QtyL == 2 ? "RL" : "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("SeaBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// KT: 无镜种基础资料校验
+    /// </summary>
+    private MemoryStream BuildKtBills(RetailOrderDto model)
+    {
+        List<KtBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new KtBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeR,
+                Sph = model.SphR,
+                Cyl = model.CylR,
+                Axis = model.AxisR ?? 0,
+                EyeType = model.QtyR == 2 ? "RL" : "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new KtBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeL,
+                Sph = model.SphL,
+                Cyl = model.CylL,
+                Axis = model.AxisL ?? 0,
+                EyeType = model.QtyL == 2 ? "RL" : "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("KtBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// AS704: 带产品描述
+    /// </summary>
+    private MemoryStream BuildAs704Bills(RetailOrderDto model)
+    {
+        List<As704BillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new As704BillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeR,
+                Description = model.SalesSpuDescriptionR ?? string.Empty,
+                Sph = model.SphR,
+                Cyl = model.CylR,
+                Axis = model.AxisR ?? 0,
+                EyeType = model.QtyR == 2 ? "RL" : "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new As704BillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeL,
+                Description = model.SalesSpuDescriptionL ?? string.Empty,
+                Sph = model.SphL,
+                Cyl = model.CylL,
+                Axis = model.AxisL ?? 0,
+                EyeType = model.QtyL == 2 ? "RL" : "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("AS704Bill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// AS214: 镜种基础资料缺失时条码为空, 不抛异常
+    /// </summary>
+    private async Task<MemoryStream> BuildAs214Async(RetailOrderDto model, CancellationToken cancellationToken)
+    {
+        ApiDto<BaseAs214LensResult>? lensR = await _mddbClient.GetBaseAs214LensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        ApiDto<BaseAs214LensResult>? lensL = await _mddbClient.GetBaseAs214LensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+
+        List<As214BillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new As214BillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                CustomerCode = model.StoreCode,
+                CustomerName = model.StoreName,
+                SalesLensCode = model.SalesSpuCodeR,
+                SalesLensName = model.SalesSpuNameR,
+                BarCode = lensR?.Data?.BarCode,
+                Sph2 = null,
+                Cyl2 = null,
+                Sph3 = null,
+                Cyl3 = null,
+                Add = model.AddR,
+                Axis = model.AxisR,
+                EyeType = "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new As214BillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                CustomerCode = model.StoreCode,
+                CustomerName = model.StoreName,
+                SalesLensCode = model.SalesSpuCodeL,
+                SalesLensName = model.SalesSpuNameL,
+                BarCode = lensL?.Data?.BarCode,
+                Sph2 = null,
+                Cyl2 = null,
+                Sph3 = null,
+                Cyl3 = null,
+                Add = model.AddL,
+                Axis = model.AxisL,
+                EyeType = "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("As214Bill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+    }
+
+    /// <summary>
+    /// KH: 带产品描述
+    /// </summary>
+    private MemoryStream BuildKhBills(RetailOrderDto model)
+    {
+        List<KhBillRow> rows = [];
+
+        for (int i = 0; i < (int)model.QtyR; i++)
+        {
+            rows.Add(new KhBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeR,
+                Description = model.SalesSpuDescriptionR ?? string.Empty,
+                Sph = model.SphR,
+                Cyl = model.CylR,
+                Axis = model.AxisR ?? 0,
+                EyeType = model.QtyR == 2 ? "RL" : "R",
+            });
+        }
+
+        for (int i = 0; i < (int)model.QtyL; i++)
+        {
+            rows.Add(new KhBillRow
+            {
+                CustomerOrderNumber = model.CustomerOrderNumber,
+                MirrorSpecies = model.SalesSpuCodeL,
+                Description = model.SalesSpuDescriptionL ?? string.Empty,
+                Sph = model.SphL,
+                Cyl = model.CylL,
+                Axis = model.AxisL ?? 0,
+                EyeType = model.QtyL == 2 ? "RL" : "L",
+            });
+        }
+
+        return _fastReportRenderer.Render("KhBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
     }
 
     /// <summary>
@@ -181,29 +641,11 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     }
 
     /// <summary>
-    /// 度数文本: +/-NNN-CNNN
+    /// 度数文本: +/-NNN-NNN
     /// </summary>
     private static string FormatDegrees(int sph, int cyl)
     {
         string sphSign = sph > 0 ? "+" : "-";
         return sphSign + Math.Abs(sph).ToString("000", CultureInfo.InvariantCulture) + "-" + Math.Abs(cyl).ToString("000", CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>
-    /// SPH 文本(补零三位, 带正负号)
-    /// </summary>
-    private static string FormatSphText(int sph)
-    {
-        string sign = sph > 0 ? "+" : "-";
-        return sign + Math.Abs(sph).ToString("000", CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>
-    /// CYL 文本(补零三位, 带正负号)
-    /// </summary>
-    private static string FormatCylText(int cyl)
-    {
-        string sign = cyl > 0 ? "+" : "-";
-        return sign + Math.Abs(cyl).ToString("000", CultureInfo.InvariantCulture);
     }
 }

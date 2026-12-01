@@ -7,7 +7,9 @@ namespace MXERP.Application.Units.Commands;
 /// <summary>
 /// 添加单位命令: 返回新单位Id(对应 Java 的 AddUnitCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyUnitCommand extends AddUnitCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyUnitCommand extends AddUnitCommand。
+/// </remarks>
 public class AddUnitCommand : ICommand<long>
 {
     /// <summary>

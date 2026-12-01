@@ -14,11 +14,11 @@ public sealed class AttributeItemConfiguration : IEntityTypeConfiguration<Attrib
     {
         builder.ToTable("AttributeItem");
 
-        builder.Property(x => x.AttributeId);
-        builder.Property(x => x.Value).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.IsDefault).IsRequired();
-        builder.Property(x => x.Sort);
+        builder.Property(x => x.AttributeId).IsRequired(false);
+        builder.Property(x => x.Value).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.IsDefault);
+        builder.Property(x => x.Sort).IsRequired(false);
 
         builder.HasIndex(x => x.AttributeId).HasDatabaseName("IX_AttributeItem_AttributeId");
         builder.HasIndex(x => x.Value).HasDatabaseName("IX_AttributeItem_Value");

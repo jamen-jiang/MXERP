@@ -14,13 +14,13 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
     {
         builder.ToTable("Employee");
 
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Number).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.BarCode).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Gender).IsRequired();
-        builder.Property(x => x.IsEnable).IsRequired();
-        builder.Property(x => x.DepartmentId).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.Number).HasMaxLength(50);
+        builder.Property(x => x.BarCode).HasMaxLength(50);
+        builder.Property(x => x.Gender);
+        builder.Property(x => x.IsEnable);
+        builder.Property(x => x.DepartmentId);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Employee_Name");
         builder.HasIndex(x => x.BarCode).HasDatabaseName("IX_Employee_BarCode");

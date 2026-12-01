@@ -6,7 +6,9 @@ namespace MXERP.Application.Posts.Commands;
 /// <summary>
 /// 添加岗位命令: 返回新岗位Id(对应 Java 的 AddPostCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPostCommand extends AddPostCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPostCommand extends AddPostCommand。
+/// </remarks>
 public class AddPostCommand : ICommand<long>
 {
     /// <summary>

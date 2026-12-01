@@ -31,7 +31,9 @@ public sealed class PurchaseRequisitionOrderJoinShape
 /// <summary>
 /// 申购单项查询形状: 申购单项 + 产品 + 供应商
 /// </summary>
-/// <remarks>与 Java 侧 PurchaseRequisitionOrderItemQueryMapper.xml 一致: 只连产品与供应商。</remarks>
+/// <remarks>
+/// 与 Java 侧 PurchaseRequisitionOrderItemQueryMapper.xml 一致: 只连产品与供应商。
+/// </remarks>
 public sealed class PurchaseRequisitionOrderItemJoinShape
 {
     /// <summary>

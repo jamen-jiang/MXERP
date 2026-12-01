@@ -5,18 +5,28 @@ namespace MXERP.Application.BulkOrders.Services;
 /// </summary>
 public sealed class ExternalBulkOrderDetailRequest
 {
-    /// <summary>销售镜种代码</summary>
+    /// <summary>
+    /// 销售镜种代码
+    /// </summary>
     public string SalesLensCode { get; set; } = string.Empty;
 
-    /// <summary>客人镜种代码(可空)</summary>
+    /// <summary>
+    /// 客人镜种代码(可空)
+    /// </summary>
     public string? CustomerLensCode { get; set; }
 
-    /// <summary>包装信息(可空)</summary>
+    /// <summary>
+    /// 包装信息(可空)
+    /// </summary>
     public string? PacketInfo { get; set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; set; }
 
-    /// <summary>产品明细列表</summary>
+    /// <summary>
+    /// 产品明细列表
+    /// </summary>
     public List<ExternalProductDetailRequest> ProductDetails { get; set; } = [];
 }

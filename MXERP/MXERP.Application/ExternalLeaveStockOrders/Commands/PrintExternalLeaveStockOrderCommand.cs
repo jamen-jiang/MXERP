@@ -21,7 +21,9 @@ public sealed class PrintExternalLeaveStockOrderCommand : ICommand
         Id = id;
     }
 
-    /// <summary>外部出库单Id</summary>
+    /// <summary>
+    /// 外部出库单Id
+    /// </summary>
     public long Id { get; private set; }
 }
 

@@ -88,8 +88,6 @@ public sealed class SkuInfoService : ISkuInfoService
             return null;
         }
 
-        ExcelUtils.ApplyCalibriFont(workbook);
-
         return await GenerateEndProductSheetInternalAsync(workbook, skuInfos, degreesType, spu.Skus, spu.Code, true, qtyType, cancellationToken);
     }
 
@@ -104,8 +102,6 @@ public sealed class SkuInfoService : ISkuInfoService
         QtyTypeEnum? qtyType,
         CancellationToken cancellationToken = default)
     {
-        ExcelUtils.ApplyCalibriFont(workbook);
-
         long? effectiveSalesSpuId = spuId is not null ? null : (salesSpuId ?? FirstSalesSpuId(skuInfos));
         long? effectiveSpuId = salesSpuId is not null ? null : (spuId ?? FirstSpuId(skuInfos));
         SpuSummaryDto spu = await GetSpuAsync(effectiveSalesSpuId, effectiveSpuId, cancellationToken);
@@ -141,7 +137,6 @@ public sealed class SkuInfoService : ISkuInfoService
         QtyTypeEnum? qtyType,
         CancellationToken cancellationToken = default)
     {
-        ExcelUtils.ApplyCalibriFont(workbook);
         List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdListAsync(spuIds, cancellationToken);
         List<IXLWorksheet> sheets = [];
 
@@ -168,7 +163,6 @@ public sealed class SkuInfoService : ISkuInfoService
         QtyTypeEnum? qtyType,
         CancellationToken cancellationToken = default)
     {
-        ExcelUtils.ApplyCalibriFont(workbook);
         List<SkuRangeDto> skus = await _skuQueryService.GetListBySalesSpuIdListAsync(salesSpuIds, cancellationToken);
         List<IXLWorksheet> sheets = [];
 
@@ -197,8 +191,6 @@ public sealed class SkuInfoService : ISkuInfoService
         int beginRow,
         CancellationToken cancellationToken = default)
     {
-        ExcelUtils.ApplyCalibriFont(workbook);
-
         long targetSpuId = spuId ?? skuInfos[0].SpuId ?? 0L;
         List<SkuRangeDto> skus = salesSpuId is not null
             ? await _skuQueryService.GetListBySalesSpuIdsAsync(salesSpuId.Value, cancellationToken)
@@ -293,8 +285,6 @@ public sealed class SkuInfoService : ISkuInfoService
         CancellationToken cancellationToken = default)
     {
         List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdListAsync(spuIds, cancellationToken);
-        ExcelUtils.ApplyCalibriFont(workbook);
-
         List<SemiKey> distinctKeys = skus
             .Select(x => new SemiKey(x.SpuCode ?? string.Empty, Str(GetAttribute(x.KeyAttributes, "EyeType")), ToInt(GetAttribute(x.KeyAttributes, "Diameter")), ToInt(GetAttribute(x.KeyAttributes, "Base")), ToInt(GetAttribute(x.KeyAttributes, "Add"))))
             .Distinct()
@@ -521,8 +511,6 @@ public sealed class SkuInfoService : ISkuInfoService
 
         // 4. 建 sheet
         IXLWorksheet sheet = workbook.Worksheets.Add(ExcelUtils.SafeSheetName(workbook, (sheetName ?? string.Empty) + degrees));
-        sheet.Style.Font.FontName = ExcelUtils.DefaultFontName;
-
         // 5. 行标题: A 列从第 3 行起, 末行 Total
         int rowIndex = 3;
 
@@ -614,8 +602,6 @@ public sealed class SkuInfoService : ISkuInfoService
         bool includeSpuCode)
     {
         IXLWorksheet sheet = workbook.Worksheets.Add(ExcelUtils.SafeSheetName(workbook, string.IsNullOrWhiteSpace(sheetName) ? "Sheet" : sheetName));
-        sheet.Style.Font.FontName = ExcelUtils.DefaultFontName;
-
         List<SemiColumn> columns = BuildSemiColumns(includeCustomerOrderCode, includeSpuCode);
         int headerRow = Math.Max(1, beginRow);
 

@@ -28,13 +28,19 @@ namespace MXERP.Infrastructure.BulkOrders;
 [ScopedService]
 public sealed class BulkOrderQueryService : IBulkOrderQueryService
 {
-    /// <summary>分组过滤时排除的公司Id(与 Java mapper 一致)</summary>
+    /// <summary>
+    /// 分组过滤时排除的公司Id(与 Java mapper 一致)
+    /// </summary>
     private const long GroupExcludedCompanyId = 349;
 
-    /// <summary>其它分组标识(与 Java mapper 一致)</summary>
+    /// <summary>
+    /// 其它分组标识(与 Java mapper 一致)
+    /// </summary>
     private const string OtherGroup = "Other";
 
-    /// <summary>分配判定容差(与 Java mapper 的 0.000000001 一致)</summary>
+    /// <summary>
+    /// 分配判定容差(与 Java mapper 的 0.000000001 一致)
+    /// </summary>
     private const double AssignEpsilon = 0.000000001;
 
     private readonly IReadOnlyRepository<BulkOrder> _bulkOrderRepository;
@@ -113,6 +119,21 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
         if (row is null)
         {
             throw new ApiException("批量订单不存在!");
+        }
+
+        BulkOrderDto dto = ToDto(row);
+        await FillDetailsAsync([dto], cancellationToken);
+        return dto;
+    }
+
+    /// <inheritdoc />
+    public async Task<BulkOrderDto?> FindByIdAsync(long id, CancellationToken cancellationToken = default)
+    {
+        IQueryable<BulkOrderRow> orderQueryable = await BuildOrderQueryableAsync(cancellationToken);
+        BulkOrderRow? row = await orderQueryable.FirstOrDefaultAsync(x => x.BulkOrder.Id == id, cancellationToken);
+        if (row is null)
+        {
+            return null;
         }
 
         BulkOrderDto dto = ToDto(row);
@@ -682,15 +703,15 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
             LeaveStockQty = order.LeaveStockQty,
             OweQty = oweQty,
             Status = order.Status,
-            PassedBy = order.PassedBy,
-            PassedByName = order.PassedByName,
-            PassedOn = order.PassedOn,
-            FinishedBy = order.FinishedBy,
-            FinishedByName = order.FinishedByName,
-            FinishedOn = order.FinishedOn,
-            CanceledBy = order.CanceledBy,
-            CanceledByName = order.CanceledByName,
-            CanceledOn = order.CanceledOn,
+            PasserId = order.PasserId,
+            Passer = order.Passer,
+            PassedTime = order.PassedTime,
+            FinisherId = order.FinisherId,
+            Finisher = order.Finisher,
+            FinishedTime = order.FinishedTime,
+            CancelerId = order.CancelerId,
+            Canceler = order.Canceler,
+            CanceledTime = order.CanceledTime,
             Remark = order.Remark,
             CreatorId = order.CreatorId,
             Creator = order.Creator,

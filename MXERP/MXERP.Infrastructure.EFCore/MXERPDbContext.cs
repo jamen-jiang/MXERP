@@ -66,6 +66,7 @@ using MXERP.Domain.Users;
 using MXERP.Domain.Warehouses;
 using MXERP.Domain.Works;
 using MXERP.Domain.WorkSteps;
+using MXERP.Infrastructure.EFCore.Configurations;
 using Snow.EntityFrameworkCore;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 
@@ -617,6 +618,9 @@ public class MXERPDbContext : SnowDbContext
     protected override void ConfigureByConvention(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MXERPDbContext).Assembly);
+
+        // 审计列口径统一在此套用(与下面的枚举转换同址): 各实体的 Configurations 不重复声明
+        AuditColumnsConfiguration.Apply(modelBuilder);
 
         // 枚举一律按字符串入库(与既有列类型保持一致), 无需逐个配置写 HasConversion。
         foreach (IMutableEntityType entityType in modelBuilder.Model.GetEntityTypes())

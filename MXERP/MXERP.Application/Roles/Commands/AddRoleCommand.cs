@@ -6,7 +6,9 @@ namespace MXERP.Application.Roles.Commands;
 /// <summary>
 /// 添加角色命令: 返回新角色Id(对应 Java 的 AddRoleCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyRoleCommand extends AddRoleCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyRoleCommand extends AddRoleCommand。
+/// </remarks>
 public class AddRoleCommand : ICommand<long>
 {
     /// <summary>

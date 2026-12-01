@@ -14,9 +14,10 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
     {
         builder.ToTable("AuditLog");
 
-        builder.Property(x => x.EntityType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Action).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.EntityType).HasMaxLength(50);
+        builder.Property(x => x.EntityId);
+        builder.Property(x => x.Action).HasMaxLength(50);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.EntityType).HasDatabaseName("IX_AuditLog_EntityType");
         builder.HasIndex(x => x.EntityId).HasDatabaseName("IX_AuditLog_EntityId");

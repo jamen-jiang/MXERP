@@ -14,18 +14,18 @@ public sealed class SkuConfiguration : IEntityTypeConfiguration<Sku>
     {
         builder.ToTable("Sku");
 
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.AttributesSignature).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Opc).HasMaxLength(100);
-        builder.Property(x => x.PurchasePrice).HasPrecision(18, 2);
-        builder.Property(x => x.CurrencyId);
-        builder.Property(x => x.UnitId);
-        builder.Property(x => x.TaxRateId);
-        builder.Property(x => x.Disabled).IsRequired();
-        builder.Property(x => x.Moq).HasPrecision(18, 2);
-        builder.Property(x => x.KeyAttributes).HasSortedDictionaryJsonConversion().HasColumnName("KeyAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.AttributesSignature).HasMaxLength(100);
+        builder.Property(x => x.Opc).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.PurchasePrice).HasPrecision(18, 2).IsRequired(false);
+        builder.Property(x => x.CurrencyId).IsRequired(false);
+        builder.Property(x => x.UnitId).IsRequired(false);
+        builder.Property(x => x.TaxRateId).IsRequired(false);
+        builder.Property(x => x.Disabled);
+        builder.Property(x => x.Moq).HasPrecision(18, 2).IsRequired(false);
+        builder.Property(x => x.KeyAttributes).HasSortedDictionaryJsonConversion().HasColumnName("KeyAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_Sku_ProductType");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_Sku_SpuId");

@@ -85,7 +85,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
             cancellationToken);
 
         return await projected
-            .OrderByDescending(x => x.FinishedOn)
+            .OrderByDescending(x => x.FinishedTime)
             .ToListAsync(cancellationToken);
     }
 
@@ -110,9 +110,9 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
                 .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
                 .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
                 .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-                .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.FinishedByName != null && x.FinishedByName.Contains(createdByName!))
-                .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedOn >= query.CreatedOnStart)
-                .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedOn <= query.CreatedOnEnd),
+                .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.Finisher != null && x.Finisher.Contains(createdByName!))
+                .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedTime >= query.CreatedOnStart)
+                .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedTime <= query.CreatedOnEnd),
             cancellationToken);
 
         if (query.SupplierId.HasValue)
@@ -124,7 +124,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
         int totalCount = await projected.CountAsync(cancellationToken);
 
         List<StockActionLogDto> items = await projected
-            .OrderByDescending(x => x.FinishedOn)
+            .OrderByDescending(x => x.FinishedTime)
             .PageBy(query)
             .ToListAsync(cancellationToken);
 
@@ -228,9 +228,9 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
                    SkuAttributes = log.SkuAttributes,
                    SpuAttributes = spu == null ? null : spu.Attributes,
                    Remark = log.Remark,
-                   FinishedBy = log.FinishedBy,
-                   FinishedByName = log.FinishedByName,
-                   FinishedOn = log.FinishedOn,
+                   FinisherId = log.FinisherId,
+                   Finisher = log.Finisher,
+                   FinishedTime = log.FinishedTime,
                    DegreesType = log.DegreesType,
                };
     }

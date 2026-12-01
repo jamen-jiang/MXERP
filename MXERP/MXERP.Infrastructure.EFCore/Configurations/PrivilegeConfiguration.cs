@@ -14,11 +14,11 @@ public sealed class PrivilegeConfiguration : IEntityTypeConfiguration<Privilege>
     {
         builder.ToTable("Privilege");
 
-        builder.Property(x => x.Master).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.MasterValue).IsRequired();
-        builder.Property(x => x.Access).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.AccessValue).IsRequired();
-        builder.Property(x => x.Operation).IsRequired();
+        builder.Property(x => x.Master).HasMaxLength(50);
+        builder.Property(x => x.MasterValue);
+        builder.Property(x => x.Access).HasMaxLength(50);
+        builder.Property(x => x.AccessValue);
+        builder.Property(x => x.Operation);
 
         builder.HasIndex(x => x.Master).HasDatabaseName("IX_Privilege_Master");
         builder.HasIndex(x => x.MasterValue).HasDatabaseName("IX_Privilege_MasterValue");

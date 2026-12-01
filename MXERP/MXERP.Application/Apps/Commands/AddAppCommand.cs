@@ -6,7 +6,9 @@ namespace MXERP.Application.Apps.Commands;
 /// <summary>
 /// 添加应用命令: 返回新应用Id(对应 Java 的 AddAppCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyAppCommand extends AddAppCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyAppCommand extends AddAppCommand。
+/// </remarks>
 public class AddAppCommand : ICommand<long>
 {
     /// <summary>

@@ -8,7 +8,9 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
 /// <summary>
 /// 查询申购单关联的出库计划与采购计划
 /// </summary>
-/// <remarks>对应 Java 侧 GetPurchaseRequisitionOrderPlanByIdQuery。</remarks>
+/// <remarks>
+/// 对应 Java 侧 GetPurchaseRequisitionOrderPlanByIdQuery。
+/// </remarks>
 public sealed class GetPurchaseRequisitionOrderPlanByIdQuery : IQuery<PurchaseRequisitionOrderPlanDto>
 {
     /// <summary>
@@ -29,7 +31,9 @@ public sealed class GetPurchaseRequisitionOrderPlanByIdQuery : IQuery<PurchaseRe
 /// <summary>
 /// 申购单关联计划
 /// </summary>
-/// <remarks>对应 Java 侧 common/contract/PlanResponse。</remarks>
+/// <remarks>
+/// 对应 Java 侧 common/contract/PlanResponse。
+/// </remarks>
 public sealed class PurchaseRequisitionOrderPlanDto
 {
     /// <summary>

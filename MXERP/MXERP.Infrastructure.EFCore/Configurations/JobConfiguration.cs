@@ -13,12 +13,12 @@ public sealed class JobConfiguration : IEntityTypeConfiguration<Job>
     public void Configure(EntityTypeBuilder<Job> builder)
     {
         builder.ToTable("Job");
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.BeanName).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.MethodName).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Cron).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Remark).HasMaxLength(500);
-        builder.Property(x => x.IsEnable).IsRequired();
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.BeanName).HasMaxLength(100);
+        builder.Property(x => x.MethodName).HasMaxLength(100);
+        builder.Property(x => x.Cron).HasMaxLength(100);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.IsEnable);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Job_Name");
     }

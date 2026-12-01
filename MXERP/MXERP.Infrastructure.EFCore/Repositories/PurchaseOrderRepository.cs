@@ -38,6 +38,15 @@ public class PurchaseOrderRepository : EfCoreRepository<MXERPDbContext, Purchase
     }
 
     /// <inheritdoc />
+    public async Task<PurchaseOrder?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Include(x => x.PurchaseOrderItems)
+            .ThenInclude(x => x.PurchaseOrderRelations)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<PurchaseOrder?> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())

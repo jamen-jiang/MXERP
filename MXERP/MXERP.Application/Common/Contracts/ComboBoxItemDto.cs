@@ -5,7 +5,9 @@ namespace MXERP.Application.Common.Contracts;
 /// <summary>
 /// 下拉框项响应(对应 Java 的 ComboBoxItemResponse)
 /// </summary>
-/// <remarks>与 Java 的 ComboBoxItemResponse 字段一致。</remarks>
+/// <remarks>
+/// 与 Java 的 ComboBoxItemResponse 字段一致。
+/// </remarks>
 public sealed class ComboBoxItemDto
 {
     /// <summary>

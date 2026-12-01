@@ -670,7 +670,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private async Task<Dictionary<string, double>> GetChangeMapAsync(long? spuId, DateTime? date, CancellationToken cancellationToken)
     {
-        // 与 Java 保持一致: date 为空时 MyBatis 生成 "FinishedOn >= NULL", 结果集为空
+        // 与 Java 保持一致: date 为空时 MyBatis 生成 "FinishedTime >= NULL", 结果集为空
         if (date is null)
         {
             return [];
@@ -679,7 +679,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
             .AsNoTracking()
-            .Where(x => x.ProductType == EndProductType && x.FinishedOn >= date.Value);
+            .Where(x => x.ProductType == EndProductType && x.FinishedTime >= date.Value);
 
         if (spuId is not null)
         {
@@ -723,8 +723,8 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
             .AsNoTracking()
             .Where(x => x.ProductType == EndProductType
-                && x.FinishedOn >= query.CreatedOnStart.Value
-                && x.FinishedOn <= query.CreatedOnEnd.Value);
+                && x.FinishedTime >= query.CreatedOnStart.Value
+                && x.FinishedTime <= query.CreatedOnEnd.Value);
 
         if (query.SpuId is not null)
         {
@@ -825,7 +825,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                 .AsNoTracking()
                 .Where(x => x.ProductType == EndProductType
                     && x.SpuId == targetSpuId
-                    && x.FinishedOn >= date.Value);
+                    && x.FinishedTime >= date.Value);
 
             if (!string.IsNullOrEmpty(degreesType))
             {
@@ -908,8 +908,8 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
             .AsNoTracking()
             .Where(x => x.ProductType == EndProductType
-                && x.FinishedOn >= query.CreatedOnStart.Value
-                && x.FinishedOn <= query.CreatedOnEnd.Value);
+                && x.FinishedTime >= query.CreatedOnStart.Value
+                && x.FinishedTime <= query.CreatedOnEnd.Value);
 
         if (query.SpuId is not null)
         {

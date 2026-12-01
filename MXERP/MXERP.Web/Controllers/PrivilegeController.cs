@@ -4,14 +4,17 @@ using MXERP.Application.Privileges.Commands;
 using MXERP.Application.Privileges.Queries;
 using MXERP.Web.Filters;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 权限管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 PrivilegeController 一一对应。</remarks>
-[Tags("权限管理", "权限查询与变更")]
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 PrivilegeController 一一对应。
+/// </remarks>
+[Tags("权限管理")]
 public sealed class PrivilegeController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -35,6 +38,7 @@ public sealed class PrivilegeController : ApiControllerBase
     /// <returns>权限列表</returns>
     [EndpointSummary("获取权限列表")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<PrivilegeDto>> GetPrivileges([FromQuery] GetPrivilegesByMasterQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -47,6 +51,7 @@ public sealed class PrivilegeController : ApiControllerBase
     /// <returns>表示变更过程的任务</returns>
     [EndpointSummary("变更权限")]
     [HttpPost]
+    [OperationLog]
     public Task ChangePrivileges([FromBody] ChangePrivilegesCommand command)
     {
         return _commandBus.SendAsync(command);

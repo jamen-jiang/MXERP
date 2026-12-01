@@ -9,7 +9,9 @@ namespace MXERP.Application.InventoryOrders.Commands;
 /// <summary>
 /// 审核盘点单命令(对应 Java CheckInventoryOrderCommand)
 /// </summary>
-/// <remarks>Java 的 Controller 没有用它(Check 接口发的是 FinishInventoryOrderCommand), 这里保留以对齐契约。</remarks>
+/// <remarks>
+/// Java 的 Controller 没有用它(Check 接口发的是 FinishInventoryOrderCommand), 这里保留以对齐契约。
+/// </remarks>
 public sealed class CheckInventoryOrderCommand : ICommand
 {
     /// <summary>

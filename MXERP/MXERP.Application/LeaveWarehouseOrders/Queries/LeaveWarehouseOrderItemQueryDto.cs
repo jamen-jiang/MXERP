@@ -205,17 +205,17 @@ public sealed class LeaveWarehouseOrderItemQueryDto : AuditedEntityDto
     /// <summary>
     /// 打印人Id(可空)
     /// </summary>
-    public long? PrintedBy { get; set; }
+    public long? PrinterId { get; set; }
 
     /// <summary>
     /// 打印人(可空)
     /// </summary>
-    public string? PrintedByName { get; set; }
+    public string? Printer { get; set; }
 
     /// <summary>
     /// 打印时间(可空)
     /// </summary>
-    public DateTime? PrintedOn { get; set; }
+    public DateTime? PrintedTime { get; set; }
 
     /// <summary>
     /// 对账单号(计算属性: 公司代码 + "-" + 创建时间 yyMM)

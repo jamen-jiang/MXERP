@@ -13,9 +13,10 @@ public sealed class UnitConfiguration : IEntityTypeConfiguration<Unit>
     public void Configure(EntityTypeBuilder<Unit> builder)
     {
         builder.ToTable("Unit");
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Code).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Sort).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Unit_Name");
         builder.HasIndex(x => x.Sort).HasDatabaseName("IX_Unit_Sort");

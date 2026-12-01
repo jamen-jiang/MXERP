@@ -51,8 +51,8 @@ public class EmailQueryService : IEmailQueryService
             .WhereIf(!query.Subject.IsNullOrWhiteSpace(), x => x.Subject.Contains(query.Subject!))
             .WhereIf(!query.From.IsNullOrWhiteSpace(), x => x.From.Contains(query.From!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!))
-            .WhereIf(query.SendedOnStart is not null, x => x.SendedOn != null && x.SendedOn >= query.SendedOnStart)
-            .WhereIf(query.SendedOnEnd is not null, x => x.SendedOn != null && x.SendedOn <= query.SendedOnEnd)
+            .WhereIf(query.SendedTimeStart is not null, x => x.SendedTime != null && x.SendedTime >= query.SendedTimeStart)
+            .WhereIf(query.SendedTimeEnd is not null, x => x.SendedTime != null && x.SendedTime <= query.SendedTimeEnd)
             .WhereIf(query.IsSuccess is not null, x => x.IsSuccess == query.IsSuccess);
 
         // 总数要在分页之前取

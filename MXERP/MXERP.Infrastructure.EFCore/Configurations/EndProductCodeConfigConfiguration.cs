@@ -14,10 +14,10 @@ public sealed class EndProductCodeConfigConfiguration : IEntityTypeConfiguration
     {
         builder.ToTable("EndProductCodeConfig");
 
-        builder.Property(x => x.Category).IsRequired().HasMaxLength(20);
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.DegreesType).IsRequired().HasMaxLength(10);
-        builder.Property(x => x.Sort);
+        builder.Property(x => x.Category).HasMaxLength(20);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.DegreesType).HasMaxLength(10);
+        builder.Property(x => x.Sort).IsRequired(false);
 
         builder.HasIndex(x => x.Category).HasDatabaseName("IX_EndProductCodeConfig_Category");
         builder.HasIndex(x => new { x.SpuId, x.DegreesType }).IsUnique().HasDatabaseName("UX_EndProductCodeConfig_SpuId_DegreesType").HasFilter("[IsDeleted] = 0");

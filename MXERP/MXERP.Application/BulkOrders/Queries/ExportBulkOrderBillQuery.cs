@@ -33,7 +33,9 @@ public sealed class ExportBulkOrderBillQuery : IQuery<FileDto>
         Id = id;
     }
 
-    /// <summary>批量订单Id</summary>
+    /// <summary>
+    /// 批量订单Id
+    /// </summary>
     public long Id { get; set; }
 }
 
@@ -108,7 +110,6 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             rowNumber++;
         }
 
-        ExcelUtils.ApplyCalibriFont(workbook);
         ExcelUtils.AutoSetWidth(sheet);
         ExcelUtils.AutoSetBorder(sheet);
 

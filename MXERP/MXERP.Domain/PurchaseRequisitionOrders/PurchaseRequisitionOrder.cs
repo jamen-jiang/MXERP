@@ -49,51 +49,51 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// <summary>
     /// 提交人Id（可空）
     /// </summary>
-    public long? CommittedBy { get; private set; }
+    public long? CommitterId { get; private set; }
     /// <summary>
     /// 提交人名称（可空）
     /// </summary>
-    public string? CommittedByName { get; private set; }
+    public string? Committer { get; private set; }
     /// <summary>
     /// 提交时间（可空）
     /// </summary>
-    public DateTime? CommittedOn { get; private set; }
+    public DateTime? CommittedTime { get; private set; }
     /// <summary>
     /// 审核人Id（可空）
     /// </summary>
-    public long? CheckedBy { get; private set; }
+    public long? CheckerId { get; private set; }
     /// <summary>
     /// 审核人名称（可空）
     /// </summary>
-    public string? CheckedByName { get; private set; }
+    public string? Checker { get; private set; }
     /// <summary>
     /// 审核时间（可空）
     /// </summary>
-    public DateTime? CheckedOn { get; private set; }
+    public DateTime? CheckedTime { get; private set; }
     /// <summary>
     /// 完成人Id（可空）
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
     /// <summary>
     /// 完成人（可空）
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
     /// <summary>
     /// 完成时间（可空）
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
     /// <summary>
     /// 取消人Id（可空）
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
     /// <summary>
     /// 取消人名称（可空）
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
     /// <summary>
     /// 取消时间（可空）
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
     /// <summary>
     /// 申购单项列表
     /// </summary>
@@ -249,9 +249,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
             throw new UserFriendlyException("申购单" + Number + "当前状态不允许提交!");
         }
 
-        CommittedBy = userId;
-        CommittedByName = name;
-        CommittedOn = DateTime.Now;
+        CommitterId = userId;
+        Committer = name;
+        CommittedTime = DateTime.Now;
         Status = nameof(PurchaseRequisitionOrderStatusEnum.PendingApproval);
         AddDomainEvent(new PurchaseRequisitionOrderCommittedEvent(this));
         Audit(nameof(AuditActionEnum.Commit));
@@ -262,9 +262,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// </summary>
     internal void UnCommit()
     {
-        CommittedBy = null;
-        CommittedByName = null;
-        CommittedOn = null;
+        CommitterId = null;
+        Committer = null;
+        CommittedTime = null;
         Status = nameof(PurchaseRequisitionOrderStatusEnum.Pending);
         Audit(nameof(AuditActionEnum.UnCommit));
     }
@@ -283,9 +283,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
         }
 
         Status = nameof(PurchaseRequisitionOrderStatusEnum.Canceled);
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Audit(nameof(AuditActionEnum.Cancel), remark);
     }
 
@@ -308,9 +308,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
         }
 
         Status = nameof(PurchaseRequisitionOrderStatusEnum.Delivery);
-        CheckedBy = userId;
-        CheckedByName = name;
-        CheckedOn = DateTime.Now;
+        CheckerId = userId;
+        Checker = name;
+        CheckedTime = DateTime.Now;
         AddDomainEvent(new PurchaseRequisitionOrderPurchaseCheckedEvent(this));
         Audit(nameof(AuditActionEnum.Check));
     }

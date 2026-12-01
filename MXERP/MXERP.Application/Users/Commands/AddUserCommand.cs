@@ -6,7 +6,9 @@ namespace MXERP.Application.Users.Commands;
 /// <summary>
 /// 添加用户命令: 返回新用户Id(对应 Java 的 AddUserCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyUserCommand extends AddUserCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyUserCommand extends AddUserCommand。
+/// </remarks>
 public class AddUserCommand : ICommand<long>
 {
     /// <summary>

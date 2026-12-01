@@ -14,10 +14,10 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
     {
         builder.ToTable("Post");
 
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.DepartmentId).IsRequired();
-        builder.Property(x => x.RankId).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.DepartmentId);
+        builder.Property(x => x.RankId);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Post_Name");
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_Post_DepartmentId");

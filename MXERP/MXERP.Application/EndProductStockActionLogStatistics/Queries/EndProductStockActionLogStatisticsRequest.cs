@@ -5,7 +5,9 @@ namespace MXERP.Application.EndProductStockActionLogStatistics.Queries;
 /// <summary>
 /// 成品出入库记录统计请求基类
 /// </summary>
-/// <remarks>对应 Java 侧 EndProductStockActionLogStatisticsRequest。</remarks>
+/// <remarks>
+/// 对应 Java 侧 EndProductStockActionLogStatisticsRequest。
+/// </remarks>
 public class EndProductStockActionLogStatisticsRequest : PagedResultRequestDto
 {
     /// <summary>

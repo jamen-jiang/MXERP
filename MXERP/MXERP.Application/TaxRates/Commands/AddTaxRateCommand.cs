@@ -6,7 +6,9 @@ namespace MXERP.Application.TaxRates.Commands;
 /// <summary>
 /// 添加税率命令: 返回新税率Id(对应 Java 的 AddTaxRateCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyTaxRateCommand extends AddTaxRateCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyTaxRateCommand extends AddTaxRateCommand。
+/// </remarks>
 public class AddTaxRateCommand : ICommand<long>
 {
     /// <summary>

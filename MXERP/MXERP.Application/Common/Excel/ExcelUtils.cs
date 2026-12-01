@@ -28,23 +28,6 @@ public static class ExcelUtils
     public const int MaxSheetNameLength = 28;
 
     /// <summary>
-    /// 默认字体
-    /// </summary>
-    public const string DefaultFontName = "Calibri";
-
-    /// <summary>
-    /// 全工作簿统一字体: 对应 Java 侧 ExcelUtils.applyCalibriFont
-    /// </summary>
-    /// <param name="workbook">工作簿</param>
-    public static void ApplyCalibriFont(XLWorkbook workbook)
-    {
-        foreach (IXLWorksheet sheet in workbook.Worksheets)
-        {
-            sheet.Style.Font.FontName = DefaultFontName;
-        }
-    }
-
-    /// <summary>
     /// 把工作簿写成字节流: 对应 Java 侧 ExcelUtils.toBytes
     /// </summary>
     /// <param name="workbook">工作簿</param>
@@ -56,8 +39,6 @@ public static class ExcelUtils
         {
             workbook.Worksheets.Add("Sheet");
         }
-
-        ApplyCalibriFont(workbook);
 
         using var buffer = new MemoryStream();
         workbook.SaveAs(buffer);
@@ -217,7 +198,6 @@ public static class ExcelUtils
         IReadOnlyList<Dictionary<string, object?>> rows)
     {
         IXLWorksheet sheet = workbook.Worksheets.Add(SafeSheetName(workbook, sheetName));
-        sheet.Style.Font.FontName = DefaultFontName;
 
         // 表头: 加粗 + 居中 + 自动换行, 行高 24
         for (int index = 0; index < headers.Count; index++)

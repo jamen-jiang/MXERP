@@ -90,39 +90,39 @@ public class LeaveStockBatch : OrderAggregateRoot
     /// <summary>
     /// 打印人Id（可空）
     /// </summary>
-    public long? PrintedBy { get; private set; }
+    public long? PrinterId { get; private set; }
     /// <summary>
     /// 打印人（可空）
     /// </summary>
-    public string? PrintedByName { get; private set; }
+    public string? Printer { get; private set; }
     /// <summary>
     /// 打印时间（可空）
     /// </summary>
-    public DateTime? PrintedOn { get; private set; }
+    public DateTime? PrintedTime { get; private set; }
     /// <summary>
     /// 完成人Id（可空）
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
     /// <summary>
     /// 完成人（可空）
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
     /// <summary>
     /// 完成时间（可空）
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
     /// <summary>
     /// 取消人Id（可空）
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
     /// <summary>
     /// 取消人（可空）
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
     /// <summary>
     /// 取消时间（可空）
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
     /// <summary>
     /// 备注（可空）
     /// </summary>
@@ -265,9 +265,9 @@ public class LeaveStockBatch : OrderAggregateRoot
             throw new UserFriendlyException("出库批次" + Number + "已出库,不允许取消!");
         }
 
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Status = nameof(LeaveStockBatchStatusEnum.Canceled);
         AddDomainEvent(new LeaveStockBatchCanceledEvent(this));
         Audit(nameof(AuditActionEnum.Cancel), remark);
@@ -286,9 +286,9 @@ public class LeaveStockBatch : OrderAggregateRoot
         }
 
         IsPrinted = true;
-        PrintedBy = userId;
-        PrintedByName = name;
-        PrintedOn = DateTime.Now;
+        PrinterId = userId;
+        Printer = name;
+        PrintedTime = DateTime.Now;
         Audit(nameof(AuditActionEnum.Print));
     }
 
@@ -535,9 +535,9 @@ public class LeaveStockBatch : OrderAggregateRoot
     internal void Finish(long userId, string name)
     {
         Status = nameof(LeaveStockBatchStatusEnum.Finished);
-        FinishedBy = userId;
-        FinishedByName = name;
-        FinishedOn = DateTime.Now;
+        FinisherId = userId;
+        Finisher = name;
+        FinishedTime = DateTime.Now;
         if (!HasDomainEvent<LeaveStockBatchFinishedEvent>())
         {
             AddDomainEvent(new LeaveStockBatchFinishedEvent(this));
@@ -550,9 +550,9 @@ public class LeaveStockBatch : OrderAggregateRoot
     internal void UnFinish()
     {
         Status = nameof(LeaveStockBatchStatusEnum.Pending);
-        FinishedBy = null;
-        FinishedByName = null;
-        FinishedOn = null;
+        FinisherId = null;
+        Finisher = null;
+        FinishedTime = null;
         if (!HasDomainEvent<LeaveStockBatchUnFinishedEvent>())
         {
             AddDomainEvent(new LeaveStockBatchUnFinishedEvent(this));

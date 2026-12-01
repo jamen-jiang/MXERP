@@ -29,7 +29,8 @@ public sealed class HangfireBackgroundJob : IBackgroundJob
     /// <inheritdoc />
     public void ScheduleRecurring(string id, string cron, string beanName, string methodName)
     {
-        _scheduler.ScheduleRecurring<JobInvoker>(id, cron, x => x.Invoke(beanName, methodName));
+        // 时区必须显式给: Snow 的调度默认 UTC, 而 Job 表里的 cron 是按服务器本地时间配的(沿用 Java 侧 Spring cron 语义)。
+        _scheduler.ScheduleRecurring<JobInvoker>(id, cron, x => x.Invoke(beanName, methodName), TimeZoneInfo.Local);
     }
 
     /// <inheritdoc />

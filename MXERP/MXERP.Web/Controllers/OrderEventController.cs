@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -38,6 +39,7 @@ public sealed class OrderEventController : ApiControllerBase
     [EndpointSummary("查询订单事件分页列表")]
     [Permission("System_OrderEvent_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<OrderEventDto>> Query([FromQuery] GetPageOrderEventsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,6 +53,7 @@ public sealed class OrderEventController : ApiControllerBase
     [EndpointSummary("按Id查询订单事件详情")]
     [Permission("System_OrderEvent_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<OrderEventDto> Detail([FromQuery] GetOrderEventByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +67,7 @@ public sealed class OrderEventController : ApiControllerBase
     [EndpointSummary("新增订单事件")]
     [Permission("System_OrderEvent_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddOrderEventCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -77,6 +81,7 @@ public sealed class OrderEventController : ApiControllerBase
     [EndpointSummary("修改订单事件")]
     [Permission("System_OrderEvent_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyOrderEventCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -90,6 +95,7 @@ public sealed class OrderEventController : ApiControllerBase
     [EndpointSummary("删除订单事件")]
     [Permission("System_OrderEvent_Remove")]
     [HttpDelete]
+    [OperationLog]
     public Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         return _commandBus.SendAsync(new RemoveOrderEventCommand(ids));

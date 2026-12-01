@@ -14,11 +14,11 @@ public sealed class CompanyContactConfiguration : IEntityTypeConfiguration<Compa
     {
         builder.ToTable("CompanyContact");
 
-        builder.Property(x => x.CompanyId);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Telephone).HasMaxLength(50);
-        builder.Property(x => x.Area).HasMaxLength(50);
-        builder.Property(x => x.Address).HasMaxLength(800);
+        builder.Property(x => x.CompanyId).IsRequired(false);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.Telephone).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Area).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Address).HasMaxLength(800).IsRequired(false);
 
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_CompanyContact_CompanyId");
     }

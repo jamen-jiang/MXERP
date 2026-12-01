@@ -13,7 +13,9 @@ public sealed class GetCurrentUserQuery : IQuery<UserDto?>
 /// <summary>
 /// 查询当前登录用户详情处理器
 /// </summary>
-/// <remarks>对应 Java 侧 GetCurrentUserQueryHandler: 从 ICurrentUser 取用户Id, 再走用户查询服务。用户已被删时返回 null。</remarks>
+/// <remarks>
+/// 对应 Java 侧 GetCurrentUserQueryHandler: 从 ICurrentUser 取用户Id, 再走用户查询服务。用户已被删时返回 null。
+/// </remarks>
 public sealed class GetCurrentUserQueryHandler : IQueryHandler<GetCurrentUserQuery, UserDto?>
 {
     private readonly IUserQueryService _queryService;

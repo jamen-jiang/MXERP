@@ -11,7 +11,9 @@ namespace MXERP.Application.BulkOrders.Commands;
 /// <summary>
 /// 新增批量订单命令(对应 Java AddBulkOrderCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id。
+/// </remarks>
 public class AddBulkOrderCommand : ICommand<string>
 {
     /// <summary>
@@ -50,37 +52,59 @@ public class AddBulkOrderCommand : ICommand<string>
         BulkOrderItems = bulkOrderItems ?? [];
     }
 
-    /// <summary>产品类型</summary>
+    /// <summary>
+    /// 产品类型
+    /// </summary>
     public string ProductType { get; set; } = string.Empty;
 
-    /// <summary>门店Id</summary>
+    /// <summary>
+    /// 门店Id
+    /// </summary>
     public long StoreId { get; set; }
 
-    /// <summary>公司Id</summary>
+    /// <summary>
+    /// 公司Id
+    /// </summary>
     public long CompanyId { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string CustomerOrderNumber { get; set; } = string.Empty;
 
-    /// <summary>客户PO号(可空)</summary>
+    /// <summary>
+    /// 客户PO号(可空)
+    /// </summary>
     public string? CustomerPONumber { get; set; }
 
-    /// <summary>公司订单编号(可空)</summary>
+    /// <summary>
+    /// 公司订单编号(可空)
+    /// </summary>
     public string? OrderRef { get; set; }
 
-    /// <summary>客户流水号(可空)</summary>
+    /// <summary>
+    /// 客户流水号(可空)
+    /// </summary>
     public string? CustomerSerialNumber { get; set; }
 
-    /// <summary>运输方式(可空)</summary>
+    /// <summary>
+    /// 运输方式(可空)
+    /// </summary>
     public string? TransportWay { get; set; }
 
-    /// <summary>预出货时间(可空)</summary>
+    /// <summary>
+    /// 预出货时间(可空)
+    /// </summary>
     public DateTime? DeliveryOn { get; set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; set; }
 
-    /// <summary>批量订单项列表</summary>
+    /// <summary>
+    /// 批量订单项列表
+    /// </summary>
     public List<BulkOrderItemPayload> BulkOrderItems { get; set; } = [];
 }
 

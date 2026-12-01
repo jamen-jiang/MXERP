@@ -55,7 +55,7 @@ public sealed class EmailDto : AuditedEntityDto
     /// <summary>
     /// 发送时间(可空)
     /// </summary>
-    public DateTime? SendedOn { get; set; }
+    public DateTime? SendedTime { get; set; }
 
     /// <summary>
     /// 附件列表

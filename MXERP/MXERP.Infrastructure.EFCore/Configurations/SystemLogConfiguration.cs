@@ -14,8 +14,12 @@ public sealed class SystemLogConfiguration : IEntityTypeConfiguration<SystemLog>
     {
         builder.ToTable("SystemLog");
 
-        builder.Property(x => x.Level).HasMaxLength(50);
-        builder.Property(x => x.TimeStamp).HasColumnName("TimeStamp");
+        builder.Property(x => x.Level).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Message).IsRequired(false);
+        builder.Property(x => x.MessageTemplate).IsRequired(false);
+        builder.Property(x => x.Exception).IsRequired(false);
+        builder.Property(x => x.Properties).IsRequired(false);
+        builder.Property(x => x.TimeStamp).HasColumnName("TimeStamp").IsRequired(false);
 
         builder.HasIndex(x => x.Level).HasDatabaseName("IX_SystemLog_Level");
         builder.HasIndex(x => x.TimeStamp).HasDatabaseName("IX_SystemLog_TimeStamp");

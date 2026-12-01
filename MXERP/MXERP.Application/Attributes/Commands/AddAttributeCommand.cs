@@ -6,7 +6,9 @@ namespace MXERP.Application.Attributes.Commands;
 /// <summary>
 /// 添加属性命令: 返回新属性Id(对应 Java 的 AddAttributeCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyAttributeCommand extends AddAttributeCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyAttributeCommand extends AddAttributeCommand。
+/// </remarks>
 public class AddAttributeCommand : ICommand<long>
 {
     /// <summary>

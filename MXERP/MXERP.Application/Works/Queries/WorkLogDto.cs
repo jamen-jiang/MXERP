@@ -28,7 +28,7 @@ public sealed class WorkLogDto
     /// <summary>
     /// 处理人名称
     /// </summary>
-    public string HandlerName { get; set; } = string.Empty;
+    public string Handler { get; set; } = string.Empty;
 
     /// <summary>
     /// 审批状态
@@ -43,5 +43,5 @@ public sealed class WorkLogDto
     /// <summary>
     /// 处理时间
     /// </summary>
-    public DateTime? HandledOn { get; set; }
+    public DateTime? HandledTime { get; set; }
 }

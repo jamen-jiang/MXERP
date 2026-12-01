@@ -48,7 +48,9 @@ public class EmployeeQueryService : IEmployeeQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>Java 侧 getList 的 SQL 没有 ORDER BY, 这里也保持不加排序。</remarks>
+    /// <remarks>
+    /// Java 侧 getList 的 SQL 没有 ORDER BY, 这里也保持不加排序。
+    /// </remarks>
     public async Task<List<EmployeeDto>> GetListAsync(GetEmployeesQuery query, CancellationToken cancellationToken = default)
     {
         IQueryable<Employee> queryable = await _employeeRepository.GetQueryableAsync();

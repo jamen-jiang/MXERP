@@ -12,7 +12,9 @@ namespace MXERP.Application.Diameters.Services;
 /// <summary>
 /// 直径应用服务: 对应 Java 侧 DiameterService
 /// </summary>
-/// <remarks>只做 Excel 解析与逐行下发命令, 业务规则全在领域层与命令处理器里。</remarks>
+/// <remarks>
+/// 只做 Excel 解析与逐行下发命令, 业务规则全在领域层与命令处理器里。
+/// </remarks>
 [ScopedService]
 public sealed class DiameterService
 {

@@ -14,9 +14,9 @@ public sealed class SalesSpuRoutingConfiguration : IEntityTypeConfiguration<Sale
     {
         builder.ToTable("SalesSpuRouting");
 
-        builder.Property(x => x.SalesSpuId);
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.RoutingId).IsRequired();
+        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.RoutingId);
 
         builder.HasIndex(x => x.SalesSpuId).HasDatabaseName("IX_SalesSpuRouting_SalesSpuId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_SalesSpuRouting_SpuId");

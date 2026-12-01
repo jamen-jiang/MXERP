@@ -13,13 +13,13 @@ public sealed class WarehouseConfiguration : IEntityTypeConfiguration<Warehouse>
     public void Configure(EntityTypeBuilder<Warehouse> builder)
     {
         builder.ToTable("Warehouse");
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.Address).HasMaxLength(200);
-        builder.Property(x => x.ManageManName).HasMaxLength(20);
-        builder.Property(x => x.Telephone).HasMaxLength(20);
-        builder.Property(x => x.IsDefault).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Code).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.Address).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.ManageManName).HasMaxLength(20).IsRequired(false);
+        builder.Property(x => x.Telephone).HasMaxLength(20).IsRequired(false);
+        builder.Property(x => x.IsDefault);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Warehouse_Name");
         builder.HasIndex(x => x.IsDefault).HasDatabaseName("IX_Warehouse_IsDefault");

@@ -2,18 +2,20 @@ using MXERP.Application.Common.Commands;
 using MXERP.Application.PurchaseRequisitionOrders.Commands;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
 using MXERP.Common.Exceptions;
+using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 申购单管理
 /// </summary>
-[Tags("申购单管理", "申购单增删改查")]
+[Tags("申购单管理")]
 public sealed class PurchaseRequisitionOrderController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -38,6 +40,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("分页查询申购单")]
     [Permission("System_PurchaseRequisitionOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<PurchaseRequisitionOrderDto>> Query([FromQuery] GetPagePurchaseRequisitionOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,6 +54,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("查询申购单项列表")]
     [Permission("System_PurchaseRequisitionOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<PurchaseRequisitionOrderItemDto>> PurchaseRequisitionOrderItems([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseRequisitionOrderItemsByIdQuery(id));
@@ -64,6 +68,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("查询申购单详情")]
     [Permission("System_PurchaseRequisitionOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PurchaseRequisitionOrderDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseRequisitionOrderByIdQuery(id));
@@ -76,6 +81,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     /// <returns>关联计划</returns>
     [EndpointSummary("查询申购单关联计划")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PurchaseRequisitionOrderPlanDto> GetPlan([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseRequisitionOrderPlanByIdQuery(id));
@@ -89,6 +95,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("添加申购单")]
     [Permission("System_PurchaseRequisitionOrder_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddPurchaseRequisitionOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -102,6 +109,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("修改申购单")]
     [Permission("System_PurchaseRequisitionOrder_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyPurchaseRequisitionOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -115,6 +123,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("提交申购单")]
     [Permission("System_PurchaseRequisitionOrder_Commit")]
     [HttpPut]
+    [OperationLog]
     public async Task Commit([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -137,6 +146,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("取消申购单")]
     [Permission("System_PurchaseRequisitionOrder_Cancel")]
     [HttpPut]
+    [OperationLog]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -158,6 +168,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("申购单采购审核")]
     [Permission("System_PurchaseRequisitionOrder_PurchaseCheck")]
     [HttpPut]
+    [OperationLog]
     public async Task PurchaseCheck([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -179,6 +190,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("申购单自动分配")]
     [Permission("System_PurchaseRequisitionOrder_AutomaticAssign")]
     [HttpPut]
+    [OperationLog]
     public async Task AutomaticAssign([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -200,6 +212,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("申购单全部定制")]
     [Permission("System_PurchaseRequisitionOrder_AllCustomized")]
     [HttpPut]
+    [OperationLog]
     public async Task AllCustomized([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -221,6 +234,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("申购单手动分配")]
     [Permission("System_PurchaseRequisitionOrder_Assign")]
     [HttpPost]
+    [OperationLog]
     public Task Assign([FromBody] AssignPurchaseRequisitionOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -234,6 +248,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("由申购单生成出库批次")]
     [Permission("System_PurchaseRequisitionOrder_GenerateLeaveStockBatch")]
     [HttpPost]
+    [OperationLog]
     public Task GenerateLeaveStockBatch([FromBody] GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -247,8 +262,24 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     [EndpointSummary("由申购单生成采购批次")]
     [Permission("System_PurchaseRequisitionOrder_GeneratePurchaseBatch")]
     [HttpPost]
+    [OperationLog]
     public Task<long> GeneratePurchaseBatch([FromBody] GeneratePurchaseBatchFromPurchaseRequisitionOrderCommand command)
     {
         return _commandBus.SendAsync(command);
+    }
+
+    /// <summary>
+    /// 导出申购单打印单据
+    /// </summary>
+    /// <param name="query">导出条件</param>
+    /// <returns>FastReport 报表文件</returns>
+    [EndpointSummary("导出申购单打印单据")]
+    [HttpPost]
+    [OperationLog(false)]
+    public async Task<IActionResult> ExportBill([FromBody] ExportPurchaseRequisitionOrderBillQuery query)
+    {
+        FileDto file = await _queryBus.QueryAsync(query);
+        Response.Headers.ContentDisposition = file.ContentDisposition;
+        return File(file.Buffer, file.ContentType);
     }
 }

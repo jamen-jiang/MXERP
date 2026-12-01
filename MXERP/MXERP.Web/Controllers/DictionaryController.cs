@@ -7,6 +7,7 @@ using MXERP.Application.Dictionaries.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -40,6 +41,7 @@ public sealed class DictionaryController : ApiControllerBase
     [EndpointSummary("查询字典分页列表")]
     [Permission("System_Dictionary_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<DictionaryDto>> Query([FromQuery] GetPageDictionariesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -53,6 +55,7 @@ public sealed class DictionaryController : ApiControllerBase
     [EndpointSummary("按Id查询字典详情")]
     [Permission("System_Dictionary_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<DictionaryDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetDictionaryByIdQuery(id));
@@ -66,6 +69,7 @@ public sealed class DictionaryController : ApiControllerBase
     [EndpointSummary("字典添加")]
     [Permission("System_Dictionary_Add")]
     [HttpPost]
+    [OperationLog]
     public Task Add([FromBody] AddDictionaryCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -79,6 +83,7 @@ public sealed class DictionaryController : ApiControllerBase
     [EndpointSummary("字典修改")]
     [Permission("System_Dictionary_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyDictionaryCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -92,6 +97,7 @@ public sealed class DictionaryController : ApiControllerBase
     [EndpointSummary("字典删除")]
     [Permission("System_Dictionary_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)

@@ -9,6 +9,7 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -18,7 +19,7 @@ namespace MXERP.Web.Controllers;
 /// <para>注意 Java 侧 Add 用 POST、Modify 用 PUT, 这里保持一致。</para>
 /// <para>Java 侧 GetBasicSuppliers 挂 @Cacheable(SUPPLIERS), 四个写动作挂 @CacheEvict(SUPPLIERS), 这里同样处理。</para>
 /// </summary>
-[Tags("供应商管理", "供应商增删改查")]
+[Tags("供应商管理")]
 public sealed class SupplierController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -58,6 +59,7 @@ public sealed class SupplierController : ApiControllerBase
     [EndpointSummary("查询供应商分页列表")]
     [Permission("System_Supplier_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SupplierDto>> Query([FromQuery] GetPageSuppliersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -71,6 +73,7 @@ public sealed class SupplierController : ApiControllerBase
     [EndpointSummary("按Id查询供应商详情")]
     [Permission("System_Supplier_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<SupplierDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetSupplierByIdQuery(id));
@@ -85,6 +88,7 @@ public sealed class SupplierController : ApiControllerBase
     [Permission("System_Supplier_Add")]
     [CacheEvict(CacheConst.Suppliers)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddSupplierCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -99,6 +103,7 @@ public sealed class SupplierController : ApiControllerBase
     [Permission("System_Supplier_Modify")]
     [CacheEvict(CacheConst.Suppliers)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifySupplierCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -113,6 +118,7 @@ public sealed class SupplierController : ApiControllerBase
     [Permission("System_Supplier_Remove")]
     [CacheEvict(CacheConst.Suppliers)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -132,6 +138,7 @@ public sealed class SupplierController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [EndpointSummary("供应商导入模版导出")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportSupplierImportTemplateQuery());
@@ -150,6 +157,7 @@ public sealed class SupplierController : ApiControllerBase
     [Permission("System_Supplier_Add", "System_Supplier_Modify")]
     [CacheEvict(CacheConst.Suppliers)]
     [HttpPost]
+    [OperationLog]
     public async Task Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

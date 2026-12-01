@@ -54,39 +54,39 @@ public class BulkOrder : OrderAggregateRoot
     /// <summary>
     /// 通过人Id(可空)
     /// </summary>
-    public long? PassedBy { get; private set; }
+    public long? PasserId { get; private set; }
     /// <summary>
     /// 通过人名称(可空)
     /// </summary>
-    public string? PassedByName { get; private set; }
+    public string? Passer { get; private set; }
     /// <summary>
     /// 通过时间(可空)
     /// </summary>
-    public DateTime? PassedOn { get; private set; }
+    public DateTime? PassedTime { get; private set; }
     /// <summary>
     /// 完成人Id(可空)
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
     /// <summary>
     /// 完成人名称(可空)
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
     /// <summary>
     /// 取消人Id(可空)
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
     /// <summary>
     /// 取消人名称(可空)
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
     /// <summary>
     /// 取消时间(可空)
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
     /// <summary>
     /// 备注(可空)
     /// </summary>
@@ -273,9 +273,9 @@ public class BulkOrder : OrderAggregateRoot
             throw new UserFriendlyException("批量订单" + Number + "当前状态不允许取消!");
         }
 
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Status = nameof(BulkOrderStatusEnum.Canceled);
         AddDomainEvent(new BulkOrderCanceledEvent(this));
         Audit(nameof(AuditActionEnum.Cancel), remark);
@@ -293,9 +293,9 @@ public class BulkOrder : OrderAggregateRoot
             throw new UserFriendlyException("批量订单" + Number + "当前状态不允许完成!");
         }
 
-        FinishedBy = userId;
-        FinishedByName = name;
-        FinishedOn = DateTime.Now;
+        FinisherId = userId;
+        Finisher = name;
+        FinishedTime = DateTime.Now;
         Status = nameof(BulkOrderStatusEnum.Finished);
         Audit(nameof(AuditActionEnum.Finish));
     }

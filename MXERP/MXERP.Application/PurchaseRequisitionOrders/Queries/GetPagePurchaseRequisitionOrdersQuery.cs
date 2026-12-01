@@ -6,7 +6,9 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
 /// <summary>
 /// 分页查询申购单
 /// </summary>
-/// <remarks>对应 Java 侧 GetPagePurchaseRequisitionOrdersQuery; 流水号解析字段由查询服务内部完成, 不对外暴露。</remarks>
+/// <remarks>
+/// 对应 Java 侧 GetPagePurchaseRequisitionOrdersQuery; 流水号解析字段由查询服务内部完成, 不对外暴露。
+/// </remarks>
 public sealed class GetPagePurchaseRequisitionOrdersQuery : PagedResultRequestDto, IQuery<PagedResultDto<PurchaseRequisitionOrderDto>>
 {
     /// <summary>

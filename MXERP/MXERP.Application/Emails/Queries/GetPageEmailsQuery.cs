@@ -36,12 +36,12 @@ public sealed class GetPageEmailsQuery : PagedResultRequestDto, IQuery<PagedResu
     /// <summary>
     /// 发送开始时间(可空)
     /// </summary>
-    public DateTime? SendedOnStart { get; set; }
+    public DateTime? SendedTimeStart { get; set; }
 
     /// <summary>
     /// 发送结束时间(可空)
     /// </summary>
-    public DateTime? SendedOnEnd { get; set; }
+    public DateTime? SendedTimeEnd { get; set; }
 
     /// <summary>
     /// 是否成功(可空)

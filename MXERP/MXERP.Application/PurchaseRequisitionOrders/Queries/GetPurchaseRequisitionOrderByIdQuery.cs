@@ -6,7 +6,9 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
 /// <summary>
 /// 按Id查询申购单
 /// </summary>
-/// <remarks>对应 Java 侧 GetPurchaseRequisitionOrderByIdQuery。</remarks>
+/// <remarks>
+/// 对应 Java 侧 GetPurchaseRequisitionOrderByIdQuery。
+/// </remarks>
 public sealed class GetPurchaseRequisitionOrderByIdQuery : IQuery<PurchaseRequisitionOrderDto>
 {
     /// <summary>

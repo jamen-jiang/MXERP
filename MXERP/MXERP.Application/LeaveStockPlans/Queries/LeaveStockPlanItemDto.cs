@@ -5,7 +5,9 @@ namespace MXERP.Application.LeaveStockPlans.Queries;
 /// <summary>
 /// 出库计划项响应
 /// </summary>
-/// <remarks>对应 Java 侧 LeaveStockPlanItemResponse(extends SkuInfoResponse)。</remarks>
+/// <remarks>
+/// 对应 Java 侧 LeaveStockPlanItemResponse(extends SkuInfoResponse)。
+/// </remarks>
 public sealed class LeaveStockPlanItemDto : SkuInfoDto
 {
     /// <summary>

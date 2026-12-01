@@ -5,6 +5,7 @@ using MXERP.Application.ExpressOrderItems.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -34,6 +35,7 @@ public sealed class ExpressOrderItemController : ApiControllerBase
     [EndpointSummary("快递单项分页列表")]
     [Permission("System_ExpressOrderItem_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<ExpressOrderItemDto>> Query([FromQuery] GetPageExpressOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);

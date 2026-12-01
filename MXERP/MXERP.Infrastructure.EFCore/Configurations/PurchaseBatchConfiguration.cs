@@ -16,18 +16,31 @@ public sealed class PurchaseBatchConfiguration : IEntityTypeConfiguration<Purcha
     public void Configure(EntityTypeBuilder<PurchaseBatch> builder)
     {
         builder.ToTable("PurchaseBatch");
-        builder.Property(x => x.Number).IsRequired().HasMaxLength(30);
-        builder.Property(x => x.ProductType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.PurchaseOrderNumber).HasMaxLength(200);
-        builder.Property(x => x.RelationType).HasMaxLength(50);
-        builder.Property(x => x.RelationNumber).HasMaxLength(30);
-        builder.Property(x => x.RelationCustomerOrderNumber).HasMaxLength(100);
-        builder.Property(x => x.RelationCustomerPONumber).HasMaxLength(100);
-        builder.Property(x => x.RelationOrderRef).HasMaxLength(100);
-        builder.Property(x => x.Status).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
-        builder.Property(x => x.FinishedByName).HasMaxLength(50);
-        builder.Property(x => x.CanceledByName).HasMaxLength(50);
+        builder.Property(x => x.Number).HasMaxLength(30);
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.PurchaseOrderNumber).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.PurchasePlanId).IsRequired(false);
+        builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.RelationId).IsRequired(false);
+        builder.Property(x => x.RelationItemId).IsRequired(false);
+        builder.Property(x => x.RelationNumber).HasMaxLength(30).IsRequired(false);
+        builder.Property(x => x.RelationCustomerOrderNumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.RelationCustomerPONumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.RelationOrderRef).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.DepartmentId).IsRequired(false);
+        builder.Property(x => x.StoreId).IsRequired(false);
+        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.PurchaseQty);
+        builder.Property(x => x.LeaveStockQty);
+        builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.FinisherId).IsRequired(false);
+        builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.FinishedTime).IsRequired(false);
+        builder.Property(x => x.CancelerId).IsRequired(false);
+        builder.Property(x => x.Canceler).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CanceledTime).IsRequired(false);
 
         builder.HasMany(x => x.PurchaseBatchItems)
             .WithOne()

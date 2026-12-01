@@ -25,7 +25,9 @@ public sealed class GetInventoryOrderByIdQuery : IQuery<InventoryOrderDto?>
 /// <summary>
 /// 按Id获取盘点单处理器
 /// </summary>
-/// <remarks>与 Java 一致: 查不到返回 null, 不抛异常。</remarks>
+/// <remarks>
+/// 与 Java 一致: 查不到返回 null, 不抛异常。
+/// </remarks>
 public sealed class GetInventoryOrderByIdQueryHandler : IQueryHandler<GetInventoryOrderByIdQuery, InventoryOrderDto?>
 {
     private readonly IInventoryOrderQueryService _queryService;

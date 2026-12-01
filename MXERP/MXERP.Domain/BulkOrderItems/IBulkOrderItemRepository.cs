@@ -18,7 +18,9 @@ public interface IBulkOrderItemRepository : IRepository<BulkOrderItem>
     /// <summary>
     /// 按Id查询聚合(含销售Sku行)
     /// </summary>
-    /// <remarks>Snow 的 FindAsync 忽略 includeDetails, 集合恒为空, 这里显式 Include。</remarks>
+    /// <remarks>
+    /// Snow 的 FindAsync 忽略 includeDetails, 集合恒为空, 这里显式 Include。
+    /// </remarks>
     /// <param name="id">批量订单项Id</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>批量订单项(可空)</returns>

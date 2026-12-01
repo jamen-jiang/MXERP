@@ -8,7 +8,9 @@ namespace MXERP.Application.Companies.Commands;
 /// <summary>
 /// 导入公司命令: 不存在则新建, 存在则修改(对应 Java 的 ImportCompanyCommand)
 /// </summary>
-/// <remarks>币种用代码而非Id: Excel 里填的是币种代码, 由处理器换成Id。</remarks>
+/// <remarks>
+/// 币种用代码而非Id: Excel 里填的是币种代码, 由处理器换成Id。
+/// </remarks>
 public sealed class ImportCompanyCommand : ICommand
 {
     /// <summary>

@@ -84,7 +84,7 @@ public sealed class WorkQueryService : IWorkQueryService
                 CurrentTask = x.CurrentTask,
                 CurrentTaskAssigner = x.CurrentTaskAssigner,
                 Status = x.Status,
-                FinishedOn = x.FinishedOn,
+                FinishedTime = x.FinishedTime,
                 CreatedBy = x.CreatorId,
                 CreatedByName = x.Creator,
                 CreatedOn = x.CreationTime,
@@ -99,7 +99,7 @@ public sealed class WorkQueryService : IWorkQueryService
             List<long> workIds = [.. items.Select(x => x.Id)];
             List<WorkLog> logs = await workLogQueryable
                 .Where(x => x.WorkId != null && workIds.Contains(x.WorkId.Value))
-                .OrderByDescending(x => x.HandledOn)
+                .OrderByDescending(x => x.HandledTime)
                 .ToListAsync(cancellationToken);
 
             ILookup<long, WorkLog> lookup = logs.ToLookup(x => x.WorkId!.Value);
@@ -111,10 +111,10 @@ public sealed class WorkQueryService : IWorkQueryService
                     WorkId = log.WorkId,
                     TaskName = log.TaskName,
                     HandlerId = log.HandlerId,
-                    HandlerName = log.HandlerName,
+                    Handler = log.Handler,
                     Status = log.Status,
                     Remark = log.Remark,
-                    HandledOn = log.HandledOn,
+                    HandledTime = log.HandledTime,
                 })];
             }
         }

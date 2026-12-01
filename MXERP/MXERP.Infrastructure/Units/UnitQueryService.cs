@@ -42,7 +42,9 @@ public class UnitQueryService : IUnitQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>缓存由控制器动作上的 [Cacheable] 负责, 这里直接查库。</remarks>
+    /// <remarks>
+    /// 缓存由控制器动作上的 [Cacheable] 负责, 这里直接查库。
+    /// </remarks>
     public async Task<List<UnitDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Unit> queryable = await _unitRepository.GetQueryableAsync();

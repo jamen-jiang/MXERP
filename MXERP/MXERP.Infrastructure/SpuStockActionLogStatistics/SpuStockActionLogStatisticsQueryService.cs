@@ -371,7 +371,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? warehouseId,
         CancellationToken cancellationToken)
     {
-        // 与 Java 一致: MyBatis 生成 FinishedOn >= NULL, 结果集为空
+        // 与 Java 一致: MyBatis 生成 FinishedTime >= NULL, 结果集为空
         if (date is null)
         {
             return [];
@@ -384,7 +384,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         var rows = await (
             from a in logs
             where a.ProductType == productType
-            where a.FinishedOn >= target
+            where a.FinishedTime >= target
             where spuId == null || a.SpuId == spuId.Value
             where warehouseId == null || a.WarehouseId == warehouseId.Value
             group a by new { a.SpuId, a.WarehouseId } into g
@@ -435,8 +435,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             join co in companies on a.CompanyId equals (long?)co.Id into companyJoin
             from co in companyJoin.DefaultIfEmpty()
             where a.ProductType == query.ProductType
-            where a.FinishedOn >= start
-            where a.FinishedOn <= end
+            where a.FinishedTime >= start
+            where a.FinishedTime <= end
             where spuId == null || a.SpuId == spuId.Value
             where warehouseId == null || a.WarehouseId == warehouseId.Value
             group a by new { a.StockActionOrderType, a.BusinessType, CompanyCode = co == null ? null : co.Code, a.SpuId, a.WarehouseId } into g
@@ -491,8 +491,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             join wh in warehouses on a.WarehouseId equals (long?)wh.Id into whJoin
             from wh in whJoin.DefaultIfEmpty()
             where a.ProductType == productType
-            where a.FinishedOn >= start
-            where a.FinishedOn <= end
+            where a.FinishedTime >= start
+            where a.FinishedTime <= end
             where spuId == null || a.SpuId == spuId.Value
             where warehouseId == null || a.WarehouseId == warehouseId.Value
             select new LogSkuProjection
@@ -564,7 +564,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? warehouseId,
         CancellationToken cancellationToken)
     {
-        // 与 Java 一致: FinishedOn >= NULL 结果集为空
+        // 与 Java 一致: FinishedTime >= NULL 结果集为空
         if (date is null)
         {
             return [];
@@ -577,7 +577,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         var rows = await (
             from a in logs
             where a.ProductType == productType
-            where a.FinishedOn >= target
+            where a.FinishedTime >= target
             where spuId == null || a.SpuId == spuId.Value
             where warehouseId == null || a.WarehouseId == warehouseId.Value
             group a by new { a.SpuId, a.SkuId, a.WarehouseId } into g
@@ -1167,40 +1167,64 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// </summary>
     private sealed class LogSkuProjection
     {
-        /// <summary>产品Id</summary>
+        /// <summary>
+        /// 产品Id
+        /// </summary>
         public long? SpuId { get; set; }
 
-        /// <summary>SkuId</summary>
+        /// <summary>
+        /// SkuId
+        /// </summary>
         public long? SkuId { get; set; }
 
-        /// <summary>仓库Id</summary>
+        /// <summary>
+        /// 仓库Id
+        /// </summary>
         public long? WarehouseId { get; set; }
 
-        /// <summary>产品代码</summary>
+        /// <summary>
+        /// 产品代码
+        /// </summary>
         public string? SpuCode { get; set; }
 
-        /// <summary>产品名称</summary>
+        /// <summary>
+        /// 产品名称
+        /// </summary>
         public string? SpuName { get; set; }
 
-        /// <summary>仓库代码</summary>
+        /// <summary>
+        /// 仓库代码
+        /// </summary>
         public string? WarehouseCode { get; set; }
 
-        /// <summary>仓库名称</summary>
+        /// <summary>
+        /// 仓库名称
+        /// </summary>
         public string? WarehouseName { get; set; }
 
-        /// <summary>数量</summary>
+        /// <summary>
+        /// 数量
+        /// </summary>
         public double? Qty { get; set; }
 
-        /// <summary>Sku属性</summary>
+        /// <summary>
+        /// Sku属性
+        /// </summary>
         public SortedDictionary<string, object?>? SkuAttributes { get; set; }
 
-        /// <summary>出入库类型</summary>
+        /// <summary>
+        /// 出入库类型
+        /// </summary>
         public string? StockActionOrderType { get; set; }
 
-        /// <summary>业务类型</summary>
+        /// <summary>
+        /// 业务类型
+        /// </summary>
         public string? BusinessType { get; set; }
 
-        /// <summary>公司代码</summary>
+        /// <summary>
+        /// 公司代码
+        /// </summary>
         public string? CompanyCode { get; set; }
     }
 }

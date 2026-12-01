@@ -59,6 +59,5 @@ public sealed class FileDto
     /// <summary>
     /// 取文件名编码后的字节长度(便于排查中文名)
     /// </summary>
-    /// <returns>字节数</returns>
-    public int GetFileNameByteCount() => Encoding.UTF8.GetByteCount(FileName);
+    public int FileNameByteCount => Encoding.UTF8.GetByteCount(FileName);
 }

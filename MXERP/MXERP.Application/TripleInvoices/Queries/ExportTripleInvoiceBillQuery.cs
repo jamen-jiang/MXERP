@@ -74,8 +74,6 @@ public sealed class ExportTripleInvoiceBillQueryHandler : IQueryHandler<ExportTr
                 ?? throw new ApiException("三联发票不存在!");
 
             using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
-
             IXLWorksheet sheet = workbook.Worksheets.Add("三联发票");
 
             (string Label, string? Value)[] rows =

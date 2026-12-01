@@ -20,12 +20,12 @@ public abstract class LogAggregateRoot : DeletionAuditedAggregateRoot
     /// <summary>
     /// 开始时间
     /// </summary>
-    public DateTime StartedOn { get; protected set; }
+    public DateTime StartedTime { get; protected set; }
 
     /// <summary>
     /// 结束时间
     /// </summary>
-    public DateTime EndedOn { get; protected set; }
+    public DateTime EndedTime { get; protected set; }
 
     /// <summary>
     /// 耗时(毫秒)
@@ -90,8 +90,8 @@ public abstract class LogAggregateRoot : DeletionAuditedAggregateRoot
             UserName = userName;
         }
 
-        StartedOn = startedOn;
-        EndedOn = endedOn;
+        StartedTime = startedOn;
+        EndedTime = endedOn;
         ElapsedMilliseconds = elapsedMilliseconds;
         Request = request;
         Response = response;

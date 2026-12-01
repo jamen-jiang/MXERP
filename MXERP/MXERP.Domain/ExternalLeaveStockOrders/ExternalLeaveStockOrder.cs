@@ -130,39 +130,39 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     /// <summary>
     /// 打印人Id（可空）
     /// </summary>
-    public long? PrintedBy { get; private set; }
+    public long? PrinterId { get; private set; }
     /// <summary>
     /// 打印人（可空）
     /// </summary>
-    public string? PrintedByName { get; private set; }
+    public string? Printer { get; private set; }
     /// <summary>
     /// 打印时间（可空）
     /// </summary>
-    public DateTime? PrintedOn { get; private set; }
+    public DateTime? PrintedTime { get; private set; }
     /// <summary>
     /// 完成人Id（可空）
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
     /// <summary>
     /// 完成人名称（可空）
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
     /// <summary>
     /// 完成时间（可空）
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
     /// <summary>
     /// 取消人Id（可空）
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
     /// <summary>
     /// 取消人（可空）
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
     /// <summary>
     /// 取消时间（可空）
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
 
     /// <summary>
     /// 外部出库单跟踪列表
@@ -403,9 +403,9 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
             throw new UserFriendlyException("外部出库单" + Number + "当前状态不允许完成!");
         }
 
-        FinishedBy = userId;
-        FinishedByName = name;
-        FinishedOn = DateTime.Now;
+        FinisherId = userId;
+        Finisher = name;
+        FinishedTime = DateTime.Now;
         Status = nameof(ExternalLeaveStockOrderStatusEnum.Finished);
         Audit(nameof(AuditActionEnum.Finish));
     }
@@ -423,9 +423,9 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
             throw new UserFriendlyException("外部出库单" + Number + "当前状态不允许取消!");
         }
 
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Status = nameof(ExternalLeaveStockOrderStatusEnum.Canceled);
         AddDomainEvent(new ExternalLeaveStockOrderCanceledEvent(this));
         Audit(nameof(AuditActionEnum.Cancel), remark);
@@ -439,9 +439,9 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     public void Print(long userId, string name)
     {
         IsPrinted = true;
-        PrintedBy = userId;
-        PrintedByName = name;
-        PrintedOn = DateTime.Now;
+        PrinterId = userId;
+        Printer = name;
+        PrintedTime = DateTime.Now;
         Audit(nameof(AuditActionEnum.Print));
     }
 

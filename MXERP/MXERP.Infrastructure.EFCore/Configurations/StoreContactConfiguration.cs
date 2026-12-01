@@ -14,12 +14,12 @@ public sealed class StoreContactConfiguration : IEntityTypeConfiguration<StoreCo
     {
         builder.ToTable("StoreContact");
 
-        builder.Property(x => x.StoreId);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.CompanyId).IsRequired();
-        builder.Property(x => x.Telephone).HasMaxLength(50);
-        builder.Property(x => x.Area).HasMaxLength(50);
-        builder.Property(x => x.Address).HasMaxLength(800);
+        builder.Property(x => x.StoreId).IsRequired(false);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.Telephone).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Area).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Address).HasMaxLength(800).IsRequired(false);
 
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_StoreContact_StoreId");
     }

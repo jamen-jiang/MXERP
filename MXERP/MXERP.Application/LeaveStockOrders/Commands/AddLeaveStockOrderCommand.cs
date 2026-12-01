@@ -8,7 +8,9 @@ namespace MXERP.Application.LeaveStockOrders.Commands;
 /// <summary>
 /// 添加出库单命令(对应 Java AddLeaveStockOrderCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyLeaveStockOrderCommand extends AddLeaveStockOrderCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyLeaveStockOrderCommand extends AddLeaveStockOrderCommand。
+/// </remarks>
 public class AddLeaveStockOrderCommand : ICommand<string>
 {
     /// <summary>

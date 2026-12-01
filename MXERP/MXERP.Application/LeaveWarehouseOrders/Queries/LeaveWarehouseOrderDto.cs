@@ -136,17 +136,17 @@ public sealed class LeaveWarehouseOrderDto : AuditedEntityDto
     /// <summary>
     /// 打印人Id(可空)
     /// </summary>
-    public long? PrintedBy { get; set; }
+    public long? PrinterId { get; set; }
 
     /// <summary>
     /// 打印人(可空)
     /// </summary>
-    public string? PrintedByName { get; set; }
+    public string? Printer { get; set; }
 
     /// <summary>
     /// 打印时间(可空)
     /// </summary>
-    public DateTime? PrintedOn { get; set; }
+    public DateTime? PrintedTime { get; set; }
 
     /// <summary>
     /// 标题1(可空)
@@ -176,18 +176,12 @@ public sealed class LeaveWarehouseOrderDto : AuditedEntityDto
     /// <summary>
     /// 对账单号: 公司代码-年月
     /// </summary>
-    /// <returns>对账单号</returns>
-    public string GetStatementNumber()
-    {
-        return (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
-    }
+    public string StatementNumber =>
+        (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 创建日期文本: d-M-yyyy
     /// </summary>
-    /// <returns>创建日期文本</returns>
-    public string GetCreatedOnStr()
-    {
-        return CreationTime.ToString("d-M-yyyy");
-    }
+    public string CreatedOnStr =>
+        CreationTime.ToString("d-M-yyyy");
 }

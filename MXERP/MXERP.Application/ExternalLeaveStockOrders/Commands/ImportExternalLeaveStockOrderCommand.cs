@@ -9,7 +9,9 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Commands;
 /// <summary>
 /// 导入外部出库单命令(对应 Java ImportExternalLeaveStockOrderCommand)
 /// </summary>
-/// <remarks>导入按门店代码 + 销售产品代码定位, 产品取销售产品第一优先级的分配项。</remarks>
+/// <remarks>
+/// 导入按门店代码 + 销售产品代码定位, 产品取销售产品第一优先级的分配项。
+/// </remarks>
 public sealed class ImportExternalLeaveStockOrderCommand : ICommand
 {
     /// <summary>
@@ -67,76 +69,124 @@ public sealed class ImportExternalLeaveStockOrderCommand : ICommand
         Remark = remark;
     }
 
-    /// <summary>产品类型</summary>
+    /// <summary>
+    /// 产品类型
+    /// </summary>
     public string ProductType { get; private set; }
 
-    /// <summary>门店代码</summary>
+    /// <summary>
+    /// 门店代码
+    /// </summary>
     public string StoreCode { get; private set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string CustomerOrderNumber { get; private set; }
 
-    /// <summary>客户PO号(可空)</summary>
+    /// <summary>
+    /// 客户PO号(可空)
+    /// </summary>
     public string? CustomerPONumber { get; private set; }
 
-    /// <summary>销售产品代码</summary>
+    /// <summary>
+    /// 销售产品代码
+    /// </summary>
     public string SalesSpuCode { get; private set; }
 
-    /// <summary>来单数量</summary>
+    /// <summary>
+    /// 来单数量
+    /// </summary>
     public int OrderQty { get; private set; }
 
-    /// <summary>出库数量</summary>
+    /// <summary>
+    /// 出库数量
+    /// </summary>
     public int Qty { get; private set; }
 
-    /// <summary>送仓库</summary>
+    /// <summary>
+    /// 送仓库
+    /// </summary>
     public bool SongCangKu { get; private set; }
 
-    /// <summary>发料</summary>
+    /// <summary>
+    /// 发料
+    /// </summary>
     public bool FaLiao { get; private set; }
 
-    /// <summary>扣账</summary>
+    /// <summary>
+    /// 扣账
+    /// </summary>
     public bool KouZhang { get; private set; }
 
-    /// <summary>送包装</summary>
+    /// <summary>
+    /// 送包装
+    /// </summary>
     public bool SongBaoZhuang { get; private set; }
 
-    /// <summary>ETC</summary>
+    /// <summary>
+    /// ETC
+    /// </summary>
     public bool Etc { get; private set; }
 
-    /// <summary>打唛</summary>
+    /// <summary>
+    /// 打唛
+    /// </summary>
     public bool DaMai { get; private set; }
 
-    /// <summary>黄油</summary>
+    /// <summary>
+    /// 黄油
+    /// </summary>
     public bool HuangYou { get; private set; }
 
-    /// <summary>打印条码</summary>
+    /// <summary>
+    /// 打印条码
+    /// </summary>
     public bool DaYinTiaoMa { get; private set; }
 
-    /// <summary>换镜袋</summary>
+    /// <summary>
+    /// 换镜袋
+    /// </summary>
     public bool HuanJingDai { get; private set; }
 
-    /// <summary>贴背贴</summary>
+    /// <summary>
+    /// 贴背贴
+    /// </summary>
     public bool TieBeiTie { get; private set; }
 
-    /// <summary>打包</summary>
+    /// <summary>
+    /// 打包
+    /// </summary>
     public bool DaBao { get; private set; }
 
-    /// <summary>装箱明细</summary>
+    /// <summary>
+    /// 装箱明细
+    /// </summary>
     public bool ZhuangXiangMingXi { get; private set; }
 
-    /// <summary>出货检查</summary>
+    /// <summary>
+    /// 出货检查
+    /// </summary>
     public bool ChuHuoJianCha { get; private set; }
 
-    /// <summary>封箱</summary>
+    /// <summary>
+    /// 封箱
+    /// </summary>
     public bool FengXiang { get; private set; }
 
-    /// <summary>订单时间</summary>
+    /// <summary>
+    /// 订单时间
+    /// </summary>
     public DateTime OrderOn { get; private set; }
 
-    /// <summary>预出货时间(可空)</summary>
+    /// <summary>
+    /// 预出货时间(可空)
+    /// </summary>
     public DateTime? DeliveryOn { get; private set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; private set; }
 }
 

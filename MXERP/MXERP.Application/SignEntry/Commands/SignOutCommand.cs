@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Cqrs;
 using MXERP.Application.Security;
 using Snow.Messaging;
 
@@ -6,7 +7,7 @@ namespace MXERP.Application.SignEntry.Commands;
 /// <summary>
 /// 登出命令(对应 Java 的 SignOutCommand): 携带当前访问令牌, 服务端按 jti 删会话
 /// </summary>
-public sealed class SignOutCommand : ICommand
+public sealed class SignOutCommand : ICommand, INoLogCommand
 {
     /// <summary>
     /// 构造器

@@ -50,7 +50,9 @@ public sealed class DiameterDto : AuditedEntityDto
     /// <summary>
     /// Argb(派生自 Color)
     /// </summary>
-    /// <remarks>与 Java 的 java.awt.Color.decode(...).getRGB() 对齐: #RRGGBB / 0xRRGGBB / #AARRGGBB 都认, 解析失败返回 0。</remarks>
+    /// <remarks>
+    /// 与 Java 的 java.awt.Color.decode(...).getRGB() 对齐: #RRGGBB / 0xRRGGBB / #AARRGGBB 都认, 解析失败返回 0。
+    /// </remarks>
     public int Argb => ParseArgb(Color);
 
     /// <summary>

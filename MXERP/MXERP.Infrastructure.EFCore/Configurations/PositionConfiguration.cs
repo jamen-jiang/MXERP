@@ -13,13 +13,14 @@ public sealed class PositionConfiguration : IEntityTypeConfiguration<Position>
     public void Configure(EntityTypeBuilder<Position> builder)
     {
         builder.ToTable("Position");
-        builder.Property(x => x.Category).HasMaxLength(50);
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.ShortName).HasMaxLength(200);
-        builder.Property(x => x.EndProductCode).HasMaxLength(50);
-        builder.Property(x => x.SemiProductCode).HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Category).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Code).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.ShortName).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.EndProductCode).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.SemiProductCode).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Sort).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Position_Name");
         builder.HasIndex(x => x.Code).IsUnique().HasDatabaseName("UX_Position_Code").HasFilter("[IsDeleted] = 0");

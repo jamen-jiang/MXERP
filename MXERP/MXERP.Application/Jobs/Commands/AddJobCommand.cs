@@ -7,7 +7,9 @@ namespace MXERP.Application.Jobs.Commands;
 /// <summary>
 /// 添加定时任务命令(对应 Java AddJobCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyJobCommand extends AddJobCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyJobCommand extends AddJobCommand。
+/// </remarks>
 public class AddJobCommand : ICommand<long>
 {
     /// <summary>

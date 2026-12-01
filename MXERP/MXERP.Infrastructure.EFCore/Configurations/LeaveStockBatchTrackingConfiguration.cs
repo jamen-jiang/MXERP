@@ -14,10 +14,12 @@ public sealed class LeaveStockBatchTrackingConfiguration : IEntityTypeConfigurat
     {
         builder.ToTable("LeaveStockBatchTracking");
 
-        builder.Property(x => x.Reason).HasMaxLength(500);
-        builder.Property(x => x.EmployeeId).IsRequired();
-        builder.Property(x => x.OutDepartmentId).IsRequired();
-        builder.Property(x => x.InDepartmentId).IsRequired();
+        builder.Property(x => x.LeaveStockBatchId).IsRequired(false);
+        builder.Property(x => x.Reason).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.WorkStepId).IsRequired(false);
+        builder.Property(x => x.EmployeeId);
+        builder.Property(x => x.OutDepartmentId);
+        builder.Property(x => x.InDepartmentId);
 
         builder.HasIndex(x => x.LeaveStockBatchId).HasDatabaseName("IX_LeaveStockBatchTracking_LeaveStockBatchId");
         builder.HasIndex(x => x.WorkStepId).HasDatabaseName("IX_LeaveStockBatchTracking_WorkStepId");

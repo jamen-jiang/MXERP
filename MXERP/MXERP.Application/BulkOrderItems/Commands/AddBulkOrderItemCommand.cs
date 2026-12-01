@@ -42,25 +42,39 @@ public sealed class AddBulkOrderItemCommand : ICommand<long>
         AttachmentIds = attachmentIds;
     }
 
-    /// <summary>批量订单Id</summary>
+    /// <summary>
+    /// 批量订单Id
+    /// </summary>
     public long BulkOrderId { get; set; }
 
-    /// <summary>销售产品Id</summary>
+    /// <summary>
+    /// 销售产品Id
+    /// </summary>
     public long SalesSpuId { get; set; }
 
-    /// <summary>客人产品Id(可空)</summary>
+    /// <summary>
+    /// 客人产品Id(可空)
+    /// </summary>
     public long? CustomerSpuId { get; set; }
 
-    /// <summary>包装信息(可空)</summary>
+    /// <summary>
+    /// 包装信息(可空)
+    /// </summary>
     public string? PacketInfo { get; set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; set; }
 
-    /// <summary>销售Sku行</summary>
+    /// <summary>
+    /// 销售Sku行
+    /// </summary>
     public List<BulkOrderItemSalesSkuPayload> SalesSkus { get; set; } = [];
 
-    /// <summary>附件Id集合(可空)</summary>
+    /// <summary>
+    /// 附件Id集合(可空)
+    /// </summary>
     public List<long>? AttachmentIds { get; set; }
 }
 

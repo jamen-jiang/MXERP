@@ -6,14 +6,17 @@ using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 用户管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 UserController 一一对应。</remarks>
-[Tags("用户管理", "用户增删改查")]
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 UserController 一一对应。
+/// </remarks>
+[Tags("用户管理")]
 public sealed class UserController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -38,6 +41,7 @@ public sealed class UserController : ApiControllerBase
     [EndpointSummary("查询用户分页列表")]
     [Permission("System_User_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<UserDto>> Query([FromQuery] GetPageUsersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,6 +55,7 @@ public sealed class UserController : ApiControllerBase
     [EndpointSummary("按Id查询用户详情")]
     [Permission("System_User_View", "System_User_Modify")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<UserDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetUserByIdQuery(id));
@@ -64,6 +69,7 @@ public sealed class UserController : ApiControllerBase
     [EndpointSummary("用户添加")]
     [Permission("System_User_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddUserCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -77,6 +83,7 @@ public sealed class UserController : ApiControllerBase
     [EndpointSummary("用户修改")]
     [Permission("System_User_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyUserCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -90,6 +97,7 @@ public sealed class UserController : ApiControllerBase
     [EndpointSummary("用户删除")]
     [Permission("System_User_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

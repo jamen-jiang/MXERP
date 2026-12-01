@@ -16,13 +16,27 @@ public sealed class PurchaseRequisitionOrderConfiguration : IEntityTypeConfigura
     public void Configure(EntityTypeBuilder<PurchaseRequisitionOrder> builder)
     {
         builder.ToTable("PurchaseRequisitionOrder");
-        builder.Property(x => x.Number).IsRequired().HasMaxLength(30);
-        builder.Property(x => x.Status).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
-        builder.Property(x => x.CommittedByName).HasMaxLength(50);
-        builder.Property(x => x.CheckedByName).HasMaxLength(50);
-        builder.Property(x => x.FinishedByName).HasMaxLength(50);
-        builder.Property(x => x.CanceledByName).HasMaxLength(50);
+        builder.Property(x => x.Number).HasMaxLength(30);
+        builder.Property(x => x.DepartmentId);
+        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.DeductQty);
+        builder.Property(x => x.CustomizedQty);
+        builder.Property(x => x.LeaveStockQty);
+        builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.CommitterId).IsRequired(false);
+        builder.Property(x => x.Committer).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CommittedTime).IsRequired(false);
+        builder.Property(x => x.CheckerId).IsRequired(false);
+        builder.Property(x => x.Checker).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CheckedTime).IsRequired(false);
+        builder.Property(x => x.FinisherId).IsRequired(false);
+        builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.FinishedTime).IsRequired(false);
+        builder.Property(x => x.CancelerId).IsRequired(false);
+        builder.Property(x => x.Canceler).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CanceledTime).IsRequired(false);
 
         builder.HasMany(x => x.PurchaseRequisitionOrderItems)
             .WithOne()

@@ -5,7 +5,9 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// <summary>
 /// 批量订单查询服务
 /// </summary>
-/// <remarks>对应 Java 侧 bulkorder/query/BulkOrderQueryService。</remarks>
+/// <remarks>
+/// 对应 Java 侧 bulkorder/query/BulkOrderQueryService。
+/// </remarks>
 public interface IBulkOrderQueryService
 {
     /// <summary>
@@ -15,6 +17,14 @@ public interface IBulkOrderQueryService
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>批量订单</returns>
     Task<BulkOrderDto> GetByIdAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 按 Id 查询, 不存在返回 null
+    /// </summary>
+    /// <param name="id">主键</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>批量订单或 null</returns>
+    Task<BulkOrderDto?> FindByIdAsync(long id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 按Id或单号查询批量订单, 都不匹配返回 null

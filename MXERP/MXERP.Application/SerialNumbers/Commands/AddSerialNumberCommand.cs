@@ -8,7 +8,9 @@ namespace MXERP.Application.SerialNumbers.Commands;
 /// <para>Java 在命令构造器里做 <c>StringUtils.trimToEmpty(type/prefix)</c>、<c>trimToNull(dateFormat)</c>
 /// 与 <c>Objects.requireNonNullElse(isSplit, false)</c>, 这里照搬同样的归一化, 让领域层只处理干净入参。</para>
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifySerialNumberCommand extends AddSerialNumberCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifySerialNumberCommand extends AddSerialNumberCommand。
+/// </remarks>
 public class AddSerialNumberCommand : ICommand<long>
 {
     /// <summary>

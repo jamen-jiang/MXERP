@@ -84,15 +84,15 @@ public sealed class StockActionLogDto : SkuInfoDto
     /// <summary>
     /// 完成人Id(可空)
     /// </summary>
-    public long? FinishedBy { get; set; }
+    public long? FinisherId { get; set; }
 
     /// <summary>
     /// 完成人名称(可空)
     /// </summary>
-    public string? FinishedByName { get; set; }
+    public string? Finisher { get; set; }
 
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; set; }
+    public DateTime? FinishedTime { get; set; }
 }

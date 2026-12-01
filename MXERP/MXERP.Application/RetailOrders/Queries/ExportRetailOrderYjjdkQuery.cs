@@ -24,7 +24,9 @@ public sealed partial class ExportRetailOrderYjjdkQuery : IQuery<FileDto>
         Ids = ids ?? [];
     }
 
-    /// <summary>散镜订单Id列表</summary>
+    /// <summary>
+    /// 散镜订单Id列表
+    /// </summary>
     public List<long> Ids { get; private set; }
 }
 
@@ -34,7 +36,6 @@ public sealed partial class ExportRetailOrderYjjdkQuery : IQuery<FileDto>
 public sealed partial class ExportRetailOrderYjjdkQueryHandler : IQueryHandler<ExportRetailOrderYjjdkQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
     private const string As500CompanyCode = "AS500";
 
     private static readonly string[] Headers =
@@ -69,7 +70,6 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler : IQueryHandler<E
             List<RetailOrderDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
             using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
             IXLWorksheet sheet = workbook.Worksheets.Add("出貨明細");
 
             for (int i = 0; i < Headers.Length; i++)
@@ -77,7 +77,6 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler : IQueryHandler<E
                 IXLCell cell = sheet.Cell(1, i + 1);
                 cell.Value = Headers[i];
                 cell.Style.Font.Bold = true;
-                cell.Style.Font.FontName = FontName;
             }
 
             int rowIndex = 2;
@@ -145,7 +144,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler : IQueryHandler<E
         sheet.Cell(rowIndex, 33).Value = model.SpecialCode ?? model.Special ?? string.Empty;
         sheet.Cell(rowIndex, 34).Value = model.CreationTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         sheet.Cell(rowIndex, 35).Value = model.CreationTime.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        sheet.Cell(rowIndex, 36).Value = model.FinishedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+        sheet.Cell(rowIndex, 36).Value = model.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
         sheet.Cell(rowIndex, 37).Value = "true";
         sheet.Cell(rowIndex, 38).Value = "false";
         sheet.Cell(rowIndex, 39).Value = model.CenterThicknessR?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;

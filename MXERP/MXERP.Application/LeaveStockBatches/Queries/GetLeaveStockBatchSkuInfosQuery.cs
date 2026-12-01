@@ -16,7 +16,9 @@ public sealed class GetLeaveStockBatchSkuInfosQuery : IQuery<List<LeaveStockBatc
         Id = id;
     }
 
-    /// <summary>出库批次Id</summary>
+    /// <summary>
+    /// 出库批次Id
+    /// </summary>
     public long Id { get; private set; }
 }
 

@@ -5,13 +5,16 @@ using MXERP.Application.StockActionLogs.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 产品出入库记录
 /// </summary>
-/// <remarks>对应 Java 侧 SpuStockActionLogController: 分页查询 + 按单据取明细(GetSkuInfos, 无权限校验)。</remarks>
+/// <remarks>
+/// 对应 Java 侧 SpuStockActionLogController: 分页查询 + 按单据取明细(GetSkuInfos, 无权限校验)。
+/// </remarks>
 [Tags("产品出入库记录")]
 public sealed class SpuStockActionLogController : ApiControllerBase
 {
@@ -34,6 +37,7 @@ public sealed class SpuStockActionLogController : ApiControllerBase
     [EndpointSummary("产品出入库记录分页查询")]
     [Permission("System_SpuStockActionLog_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SpuStockActionLogDto>> Query([FromQuery] GetPageSpuStockActionLogsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -46,6 +50,7 @@ public sealed class SpuStockActionLogController : ApiControllerBase
     /// <returns>明细列表</returns>
     [EndpointSummary("按单据取产品出入库明细")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<StockActionLogDto>> GetSkuInfos([FromQuery] GetSpuStockActionLogSkuInfosQuery query)
     {
         return _queryBus.QueryAsync(query);

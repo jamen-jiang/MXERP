@@ -53,7 +53,7 @@ public sealed class WorkDto
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; set; }
+    public DateTime? FinishedTime { get; set; }
 
     /// <summary>
     /// 创建人Id

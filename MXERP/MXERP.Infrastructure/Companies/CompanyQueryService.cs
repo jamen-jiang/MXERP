@@ -60,7 +60,9 @@ public class CompanyQueryService : ICompanyQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>Java 侧排序: 有 Sort 的按 Sort 升序在前, 无 Sort 的排最后。</remarks>
+    /// <remarks>
+    /// Java 侧排序: 有 Sort 的按 Sort 升序在前, 无 Sort 的排最后。
+    /// </remarks>
     public async Task<List<CompanyDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Company> queryable = await _companyRepository.GetQueryableAsync();

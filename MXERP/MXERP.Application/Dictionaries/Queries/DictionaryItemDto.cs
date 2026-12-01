@@ -5,7 +5,9 @@ namespace MXERP.Application.Dictionaries.Queries;
 /// <summary>
 /// 字典项响应(对应 Java 的 DictionaryItemResponse)
 /// </summary>
-/// <remarks>Java 侧还有 i18ns(国际化列表)但已被注释掉, 本轮不迁 i18n 模块, 故不带。</remarks>
+/// <remarks>
+/// Java 侧还有 i18ns(国际化列表)但已被注释掉, 本轮不迁 i18n 模块, 故不带。
+/// </remarks>
 public sealed class DictionaryItemDto : EntityDto
 {
     /// <summary>

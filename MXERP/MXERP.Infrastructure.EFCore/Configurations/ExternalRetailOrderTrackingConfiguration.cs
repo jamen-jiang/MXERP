@@ -14,11 +14,12 @@ public sealed class ExternalRetailOrderTrackingConfiguration : IEntityTypeConfig
     {
         builder.ToTable("ExternalRetailOrderTracking");
 
-        builder.Property(x => x.ExternalRetailOrderNumber).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.Reason).HasMaxLength(500);
-        builder.Property(x => x.EmployeeId).IsRequired();
-        builder.Property(x => x.OutDepartmentId).IsRequired();
-        builder.Property(x => x.InDepartmentId).IsRequired();
+        builder.Property(x => x.ExternalRetailOrderNumber).HasMaxLength(30);
+        builder.Property(x => x.Reason).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.WorkStepId).IsRequired(false);
+        builder.Property(x => x.EmployeeId);
+        builder.Property(x => x.OutDepartmentId);
+        builder.Property(x => x.InDepartmentId);
 
         builder.HasIndex(x => x.ExternalRetailOrderNumber).HasDatabaseName("IX_ExternalRetailOrderTracking_ExternalRetailOrderNumber");
         builder.HasIndex(x => x.WorkStepId).HasDatabaseName("IX_ExternalRetailOrderTracking_WorkStepId");

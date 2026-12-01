@@ -7,7 +7,9 @@ namespace MXERP.Application.WorkSteps.Commands;
 /// 添加工作步骤命令(对应 Java AddWorkStepCommand)
 /// <para>是否必须可空: Java 侧用 Objects.requireNonNullElse(isMust, false), 这里同样缺省为 false。</para>
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyWorkStepCommand extends AddWorkStepCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyWorkStepCommand extends AddWorkStepCommand。
+/// </remarks>
 public class AddWorkStepCommand : ICommand<long>
 {
     /// <summary>

@@ -10,7 +10,9 @@ namespace MXERP.Infrastructure.AuditLogs;
 /// <summary>
 /// 审计日志查询服务
 /// </summary>
-/// <remarks>对应 Java 侧 AuditLogQueryMapper 的按聚合查询(EntityType + EntityId, 按创建时间倒序)。</remarks>
+/// <remarks>
+/// 对应 Java 侧 AuditLogQueryMapper 的按聚合查询(EntityType + EntityId, 按创建时间倒序)。
+/// </remarks>
 [ScopedService]
 public sealed class AuditLogQueryService : IAuditLogQueryService
 {

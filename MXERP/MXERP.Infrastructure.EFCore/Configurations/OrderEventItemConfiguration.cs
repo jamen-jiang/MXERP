@@ -14,9 +14,10 @@ public sealed class OrderEventItemConfiguration : IEntityTypeConfiguration<Order
     {
         builder.ToTable("OrderEventItem");
 
-        builder.Property(x => x.To).HasMaxLength(2000);
-        builder.Property(x => x.Cc).HasMaxLength(2000);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.OrderEventId).IsRequired(false);
+        builder.Property(x => x.To).HasMaxLength(2000).IsRequired(false);
+        builder.Property(x => x.Cc).HasMaxLength(2000).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.OrderEventId).HasDatabaseName("IX_OrderEventItem_OrderEventId");
 

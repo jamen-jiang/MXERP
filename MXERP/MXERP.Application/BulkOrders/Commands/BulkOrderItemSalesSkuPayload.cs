@@ -29,16 +29,24 @@ public sealed class BulkOrderItemSalesSkuPayload
         Qty = qty;
     }
 
-    /// <summary>销售SKUId</summary>
+    /// <summary>
+    /// 销售SKUId
+    /// </summary>
     public long SalesSkuId { get; set; }
 
-    /// <summary>SKU属性(可空)</summary>
+    /// <summary>
+    /// SKU属性(可空)
+    /// </summary>
     public SortedDictionary<string, object?>? SkuAttributes { get; set; }
 
-    /// <summary>其他属性(可空)</summary>
+    /// <summary>
+    /// 其他属性(可空)
+    /// </summary>
     public SortedDictionary<string, object?>? OtherAttributes { get; set; }
 
-    /// <summary>数量</summary>
+    /// <summary>
+    /// 数量
+    /// </summary>
     public double Qty { get; set; }
 
     /// <summary>

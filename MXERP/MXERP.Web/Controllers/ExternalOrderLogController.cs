@@ -5,6 +5,7 @@ using MXERP.Application.ExternalOrderLogs.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -34,6 +35,7 @@ public sealed class ExternalOrderLogController : ApiControllerBase
     [EndpointSummary("查询外部订单日志分页列表")]
     [Permission("System_ExternalOrderLog_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<ExternalOrderLogDto>> Query([FromQuery] GetPageExternalOrderLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

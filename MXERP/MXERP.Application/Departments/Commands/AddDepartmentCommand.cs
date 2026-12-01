@@ -6,7 +6,9 @@ namespace MXERP.Application.Departments.Commands;
 /// <summary>
 /// 添加部门命令: 返回新部门Id(对应 Java 的 AddDepartmentCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyDepartmentCommand extends AddDepartmentCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyDepartmentCommand extends AddDepartmentCommand。
+/// </remarks>
 public class AddDepartmentCommand : ICommand<long>
 {
     /// <summary>

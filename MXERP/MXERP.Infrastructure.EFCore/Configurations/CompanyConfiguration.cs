@@ -14,23 +14,23 @@ public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
     {
         builder.ToTable("Company");
 
-        builder.Property(x => x.Region).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Group).HasColumnName("Group").HasMaxLength(50);
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
-        builder.Property(x => x.ShortName).HasMaxLength(100);
-        builder.Property(x => x.NumberCode).HasMaxLength(50);
-        builder.Property(x => x.Telephone).HasMaxLength(100);
-        builder.Property(x => x.Fax).HasMaxLength(100);
-        builder.Property(x => x.Email).HasMaxLength(200);
-        builder.Property(x => x.AreaCode).HasMaxLength(20);
-        builder.Property(x => x.PostCode).HasMaxLength(20);
-        builder.Property(x => x.CurrencyId).IsRequired();
-        builder.Property(x => x.MarkUp).IsRequired();
-        builder.Property(x => x.Address).HasMaxLength(800);
-        builder.Property(x => x.BillingAddress).HasMaxLength(800);
-        builder.Property(x => x.Sort);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Region).HasMaxLength(50);
+        builder.Property(x => x.Group).HasColumnName("Group").HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Code).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.ShortName).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.NumberCode).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.Telephone).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.Fax).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.Email).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.AreaCode).HasMaxLength(20).IsRequired(false);
+        builder.Property(x => x.PostCode).HasMaxLength(20).IsRequired(false);
+        builder.Property(x => x.CurrencyId);
+        builder.Property(x => x.MarkUp);
+        builder.Property(x => x.Address).HasMaxLength(800).IsRequired(false);
+        builder.Property(x => x.BillingAddress).HasMaxLength(800).IsRequired(false);
+        builder.Property(x => x.Sort).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Group).HasDatabaseName("IX_Company_Group");
         builder.HasIndex(x => x.Code).HasDatabaseName("IX_Company_Code");

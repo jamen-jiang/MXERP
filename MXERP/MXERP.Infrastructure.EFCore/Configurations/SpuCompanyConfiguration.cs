@@ -14,8 +14,8 @@ public sealed class SpuCompanyConfiguration : IEntityTypeConfiguration<SpuCompan
     {
         builder.ToTable("Spu_Company");
 
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.CompanyId).IsRequired();
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.CompanyId);
 
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_Spu_Company_SpuId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_Spu_Company_CompanyId");

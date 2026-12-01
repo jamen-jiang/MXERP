@@ -14,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MXERP.Application;
 using MXERP.Infrastructure;
+using MXERP.Infrastructure.Jobs;
 using MXERP.Web;
 using MXERP.Web.ExceptionHandling;
 using Serilog;
@@ -100,6 +101,8 @@ public sealed class MXERPModule : SnowModule
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
         Configure<RedisCacheOptions>(context.Configuration.GetSection("Redis"));
         Configure<SnowOpenApiOptions>(context.Configuration.GetSection("OpenApi"));
+        // 外部系统 HTTP 客户端(HKO / JPDB / MDDB / OMS): 客户端按契约接口名取 HttpClient:Clients:<名字> 整份覆盖。
+        Configure<SnowHttpClientOptions>(context.Configuration.GetSection("HttpClient"));
         // ==== Elsa: 全部配置由宿主通过 PreConfigure<IModule> 给, 框架模块只保留最小内置特性 ====
         // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
         string sqliteConnectionString = context.Configuration.GetConnectionString("SQLite")
@@ -238,6 +241,18 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        // 数据库结构迁移: FluentMigrator 只扫本程序集(MXERP/Migrations), 连接串取 SQL Server 业务库,
+        // 与 Elsa 那套跑在 SQLite 上的迁移完全隔离。迁移在 OnApplicationInitialization 里执行。
+        string migrationConnectionString = context.Configuration.GetConnectionString("Default")
+            ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Default。");
+
+        context.Services
+            .AddFluentMigratorCore()
+            .ConfigureRunner(runner => runner
+                .AddSqlServer()
+                .WithGlobalConnectionString(migrationConnectionString)
+                .ScanIn(typeof(MXERPModule).Assembly).For.Migrations());
+
         // 分布式锁: 与 ABP 一样, 框架包不带任何远程后端 —— 宿主自己引用 DistributedLock.Redis 并注册锁提供者。
         context.Services.TryAddSingleton<IDistributedLockProvider>(
             provider => new RedisDistributedSynchronizationProvider(
@@ -251,6 +266,14 @@ public sealed class MXERPModule : SnowModule
     {
         // Snow 约定: 模块不铺管道, 整条管道由宿主模块在这里按行序手写(对齐 ABP 模板)。
         // 下面把框架各能力包提供的 UseSnowXxx 逐一接上, 书写顺序即中间件的嵌套顺序(先挂的在最外层)。
+        // 数据库结构先对齐再铺管道: 已执行过的迁移会跳过, 所以每次启动都是幂等的;
+        // 迁移失败直接抛出, 让应用启动失败, 避免表结构没对齐还带着跑。
+        context.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
+
+        // 任务上下文过滤器: 入队时记下登录用户, 执行时恢复身份(对应 Java 侧 JobContextFilter)。
+        // Hangfire 的全局过滤器是静态集合, 而过滤器要拿 DI 里的作用域工厂, 只能在 DI 就绪后挂。
+        GlobalJobFilters.Filters.Add(context.ServiceProvider.GetRequiredService<JobContextFilter>());
+
         IApplicationBuilder app = context.GetApplicationBuilder();
 
         // 0) 异常兜底: 必须比 Snow 的异常处理更外层 —— 本项目要的是 Java 侧契约(HTTP 恒 200 + body.status),

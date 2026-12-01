@@ -3,7 +3,9 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
 /// <summary>
 /// 申购单项载荷
 /// </summary>
-/// <remarks>对应 Java 侧 PurchaseRequisitionOrderItemPayload。</remarks>
+/// <remarks>
+/// 对应 Java 侧 PurchaseRequisitionOrderItemPayload。
+/// </remarks>
 public sealed class PurchaseRequisitionOrderItemPayload
 {
     /// <summary>

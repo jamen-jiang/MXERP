@@ -16,9 +16,21 @@ public sealed class PurchaseRequisitionOrderItemConfiguration : IEntityTypeConfi
     public void Configure(EntityTypeBuilder<PurchaseRequisitionOrderItem> builder)
     {
         builder.ToTable("PurchaseRequisitionOrderItem");
-        builder.Property(x => x.Purpose).IsRequired().HasMaxLength(500);
-        builder.Property(x => x.DeliveryAddress).HasMaxLength(500);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.PurchaseRequisitionOrderId).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.SkuId);
+        builder.Property(x => x.IsFirst);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.DeductQty);
+        builder.Property(x => x.CustomizedQty);
+        builder.Property(x => x.LeaveStockQty);
+        builder.Property(x => x.WeeklyUsage);
+        builder.Property(x => x.CurrentQty);
+        builder.Property(x => x.Purpose).HasMaxLength(500);
+        builder.Property(x => x.MustDeliveryOn);
+        builder.Property(x => x.DeliveryAddress).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.DeliveryOn).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.PurchaseRequisitionOrderId).HasDatabaseName("IX_PurchaseRequisitionOrderItem_PurchaseRequisitionOrderId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_PurchaseRequisitionOrderItem_SpuId");

@@ -5,13 +5,16 @@ using MXERP.Application.Emails.Queries;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 邮件管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 EmailController 一一对应。</remarks>
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 EmailController 一一对应。
+/// </remarks>
 [Tags("邮件管理")]
 public sealed class EmailController : ApiControllerBase
 {
@@ -37,6 +40,7 @@ public sealed class EmailController : ApiControllerBase
     [EndpointSummary("查询邮件分页列表")]
     [Permission("System_Email_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<EmailDto>> Query([FromQuery] GetPageEmailsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -50,6 +54,7 @@ public sealed class EmailController : ApiControllerBase
     [EndpointSummary("按Id查询邮件详情")]
     [Permission("System_Email_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<EmailDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetEmailByIdQuery(id));
@@ -63,6 +68,7 @@ public sealed class EmailController : ApiControllerBase
     [EndpointSummary("邮件修改")]
     [Permission("System_Email_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyEmailCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -76,6 +82,7 @@ public sealed class EmailController : ApiControllerBase
     [EndpointSummary("邮件重发")]
     [Permission("System_Email_Resend")]
     [HttpPut]
+    [OperationLog]
     public Task Resend([FromQuery(Name = "ids")] long[] ids)
     {
         return _commandBus.SendAsync(new ResendEmailCommand(ids));
@@ -89,6 +96,7 @@ public sealed class EmailController : ApiControllerBase
     [EndpointSummary("邮件删除")]
     [Permission("System_Email_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)

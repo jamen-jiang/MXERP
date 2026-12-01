@@ -8,13 +8,14 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 产品管理
 /// </summary>
-[Tags("产品管理", "产品增删改查、启停、导入导出")]
+[Tags("产品管理")]
 public sealed class SpuController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -54,6 +55,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("分页获取产品列表")]
     [Permission("System_Spu_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SpuDto>> Query([FromQuery] GetPageSpusQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -67,6 +69,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("获取产品详情")]
     [Permission("System_Spu_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<SpuDto> Detail([FromQuery] GetSpuByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -80,6 +83,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("新增产品")]
     [Permission("System_Spu_Add")]
     [HttpPost]
+    [OperationLog]
     public Task Add([FromBody] AddSpuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -93,6 +97,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("修改产品")]
     [Permission("System_Spu_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifySpuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -106,6 +111,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("启用产品")]
     [Permission("System_Spu_Modify")]
     [HttpPut]
+    [OperationLog]
     public async Task Enable([FromQuery(Name = "ids")] long[]? ids)
     {
         if (ids is null || ids.Length == 0)
@@ -127,6 +133,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("停用产品")]
     [Permission("System_Spu_Modify")]
     [HttpPut]
+    [OperationLog]
     public async Task Disable([FromQuery(Name = "ids")] long[]? ids)
     {
         if (ids is null || ids.Length == 0)
@@ -148,6 +155,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("删除产品")]
     [Permission("System_Spu_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[]? ids)
     {
         if (ids is null || ids.Length == 0)
@@ -168,6 +176,7 @@ public sealed class SpuController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出产品导入模板")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportSpuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
@@ -184,6 +193,7 @@ public sealed class SpuController : ApiControllerBase
     [EndpointSummary("导入产品")]
     [Permission("System_Spu_Add", "System_Spu_Modify")]
     [HttpPost]
+    [OperationLog]
     public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

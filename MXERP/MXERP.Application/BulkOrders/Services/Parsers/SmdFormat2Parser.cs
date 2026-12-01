@@ -21,7 +21,9 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 [ScopedService]
 public sealed class SmdFormat2Parser
 {
-    /// <summary>统一镜种标记</summary>
+    /// <summary>
+    /// 统一镜种标记
+    /// </summary>
     private const string UnifiedSpuKey = "统一鏡種";
 
     private readonly IDiameterRepository _diameterRepository;

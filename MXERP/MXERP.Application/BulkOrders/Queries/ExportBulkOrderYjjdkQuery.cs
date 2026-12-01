@@ -35,10 +35,14 @@ public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
         Type = type;
     }
 
-    /// <summary>批量订单Id列表</summary>
+    /// <summary>
+    /// 批量订单Id列表
+    /// </summary>
     public List<long> Ids { get; set; } = [];
 
-    /// <summary>导出类型(COL=车房眼镜袋, 其余=POI)</summary>
+    /// <summary>
+    /// 导出类型(COL=车房眼镜袋, 其余=POI)
+    /// </summary>
     public string? Type { get; set; }
 }
 
@@ -268,7 +272,6 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
             }
         }
 
-        ExcelUtils.ApplyCalibriFont(workbook);
         ExcelUtils.AutoSetWidth(sheet);
         ExcelUtils.AutoSetBorder(sheet);
 

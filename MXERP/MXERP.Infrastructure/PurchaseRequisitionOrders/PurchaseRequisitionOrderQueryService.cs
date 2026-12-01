@@ -437,7 +437,7 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
                 CurrentTask = work.CurrentTask,
                 CurrentTaskAssigner = work.CurrentTaskAssigner,
                 Status = work.Status,
-                FinishedOn = work.FinishedOn,
+                FinishedTime = work.FinishedTime,
                 WorkLogs = workLogLookup[work.Id]
                     .Select(log => new PurchaseRequisitionOrderWorkLogDto
                     {
@@ -445,10 +445,10 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
                         WorkId = log.WorkId,
                         TaskName = log.TaskName,
                         HandlerId = log.HandlerId,
-                        HandlerName = log.HandlerName,
+                        Handler = log.Handler,
                         Status = log.Status,
                         Remark = log.Remark,
-                        HandledOn = log.HandledOn,
+                        HandledTime = log.HandledTime,
                     })
                     .ToList(),
             };

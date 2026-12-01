@@ -14,7 +14,8 @@ public sealed class LeaveStockBatchWorkStepConfiguration : IEntityTypeConfigurat
     {
         builder.ToTable("LeaveStockBatchWorkStep");
 
-        builder.Property(x => x.WorkStepId).IsRequired();
+        builder.Property(x => x.LeaveStockBatchId).IsRequired(false);
+        builder.Property(x => x.WorkStepId);
 
         builder.HasIndex(x => x.LeaveStockBatchId).HasDatabaseName("IX_LeaveStockBatchWorkStep_LeaveStockBatchId");
         builder.HasIndex(x => x.WorkStepId).HasDatabaseName("IX_LeaveStockBatchWorkStep_WorkStepId");

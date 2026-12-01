@@ -49,14 +49,14 @@ public sealed class GetPageExternalOrderLogsQuery : PagedResultRequestDto, IQuer
     public string? CustomerSerialNumber { get; set; }
 
     /// <summary>
-    /// 开始时间(可空, 下界: StartedOn &gt;= 该值)
+    /// 开始时间(可空, 下界: StartedTime &gt;= 该值)
     /// </summary>
-    public DateTime? StartedOn { get; set; }
+    public DateTime? StartedTime { get; set; }
 
     /// <summary>
-    /// 结束时间(可空, 上界: StartedOn &lt;= 该值)
+    /// 结束时间(可空, 上界: StartedTime &lt;= 该值)
     /// </summary>
-    public DateTime? EndedOn { get; set; }
+    public DateTime? EndedTime { get; set; }
 
     /// <summary>
     /// 是否成功(可空, 等值匹配)

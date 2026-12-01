@@ -17,7 +17,6 @@ namespace MXERP.Application.PackingSlips.Queries;
 internal static class As501BillExcelWriter
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -33,7 +32,6 @@ internal static class As501BillExcelWriter
     public static FileDto Write(IReadOnlyList<PackingSlipDto> list, string fileNamePrefix)
     {
         using XLWorkbook workbook = new();
-        ExcelUtils.ApplyCalibriFont(workbook);
         IXLWorksheet sheet = workbook.Worksheets.Add("镜袋贴纸");
 
         for (int index = 0; index < Headers.Length; index++)
@@ -42,7 +40,6 @@ internal static class As501BillExcelWriter
             cell.Value = Headers[index];
             cell.Style.Font.Bold = true;
             cell.Style.Font.FontFamilyNumbering = XLFontFamilyNumberingValues.NotApplicable;
-            cell.Style.Font.FontName = FontName;
         }
 
         int rowIndex = 2;

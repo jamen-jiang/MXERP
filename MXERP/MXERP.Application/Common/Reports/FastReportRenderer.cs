@@ -1,0 +1,85 @@
+using FastReport;
+using MXERP.Application.Config;
+using MXERP.Common.Exceptions;
+using Snow.DependencyInjection;
+
+namespace MXERP.Application.Common.Reports;
+
+/// <summary>
+/// FastReport 开源版渲染器
+/// </summary>
+/// <remarks>
+/// <para>模板从 <c>AppContext.BaseDirectory + AppSetting.PdfReportConfig.TemplatePath</c> 读取(宿主项目把 wwwroot/Reports 复制到输出目录),
+/// 另外兜底查 wwwroot 与当前工作目录, 方便 dotnet run 直接跑。</para>
+/// <para>RegisterData 必须传强类型集合: FastReport 用元素类型反射建列, 传 List&lt;object&gt; 会一列都建不出来。</para>
+/// </remarks>
+[ScopedService]
+public sealed class FastReportRenderer : IFastReportRenderer
+{
+    private const string ReportAlias = "Bills";
+
+    /// <inheritdoc />
+    public MemoryStream Render<T>(string templateName, IReadOnlyCollection<T> data)
+    {
+        return Render(templateName, data, "捡料单模板不存在!", "捡料单模板加载失败: ");
+    }
+
+    /// <inheritdoc />
+    public MemoryStream Render<T>(string templateName, IReadOnlyCollection<T> data, string templateMissingMessage, string templateLoadFailedPrefix)
+    {
+        string filePath = ResolveTemplatePath(templateName);
+        if (!File.Exists(filePath))
+        {
+            throw new ApiException(templateMissingMessage);
+        }
+
+        List<T> rows = data as List<T> ?? data.ToList();
+        Report report = new();
+        try
+        {
+            report.Load(filePath);
+            report.RegisterData(rows, ReportAlias);
+            report.Prepare();
+            MemoryStream stream = new();
+            report.SavePrepared(stream);
+            stream.Position = 0;
+            return stream;
+        }
+        catch (ApiException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            throw new ApiException(templateLoadFailedPrefix + exception.Message);
+        }
+    }
+
+    /// <summary>
+    /// 定位模板文件
+    /// </summary>
+    /// <param name="templateName">模板名(不含 .frx)</param>
+    /// <returns>首个存在的路径, 都不存在时返回首选路径</returns>
+    private static string ResolveTemplatePath(string templateName)
+    {
+        string templatePath = AppSetting.PdfReportConfig.TemplatePath;
+        string fileName = templateName + ".frx";
+        string[] candidates =
+        [
+            Path.Combine(AppContext.BaseDirectory, templatePath, fileName),
+            Path.Combine(AppContext.BaseDirectory, "wwwroot", templatePath, fileName),
+            Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", templatePath, fileName),
+            Path.Combine(Directory.GetCurrentDirectory(), templatePath, fileName),
+        ];
+
+        foreach (string candidate in candidates)
+        {
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return candidates[0];
+    }
+}

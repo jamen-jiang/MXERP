@@ -144,7 +144,9 @@ public sealed class ModifyRetailOrderCommand : AddRetailOrderCommand
         Id = id;
     }
 
-    /// <summary>散镜订单Id</summary>
+    /// <summary>
+    /// 散镜订单Id
+    /// </summary>
     public long Id { get; private set; }
 }
 

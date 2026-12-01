@@ -58,10 +58,21 @@
     <PackageReference Include="FluentMigrator.Runner.SQLite" />
   </ItemGroup>
 
+  <!-- 业务库结构迁移: 用 FluentMigrator 管 SQL Server 上的列改名/加列, 迁移类在 MXERP/Migrations 下 -->
+  <ItemGroup>
+    <PackageReference Include="FluentMigrator" />
+    <PackageReference Include="FluentMigrator.Runner.SqlServer" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\MXERP.Application\MXERP.Application.csproj" />
     <ProjectReference Include="..\MXERP.Infrastructure\MXERP.Infrastructure.csproj" />
     <ProjectReference Include="..\MXERP.Web\MXERP.Web.csproj" />
+  </ItemGroup>
+
+  <!-- 报表模板: 运行时按 AppContext.BaseDirectory + PdfReport:TemplatePath 读取, 必须随生成目录输出 -->
+  <ItemGroup>
+    <Content Update="wwwroot\Reports\**\*.frx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

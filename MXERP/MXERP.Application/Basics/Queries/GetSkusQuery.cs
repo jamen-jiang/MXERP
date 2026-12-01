@@ -7,7 +7,9 @@ namespace MXERP.Application.Basics.Queries;
 /// <summary>
 /// 取 Sku 度数区间: 对应 Java 侧 GetSkusQuery
 /// </summary>
-/// <remarks>销售产品Id 优先, 其次产品Id, 两者都为空返回空列表。</remarks>
+/// <remarks>
+/// 销售产品Id 优先, 其次产品Id, 两者都为空返回空列表。
+/// </remarks>
 public sealed class GetSkusQuery : IQuery<List<SkuRangeDto>>
 {
     /// <summary>

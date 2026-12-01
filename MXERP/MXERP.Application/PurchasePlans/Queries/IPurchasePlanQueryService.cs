@@ -3,7 +3,9 @@ namespace MXERP.Application.PurchasePlans.Queries;
 /// <summary>
 /// 采购计划查询服务
 /// </summary>
-/// <remarks>对应 Java 侧 PurchasePlanQueryService 的两个按关联查询。</remarks>
+/// <remarks>
+/// 对应 Java 侧 PurchasePlanQueryService 的两个按关联查询。
+/// </remarks>
 public interface IPurchasePlanQueryService
 {
     /// <summary>

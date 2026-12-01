@@ -43,7 +43,9 @@ public class PositionQueryService : IPositionQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>与 Java 的 getList 一致: 不带 ORDER BY。</remarks>
+    /// <remarks>
+    /// 与 Java 的 getList 一致: 不带 ORDER BY。
+    /// </remarks>
     public async Task<List<PositionDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Position> queryable = await _positionRepository.GetQueryableAsync();

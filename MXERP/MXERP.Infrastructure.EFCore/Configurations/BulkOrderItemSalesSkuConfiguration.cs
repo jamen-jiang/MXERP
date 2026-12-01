@@ -16,8 +16,15 @@ public sealed class BulkOrderItemSalesSkuConfiguration : IEntityTypeConfiguratio
     public void Configure(EntityTypeBuilder<BulkOrderItemSalesSku> builder)
     {
         builder.ToTable("BulkOrderItemRange");
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.BulkOrderItemId).IsRequired(false);
+        builder.Property(x => x.SalesSpuId);
+        builder.Property(x => x.SalesSkuId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.DeductQty);
+        builder.Property(x => x.CustomizedQty);
+        builder.Property(x => x.LeaveStockQty);
+        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.BulkOrderItemId).HasDatabaseName("IX_BulkOrderItemRange_BulkOrderItemId");
     }

@@ -6,7 +6,9 @@ namespace MXERP.Application.Companies.Commands;
 /// <summary>
 /// 添加公司命令: 返回新公司Id(对应 Java 的 AddCompanyCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyCompanyCommand extends AddCompanyCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyCompanyCommand extends AddCompanyCommand。
+/// </remarks>
 public class AddCompanyCommand : ICommand<long>
 {
     /// <summary>

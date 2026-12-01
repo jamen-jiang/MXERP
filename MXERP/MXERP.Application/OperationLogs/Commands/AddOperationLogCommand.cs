@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Cqrs;
 using MXERP.Domain.OperationLogs;
 using Snow.Messaging;
 
@@ -8,7 +9,7 @@ namespace MXERP.Application.OperationLogs.Commands;
 /// <para>Java 侧实现 NoLogCommand(写日志的命令本身不再被日志拦截器记录), C# 侧没有对应的拦截器, 不声明。</para>
 /// <para>Java 在命令构造器里做 <c>Objects.requireNonNullElse(isSuccess, false)</c>, C# 用非空 bool 参数代替。</para>
 /// </summary>
-public sealed class AddOperationLogCommand : ICommand
+public sealed class AddOperationLogCommand : ICommand, INoLogCommand
 {
     /// <summary>
     /// 构造器
@@ -58,8 +59,8 @@ public sealed class AddOperationLogCommand : ICommand
         TraceId = traceId;
         UserId = userId;
         UserName = userName;
-        StartedOn = startedOn;
-        EndedOn = endedOn;
+        StartedTime = startedOn;
+        EndedTime = endedOn;
         ElapsedMilliseconds = elapsedMilliseconds;
         ApiModule = apiModule;
         ApiName = apiName;
@@ -95,12 +96,12 @@ public sealed class AddOperationLogCommand : ICommand
     /// <summary>
     /// 开始时间
     /// </summary>
-    public DateTime StartedOn { get; private set; }
+    public DateTime StartedTime { get; private set; }
 
     /// <summary>
     /// 结束时间
     /// </summary>
-    public DateTime EndedOn { get; private set; }
+    public DateTime EndedTime { get; private set; }
 
     /// <summary>
     /// 耗时(毫秒)
@@ -201,8 +202,8 @@ public sealed class AddOperationLogCommandHandler : ICommandHandler<AddOperation
             command.TraceId,
             command.UserId,
             command.UserName,
-            command.StartedOn,
-            command.EndedOn,
+            command.StartedTime,
+            command.EndedTime,
             command.ElapsedMilliseconds,
             command.ApiModule,
             command.ApiName,

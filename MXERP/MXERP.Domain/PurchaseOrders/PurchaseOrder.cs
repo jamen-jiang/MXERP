@@ -89,39 +89,39 @@ public class PurchaseOrder : OrderAggregateRoot
     /// <summary>
     /// 审核人Id(可空)
     /// </summary>
-    public long? CheckedBy { get; private set; }
+    public long? CheckerId { get; private set; }
     /// <summary>
     /// 审核人名称(可空)
     /// </summary>
-    public string? CheckedByName { get; private set; }
+    public string? Checker { get; private set; }
     /// <summary>
     /// 审核时间(可空)
     /// </summary>
-    public DateTime? CheckedOn { get; private set; }
+    public DateTime? CheckedTime { get; private set; }
     /// <summary>
     /// 完成人Id(可空)
     /// </summary>
-    public long? FinishedBy { get; private set; }
+    public long? FinisherId { get; private set; }
     /// <summary>
     /// 完成人名称(可空)
     /// </summary>
-    public string? FinishedByName { get; private set; }
+    public string? Finisher { get; private set; }
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
     /// <summary>
     /// 取消人Id(可空)
     /// </summary>
-    public long? CanceledBy { get; private set; }
+    public long? CancelerId { get; private set; }
     /// <summary>
     /// 取消人名称(可空)
     /// </summary>
-    public string? CanceledByName { get; private set; }
+    public string? Canceler { get; private set; }
     /// <summary>
     /// 取消时间(可空)
     /// </summary>
-    public DateTime? CanceledOn { get; private set; }
+    public DateTime? CanceledTime { get; private set; }
     /// <summary>
     /// 采购单项列表
     /// </summary>
@@ -344,9 +344,9 @@ public class PurchaseOrder : OrderAggregateRoot
             throw new UserFriendlyException("采购单" + Number + "当前状态不允许审核!");
         }
 
-        CheckedBy = userId;
-        CheckedByName = name;
-        CheckedOn = DateTime.Now;
+        CheckerId = userId;
+        Checker = name;
+        CheckedTime = DateTime.Now;
         Status = nameof(PurchaseOrderStatusEnum.EnterStock);
         Audit(nameof(AuditActionEnum.Check));
     }
@@ -362,9 +362,9 @@ public class PurchaseOrder : OrderAggregateRoot
             throw new UserFriendlyException("采购单" + Number + "当前状态不允许弃审!");
         }
 
-        CheckedBy = null;
-        CheckedByName = null;
-        CheckedOn = null;
+        CheckerId = null;
+        Checker = null;
+        CheckedTime = null;
         Status = nameof(PurchaseOrderStatusEnum.Pending);
         Audit(nameof(AuditActionEnum.UnCheck), remark);
     }
@@ -382,9 +382,9 @@ public class PurchaseOrder : OrderAggregateRoot
             throw new UserFriendlyException("采购单" + Number + "当前状态不允许取消!");
         }
 
-        CanceledBy = userId;
-        CanceledByName = name;
-        CanceledOn = DateTime.Now;
+        CancelerId = userId;
+        Canceler = name;
+        CanceledTime = DateTime.Now;
         Status = nameof(PurchaseOrderStatusEnum.Canceled);
         AddDomainEvent(new PurchaseOrderCanceledEvent(this));
         Audit(nameof(AuditActionEnum.Cancel), remark);

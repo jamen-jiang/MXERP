@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Cqrs;
 using MXERP.Domain.CommandLogs;
 using Snow.Messaging;
 
@@ -5,11 +6,11 @@ namespace MXERP.Application.CommandLogs.Commands;
 
 /// <summary>
 /// 添加命令日志命令(对应 Java 的 AddCommandLogCommand)
-/// <para>Java 侧实现 NoLogCommand(写日志的命令本身不再被日志拦截器记录), C# 侧没有对应的拦截器, 不声明。</para>
+/// <para>实现 NoLogCommand(对应 C# 的 INoLogCommand): 写日志的命令本身不再被命令日志行为记录, 避免无限递归。</para>
 /// <para>userId 为 0 时连同 userName 一起置 null: Java 在命令构造器里做, C# 放在领域基类
 /// <c>LogAggregateRoot</c> 的构造器里统一处理, 这里不再重复。</para>
 /// </summary>
-public sealed class AddCommandLogCommand : ICommand
+public sealed class AddCommandLogCommand : ICommand, INoLogCommand
 {
     /// <summary>
     /// 构造器
@@ -45,8 +46,8 @@ public sealed class AddCommandLogCommand : ICommand
         TraceId = traceId;
         UserId = userId;
         UserName = userName;
-        StartedOn = startedOn;
-        EndedOn = endedOn;
+        StartedTime = startedOn;
+        EndedTime = endedOn;
         ElapsedMilliseconds = elapsedMilliseconds;
         Name = name;
         TypeName = typeName;
@@ -75,12 +76,12 @@ public sealed class AddCommandLogCommand : ICommand
     /// <summary>
     /// 开始时间
     /// </summary>
-    public DateTime StartedOn { get; private set; }
+    public DateTime StartedTime { get; private set; }
 
     /// <summary>
     /// 结束时间
     /// </summary>
-    public DateTime EndedOn { get; private set; }
+    public DateTime EndedTime { get; private set; }
 
     /// <summary>
     /// 耗时(毫秒)
@@ -146,8 +147,8 @@ public sealed class AddCommandLogCommandHandler : ICommandHandler<AddCommandLogC
             command.TraceId,
             command.UserId,
             command.UserName,
-            command.StartedOn,
-            command.EndedOn,
+            command.StartedTime,
+            command.EndedTime,
             command.ElapsedMilliseconds,
             command.Name,
             command.TypeName,

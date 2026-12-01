@@ -8,7 +8,9 @@ namespace MXERP.Application.InventoryOrders.Commands;
 /// <summary>
 /// 添加盘点单命令(对应 Java AddInventoryOrderCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyInventoryOrderCommand extends AddInventoryOrderCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyInventoryOrderCommand extends AddInventoryOrderCommand。
+/// </remarks>
 public class AddInventoryOrderCommand : ICommand<long>
 {
     /// <summary>

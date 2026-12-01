@@ -215,8 +215,8 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         filtered = filtered.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Order.Creator.Contains(query.CreatedByName!));
         filtered = filtered.WhereIf(query.CreatedOnStart is not null, x => x.Order.CreationTime >= query.CreatedOnStart);
         filtered = filtered.WhereIf(query.CreatedOnEnd is not null, x => x.Order.CreationTime <= query.CreatedOnEnd);
-        filtered = filtered.WhereIf(query.FinishedOnStart is not null, x => x.Order.FinishedOn >= query.FinishedOnStart);
-        filtered = filtered.WhereIf(query.FinishedOnEnd is not null, x => x.Order.FinishedOn <= query.FinishedOnEnd);
+        filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.Order.FinishedTime >= query.FinishedTimeStart);
+        filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.Order.FinishedTime <= query.FinishedTimeEnd);
         filtered = filtered.WhereIf(query.NotInIds.Count > 0, x => !query.NotInIds.Contains(x.Order.Id));
 
         IQueryable<RetailOrderItemRow> itemQueryable = await BuildItemQueryableAsync(cancellationToken);
@@ -727,18 +727,18 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             Frame = process == null ? null : process.Frame,
             Status = order.Status,
             IsPrinted = order.IsPrinted,
-            PrintedBy = order.PrintedBy,
-            PrintedByName = order.PrintedByName,
-            PrintedOn = order.PrintedOn,
-            CheckedBy = order.CheckedBy,
-            CheckedByName = order.CheckedByName,
-            CheckedOn = order.CheckedOn,
-            FinishedBy = order.FinishedBy,
-            FinishedByName = order.FinishedByName,
-            FinishedOn = order.FinishedOn,
-            CanceledBy = order.CanceledBy,
-            CanceledByName = order.CanceledByName,
-            CanceledOn = order.CanceledOn,
+            PrinterId = order.PrinterId,
+            Printer = order.Printer,
+            PrintedTime = order.PrintedTime,
+            CheckerId = order.CheckerId,
+            Checker = order.Checker,
+            CheckedTime = order.CheckedTime,
+            FinisherId = order.FinisherId,
+            Finisher = order.Finisher,
+            FinishedTime = order.FinishedTime,
+            CancelerId = order.CancelerId,
+            Canceler = order.Canceler,
+            CanceledTime = order.CanceledTime,
             Remark = order.Remark,
             CreationTime = order.CreationTime,
             Creator = order.Creator,
@@ -752,13 +752,19 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private sealed class RetailOrderRow
     {
-        /// <summary>散镜订单</summary>
+        /// <summary>
+        /// 散镜订单
+        /// </summary>
         public RetailOrder Order { get; set; } = null!;
 
-        /// <summary>门店(可空)</summary>
+        /// <summary>
+        /// 门店(可空)
+        /// </summary>
         public Store? Store { get; set; }
 
-        /// <summary>公司(可空)</summary>
+        /// <summary>
+        /// 公司(可空)
+        /// </summary>
         public Company? Company { get; set; }
     }
 
@@ -767,25 +773,39 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private sealed class RetailOrderItemRow
     {
-        /// <summary>明细</summary>
+        /// <summary>
+        /// 明细
+        /// </summary>
         public RetailOrderItem Item { get; set; } = null!;
 
-        /// <summary>销售产品(可空)</summary>
+        /// <summary>
+        /// 销售产品(可空)
+        /// </summary>
         public SalesSpu? SalesSpu { get; set; }
 
-        /// <summary>客人产品(可空)</summary>
+        /// <summary>
+        /// 客人产品(可空)
+        /// </summary>
         public CustomerSpu? CustomerSpu { get; set; }
 
-        /// <summary>产品(可空)</summary>
+        /// <summary>
+        /// 产品(可空)
+        /// </summary>
         public Spu? Spu { get; set; }
 
-        /// <summary>供应商(可空)</summary>
+        /// <summary>
+        /// 供应商(可空)
+        /// </summary>
         public Supplier? Supplier { get; set; }
 
-        /// <summary>仓库(可空)</summary>
+        /// <summary>
+        /// 仓库(可空)
+        /// </summary>
         public Warehouse? Warehouse { get; set; }
 
-        /// <summary>品牌(可空)</summary>
+        /// <summary>
+        /// 品牌(可空)
+        /// </summary>
         public SpuBrand? Brand { get; set; }
     }
 
@@ -794,10 +814,14 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private sealed class RetailOrderTrackingRow
     {
-        /// <summary>散镜订单Id</summary>
+        /// <summary>
+        /// 散镜订单Id
+        /// </summary>
         public long RetailOrderId { get; set; }
 
-        /// <summary>跟踪DTO</summary>
+        /// <summary>
+        /// 跟踪DTO
+        /// </summary>
         public RetailOrderTrackingDto Dto { get; set; } = new();
     }
 
@@ -806,10 +830,14 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private sealed class LatestTrackingRow
     {
-        /// <summary>散镜订单Id</summary>
+        /// <summary>
+        /// 散镜订单Id
+        /// </summary>
         public long? RetailOrderId { get; set; }
 
-        /// <summary>最新创建时间</summary>
+        /// <summary>
+        /// 最新创建时间
+        /// </summary>
         public DateTime CreationTime { get; set; }
     }
 }

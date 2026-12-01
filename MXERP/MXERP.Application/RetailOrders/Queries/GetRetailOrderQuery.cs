@@ -43,10 +43,14 @@ public sealed class GetRetailOrderQuery : IQuery<RetailOrderDto?>
         Number = number;
     }
 
-    /// <summary>散镜订单Id(可空)</summary>
+    /// <summary>
+    /// 散镜订单Id(可空)
+    /// </summary>
     public long? Id { get; }
 
-    /// <summary>散镜订单号(可空)</summary>
+    /// <summary>
+    /// 散镜订单号(可空)
+    /// </summary>
     public string? Number { get; }
 }
 

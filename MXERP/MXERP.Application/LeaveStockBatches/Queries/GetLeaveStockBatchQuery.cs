@@ -43,10 +43,14 @@ public sealed class GetLeaveStockBatchQuery : IQuery<LeaveStockBatchDto?>
         Number = number;
     }
 
-    /// <summary>出库批次Id(可空)</summary>
+    /// <summary>
+    /// 出库批次Id(可空)
+    /// </summary>
     public long? Id { get; private set; }
 
-    /// <summary>出库批次号(可空)</summary>
+    /// <summary>
+    /// 出库批次号(可空)
+    /// </summary>
     public string? Number { get; private set; }
 }
 

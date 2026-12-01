@@ -8,64 +8,104 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Queries;
 /// </summary>
 public sealed class GetPageExternalLeaveStockOrdersQuery : PagedResultRequestDto, IQuery<PagedResultDto<ExternalLeaveStockOrderDto>>
 {
-    /// <summary>产品类型</summary>
+    /// <summary>
+    /// 产品类型
+    /// </summary>
     public string? ProductType { get; set; }
 
-    /// <summary>单号</summary>
+    /// <summary>
+    /// 单号
+    /// </summary>
     public string? Number { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>客户PO号</summary>
+    /// <summary>
+    /// 客户PO号
+    /// </summary>
     public string? CustomerPONumber { get; set; }
 
-    /// <summary>门店Id</summary>
+    /// <summary>
+    /// 门店Id
+    /// </summary>
     public long? StoreId { get; set; }
 
-    /// <summary>公司Id</summary>
+    /// <summary>
+    /// 公司Id
+    /// </summary>
     public long? CompanyId { get; set; }
 
-    /// <summary>销售产品代码(等值匹配)</summary>
+    /// <summary>
+    /// 销售产品代码(等值匹配)
+    /// </summary>
     public string? SalesSpuCode { get; set; }
 
-    /// <summary>产品Id</summary>
+    /// <summary>
+    /// 产品Id
+    /// </summary>
     public long? SpuId { get; set; }
 
-    /// <summary>未录入的工序Id</summary>
+    /// <summary>
+    /// 未录入的工序Id
+    /// </summary>
     public long? NoInputWorkStepId { get; set; }
 
-    /// <summary>已录入的工序Id</summary>
+    /// <summary>
+    /// 已录入的工序Id
+    /// </summary>
     public long? InputWorkStepId { get; set; }
 
-    /// <summary>订单时间起</summary>
+    /// <summary>
+    /// 订单时间起
+    /// </summary>
     public DateTime? OrderOnStart { get; set; }
 
-    /// <summary>订单时间止</summary>
+    /// <summary>
+    /// 订单时间止
+    /// </summary>
     public DateTime? OrderOnEnd { get; set; }
 
-    /// <summary>预出货时间起</summary>
+    /// <summary>
+    /// 预出货时间起
+    /// </summary>
     public DateTime? DeliveryOnStart { get; set; }
 
-    /// <summary>预出货时间止</summary>
+    /// <summary>
+    /// 预出货时间止
+    /// </summary>
     public DateTime? DeliveryOnEnd { get; set; }
 
-    /// <summary>创建人</summary>
+    /// <summary>
+    /// 创建人
+    /// </summary>
     public string? CreatedByName { get; set; }
 
-    /// <summary>创建时间起</summary>
+    /// <summary>
+    /// 创建时间起
+    /// </summary>
     public DateTime? CreatedOnStart { get; set; }
 
-    /// <summary>创建时间止</summary>
+    /// <summary>
+    /// 创建时间止
+    /// </summary>
     public DateTime? CreatedOnEnd { get; set; }
 
-    /// <summary>完成时间起</summary>
-    public DateTime? FinishedOnStart { get; set; }
+    /// <summary>
+    /// 完成时间起
+    /// </summary>
+    public DateTime? FinishedTimeStart { get; set; }
 
-    /// <summary>完成时间止</summary>
-    public DateTime? FinishedOnEnd { get; set; }
+    /// <summary>
+    /// 完成时间止
+    /// </summary>
+    public DateTime? FinishedTimeEnd { get; set; }
 
-    /// <summary>状态(为空时排除已取消)</summary>
+    /// <summary>
+    /// 状态(为空时排除已取消)
+    /// </summary>
     public string? Status { get; set; }
 }
 

@@ -14,10 +14,10 @@ public sealed class RoutingConfiguration : IEntityTypeConfiguration<Routing>
     {
         builder.ToTable("Routing");
 
-        builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.Disabled).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Code).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.Disabled);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Routing_Name");
         builder.HasIndex(x => x.Code).IsUnique().HasDatabaseName("UX_Routing_Code").HasFilter("[IsDeleted] = 0");

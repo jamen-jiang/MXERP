@@ -9,10 +9,16 @@ namespace MXERP.Infrastructure.BulkOrderItems;
 /// </summary>
 public sealed class BulkOrderItemSalesSkuShape
 {
-    /// <summary>批量订单项销售Sku行</summary>
+    /// <summary>
+    /// 批量订单项销售Sku行
+    /// </summary>
     public BulkOrderItemSalesSkuEntity SalesSku { get; set; } = null!;
-    /// <summary>批量订单项(可空)</summary>
+    /// <summary>
+    /// 批量订单项(可空)
+    /// </summary>
     public BulkOrderItemEntity? BulkOrderItem { get; set; }
-    /// <summary>销售产品(可空)</summary>
+    /// <summary>
+    /// 销售产品(可空)
+    /// </summary>
     public SalesSpuEntity? SalesSpu { get; set; }
 }

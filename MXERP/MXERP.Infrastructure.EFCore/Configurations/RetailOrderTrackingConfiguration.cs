@@ -14,8 +14,13 @@ public sealed class RetailOrderTrackingConfiguration : IEntityTypeConfiguration<
     {
         builder.ToTable("RetailOrderTracking");
 
-        builder.Property(x => x.Reason).HasMaxLength(500);
-        builder.Property(x => x.IsSyncHkoTracking).IsRequired();
+        builder.Property(x => x.RetailOrderId).IsRequired(false);
+        builder.Property(x => x.Reason).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.WorkStepId).IsRequired(false);
+        builder.Property(x => x.EmployeeId).IsRequired(false);
+        builder.Property(x => x.OutDepartmentId).IsRequired(false);
+        builder.Property(x => x.InDepartmentId).IsRequired(false);
+        builder.Property(x => x.IsSyncHkoTracking);
 
         builder.HasIndex(x => x.RetailOrderId).HasDatabaseName("IX_RetailOrderTracking_RetailOrderId");
         builder.HasIndex(x => x.IsSyncHkoTracking).HasDatabaseName("IX_RetailOrderTracking_IsSyncHkoTracking");

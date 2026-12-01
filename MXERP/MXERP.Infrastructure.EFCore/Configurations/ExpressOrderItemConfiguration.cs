@@ -14,11 +14,12 @@ public sealed class ExpressOrderItemConfiguration : IEntityTypeConfiguration<Exp
     {
         builder.ToTable("ExpressOrderItem");
 
-        builder.Property(x => x.Grid).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.OrderNumber).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.CustomerPONumber).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.LensName).HasMaxLength(400).IsRequired();
-        builder.Property(x => x.Qty).IsRequired();
+        builder.Property(x => x.ExpressOrderId).IsRequired(false);
+        builder.Property(x => x.Grid).HasMaxLength(50);
+        builder.Property(x => x.OrderNumber).HasMaxLength(50);
+        builder.Property(x => x.CustomerPONumber).HasMaxLength(50);
+        builder.Property(x => x.LensName).HasMaxLength(400);
+        builder.Property(x => x.Qty);
 
         builder.HasIndex(x => x.ExpressOrderId).HasDatabaseName("IX_ExpressOrderItem_ExpressOrderId");
         builder.HasIndex(x => x.Grid).HasDatabaseName("IX_ExpressOrderItem_Grid");

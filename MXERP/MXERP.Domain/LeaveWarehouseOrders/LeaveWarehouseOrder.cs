@@ -138,17 +138,17 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
     /// <summary>
     /// 打印人Id(可空)
     /// </summary>
-    public long? PrintedBy { get; private set; }
+    public long? PrinterId { get; private set; }
 
     /// <summary>
     /// 打印人(可空)
     /// </summary>
-    public string? PrintedByName { get; private set; }
+    public string? Printer { get; private set; }
 
     /// <summary>
     /// 打印时间(可空)
     /// </summary>
-    public DateTime? PrintedOn { get; private set; }
+    public DateTime? PrintedTime { get; private set; }
 
     /// <summary>
     /// 出仓单详情列表
@@ -250,9 +250,9 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
     public void Print(long userId, string name)
     {
         IsPrinted = true;
-        PrintedBy = userId;
-        PrintedByName = name;
-        PrintedOn = DateTime.Now;
+        PrinterId = userId;
+        Printer = name;
+        PrintedTime = DateTime.Now;
     }
 
     /// <summary>

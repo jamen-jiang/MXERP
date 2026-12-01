@@ -8,7 +8,9 @@ namespace MXERP.Application.Basics.Queries;
 /// <summary>
 /// Excel 转 SKU 明细: 对应 Java 侧 GetSkuInfosQuery
 /// </summary>
-/// <remarks>文件内容无法走 JSON 绑定, 由控制器读 IFormFile 后塞进 File 属性。</remarks>
+/// <remarks>
+/// 文件内容无法走 JSON 绑定, 由控制器读 IFormFile 后塞进 File 属性。
+/// </remarks>
 public sealed class GetSkuInfosQuery : IQuery<List<SkuInfoDto>>
 {
     /// <summary>

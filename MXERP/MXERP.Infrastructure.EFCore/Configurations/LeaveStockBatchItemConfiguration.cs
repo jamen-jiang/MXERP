@@ -14,17 +14,21 @@ public sealed class LeaveStockBatchItemConfiguration : IEntityTypeConfiguration<
     {
         builder.ToTable("LeaveStockBatchItem");
 
-        builder.Property(x => x.RelationItemId).IsRequired();
-        builder.Property(x => x.SalesSpuCode).HasMaxLength(100);
-        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100);
-        builder.Property(x => x.SpuId).IsRequired();
-        builder.Property(x => x.SkuId).IsRequired();
-        builder.Property(x => x.WarehouseId).IsRequired();
-        builder.Property(x => x.Qty).IsRequired();
-        builder.Property(x => x.LeaveStockQty).IsRequired();
-        builder.Property(x => x.BillingQty).IsRequired();
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.LeaveStockBatchId).IsRequired(false);
+        builder.Property(x => x.PurchaseBatchItemId).IsRequired(false);
+        builder.Property(x => x.RelationItemId);
+        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SalesSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.CustomerSpuId).IsRequired(false);
+        builder.Property(x => x.CustomerSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.SkuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.LeaveStockQty);
+        builder.Property(x => x.BillingQty);
+        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.LeaveStockBatchId).HasDatabaseName("IX_LeaveStockBatchItem_LeaveStockBatchId");
         builder.HasIndex(x => x.PurchaseBatchItemId).HasDatabaseName("IX_LeaveStockBatchItem_PurchaseBatchItemId");

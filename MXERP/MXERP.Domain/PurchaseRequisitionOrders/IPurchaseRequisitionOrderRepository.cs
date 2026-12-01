@@ -19,6 +19,14 @@ public interface IPurchaseRequisitionOrderRepository : IRepository<PurchaseRequi
     Task<List<PurchaseRequisitionOrder>> GetListByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 按Id查询聚合（含申购单项）
+    /// </summary>
+    /// <param name="id">申购单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>申购单，不存在时返回 null</returns>
+    Task<PurchaseRequisitionOrder?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 按申购单号查询聚合（含申购单项）
     /// </summary>
     /// <param name="number">申购单号</param>

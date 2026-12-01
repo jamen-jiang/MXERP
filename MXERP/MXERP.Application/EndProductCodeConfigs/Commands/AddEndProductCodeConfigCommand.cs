@@ -6,7 +6,9 @@ namespace MXERP.Application.EndProductCodeConfigs.Commands;
 /// <summary>
 /// 添加成品代码配置命令: 返回新配置Id(对应 Java 的 AddEndProductCodeConfigCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyEndProductCodeConfigCommand extends AddEndProductCodeConfigCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyEndProductCodeConfigCommand extends AddEndProductCodeConfigCommand。
+/// </remarks>
 public class AddEndProductCodeConfigCommand : ICommand<long>
 {
     /// <summary>

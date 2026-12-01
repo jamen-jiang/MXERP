@@ -5,7 +5,9 @@ namespace MXERP.Application.PurchasePlans.Queries;
 /// <summary>
 /// 采购计划项响应
 /// </summary>
-/// <remarks>对应 Java 侧 PurchasePlanItemResponse(extends SkuInfoResponse)。</remarks>
+/// <remarks>
+/// 对应 Java 侧 PurchasePlanItemResponse(extends SkuInfoResponse)。
+/// </remarks>
 public sealed class PurchasePlanItemDto : SkuInfoDto
 {
     /// <summary>

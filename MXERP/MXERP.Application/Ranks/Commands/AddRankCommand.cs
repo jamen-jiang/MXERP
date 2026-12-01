@@ -6,7 +6,9 @@ namespace MXERP.Application.Ranks.Commands;
 /// <summary>
 /// 添加职级命令: 返回新职级Id(对应 Java 的 AddRankCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyRankCommand extends AddRankCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyRankCommand extends AddRankCommand。
+/// </remarks>
 public class AddRankCommand : ICommand<long>
 {
     /// <summary>
@@ -48,7 +50,9 @@ public class AddRankCommand : ICommand<long>
 /// <summary>
 /// 添加职级处理器
 /// </summary>
-/// <remarks>领域服务内部算 level 并递归子职级, 这里把主职级与子职级一起落库, 与 Java 的 AddRankCommandHandler 一致。</remarks>
+/// <remarks>
+/// 领域服务内部算 level 并递归子职级, 这里把主职级与子职级一起落库, 与 Java 的 AddRankCommandHandler 一致。
+/// </remarks>
 public sealed class AddRankCommandHandler : ICommandHandler<AddRankCommand, long>
 {
     private readonly IRankDomainService _domainService;

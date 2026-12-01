@@ -6,7 +6,9 @@ namespace MXERP.Application.CustomersSpus.Commands;
 /// <summary>
 /// 添加客人产品命令(对应 Java AddCustomerSpuCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyCustomerSpuCommand extends AddCustomerSpuCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyCustomerSpuCommand extends AddCustomerSpuCommand。
+/// </remarks>
 public class AddCustomerSpuCommand : ICommand
 {
     /// <summary>

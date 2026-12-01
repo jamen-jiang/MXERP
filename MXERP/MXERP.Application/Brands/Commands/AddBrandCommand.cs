@@ -6,7 +6,9 @@ namespace MXERP.Application.Brands.Commands;
 /// <summary>
 /// 添加品牌命令: 返回新品牌Id(对应 Java 的 AddBrandCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyBrandCommand extends AddBrandCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyBrandCommand extends AddBrandCommand。
+/// </remarks>
 public class AddBrandCommand : ICommand<long>
 {
     /// <summary>

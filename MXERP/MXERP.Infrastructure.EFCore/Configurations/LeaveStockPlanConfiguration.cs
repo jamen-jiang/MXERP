@@ -14,16 +14,19 @@ public sealed class LeaveStockPlanConfiguration : IEntityTypeConfiguration<Leave
     {
         builder.ToTable("LeaveStockPlan");
 
-        builder.Property(x => x.ProductType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.RelationId).IsRequired();
-        builder.Property(x => x.RelationNumber).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.RelationCustomerOrderNumber).HasMaxLength(100);
-        builder.Property(x => x.RelationCustomerPONumber).HasMaxLength(100);
-        builder.Property(x => x.RelationOrderRef).HasMaxLength(100);
-        builder.Property(x => x.CompanyId).IsRequired();
-        builder.Property(x => x.Qty).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.RelationType).HasMaxLength(50);
+        builder.Property(x => x.RelationId);
+        builder.Property(x => x.RelationItemId).IsRequired(false);
+        builder.Property(x => x.RelationNumber).HasMaxLength(30);
+        builder.Property(x => x.RelationCustomerOrderNumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.RelationCustomerPONumber).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.RelationOrderRef).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.DepartmentId).IsRequired(false);
+        builder.Property(x => x.StoreId).IsRequired(false);
+        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasMany(x => x.LeaveStockPlanItems).WithOne().HasForeignKey(x => x.LeaveStockPlanId).OnDelete(DeleteBehavior.Cascade);
 

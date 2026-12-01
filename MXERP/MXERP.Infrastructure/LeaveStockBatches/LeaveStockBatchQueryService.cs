@@ -276,8 +276,8 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         filtered = filtered.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.CreatedByName!));
         filtered = filtered.WhereIf(query.CreatedOnStart is not null, x => x.Batch.CreationTime >= query.CreatedOnStart);
         filtered = filtered.WhereIf(query.CreatedOnEnd is not null, x => x.Batch.CreationTime <= query.CreatedOnEnd);
-        filtered = filtered.WhereIf(query.FinishedOnStart is not null, x => x.Batch.FinishedOn >= query.FinishedOnStart);
-        filtered = filtered.WhereIf(query.FinishedOnEnd is not null, x => x.Batch.FinishedOn <= query.FinishedOnEnd);
+        filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.Batch.FinishedTime >= query.FinishedTimeStart);
+        filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.Batch.FinishedTime <= query.FinishedTimeEnd);
 
         int totalCount = await filtered.CountAsync(cancellationToken);
         List<LeaveStockBatchBillRow> rows = await filtered
@@ -305,8 +305,8 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         filtered = filtered.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.CreatedByName!));
         filtered = filtered.WhereIf(query.CreatedOnStart is not null, x => x.Batch.CreationTime >= query.CreatedOnStart);
         filtered = filtered.WhereIf(query.CreatedOnEnd is not null, x => x.Batch.CreationTime <= query.CreatedOnEnd);
-        filtered = filtered.WhereIf(query.FinishedOnStart is not null, x => x.Batch.FinishedOn >= query.FinishedOnStart);
-        filtered = filtered.WhereIf(query.FinishedOnEnd is not null, x => x.Batch.FinishedOn <= query.FinishedOnEnd);
+        filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.Batch.FinishedTime >= query.FinishedTimeStart);
+        filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.Batch.FinishedTime <= query.FinishedTimeEnd);
         filtered = filtered.WhereIf(query.IsPrinted is not null, x => x.Batch.IsPrinted == query.IsPrinted);
         filtered = filtered.WhereIf(query.StoreId is not null, x => x.Batch.StoreId == query.StoreId);
         filtered = filtered.WhereIf(query.CompanyId is not null, x => x.Batch.CompanyId == query.CompanyId);
@@ -626,8 +626,8 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
             Status = batch.Status,
             IsPrinted = batch.IsPrinted,
             Remark = batch.Remark,
-            FinishedByName = batch.FinishedByName,
-            FinishedOn = batch.FinishedOn,
+            Finisher = batch.Finisher,
+            FinishedTime = batch.FinishedTime,
             CreationTime = batch.CreationTime,
             Creator = batch.Creator,
             LastModificationTime = batch.LastModificationTime,
@@ -682,69 +682,123 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         };
     }
 
-    /// <summary>出库批次联表行</summary>
+    /// <summary>
+    /// 出库批次联表行
+    /// </summary>
     private sealed class LeaveStockBatchRow
     {
-        /// <summary>出库批次</summary>
+        /// <summary>
+        /// 出库批次
+        /// </summary>
         public LeaveStockBatch Batch { get; set; } = null!;
-        /// <summary>部门</summary>
+        /// <summary>
+        /// 部门
+        /// </summary>
         public Department? Department { get; set; }
-        /// <summary>门店</summary>
+        /// <summary>
+        /// 门店
+        /// </summary>
         public Store? Store { get; set; }
-        /// <summary>公司</summary>
+        /// <summary>
+        /// 公司
+        /// </summary>
         public Company? Company { get; set; }
-        /// <summary>销售产品</summary>
+        /// <summary>
+        /// 销售产品
+        /// </summary>
         public SalesSpu? SalesSpu { get; set; }
-        /// <summary>客人产品</summary>
+        /// <summary>
+        /// 客人产品
+        /// </summary>
         public CustomerSpu? CustomerSpu { get; set; }
-        /// <summary>产品</summary>
+        /// <summary>
+        /// 产品
+        /// </summary>
         public Spu? Spu { get; set; }
-        /// <summary>仓库</summary>
+        /// <summary>
+        /// 仓库
+        /// </summary>
         public Warehouse? Warehouse { get; set; }
     }
 
-    /// <summary>可开单联表行</summary>
+    /// <summary>
+    /// 可开单联表行
+    /// </summary>
     private sealed class LeaveStockBatchBillRow
     {
-        /// <summary>出库批次</summary>
+        /// <summary>
+        /// 出库批次
+        /// </summary>
         public LeaveStockBatch Batch { get; set; } = null!;
-        /// <summary>分组</summary>
+        /// <summary>
+        /// 分组
+        /// </summary>
         public BillGroup Group { get; set; } = null!;
-        /// <summary>部门</summary>
+        /// <summary>
+        /// 部门
+        /// </summary>
         public Department? Department { get; set; }
-        /// <summary>门店</summary>
+        /// <summary>
+        /// 门店
+        /// </summary>
         public Store? Store { get; set; }
-        /// <summary>公司</summary>
+        /// <summary>
+        /// 公司
+        /// </summary>
         public Company? Company { get; set; }
-        /// <summary>销售产品</summary>
+        /// <summary>
+        /// 销售产品
+        /// </summary>
         public SalesSpu? SalesSpu { get; set; }
-        /// <summary>客人产品</summary>
+        /// <summary>
+        /// 客人产品
+        /// </summary>
         public CustomerSpu? CustomerSpu { get; set; }
-        /// <summary>产品</summary>
+        /// <summary>
+        /// 产品
+        /// </summary>
         public Spu? Spu { get; set; }
     }
 
-    /// <summary>可开单分组</summary>
+    /// <summary>
+    /// 可开单分组
+    /// </summary>
     private sealed class BillGroup
     {
-        /// <summary>出库批次Id</summary>
+        /// <summary>
+        /// 出库批次Id
+        /// </summary>
         public long LeaveStockBatchId { get; set; }
-        /// <summary>销售产品Id</summary>
+        /// <summary>
+        /// 销售产品Id
+        /// </summary>
         public long? SalesSpuId { get; set; }
-        /// <summary>客人产品Id</summary>
+        /// <summary>
+        /// 客人产品Id
+        /// </summary>
         public long? CustomerSpuId { get; set; }
-        /// <summary>产品Id</summary>
+        /// <summary>
+        /// 产品Id
+        /// </summary>
         public long SpuId { get; set; }
-        /// <summary>未开单数量</summary>
+        /// <summary>
+        /// 未开单数量
+        /// </summary>
         public double Qty { get; set; }
     }
 
-    /// <summary>首条明细行</summary>
+    /// <summary>
+    /// 首条明细行
+    /// </summary>
     private sealed class FirstItemRow
     {
-        /// <summary>出库批次Id</summary>
+        /// <summary>
+        /// 出库批次Id
+        /// </summary>
         public long LeaveStockBatchId { get; set; }
-        /// <summary>明细Id</summary>
+        /// <summary>
+        /// 明细Id
+        /// </summary>
         public long ItemId { get; set; }
     }
 }

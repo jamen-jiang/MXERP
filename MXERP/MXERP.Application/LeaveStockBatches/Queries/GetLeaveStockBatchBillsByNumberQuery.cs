@@ -16,7 +16,9 @@ public sealed class GetLeaveStockBatchBillsByNumberQuery : IQuery<List<LeaveStoc
         Number = number;
     }
 
-    /// <summary>单号</summary>
+    /// <summary>
+    /// 单号
+    /// </summary>
     public string Number { get; private set; }
 }
 

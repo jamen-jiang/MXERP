@@ -18,79 +18,129 @@ public class AddExternalLeaveStockOrderCommand : ICommand
     {
     }
 
-    /// <summary>产品类型</summary>
+    /// <summary>
+    /// 产品类型
+    /// </summary>
     public string ProductType { get; set; } = string.Empty;
 
-    /// <summary>门店Id</summary>
+    /// <summary>
+    /// 门店Id
+    /// </summary>
     public long StoreId { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string CustomerOrderNumber { get; set; } = string.Empty;
 
-    /// <summary>客户PO号(可空)</summary>
+    /// <summary>
+    /// 客户PO号(可空)
+    /// </summary>
     public string? CustomerPONumber { get; set; }
 
-    /// <summary>销售产品Id</summary>
+    /// <summary>
+    /// 销售产品Id
+    /// </summary>
     public long SalesSpuId { get; set; }
 
-    /// <summary>产品Id</summary>
+    /// <summary>
+    /// 产品Id
+    /// </summary>
     public long SpuId { get; set; }
 
-    /// <summary>来单数量</summary>
+    /// <summary>
+    /// 来单数量
+    /// </summary>
     public int OrderQty { get; set; }
 
-    /// <summary>出库数量</summary>
+    /// <summary>
+    /// 出库数量
+    /// </summary>
     public int Qty { get; set; }
 
-    /// <summary>送仓库</summary>
+    /// <summary>
+    /// 送仓库
+    /// </summary>
     public bool SongCangKu { get; set; }
 
-    /// <summary>发料</summary>
+    /// <summary>
+    /// 发料
+    /// </summary>
     public bool FaLiao { get; set; }
 
-    /// <summary>扣账</summary>
+    /// <summary>
+    /// 扣账
+    /// </summary>
     public bool KouZhang { get; set; }
 
-    /// <summary>送包装</summary>
+    /// <summary>
+    /// 送包装
+    /// </summary>
     public bool SongBaoZhuang { get; set; }
 
-    /// <summary>ETC</summary>
+    /// <summary>
+    /// ETC
+    /// </summary>
     public bool Etc { get; set; }
 
-    /// <summary>打唛</summary>
+    /// <summary>
+    /// 打唛
+    /// </summary>
     public bool DaMai { get; set; }
 
-    /// <summary>黄油</summary>
+    /// <summary>
+    /// 黄油
+    /// </summary>
     public bool HuangYou { get; set; }
 
-    /// <summary>打印条码</summary>
+    /// <summary>
+    /// 打印条码
+    /// </summary>
     public bool DaYinTiaoMa { get; set; }
 
-    /// <summary>换镜袋</summary>
+    /// <summary>
+    /// 换镜袋
+    /// </summary>
     public bool HuanJingDai { get; set; }
 
-    /// <summary>贴背贴</summary>
+    /// <summary>
+    /// 贴背贴
+    /// </summary>
     public bool TieBeiTie { get; set; }
 
-    /// <summary>打包</summary>
+    /// <summary>
+    /// 打包
+    /// </summary>
     public bool DaBao { get; set; }
 
-    /// <summary>装箱明细</summary>
+    /// <summary>
+    /// 装箱明细
+    /// </summary>
     public bool ZhuangXiangMingXi { get; set; }
 
-    /// <summary>出货检查</summary>
+    /// <summary>
+    /// 出货检查
+    /// </summary>
     public bool ChuHuoJianCha { get; set; }
 
-    /// <summary>封箱</summary>
+    /// <summary>
+    /// 封箱
+    /// </summary>
     public bool FengXiang { get; set; }
 
-    /// <summary>订单时间</summary>
+    /// <summary>
+    /// 订单时间
+    /// </summary>
     public DateTime OrderOn { get; set; }
 
-    /// <summary>预出货时间(可空)</summary>
+    /// <summary>
+    /// 预出货时间(可空)
+    /// </summary>
     public DateTime? DeliveryOn { get; set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; set; }
 }
 

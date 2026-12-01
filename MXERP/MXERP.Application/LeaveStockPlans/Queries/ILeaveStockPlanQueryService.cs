@@ -3,7 +3,9 @@ namespace MXERP.Application.LeaveStockPlans.Queries;
 /// <summary>
 /// 出库计划查询服务
 /// </summary>
-/// <remarks>对应 Java 侧 LeaveStockPlanQueryService 的两个按关联查询。</remarks>
+/// <remarks>
+/// 对应 Java 侧 LeaveStockPlanQueryService 的两个按关联查询。
+/// </remarks>
 public interface ILeaveStockPlanQueryService
 {
     /// <summary>

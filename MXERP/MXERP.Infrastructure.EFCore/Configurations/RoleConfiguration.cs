@@ -13,7 +13,7 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
     public void Configure(EntityTypeBuilder<Role> builder)
     {
         builder.ToTable("Role");
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
     }
 }

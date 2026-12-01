@@ -39,31 +39,49 @@ public sealed class BulkOrderItemPayload
         Attachments = attachments;
     }
 
-    /// <summary>销售产品Id</summary>
+    /// <summary>
+    /// 销售产品Id
+    /// </summary>
     public long SalesSpuId { get; set; }
 
-    /// <summary>销售产品代码(可空)</summary>
+    /// <summary>
+    /// 销售产品代码(可空)
+    /// </summary>
     public string? SalesSpuCode { get; set; }
 
-    /// <summary>客人产品Id(可空)</summary>
+    /// <summary>
+    /// 客人产品Id(可空)
+    /// </summary>
     public long? CustomerSpuId { get; set; }
 
-    /// <summary>客人产品代码(可空)</summary>
+    /// <summary>
+    /// 客人产品代码(可空)
+    /// </summary>
     public string? CustomerSpuCode { get; set; }
 
-    /// <summary>包装信息(可空)</summary>
+    /// <summary>
+    /// 包装信息(可空)
+    /// </summary>
     public string? PacketInfo { get; set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; set; }
 
-    /// <summary>销售SKU行列表</summary>
+    /// <summary>
+    /// 销售SKU行列表
+    /// </summary>
     public List<BulkOrderItemSalesSkuPayload> SkuInfos { get; set; } = [];
 
-    /// <summary>附件Id集合(可空)</summary>
+    /// <summary>
+    /// 附件Id集合(可空)
+    /// </summary>
     public List<long>? AttachmentIds { get; set; }
 
-    /// <summary>附件集合(可空)</summary>
+    /// <summary>
+    /// 附件集合(可空)
+    /// </summary>
     public Dictionary<string, byte[]>? Attachments { get; set; }
 
     /// <summary>

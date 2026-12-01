@@ -36,7 +36,9 @@ public sealed class RemoveEndProductCodeConfigCommand : ICommand
 /// <summary>
 /// 删除成品代码配置处理器
 /// </summary>
-/// <remarks>Java 侧是 model.delete() 逻辑删除, 这里同样只标记 IsDeleted 后 Update, 不做物理删除。</remarks>
+/// <remarks>
+/// Java 侧是 model.delete() 逻辑删除, 这里同样只标记 IsDeleted 后 Update, 不做物理删除。
+/// </remarks>
 public sealed class RemoveEndProductCodeConfigCommandHandler : ICommandHandler<RemoveEndProductCodeConfigCommand>
 {
     private readonly IEndProductCodeConfigRepository _repository;

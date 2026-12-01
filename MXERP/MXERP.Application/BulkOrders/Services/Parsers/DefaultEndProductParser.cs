@@ -20,7 +20,9 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 [ScopedService]
 public sealed class DefaultEndProductParser
 {
-    /// <summary>ISO 日期时间候选格式(依次尝试)</summary>
+    /// <summary>
+    /// ISO 日期时间候选格式(依次尝试)
+    /// </summary>
     private static readonly string[] IsoDateTimeFormats =
     [
         "yyyy-MM-dd'T'HH:mm:ss",

@@ -13,18 +13,32 @@ namespace MXERP.Infrastructure.BulkOrders;
 /// </summary>
 public sealed class BulkOrderItemJoinShape
 {
-    /// <summary>批量订单项</summary>
+    /// <summary>
+    /// 批量订单项
+    /// </summary>
     public BulkOrderItemEntity Item { get; set; } = null!;
-    /// <summary>销售产品(可空)</summary>
+    /// <summary>
+    /// 销售产品(可空)
+    /// </summary>
     public SalesSpuEntity? SalesSpu { get; set; }
-    /// <summary>客人产品(可空)</summary>
+    /// <summary>
+    /// 客人产品(可空)
+    /// </summary>
     public CustomerSpuEntity? CustomerSpu { get; set; }
-    /// <summary>品牌(可空)</summary>
+    /// <summary>
+    /// 品牌(可空)
+    /// </summary>
     public BrandEntity? Brand { get; set; }
-    /// <summary>产品(可空)</summary>
+    /// <summary>
+    /// 产品(可空)
+    /// </summary>
     public SpuEntity? Spu { get; set; }
-    /// <summary>供应商(可空)</summary>
+    /// <summary>
+    /// 供应商(可空)
+    /// </summary>
     public SupplierEntity? Supplier { get; set; }
-    /// <summary>仓库(可空)</summary>
+    /// <summary>
+    /// 仓库(可空)
+    /// </summary>
     public WarehouseEntity? Warehouse { get; set; }
 }

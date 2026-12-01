@@ -8,13 +8,16 @@ using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using Snow.Security.Users;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 工作管理
 /// </summary>
-/// <remarks>对应 Java 侧 WorkController: 查询分页、处理(审批)、终止。</remarks>
+/// <remarks>
+/// 对应 Java 侧 WorkController: 查询分页、处理(审批)、终止。
+/// </remarks>
 [Tags("工作管理")]
 public sealed class WorkController : ApiControllerBase
 {
@@ -50,6 +53,7 @@ public sealed class WorkController : ApiControllerBase
     [EndpointSummary("查询工作分页列表")]
     [Permission("System_Work_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<WorkDto>> Query([FromQuery] GetPageWorksQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +68,7 @@ public sealed class WorkController : ApiControllerBase
     [EndpointSummary("工作处理")]
     [Permission("System_Work_Handle")]
     [HttpPut]
+    [OperationLog]
     public Task Handle([FromQuery] string workflowId, [FromQuery] string status, [FromQuery] string? remark)
     {
         UserTaskStatusEnum userTaskStatus = Enum.Parse<UserTaskStatusEnum>(status.ToEnumName<UserTaskStatusEnum>("操作结果"));
@@ -78,6 +83,7 @@ public sealed class WorkController : ApiControllerBase
     [EndpointSummary("工作终止")]
     [Permission("System_Work_Terminate")]
     [HttpPut]
+    [OperationLog]
     public Task Terminate([FromQuery] TerminateWorkCommand command)
     {
         return _commandBus.SendAsync(command);

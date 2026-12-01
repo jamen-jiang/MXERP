@@ -14,8 +14,12 @@ public class EnterStockOrderRelationConfiguration : IEntityTypeConfiguration<Ent
     {
         builder.ToTable("EnterStockOrderRelation");
 
-        builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.RelationNumber).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.EnterStockOrderItemId).IsRequired(false);
+        builder.Property(x => x.RelationType).HasMaxLength(50);
+        builder.Property(x => x.RelationId);
+        builder.Property(x => x.RelationItemId);
+        builder.Property(x => x.RelationNumber).HasMaxLength(30);
+        builder.Property(x => x.Qty);
 
         builder.HasIndex(x => x.EnterStockOrderItemId).HasDatabaseName("IX_EnterStockOrderRelation_EnterStockOrderItemId");
         builder.HasIndex(x => x.RelationId).HasDatabaseName("IX_EnterStockOrderRelation_RelationId");

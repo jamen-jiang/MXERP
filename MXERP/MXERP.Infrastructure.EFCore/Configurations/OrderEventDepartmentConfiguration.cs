@@ -14,7 +14,8 @@ public sealed class OrderEventDepartmentConfiguration : IEntityTypeConfiguration
     {
         builder.ToTable("OrderEvent_Department");
 
-        builder.Property(x => x.DepartmentId).IsRequired();
+        builder.Property(x => x.OrderEventId).IsRequired(false);
+        builder.Property(x => x.DepartmentId);
 
         builder.HasIndex(x => x.OrderEventId).HasDatabaseName("IX_OrderEvent_Department_OrderEventId");
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_OrderEvent_Department_DepartmentId");

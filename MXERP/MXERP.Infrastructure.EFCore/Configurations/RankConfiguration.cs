@@ -13,8 +13,11 @@ public sealed class RankConfiguration : IEntityTypeConfiguration<Rank>
     public void Configure(EntityTypeBuilder<Rank> builder)
     {
         builder.ToTable("Rank");
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Level).IsRequired(false);
+        builder.Property(x => x.ParentId).IsRequired(false);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.Sort).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Rank_Name");
     }

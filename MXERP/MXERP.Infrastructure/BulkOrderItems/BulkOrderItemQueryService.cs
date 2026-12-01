@@ -26,7 +26,9 @@ namespace MXERP.Infrastructure.BulkOrderItems;
 [ScopedService]
 public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 {
-    /// <summary>分配判定容差(与 Java mapper 的 0.000000001 一致)</summary>
+    /// <summary>
+    /// 分配判定容差(与 Java mapper 的 0.000000001 一致)
+    /// </summary>
     private const double AssignEpsilon = 0.000000001;
 
     private readonly IReadOnlyRepository<BulkOrderItem> _bulkOrderItemRepository;
@@ -582,7 +584,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             CompanyName = shape.Company?.Name ?? string.Empty,
             TransportWay = bulkOrder.TransportWay,
             DeliveryOn = bulkOrder.DeliveryOn,
-            FinishedOn = bulkOrder.FinishedOn,
+            FinishedTime = bulkOrder.FinishedTime,
             Status = bulkOrder.Status,
             BulkOrderRemark = bulkOrder.Remark,
         };

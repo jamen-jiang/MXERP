@@ -6,13 +6,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 盘点单接口(对应 Java InventoryOrderController)
 /// </summary>
-[Tags("盘点单管理", "盘点单增删改查")]
+[Tags("盘点单管理")]
 public sealed class InventoryOrderController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -37,6 +38,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [EndpointSummary("盘点单分页列表")]
     [Permission("System_InventoryOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<InventoryOrderDto>> Query([FromQuery] GetPageInventoryOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -50,6 +52,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [EndpointSummary("获取盘点单详情")]
     [Permission("System_InventoryOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<InventoryOrderDto?> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetInventoryOrderByIdQuery(id));
@@ -63,6 +66,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [EndpointSummary("获取产品列表")]
     [Permission("System_InventoryOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<InventoryOrderItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetInventoryOrderSkuInfosQuery(id));
@@ -76,6 +80,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [EndpointSummary("盘点单添加")]
     [Permission("System_InventoryOrder_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddInventoryOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -89,6 +94,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [EndpointSummary("盘点单修改")]
     [Permission("System_InventoryOrder_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyInventoryOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,10 +104,13 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// 盘点单审核
     /// </summary>
     /// <param name="ids">Id列表</param>
-    /// <remarks>与 Java 一致: 发的是 FinishInventoryOrderCommand, 该命令在两侧都是空操作。</remarks>
+    /// <remarks>
+    /// 与 Java 一致: 发的是 FinishInventoryOrderCommand, 该命令在两侧都是空操作。
+    /// </remarks>
     [EndpointSummary("盘点单审核")]
     [Permission("System_InventoryOrder_Check")]
     [HttpPut]
+    [OperationLog]
     public async Task Check([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -123,6 +132,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [EndpointSummary("盘点单取消")]
     [Permission("System_InventoryOrder_Cancel")]
     [HttpPut]
+    [OperationLog]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)

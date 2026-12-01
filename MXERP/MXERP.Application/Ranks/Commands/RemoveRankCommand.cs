@@ -28,7 +28,9 @@ public sealed class RemoveRankCommand : ICommand
 /// <summary>
 /// 删除职级处理器
 /// </summary>
-/// <remarks>领域服务把自身与所有子孙职级都标了删除, 这里逐个 UpdateAsync(不能 DeleteAsync, 否则软删标记丢失)。</remarks>
+/// <remarks>
+/// 领域服务把自身与所有子孙职级都标了删除, 这里逐个 UpdateAsync(不能 DeleteAsync, 否则软删标记丢失)。
+/// </remarks>
 public sealed class RemoveRankCommandHandler : ICommandHandler<RemoveRankCommand>
 {
     private readonly IRankDomainService _domainService;

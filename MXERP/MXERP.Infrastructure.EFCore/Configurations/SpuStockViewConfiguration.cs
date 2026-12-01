@@ -16,5 +16,11 @@ public sealed class SpuStockViewConfiguration : IEntityTypeConfiguration<SpuStoc
         builder.HasNoKey();
 
         builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.FreezeQty);
+        builder.Property(x => x.UpperLimitQty);
+        builder.Property(x => x.LowerLimitQty);
     }
 }

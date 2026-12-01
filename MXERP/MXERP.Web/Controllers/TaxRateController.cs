@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -52,6 +53,7 @@ public sealed class TaxRateController : ApiControllerBase
     [EndpointSummary("查询税率分页列表")]
     [Permission("System_TaxRate_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<TaxRateDto>> Query([FromQuery] GetPageTaxRatesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -65,6 +67,7 @@ public sealed class TaxRateController : ApiControllerBase
     [EndpointSummary("按Id查询税率详情")]
     [Permission("System_TaxRate_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<TaxRateDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetTaxRateByIdQuery(id));
@@ -79,6 +82,7 @@ public sealed class TaxRateController : ApiControllerBase
     [Permission("System_TaxRate_Add")]
     [CacheEvict(CacheConst.TaxRates)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddTaxRateCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -93,6 +97,7 @@ public sealed class TaxRateController : ApiControllerBase
     [Permission("System_TaxRate_Modify")]
     [CacheEvict(CacheConst.TaxRates)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyTaxRateCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -107,6 +112,7 @@ public sealed class TaxRateController : ApiControllerBase
     [Permission("System_TaxRate_Remove")]
     [CacheEvict(CacheConst.TaxRates)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

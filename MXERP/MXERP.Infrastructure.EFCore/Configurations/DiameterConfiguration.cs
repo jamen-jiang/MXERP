@@ -13,9 +13,10 @@ public sealed class DiameterConfiguration : IEntityTypeConfiguration<Diameter>
     public void Configure(EntityTypeBuilder<Diameter> builder)
     {
         builder.ToTable("Diameter");
-        builder.Property(x => x.Color).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.IsDefault).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Size);
+        builder.Property(x => x.Color).HasMaxLength(50);
+        builder.Property(x => x.IsDefault);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Color).HasDatabaseName("IX_Diameter_Color");
         builder.HasIndex(x => x.IsDefault).HasDatabaseName("IX_Diameter_IsDefault");

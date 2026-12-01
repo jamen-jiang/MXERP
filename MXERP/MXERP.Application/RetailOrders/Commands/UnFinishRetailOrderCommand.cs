@@ -21,10 +21,14 @@ public sealed class UnFinishRetailOrderCommand : ICommand
         Remark = remark;
     }
 
-    /// <summary>散镜订单Id</summary>
+    /// <summary>
+    /// 散镜订单Id
+    /// </summary>
     public long Id { get; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; }
 }
 

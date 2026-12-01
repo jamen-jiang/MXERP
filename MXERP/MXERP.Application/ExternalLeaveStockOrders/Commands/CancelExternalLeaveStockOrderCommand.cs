@@ -23,10 +23,14 @@ public sealed class CancelExternalLeaveStockOrderCommand : ICommand
         Remark = remark;
     }
 
-    /// <summary>外部出库单Id</summary>
+    /// <summary>
+    /// 外部出库单Id
+    /// </summary>
     public long Id { get; private set; }
 
-    /// <summary>备注(可空)</summary>
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; private set; }
 }
 

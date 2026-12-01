@@ -17,10 +17,18 @@ public sealed class SpuStockActionLogViewConfiguration : IEntityTypeConfiguratio
 
         builder.Property(x => x.ProductType).HasMaxLength(50);
         builder.Property(x => x.StockActionOrderType).HasMaxLength(50);
+        builder.Property(x => x.StockActionOrderId);
         builder.Property(x => x.StockActionOrderNumber).HasMaxLength(30);
-        builder.Property(x => x.RelationType).HasMaxLength(50);
+        builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.BusinessType).HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
-        builder.Property(x => x.FinishedByName).HasMaxLength(50);
+        builder.Property(x => x.StoreId).IsRequired(false);
+        builder.Property(x => x.CompanyId).IsRequired(false);
+        builder.Property(x => x.SpuId).IsRequired(false);
+        builder.Property(x => x.WarehouseId).IsRequired(false);
+        builder.Property(x => x.Qty).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.FinisherId).IsRequired(false);
+        builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.FinishedTime).IsRequired(false);
     }
 }

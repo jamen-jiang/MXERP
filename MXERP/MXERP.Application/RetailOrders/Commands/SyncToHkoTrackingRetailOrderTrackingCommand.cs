@@ -21,10 +21,14 @@ public sealed class SyncToHkoTrackingRetailOrderTrackingCommand : ICommand
         RetailOrderId = retailOrderId;
     }
 
-    /// <summary>散镜订单跟踪Id</summary>
+    /// <summary>
+    /// 散镜订单跟踪Id
+    /// </summary>
     public long Id { get; }
 
-    /// <summary>散镜订单Id</summary>
+    /// <summary>
+    /// 散镜订单Id
+    /// </summary>
     public long RetailOrderId { get; }
 }
 
@@ -49,7 +53,7 @@ public sealed class SyncToHkoTrackingRetailOrderTrackingCommandHandler : IComman
     [DistributedLock(EntityConst.RetailOrder, "command.RetailOrderId")]
     public async Task HandleAsync(SyncToHkoTrackingRetailOrderTrackingCommand command, CancellationToken cancellationToken = default)
     {
-        RetailOrder? model = await _retailOrderRepository.FindAsync(command.RetailOrderId, true, cancellationToken);
+        RetailOrder? model = await _retailOrderRepository.GetWithDetailsAsync(command.RetailOrderId, cancellationToken);
         if (model is null)
         {
             return;

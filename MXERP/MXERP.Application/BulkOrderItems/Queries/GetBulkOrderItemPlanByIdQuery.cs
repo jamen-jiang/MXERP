@@ -26,7 +26,9 @@ public sealed class GetBulkOrderItemPlanByIdQuery : IQuery<BulkOrderItemPlanDto>
         Id = id;
     }
 
-    /// <summary>批量订单项Id</summary>
+    /// <summary>
+    /// 批量订单项Id
+    /// </summary>
     public long Id { get; set; }
 }
 
@@ -35,10 +37,14 @@ public sealed class GetBulkOrderItemPlanByIdQuery : IQuery<BulkOrderItemPlanDto>
 /// </summary>
 public sealed class BulkOrderItemPlanDto
 {
-    /// <summary>出库计划列表(可空)</summary>
+    /// <summary>
+    /// 出库计划列表(可空)
+    /// </summary>
     public List<LeaveStockPlanDto>? LeaveStockPlan { get; set; }
 
-    /// <summary>采购计划(可空)</summary>
+    /// <summary>
+    /// 采购计划(可空)
+    /// </summary>
     public PurchasePlanDto? PurchasePlan { get; set; }
 }
 

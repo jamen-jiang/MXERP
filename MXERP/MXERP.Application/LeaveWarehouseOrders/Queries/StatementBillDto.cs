@@ -73,20 +73,19 @@ public sealed class StatementBillDto
     /// <summary>
     /// 对账单号: 公司代码-年月
     /// </summary>
-    /// <returns>对账单号</returns>
-    public string GetStatementNumber()
-    {
-        return CompanyCode + "-" + CreatedOn.ToString("yyMM");
-    }
+    public string StatementNumber =>
+        CompanyCode + "-" + CreatedOn.ToString("yyMM");
 
     /// <summary>
     /// 当前月时间区间文本
     /// </summary>
-    /// <returns>首日 ~ 末日</returns>
-    public string GetCurrentDateOfMonth()
+    public string CurrentDateOfMonth
     {
-        DateTime firstDayOfMonth = new(CreatedOn.Year, CreatedOn.Month, 1);
-        DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
-        return firstDayOfMonth.ToString("d-M-yyyy") + " ~ " + lastDayOfMonth.ToString("d-M-yyyy");
+        get
+        {
+            DateTime firstDayOfMonth = new(CreatedOn.Year, CreatedOn.Month, 1);
+            DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+            return firstDayOfMonth.ToString("d-M-yyyy") + " ~ " + lastDayOfMonth.ToString("d-M-yyyy");
+        }
     }
 }

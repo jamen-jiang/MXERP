@@ -56,32 +56,32 @@ public sealed class LeaveStockOrderDto : AuditedEntityDto
     /// <summary>
     /// 完成人Id(可空)
     /// </summary>
-    public long? FinishedBy { get; set; }
+    public long? FinisherId { get; set; }
 
     /// <summary>
     /// 完成人(可空)
     /// </summary>
-    public string? FinishedByName { get; set; }
+    public string? Finisher { get; set; }
 
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; set; }
+    public DateTime? FinishedTime { get; set; }
 
     /// <summary>
     /// 取消人Id(可空)
     /// </summary>
-    public long? CanceledBy { get; set; }
+    public long? CancelerId { get; set; }
 
     /// <summary>
     /// 取消人(可空)
     /// </summary>
-    public string? CanceledByName { get; set; }
+    public string? Canceler { get; set; }
 
     /// <summary>
     /// 取消时间(可空)
     /// </summary>
-    public DateTime? CanceledOn { get; set; }
+    public DateTime? CanceledTime { get; set; }
 
     /// <summary>
     /// 备注(可空)

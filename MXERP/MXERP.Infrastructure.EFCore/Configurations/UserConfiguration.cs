@@ -14,11 +14,11 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.ToTable("User");
 
-        builder.Property(x => x.Name).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.UserName).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Email).HasMaxLength(200);
-        builder.Property(x => x.Password).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.UserName).HasMaxLength(50);
+        builder.Property(x => x.Email).HasMaxLength(200).IsRequired(false);
+        builder.Property(x => x.Password).HasMaxLength(50);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_User_Name");
         builder.HasIndex(x => x.UserName).IsUnique().HasDatabaseName("UX_User_UserName").HasFilter("[IsDeleted] = 0");

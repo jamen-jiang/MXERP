@@ -22,7 +22,9 @@ public sealed class ExportLeaveStockBatchPackingListQuery : IQuery<FileDto>
         Ids = ids ?? [];
     }
 
-    /// <summary>出库批次Id列表</summary>
+    /// <summary>
+    /// 出库批次Id列表
+    /// </summary>
     public List<long> Ids { get; private set; }
 }
 
@@ -32,7 +34,6 @@ public sealed class ExportLeaveStockBatchPackingListQuery : IQuery<FileDto>
 public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler<ExportLeaveStockBatchPackingListQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -58,7 +59,6 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
             List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
             using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
             IXLWorksheet sheet = workbook.Worksheets.Add("PackingList");
 
             for (int i = 0; i < Headers.Length; i++)
@@ -66,7 +66,6 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
                 IXLCell cell = sheet.Cell(1, i + 1);
                 cell.Value = Headers[i];
                 cell.Style.Font.Bold = true;
-                cell.Style.Font.FontName = FontName;
             }
 
             int rowIndex = 2;

@@ -43,7 +43,9 @@ public class RoleQueryService : IRoleQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>与 Java 的 getList 一致: 不带 ORDER BY。</remarks>
+    /// <remarks>
+    /// 与 Java 的 getList 一致: 不带 ORDER BY。
+    /// </remarks>
     public async Task<List<RoleDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Role> queryable = await _roleRepository.GetQueryableAsync();

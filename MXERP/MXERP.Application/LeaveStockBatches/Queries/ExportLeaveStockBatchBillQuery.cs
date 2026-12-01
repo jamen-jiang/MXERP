@@ -1,9 +1,15 @@
 using System.Globalization;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using MXERP.Application.Attachments.Queries;
+using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Reports;
+using MXERP.Application.Diameters.Queries;
+using MXERP.Application.BulkOrders.Queries;
+using MXERP.Application.Skus.Queries;
+using MXERP.Application.Spus.Queries;
+using MXERP.Application.Warehouses.Queries;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using MXERP.Domain.Attachments;
 using MXERP.Domain.Common.Enums;
 using Snow.Messaging;
 
@@ -13,8 +19,8 @@ namespace MXERP.Application.LeaveStockBatches.Queries;
 /// 导出出库批次捡料单
 /// </summary>
 /// <remarks>
-/// Java 侧用 FastReport(ReportGateway.exportFastReport + .fpx 模板) 输出; .NET 侧没有报表网关,
-/// 这里按同一份数据(成品/半成品捡料单结构)直接生成 xlsx, 文件名与异常文案保持一致。
+/// 与 Java 侧 ExportLeaveStockBatchBillQueryHandler 对齐: 用 FastReport 渲染 wwwroot/Reports 下的
+/// EndProductPickingBill.frx(成品) 或 SemiProductPickingBill.frx(半成品), 输出 .fpx 预编译报表。
 /// </remarks>
 public sealed class ExportLeaveStockBatchBillQuery : IQuery<FileDto>
 {
@@ -27,7 +33,9 @@ public sealed class ExportLeaveStockBatchBillQuery : IQuery<FileDto>
         Ids = ids ?? [];
     }
 
-    /// <summary>出库批次Id列表</summary>
+    /// <summary>
+    /// 出库批次Id列表
+    /// </summary>
     public List<long> Ids { get; private set; }
 }
 
@@ -37,23 +45,51 @@ public sealed class ExportLeaveStockBatchBillQuery : IQuery<FileDto>
 public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<ExportLeaveStockBatchBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
-
-    private static readonly string[] Headers =
-    [
-        "批次号", "批量订单号", "客户单号", "公司订单编号", "客户PO号", "门店", "公司",
-        "销售产品", "客人产品", "镜袋编号", "产品", "供应商", "仓库", "SPH", "CYL", "直径", "数量",
-    ];
+    private const int DegreesStep = 25;
+    private const string DegreesZhengSan = "+/-";
+    private const string DegreesFuSan = "-/-";
+    private const string ContentType = "application/octet-stream";
+    private const string EndProductTemplate = "EndProductPickingBill";
+    private const string SemiProductTemplate = "SemiProductPickingBill";
 
     private readonly ILeaveStockBatchQueryService _queryService;
+    private readonly IDiameterQueryService _diameterQueryService;
+    private readonly ISkuQueryService _skuQueryService;
+    private readonly IFastReportRenderer _renderer;
+    private readonly IBulkOrderQueryService _bulkOrderQueryService;
+    private readonly ISpuQueryService _spuQueryService;
+    private readonly IWarehouseQueryService _warehouseQueryService;
+    private readonly IAttachmentFileReader _attachmentFileReader;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出库批次查询服务</param>
-    public ExportLeaveStockBatchBillQueryHandler(ILeaveStockBatchQueryService queryService)
+    /// <param name="diameterQueryService">直径查询服务</param>
+    /// <param name="skuQueryService">Sku 查询服务</param>
+    /// <param name="renderer">报表渲染器</param>
+    /// <param name="bulkOrderQueryService">批量订单查询服务</param>
+    /// <param name="spuQueryService">产品查询服务</param>
+    /// <param name="warehouseQueryService">仓库查询服务</param>
+    /// <param name="attachmentFileReader">附件文件读取器</param>
+    public ExportLeaveStockBatchBillQueryHandler(
+        ILeaveStockBatchQueryService queryService,
+        IDiameterQueryService diameterQueryService,
+        ISkuQueryService skuQueryService,
+        IFastReportRenderer renderer,
+        IBulkOrderQueryService bulkOrderQueryService,
+        ISpuQueryService spuQueryService,
+        IWarehouseQueryService warehouseQueryService,
+        IAttachmentFileReader attachmentFileReader)
     {
         _queryService = queryService;
+        _diameterQueryService = diameterQueryService;
+        _skuQueryService = skuQueryService;
+        _renderer = renderer;
+        _bulkOrderQueryService = bulkOrderQueryService;
+        _spuQueryService = spuQueryService;
+        _warehouseQueryService = warehouseQueryService;
+        _attachmentFileReader = attachmentFileReader;
     }
 
     /// <inheritdoc />
@@ -65,65 +101,495 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             throw new ApiException("出库批次不存在!");
         }
 
-        try
-        {
-            using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
-            IXLWorksheet sheet = workbook.Worksheets.Add("PickingBill");
+        List<DiameterDto> diameters = await _diameterQueryService.GetListAsync(cancellationToken);
+        bool isEndProduct = string.Equals(list[0].ProductType, nameof(ProductTypeEnum.EndProduct), StringComparison.Ordinal);
 
-            for (int i = 0; i < Headers.Length; i++)
+        MemoryStream stream;
+        if (isEndProduct)
+        {
+            List<EndProductPickingBillRow> bills = await BuildEndProductBillsAsync(list, diameters, cancellationToken);
+            stream = _renderer.Render(EndProductTemplate, bills);
+        }
+        else
+        {
+            List<SemiProductPickingBillRow> bills = await BuildSemiProductBillsAsync(list, cancellationToken);
+            stream = _renderer.Render(SemiProductTemplate, bills);
+        }
+
+        if (stream.Length == 0)
+        {
+            throw new ApiException("出库单生成失败!");
+        }
+
+        string fileName = "出库单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        return new FileDto(fileName, stream.ToArray(), ContentType);
+    }
+
+    // ==================== 成品 ====================
+
+    /// <summary>
+    /// 构建成品捡料单
+    /// </summary>
+    /// <param name="list">出库批次列表</param>
+    /// <param name="diameters">直径列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>成品捡料单列表</returns>
+    private async Task<List<EndProductPickingBillRow>> BuildEndProductBillsAsync(List<LeaveStockBatchDto> list, List<DiameterDto> diameters, CancellationToken cancellationToken)
+    {
+        List<EndProductPickingBillRow> bills = [];
+
+        foreach (LeaveStockBatchDto batch in list)
+        {
+            if (batch.SkuInfos.Count == 0)
             {
-                IXLCell cell = sheet.Cell(1, i + 1);
-                cell.Value = Headers[i];
-                cell.Style.Font.Bold = true;
-                cell.Style.Font.FontName = FontName;
+                continue;
             }
 
-            int rowIndex = 2;
-            foreach (LeaveStockBatchDto batch in list)
+            LeaveStockBatchItemDto salesBatchItem = batch.SkuInfos[0];
+            BulkOrderDto? bulkOrder = await FindBulkOrderAsync(batch.RelationId, cancellationToken);
+            BulkOrderItemDto bulkOrderItem = await FindBulkOrderItemAsync(batch, bulkOrder, salesBatchItem, cancellationToken);
+            List<PickingGlassesBagRow> glassesBags = await LoadGlassesBagsAsync(bulkOrderItem, salesBatchItem, cancellationToken);
+
+            foreach (IGrouping<(long? SpuId, long? WarehouseId), LeaveStockBatchItemDto> group in batch.SkuInfos.GroupBy(x => (x.SpuId, x.WarehouseId)))
             {
-                foreach (LeaveStockBatchItemDto item in batch.SkuInfos)
+                List<LeaveStockBatchItemDto> items = group.ToList();
+                if (items.Sum(x => x.Qty) <= 0)
                 {
-                    sheet.Cell(rowIndex, 1).Value = batch.Number;
-                    sheet.Cell(rowIndex, 2).Value = batch.RelationNumber;
-                    sheet.Cell(rowIndex, 3).Value = batch.RelationCustomerOrderNumber ?? string.Empty;
-                    sheet.Cell(rowIndex, 4).Value = batch.RelationOrderRef ?? string.Empty;
-                    sheet.Cell(rowIndex, 5).Value = batch.RelationCustomerPONumber ?? string.Empty;
-                    sheet.Cell(rowIndex, 6).Value = batch.StoreName ?? string.Empty;
-                    sheet.Cell(rowIndex, 7).Value = batch.CompanyName ?? string.Empty;
-                    sheet.Cell(rowIndex, 8).Value = batch.SalesSpuCode ?? string.Empty;
-                    sheet.Cell(rowIndex, 9).Value = batch.CustomerSpuCode ?? string.Empty;
-                    sheet.Cell(rowIndex, 10).Value = batch.CustomerSpuBagNumber ?? string.Empty;
-                    sheet.Cell(rowIndex, 11).Value = item.SpuCode ?? string.Empty;
-                    sheet.Cell(rowIndex, 12).Value = item.SupplierCode ?? string.Empty;
-                    sheet.Cell(rowIndex, 13).Value = item.WarehouseCode ?? string.Empty;
-                    sheet.Cell(rowIndex, 14).Value = ToInt(GetAttribute(item.SkuAttributes, "SPH"));
-                    sheet.Cell(rowIndex, 15).Value = ToInt(GetAttribute(item.SkuAttributes, "CYL"));
-                    sheet.Cell(rowIndex, 16).Value = GetAttribute(item.OtherAttributes, "Size")?.ToString() ?? string.Empty;
-                    sheet.Cell(rowIndex, 17).Value = item.Qty;
-                    rowIndex++;
+                    continue;
+                }
+
+                long spuId = group.Key.SpuId ?? 0;
+                long warehouseId = group.Key.WarehouseId ?? 0;
+                SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
+                if (spu is null)
+                {
+                    throw new ApiException("产品不存在!");
+                }
+
+                WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(warehouseId, cancellationToken);
+                if (warehouse is null)
+                {
+                    throw new ApiException("仓库不存在!");
+                }
+
+                List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);
+
+                List<EndProductCell> endProducts = [];
+                foreach (LeaveStockBatchItemDto item in items)
+                {
+                    SkuRangeDto? sku = skus.FirstOrDefault(x => x.SkuId == item.SkuId);
+                    if (sku is null)
+                    {
+                        continue;
+                    }
+
+                    int sph = ToInt(GetAttribute(sku.KeyAttributes, "SPH"));
+                    int cyl = ToInt(GetAttribute(sku.KeyAttributes, "CYL"));
+                    int? size = ToNullableInt(GetAttribute(item.OtherAttributes, "Size"));
+                    endProducts.Add(new EndProductCell(
+                        sph > 0 ? DegreesZhengSan : DegreesFuSan,
+                        sph,
+                        cyl,
+                        size,
+                        FindDiameterColor(diameters, size),
+                        item.Qty));
+                }
+
+                List<string> degreesTypes = endProducts
+                    .Select(x => x.DegreesType)
+                    .Distinct()
+                    .OrderByDescending(x => x, StringComparer.Ordinal)
+                    .ToList();
+
+                foreach (string degreesType in degreesTypes)
+                {
+                    List<EndProductCell> degreesGroup = endProducts.Where(x => string.Equals(x.DegreesType, degreesType, StringComparison.Ordinal)).ToList();
+                    EndProductPickingBillRow bill = BuildEndProductBill(
+                        batch,
+                        salesBatchItem,
+                        bulkOrder,
+                        bulkOrderItem,
+                        spu,
+                        warehouse,
+                        degreesType,
+                        degreesGroup.Min(x => x.Sph),
+                        degreesGroup.Max(x => x.Sph),
+                        degreesGroup.Min(x => x.Cyl),
+                        degreesGroup.Max(x => x.Cyl),
+                        degreesGroup,
+                        diameters);
+
+                    bill.GlassesBags.AddRange(glassesBags);
+                    if (bill.SkuInfos.Sum(x => x.Qty ?? 0) > 0)
+                    {
+                        bills.Add(bill);
+                    }
                 }
             }
-
-            ExcelUtils.AutoSetWidth(sheet);
-            ExcelUtils.AutoSetBorder(sheet);
-
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
-            string fileName = "出库单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
-        catch (Exception exception) when (exception is not ApiException)
+
+        foreach (EndProductPickingBillRow bill in bills)
         {
-            throw new ApiException($"出库单生成失败: {exception.Message}");
+            bill.SkuInfos = bill.SkuInfos.OrderBy(x => Math.Abs(x.SPH)).ToList();
         }
+
+        return bills;
+    }
+
+    /// <summary>
+    /// 组装单个成品捡料单
+    /// </summary>
+    private static EndProductPickingBillRow BuildEndProductBill(
+        LeaveStockBatchDto batch,
+        LeaveStockBatchItemDto salesBatchItem,
+        BulkOrderDto? bulkOrder,
+        BulkOrderItemDto bulkOrderItem,
+        SpuDto spu,
+        WarehouseDto warehouse,
+        string degreesType,
+        int minSph,
+        int maxSph,
+        int minCyl,
+        int maxCyl,
+        List<EndProductCell> group,
+        List<DiameterDto> diameters)
+    {
+        EndProductPickingBillRow bill = new()
+        {
+            Id = Guid.NewGuid().ToString(),
+            Type = batch.LeaveStockPlanId is null ? "订购" : "抽仓",
+            BatchNumber = batch.Number,
+            OrderNumber = batch.RelationNumber,
+            CustomerOrderNumber = batch.RelationCustomerOrderNumber,
+            OrderRef = batch.RelationOrderRef,
+            CustomerPONumber = batch.RelationCustomerPONumber,
+            TransportWay = bulkOrder?.TransportWay,
+            StoreCode = batch.StoreCode,
+            StoreName = batch.StoreName,
+            CompanyCode = batch.CompanyCode,
+            CompanyName = batch.CompanyName,
+            SupplierCode = spu.SupplierCode,
+            SupplierName = spu.SupplierName,
+            SupplierNumber = spu.SupplierNumber,
+            SalesSpuCode = salesBatchItem.SalesSpuCode,
+            SalesSpuName = salesBatchItem.SalesSpuName,
+            SalesSpuDescription = salesBatchItem.SalesSpuDescription,
+            CustomerSpuCode = salesBatchItem.CustomerSpuCode,
+            CustomerSpuBagNumber = salesBatchItem.CustomerSpuBagNumber,
+            BrandCode = salesBatchItem.BrandCode,
+            BrandName = salesBatchItem.BrandName,
+            SpuCode = spu.Code,
+            SpuName = spu.Name,
+            WarehouseCode = warehouse.Code,
+            WarehouseName = warehouse.Name,
+            DegreesType = degreesType,
+            PacketInfo = string.IsNullOrWhiteSpace(bulkOrderItem.PacketInfo) ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
+            Remark = bulkOrder?.Remark,
+            DetailRemark = bulkOrderItem.Remark,
+            DeliveryOn = bulkOrder?.DeliveryOn,
+            OrderOn = bulkOrder?.CreationTime,
+            Qty = ToIntRound(bulkOrderItem.Qty),
+            DeductQty = ToIntRound(bulkOrderItem.DeductQty ?? 0),
+            CustomizedQty = ToIntRound(bulkOrderItem.CustomizedQty ?? 0),
+            LeaveStockQty = ToIntRound(bulkOrderItem.LeaveStockQty ?? 0),
+            OweQty = ToIntRound(bulkOrderItem.OweQty ?? 0),
+            Shelf = string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal)
+                ? Str(GetAttribute(spu.Attributes, "Shelf1"))
+                : Str(GetAttribute(spu.Attributes, "Shelf2")),
+        };
+
+        bill.WorkSteps = batch.LeaveStockBatchWorkSteps
+            .Select(x => new PickingWorkStepRow { Sequence = x.Sequence, WorkStepCode = x.WorkStepCode, WorkStepName = x.WorkStepName })
+            .ToList();
+
+        if (batch.LeaveStockPlanId is null)
+        {
+            bill.Type = bill.Type + " " + (batch.Remark ?? string.Empty);
+        }
+
+        for (int sph = minSph; sph <= maxSph; sph += DegreesStep)
+        {
+            for (int cyl = minCyl; cyl <= maxCyl; cyl += DegreesStep)
+            {
+                EndProductPickingSkuRow row = new() { DegreesType = degreesType, SPH = sph, CYL = cyl };
+                EndProductCell? matched = group.FirstOrDefault(x => x.Sph == sph && x.Cyl == cyl);
+                if (matched is not null && matched.Qty > 0)
+                {
+                    row.Qty = ToIntRound(matched.Qty);
+                    if (matched.Color is not null)
+                    {
+                        row.Color = matched.Color;
+                        DiameterDto? diameter = diameters.FirstOrDefault(x => x.Size == matched.Size);
+                        if (diameter is not null && bill.Diameters.All(x => x.Size != diameter.Size))
+                        {
+                            bill.Diameters.Add(new PickingDiameterRow { Size = diameter.Size, Color = diameter.Color, FontColor = diameter.FontColor });
+                        }
+                    }
+                }
+
+                bill.SkuInfos.Add(row);
+            }
+        }
+
+        if (string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal))
+        {
+            bill.SkuInfos = bill.SkuInfos.OrderByDescending(x => x.SPH).ThenByDescending(x => x.CYL).ToList();
+        }
+
+        bill.Total = bill.SkuInfos.Sum(x => x.Qty ?? 0);
+        return bill;
+    }
+
+    // ==================== 半成品 ====================
+
+    /// <summary>
+    /// 构建半成品捡料单
+    /// </summary>
+    /// <param name="list">出库批次列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>半成品捡料单列表</returns>
+    private async Task<List<SemiProductPickingBillRow>> BuildSemiProductBillsAsync(List<LeaveStockBatchDto> list, CancellationToken cancellationToken)
+    {
+        List<SemiProductPickingBillRow> bills = [];
+
+        foreach (LeaveStockBatchDto batch in list)
+        {
+            if (batch.SkuInfos.Count == 0)
+            {
+                continue;
+            }
+
+            LeaveStockBatchItemDto salesBatchItem = batch.SkuInfos[0];
+            BulkOrderDto? bulkOrder = await FindBulkOrderAsync(batch.RelationId, cancellationToken);
+            BulkOrderItemDto bulkOrderItem = await FindBulkOrderItemAsync(batch, bulkOrder, salesBatchItem, cancellationToken);
+            List<PickingGlassesBagRow> glassesBags = await LoadGlassesBagsAsync(bulkOrderItem, salesBatchItem, cancellationToken);
+
+            foreach (IGrouping<(long? SpuId, long? WarehouseId), LeaveStockBatchItemDto> group in batch.SkuInfos.GroupBy(x => (x.SpuId, x.WarehouseId)))
+            {
+                List<LeaveStockBatchItemDto> items = group.ToList();
+                if (items.Sum(x => x.Qty) <= 0)
+                {
+                    continue;
+                }
+
+                long spuId = group.Key.SpuId ?? 0;
+                long warehouseId = group.Key.WarehouseId ?? 0;
+                SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
+                if (spu is null)
+                {
+                    throw new ApiException("产品不存在!");
+                }
+
+                WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(warehouseId, cancellationToken);
+                if (warehouse is null)
+                {
+                    throw new ApiException("仓库不存在!");
+                }
+
+                List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);
+
+                List<SemiProductCell> semiProducts = [];
+                foreach (LeaveStockBatchItemDto item in items)
+                {
+                    SkuRangeDto? sku = skus.FirstOrDefault(x => x.SkuId == item.SkuId);
+                    if (sku is null)
+                    {
+                        continue;
+                    }
+
+                    semiProducts.Add(new SemiProductCell(
+                        ToInt(GetAttribute(sku.KeyAttributes, "Diameter")),
+                        ToInt(GetAttribute(sku.KeyAttributes, "Base")),
+                        ToInt(GetAttribute(sku.KeyAttributes, "Add")),
+                        Str(GetAttribute(sku.KeyAttributes, "EyeType")),
+                        Str(GetAttribute(item.OtherAttributes, "CustomerOrderCode")),
+                        item.Qty));
+                }
+
+                SemiProductPickingBillRow bill = new()
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Type = batch.LeaveStockPlanId is null ? "订购" : "抽仓",
+                    BatchNumber = batch.Number,
+                    OrderNumber = batch.RelationNumber,
+                    CustomerOrderNumber = batch.RelationCustomerOrderNumber,
+                    OrderRef = batch.RelationOrderRef,
+                    CustomerPONumber = batch.RelationCustomerPONumber,
+                    TransportWay = bulkOrder?.TransportWay,
+                    StoreCode = batch.StoreCode,
+                    StoreName = batch.StoreName,
+                    CompanyCode = batch.CompanyCode,
+                    CompanyName = batch.CompanyName,
+                    SupplierCode = spu.SupplierCode,
+                    SupplierName = spu.SupplierName,
+                    SupplierNumber = spu.SupplierNumber,
+                    SalesSpuCode = salesBatchItem.SalesSpuCode,
+                    SalesSpuName = salesBatchItem.SalesSpuName,
+                    SalesSpuDescription = salesBatchItem.SalesSpuDescription,
+                    CustomerSpuCode = salesBatchItem.CustomerSpuCode,
+                    CustomerSpuBagNumber = salesBatchItem.CustomerSpuBagNumber,
+                    BrandCode = salesBatchItem.BrandCode,
+                    BrandName = salesBatchItem.BrandName,
+                    SpuCode = spu.Code,
+                    SpuName = spu.Name,
+                    WarehouseCode = warehouse.Code,
+                    WarehouseName = warehouse.Name,
+                    PacketInfo = string.IsNullOrWhiteSpace(bulkOrderItem.PacketInfo) ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
+                    Remark = bulkOrder?.Remark,
+                    DetailRemark = bulkOrderItem.Remark,
+                    DeliveryOn = bulkOrder?.DeliveryOn,
+                    OrderOn = bulkOrder?.CreationTime,
+                    Qty = ToIntRound(bulkOrderItem.Qty),
+                    DeductQty = ToIntRound(bulkOrderItem.DeductQty ?? 0),
+                    CustomizedQty = ToIntRound(bulkOrderItem.CustomizedQty ?? 0),
+                    LeaveStockQty = ToIntRound(bulkOrderItem.LeaveStockQty ?? 0),
+                    OweQty = ToIntRound(bulkOrderItem.OweQty ?? 0),
+                };
+
+                bill.WorkSteps = batch.LeaveStockBatchWorkSteps
+                    .Select(x => new PickingWorkStepRow { Sequence = x.Sequence, WorkStepCode = x.WorkStepCode, WorkStepName = x.WorkStepName })
+                    .ToList();
+
+                if (batch.LeaveStockPlanId is null)
+                {
+                    bill.Type = bill.Type + " " + (batch.Remark ?? string.Empty);
+                }
+
+                List<SemiKey> keys = semiProducts
+                    .Select(x => new SemiKey(x.Diameter, x.Base, x.Add, x.CustomerOrderCode))
+                    .Distinct()
+                    .OrderBy(x => x.Diameter)
+                    .ThenBy(x => x.Base)
+                    .ThenBy(x => x.Add)
+                    .ToList();
+
+                foreach (SemiKey key in keys)
+                {
+                    List<SemiProductCell> rangeGroup = semiProducts
+                        .Where(x => x.Diameter == key.Diameter
+                            && x.Base == key.Base
+                            && x.Add == key.Add
+                            && string.Equals(x.CustomerOrderCode, key.CustomerOrderCode, StringComparison.Ordinal))
+                        .ToList();
+
+                    bill.Ranges.Add(new SemiProductPickingRangeRow
+                    {
+                        Diameter = key.Diameter,
+                        Base = key.Base,
+                        Add = key.Add,
+                        CustomerOrderCode = key.CustomerOrderCode,
+                        RLQty = PickQty(rangeGroup, nameof(EyeTypeEnum.RL)),
+                        RQty = PickQty(rangeGroup, nameof(EyeTypeEnum.R)),
+                        LQty = PickQty(rangeGroup, nameof(EyeTypeEnum.L)),
+                    });
+                }
+
+                bill.GlassesBags.AddRange(glassesBags);
+                bill.Total = bill.Ranges.Sum(x => (x.RLQty ?? 0) + (x.RQty ?? 0) + (x.LQty ?? 0));
+                if (bill.Total > 0)
+                {
+                    bills.Add(bill);
+                }
+            }
+        }
+
+        return bills;
+    }
+
+    // ==================== 辅助 ====================
+
+    /// <summary>
+    /// 查批量订单
+    /// </summary>
+    private async Task<BulkOrderDto?> FindBulkOrderAsync(long relationId, CancellationToken cancellationToken)
+    {
+        return await _bulkOrderQueryService.FindByIdAsync(relationId, cancellationToken);
+    }
+
+    /// <summary>
+    /// 查批量订单项并校验业务单类型
+    /// </summary>
+    private async Task<BulkOrderItemDto> FindBulkOrderItemAsync(
+        LeaveStockBatchDto batch,
+        BulkOrderDto? bulkOrder,
+        LeaveStockBatchItemDto salesBatchItem,
+        CancellationToken cancellationToken)
+    {
+        BulkOrderItemDto? item = null;
+        if (bulkOrder is not null)
+        {
+            List<BulkOrderItemDto> items = await _bulkOrderQueryService.GetItemListAsync(bulkOrder.Id, cancellationToken);
+            item = items.FirstOrDefault(x => x.SalesSpuId == salesBatchItem.SalesSpuId);
+        }
+
+        if (item is null)
+        {
+            throw new ApiException($"批量订单项销售产品{salesBatchItem.SalesSpuId}不存在!");
+        }
+
+        if (!string.Equals(batch.RelationType, nameof(BusinessOrderTypeEnum.BulkOrder), StringComparison.Ordinal))
+        {
+            throw new ApiException($"出库批次号{batch.Number}业务单类型不是批量订单,不允许打印!");
+        }
+
+        return item;
+    }
+
+    /// <summary>
+    /// 加载镜袋
+    /// </summary>
+    /// <remarks>
+    /// 对齐 Java 侧口径: 先取批量订单项附件, 没有则客人产品(有 CustomerSpuId 时) 否则销售产品附件;
+    /// 仍然没有就给一个空镜袋, 单张图读取失败按没有处理。
+    /// </remarks>
+    /// <param name="bulkOrderItem">批量订单项</param>
+    /// <param name="salesBatchItem">出库批次首项</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>镜袋行列表</returns>
+    private async Task<List<PickingGlassesBagRow>> LoadGlassesBagsAsync(BulkOrderItemDto bulkOrderItem, LeaveStockBatchItemDto salesBatchItem, CancellationToken cancellationToken)
+    {
+        List<byte[]> contents = await _attachmentFileReader.GetContentsAsync(nameof(AttachmentOwnerTypeEnum.BulkOrderItem), bulkOrderItem.Id, cancellationToken);
+
+        if (contents.Count == 0)
+        {
+            contents = salesBatchItem.CustomerSpuId is not null
+                ? await _attachmentFileReader.GetContentsAsync(nameof(AttachmentOwnerTypeEnum.CustomerLens), salesBatchItem.CustomerSpuId, cancellationToken)
+                : await _attachmentFileReader.GetContentsAsync(nameof(AttachmentOwnerTypeEnum.SalesLens), salesBatchItem.SalesSpuId, cancellationToken);
+        }
+
+        if (contents.Count == 0)
+        {
+            return [new PickingGlassesBagRow()];
+        }
+
+        return contents.Select(x => new PickingGlassesBagRow { File = x }).ToList();
+    }
+
+    /// <summary>
+    /// 取分组内某眼别数量
+    /// </summary>
+    private static int? PickQty(List<SemiProductCell> group, string eyeType)
+    {
+        SemiProductCell? cell = group.FirstOrDefault(x => string.Equals(x.EyeType, eyeType, StringComparison.Ordinal));
+        return cell is null ? null : ToIntRound(cell.Qty);
+    }
+
+    /// <summary>
+    /// 按直径取颜色
+    /// </summary>
+    private static string? FindDiameterColor(List<DiameterDto> diameters, int? size)
+    {
+        if (size is null)
+        {
+            return null;
+        }
+
+        return diameters.FirstOrDefault(x => x.Size == size.Value)?.Color;
     }
 
     /// <summary>
     /// 读取属性
     /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="key">键</param>
-    /// <returns>属性值</returns>
     private static object? GetAttribute(SortedDictionary<string, object?>? attributes, string key)
     {
         if (attributes is null)
@@ -136,7 +602,6 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             return value;
         }
 
-        // JSON 落库时键名可能被转成 camelCase(SPH -> sph), 这里按忽略大小写再兜一次
         foreach (KeyValuePair<string, object?> pair in attributes)
         {
             if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
@@ -151,13 +616,19 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
     /// <summary>
     /// 转整数
     /// </summary>
-    /// <param name="value">值</param>
-    /// <returns>整数</returns>
     private static int ToInt(object? value)
+    {
+        return ToNullableInt(value) ?? 0;
+    }
+
+    /// <summary>
+    /// 转可空整数
+    /// </summary>
+    private static int? ToNullableInt(object? value)
     {
         if (value is null)
         {
-            return 0;
+            return null;
         }
 
         if (value is int intValue)
@@ -165,6 +636,53 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             return intValue;
         }
 
-        return int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) ? parsed : 0;
+        if (value is double doubleValue)
+        {
+            return (int)Math.Round(doubleValue, MidpointRounding.AwayFromZero);
+        }
+
+        string text = value.ToString() ?? string.Empty;
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+        {
+            return parsed;
+        }
+
+        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDouble))
+        {
+            return (int)Math.Round(parsedDouble, MidpointRounding.AwayFromZero);
+        }
+
+        return null;
     }
+
+    /// <summary>
+    /// 转整数字面量
+    /// </summary>
+    private static int ToIntRound(double value)
+    {
+        return (int)Math.Round(value, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>
+    /// 转字符串
+    /// </summary>
+    private static string? Str(object? value)
+    {
+        return value?.ToString();
+    }
+
+    /// <summary>
+    /// 成品度数格
+    /// </summary>
+    private sealed record EndProductCell(string DegreesType, int Sph, int Cyl, int? Size, string? Color, double Qty);
+
+    /// <summary>
+    /// 半成品度数格
+    /// </summary>
+    private sealed record SemiProductCell(int Diameter, int Base, int Add, string? EyeType, string? CustomerOrderCode, double Qty);
+
+    /// <summary>
+    /// 半成品分组键
+    /// </summary>
+    private sealed record SemiKey(int Diameter, int Base, int Add, string? CustomerOrderCode);
 }

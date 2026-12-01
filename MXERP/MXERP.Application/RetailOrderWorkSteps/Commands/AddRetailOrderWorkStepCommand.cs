@@ -6,7 +6,9 @@ namespace MXERP.Application.RetailOrderWorkSteps.Commands;
 /// <summary>
 /// 添加散镜订单工作步骤命令(对应 Java AddRetailOrderWorkStepCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyRetailOrderWorkStepCommand extends AddRetailOrderWorkStepCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyRetailOrderWorkStepCommand extends AddRetailOrderWorkStepCommand。
+/// </remarks>
 public class AddRetailOrderWorkStepCommand : ICommand<long>
 {
     /// <summary>

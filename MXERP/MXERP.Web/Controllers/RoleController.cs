@@ -7,14 +7,17 @@ using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 角色管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 RoleController 一一对应。</remarks>
-[Tags("角色管理", "角色增删改查")]
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 RoleController 一一对应。
+/// </remarks>
+[Tags("角色管理")]
 public sealed class RoleController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -51,6 +54,7 @@ public sealed class RoleController : ApiControllerBase
     [EndpointSummary("查询角色分页列表")]
     [Permission("System_Role_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<RoleDto>> Query([FromQuery] GetPageRolesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +68,7 @@ public sealed class RoleController : ApiControllerBase
     [EndpointSummary("按Id查询角色详情")]
     [Permission("System_Role_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<RoleDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetRoleByIdQuery(id));
@@ -78,6 +83,7 @@ public sealed class RoleController : ApiControllerBase
     [Permission("System_Role_Add")]
     [CacheEvict(CacheConst.Roles)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddRoleCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -92,6 +98,7 @@ public sealed class RoleController : ApiControllerBase
     [Permission("System_Role_Modify")]
     [CacheEvict(CacheConst.Roles)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyRoleCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -106,6 +113,7 @@ public sealed class RoleController : ApiControllerBase
     [Permission("System_Role_Remove")]
     [CacheEvict(CacheConst.Roles)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

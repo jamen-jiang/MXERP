@@ -45,7 +45,9 @@ public class BrandQueryService : IBrandQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>缓存由控制器动作上的 [Cache] 负责, 这里直接查库。</remarks>
+    /// <remarks>
+    /// 缓存由控制器动作上的 [Cache] 负责, 这里直接查库。
+    /// </remarks>
     public async Task<List<BrandDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Brand> queryable = await _brandRepository.GetQueryableAsync();

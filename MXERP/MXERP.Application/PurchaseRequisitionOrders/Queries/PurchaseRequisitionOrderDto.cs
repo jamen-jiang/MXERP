@@ -7,7 +7,9 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
 /// <summary>
 /// 申购单
 /// </summary>
-/// <remarks>对应 Java 侧 PurchaseRequisitionOrderResponse。</remarks>
+/// <remarks>
+/// 对应 Java 侧 PurchaseRequisitionOrderResponse。
+/// </remarks>
 public sealed class PurchaseRequisitionOrderDto : AuditedEntityDto
 {
     /// <summary>
@@ -98,28 +100,30 @@ public sealed class PurchaseRequisitionOrderDto : AuditedEntityDto
     /// <summary>
     /// 是否已分配
     /// </summary>
-    /// <remarks>对应 Java 的 getIsAssign(): 数量与(抽仓+订购)差值小于 1e-9 视为已分配。</remarks>
+    /// <remarks>
+    /// 对应 Java 的 getIsAssign(): 数量与(抽仓+订购)差值小于 1e-9 视为已分配。
+    /// </remarks>
     public bool IsAssign => Math.Abs(Qty - (DeductQty + CustomizedQty)) < 1e-9;
 
     /// <summary>
     /// 审核人（可空）
     /// </summary>
-    public string? CheckedName => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Check))?.HandlerName;
+    public string? CheckedName => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Check))?.Handler;
 
     /// <summary>
     /// 审核时间（可空）
     /// </summary>
-    public DateTime? CheckedOn => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Check))?.HandledOn;
+    public DateTime? CheckedTime => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Check))?.HandledTime;
 
     /// <summary>
     /// 批准人（可空）
     /// </summary>
-    public string? ApprovedName => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Approve))?.HandlerName;
+    public string? ApprovedName => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Approve))?.Handler;
 
     /// <summary>
     /// 批准时间（可空）
     /// </summary>
-    public DateTime? ApprovedOn => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Approve))?.HandledOn;
+    public DateTime? ApprovedOn => Work?.WorkLogs.FirstOrDefault(x => x.TaskName == nameof(MXERP.Domain.Works.TaskEnum.Approve))?.HandledTime;
 
     /// <summary>
     /// 申购单项列表
@@ -140,7 +144,9 @@ public sealed class PurchaseRequisitionOrderDto : AuditedEntityDto
 /// <summary>
 /// 申购单项
 /// </summary>
-/// <remarks>对应 Java 侧 PurchaseRequisitionOrderItemResponse。</remarks>
+/// <remarks>
+/// 对应 Java 侧 PurchaseRequisitionOrderItemResponse。
+/// </remarks>
 public sealed class PurchaseRequisitionOrderItemDto : SkuInfoDto
 {
     /// <summary>

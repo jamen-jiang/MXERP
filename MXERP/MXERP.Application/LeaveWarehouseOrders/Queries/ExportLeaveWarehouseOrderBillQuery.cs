@@ -95,7 +95,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
                     sheet.Cell(row, 10).Value = item.SpuName ?? string.Empty;
                     sheet.Cell(row, 11).Value = item.Qty;
                     sheet.Cell(row, 12).Value = item.Price;
-                    sheet.Cell(row, 13).Value = item.GetMoney();
+                    sheet.Cell(row, 13).Value = item.Money;
                     sheet.Cell(row, 14).Value = item.CurrencyCode ?? string.Empty;
                     sheet.Cell(row, 15).Value = item.Remark ?? string.Empty;
                     row++;

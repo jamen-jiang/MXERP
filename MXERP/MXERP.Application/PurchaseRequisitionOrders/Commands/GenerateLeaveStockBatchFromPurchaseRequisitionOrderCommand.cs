@@ -33,7 +33,9 @@ public sealed class GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommand :
 /// <summary>
 /// 由申购单生成出库批次命令处理器
 /// </summary>
-/// <remarks>与 Java 一致: Handler 为空操作(Java 侧 handle 方法体整段被注释)。</remarks>
+/// <remarks>
+/// 与 Java 一致: Handler 为空操作(Java 侧 handle 方法体整段被注释)。
+/// </remarks>
 public sealed class GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommandHandler
     : ICommandHandler<GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommand>
 {

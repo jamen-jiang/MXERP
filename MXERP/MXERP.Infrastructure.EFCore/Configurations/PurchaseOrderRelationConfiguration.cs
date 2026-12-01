@@ -16,8 +16,12 @@ public sealed class PurchaseOrderRelationConfiguration : IEntityTypeConfiguratio
     public void Configure(EntityTypeBuilder<PurchaseOrderRelation> builder)
     {
         builder.ToTable("PurchaseOrderRelation");
-        builder.Property(x => x.RelationType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.RelationNumber).IsRequired().HasMaxLength(30);
+        builder.Property(x => x.PurchaseOrderItemId).IsRequired(false);
+        builder.Property(x => x.RelationType).HasMaxLength(50);
+        builder.Property(x => x.RelationId);
+        builder.Property(x => x.RelationItemId);
+        builder.Property(x => x.RelationNumber).HasMaxLength(30);
+        builder.Property(x => x.Qty);
 
         builder.HasIndex(x => x.PurchaseOrderItemId).HasDatabaseName("IX_PurchaseOrderRelation_PurchaseOrderItemId");
         builder.HasIndex(x => x.RelationId).HasDatabaseName("IX_PurchaseOrderRelation_RelationId");

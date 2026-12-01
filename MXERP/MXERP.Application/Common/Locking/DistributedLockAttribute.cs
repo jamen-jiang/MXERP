@@ -17,7 +17,9 @@ namespace MXERP.Application.Common.Locking;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class | AttributeTargets.Interface, AllowMultiple = false, Inherited = true)]
 public sealed class DistributedLockAttribute : Attribute
 {
-    /// <summary>构造</summary>
+    /// <summary>
+    /// 构造
+    /// </summary>
     /// <param name="prefix">键前缀, 通常取实体名(如 <c>EntityConst.Company</c>); 为空时不加前缀</param>
     /// <param name="keys">参与拼键的参数路径(如 <c>command.Id</c>); 不传时默认用 <c>Id</c></param>
     public DistributedLockAttribute(string prefix, params string[] keys)
@@ -26,10 +28,14 @@ public sealed class DistributedLockAttribute : Attribute
         Keys = keys is { Length: > 0 } ? keys : new[] { DefaultKey };
     }
 
-    /// <summary>默认参与拼键的参数名</summary>
+    /// <summary>
+    /// 默认参与拼键的参数名
+    /// </summary>
     public const string DefaultKey = "Id";
 
-    /// <summary>键前缀</summary>
+    /// <summary>
+    /// 键前缀
+    /// </summary>
     public string Prefix { get; }
 
     /// <summary>

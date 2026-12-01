@@ -14,13 +14,13 @@ public sealed class OrderEventConfiguration : IEntityTypeConfiguration<OrderEven
     {
         builder.ToTable("OrderEvent");
 
-        builder.Property(x => x.OrderType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.OrderStatus).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.To).HasMaxLength(2000);
-        builder.Property(x => x.Cc).HasMaxLength(2000);
-        builder.Property(x => x.Subject).HasMaxLength(500).IsRequired();
-        builder.Property(x => x.Template).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.OrderType).HasMaxLength(50);
+        builder.Property(x => x.OrderStatus).HasMaxLength(50);
+        builder.Property(x => x.To).HasMaxLength(2000).IsRequired(false);
+        builder.Property(x => x.Cc).HasMaxLength(2000).IsRequired(false);
+        builder.Property(x => x.Subject).HasMaxLength(500);
+        builder.Property(x => x.Template);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.OrderType).HasDatabaseName("IX_OrderEvent_OrderType");
         builder.HasIndex(x => x.OrderStatus).HasDatabaseName("IX_OrderEvent_OrderStatus");

@@ -4,6 +4,7 @@ using MXERP.Application.SystemLogs.Queries;
 using Snow.Application.Dtos;
 using Snow.Authorization;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -33,6 +34,7 @@ public sealed class SystemLogController : ApiControllerBase
     [EndpointSummary("系统日志分页列表")]
     [Permission("System_SystemLog_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SystemLogDto>> Query([FromQuery] GetPageSystemLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

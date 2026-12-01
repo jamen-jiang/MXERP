@@ -6,14 +6,17 @@ using MXERP.Common.Consts;
 using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 职级管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 RankController 一一对应。</remarks>
-[Tags("职级管理", "职级增删改查")]
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 RankController 一一对应。
+/// </remarks>
+[Tags("职级管理")]
 public sealed class RankController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -49,6 +52,7 @@ public sealed class RankController : ApiControllerBase
     [EndpointSummary("查询职级列表")]
     [Permission("System_Rank_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<RankDto>> Query()
     {
         return _queryBus.QueryAsync(new GetRanksQuery());
@@ -62,6 +66,7 @@ public sealed class RankController : ApiControllerBase
     [EndpointSummary("按Id查询职级详情")]
     [Permission("System_Rank_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<RankDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetRankByIdQuery(id));
@@ -76,6 +81,7 @@ public sealed class RankController : ApiControllerBase
     [Permission("System_Rank_Add")]
     [CacheEvict(CacheConst.Ranks)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddRankCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -90,6 +96,7 @@ public sealed class RankController : ApiControllerBase
     [Permission("System_Rank_Modify")]
     [CacheEvict(CacheConst.Ranks)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyRankCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -104,6 +111,7 @@ public sealed class RankController : ApiControllerBase
     [Permission("System_Rank_Remove")]
     [CacheEvict(CacheConst.Ranks)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

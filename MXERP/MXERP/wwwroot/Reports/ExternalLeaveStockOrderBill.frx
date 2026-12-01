@@ -57,8 +57,8 @@ namespace FastReport
       <Column Name="Remark" DataType="System.String"/>
       <Column Name="CreatedByName" DataType="System.String"/>
       <Column Name="CreatedOn" DataType="System.DateTime"/>
-      <Column Name="FinishedByName" DataType="System.String"/>
-      <Column Name="FinishedOn" DataType="System.DateTime"/>
+      <Column Name="Finisher" DataType="System.String"/>
+      <Column Name="FinishedTime" DataType="System.DateTime"/>
     </BusinessObjectDataSource>
   </Dictionary>
   <ReportPage Name="Page1" PaperWidth="148.1" PaperHeight="210.1" RawPaperSize="11" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="18.91,774.89,107.63,234.16,322.88,449.41,538.13,18.9,85.05,302.4,102.06,196.56,689.85,774.9,614.25,415.8,576.45,604.8,396.9,784.35,111.04,489.03,60.03,95.49,130.95,166.41,201.87,237.33,272.79,308.25,343.71,379.17,414.63,450.09,485.55,521.01,556.47,591.9301,627.3901,662.85,698.3101,733.77,9.45,597.24,672.84" Watermark.Font="宋体, 60pt">

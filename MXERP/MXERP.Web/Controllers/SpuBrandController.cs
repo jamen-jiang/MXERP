@@ -9,13 +9,14 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 产品品牌管理
 /// </summary>
-[Tags("产品品牌管理", "产品品牌增删改查")]
+[Tags("产品品牌管理")]
 public sealed class SpuBrandController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -55,6 +56,7 @@ public sealed class SpuBrandController : ApiControllerBase
     [EndpointSummary("查询产品品牌分页列表")]
     [Permission("System_SpuBrand_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SpuBrandDto>> Query([FromQuery] GetPageSpuBrandsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,6 +70,7 @@ public sealed class SpuBrandController : ApiControllerBase
     [EndpointSummary("按Id查询产品品牌详情")]
     [Permission("System_SpuBrand_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<SpuBrandDto> Detail([FromQuery] GetSpuBrandByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -81,6 +84,7 @@ public sealed class SpuBrandController : ApiControllerBase
     [Permission("System_SpuBrand_Add")]
     [CacheEvict(CacheConst.SpuBrands)]
     [HttpPost]
+    [OperationLog]
     public async Task Add([FromBody] AddSpuBrandCommand command)
     {
         await _commandBus.SendAsync(command);
@@ -94,6 +98,7 @@ public sealed class SpuBrandController : ApiControllerBase
     [Permission("System_SpuBrand_Modify")]
     [CacheEvict(CacheConst.SpuBrands)]
     [HttpPut]
+    [OperationLog]
     public async Task Modify([FromBody] ModifySpuBrandCommand command)
     {
         await _commandBus.SendAsync(command);
@@ -107,6 +112,7 @@ public sealed class SpuBrandController : ApiControllerBase
     [Permission("System_SpuBrand_Remove")]
     [CacheEvict(CacheConst.SpuBrands)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -126,6 +132,7 @@ public sealed class SpuBrandController : ApiControllerBase
     /// <returns>文件</returns>
     [EndpointSummary("产品品牌导入模版导出")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportSpuBrandImportTemplateQuery());
@@ -141,6 +148,7 @@ public sealed class SpuBrandController : ApiControllerBase
     [Permission("System_SpuBrand_Add", "System_SpuBrand_Modify")]
     [CacheEvict(CacheConst.SpuBrands)]
     [HttpPost]
+    [OperationLog]
     public async Task Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

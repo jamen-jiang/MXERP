@@ -53,8 +53,8 @@ public class OperationLogQueryService : IOperationLogQueryService
             .WhereIf(!query.UserName.IsNullOrWhiteSpace(), x => x.OperationLog.UserName != null && x.OperationLog.UserName.Contains(query.UserName!))
             .WhereIf(!query.ApiModule.IsNullOrWhiteSpace(), x => x.OperationLog.ApiModule.Contains(query.ApiModule!))
             .WhereIf(!query.ApiName.IsNullOrWhiteSpace(), x => x.OperationLog.ApiName.Contains(query.ApiName!))
-            .WhereIf(query.StartedOn is not null, x => x.OperationLog.StartedOn >= query.StartedOn!.Value)
-            .WhereIf(query.EndedOn is not null, x => x.OperationLog.StartedOn <= query.EndedOn!.Value)
+            .WhereIf(query.StartedTime is not null, x => x.OperationLog.StartedTime >= query.StartedTime!.Value)
+            .WhereIf(query.EndedTime is not null, x => x.OperationLog.StartedTime <= query.EndedTime!.Value)
             .WhereIf(query.IsSuccess is not null, x => x.OperationLog.IsSuccess == query.IsSuccess!.Value);
 
         // 总数要在分页之前取
@@ -62,7 +62,7 @@ public class OperationLogQueryService : IOperationLogQueryService
 
         // 排序与 Java 侧一致: ORDER BY StartedOn DESC
         List<OperationLogDto> list = await queryable
-            .OrderByDescending(x => x.OperationLog.StartedOn)
+            .OrderByDescending(x => x.OperationLog.StartedTime)
             .PageBy(query)
             .ProjectToType<OperationLogDto>()
             .ToListAsync(cancellationToken);

@@ -6,7 +6,9 @@ namespace MXERP.Application.Stores.Commands;
 /// <summary>
 /// 添加门店命令: 返回新门店Id(对应 Java 的 AddStoreCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyStoreCommand extends AddStoreCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyStoreCommand extends AddStoreCommand。
+/// </remarks>
 public class AddStoreCommand : ICommand<long>
 {
     /// <summary>

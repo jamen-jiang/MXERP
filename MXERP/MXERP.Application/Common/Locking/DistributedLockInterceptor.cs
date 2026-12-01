@@ -22,7 +22,9 @@ public sealed class DistributedLockInterceptor : SnowInterceptor
 
     private readonly IServiceProvider _serviceProvider;
 
-    /// <summary>构造</summary>
+    /// <summary>
+    /// 构造
+    /// </summary>
     /// <param name="serviceProvider">服务提供者</param>
     public DistributedLockInterceptor(IServiceProvider serviceProvider)
     {

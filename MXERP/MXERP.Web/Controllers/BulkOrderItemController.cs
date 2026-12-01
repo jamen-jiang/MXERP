@@ -8,18 +8,23 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 批量订单项接口
 /// </summary>
-[Tags("批量订单项管理", "批量订单项查询")]
+[Tags("批量订单项管理")]
 public sealed class BulkOrderItemController : ApiControllerBase
 {
-    /// <summary>命令总线</summary>
+    /// <summary>
+    /// 命令总线
+    /// </summary>
     private readonly ICommandBus _commandBus;
-    /// <summary>查询总线</summary>
+    /// <summary>
+    /// 查询总线
+    /// </summary>
     private readonly IQueryBus _queryBus;
 
     /// <summary>
@@ -36,6 +41,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpGet]
     [Permission("System_BulkOrderItem_View")]
+    [OperationLog(false)]
     public Task<PagedResultDto<BulkOrderItemViewResponse>> Query([FromQuery] GetPageBulkOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -46,6 +52,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpGet]
     [Permission("System_BulkOrderItem_View")]
+    [OperationLog(false)]
     public Task<BulkOrderItemViewResponse> Detail([FromQuery] GetBulkOrderItemByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -56,6 +63,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpPut]
     [Permission("System_BulkOrderItem_AutomaticAssign")]
+    [OperationLog]
     public async Task AutomaticAssign([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -74,6 +82,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpPut]
     [Permission("System_BulkOrderItem_AllCustomized")]
+    [OperationLog]
     public async Task AllCustomized([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -92,6 +101,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpPost]
     [Permission("System_BulkOrderItem_Assign")]
+    [OperationLog]
     public Task Assign([FromBody] AssignBulkOrderItemCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -102,6 +112,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpPut]
     [Permission("System_BulkOrderItem_Confirm")]
+    [OperationLog]
     public async Task Confirm([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -120,6 +131,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpPut]
     [Permission("System_BulkOrderItem_UnConfirm")]
+    [OperationLog]
     public async Task UnConfirm([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -138,6 +150,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// </summary>
     [HttpGet]
     [Permission("System_BulkOrderItem_View")]
+    [OperationLog(false)]
     public Task<List<BulkOrderItemSalesSkuInfoDto>> GetSkuInfos([FromQuery] GetBulkOrderItemSalesSkusByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -147,6 +160,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// 导出明细列表
     /// </summary>
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportDetail([FromBody] ExportBulkOrderItemDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
@@ -158,6 +172,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     /// 获取批量订单项计划
     /// </summary>
     [HttpGet]
+    [OperationLog(false)]
     public Task<BulkOrderItemPlanDto> GetPlan([FromQuery] GetBulkOrderItemPlanByIdQuery query)
     {
         return _queryBus.QueryAsync(query);

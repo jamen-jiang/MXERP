@@ -6,7 +6,9 @@ namespace MXERP.Application.Suppliers.Commands;
 /// <summary>
 /// 添加供应商命令: 返回新供应商Id(对应 Java 的 AddSupplierCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifySupplierCommand extends AddSupplierCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifySupplierCommand extends AddSupplierCommand。
+/// </remarks>
 public class AddSupplierCommand : ICommand<long>
 {
     /// <summary>

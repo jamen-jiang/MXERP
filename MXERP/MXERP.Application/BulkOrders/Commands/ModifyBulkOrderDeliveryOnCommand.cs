@@ -31,13 +31,19 @@ public sealed class ModifyBulkOrderDeliveryOnCommand : ICommand
         DeliveryOn = deliveryOn;
     }
 
-    /// <summary>批量订单Id</summary>
+    /// <summary>
+    /// 批量订单Id
+    /// </summary>
     public long Id { get; set; }
 
-    /// <summary>运输方式(可空)</summary>
+    /// <summary>
+    /// 运输方式(可空)
+    /// </summary>
     public string? TransportWay { get; set; }
 
-    /// <summary>预出货时间(可空)</summary>
+    /// <summary>
+    /// 预出货时间(可空)
+    /// </summary>
     public DateTime? DeliveryOn { get; set; }
 }
 

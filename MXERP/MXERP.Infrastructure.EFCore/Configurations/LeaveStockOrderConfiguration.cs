@@ -14,14 +14,21 @@ public class LeaveStockOrderConfiguration : IEntityTypeConfiguration<LeaveStockO
     {
         builder.ToTable("LeaveStockOrder");
 
-        builder.Property(x => x.Number).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.ProductType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.RelationType).HasMaxLength(50);
-        builder.Property(x => x.BusinessType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Status).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Remark).HasMaxLength(500);
-        builder.Property(x => x.FinishedByName).HasMaxLength(50);
-        builder.Property(x => x.CanceledByName).HasMaxLength(50);
+        builder.Property(x => x.Number).HasMaxLength(30);
+        builder.Property(x => x.ProductType).HasMaxLength(50);
+        builder.Property(x => x.OriginalId).IsRequired(false);
+        builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.BusinessType).HasMaxLength(50);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.ReversalQty);
+        builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.FinisherId).IsRequired(false);
+        builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.FinishedTime).IsRequired(false);
+        builder.Property(x => x.CancelerId).IsRequired(false);
+        builder.Property(x => x.Canceler).HasMaxLength(50).IsRequired(false);
+        builder.Property(x => x.CanceledTime).IsRequired(false);
 
         builder.HasMany(x => x.LeaveStockOrderItems)
             .WithOne()

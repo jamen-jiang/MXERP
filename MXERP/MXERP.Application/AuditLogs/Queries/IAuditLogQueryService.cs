@@ -3,7 +3,9 @@ namespace MXERP.Application.AuditLogs.Queries;
 /// <summary>
 /// 审计日志查询服务
 /// </summary>
-/// <remarks>对应 Java 侧 AuditLogQueryMapper 里被各业务 mapper 复用的按聚合查询。</remarks>
+/// <remarks>
+/// 对应 Java 侧 AuditLogQueryMapper 里被各业务 mapper 复用的按聚合查询。
+/// </remarks>
 public interface IAuditLogQueryService
 {
     /// <summary>

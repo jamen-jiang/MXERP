@@ -24,7 +24,6 @@ public sealed class ExportPackingSlipBoxBillQuery : PackingSlipQueryRequest, IQu
 public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportPackingSlipBoxBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -76,7 +75,6 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
             .ThenByDescending(x => x.CreatedOn)];
 
         using XLWorkbook workbook = new();
-        ExcelUtils.ApplyCalibriFont(workbook);
         IXLWorksheet sheet = workbook.Worksheets.Add("盒子贴纸");
 
         for (int index = 0; index < Headers.Length; index++)
@@ -85,7 +83,6 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
             cell.Value = Headers[index];
             cell.Style.Font.Bold = true;
             cell.Style.Font.FontFamilyNumbering = XLFontFamilyNumberingValues.NotApplicable;
-            cell.Style.Font.FontName = FontName;
         }
 
         int rowIndex = 2;

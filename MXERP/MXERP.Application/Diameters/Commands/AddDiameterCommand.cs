@@ -6,7 +6,9 @@ namespace MXERP.Application.Diameters.Commands;
 /// <summary>
 /// 添加直径命令: 返回新直径Id(对应 Java 的 AddDiameterCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyDiameterCommand extends AddDiameterCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyDiameterCommand extends AddDiameterCommand。
+/// </remarks>
 public class AddDiameterCommand : ICommand<long>
 {
     /// <summary>

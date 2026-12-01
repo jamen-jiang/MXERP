@@ -14,8 +14,12 @@ public class LeaveStockOrderRelationConfiguration : IEntityTypeConfiguration<Lea
     {
         builder.ToTable("LeaveStockOrderRelation");
 
-        builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.RelationNumber).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.LeaveStockOrderItemId).IsRequired(false);
+        builder.Property(x => x.RelationType).HasMaxLength(50);
+        builder.Property(x => x.RelationId);
+        builder.Property(x => x.RelationItemId);
+        builder.Property(x => x.RelationNumber).HasMaxLength(30);
+        builder.Property(x => x.Qty);
 
         builder.HasIndex(x => x.LeaveStockOrderItemId).HasDatabaseName("IX_LeaveStockOrderRelation_LeaveStockOrderItemId");
         builder.HasIndex(x => x.RelationId).HasDatabaseName("IX_LeaveStockOrderRelation_RelationId");

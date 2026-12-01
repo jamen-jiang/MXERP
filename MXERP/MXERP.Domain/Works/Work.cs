@@ -82,7 +82,7 @@ public class Work : AuditedAggregateRoot
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; private set; }
+    public DateTime? FinishedTime { get; private set; }
 
     /// <summary>
     /// 工作日志
@@ -116,7 +116,7 @@ public class Work : AuditedAggregateRoot
         CurrentTask = null;
         CurrentTaskAssigner = null;
         Status = nameof(WorkStatusEnum.Finished);
-        FinishedOn = DateTime.Now;
+        FinishedTime = DateTime.Now;
     }
 
     /// <summary>

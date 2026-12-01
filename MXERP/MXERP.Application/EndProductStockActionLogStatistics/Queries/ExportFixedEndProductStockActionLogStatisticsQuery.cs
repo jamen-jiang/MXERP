@@ -1,12 +1,11 @@
 using System.Globalization;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
+using MXERP.Application.EndProductCodeConfigs.Queries;
 using MXERP.Common.Excel;
 using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.EndProductCodeConfigs;
-using Snow.Domain.Repositories;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductStockActionLogStatistics.Queries;
@@ -46,22 +45,22 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
 
     private readonly IEndProductStockActionLogStatisticsQueryService _queryService;
     private readonly ISkuInfoService _skuInfoService;
-    private readonly IReadOnlyRepository<EndProductCodeConfig> _configRepository;
+    private readonly IEndProductCodeConfigQueryService _endProductCodeConfigQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">统计查询服务</param>
     /// <param name="skuInfoService">SKU 信息 Excel 服务</param>
-    /// <param name="configRepository">成品代码配置仓储</param>
+    /// <param name="endProductCodeConfigQueryService">成品代码配置查询服务</param>
     public ExportFixedEndProductStockActionLogStatisticsQueryHandler(
         IEndProductStockActionLogStatisticsQueryService queryService,
         ISkuInfoService skuInfoService,
-        IReadOnlyRepository<EndProductCodeConfig> configRepository)
+        IEndProductCodeConfigQueryService endProductCodeConfigQueryService)
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
-        _configRepository = configRepository;
+        _endProductCodeConfigQueryService = endProductCodeConfigQueryService;
     }
 
     /// <summary>
@@ -103,14 +102,9 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
         ExportFixedEndProductStockActionLogStatisticsQuery query,
         CancellationToken cancellationToken)
     {
-        IQueryable<EndProductCodeConfig> configs = await _configRepository.GetQueryableAsync();
-        List<EndProductCodeConfig> configList = configs
-            .OrderBy(x => x.Category)
-            .ThenBy(x => x.Sort)
-            .ThenBy(x => x.Id)
-            .ToList();
+        List<EndProductCodeConfigDto> configs = await _endProductCodeConfigQueryService.GetListAsync(cancellationToken);
 
-        foreach (EndProductCodeConfig config in configList)
+        foreach (EndProductCodeConfigDto config in configs)
         {
             GetEndProductStockActionLogStatisticsSkuInfosQuery skuQuery = new(
                 config.SpuId,

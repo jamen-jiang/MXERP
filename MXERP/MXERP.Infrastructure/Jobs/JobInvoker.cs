@@ -52,18 +52,51 @@ public sealed class JobInvoker
                 throw new InvalidOperationException($"未找到名为 {beanName} 的服务");
             }
 
-            MethodInfo? method = serviceType.GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes);
+            MethodInfo? method = serviceType.GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance, Type.EmptyTypes)
+                ?? ResolveMethod(serviceType, methodName);
             if (method is null)
             {
                 throw new InvalidOperationException($"服务 {beanName} 上未找到无参方法 {methodName}");
             }
 
-            method.Invoke(service, null);
+            object? result = method.Invoke(service, null);
+            if (result is Task task)
+            {
+                // 任务方法多是 async Task: 同步等待, 让异常能在调度线程上抛出并记为任务失败。
+                task.GetAwaiter().GetResult();
+            }
         }
         catch (Exception exception) when (exception is not InvalidOperationException)
         {
             throw new InvalidOperationException($"任务执行失败：{beanName}.{methodName}", exception);
         }
+    }
+
+    /// <summary>
+    /// 兼容解析方法名: 先忽略大小写, 再兼容 C# 的 Async 后缀
+    /// </summary>
+    /// <remarks>
+    /// 任务配置沿用 Java 侧的小驼峰方法名(如 syncRetailOrderToHkoTracking),
+    /// 而 C# 侧按约定写成 SyncRetailOrderToHkoTrackingAsync, 这里做一次兜底匹配。
+    /// </remarks>
+    private static MethodInfo? ResolveMethod(Type serviceType, string methodName)
+    {
+        MethodInfo[] methods = serviceType.GetMethods(BindingFlags.Public | BindingFlags.Instance);
+        foreach (MethodInfo method in methods)
+        {
+            if (method.GetParameters().Length > 0)
+            {
+                continue;
+            }
+
+            if (string.Equals(method.Name, methodName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(method.Name, methodName + "Async", StringComparison.OrdinalIgnoreCase))
+            {
+                return method;
+            }
+        }
+
+        return null;
     }
 
     private static Dictionary<string, Type> LoadServiceTypes()

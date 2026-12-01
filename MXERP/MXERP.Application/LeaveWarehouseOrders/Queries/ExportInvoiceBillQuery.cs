@@ -125,9 +125,9 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
         }
 
         sheet.Cell(row, 1).Value = "发票号:";
-        sheet.Cell(row, 2).Value = order.GetStatementNumber();
+        sheet.Cell(row, 2).Value = order.StatementNumber;
         sheet.Cell(row, 4).Value = "日期:";
-        sheet.Cell(row, 5).Value = order.GetCreatedOnStr();
+        sheet.Cell(row, 5).Value = order.CreatedOnStr;
         row += 2;
 
         string[] headers = ["产品代码", "产品名称", "数量", "单价", "金额", "币种", "备注"];
@@ -143,7 +143,7 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
             sheet.Cell(row, 2).Value = item.SpuName ?? string.Empty;
             sheet.Cell(row, 3).Value = item.Qty;
             sheet.Cell(row, 4).Value = item.Price;
-            sheet.Cell(row, 5).Value = item.GetMoney();
+            sheet.Cell(row, 5).Value = item.Money;
             sheet.Cell(row, 6).Value = item.CurrencyCode ?? string.Empty;
             sheet.Cell(row, 7).Value = item.Remark ?? string.Empty;
             row++;

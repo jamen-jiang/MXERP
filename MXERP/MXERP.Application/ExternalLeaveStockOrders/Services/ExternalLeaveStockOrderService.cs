@@ -11,7 +11,9 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Services;
 /// <summary>
 /// 外部出库单应用服务(对应 Java ExternalLeaveStockOrderService)
 /// </summary>
-/// <remarks>导入用双行表头, 逐行发送 ImportExternalLeaveStockOrderCommand, 汇总成功/失败信息后一次性提示。</remarks>
+/// <remarks>
+/// 导入用双行表头, 逐行发送 ImportExternalLeaveStockOrderCommand, 汇总成功/失败信息后一次性提示。
+/// </remarks>
 [ScopedService]
 public sealed class ExternalLeaveStockOrderService
 {

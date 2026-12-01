@@ -14,10 +14,15 @@ public class LeaveWarehouseOrderItemConfiguration : IEntityTypeConfiguration<Lea
     {
         builder.ToTable("LeaveWarehouseOrderItem");
 
-        builder.Property(x => x.LeaveStockBatchNumber).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.SalesSpuCode).HasMaxLength(100);
+        builder.Property(x => x.LeaveWarehouseOrderId).IsRequired(false);
+        builder.Property(x => x.LeaveStockBatchId);
+        builder.Property(x => x.LeaveStockBatchNumber).HasMaxLength(30);
+        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SalesSpuCode).HasMaxLength(100).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.Qty);
         builder.Property(x => x.Price).HasPrecision(18, 2);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.LeaveWarehouseOrderId).HasDatabaseName("IX_LeaveWarehouseOrderItem_LeaveWarehouseOrderId");
         builder.HasIndex(x => x.LeaveStockBatchId).HasDatabaseName("IX_LeaveWarehouseOrderItem_LeaveStockBatchId");

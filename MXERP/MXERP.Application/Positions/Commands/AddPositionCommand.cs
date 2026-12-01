@@ -6,7 +6,9 @@ namespace MXERP.Application.Positions.Commands;
 /// <summary>
 /// 添加仓位命令: 返回新仓位Id(对应 Java 的 AddPositionCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPositionCommand extends AddPositionCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPositionCommand extends AddPositionCommand。
+/// </remarks>
 public class AddPositionCommand : ICommand<long>
 {
     /// <summary>

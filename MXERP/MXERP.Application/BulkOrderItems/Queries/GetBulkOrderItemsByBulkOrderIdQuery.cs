@@ -23,7 +23,9 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderI
         Id = id;
     }
 
-    /// <summary>批量订单Id</summary>
+    /// <summary>
+    /// 批量订单Id
+    /// </summary>
     public long Id { get; set; }
 }
 

@@ -14,11 +14,13 @@ public sealed class AttachmentConfiguration : IEntityTypeConfiguration<Attachmen
     {
         builder.ToTable("Attachment");
 
-        builder.Property(x => x.OwnerType).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.FileName).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.FileExtend).IsRequired().HasMaxLength(10);
-        builder.Property(x => x.BasePath).IsRequired().HasMaxLength(1000);
-        builder.Property(x => x.SavePath).IsRequired().HasMaxLength(1000);
+        builder.Property(x => x.OwnerId).IsRequired(false);
+        builder.Property(x => x.OwnerType).HasMaxLength(50);
+        builder.Property(x => x.FileName).HasMaxLength(200);
+        builder.Property(x => x.FileSize);
+        builder.Property(x => x.FileExtend).HasMaxLength(10);
+        builder.Property(x => x.BasePath).HasMaxLength(1000);
+        builder.Property(x => x.SavePath).HasMaxLength(1000);
 
         builder.HasIndex(x => x.OwnerId).HasDatabaseName("IX_Attachment_OwnerId");
         builder.HasIndex(x => x.OwnerType).HasDatabaseName("IX_Attachment_OwnerType");

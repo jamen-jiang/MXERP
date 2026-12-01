@@ -4,6 +4,7 @@ using MXERP.Application.Attachments.Commands;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Common.Exceptions;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -36,6 +37,7 @@ public sealed class AttachmentController : ApiControllerBase
     /// <returns>附件</returns>
     [EndpointSummary("上传图片")]
     [HttpPost]
+    [OperationLog]
     public async Task<AttachmentDto> UploadImage([FromForm] IFormFile? file, [FromForm] string ownerType, [FromForm] long? ownerId)
     {
         if (file is null || file.Length == 0)
@@ -55,6 +57,7 @@ public sealed class AttachmentController : ApiControllerBase
     /// <returns>附件列表</returns>
     [EndpointSummary("按Ids获取附件列表")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<AttachmentDto>> Get([FromQuery] GetAttachmentsByIdsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -67,6 +70,7 @@ public sealed class AttachmentController : ApiControllerBase
     /// <returns>附件列表</returns>
     [EndpointSummary("按持有者获取附件列表")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<AttachmentDto>> GetAttachments([FromQuery] GetAttachmentsByOwnerQuery query)
     {
         return _queryBus.QueryAsync(query);

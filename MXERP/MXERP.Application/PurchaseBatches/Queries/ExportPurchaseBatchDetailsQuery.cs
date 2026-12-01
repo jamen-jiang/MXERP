@@ -270,7 +270,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
             QtyTypeEnum.LeaveStockQty => batch.LeaveStockQty,
             QtyTypeEnum.OweQty => batch.OweQty,
             QtyTypeEnum.PendingLeaveStockQty => batch.PendingLeaveStockQty,
-            QtyTypeEnum.CanLeaveStockQty => batch.GetCanLeaveStockQty(),
+            QtyTypeEnum.CanLeaveStockQty => batch.CanLeaveStockQty,
             _ => batch.Qty,
         };
     }

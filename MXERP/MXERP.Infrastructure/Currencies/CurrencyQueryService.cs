@@ -43,7 +43,9 @@ public class CurrencyQueryService : ICurrencyQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>缓存由控制器动作上的 [Cacheable] 负责, 这里直接查库。</remarks>
+    /// <remarks>
+    /// 缓存由控制器动作上的 [Cacheable] 负责, 这里直接查库。
+    /// </remarks>
     public async Task<List<CurrencyDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Currency> queryable = await _currencyRepository.GetQueryableAsync();

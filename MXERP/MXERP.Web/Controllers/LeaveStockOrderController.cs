@@ -9,6 +9,7 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -20,7 +21,7 @@ namespace MXERP.Web.Controllers;
 /// <para>GetSortingData 在 Java 侧是 @PermitAll(匿名可访问), 且从裸 query string 里猜波次号,
 /// 这里保留同样的兜底逻辑, 对应 [AllowAnonymous]。</para>
 /// </remarks>
-[Tags("出库单管理", "出库单增删改查")]
+[Tags("出库单管理")]
 public sealed class LeaveStockOrderController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -45,6 +46,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("出库单分页列表")]
     [Permission("System_LeaveStockOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<LeaveStockOrderDto>> Query([FromQuery] GetPageLeaveStockOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -59,6 +61,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("获取出库单详情")]
     [Permission("System_LeaveStockOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<LeaveStockOrderDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetLeaveStockOrderQuery(id, number));
@@ -72,6 +75,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("获取产品列表")]
     [Permission("System_LeaveStockOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<LeaveStockOrderItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetLeaveStockOrderSkuInfosQuery(id));
@@ -85,6 +89,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("出库单添加")]
     [Permission("System_LeaveStockOrder_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<string> Add([FromBody] AddLeaveStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,6 +103,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("出库单修改")]
     [Permission("System_LeaveStockOrder_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<string> Modify([FromBody] ModifyLeaveStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -110,6 +116,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("出库单审核")]
     [Permission("System_LeaveStockOrder_Check")]
     [HttpPut]
+    [OperationLog]
     public async Task Check([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -131,6 +138,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("出库单取消")]
     [Permission("System_LeaveStockOrder_Cancel")]
     [HttpPut]
+    [OperationLog]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -152,6 +160,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("生成红冲出库单")]
     [Permission("System_LeaveStockOrder_Reversal")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Reversal([FromBody] GenerateRedLeaveStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -164,6 +173,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>zip 文件</returns>
     [EndpointSummary("导出出库单明细列表")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportDetail([FromBody] long[] ids)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockOrderDetailsQuery(ids.ToList()));
@@ -179,6 +189,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>zip 文件</returns>
     [EndpointSummary("导出产品用量明细")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportSpuUsageDetails([FromBody] ExportSpuUsageDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);

@@ -63,8 +63,8 @@ public class CommandLogQueryService : ICommandLogQueryService
             .WhereIf(!query.ApiName.IsNullOrWhiteSpace(), x => x.OperationLog != null && x.OperationLog.ApiName.Contains(query.ApiName!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.CommandLog.Name.Contains(query.Name!))
             .WhereIf(!query.TypeName.IsNullOrWhiteSpace(), x => x.CommandLog.TypeName.Contains(query.TypeName!))
-            .WhereIf(query.StartedOn is not null, x => x.CommandLog.StartedOn >= query.StartedOn!.Value)
-            .WhereIf(query.EndedOn is not null, x => x.CommandLog.StartedOn <= query.EndedOn!.Value)
+            .WhereIf(query.StartedTime is not null, x => x.CommandLog.StartedTime >= query.StartedTime!.Value)
+            .WhereIf(query.EndedTime is not null, x => x.CommandLog.StartedTime <= query.EndedTime!.Value)
             .WhereIf(query.IsSuccess is not null, x => x.CommandLog.IsSuccess == query.IsSuccess!.Value);
 
         // 总数要在分页之前取
@@ -72,7 +72,7 @@ public class CommandLogQueryService : ICommandLogQueryService
 
         // 排序与 Java 侧一致: ORDER BY cl.StartedOn DESC
         List<CommandLogDto> list = await queryable
-            .OrderByDescending(x => x.CommandLog.StartedOn)
+            .OrderByDescending(x => x.CommandLog.StartedTime)
             .PageBy(query)
             .ProjectToType<CommandLogDto>()
             .ToListAsync(cancellationToken);

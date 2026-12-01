@@ -55,6 +55,9 @@
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- zip 打包: 选 SharpZipLib, 对应 Java 侧 java.util.zip.ZipOutputStream 的用法 -->
     <PackageVersion Include="SharpZipLib" Version="1.4.2" />
+    <!-- 报表打印: FastReport 开源版, 渲染 wwwroot/Reports 下的 .frx 模板(对应 Java 侧 ReportGateway) -->
+    <PackageVersion Include="FastReport.OpenSource" Version="2027.1.0" />
+    <PackageVersion Include="Scriban" Version="7.6.1" />
     <!-- Hangfire 持久化存储：示例用 SQLite 文件库，换库改成 Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql -->
     <PackageVersion Include="Hangfire.Storage.SQLite" Version="0.4.3" />
     <!-- 分布式锁后端：Snow 的 MedallionSnowDistributedLock 需要 Medallion 的 IDistributedLockProvider，
@@ -66,5 +69,8 @@
     <PackageVersion Include="Elsa.Persistence.Dapper" Version="3.10.2" />
     <PackageVersion Include="Elsa.Persistence.Dapper.Migrations" Version="3.10.2" />
     <PackageVersion Include="FluentMigrator.Runner.SQLite" Version="7.2.0" />
+    <!-- 业务库结构迁移: 只管 MXERP 自己的 SQL Server 迁移类(审计列改名等), 与 Elsa 的 SQLite 迁移互相独立 -->
+    <PackageVersion Include="FluentMigrator" Version="7.2.0" />
+    <PackageVersion Include="FluentMigrator.Runner.SqlServer" Version="7.2.0" />
   </ItemGroup>
 </Project>

@@ -175,13 +175,13 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
 
         List<string> typeList = types.ToList();
 
-        // Java: 只统计已完成(FinishedOn 落在区间内)的出库单, 区间为左闭右开
+        // Java: 只统计已完成(FinishedTime 落在区间内)的出库单, 区间为左闭右开
         IQueryable<UsageRow> joined =
             from order in orderQueryable
             join item in itemQueryable on order.Id equals item.LeaveStockOrderId
-            where order.FinishedOn != null
-                && order.FinishedOn >= startDate
-                && order.FinishedOn < endDate
+            where order.FinishedTime != null
+                && order.FinishedTime >= startDate
+                && order.FinishedTime < endDate
                 && order.ProductType == productType
             select new UsageRow
             {
@@ -189,7 +189,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
                 SkuId = item.SkuId,
                 WarehouseId = item.WarehouseId,
                 BusinessType = order.BusinessType,
-                Month = order.FinishedOn!.Value.Month,
+                Month = order.FinishedTime!.Value.Month,
                 Qty = item.Qty,
             };
 
@@ -267,8 +267,8 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
             .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart)
             .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd)
-            .WhereIf(query.FinishedOnStart is not null, x => x.FinishedOn >= query.FinishedOnStart)
-            .WhereIf(query.FinishedOnEnd is not null, x => x.FinishedOn <= query.FinishedOnEnd)
+            .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
+            .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd)
             .WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.Creator.Contains(query.CreatedByName!));
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
@@ -349,10 +349,12 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         if (waveCode.Length >= 2 && waveCode[..2].Equals("SF", StringComparison.OrdinalIgnoreCase))
         {
             ExpressOrderRow? expressOrder = await GetExpressOrderAsync(waveCode, cancellationToken);
-            if (expressOrder is not null)
+            if (expressOrder is null)
             {
-                return [BuildSingleSortingData(waveCode, expressOrder.Number, expressOrder.CustomerCode)];
+                throw new ApiException($"快递单号{waveCode}不存在!");
             }
+
+            return [BuildSingleSortingData(waveCode, expressOrder.Number, expressOrder.CustomerCode)];
         }
 
         // 分支 3: 出库批次号 / 客户采购单号

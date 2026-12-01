@@ -31,6 +31,26 @@ public sealed class SpuStockDto
     public string? SpuDescription { get; set; }
 
     /// <summary>
+    /// 供应商Id
+    /// </summary>
+    public long SupplierId { get; set; }
+
+    /// <summary>
+    /// 供应商代码
+    /// </summary>
+    public string SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称
+    /// </summary>
+    public string SupplierName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 单位代码
+    /// </summary>
+    public string UnitCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 仓库Id
     /// </summary>
     public long WarehouseId { get; set; }
@@ -73,9 +93,6 @@ public sealed class SpuStockDto
     /// <summary>
     /// 实际库存 = 库存 - 冻结
     /// </summary>
-    /// <returns>实际库存</returns>
-    public double GetActualQty()
-    {
-        return Qty - FreezeQty;
-    }
+    public double ActualQty =>
+        Qty - FreezeQty;
 }

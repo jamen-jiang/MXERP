@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -52,6 +53,7 @@ public sealed class UnitController : ApiControllerBase
     [EndpointSummary("查询单位分页列表")]
     [Permission("System_Unit_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<UnitDto>> Query([FromQuery] GetPageUnitsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -65,6 +67,7 @@ public sealed class UnitController : ApiControllerBase
     [EndpointSummary("按Id查询单位详情")]
     [Permission("System_Unit_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<UnitDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetUnitByIdQuery(id));
@@ -79,6 +82,7 @@ public sealed class UnitController : ApiControllerBase
     [Permission("System_Unit_Add")]
     [CacheEvict(CacheConst.Units)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddUnitCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -93,6 +97,7 @@ public sealed class UnitController : ApiControllerBase
     [Permission("System_Unit_Modify")]
     [CacheEvict(CacheConst.Units)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyUnitCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -107,6 +112,7 @@ public sealed class UnitController : ApiControllerBase
     [Permission("System_Unit_Remove")]
     [CacheEvict(CacheConst.Units)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

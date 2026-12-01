@@ -22,23 +22,33 @@ public sealed class AddExternalLeaveStockOrderTrackingCommand : ICommand
     {
     }
 
-    /// <summary>外部出库单号</summary>
+    /// <summary>
+    /// 外部出库单号
+    /// </summary>
     public string ExternalLeaveStockOrderNumber { get; set; } = string.Empty;
 
-    /// <summary>工序Id(可空)</summary>
+    /// <summary>
+    /// 工序Id(可空)
+    /// </summary>
     public long? WorkStepId { get; set; }
 
-    /// <summary>员工Id</summary>
+    /// <summary>
+    /// 员工Id
+    /// </summary>
     public long EmployeeId { get; set; }
 
-    /// <summary>原因(可空)</summary>
+    /// <summary>
+    /// 原因(可空)
+    /// </summary>
     public string? Reason { get; set; }
 }
 
 /// <summary>
 /// 添加外部出库单跟踪命令处理器
 /// </summary>
-/// <remarks>入部门取当前用户关联的第一个部门; 领域异常转成 AppShowTip 提示。</remarks>
+/// <remarks>
+/// 入部门取当前用户关联的第一个部门; 领域异常转成 AppShowTip 提示。
+/// </remarks>
 public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandHandler<AddExternalLeaveStockOrderTrackingCommand>
 {
     private readonly IExternalLeaveStockOrderDomainService _domainService;

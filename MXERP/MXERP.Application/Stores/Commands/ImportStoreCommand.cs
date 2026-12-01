@@ -8,7 +8,9 @@ namespace MXERP.Application.Stores.Commands;
 /// <summary>
 /// 导入门店命令: 不存在则新建, 存在则修改(对应 Java 的 ImportStoreCommand)
 /// </summary>
-/// <remarks>公司用代码而非Id: Excel 里填的是公司代码, 由处理器换成Id。</remarks>
+/// <remarks>
+/// 公司用代码而非Id: Excel 里填的是公司代码, 由处理器换成Id。
+/// </remarks>
 public sealed class ImportStoreCommand : ICommand
 {
     /// <summary>

@@ -6,6 +6,7 @@ using MXERP.Common.Consts;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -51,6 +52,7 @@ public sealed class AttributeController : ApiControllerBase
     [EndpointSummary("查询属性分页列表")]
     [Permission("System_Attribute_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<AttributeDto>> Query([FromQuery] GetPageAttributesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +66,7 @@ public sealed class AttributeController : ApiControllerBase
     [EndpointSummary("按Id查询属性详情")]
     [Permission("System_Attribute_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<AttributeDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetAttributeByIdQuery(id));
@@ -78,6 +81,7 @@ public sealed class AttributeController : ApiControllerBase
     [Permission("System_Attribute_Add")]
     [CacheEvict(CacheConst.Attributes)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddAttributeCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -92,6 +96,7 @@ public sealed class AttributeController : ApiControllerBase
     [Permission("System_Attribute_Modify")]
     [CacheEvict(CacheConst.Attributes)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyAttributeCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -106,6 +111,7 @@ public sealed class AttributeController : ApiControllerBase
     [Permission("System_Attribute_Remove")]
     [CacheEvict(CacheConst.Attributes)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)

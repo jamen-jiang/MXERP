@@ -9,7 +9,9 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
 /// <summary>
 /// 添加申购单命令(对应 Java AddPurchaseRequisitionOrderCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPurchaseRequisitionOrderCommand extends AddPurchaseRequisitionOrderCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPurchaseRequisitionOrderCommand extends AddPurchaseRequisitionOrderCommand。
+/// </remarks>
 public class AddPurchaseRequisitionOrderCommand : ICommand<long>
 {
     /// <summary>

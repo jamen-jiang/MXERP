@@ -75,7 +75,9 @@ public sealed class PostQueryService : IPostQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>与 Java 的 getList 一致: 不带 ORDER BY。</remarks>
+    /// <remarks>
+    /// 与 Java 的 getList 一致: 不带 ORDER BY。
+    /// </remarks>
     public async Task<List<PostDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Post> queryable = await _postRepository.GetQueryableAsync();

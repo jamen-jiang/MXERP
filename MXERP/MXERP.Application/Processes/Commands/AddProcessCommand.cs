@@ -6,7 +6,9 @@ namespace MXERP.Application.Processes.Commands;
 /// <summary>
 /// 添加工序命令(对应 Java AddProcessCommand)
 /// </summary>
-/// <remarks>不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyProcessCommand extends AddProcessCommand。</remarks>
+/// <remarks>
+/// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyProcessCommand extends AddProcessCommand。
+/// </remarks>
 public class AddProcessCommand : ICommand<long>
 {
     /// <summary>

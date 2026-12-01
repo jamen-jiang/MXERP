@@ -29,16 +29,24 @@ public sealed class AddRetailOrderTrackingCommand : ICommand
         Reason = reason;
     }
 
-    /// <summary>散镜订单号</summary>
+    /// <summary>
+    /// 散镜订单号
+    /// </summary>
     public string RetailOrderNumber { get; }
 
-    /// <summary>散镜订单工序Id(可空)</summary>
+    /// <summary>
+    /// 散镜订单工序Id(可空)
+    /// </summary>
     public long? RetailOrderWorkStepId { get; }
 
-    /// <summary>员工Id</summary>
+    /// <summary>
+    /// 员工Id
+    /// </summary>
     public long EmployeeId { get; }
 
-    /// <summary>原因(可空)</summary>
+    /// <summary>
+    /// 原因(可空)
+    /// </summary>
     public string? Reason { get; }
 }
 

@@ -9,13 +9,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 仓库接口(对应 Java WarehouseController)
 /// </summary>
-[Tags("仓库管理", "仓库增删改查")]
+[Tags("仓库管理")]
 public sealed class WarehouseController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -56,6 +57,7 @@ public sealed class WarehouseController : ApiControllerBase
     [EndpointSummary("查询仓库分页列表")]
     [Permission("System_Warehouse_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<WarehouseDto>> Query([FromQuery] GetPageWarehousesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -69,6 +71,7 @@ public sealed class WarehouseController : ApiControllerBase
     [EndpointSummary("按Id查询仓库详情")]
     [Permission("System_Warehouse_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<WarehouseDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetWarehouseByIdQuery(id));
@@ -83,6 +86,7 @@ public sealed class WarehouseController : ApiControllerBase
     [Permission("System_Warehouse_Add")]
     [CacheEvict(CacheConst.Warehouses)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddWarehouseCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,6 +100,7 @@ public sealed class WarehouseController : ApiControllerBase
     [Permission("System_Warehouse_Modify")]
     [CacheEvict(CacheConst.Warehouses)]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyWarehouseCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -109,6 +114,7 @@ public sealed class WarehouseController : ApiControllerBase
     [Permission("System_Warehouse_SetDefault")]
     [CacheEvict(CacheConst.Warehouses)]
     [HttpPut]
+    [OperationLog]
     public Task MarkDefault([FromQuery] MarkDefaultWarehouseCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -122,6 +128,7 @@ public sealed class WarehouseController : ApiControllerBase
     [Permission("System_Warehouse_Remove")]
     [CacheEvict(CacheConst.Warehouses)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -141,6 +148,7 @@ public sealed class WarehouseController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [EndpointSummary("仓库导入模版导出")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportWarehouseImportTemplateQuery());
@@ -157,6 +165,7 @@ public sealed class WarehouseController : ApiControllerBase
     [Permission("System_Warehouse_Add", "System_Warehouse_Modify")]
     [CacheEvict(CacheConst.Warehouses)]
     [HttpPost]
+    [OperationLog]
     public async Task Import([FromForm] IFormFile? file)
     {
         if (file is null)

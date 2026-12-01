@@ -5,7 +5,9 @@ namespace MXERP.Application.AuditLogs.Queries;
 /// <summary>
 /// 审计日志响应
 /// </summary>
-/// <remarks>对应 Java 侧 AuditLogResponse(extends BaseResponse, 只有创建审计字段)。</remarks>
+/// <remarks>
+/// 对应 Java 侧 AuditLogResponse(extends BaseResponse, 只有创建审计字段)。
+/// </remarks>
 public sealed class AuditLogDto : CreationAuditedEntityDto
 {
     /// <summary>

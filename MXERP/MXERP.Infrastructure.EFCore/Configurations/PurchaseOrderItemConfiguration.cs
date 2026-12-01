@@ -16,11 +16,18 @@ public sealed class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<Pu
     public void Configure(EntityTypeBuilder<PurchaseOrderItem> builder)
     {
         builder.ToTable("PurchaseOrderItem");
-        builder.Property(x => x.Price).HasPrecision(18, 2);
-        builder.Property(x => x.TaxRate).HasPrecision(18, 2);
+        builder.Property(x => x.PurchaseOrderId).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.SkuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.EnterStockQty);
+        builder.Property(x => x.Price).HasPrecision(18, 2).IsRequired(false);
+        builder.Property(x => x.TaxRate).HasPrecision(18, 2).IsRequired(false);
+        builder.Property(x => x.Discount).IsRequired(false);
         builder.Property(x => x.Money).HasPrecision(18, 2);
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes");
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes");
+        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasMany(x => x.PurchaseOrderRelations)
             .WithOne()

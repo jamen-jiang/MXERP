@@ -103,9 +103,6 @@ public sealed class LeaveWarehouseOrderItemDto
     /// <summary>
     /// 金额: 数量 * 单价
     /// </summary>
-    /// <returns>金额</returns>
-    public decimal GetMoney()
-    {
-        return (decimal)Qty * Price;
-    }
+    public decimal Money =>
+        (decimal)Qty * Price;
 }

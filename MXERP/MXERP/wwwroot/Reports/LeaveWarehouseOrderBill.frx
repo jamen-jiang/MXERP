@@ -81,8 +81,8 @@
             <Column Name="DeliveryArea" DataType="System.String"/>
             <Column Name="DeliveryAddress" DataType="System.String"/>
             <Column Name="Qty" DataType="System.Double"/>
-            <Column Name="PrintedByName" DataType="System.String"/>
-            <Column Name="PrintedOn" DataType="System.DateTime"/>
+            <Column Name="PrinterIdName" DataType="System.String"/>
+            <Column Name="PrintedTime" DataType="System.DateTime"/>
             <Column Name="CreatedByName" DataType="System.String"/>
             <Column Name="CreatedOn" DataType="System.DateTime"/>
             <BusinessObjectDataSource Name="LeaveWarehouseOrderItems" ReferenceName="LeaveWarehouseOrderItems"
@@ -152,7 +152,7 @@
             <TextObject Name="Text61" Left="272.16" Top="130.41" Width="75.6" Height="18.9" Text="发货人:"
                         HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
             <TextObject Name="Text62" Left="347.76" Top="130.41" Width="170.1" Height="18.9"
-                        Text="[Bills.PrintedByName]" HorzAlign="Center" VertAlign="Center"
+                        Text="[Bills.PrinterIdName]" HorzAlign="Center" VertAlign="Center"
                         Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
             <LineObject Name="Line10" Left="347.77" Top="149.31" Width="170.1"/>
         </PageHeaderBand>

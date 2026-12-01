@@ -24,7 +24,7 @@ public sealed class AddWorkLogCommand : ICommand
         WorkflowId = workflowId;
         TaskName = taskName;
         HandlerId = handlerId;
-        HandlerName = handlerName;
+        Handler = handlerName;
         Status = status;
         Remark = remark;
     }
@@ -47,7 +47,7 @@ public sealed class AddWorkLogCommand : ICommand
     /// <summary>
     /// 处理人名称
     /// </summary>
-    public string HandlerName { get; set; } = string.Empty;
+    public string Handler { get; set; } = string.Empty;
 
     /// <summary>
     /// 审批状态
@@ -88,7 +88,7 @@ public sealed class AddWorkLogCommandHandler : ICommandHandler<AddWorkLogCommand
         Work model = await _workRepository.GetByWorkflowIdAsync(command.WorkflowId, cancellationToken)
             ?? throw new ApiException("工作不存在!");
 
-        model.AddLog(command.TaskName, command.HandlerId, command.HandlerName, command.Status, command.Remark);
+        model.AddLog(command.TaskName, command.HandlerId, command.Handler, command.Status, command.Remark);
         await _workRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }

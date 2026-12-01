@@ -28,7 +28,9 @@ public sealed class ExecuteJobCommand : ICommand
 /// <summary>
 /// 立即执行定时任务处理器(对应 Java ExecuteJobCommandHandler)
 /// </summary>
-/// <remarks>只触发一次, 不改任务状态、不动周期调度。</remarks>
+/// <remarks>
+/// 只触发一次, 不改任务状态、不动周期调度。
+/// </remarks>
 public sealed class ExecuteJobCommandHandler : ICommandHandler<ExecuteJobCommand>
 {
     private readonly IJobRepository _repository;

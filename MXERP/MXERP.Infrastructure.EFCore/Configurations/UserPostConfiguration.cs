@@ -14,8 +14,8 @@ public sealed class UserPostConfiguration : IEntityTypeConfiguration<UserPost>
     {
         builder.ToTable("User_Post");
 
-        builder.Property(x => x.UserId).IsRequired();
-        builder.Property(x => x.PostId).IsRequired();
+        builder.Property(x => x.UserId).IsRequired(false);
+        builder.Property(x => x.PostId);
 
         builder.HasIndex(x => x.UserId).HasDatabaseName("IX_User_Post_UserId");
         builder.HasIndex(x => x.PostId).HasDatabaseName("IX_User_Post_PostId");

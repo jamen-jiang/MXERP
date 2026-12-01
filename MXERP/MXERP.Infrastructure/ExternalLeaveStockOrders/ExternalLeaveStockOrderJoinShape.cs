@@ -12,21 +12,33 @@ using SupplierEntity = MXERP.Domain.Suppliers.Supplier;
 /// </summary>
 public sealed class ExternalLeaveStockOrderJoinShape
 {
-    /// <summary>外部出库单</summary>
+    /// <summary>
+    /// 外部出库单
+    /// </summary>
     public ExternalLeaveStockOrderEntity ExternalLeaveStockOrder { get; set; } = null!;
 
-    /// <summary>门店</summary>
+    /// <summary>
+    /// 门店
+    /// </summary>
     public StoreEntity? Store { get; set; }
 
-    /// <summary>公司</summary>
+    /// <summary>
+    /// 公司
+    /// </summary>
     public CompanyEntity? Company { get; set; }
 
-    /// <summary>销售产品</summary>
+    /// <summary>
+    /// 销售产品
+    /// </summary>
     public SalesSpuEntity? SalesSpu { get; set; }
 
-    /// <summary>产品</summary>
+    /// <summary>
+    /// 产品
+    /// </summary>
     public SpuEntity? Spu { get; set; }
 
-    /// <summary>供应商</summary>
+    /// <summary>
+    /// 供应商
+    /// </summary>
     public SupplierEntity? Supplier { get; set; }
 }

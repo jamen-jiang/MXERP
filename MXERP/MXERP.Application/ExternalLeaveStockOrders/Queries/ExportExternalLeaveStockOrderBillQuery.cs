@@ -25,7 +25,9 @@ public sealed class ExportExternalLeaveStockOrderBillQuery : IQuery<FileDto>
         Ids = ids ?? [];
     }
 
-    /// <summary>外部出库单Id列表</summary>
+    /// <summary>
+    /// 外部出库单Id列表
+    /// </summary>
     public List<long> Ids { get; private set; }
 }
 
@@ -35,7 +37,6 @@ public sealed class ExportExternalLeaveStockOrderBillQuery : IQuery<FileDto>
 public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandler<ExportExternalLeaveStockOrderBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const string FontName = "Calibri";
 
     private static readonly string[] Headers =
     [
@@ -77,7 +78,6 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
         try
         {
             using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
             IXLWorksheet sheet = workbook.Worksheets.Add("ExternalLeaveStockOrder");
 
             for (int i = 0; i < Headers.Length; i++)
@@ -85,7 +85,6 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
                 IXLCell cell = sheet.Cell(1, i + 1);
                 cell.Value = Headers[i];
                 cell.Style.Font.Bold = true;
-                cell.Style.Font.FontName = FontName;
             }
 
             int rowIndex = 2;
@@ -110,12 +109,12 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
                 sheet.Cell(rowIndex, 17).Value = item.OrderOn.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
                 sheet.Cell(rowIndex, 18).Value = item.DeliveryOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
                 sheet.Cell(rowIndex, 19).Value = item.IsPrinted ? "是" : "否";
-                sheet.Cell(rowIndex, 20).Value = item.PrintedByName ?? string.Empty;
-                sheet.Cell(rowIndex, 21).Value = item.PrintedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-                sheet.Cell(rowIndex, 22).Value = item.FinishedByName ?? string.Empty;
-                sheet.Cell(rowIndex, 23).Value = item.FinishedOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
-                sheet.Cell(rowIndex, 24).Value = item.CanceledByName ?? string.Empty;
-                sheet.Cell(rowIndex, 25).Value = item.CanceledOn?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+                sheet.Cell(rowIndex, 20).Value = item.Printer ?? string.Empty;
+                sheet.Cell(rowIndex, 21).Value = item.PrintedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+                sheet.Cell(rowIndex, 22).Value = item.Finisher ?? string.Empty;
+                sheet.Cell(rowIndex, 23).Value = item.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+                sheet.Cell(rowIndex, 24).Value = item.Canceler ?? string.Empty;
+                sheet.Cell(rowIndex, 25).Value = item.CanceledTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
                 sheet.Cell(rowIndex, 26).Value = item.Remark ?? string.Empty;
                 rowIndex++;
             }

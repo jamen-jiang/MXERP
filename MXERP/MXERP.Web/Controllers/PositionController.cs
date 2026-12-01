@@ -7,14 +7,17 @@ using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 仓位管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 PositionController 一一对应。</remarks>
-[Tags("仓位管理", "仓位增删改查")]
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 PositionController 一一对应。
+/// </remarks>
+[Tags("仓位管理")]
 public sealed class PositionController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -51,6 +54,7 @@ public sealed class PositionController : ApiControllerBase
     [EndpointSummary("查询仓位分页列表")]
     [Permission("System_Position_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<PositionDto>> Query([FromQuery] GetPagePositionsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +68,7 @@ public sealed class PositionController : ApiControllerBase
     [EndpointSummary("按Id查询仓位详情")]
     [Permission("System_Position_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PositionDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPositionByIdQuery(id));
@@ -78,6 +83,7 @@ public sealed class PositionController : ApiControllerBase
     [Permission("System_Position_Add")]
     [CacheEvict(CacheConst.Positions)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddPositionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -92,6 +98,7 @@ public sealed class PositionController : ApiControllerBase
     [Permission("System_Position_Modify")]
     [CacheEvict(CacheConst.Positions)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyPositionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -106,6 +113,7 @@ public sealed class PositionController : ApiControllerBase
     [Permission("System_Position_Remove")]
     [CacheEvict(CacheConst.Positions)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

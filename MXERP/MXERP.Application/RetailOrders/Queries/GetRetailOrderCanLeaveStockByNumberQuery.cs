@@ -16,7 +16,9 @@ public sealed class GetRetailOrderCanLeaveStockByNumberQuery : IQuery<RetailOrde
         Number = number;
     }
 
-    /// <summary>散镜订单号</summary>
+    /// <summary>
+    /// 散镜订单号
+    /// </summary>
     public string Number { get; }
 }
 

@@ -42,7 +42,9 @@ public class RankQueryService : IRankQueryService
     }
 
     /// <inheritdoc />
-    /// <remarks>与 Java 的 getList 一致: ORDER BY r.Sort(不追加 Id, 保持与 Java 完全相同的排序键)。</remarks>
+    /// <remarks>
+    /// 与 Java 的 getList 一致: ORDER BY r.Sort(不追加 Id, 保持与 Java 完全相同的排序键)。
+    /// </remarks>
     public async Task<List<RankDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         IQueryable<Rank> queryable = await _rankRepository.GetQueryableAsync();

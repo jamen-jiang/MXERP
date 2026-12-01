@@ -30,7 +30,9 @@ public sealed class ExportBulkOrderItemDetailsQuery : IQuery<FileDto>
         Ids = ids ?? [];
     }
 
-    /// <summary>批量订单项Id集合</summary>
+    /// <summary>
+    /// 批量订单项Id集合
+    /// </summary>
     public List<long> Ids { get; set; } = [];
 }
 
@@ -63,8 +65,6 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
         try
         {
             using XLWorkbook workbook = new();
-            ExcelUtils.ApplyCalibriFont(workbook);
-
             WriteSummarySheet(workbook, list);
 
             List<SkuInfoDto> allSkuInfos = list.SelectMany(x => x.SkuInfos).Cast<SkuInfoDto>().ToList();

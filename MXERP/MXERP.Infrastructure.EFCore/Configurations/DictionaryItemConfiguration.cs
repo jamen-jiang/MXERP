@@ -13,11 +13,11 @@ public sealed class DictionaryItemConfiguration : IEntityTypeConfiguration<Dicti
     public void Configure(EntityTypeBuilder<DictionaryItem> builder)
     {
         builder.ToTable("DictionaryItem");
-        builder.Property(x => x.DictionaryId);
-        builder.Property(x => x.Value).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Label).IsRequired().HasMaxLength(50);
-        builder.Property(x => x.Sort);
-        builder.Property(x => x.Remark).HasMaxLength(500);
+        builder.Property(x => x.DictionaryId).IsRequired(false);
+        builder.Property(x => x.Value).HasMaxLength(50);
+        builder.Property(x => x.Label).HasMaxLength(50);
+        builder.Property(x => x.Sort).IsRequired(false);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.HasIndex(x => x.DictionaryId).HasDatabaseName("IX_DictionaryItem_DictionaryId");
         builder.HasIndex(x => x.Value).HasDatabaseName("IX_DictionaryItem_Value");
         builder.HasIndex(x => x.Label).HasDatabaseName("IX_DictionaryItem_Label");

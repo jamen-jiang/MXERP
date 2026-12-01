@@ -13,9 +13,9 @@ public sealed class EmailAttachmentConfiguration : IEntityTypeConfiguration<Emai
     public void Configure(EntityTypeBuilder<EmailAttachment> builder)
     {
         builder.ToTable("EmailAttachment");
-        builder.Property(x => x.EmailId);
-        builder.Property(x => x.FileName).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.Data);
+        builder.Property(x => x.EmailId).IsRequired(false);
+        builder.Property(x => x.FileName).HasMaxLength(200);
+        builder.Property(x => x.Data).IsRequired(false);
         builder.HasIndex(x => x.EmailId).HasDatabaseName("IX_EmailAttachment_EmailId");
         builder.HasIndex(x => x.FileName).HasDatabaseName("IX_EmailAttachment_FileName");
     }

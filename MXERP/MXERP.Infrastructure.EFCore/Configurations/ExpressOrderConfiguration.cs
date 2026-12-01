@@ -14,8 +14,8 @@ public sealed class ExpressOrderConfiguration : IEntityTypeConfiguration<Express
     {
         builder.ToTable("ExpressOrder");
 
-        builder.Property(x => x.Number).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.CustomerCode).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.Number).HasMaxLength(50);
+        builder.Property(x => x.CustomerCode).HasMaxLength(50);
 
         builder.HasMany(x => x.ExpressOrderItems).WithOne().HasForeignKey(x => x.ExpressOrderId).OnDelete(DeleteBehavior.Cascade);
 

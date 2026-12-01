@@ -174,10 +174,7 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     /// <summary>
     /// 可出货数量(欠数 - 待出货数量): 对应 Java 侧 getCanLeaveStockQty
     /// </summary>
-    /// <returns>可出货数量</returns>
-    public double GetCanLeaveStockQty()
-    {
-        return OweQty - PendingLeaveStockQty;
-    }
+    public double CanLeaveStockQty =>
+        OweQty - PendingLeaveStockQty;
 }
 

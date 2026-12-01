@@ -6,6 +6,7 @@ using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
@@ -49,6 +50,7 @@ public sealed class AppController : ApiControllerBase
     [EndpointSummary("获取应用列表")]
     [Permission("System_App_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<AppDto>> Query()
     {
         return _queryBus.QueryAsync(new GetAppsQuery());
@@ -62,6 +64,7 @@ public sealed class AppController : ApiControllerBase
     [EndpointSummary("获取应用详情")]
     [Permission("System_App_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<AppDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetAppByIdQuery(id));
@@ -76,6 +79,7 @@ public sealed class AppController : ApiControllerBase
     [Permission("System_App_Add")]
     [CacheEvict(CacheConst.Apps)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddAppCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -90,6 +94,7 @@ public sealed class AppController : ApiControllerBase
     [Permission("System_App_Modify")]
     [CacheEvict(CacheConst.Apps)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyAppCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -104,6 +109,7 @@ public sealed class AppController : ApiControllerBase
     [Permission("System_App_Remove")]
     [CacheEvict(CacheConst.Apps)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery] long id)
     {
         if (id <= 0)

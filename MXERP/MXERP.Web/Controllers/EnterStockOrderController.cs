@@ -7,13 +7,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 入库单接口(对应 Java EnterStockOrderController)
 /// </summary>
-[Tags("入库单管理", "入库单增删改查")]
+[Tags("入库单管理")]
 public sealed class EnterStockOrderController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -38,6 +39,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("入库单分页列表")]
     [Permission("System_EnterStockOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<EnterStockOrderDto>> Query([FromQuery] GetPageEnterStockOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -52,6 +54,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("获取入库单详情")]
     [Permission("System_EnterStockOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<EnterStockOrderDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetEnterStockOrderQuery(id, number));
@@ -65,6 +68,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("获取产品列表")]
     [Permission("System_EnterStockOrder_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<List<EnterStockOrderItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetEnterStockOrderSkuInfosQuery(id));
@@ -78,6 +82,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("入库单添加")]
     [Permission("System_EnterStockOrder_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<string> Add([FromBody] AddEnterStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -91,6 +96,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("入库单修改")]
     [Permission("System_EnterStockOrder_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<string> Modify([FromBody] ModifyEnterStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -103,6 +109,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("入库单审核")]
     [Permission("System_EnterStockOrder_Check")]
     [HttpPut]
+    [OperationLog]
     public async Task Check([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -124,6 +131,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("入库单取消")]
     [Permission("System_EnterStockOrder_Cancel")]
     [HttpPut]
+    [OperationLog]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -145,6 +153,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("生成红冲入库单")]
     [Permission("System_EnterStockOrder_Reversal")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Reversal([FromBody] GenerateRedEnterStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -158,6 +167,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [EndpointSummary("导出入库单明细列表")]
     [Permission("System_EnterStockOrder_View")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportDetail([FromBody] long[] ids)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportEnterStockOrderDetailsQuery(ids.ToList()));

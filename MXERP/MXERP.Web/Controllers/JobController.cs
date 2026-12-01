@@ -6,13 +6,14 @@ using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 定时任务管理(对应 Java JobController)
 /// </summary>
-[Tags("定时任务管理", "定时任务增删改查、启停、立即执行")]
+[Tags("定时任务管理")]
 public sealed class JobController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -37,6 +38,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("分页查询定时任务")]
     [Permission("System_Job_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<JobDto>> Query([FromQuery] GetPageJobsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -50,6 +52,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("查询定时任务详情")]
     [Permission("System_Job_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<JobDto> Detail([FromQuery] GetJobByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -63,6 +66,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("添加定时任务")]
     [Permission("System_Job_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddJobCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -75,6 +79,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("修改定时任务")]
     [Permission("System_Job_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyJobCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -87,6 +92,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("删除定时任务")]
     [Permission("System_Job_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -107,6 +113,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("启用定时任务")]
     [Permission("System_Job_Start")]
     [HttpPut]
+    [OperationLog]
     public async Task Start([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -127,6 +134,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("停用定时任务")]
     [Permission("System_Job_Stop")]
     [HttpPut]
+    [OperationLog]
     public async Task Stop([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -147,6 +155,7 @@ public sealed class JobController : ApiControllerBase
     [EndpointSummary("立即执行定时任务")]
     [Permission("System_Job_Execute")]
     [HttpPut]
+    [OperationLog]
     public Task Execute([FromQuery] long id)
     {
         return _commandBus.SendAsync(new ExecuteJobCommand(id));

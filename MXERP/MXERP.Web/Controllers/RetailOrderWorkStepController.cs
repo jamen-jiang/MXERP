@@ -7,13 +7,14 @@ using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 散镜订单工作步骤接口(对应 Java RetailOrderWorkStepController)
 /// </summary>
-[Tags("散镜订单工作步骤管理", "散镜订单工作步骤增删改查")]
+[Tags("散镜订单工作步骤管理")]
 public sealed class RetailOrderWorkStepController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -51,6 +52,7 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [EndpointSummary("查询散镜订单工作步骤分页列表")]
     [Permission("System_RetailOrderWorkStep_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<RetailOrderWorkStepDto>> Query([FromQuery] GetPageRetailOrderWorkStepsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -64,6 +66,7 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [EndpointSummary("按Id查询散镜订单工作步骤详情")]
     [Permission("System_RetailOrderWorkStep_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<RetailOrderWorkStepDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetRetailOrderWorkStepByIdQuery(id));
@@ -78,6 +81,7 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [Permission("System_RetailOrderWorkStep_Add")]
     [CacheEvict(CacheConst.RetailOrderWorkSteps)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddRetailOrderWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -91,6 +95,7 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [Permission("System_RetailOrderWorkStep_Modify")]
     [CacheEvict(CacheConst.RetailOrderWorkSteps)]
     [HttpPut]
+    [OperationLog]
     public Task Modify([FromBody] ModifyRetailOrderWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -104,6 +109,7 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [Permission("System_RetailOrderWorkStep_Remove")]
     [CacheEvict(CacheConst.RetailOrderWorkSteps)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

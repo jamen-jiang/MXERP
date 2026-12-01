@@ -14,7 +14,12 @@ public sealed class ExternalLeaveStockOrderTrackingConfiguration : IEntityTypeCo
     {
         builder.ToTable("ExternalLeaveStockOrderTracking");
 
-        builder.Property(x => x.Reason).HasMaxLength(500);
+        builder.Property(x => x.ExternalLeaveStockOrderId);
+        builder.Property(x => x.Reason).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.WorkStepId).IsRequired(false);
+        builder.Property(x => x.EmployeeId);
+        builder.Property(x => x.OutDepartmentId);
+        builder.Property(x => x.InDepartmentId);
 
         builder.HasIndex(x => x.ExternalLeaveStockOrderId).HasDatabaseName("IX_ExternalLeaveStockOrderTracking_ExternalLeaveStockOrderId");
         builder.HasIndex(x => x.WorkStepId).HasDatabaseName("IX_ExternalLeaveStockOrderTracking_WorkStepId");

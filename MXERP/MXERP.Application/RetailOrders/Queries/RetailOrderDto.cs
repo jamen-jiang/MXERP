@@ -10,617 +10,617 @@ namespace MXERP.Application.RetailOrders.Queries;
 public sealed class RetailOrderDto : AuditedEntityDto
 {
     /// <summary>
-    /// Number
+    /// 单号
     /// </summary>
     public string Number { get; set; } = string.Empty;
 
     /// <summary>
-    /// OutArea
+    /// 传出区(可空)
     /// </summary>
     public string? OutArea { get; set; }
 
     /// <summary>
-    /// SequenceNumber
+    /// 流水号(可空)
     /// </summary>
     public string? SequenceNumber { get; set; }
 
     /// <summary>
-    /// HkNumber
+    /// 香港单号(可空)
     /// </summary>
     public string? HkNumber { get; set; }
 
     /// <summary>
-    /// CustomerOrderNumber
+    /// 客户单号
     /// </summary>
     public string CustomerOrderNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// CustomerPONumber
+    /// 客户PO号(可空)
     /// </summary>
     public string? CustomerPONumber { get; set; }
 
     /// <summary>
-    /// DocumentaryBarCode
+    /// 跟单条码(可空)
     /// </summary>
     public string? DocumentaryBarCode { get; set; }
 
     /// <summary>
-    /// OutGood
+    /// 拟出货
     /// </summary>
     public int OutGood { get; set; }
 
     /// <summary>
-    /// OutGoodTime
+    /// 拟出时段(可空)
     /// </summary>
     public string? OutGoodTime { get; set; }
 
     /// <summary>
-    /// Material
+    /// 材料(可空)
     /// </summary>
     public string? Material { get; set; }
 
     /// <summary>
-    /// StoreId
+    /// 门店Id
     /// </summary>
     public long StoreId { get; set; }
 
     /// <summary>
-    /// StoreCode
+    /// 门店编码
     /// </summary>
     public string StoreCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// StoreName
+    /// 门店名称
     /// </summary>
     public string StoreName { get; set; } = string.Empty;
 
     /// <summary>
-    /// StoreCityCode
+    /// 门店城市编码
     /// </summary>
     public string StoreCityCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// CompanyId
+    /// 公司Id
     /// </summary>
     public long CompanyId { get; set; }
 
     /// <summary>
-    /// CompanyCode
+    /// 公司编码
     /// </summary>
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// CompanyName
+    /// 公司名称
     /// </summary>
     public string CompanyName { get; set; } = string.Empty;
 
     /// <summary>
-    /// RetailOrderItemIdR
+    /// 右眼: 散镜订单明细Id(可空)
     /// </summary>
     public long? RetailOrderItemIdR { get; set; }
 
     /// <summary>
-    /// SalesSpuIdR
+    /// 右眼: 销售产品Id(可空)
     /// </summary>
     public long? SalesSpuIdR { get; set; }
 
     /// <summary>
-    /// SalesSpuCodeR
+    /// 右眼: 销售产品编码
     /// </summary>
     public string SalesSpuCodeR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SalesSpuNameR
+    /// 右眼: 销售产品名称
     /// </summary>
     public string SalesSpuNameR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SalesSpuDescriptionR
+    /// 右眼: 销售产品描述(可空)
     /// </summary>
     public string? SalesSpuDescriptionR { get; set; }
 
     /// <summary>
-    /// SalesSpuPacketInfoR
+    /// 右眼: 销售产品包装信息(可空)
     /// </summary>
     public string? SalesSpuPacketInfoR { get; set; }
 
     /// <summary>
-    /// CustomerSpuIdR
+    /// 右眼: 客人产品Id(可空)
     /// </summary>
     public long? CustomerSpuIdR { get; set; }
 
     /// <summary>
-    /// CustomerSpuCodeR
+    /// 右眼: 客人产品编码(可空)
     /// </summary>
     public string? CustomerSpuCodeR { get; set; }
 
     /// <summary>
-    /// CustomerSpuBagNumberR
+    /// 右眼: 客人产品镜袋编号(可空)
     /// </summary>
     public string? CustomerSpuBagNumberR { get; set; }
 
     /// <summary>
-    /// BrandIdR
+    /// 右眼: 品牌Id(可空)
     /// </summary>
     public long? BrandIdR { get; set; }
 
     /// <summary>
-    /// BrandCodeR
+    /// 右眼: 品牌编码(可空)
     /// </summary>
     public string? BrandCodeR { get; set; }
 
     /// <summary>
-    /// BrandNameR
+    /// 右眼: 品牌名称(可空)
     /// </summary>
     public string? BrandNameR { get; set; }
 
     /// <summary>
-    /// SpuIdR
+    /// 右眼: 产品Id(可空)
     /// </summary>
     public long? SpuIdR { get; set; }
 
     /// <summary>
-    /// SpuCodeR
+    /// 右眼: 产品编码
     /// </summary>
     public string SpuCodeR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SpuNameR
+    /// 右眼: 产品名称
     /// </summary>
     public string SpuNameR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SpuDescriptionR
+    /// 右眼: 产品描述(可空)
     /// </summary>
     public string? SpuDescriptionR { get; set; }
 
     /// <summary>
-    /// SupplierIdR
+    /// 右眼: 供应商Id(可空)
     /// </summary>
     public long? SupplierIdR { get; set; }
 
     /// <summary>
-    /// SupplierCodeR
+    /// 右眼: 供应商编码
     /// </summary>
     public string SupplierCodeR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SupplierNameR
+    /// 右眼: 供应商名称
     /// </summary>
     public string SupplierNameR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SupplierNumberR
+    /// 右眼: 供应商编号(可空)
     /// </summary>
     public string? SupplierNumberR { get; set; }
 
     /// <summary>
-    /// WarehouseIdR
+    /// 右眼: 仓库Id(可空)
     /// </summary>
     public long? WarehouseIdR { get; set; }
 
     /// <summary>
-    /// WarehouseCodeR
+    /// 右眼: 仓库编码
     /// </summary>
     public string WarehouseCodeR { get; set; } = string.Empty;
 
     /// <summary>
-    /// WarehouseNameR
+    /// 右眼: 仓库名称
     /// </summary>
     public string WarehouseNameR { get; set; } = string.Empty;
 
     /// <summary>
-    /// SphR
+    /// 右眼: 球镜度数(SPH)
     /// </summary>
     public int SphR { get; set; }
 
     /// <summary>
-    /// CylR
+    /// 右眼: 柱镜度数(CYL)
     /// </summary>
     public int CylR { get; set; }
 
     /// <summary>
-    /// AddR
+    /// 右眼: 下加光(ADD)(可空)
     /// </summary>
     public int? AddR { get; set; }
 
     /// <summary>
-    /// DiameterR
+    /// 右眼: 直径(可空)
     /// </summary>
     public int? DiameterR { get; set; }
 
     /// <summary>
-    /// AxisR
+    /// 右眼: 轴位(AXIS)(可空)
     /// </summary>
     public int? AxisR { get; set; }
 
     /// <summary>
-    /// PdR
+    /// 右眼: 瞳距(PD)(可空)
     /// </summary>
     public double? PdR { get; set; }
 
     /// <summary>
-    /// PhR
+    /// 右眼: 中心高度(PH)(可空)
     /// </summary>
     public double? PhR { get; set; }
 
     /// <summary>
-    /// BaseR
+    /// 右眼: 基弧(BASE)(可空)
     /// </summary>
     public string? BaseR { get; set; }
 
     /// <summary>
-    /// CenterThicknessR
+    /// 右眼: 中心厚度(可空)
     /// </summary>
     public double? CenterThicknessR { get; set; }
 
     /// <summary>
-    /// KnifeSideR
+    /// 右眼: 刀边(可空)
     /// </summary>
     public bool? KnifeSideR { get; set; }
 
     /// <summary>
-    /// DecenterR
+    /// 右眼: 移中心(可空)
     /// </summary>
     public string? DecenterR { get; set; }
 
     /// <summary>
-    /// PrismR
+    /// 右眼: 棱镜度(可空)
     /// </summary>
     public string? PrismR { get; set; }
 
     /// <summary>
-    /// ShelfR
+    /// 右眼: 货架位(可空)
     /// </summary>
     public string? ShelfR { get; set; }
 
     /// <summary>
-    /// QtyR
+    /// 右眼: 数量
     /// </summary>
     public double QtyR { get; set; }
 
     /// <summary>
-    /// LeaveStockQtyR
+    /// 右眼: 已出库数量
     /// </summary>
     public double LeaveStockQtyR { get; set; }
 
     /// <summary>
-    /// RetailOrderItemIdL
+    /// 左眼: 散镜订单明细Id(可空)
     /// </summary>
     public long? RetailOrderItemIdL { get; set; }
 
     /// <summary>
-    /// SalesSpuIdL
+    /// 左眼: 销售产品Id(可空)
     /// </summary>
     public long? SalesSpuIdL { get; set; }
 
     /// <summary>
-    /// SalesSpuCodeL
+    /// 左眼: 销售产品编码
     /// </summary>
     public string SalesSpuCodeL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SalesSpuNameL
+    /// 左眼: 销售产品名称
     /// </summary>
     public string SalesSpuNameL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SalesSpuDescriptionL
+    /// 左眼: 销售产品描述(可空)
     /// </summary>
     public string? SalesSpuDescriptionL { get; set; }
 
     /// <summary>
-    /// SalesSpuPacketInfoL
+    /// 左眼: 销售产品包装信息(可空)
     /// </summary>
     public string? SalesSpuPacketInfoL { get; set; }
 
     /// <summary>
-    /// CustomerSpuIdL
+    /// 左眼: 客人产品Id(可空)
     /// </summary>
     public long? CustomerSpuIdL { get; set; }
 
     /// <summary>
-    /// CustomerSpuCodeL
+    /// 左眼: 客人产品编码(可空)
     /// </summary>
     public string? CustomerSpuCodeL { get; set; }
 
     /// <summary>
-    /// CustomerSpuBagNumberL
+    /// 左眼: 客人产品镜袋编号(可空)
     /// </summary>
     public string? CustomerSpuBagNumberL { get; set; }
 
     /// <summary>
-    /// BrandIdL
+    /// 左眼: 品牌Id(可空)
     /// </summary>
     public long? BrandIdL { get; set; }
 
     /// <summary>
-    /// BrandCodeL
+    /// 左眼: 品牌编码(可空)
     /// </summary>
     public string? BrandCodeL { get; set; }
 
     /// <summary>
-    /// BrandNameL
+    /// 左眼: 品牌名称(可空)
     /// </summary>
     public string? BrandNameL { get; set; }
 
     /// <summary>
-    /// SpuIdL
+    /// 左眼: 产品Id(可空)
     /// </summary>
     public long? SpuIdL { get; set; }
 
     /// <summary>
-    /// SpuCodeL
+    /// 左眼: 产品编码
     /// </summary>
     public string SpuCodeL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SpuNameL
+    /// 左眼: 产品名称
     /// </summary>
     public string SpuNameL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SpuDescriptionL
+    /// 左眼: 产品描述(可空)
     /// </summary>
     public string? SpuDescriptionL { get; set; }
 
     /// <summary>
-    /// SupplierIdL
+    /// 左眼: 供应商Id(可空)
     /// </summary>
     public long? SupplierIdL { get; set; }
 
     /// <summary>
-    /// SupplierCodeL
+    /// 左眼: 供应商编码
     /// </summary>
     public string SupplierCodeL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SupplierNameL
+    /// 左眼: 供应商名称
     /// </summary>
     public string SupplierNameL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SupplierNumberL
+    /// 左眼: 供应商编号(可空)
     /// </summary>
     public string? SupplierNumberL { get; set; }
 
     /// <summary>
-    /// WarehouseIdL
+    /// 左眼: 仓库Id(可空)
     /// </summary>
     public long? WarehouseIdL { get; set; }
 
     /// <summary>
-    /// WarehouseCodeL
+    /// 左眼: 仓库编码
     /// </summary>
     public string WarehouseCodeL { get; set; } = string.Empty;
 
     /// <summary>
-    /// WarehouseNameL
+    /// 左眼: 仓库名称
     /// </summary>
     public string WarehouseNameL { get; set; } = string.Empty;
 
     /// <summary>
-    /// SphL
+    /// 左眼: 球镜度数(SPH)
     /// </summary>
     public int SphL { get; set; }
 
     /// <summary>
-    /// CylL
+    /// 左眼: 柱镜度数(CYL)
     /// </summary>
     public int CylL { get; set; }
 
     /// <summary>
-    /// AddL
+    /// 左眼: 下加光(ADD)(可空)
     /// </summary>
     public int? AddL { get; set; }
 
     /// <summary>
-    /// DiameterL
+    /// 左眼: 直径(可空)
     /// </summary>
     public int? DiameterL { get; set; }
 
     /// <summary>
-    /// AxisL
+    /// 左眼: 轴位(AXIS)(可空)
     /// </summary>
     public int? AxisL { get; set; }
 
     /// <summary>
-    /// PdL
+    /// 左眼: 瞳距(PD)(可空)
     /// </summary>
     public double? PdL { get; set; }
 
     /// <summary>
-    /// PhL
+    /// 左眼: 中心高度(PH)(可空)
     /// </summary>
     public double? PhL { get; set; }
 
     /// <summary>
-    /// BaseL
+    /// 左眼: 基弧(BASE)(可空)
     /// </summary>
     public string? BaseL { get; set; }
 
     /// <summary>
-    /// CenterThicknessL
+    /// 左眼: 中心厚度(可空)
     /// </summary>
     public double? CenterThicknessL { get; set; }
 
     /// <summary>
-    /// KnifeSideL
+    /// 左眼: 刀边(可空)
     /// </summary>
     public bool? KnifeSideL { get; set; }
 
     /// <summary>
-    /// DecenterL
+    /// 左眼: 移中心(可空)
     /// </summary>
     public string? DecenterL { get; set; }
 
     /// <summary>
-    /// PrismL
+    /// 左眼: 棱镜度(可空)
     /// </summary>
     public string? PrismL { get; set; }
 
     /// <summary>
-    /// ShelfL
+    /// 左眼: 货架位(可空)
     /// </summary>
     public string? ShelfL { get; set; }
 
     /// <summary>
-    /// QtyL
+    /// 左眼: 数量
     /// </summary>
     public double QtyL { get; set; }
 
     /// <summary>
-    /// LeaveStockQtyL
+    /// 左眼: 已出库数量
     /// </summary>
     public double LeaveStockQtyL { get; set; }
 
     /// <summary>
-    /// Coating
+    /// 焗色(可空)
     /// </summary>
     public string? Coating { get; set; }
 
     /// <summary>
-    /// TintingColor
+    /// 茶色(可空)
     /// </summary>
     public string? TintingColor { get; set; }
 
     /// <summary>
-    /// Mirror
+    /// 水银(可空)
     /// </summary>
     public string? Mirror { get; set; }
 
     /// <summary>
-    /// TintingCode
+    /// 染色(可空)
     /// </summary>
     public string? TintingCode { get; set; }
 
     /// <summary>
-    /// TintingName
+    /// 染色名称(可空)
     /// </summary>
     public string? TintingName { get; set; }
 
     /// <summary>
-    /// Uv
+    /// UV(可空)
     /// </summary>
     public bool? Uv { get; set; }
 
     /// <summary>
-    /// Hard
+    /// 加硬(可空)
     /// </summary>
     public bool? Hard { get; set; }
 
     /// <summary>
-    /// Polish
+    /// 抛光(可空)
     /// </summary>
     public bool? Polish { get; set; }
 
     /// <summary>
-    /// Auro
+    /// 彩边(可空)
     /// </summary>
     public string? Auro { get; set; }
 
     /// <summary>
-    /// Edge
+    /// 裁型/车边(可空)
     /// </summary>
     public string? Edge { get; set; }
 
     /// <summary>
-    /// SuperHole
+    /// 开坑(可空)
     /// </summary>
     public string? SuperHole { get; set; }
 
     /// <summary>
-    /// Special
+    /// 批花(可空)
     /// </summary>
     public string? Special { get; set; }
 
     /// <summary>
-    /// SpecialCode
+    /// 批花代号(可空)
     /// </summary>
     public string? SpecialCode { get; set; }
 
     /// <summary>
-    /// ZuanKong
+    /// 钻孔(可空)
     /// </summary>
     public string? ZuanKong { get; set; }
 
     /// <summary>
-    /// Frame
+    /// 镜架(可空)
     /// </summary>
     public string? Frame { get; set; }
 
     /// <summary>
-    /// Status
+    /// 状态
     /// </summary>
     public string Status { get; set; } = string.Empty;
 
     /// <summary>
-    /// IsPrinted
+    /// 是否已打印
     /// </summary>
     public bool IsPrinted { get; set; }
 
     /// <summary>
-    /// PrintedBy
+    /// 打印人Id(可空)
     /// </summary>
-    public long? PrintedBy { get; set; }
+    public long? PrinterId { get; set; }
 
     /// <summary>
-    /// PrintedByName
+    /// 打印人姓名(可空)
     /// </summary>
-    public string? PrintedByName { get; set; }
+    public string? Printer { get; set; }
 
     /// <summary>
-    /// PrintedOn
+    /// 打印时间(可空)
     /// </summary>
-    public DateTime? PrintedOn { get; set; }
+    public DateTime? PrintedTime { get; set; }
 
     /// <summary>
-    /// CheckedBy
+    /// 审核人Id(可空)
     /// </summary>
-    public long? CheckedBy { get; set; }
+    public long? CheckerId { get; set; }
 
     /// <summary>
-    /// CheckedByName
+    /// 审核人姓名(可空)
     /// </summary>
-    public string? CheckedByName { get; set; }
+    public string? Checker { get; set; }
 
     /// <summary>
-    /// CheckedOn
+    /// 审核时间(可空)
     /// </summary>
-    public DateTime? CheckedOn { get; set; }
+    public DateTime? CheckedTime { get; set; }
 
     /// <summary>
-    /// FinishedBy
+    /// 完成人Id(可空)
     /// </summary>
-    public long? FinishedBy { get; set; }
+    public long? FinisherId { get; set; }
 
     /// <summary>
-    /// FinishedByName
+    /// 完成人姓名(可空)
     /// </summary>
-    public string? FinishedByName { get; set; }
+    public string? Finisher { get; set; }
 
     /// <summary>
-    /// FinishedOn
+    /// 完成时间(可空)
     /// </summary>
-    public DateTime? FinishedOn { get; set; }
+    public DateTime? FinishedTime { get; set; }
 
     /// <summary>
-    /// CanceledBy
+    /// 取消人Id(可空)
     /// </summary>
-    public long? CanceledBy { get; set; }
+    public long? CancelerId { get; set; }
 
     /// <summary>
-    /// CanceledByName
+    /// 取消人姓名(可空)
     /// </summary>
-    public string? CanceledByName { get; set; }
+    public string? Canceler { get; set; }
 
     /// <summary>
-    /// CanceledOn
+    /// 取消时间(可空)
     /// </summary>
-    public DateTime? CanceledOn { get; set; }
+    public DateTime? CanceledTime { get; set; }
 
     /// <summary>
-    /// Remark
+    /// 备注(可空)
     /// </summary>
     public string? Remark { get; set; }
 
@@ -637,51 +637,44 @@ public sealed class RetailOrderDto : AuditedEntityDto
     /// <summary>
     /// SPH(R) 折算成度数
     /// </summary>
-    public decimal GetSphRDecimal() => Math.Round(SphR / 100m, 2, MidpointRounding.AwayFromZero);
+    public decimal SphRDecimal => Math.Round(SphR / 100m, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// CYL(R) 折算成度数
     /// </summary>
-    public decimal GetCylRDecimal() => Math.Round(CylR / 100m, 2, MidpointRounding.AwayFromZero);
+    public decimal CylRDecimal => Math.Round(CylR / 100m, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// ADD(R) 折算成度数
     /// </summary>
-    public decimal GetAddRDecimal() => Math.Round((AddR ?? 0) / 100m, 2, MidpointRounding.AwayFromZero);
+    public decimal AddRDecimal => Math.Round((AddR ?? 0) / 100m, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// SPH(L) 折算成度数
     /// </summary>
-    public decimal GetSphLDecimal() => Math.Round(SphL / 100m, 2, MidpointRounding.AwayFromZero);
+    public decimal SphLDecimal => Math.Round(SphL / 100m, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// CYL(L) 折算成度数
     /// </summary>
-    public decimal GetCylLDecimal() => Math.Round(CylL / 100m, 2, MidpointRounding.AwayFromZero);
+    public decimal CylLDecimal => Math.Round(CylL / 100m, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// ADD(L) 折算成度数
     /// </summary>
-    public decimal GetAddLDecimal() => Math.Round((AddL ?? 0) / 100m, 2, MidpointRounding.AwayFromZero);
+    public decimal AddLDecimal => Math.Round((AddL ?? 0) / 100m, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// 跟单条码纯数字(可空)
     /// </summary>
-    public string? GetDocumentaryBarCodeNumber()
-    {
-        if (string.IsNullOrWhiteSpace(DocumentaryBarCode))
-        {
-            return null;
-        }
-
-        return long.TryParse(DocumentaryBarCode, out _) ? DocumentaryBarCode : null;
-    }
+    public string? DocumentaryBarCodeNumber =>
+        string.IsNullOrWhiteSpace(DocumentaryBarCode)
+            ? null
+            : long.TryParse(DocumentaryBarCode, out _) ? DocumentaryBarCode : null;
 
     /// <summary>
     /// 当前跟踪记录(可空: 取创建时间最大的一条)
     /// </summary>
-    public RetailOrderTrackingDto? GetCurrentRetailOrderTracking()
-    {
-        return RetailOrderTrackings.OrderBy(x => x.CreationTime).LastOrDefault();
-    }
+    public RetailOrderTrackingDto? CurrentRetailOrderTracking =>
+        RetailOrderTrackings.OrderBy(x => x.CreationTime).LastOrDefault();
 }

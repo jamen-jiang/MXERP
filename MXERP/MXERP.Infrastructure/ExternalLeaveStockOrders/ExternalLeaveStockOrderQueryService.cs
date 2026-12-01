@@ -162,8 +162,8 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             .WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.Creator.Contains(query.CreatedByName!))
             .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart)
             .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd)
-            .WhereIf(query.FinishedOnStart is not null, x => x.FinishedOn >= query.FinishedOnStart)
-            .WhereIf(query.FinishedOnEnd is not null, x => x.FinishedOn <= query.FinishedOnEnd);
+            .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
+            .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd);
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
         queryable = queryable

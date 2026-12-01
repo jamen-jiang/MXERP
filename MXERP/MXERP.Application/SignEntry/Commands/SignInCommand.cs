@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Cqrs;
 using MXERP.Application.Security;
 using MXERP.Application.SignEntry.Queries;
 using Snow.Messaging;
@@ -7,7 +8,7 @@ namespace MXERP.Application.SignEntry.Commands;
 /// <summary>
 /// 登录命令(对应 Java 的 SignInCommand)
 /// </summary>
-public sealed class SignInCommand : ICommand<SignInDto>
+public sealed class SignInCommand : ICommand<SignInDto>, INoLogCommand
 {
     /// <summary>
     /// 构造器

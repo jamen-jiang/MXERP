@@ -6,14 +6,17 @@ using MXERP.Common.Exceptions;
 using Snow.Application.Dtos;
 using Snow.Authorization;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 流水号管理
 /// </summary>
-/// <remarks>路由由 ApiControllerBase 提供, 与 Java 侧 SerialNumberController 一一对应; 该模块在 Java 侧没有缓存。</remarks>
-[Tags("流水号管理", "流水号增删改查")]
+/// <remarks>
+/// 路由由 ApiControllerBase 提供, 与 Java 侧 SerialNumberController 一一对应; 该模块在 Java 侧没有缓存。
+/// </remarks>
+[Tags("流水号管理")]
 public sealed class SerialNumberController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -38,6 +41,7 @@ public sealed class SerialNumberController : ApiControllerBase
     [EndpointSummary("查询流水号分页列表")]
     [Permission("System_SerialNumber_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SerialNumberDto>> Query([FromQuery] GetPageSerialNumbersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,6 +55,7 @@ public sealed class SerialNumberController : ApiControllerBase
     [EndpointSummary("按Id查询流水号详情")]
     [Permission("System_SerialNumber_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<SerialNumberDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetSerialNumberByIdQuery(id));
@@ -64,6 +69,7 @@ public sealed class SerialNumberController : ApiControllerBase
     [EndpointSummary("流水号添加")]
     [Permission("System_SerialNumber_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddSerialNumberCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -77,6 +83,7 @@ public sealed class SerialNumberController : ApiControllerBase
     [EndpointSummary("流水号修改")]
     [Permission("System_SerialNumber_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifySerialNumberCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -90,6 +97,7 @@ public sealed class SerialNumberController : ApiControllerBase
     [EndpointSummary("流水号删除")]
     [Permission("System_SerialNumber_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

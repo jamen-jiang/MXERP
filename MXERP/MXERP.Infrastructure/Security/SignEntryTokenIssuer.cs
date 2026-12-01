@@ -1,9 +1,11 @@
 using MXERP.Application.Security;
 using MXERP.Application.SignEntry.Queries;
 using MXERP.Common.Exceptions;
+using System.Security.Claims;
 using MXERP.Domain.Users;
 using Snow.AspNetCore.Authentication;
 using Snow.DependencyInjection;
+using Snow.Security.Claims;
 
 namespace MXERP.Infrastructure.Security;
 

@@ -6,7 +6,9 @@ namespace MXERP.Application.Common.Jobs;
 /// <summary>
 /// 后台任务调度端口(对应 Java 的 BackgroundJob)
 /// </summary>
-/// <remarks>application 层只依赖此接口, 具体调度框架由 infrastructure 实现。</remarks>
+/// <remarks>
+/// application 层只依赖此接口, 具体调度框架由 infrastructure 实现。
+/// </remarks>
 public interface IBackgroundJob
 {
     /// <summary>

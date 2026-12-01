@@ -8,13 +8,14 @@ using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 销售产品其他分配项管理
 /// </summary>
-[Tags("销售产品其他分配项管理", "销售产品其他分配项增删改查")]
+[Tags("销售产品其他分配项管理")]
 public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -42,6 +43,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [EndpointSummary("销售产品其他分配项分页列表")]
     [Permission("System_SalesSpuOtherAssignItem_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<SalesSpuOtherAssignItemDto>> Query([FromQuery] GetPageSalesSpuOtherAssignItemsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -55,6 +57,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [EndpointSummary("获取销售产品其他分配项详情")]
     [Permission("System_SalesSpuOtherAssignItem_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<SalesSpuOtherAssignItemDto> Detail([FromQuery] GetSalesSpuOtherAssignItemByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,6 +71,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [EndpointSummary("销售产品其他分配项添加")]
     [Permission("System_SalesSpuOtherAssignItem_Add")]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddSalesSpuOtherAssignItemCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -81,6 +85,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [EndpointSummary("销售产品其他分配项修改")]
     [Permission("System_SalesSpuOtherAssignItem_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifySalesSpuOtherAssignItemCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -93,6 +98,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [EndpointSummary("销售产品其他分配项删除")]
     [Permission("System_SalesSpuOtherAssignItem_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -112,6 +118,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     /// <returns>模板文件响应</returns>
     [EndpointSummary("销售产品其他分配项导入模版导出")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportSalesSpuOtherAssignItemImportTemplateQuery());
@@ -126,6 +133,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [EndpointSummary("销售产品其他分配项导入")]
     [Permission("System_SalesSpuOtherAssignItem_Add", "System_SalesSpuOtherAssignItem_Modify")]
     [HttpPost]
+    [OperationLog]
     public async Task Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

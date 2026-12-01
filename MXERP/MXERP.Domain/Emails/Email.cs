@@ -56,7 +56,7 @@ public class Email : AuditedAggregateRoot
     /// <summary>
     /// 发送时间
     /// </summary>
-    public DateTime? SendedOn { get; private set; }
+    public DateTime? SendedTime { get; private set; }
 
     /// <summary>
     /// 附件列表
@@ -101,7 +101,7 @@ public class Email : AuditedAggregateRoot
         IsSuccess = exception is null;
         ErrorMessage = exception?.Message;
         ExceptionText = exception?.ToString();
-        SendedOn = DateTime.Now;
+        SendedTime = DateTime.Now;
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ public class Email : AuditedAggregateRoot
         IsSuccess = exception is null;
         ErrorMessage = exception?.Message;
         ExceptionText = exception?.ToString();
-        SendedOn = DateTime.Now;
+        SendedTime = DateTime.Now;
     }
 
     /// <summary>
