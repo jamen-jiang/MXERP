@@ -1,0 +1,3 @@
+[submodule "mxerp-web-app"]
+	path = mxerp-web-app
+	url = https://github.com/jamen-jiang/mxerp-web-app.git
