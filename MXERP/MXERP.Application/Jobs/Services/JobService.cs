@@ -6,13 +6,13 @@ using MXERP.Application.Config;
 using MXERP.Application.EndProductStockActionLogStatistics.Queries;
 using MXERP.Application.RetailOrders.Commands;
 using MXERP.Application.SpuStockActionLogStatistics.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.RetailOrderWorkSteps;
 using MXERP.Domain.Stores;
+using Snow.Exceptions;
 using Snow.DependencyInjection;
 using Snow.Emailing;
 using Snow.Emailing.Configuration;
@@ -194,7 +194,7 @@ public sealed class JobService
 
             if (!response.IsSuccess)
             {
-                throw new ApiException(response.Message);
+                throw new UserFriendlyException(response.Message);
             }
 
             // 命令为单条, 逐条发送标记已同步
@@ -250,7 +250,7 @@ public sealed class JobService
 
             if (!response.IsSuccess)
             {
-                throw new ApiException(response.Message);
+                throw new UserFriendlyException(response.Message);
             }
 
             foreach (BomOrderFlowPathRequest request in batch)

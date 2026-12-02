@@ -4,12 +4,12 @@ using MXERP.Application.Diameters.Commands;
 using MXERP.Application.Diameters.Queries;
 using MXERP.Application.Diameters.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -169,15 +169,15 @@ public sealed class DiameterController : ApiControllerBase
     [CacheEvict(CacheConst.Diameters)]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
 
-        await _diameterService.ImportFileAsync(stream);
+        return await _diameterService.ImportFileAsync(stream);
     }
 }

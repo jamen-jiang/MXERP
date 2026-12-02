@@ -1,8 +1,8 @@
 using System.Globalization;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Works;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Workflows;
 
 namespace MXERP.Application.Workflows;
@@ -51,7 +51,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     {
         if (!ProcessKeyMap.TryGetValue(businessType, out string? processKey))
         {
-            throw new ApiException("未配置业务类型对应的流程：" + businessType);
+            throw new UserFriendlyException("未配置业务类型对应的流程：" + businessType);
         }
 
         Dictionary<string, object?> input = new()
@@ -87,23 +87,23 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     {
         if (string.IsNullOrWhiteSpace(workflowId))
         {
-            throw new ApiException("工作流Id不能为空!");
+            throw new UserFriendlyException("工作流Id不能为空!");
         }
 
         Work work = await _workRepository.GetByWorkflowIdAsync(workflowId, cancellationToken)
-            ?? throw new ApiException("未找到待办任务，workflowId=" + workflowId);
+            ?? throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
 
         // 对齐 Java: 待办任务名取自流程节点标识(Check / Approve), 为空说明当前没有待办
         if (string.IsNullOrWhiteSpace(work.CurrentTask))
         {
-            throw new ApiException("未找到待办任务，workflowId=" + workflowId);
+            throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
         }
 
         // 对齐 Java: 认领人记录的是操作人 Id 字符串, 不是姓名
         if (!string.IsNullOrWhiteSpace(work.CurrentTaskAssigner)
             && !string.Equals(work.CurrentTaskAssigner, userId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
         {
-            throw new ApiException("任务已被 " + work.CurrentTaskAssigner + " 认领，无法操作");
+            throw new UserFriendlyException("任务已被 " + work.CurrentTaskAssigner + " 认领，无法操作");
         }
 
         work.AddLog(work.CurrentTask, userId, userName, status.ToString(), remark);

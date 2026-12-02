@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Users.Queries;
@@ -42,6 +42,6 @@ public sealed class GetUserByIdQueryHandler : IQueryHandler<GetUserByIdQuery, Us
     /// <inheritdoc />
     public async Task<UserDto> HandleAsync(GetUserByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("用户不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("用户不存在!");
     }
 }

@@ -18,15 +18,22 @@ public sealed class ApiDtoResultFilter : IAsyncResultFilter, IOrderedFilter
     /// <inheritdoc />
     public async Task OnResultExecutionAsync(ResultExecutingContext context, ResultExecutionDelegate next)
     {
-        if (context.Result is ObjectResult objectResult && objectResult.Value is not IApiDto)
+        if (context.Result is ObjectResult objectResult && !ApiDto.IsApiDto(objectResult.Value))
         {
-            object? value = objectResult.Value;
+            if (objectResult.Value is IReadOnlyList<OperationResultDto> operationResults && operationResults.Count > 0)
+            {
+                context.Result = WrapOperationResults(operationResults);
+            }
+            else
+            {
+                object? value = objectResult.Value;
 
-            // 必须新建 ObjectResult, 不能只改 Value:
-            // ObjectResultExecutor 会用动作的声明返回类型(Task<PagedResultDto<T>> 之类)去填 DeclaredType,
-            // 输出格式化器随后按声明类型强转 Value, 于是 ApiDto<object> 转 PagedResultDto<T> 抛 InvalidCastException。
-            // 新建实例的 DeclaredType 是 null, 序列化按运行时类型走。
-            context.Result = Wrap(value);
+                // 必须新建 ObjectResult, 不能只改 Value:
+                // ObjectResultExecutor 会用动作的声明返回类型(Task<PagedResultDto<T>> 之类)去填 DeclaredType,
+                // 输出格式化器随后按声明类型强转 Value, 于是 ApiDto<object> 转 PagedResultDto<T> 抛 InvalidCastException。
+                // 新建实例的 DeclaredType 是 null, 序列化按运行时类型走。
+                context.Result = Wrap(value);
+            }
         }
         else if (context.Result is EmptyResult or null)
         {
@@ -36,6 +43,19 @@ public sealed class ApiDtoResultFilter : IAsyncResultFilter, IOrderedFilter
         }
 
         await next();
+    }
+
+    private static ObjectResult WrapOperationResults(IReadOnlyList<OperationResultDto> results)
+    {
+        return new ObjectResult(new ApiDto<object>
+        {
+            Status = StatusCodes.Status200OK,
+            Message = "成功",
+            Results = results,
+        })
+        {
+            StatusCode = StatusCodes.Status200OK,
+        };
     }
 
     private static ObjectResult Wrap(object? value)

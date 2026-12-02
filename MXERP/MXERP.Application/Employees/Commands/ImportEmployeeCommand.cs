@@ -1,6 +1,6 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Departments;
 using MXERP.Domain.Employees;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Employees.Commands;
@@ -94,7 +94,7 @@ public sealed class ImportEmployeeCommandHandler : ICommandHandler<ImportEmploye
     public async Task HandleAsync(ImportEmployeeCommand command, CancellationToken cancellationToken)
     {
         Department department = await _departmentRepository.GetByCodeAsync(command.DepartmentCode, cancellationToken)
-            ?? throw new ApiException($"部门{command.DepartmentCode}不存在!");
+            ?? throw new UserFriendlyException($"部门{command.DepartmentCode}不存在!");
 
         Employee employee = await _domainService.ImportGenerateAsync(
             command.Number,

@@ -1,9 +1,9 @@
 using System.Text;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Brands;
 using MXERP.Domain.Companies;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.SalesSpus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.CustomersSpus.Commands;
@@ -141,7 +141,7 @@ public sealed class ImportCustomerSpuCommandHandler : ICommandHandler<ImportCust
 
         if (errors.Length > 0)
         {
-            throw new ApiException(errors.ToString().Trim(','));
+            throw new UserFriendlyException(errors.ToString().Trim(','));
         }
 
         CustomerSpu model = await _domainService.ImportGenerateAsync(

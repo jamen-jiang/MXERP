@@ -2,8 +2,8 @@ using System.Globalization;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
@@ -59,7 +59,7 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
 
         if (sheets.Count == 0)
         {
-            throw new ApiException("没有可导出的数据");
+            throw new UserFriendlyException("没有可导出的数据");
         }
 
         try
@@ -74,9 +74,9 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
             string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
         }
     }
 }

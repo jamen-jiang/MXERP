@@ -2,7 +2,6 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.RetailOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.CustomersSpus;
@@ -20,6 +19,7 @@ using MXERP.Domain.WorkSteps;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.RetailOrders;
 
@@ -123,7 +123,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         RetailOrderRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Order.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new ApiException("散镜订单不存在!");
+            throw new UserFriendlyException("散镜订单不存在!");
         }
 
         RetailOrderDto dto = ToDto(row);
@@ -138,7 +138,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         RetailOrderRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Order.Number == number, cancellationToken);
         if (row is null)
         {
-            throw new ApiException($"散镜订单{number}不存在!");
+            throw new UserFriendlyException($"散镜订单{number}不存在!");
         }
 
         RetailOrderDto dto = ToDto(row);
@@ -153,12 +153,12 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         RetailOrderRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Order.Number == number, cancellationToken);
         if (row is null)
         {
-            throw new ApiException($"散镜订单{number}不存在!");
+            throw new UserFriendlyException($"散镜订单{number}不存在!");
         }
 
         if (row.Order.Status != nameof(RetailOrderStatusEnum.Delivery))
         {
-            throw new ApiException($"散镜订单{number}不是待出库状态!");
+            throw new UserFriendlyException($"散镜订单{number}不是待出库状态!");
         }
 
         RetailOrderDto dto = ToDto(row);

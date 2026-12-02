@@ -2,8 +2,8 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Queries;
@@ -57,7 +57,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
 
                     if (string.IsNullOrWhiteSpace(first.StoreCityCode))
                     {
-                        throw new ApiException("门店区号为空!");
+                        throw new UserFriendlyException("门店区号为空!");
                     }
 
                     ZipArchiveEntry entry = archive.CreateEntry(
@@ -103,7 +103,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
         }
         catch (IOException exception)
         {
-            throw new ApiException("导出包裹内容失败:" + exception.Message);
+            throw new UserFriendlyException("导出包裹内容失败:" + exception.Message);
         }
 
         string fileName = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";

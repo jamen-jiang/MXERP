@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.CommandLogs.Queries;
@@ -43,6 +43,6 @@ public sealed class GetCommandLogByIdQueryHandler : IQueryHandler<GetCommandLogB
     public async Task<CommandLogDto> HandleAsync(GetCommandLogByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("命令日志不存在!");
+            ?? throw new UserFriendlyException("命令日志不存在!");
     }
 }

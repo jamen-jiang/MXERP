@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.LeaveStockBatches;
+using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Security.Users;
 
@@ -57,7 +57,7 @@ public sealed class CancelLeaveStockBatchCommandHandler : ICommandHandler<Cancel
     [DistributedLock(EntityConst.LeaveStockBatch, "command.Id")]
     public async Task HandleAsync(CancelLeaveStockBatchCommand command, CancellationToken cancellationToken)
     {
-        LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(command.Id, true, cancellationToken) ?? throw new ApiException($"出库批次:{command.Id}不存在!");
+        LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(command.Id, true, cancellationToken) ?? throw new UserFriendlyException($"出库批次:{command.Id}不存在!");
         model.Cancel(_currentUser.GetId(), _currentUser.Name ?? string.Empty, command.Remark);
         await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

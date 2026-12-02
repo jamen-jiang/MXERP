@@ -1,5 +1,4 @@
 using MXERP.Application.Security;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Employees;
 using MXERP.Domain.ExternalLeaveStockOrders;
@@ -47,7 +46,7 @@ public sealed class AddExternalLeaveStockOrderTrackingCommand : ICommand
 /// 添加外部出库单跟踪命令处理器
 /// </summary>
 /// <remarks>
-/// 入部门取当前用户关联的第一个部门; 领域异常转成 AppShowTip 提示。
+/// 入部门取当前用户关联的第一个部门; 领域异常直接冒泡。
 /// </remarks>
 public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandHandler<AddExternalLeaveStockOrderTrackingCommand>
 {
@@ -87,39 +86,31 @@ public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandH
     public async Task HandleAsync(AddExternalLeaveStockOrderTrackingCommand command, CancellationToken cancellationToken = default)
     {
         Employee employee = await _employeeRepository.FindAsync(command.EmployeeId, true, cancellationToken)
-            ?? throw new ApiException("员工" + command.EmployeeId + "不存在!");
+            ?? throw new UserFriendlyException("员工" + command.EmployeeId + "不存在!");
 
         // Java 用 currentUser.getDepartmentIds(), Snow 的 ICurrentUser 不带部门, 只能经权限加载器取
         long userId = _currentUser.GetId();
         User? user = await _userRepository.GetWithDetailsAsync(userId, cancellationToken);
         UserPermissionData permission = user is null
-            ? throw new ApiException(ApiStatus.AppShowTip, "外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!")
+            ? throw new UserFriendlyException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!")
             : await _permissionLoader.LoadAsync(user, cancellationToken);
 
         long inDepartmentId = permission.DepartmentIds.FirstOrDefault();
         if (inDepartmentId == 0)
         {
-            throw new ApiException(ApiStatus.AppShowTip, "外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!");
+            throw new UserFriendlyException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!");
         }
 
-        ExternalLeaveStockOrder model;
-        try
-        {
-            model = await _domainService.AddTrackingAsync(
-                command.ExternalLeaveStockOrderNumber,
-                command.WorkStepId,
-                command.Reason,
-                employee.Id,
-                employee.DepartmentId,
-                inDepartmentId,
-                userId,
-                _currentUser.UserName ?? string.Empty,
-                cancellationToken);
-        }
-        catch (UserFriendlyException exception)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, exception.Message);
-        }
+        ExternalLeaveStockOrder model = await _domainService.AddTrackingAsync(
+            command.ExternalLeaveStockOrderNumber,
+            command.WorkStepId,
+            command.Reason,
+            employee.Id,
+            employee.DepartmentId,
+            inDepartmentId,
+            userId,
+            _currentUser.UserName ?? string.Empty,
+            cancellationToken);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

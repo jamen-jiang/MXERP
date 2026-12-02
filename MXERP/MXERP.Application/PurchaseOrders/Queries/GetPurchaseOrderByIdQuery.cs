@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseOrders.Queries;
@@ -43,6 +43,6 @@ public sealed class GetPurchaseOrderByIdQueryHandler : IQueryHandler<GetPurchase
     public async Task<PurchaseOrderDto> HandleAsync(GetPurchaseOrderByIdQuery query, CancellationToken cancellationToken = default)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("采购单不存在!");
+            ?? throw new UserFriendlyException("采购单不存在!");
     }
 }

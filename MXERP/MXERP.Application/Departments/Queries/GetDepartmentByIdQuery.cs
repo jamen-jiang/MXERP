@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Queries;
@@ -43,6 +43,6 @@ public sealed class GetDepartmentByIdQueryHandler : IQueryHandler<GetDepartmentB
     public async Task<DepartmentDto> HandleAsync(GetDepartmentByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("部门不存在!");
+            ?? throw new UserFriendlyException("部门不存在!");
     }
 }

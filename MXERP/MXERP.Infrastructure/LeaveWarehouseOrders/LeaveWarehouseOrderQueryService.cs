@@ -2,7 +2,6 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.LeaveWarehouseOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Currencies;
 using MXERP.Domain.LeaveStockBatches;
@@ -12,6 +11,7 @@ using MXERP.Domain.Spus;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 using System.Globalization;
 
 namespace MXERP.Infrastructure.LeaveWarehouseOrders;
@@ -240,7 +240,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         if (string.IsNullOrWhiteSpace(month)
             || !DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime monthStart))
         {
-            throw new ApiException($"月份{month}格式不正确!");
+            throw new UserFriendlyException($"月份{month}格式不正确!");
         }
         DateTime monthEnd = monthStart.AddMonths(1);
 

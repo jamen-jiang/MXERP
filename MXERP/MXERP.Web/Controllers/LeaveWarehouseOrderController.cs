@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.LeaveWarehouseOrders.Commands;
 using MXERP.Application.LeaveWarehouseOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -125,7 +125,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的出仓单");
+            throw new UserFriendlyException("请选择要删除的出仓单");
         }
         foreach (long id in ids)
         {
@@ -146,7 +146,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要修改的出仓单");
+            throw new UserFriendlyException("请选择要修改的出仓单");
         }
         foreach (long id in ids)
         {

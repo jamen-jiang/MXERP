@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Processes;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Processes.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveProcessCommandHandler : ICommandHandler<RemoveProcessC
     public async Task HandleAsync(RemoveProcessCommand command, CancellationToken cancellationToken)
     {
         Process process = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"工序{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"工序{command.Id}不存在!");
 
         process.Delete();
 

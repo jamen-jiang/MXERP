@@ -1,8 +1,8 @@
 using System.Globalization;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Queries;
@@ -81,7 +81,7 @@ public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportS
         StatementBillDto? bill = await _queryService.BuildStatementBillAsync(query.Month, query.CompanyId, cancellationToken);
         if (bill is null)
         {
-            throw new ApiException("对账单不存在!");
+            throw new UserFriendlyException("对账单不存在!");
         }
 
         if (query.IsShowTitle ?? false)

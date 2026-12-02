@@ -3,8 +3,8 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Queries;
@@ -83,9 +83,9 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
                 ExcelContentType.Xls
             );
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"{SheetName}生成失败: {exception.Message}");
+            throw new UserFriendlyException($"{SheetName}生成失败: {exception.Message}");
         }
     }
 

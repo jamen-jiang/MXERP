@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Services;
@@ -25,19 +26,22 @@ public sealed class ExternalLeaveStockOrderImportFormat
     /// <summary>
     /// 门店代码
     /// </summary>
-    [ExcelProperty("门店代码", Required = true)]
+    [ExcelProperty("门店代码")]
+    [Required]
     public string? StoreCode { get; set; }
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    [ExcelProperty("销售产品代码", Required = true)]
+    [ExcelProperty("销售产品代码")]
+    [Required]
     public string? SalesSpuCode { get; set; }
 
     /// <summary>
     /// 订单时间
     /// </summary>
-    [ExcelProperty("订单时间", Required = true)]
+    [ExcelProperty("订单时间")]
+    [Required]
     public DateTime? OrderOn { get; set; }
 
     /// <summary>

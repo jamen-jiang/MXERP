@@ -8,7 +8,6 @@ using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Departments;
 using MXERP.Domain.Emails;
 using MXERP.Domain.OrderEvents;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Posts;
 using MXERP.Domain.Users;
 using Snow.Emailing;
@@ -421,9 +420,9 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
 
             return (fileName, data);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("生成批量订单邮件附件失败：" + exception.Message);
+            throw new UserFriendlyException("生成批量订单邮件附件失败：" + exception.Message);
         }
     }
 

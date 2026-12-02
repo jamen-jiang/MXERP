@@ -20,32 +20,32 @@ public sealed class StockDto : SkuInfoDto
     /// <summary>
     /// 创建人Id
     /// </summary>
-    public long CreatedBy { get; set; }
+    public long CreatorId { get; set; }
 
     /// <summary>
     /// 创建人
     /// </summary>
-    public string CreatedByName { get; set; } = string.Empty;
+    public string Creator { get; set; } = string.Empty;
 
     /// <summary>
     /// 创建时间
     /// </summary>
-    public DateTime? CreatedOn { get; set; }
+    public DateTime? CreationTime { get; set; }
 
     /// <summary>
     /// 修改人Id
     /// </summary>
-    public long? UpdatedBy { get; set; }
+    public long? LastModifierId { get; set; }
 
     /// <summary>
     /// 修改人
     /// </summary>
-    public string? UpdatedByName { get; set; }
+    public string? LastModifier { get; set; }
 
     /// <summary>
     /// 修改时间
     /// </summary>
-    public DateTime? UpdatedOn { get; set; }
+    public DateTime? LastModificationTime { get; set; }
 
     /// <summary>
     /// 可用库存 = 库存 - 冻结库存

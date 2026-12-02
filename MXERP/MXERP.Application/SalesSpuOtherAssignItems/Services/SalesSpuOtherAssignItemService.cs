@@ -1,10 +1,11 @@
 using System.Text;
 using MXERP.Application.SalesSpuOtherAssignItems.Commands;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.SalesSpuOtherAssignItems.Services;
 
@@ -14,8 +15,7 @@ namespace MXERP.Application.SalesSpuOtherAssignItems.Services;
 [ScopedService]
 public sealed class SalesSpuOtherAssignItemService
 {
-    private const int HeaderRowCount = 2;
-    private const int FirstDataRowNumber = 3;
+    private const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
     private readonly IExcelAccessor _excelAccessor;
@@ -36,11 +36,11 @@ public sealed class SalesSpuOtherAssignItemService
     /// </summary>
     /// <param name="stream">Excel 文件流</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<SalesSpuOtherAssignItemImportFormat> formats = _excelAccessor.ReadExcel<SalesSpuOtherAssignItemImportFormat>(stream, HeaderRowCount);
+        List<SalesSpuOtherAssignItemImportFormat> formats = _excelAccessor.ReadExcel<SalesSpuOtherAssignItemImportFormat>(stream);
 
-        StringBuilder message = new StringBuilder();
+        List<OperationResultDto> results = [];
         for (int index = 0; index < formats.Count; index++)
         {
             SalesSpuOtherAssignItemImportFormat format = formats[index];
@@ -48,18 +48,14 @@ public sealed class SalesSpuOtherAssignItemService
             try
             {
                 await _commandBus.SendAsync(new ImportSalesSpuOtherAssignItemCommand(format.CompanyCode ?? string.Empty, format.SalesSpuCode ?? string.Empty, format.Coating ?? string.Empty, format.SpuCode ?? string.Empty, format.WarehouseCode ?? string.Empty), cancellationToken);
-                message.Append("第").Append(rowNumber).Append("行:导入成功!").Append('\n');
+                results.Add(OperationResultDto.Success("第" + rowNumber + "行:导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                message.Append("第").Append(rowNumber).Append("行:").Append(exception.Message).Append('\n');
+                results.Add(OperationResultDto.Failure("第" + rowNumber + "行:" + exception.Message));
             }
         }
 
-        string result = message.ToString().TrimEnd('\n');
-        if (result.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, result);
-        }
+        return results;
     }
 }

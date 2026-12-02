@@ -6,13 +6,14 @@ using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
 using MXERP.Application.PackingSlips.Queries;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.PackingSlips;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
+using Snow.Exceptions;
 
 namespace MXERP.Application.PackingSlips.Services;
 
@@ -22,20 +23,15 @@ namespace MXERP.Application.PackingSlips.Services;
 /// <remarks>
 /// <para>Java 侧 add / addFromColNumber / importFile 都要先向 JPDB(AS501) 拉原始单再拼装箱单,
 /// .NET 侧通过 IPackingSlipOrderSource 端口取数; 端口取不到数据时按 Java 的 "原始单数据为空!" 分支处理。</para>
-/// <para>importFile 用双行表头(HeaderRowCount = 2), 按客户单号分组, 每组一次导入。</para>
+/// <para>importFile 用单行表头, 按客户单号分组, 每组一次导入。</para>
 /// </remarks>
 [ScopedService]
 public sealed class PackingSlipService
 {
     /// <summary>
-    /// 表头行数
-    /// </summary>
-    public const int HeaderRowCount = 2;
-
-    /// <summary>
     /// 首个数据行号
     /// </summary>
-    public const int FirstDataRowNumber = 3;
+    public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
     private readonly IExcelAccessor _excelAccessor;
@@ -84,7 +80,7 @@ public sealed class PackingSlipService
 
         if (payload is null)
         {
-            throw new ApiException("原始单数据为空!");
+            throw new UserFriendlyException("原始单数据为空!");
         }
 
         PackingSlip? model = await _packingSlipRepository.GetByCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken);
@@ -97,14 +93,14 @@ public sealed class PackingSlipService
 
         if (model is null)
         {
-            throw new ApiException("装箱单为空!");
+            throw new UserFriendlyException("装箱单为空!");
         }
 
         Store? store = await _storeRepository.FindAsync(model.StoreId, cancellationToken: cancellationToken);
 
         if (store is null)
         {
-            throw new ApiException("门店" + model.StoreId + "不存在!");
+            throw new UserFriendlyException("门店" + model.StoreId + "不存在!");
         }
 
         PackingSlipDto dto = await _packingSlipQueryService.GetByIdAsync(model.Id, cancellationToken) ?? ToDto(model, store);
@@ -142,12 +138,12 @@ public sealed class PackingSlipService
 
         if (payload is null)
         {
-            throw new ApiException("原始单数据为空!");
+            throw new UserFriendlyException("原始单数据为空!");
         }
 
         if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken))
         {
-            throw new ApiException("装箱单订单号" + number + "已存在!");
+            throw new UserFriendlyException("装箱单订单号" + number + "已存在!");
         }
 
         await _commandBus.SendAsync(new AddPackingSlipCommand(payload), cancellationToken);
@@ -158,11 +154,11 @@ public sealed class PackingSlipService
     /// </summary>
     /// <param name="stream">导入文件流</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<PackingSlipImportFormat> rows = _excelAccessor.ReadExcel<PackingSlipImportFormat>(stream, HeaderRowCount);
+        List<PackingSlipImportFormat> rows = _excelAccessor.ReadExcel<PackingSlipImportFormat>(stream);
 
-        StringBuilder message = new();
+        List<OperationResultDto> results = [];
 
         // 与 Java 一致: 按客户单号分组, 同组只导入一次
         foreach (IGrouping<string, PackingSlipImportFormat> group in rows.GroupBy(x => x.CustomerOrderNumber ?? string.Empty))
@@ -171,7 +167,7 @@ public sealed class PackingSlipService
 
             if (string.IsNullOrWhiteSpace(orderNumber))
             {
-                message.Append("客户单号不能为空!\n");
+                results.Add(OperationResultDto.Failure("客户单号不能为空!"));
                 continue;
             }
 
@@ -194,23 +190,20 @@ public sealed class PackingSlipService
 
                 if (payload is null)
                 {
-                    message.Append("订单" + orderNumber + "原始单数据为空!\n");
+                    results.Add(OperationResultDto.Failure("订单" + orderNumber + "原始单数据为空!"));
                     continue;
                 }
 
                 await _commandBus.SendAsync(new ImportPackingSlipCommand(payload), cancellationToken);
-                message.Append("装箱单" + orderNumber + "导入成功!\n");
+                results.Add(OperationResultDto.Success("装箱单" + orderNumber + "导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                message.Append("装箱单" + orderNumber + "导入失败:" + exception.Message + "\n");
+                results.Add(OperationResultDto.Failure("装箱单" + orderNumber + "导入失败:" + exception.Message));
             }
         }
 
-        if (message.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, message.ToString());
-        }
+        return results;
     }
 
     /// <summary>

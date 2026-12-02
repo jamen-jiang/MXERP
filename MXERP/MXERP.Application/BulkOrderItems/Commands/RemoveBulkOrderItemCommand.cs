@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.BulkOrderItems;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Commands;
@@ -54,7 +54,7 @@ public sealed class RemoveBulkOrderItemCommandHandler : ICommandHandler<RemoveBu
     public async Task HandleAsync(RemoveBulkOrderItemCommand command, CancellationToken cancellationToken)
     {
         BulkOrderItem model = await _bulkOrderItemRepository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException("批量订单项" + command.Id + "不存在!");
+            ?? throw new UserFriendlyException("批量订单项" + command.Id + "不存在!");
 
         model.Delete();
         await _bulkOrderItemRepository.UpdateAsync(model, autoSave: true, cancellationToken);

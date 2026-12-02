@@ -1,12 +1,12 @@
 using MXERP.Application.InventoryOrders.Commands;
 using MXERP.Application.InventoryOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -115,7 +115,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要审核的盘点单");
+            throw new UserFriendlyException("请选择要审核的盘点单");
         }
 
         foreach (long id in ids)
@@ -137,7 +137,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的盘点单");
+            throw new UserFriendlyException("请选择要取消的盘点单");
         }
 
         foreach (long id in ids)

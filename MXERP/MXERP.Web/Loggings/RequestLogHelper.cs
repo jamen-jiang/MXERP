@@ -13,9 +13,9 @@ using MXERP.Application.ExternalOrderLogs.Commands;
 using MXERP.Application.OperationLogs.Commands;
 using MXERP.Application.RetailOrders.Queries;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.ExternalOrderLogs;
 using MXERP.Domain.Users;
+using Snow.Exceptions;
 using Snow.Hangfire;
 using Snow.Messaging;
 using Snow.Security.Claims;
@@ -175,7 +175,7 @@ internal static class RequestLogHelper
         User? user = await userRepository.GetByUserNameAsync(UserConst.ZidongjiedanUsername, CancellationToken.None);
         if (user is null)
         {
-            throw new ApiException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
+            throw new UserFriendlyException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
         }
 
         ICurrentPrincipalAccessor principalAccessor = httpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>();

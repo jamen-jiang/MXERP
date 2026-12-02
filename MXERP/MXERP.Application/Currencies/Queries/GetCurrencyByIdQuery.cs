@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Queries;
@@ -43,6 +43,6 @@ public sealed class GetCurrencyByIdQueryHandler : IQueryHandler<GetCurrencyByIdQ
     public async Task<CurrencyDto> HandleAsync(GetCurrencyByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("币种不存在!");
+            ?? throw new UserFriendlyException("币种不存在!");
     }
 }

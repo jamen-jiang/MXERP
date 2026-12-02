@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Attachments.Commands;
 using MXERP.Application.Attachments.Queries;
-using MXERP.Common.Exceptions;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -42,7 +42,7 @@ public sealed class AttachmentController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件接收异常");
+            throw new UserFriendlyException("文件接收异常");
         }
 
         await using Stream stream = file.OpenReadStream();

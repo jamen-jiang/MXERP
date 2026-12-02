@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.CustomersSpus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.CustomersSpus.Commands;
@@ -52,7 +52,7 @@ public sealed class RemoveCustomerSpuCommandHandler : ICommandHandler<RemoveCust
         CustomerSpu? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new ApiException("客人产品" + command.Id + "不存在!");
+            throw new UserFriendlyException("客人产品" + command.Id + "不存在!");
         }
 
         model.Delete();

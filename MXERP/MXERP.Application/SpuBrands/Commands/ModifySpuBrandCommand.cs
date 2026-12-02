@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.SpuBrands;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuBrands.Commands;
@@ -53,7 +53,7 @@ public sealed class ModifySpuBrandCommandHandler : ICommandHandler<ModifySpuBran
         ArgumentNullException.ThrowIfNull(command);
 
         SpuBrand model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException("产品品牌不存在!");
+            ?? throw new UserFriendlyException("产品品牌不存在!");
 
         model.Modify(command.Name, command.Remark);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

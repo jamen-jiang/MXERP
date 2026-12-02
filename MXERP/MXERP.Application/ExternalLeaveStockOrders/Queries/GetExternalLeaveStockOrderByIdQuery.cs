@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Queries;
@@ -50,6 +50,6 @@ public sealed class GetExternalLeaveStockOrderByIdQueryHandler : IQueryHandler<G
     public async Task<ExternalLeaveStockOrderDto> HandleAsync(GetExternalLeaveStockOrderByIdQuery query, CancellationToken cancellationToken = default)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("外部出库单不存在!");
+            ?? throw new UserFriendlyException("外部出库单不存在!");
     }
 }

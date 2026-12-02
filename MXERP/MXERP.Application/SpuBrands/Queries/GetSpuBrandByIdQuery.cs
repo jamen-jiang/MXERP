@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuBrands.Queries;
@@ -52,7 +52,7 @@ public sealed class GetSpuBrandByIdQueryHandler : IQueryHandler<GetSpuBrandByIdQ
         SpuBrandDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (response is null)
         {
-            throw new ApiException("品牌不存在!");
+            throw new UserFriendlyException("品牌不存在!");
         }
 
         return response;

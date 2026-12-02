@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.CustomersSpus.Queries;
@@ -54,7 +54,7 @@ public sealed class GetCustomerSpuByIdQueryHandler : IQueryHandler<GetCustomerSp
         CustomerSpuDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (dto is null)
         {
-            throw new ApiException("客人产品不存在!");
+            throw new UserFriendlyException("客人产品不存在!");
         }
 
         return dto;

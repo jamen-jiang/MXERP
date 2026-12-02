@@ -6,13 +6,13 @@ using MXERP.Application.RetailOrders.Queries;
 using MXERP.Application.RetailOrders.Services;
 using MXERP.Application.TripleInvoices.Commands;
 using MXERP.Application.TripleInvoices.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using MXERP.Domain.ExternalOrderLogs;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -147,7 +147,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要审核的散镜订单");
+            throw new UserFriendlyException("请选择要审核的散镜订单");
         }
 
         foreach (long id in ids)
@@ -170,7 +170,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要弃审的散镜订单");
+            throw new UserFriendlyException("请选择要弃审的散镜订单");
         }
 
         foreach (long id in ids)
@@ -193,7 +193,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的散镜订单");
+            throw new UserFriendlyException("请选择要取消的散镜订单");
         }
 
         foreach (long id in ids)
@@ -215,7 +215,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要完成的散镜订单");
+            throw new UserFriendlyException("请选择要完成的散镜订单");
         }
 
         foreach (long id in ids)
@@ -238,7 +238,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要退回的散镜订单");
+            throw new UserFriendlyException("请选择要退回的散镜订单");
         }
 
         foreach (long id in ids)
@@ -252,6 +252,7 @@ public sealed class RetailOrderController : ApiControllerBase
     /// </summary>
     /// <param name="command">跟踪添加命令</param>
     /// <returns>任务</returns>
+    [OperationResult]
     [EndpointSummary("跟踪添加")]
     [Permission("System_RetailOrder_AddTracking")]
     [HttpPut]
@@ -382,15 +383,15 @@ public sealed class RetailOrderController : ApiControllerBase
     [Permission("System_RetailOrder_Import")]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _retailOrderService.ImportAsync(file.FileName, stream);
+        return await _retailOrderService.ImportAsync(file.FileName, stream);
     }
 
     /// <summary>

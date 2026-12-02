@@ -4,9 +4,9 @@ using MXERP.Application.Common.Contracts;
 using MXERP.Application.Diameters.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Application.Common.Excel;
 
@@ -62,9 +62,9 @@ public sealed class SkuInfoService : ISkuInfoService
 
             return ExcelUtils.ToBytes(workbook);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
         }
     }
 
@@ -198,7 +198,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
         if (skus.Count == 0)
         {
-            throw new ApiException("产品不存在!");
+            throw new UserFriendlyException("产品不存在!");
         }
 
         // 单产品 sheet: 两侧 SemiKey 必须带同一个 spuCode, 否则汇总结果对不上
@@ -688,7 +688,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
             if (titleRow is null || !string.Equals(GetCellString(firstSheet.Cell(2, 1)), "SPH", StringComparison.Ordinal))
             {
-                throw new ApiException("请导入成品文件!");
+                throw new UserFriendlyException("请导入成品文件!");
             }
 
             // 按 SPH:CYL 建索引: 保留首个命中
@@ -753,9 +753,9 @@ public sealed class SkuInfoService : ISkuInfoService
 
             return skuInfos;
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("Excel 解析失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 解析失败: " + exception.Message);
         }
     }
 
@@ -782,11 +782,11 @@ public sealed class SkuInfoService : ISkuInfoService
 
                 if (!hasDiameterColumn)
                 {
-                    throw new ApiException("请导入半成品文件!");
+                    throw new UserFriendlyException("请导入半成品文件!");
                 }
             }
 
-            List<SemiProductRangeDto> semiProductRanges = _excelAccessor.ReadExcel<SemiProductRangeDto>(new MemoryStream(bytes), 1);
+            List<SemiProductRangeDto> semiProductRanges = _excelAccessor.ReadExcel<SemiProductRangeDto>(new MemoryStream(bytes));
             List<SemiKey> distinctKeys = skus
                 .Select(x => new SemiKey(null, null, ToInt(GetAttribute(x.KeyAttributes, "Diameter")), ToInt(GetAttribute(x.KeyAttributes, "Base")), ToInt(GetAttribute(x.KeyAttributes, "Add"))))
                 .Distinct()
@@ -835,9 +835,9 @@ public sealed class SkuInfoService : ISkuInfoService
 
             return ranges;
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("Excel 解析失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 解析失败: " + exception.Message);
         }
     }
 

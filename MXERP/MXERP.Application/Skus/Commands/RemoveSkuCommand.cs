@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Skus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Skus.Commands;
@@ -58,7 +58,7 @@ public sealed class RemoveSkuCommandHandler : ICommandHandler<RemoveSkuCommand>
         Sku? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new ApiException("Sku " + command.Id + "不存在!");
+            throw new UserFriendlyException("Sku " + command.Id + "不存在!");
         }
 
         model.Delete();

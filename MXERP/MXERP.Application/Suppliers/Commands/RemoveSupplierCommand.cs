@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Suppliers;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveSupplierCommandHandler : ICommandHandler<RemoveSupplie
     public async Task HandleAsync(RemoveSupplierCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"供应商{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"供应商{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

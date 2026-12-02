@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Emails;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Emails.Commands;
@@ -89,7 +89,7 @@ public sealed class ModifyEmailCommandHandler : ICommandHandler<ModifyEmailComma
     public async Task HandleAsync(ModifyEmailCommand command, CancellationToken cancellationToken)
     {
         Email model = await _repository.FindAsync(command.Id, includeDetails: false, cancellationToken)
-            ?? throw new ApiException("邮件不存在!");
+            ?? throw new UserFriendlyException("邮件不存在!");
 
         model.Modify(command.From, command.Name, command.To, command.Cc, command.Subject, command.Content);
 

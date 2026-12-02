@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.Employees.Services;
@@ -10,25 +11,29 @@ public sealed class EmployeeImportFormat
     /// <summary>
     /// 员工号
     /// </summary>
-    [ExcelProperty("员工号", Required = true)]
+    [ExcelProperty("员工号")]
+    [Required]
     public string Number { get; set; } = string.Empty;
 
     /// <summary>
     /// 员工条码
     /// </summary>
-    [ExcelProperty("员工条码", Required = true)]
+    [ExcelProperty("员工条码")]
+    [Required]
     public string BarCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 员工姓名
     /// </summary>
-    [ExcelProperty("员工姓名", Required = true)]
+    [ExcelProperty("员工姓名")]
+    [Required]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 所属部门
     /// </summary>
-    [ExcelProperty("所属部门", Required = true)]
+    [ExcelProperty("所属部门")]
+    [Required]
     public string DepartmentCode { get; set; } = string.Empty;
 
     /// <summary>

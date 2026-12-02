@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Queries;
@@ -52,6 +52,6 @@ public sealed class GetEndProductCodeConfigByIdQueryHandler : IQueryHandler<GetE
         ArgumentNullException.ThrowIfNull(query);
 
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("成品代码配置不存在!");
+            ?? throw new UserFriendlyException("成品代码配置不存在!");
     }
 }

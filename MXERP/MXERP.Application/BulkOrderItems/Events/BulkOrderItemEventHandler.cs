@@ -1,6 +1,5 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
@@ -8,6 +7,7 @@ using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
 using Snow.EventBus;
+using Snow.Exceptions;
 
 namespace MXERP.Application.BulkOrderItems.Events;
 
@@ -92,7 +92,7 @@ public sealed class BulkOrderItemEventHandler :
         LeaveStockOrder? leaveStockOrder = await _leaveStockOrderRepository.GetByIdAsync(leaveStockOrderId, cancellationToken);
         if (leaveStockOrder == null)
         {
-            throw new ApiException("出库单" + leaveStockOrderId + "不存在!");
+            throw new UserFriendlyException("出库单" + leaveStockOrderId + "不存在!");
         }
 
         Dictionary<long, BulkOrderItem> dict = [];
@@ -104,7 +104,7 @@ public sealed class BulkOrderItemEventHandler :
                 LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.GetWithItemsAsync(relation.RelationId, cancellationToken);
                 if (leaveStockBatch == null)
                 {
-                    throw new ApiException("出库批次" + relation.RelationId + "不存在!");
+                    throw new UserFriendlyException("出库批次" + relation.RelationId + "不存在!");
                 }
 
                 if (leaveStockBatch.RelationType != nameof(BusinessOrderTypeEnum.BulkOrder))
@@ -116,7 +116,7 @@ public sealed class BulkOrderItemEventHandler :
                     .FirstOrDefault(x => x.Id == relation.RelationItemId);
                 if (leaveStockBatchItem == null)
                 {
-                    throw new ApiException("出库批次项" + relation.RelationItemId + "不存在!");
+                    throw new UserFriendlyException("出库批次项" + relation.RelationItemId + "不存在!");
                 }
 
                 long bulkOrderItemId = leaveStockBatch.RelationItemId ?? 0L;
@@ -125,7 +125,7 @@ public sealed class BulkOrderItemEventHandler :
                     bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(bulkOrderItemId, cancellationToken);
                     if (bulkOrderItem == null)
                     {
-                        throw new ApiException("批量订单项" + bulkOrderItemId + "不存在!");
+                        throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "不存在!");
                     }
 
                     dict[bulkOrderItemId] = bulkOrderItem;
@@ -155,7 +155,7 @@ public sealed class BulkOrderItemEventHandler :
         BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(bulkOrderItemId, cancellationToken);
         if (model == null)
         {
-            throw new ApiException("批量订单项" + bulkOrderItemId + "不存在!");
+            throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "不存在!");
         }
 
         model.UpdateDeductQty(itemRelationItemId, qty);
@@ -176,7 +176,7 @@ public sealed class BulkOrderItemEventHandler :
         BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(bulkOrderItemId, cancellationToken);
         if (model == null)
         {
-            throw new ApiException("批量订单项" + bulkOrderItemId + "不存在!");
+            throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "不存在!");
         }
 
         model.UpdateCustomizedQty(itemRelationItemId, qty);

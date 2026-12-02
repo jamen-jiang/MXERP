@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Queries;
@@ -43,6 +43,6 @@ public sealed class GetSupplierByIdQueryHandler : IQueryHandler<GetSupplierByIdQ
     public async Task<SupplierDto> HandleAsync(GetSupplierByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("供应商不存在!");
+            ?? throw new UserFriendlyException("供应商不存在!");
     }
 }

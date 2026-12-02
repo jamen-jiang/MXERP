@@ -1,9 +1,9 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Posts;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Users;
+using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Security.Users;
 
@@ -103,17 +103,17 @@ public sealed class AddRetailOrderTrackingCommandHandler : ICommandHandler<AddRe
     {
         long userId = _currentUser.GetId();
         User user = await _userRepository.FindAsync(userId, true, cancellationToken)
-            ?? throw new ApiException($"用户{userId}不存在!");
+            ?? throw new UserFriendlyException($"用户{userId}不存在!");
         List<long> postIds = user.UserPosts.Where(x => !x.IsDeleted).Select(x => x.PostId).ToList();
         if (postIds.Count == 0)
         {
-            throw new ApiException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         Post? post = (await _postRepository.GetListByIdsAsync(postIds, cancellationToken)).FirstOrDefault();
         if (post is null)
         {
-            throw new ApiException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         return post.DepartmentId;

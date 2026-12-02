@@ -1,11 +1,12 @@
 using System.Globalization;
 using MXERP.Application.ExpressOrders.Commands;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.ExpressOrders;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.ExpressOrders.Services;
 
@@ -14,14 +15,12 @@ namespace MXERP.Application.ExpressOrders.Services;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 ExpressOrderService(246L)。两边都是**单行表头**的原始行读取(ReadRawExcel 默认 1)。
-/// 与 Java 的差异: Java 的 importItem 在有行级错误时抛不带状态码的 ApiException;
-/// C# 统一抛 ApiException(ApiStatus.AppShowTip, message) 以复用同一套响应包装。
+/// 与 Java 的差异: Java 的 importItem 在有行级错误时抛不带状态码的业务异常;
+/// C# 由导入接口逐行返回 results 明细(OperationResultDto), 不再抛异常。
 /// </remarks>
 [ScopedService]
 public sealed class ExpressOrderService
 {
-    private const int HeaderRowCount = 1;
-
     private readonly ICommandBus _commandBus;
     private readonly IExcelAccessor _excelAccessor;
     private readonly IExpressOrderRepository _expressOrderRepository;
@@ -44,11 +43,11 @@ public sealed class ExpressOrderService
     /// </summary>
     /// <param name="stream">Excel 内容</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<Dictionary<string, object?>> rows = _excelAccessor.ReadRawExcel(stream, HeaderRowCount);
+        List<Dictionary<string, object?>> rows = _excelAccessor.ReadRawExcel(stream);
 
-        System.Text.StringBuilder message = new();
+        List<OperationResultDto> results = [];
         int rowNumber = 1;
         foreach (Dictionary<string, object?> row in rows)
         {
@@ -70,7 +69,7 @@ public sealed class ExpressOrderService
 
             if (errors.Count > 0)
             {
-                message.Append($"第{rowNumber}行:{string.Join(',', errors)}\n");
+                results.Add(OperationResultDto.Failure($"第{rowNumber}行:{string.Join(',', errors)}"));
                 continue;
             }
 
@@ -86,19 +85,15 @@ public sealed class ExpressOrderService
                     await _commandBus.SendAsync(new ModifyExpressOrderCommand(existing.Id, number, customerCode), cancellationToken);
                 }
 
-                message.Append($"第{rowNumber}行:导入成功!\n");
+                results.Add(OperationResultDto.Success($"第{rowNumber}行:导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                message.Append($"第{rowNumber}行:{exception.Message}\n");
+                results.Add(OperationResultDto.Failure($"第{rowNumber}行:{exception.Message}"));
             }
         }
 
-        string result = message.ToString().TrimEnd('\n');
-        if (result.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, result);
-        }
+        return results;
     }
 
     /// <summary>
@@ -106,11 +101,11 @@ public sealed class ExpressOrderService
     /// </summary>
     /// <param name="stream">Excel 内容</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportItemAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportItemAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<Dictionary<string, object?>> rows = _excelAccessor.ReadRawExcel(stream, HeaderRowCount);
+        List<Dictionary<string, object?>> rows = _excelAccessor.ReadRawExcel(stream);
 
-        System.Text.StringBuilder message = new();
+        List<OperationResultDto> results = [];
         List<ExpressOrderItemPayload> items = [];
         int rowNumber = 1;
         foreach (Dictionary<string, object?> row in rows)
@@ -163,7 +158,7 @@ public sealed class ExpressOrderService
 
             if (errors.Count > 0)
             {
-                message.Append($"第{rowNumber}行:{string.Join(',', errors)}\n");
+                results.Add(OperationResultDto.Failure($"第{rowNumber}行:{string.Join(',', errors)}"));
                 continue;
             }
 
@@ -179,11 +174,10 @@ public sealed class ExpressOrderService
             });
         }
 
-        // 行级错误直接抛, 不进入统一导入
-        string rowErrors = message.ToString().TrimEnd('\n');
-        if (rowErrors.Length > 0)
+        // 行级错误直接返回, 不进入统一导入
+        if (results.Count > 0)
         {
-            throw new ApiException(ApiStatus.AppShowTip, rowErrors);
+            return results;
         }
 
         if (items.Count > 0)
@@ -191,20 +185,16 @@ public sealed class ExpressOrderService
             try
             {
                 await _commandBus.SendAsync(new ImportExpressOrderItemCommand(items), cancellationToken);
-                message.Append("导入成功!\n");
+                results.Add(OperationResultDto.Success("导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 string rowsText = string.Join(',', items.Select(x => x.RowNumber).OrderBy(x => x));
-                message.Append($"第{rowsText}行:{exception.Message}\n");
+                results.Add(OperationResultDto.Failure($"第{rowsText}行:{exception.Message}"));
             }
         }
 
-        string result = message.ToString().TrimEnd('\n');
-        if (result.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, result);
-        }
+        return results;
     }
 
     private static string ReadText(Dictionary<string, object?> row, string column)

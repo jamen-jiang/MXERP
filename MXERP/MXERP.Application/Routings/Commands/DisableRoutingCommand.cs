@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Routings;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Commands;
@@ -58,7 +58,7 @@ public sealed class DisableRoutingCommandHandler : ICommandHandler<DisableRoutin
         Routing? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new ApiException("路线" + command.Id + "不存在!");
+            throw new UserFriendlyException("路线" + command.Id + "不存在!");
         }
 
         model.Disable();

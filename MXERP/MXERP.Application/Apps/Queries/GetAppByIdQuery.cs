@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Apps.Queries;
@@ -42,6 +42,6 @@ public sealed class GetAppByIdQueryHandler : IQueryHandler<GetAppByIdQuery, AppD
     /// <inheritdoc />
     public async Task<AppDto> HandleAsync(GetAppByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("应用不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("应用不存在!");
     }
 }

@@ -1,7 +1,8 @@
 using MXERP.Application.TaxRates.Commands;
 using MXERP.Application.TaxRates.Queries;
+using MXERP.Application.TaxRates.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
+using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -21,16 +23,19 @@ public sealed class TaxRateController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
     private readonly IQueryBus _queryBus;
+    private readonly TaxRateService _taxRateService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
     /// <param name="queryBus">查询总线</param>
-    public TaxRateController(ICommandBus commandBus, IQueryBus queryBus)
+    /// <param name="taxRateService">税率导入服务</param>
+    public TaxRateController(ICommandBus commandBus, IQueryBus queryBus, TaxRateService taxRateService)
     {
         _commandBus = commandBus;
         _queryBus = queryBus;
+        _taxRateService = taxRateService;
     }
 
     /// <summary>
@@ -117,12 +122,50 @@ public sealed class TaxRateController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的税率");
+            throw new UserFriendlyException("请选择要删除的税率");
         }
 
         foreach (long id in ids)
         {
             await _commandBus.SendAsync(new RemoveTaxRateCommand(id));
         }
+    }
+
+    /// <summary>
+    /// 导出导入模板
+    /// </summary>
+    /// <returns>Excel 文件</returns>
+    [EndpointSummary("税率导入模版导出")]
+    [HttpPost]
+    [OperationLog(false)]
+    public async Task<IActionResult> ExportTemplate()
+    {
+        FileDto file = await _queryBus.QueryAsync(new ExportTaxRateImportTemplateQuery());
+
+        Response.Headers.ContentDisposition = file.ContentDisposition;
+
+        return File(file.Buffer, file.ContentType);
+    }
+
+    /// <summary>
+    /// 导入 Excel
+    /// </summary>
+    /// <param name="file">上传的文件</param>
+    /// <returns>每行的导入结果</returns>
+    [EndpointSummary("税率导入")]
+    [Permission("System_TaxRate_Add", "System_TaxRate_Modify")]
+    [CacheEvict(CacheConst.TaxRates)]
+    [HttpPost]
+    [OperationLog]
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
+    {
+        if (file is null || file.Length == 0)
+        {
+            throw new UserFriendlyException("文件不能为空!");
+        }
+
+        await using Stream stream = file.OpenReadStream();
+
+        return await _taxRateService.ImportFileAsync(stream);
     }
 }

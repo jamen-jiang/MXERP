@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSkus.Commands;
@@ -120,7 +120,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
 
         if (errors.Length > 0)
         {
-            throw new ApiException(errors.ToString().Trim(','));
+            throw new UserFriendlyException(errors.ToString().Trim(','));
         }
 
         SalesSku model = await _domainService.ImportGenerateAsync(

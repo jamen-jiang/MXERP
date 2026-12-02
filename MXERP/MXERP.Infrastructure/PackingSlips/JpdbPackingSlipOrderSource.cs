@@ -2,9 +2,9 @@ using MXERP.Application.Common.Integration.Jpdb;
 using MXERP.Application.Common.Integration.Mddb;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.PackingSlips;
 
@@ -142,7 +142,7 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
     }
 
     /// <summary>
-    /// 校验对方返回的状态: 失败时抛 ApiException(优先对方 message)
+    /// 校验对方返回的状态: 失败时抛 UserFriendlyException(优先对方 message)
     /// </summary>
     private static void EnsureSuccess<T>(ApiDto<T>? response, string fallbackMessage)
     {
@@ -153,6 +153,6 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
 
         string message = response is null || string.IsNullOrWhiteSpace(response.Message) ? fallbackMessage : response.Message;
 
-        throw new ApiException(message);
+        throw new UserFriendlyException(message);
     }
 }

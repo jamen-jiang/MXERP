@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Positions.Commands;
 using MXERP.Application.Positions.Queries;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -118,7 +118,7 @@ public sealed class PositionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的仓位");
+            throw new UserFriendlyException("请选择要删除的仓位");
         }
 
         foreach (long id in ids)

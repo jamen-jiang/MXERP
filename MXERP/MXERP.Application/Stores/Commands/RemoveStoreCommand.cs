@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Stores;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stores.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveStoreCommandHandler : ICommandHandler<RemoveStoreComma
     public async Task HandleAsync(RemoveStoreCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"门店{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"门店{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

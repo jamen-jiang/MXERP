@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Skus.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Currencies;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
@@ -17,6 +16,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.EntityFrameworkCore;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.Skus;
 
@@ -192,7 +192,7 @@ public sealed class SkuQueryService : ISkuQueryService
 
         if (spu is null)
         {
-            throw new ApiException("产品不存在!");
+            throw new UserFriendlyException("产品不存在!");
         }
 
         return new SpuSummaryDto
@@ -211,7 +211,7 @@ public sealed class SkuQueryService : ISkuQueryService
 
         if (salesSpu is null)
         {
-            throw new ApiException("销售产品不存在!");
+            throw new UserFriendlyException("销售产品不存在!");
         }
 
         return new SpuSummaryDto

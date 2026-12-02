@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.Posts;
 using MXERP.Domain.Users;
+using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Security.Users;
 
@@ -95,20 +95,20 @@ public sealed class AddLeaveStockBatchTrackingCommandHandler : ICommandHandler<A
         User? user = await _userRepository.FindAsync(userId, true, cancellationToken);
         if (user is null)
         {
-            throw new ApiException($"用户{userId}不存在!");
+            throw new UserFriendlyException($"用户{userId}不存在!");
         }
 
         List<long> postIds = user.UserPosts.Where(x => !x.IsDeleted).Select(x => x.PostId).ToList();
         if (postIds.Count == 0)
         {
-            throw new ApiException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         List<Post> posts = await _postRepository.GetListByIdsAsync(postIds, cancellationToken);
         Post? post = posts.FirstOrDefault();
         if (post is null)
         {
-            throw new ApiException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         return post.DepartmentId;

@@ -1,10 +1,11 @@
 using System.Text;
 using MXERP.Application.SpuBrands.Commands;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.SpuBrands.Services;
 
@@ -14,8 +15,7 @@ namespace MXERP.Application.SpuBrands.Services;
 [ScopedService]
 public sealed class SpuBrandService
 {
-    private const int HeaderRowCount = 2;
-    private const int FirstDataRowNumber = 3;
+    private const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
     private readonly IExcelAccessor _excelAccessor;
@@ -36,11 +36,11 @@ public sealed class SpuBrandService
     /// </summary>
     /// <param name="stream">Excel 文件流</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<SpuBrandImportFormat> formats = _excelAccessor.ReadExcel<SpuBrandImportFormat>(stream, HeaderRowCount);
+        List<SpuBrandImportFormat> formats = _excelAccessor.ReadExcel<SpuBrandImportFormat>(stream);
 
-        StringBuilder message = new();
+        List<OperationResultDto> results = [];
         for (int index = 0; index < formats.Count; index++)
         {
             SpuBrandImportFormat format = formats[index];
@@ -50,18 +50,14 @@ public sealed class SpuBrandService
                 await _commandBus.SendAsync(
                     new ImportSpuBrandCommand(format.Code, format.Name, format.Remark),
                     cancellationToken);
-                message.Append($"第{rowNumber}行:导入成功!\n");
+                results.Add(OperationResultDto.Success($"第{rowNumber}行:导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                message.Append($"第{rowNumber}行:{exception.Message}\n");
+                results.Add(OperationResultDto.Failure($"第{rowNumber}行:{exception.Message}"));
             }
         }
 
-        string result = message.ToString().TrimEnd('\n');
-        if (result.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, result);
-        }
+        return results;
     }
 }

@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrderWorkSteps.Queries;
@@ -43,6 +43,6 @@ public sealed class GetRetailOrderWorkStepByIdQueryHandler : IQueryHandler<GetRe
     public async Task<RetailOrderWorkStepDto> HandleAsync(GetRetailOrderWorkStepByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("散镜订单工作步骤不存在!");
+            ?? throw new UserFriendlyException("散镜订单工作步骤不存在!");
     }
 }

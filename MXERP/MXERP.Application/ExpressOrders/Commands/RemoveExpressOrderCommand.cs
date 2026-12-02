@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.ExpressOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExpressOrders.Commands;
@@ -58,7 +58,7 @@ public sealed class RemoveExpressOrderCommandHandler : ICommandHandler<RemoveExp
         ExpressOrder? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new ApiException("快递单" + command.Id + "不存在!");
+            throw new UserFriendlyException("快递单" + command.Id + "不存在!");
         }
 
         model.Delete();

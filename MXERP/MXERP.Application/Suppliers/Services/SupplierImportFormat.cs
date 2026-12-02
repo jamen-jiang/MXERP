@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.Suppliers.Services;
@@ -11,7 +12,8 @@ public sealed class SupplierImportFormat
     /// <summary>
     /// 供应商代码
     /// </summary>
-    [ExcelProperty("供应商代码", Required = true)]
+    [ExcelProperty("供应商代码")]
+    [Required]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
@@ -23,7 +25,8 @@ public sealed class SupplierImportFormat
     /// <summary>
     /// 供应商名称
     /// </summary>
-    [ExcelProperty("供应商名称", Required = true)]
+    [ExcelProperty("供应商名称")]
+    [Required]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>

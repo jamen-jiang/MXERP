@@ -1,9 +1,9 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Currencies;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
 using MXERP.Domain.TaxRates;
 using MXERP.Domain.Units;
+using Snow.Exceptions;
 using Unit = MXERP.Domain.Units.Unit;
 using Snow.Messaging;
 
@@ -148,7 +148,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
 
         if (errors.Length > 0)
         {
-            throw new ApiException(errors.ToString().Trim(','));
+            throw new UserFriendlyException(errors.ToString().Trim(','));
         }
 
         Sku model = await _domainService.ImportGenerateAsync(

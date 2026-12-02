@@ -1,6 +1,6 @@
 using MXERP.Common.Responses;
 using MXERP.Application.Common.Reports;
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
@@ -76,7 +76,7 @@ public sealed class ExportPurchaseRequisitionOrderBillQueryHandler : IQueryHandl
         MemoryStream stream = _fastReportRenderer.Render("PurchaseRequisitionOrderBill", rows, "申购单模板不存在!", "申购单模板加载失败: ");
         if (stream is null || stream.Length == 0)
         {
-            throw new ApiException("申购单生成失败!");
+            throw new UserFriendlyException("申购单生成失败!");
         }
 
         string fileName = "申购单" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";

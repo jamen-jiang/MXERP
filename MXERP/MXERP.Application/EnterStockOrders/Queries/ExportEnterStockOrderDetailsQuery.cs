@@ -1,8 +1,8 @@
 using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.EnterStockOrders.Queries;
@@ -83,9 +83,9 @@ public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<Exp
 
             return new FileDto(fileName, buffer, ExcelContentType.Zip);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"导出入库单明细失败: {exception.Message}");
+            throw new UserFriendlyException($"导出入库单明细失败: {exception.Message}");
         }
     }
 }

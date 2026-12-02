@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SerialNumbers.Queries;
@@ -42,7 +42,7 @@ public sealed class GetSerialNumberByIdQueryHandler : IQueryHandler<GetSerialNum
     /// <inheritdoc />
     public async Task<SerialNumberDto> HandleAsync(GetSerialNumberByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("流水号不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("流水号不存在!");
     }
 }
 

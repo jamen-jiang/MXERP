@@ -1,5 +1,5 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Works;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Works.Commands;
@@ -57,7 +57,7 @@ public sealed class FinishWorkCommandHandler : ICommandHandler<FinishWorkCommand
         ArgumentNullException.ThrowIfNull(command);
 
         Work model = await _workRepository.GetByWorkflowIdAsync(command.WorkflowId, cancellationToken)
-            ?? throw new ApiException("工作不存在!");
+            ?? throw new UserFriendlyException("工作不存在!");
 
         model.Finish();
         await _workRepository.UpdateAsync(model, autoSave: true, cancellationToken);

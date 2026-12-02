@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Queries;
@@ -54,7 +54,7 @@ public sealed class GetRoutingQueryHandler : IQueryHandler<GetRoutingQuery, Rout
         RoutingDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (response is null)
         {
-            throw new ApiException("路线不存在!");
+            throw new UserFriendlyException("路线不存在!");
         }
 
         return response;

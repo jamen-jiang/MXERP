@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.Stores.Services;
@@ -17,13 +18,15 @@ public sealed class StoreImportFormat
     /// <summary>
     /// 门店代码
     /// </summary>
-    [ExcelProperty("门店代码", Required = true)]
+    [ExcelProperty("门店代码")]
+    [Required]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 门店名称
     /// </summary>
-    [ExcelProperty("门店名称", Required = true)]
+    [ExcelProperty("门店名称")]
+    [Required]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>

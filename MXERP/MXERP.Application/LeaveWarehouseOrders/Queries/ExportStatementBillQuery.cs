@@ -1,7 +1,7 @@
 using System.Globalization;
 using MXERP.Application.Common.Reports;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Queries;
@@ -95,7 +95,7 @@ public sealed class ExportStatementBillQueryHandler : IQueryHandler<ExportStatem
         StatementBillDto? bill = await _queryService.BuildStatementBillAsync(query.Month, query.CompanyId, cancellationToken);
         if (bill is null)
         {
-            throw new ApiException("对账单不存在!");
+            throw new UserFriendlyException("对账单不存在!");
         }
 
         if (query.IsShowTitle ?? false)
@@ -110,15 +110,15 @@ public sealed class ExportStatementBillQueryHandler : IQueryHandler<ExportStatem
             MemoryStream stream = _renderer.Render(TemplateName, new List<StatementBillDto> { bill }, "对账单模板不存在!", "对账单模板加载失败: ");
             if (stream.Length == 0)
             {
-                throw new ApiException("对账单生成失败!");
+                throw new UserFriendlyException("对账单生成失败!");
             }
 
             string fileName = "对账单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
             return new FileDto(fileName, stream.ToArray(), ContentType);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"对账单生成失败: {exception.Message}");
+            throw new UserFriendlyException($"对账单生成失败: {exception.Message}");
         }
     }
 }

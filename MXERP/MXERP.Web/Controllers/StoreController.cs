@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Stores.Commands;
 using MXERP.Application.Stores.Queries;
 using MXERP.Application.Stores.Services;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -17,7 +18,7 @@ namespace MXERP.Web.Controllers;
 /// <para>注意 Java 侧 Add/Modify 用的是 PUT(不是 POST), 这里保持一致。</para>
 /// <para>Java 的 StoreController 上没有缓存注解, 所以这里也不挂 Cacheable/CacheEvict。</para>
 /// </summary>
-[Tags("门店管理", "门店增删改查")]
+[Tags("门店管理")]
 public sealed class StoreController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -57,6 +58,7 @@ public sealed class StoreController : ApiControllerBase
     [EndpointSummary("查询门店分页列表")]
     [Permission("System_Store_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<StoreDto>> Query([FromQuery] GetPageStoresQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -70,6 +72,7 @@ public sealed class StoreController : ApiControllerBase
     [EndpointSummary("按Id查询门店详情")]
     [Permission("System_Store_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<StoreDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetStoreByIdQuery(id));
@@ -83,6 +86,7 @@ public sealed class StoreController : ApiControllerBase
     [EndpointSummary("门店添加")]
     [Permission("System_Store_Add")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Add([FromBody] AddStoreCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,6 +100,7 @@ public sealed class StoreController : ApiControllerBase
     [EndpointSummary("门店修改")]
     [Permission("System_Store_Modify")]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyStoreCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -109,11 +114,12 @@ public sealed class StoreController : ApiControllerBase
     [EndpointSummary("门店删除")]
     [Permission("System_Store_Remove")]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的门店");
+            throw new UserFriendlyException("请选择要删除的门店");
         }
 
         foreach (long id in ids)
@@ -128,6 +134,7 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [EndpointSummary("门店导入模版导出")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportStoreImportTemplateQuery());
@@ -145,14 +152,15 @@ public sealed class StoreController : ApiControllerBase
     [EndpointSummary("门店导入")]
     [Permission("System_Store_Add", "System_Store_Modify")]
     [HttpPost]
-    public async Task Import([FromForm] IFormFile? file)
+    [OperationLog]
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _storeService.ImportFileAsync(stream);
+        return await _storeService.ImportFileAsync(stream);
     }
 }

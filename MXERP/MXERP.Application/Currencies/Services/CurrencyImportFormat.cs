@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.Currencies.Services;
@@ -10,31 +11,36 @@ public sealed class CurrencyImportFormat
     /// <summary>
     /// 币种代码
     /// </summary>
-    [ExcelProperty("币种代码", Required = true)]
+    [ExcelProperty("币种代码")]
+    [Required]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 币种名称
     /// </summary>
-    [ExcelProperty("币种名称", Required = true)]
+    [ExcelProperty("币种名称")]
+    [Required]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 币种符号
     /// </summary>
-    [ExcelProperty("币种符号", Required = true)]
+    [ExcelProperty("币种符号")]
+    [Required]
     public string Symbol { get; set; } = string.Empty;
 
     /// <summary>
     /// 汇率
     /// </summary>
-    [ExcelProperty("汇率", Required = true)]
+    [ExcelProperty("汇率")]
+    [Required]
     public decimal AcceptRate { get; set; }
 
     /// <summary>
     /// 调整率
     /// </summary>
-    [ExcelProperty("调整率", Required = true)]
+    [ExcelProperty("调整率")]
+    [Required]
     public decimal AdjustRate { get; set; }
 
     /// <summary>

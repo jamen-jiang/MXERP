@@ -1,9 +1,9 @@
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.InventoryOrders;
 using Snow.DistributedLocking;
 using Snow.EventBus;
+using Snow.Exceptions;
 using Snow.Security.Users;
 
 namespace MXERP.Application.EnterStockOrders.Events;
@@ -77,7 +77,7 @@ public sealed class EnterStockOrderEventHandler :
         long enterStockOrderId = @event.EnterStockOrder.Id;
 
         EnterStockOrder model = await _enterStockOrderRepository.GetByIdAsync(enterStockOrderId, cancellationToken)
-            ?? throw new ApiException($"入库单{enterStockOrderId}不存在!");
+            ?? throw new UserFriendlyException($"入库单{enterStockOrderId}不存在!");
 
         // 非红冲单(没有原单)无需回写
         if (model.OriginalId is null)
@@ -90,7 +90,7 @@ public sealed class EnterStockOrderEventHandler :
         await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(
             $"{EntityConst.EnterStockOrder}:{originalId}",
             cancellationToken: cancellationToken)
-            ?? throw new ApiException($"入库单{originalId}加锁失败!");
+            ?? throw new UserFriendlyException($"入库单{originalId}加锁失败!");
 
         // 领域服务内部逐项校验原入库单项Id并累加冲销数量, 返回待保存的原入库单
         EnterStockOrder? original = await _domainService.UpdateReversalQtyAsync(enterStockOrderId, cancellationToken);

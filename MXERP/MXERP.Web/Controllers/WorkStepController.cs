@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.WorkSteps.Commands;
 using MXERP.Application.WorkSteps.Queries;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -114,7 +114,7 @@ public sealed class WorkStepController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的工作步骤");
+            throw new UserFriendlyException("请选择要删除的工作步骤");
         }
 
         foreach (long id in ids)

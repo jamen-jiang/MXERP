@@ -1,11 +1,12 @@
 using System.Text;
 using MXERP.Application.Diameters.Commands;
 using MXERP.Common.Consts;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.Diameters.Services;
 
@@ -18,8 +19,7 @@ namespace MXERP.Application.Diameters.Services;
 [ScopedService]
 public sealed class DiameterService
 {
-    private const int HeaderRowCount = 2;
-    private const int FirstDataRowNumber = 3;
+    private const int FirstDataRowNumber = 2;
 
     private readonly IExcelAccessor _excelAccessor;
     private readonly ICommandBus _commandBus;
@@ -41,11 +41,11 @@ public sealed class DiameterService
     /// <param name="stream">Excel 文件流</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>表示导入过程的任务</returns>
-    public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<DiameterImportFormat> rows = _excelAccessor.ReadExcel<DiameterImportFormat>(stream, HeaderRowCount);
+        List<DiameterImportFormat> rows = _excelAccessor.ReadExcel<DiameterImportFormat>(stream);
 
-        var message = new StringBuilder();
+        List<OperationResultDto> results = [];
         int rowNumber = FirstDataRowNumber;
 
         foreach (DiameterImportFormat row in rows)
@@ -54,20 +54,16 @@ public sealed class DiameterService
             {
                 await _commandBus.SendAsync(new ImportDiameterCommand(row.Size, row.Color, row.Remark), cancellationToken);
 
-                message.Append($"第{rowNumber}行:导入成功!");
+                results.Add(OperationResultDto.Success($"第{rowNumber}行:导入成功!"));
             }
             catch (Exception exception)
             {
-                // 与 Java 一致: 逐行收集结果, 全部跑完再统一抛出展示
-                message.Append($"第{rowNumber}行:{exception.Message}");
+                results.Add(OperationResultDto.Failure($"第{rowNumber}行:{exception.Message}"));
             }
 
             rowNumber++;
         }
 
-        if (message.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, message.ToString());
-        }
+        return results;
     }
 }

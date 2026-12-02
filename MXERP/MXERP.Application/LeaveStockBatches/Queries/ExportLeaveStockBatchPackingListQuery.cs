@@ -2,8 +2,8 @@ using System.Globalization;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockBatches.Queries;
@@ -97,9 +97,9 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
             string fileName = "出库批次装箱列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"导出出库批次装箱列表失败: {exception.Message}");
+            throw new UserFriendlyException($"导出出库批次装箱列表失败: {exception.Message}");
         }
     }
 

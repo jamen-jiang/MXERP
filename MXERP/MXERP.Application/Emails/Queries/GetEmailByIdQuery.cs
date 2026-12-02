@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Emails.Queries;
@@ -51,6 +51,6 @@ public sealed class GetEmailByIdQueryHandler : IQueryHandler<GetEmailByIdQuery, 
     {
         EmailDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
 
-        return response ?? throw new ApiException("邮件不存在!");
+        return response ?? throw new UserFriendlyException("邮件不存在!");
     }
 }

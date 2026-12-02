@@ -9,10 +9,10 @@ using MXERP.Application.PurchasePlans.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
 using MXERP.Application.Warehouses.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Common.Enums;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrders.Queries;
@@ -107,12 +107,12 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         BulkOrderDto? model = await _bulkOrderQueryService.GetByIdOrNumberAsync(new GetBulkOrderByIdOrNumberQuery(query.Id), cancellationToken);
         if (model is null)
         {
-            throw new ApiException("批量订单不存在!");
+            throw new UserFriendlyException("批量订单不存在!");
         }
 
         if (model.IsAssign == false)
         {
-            throw new ApiException("批量订单未分配不支持打印捡料单!");
+            throw new UserFriendlyException("批量订单未分配不支持打印捡料单!");
         }
 
         List<DiameterDto> diameters = await _diameterQueryService.GetListAsync(cancellationToken);
@@ -132,7 +132,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
 
         if (stream is null || stream.Length == 0)
         {
-            throw new ApiException("捡料单生成失败!");
+            throw new UserFriendlyException("捡料单生成失败!");
         }
 
         string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -206,13 +206,13 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
             if (spu is null)
             {
-                throw new ApiException("产品不存在!");
+                throw new UserFriendlyException("产品不存在!");
             }
 
             WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(warehouseId, cancellationToken);
             if (warehouse is null)
             {
-                throw new ApiException("仓库不存在!");
+                throw new UserFriendlyException("仓库不存在!");
             }
 
             List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);
@@ -419,13 +419,13 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
             if (spu is null)
             {
-                throw new ApiException("产品不存在!");
+                throw new UserFriendlyException("产品不存在!");
             }
 
             WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(warehouseId, cancellationToken);
             if (warehouse is null)
             {
-                throw new ApiException("仓库不存在!");
+                throw new UserFriendlyException("仓库不存在!");
             }
 
             List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);

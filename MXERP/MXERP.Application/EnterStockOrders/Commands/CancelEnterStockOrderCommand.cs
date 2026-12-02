@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.EnterStockOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Security.Users;
 
@@ -58,7 +58,7 @@ public sealed class CancelEnterStockOrderCommandHandler : ICommandHandler<Cancel
     public async Task HandleAsync(CancelEnterStockOrderCommand command, CancellationToken cancellationToken)
     {
         EnterStockOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"入库单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"入库单{command.Id}不存在!");
 
         model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
 

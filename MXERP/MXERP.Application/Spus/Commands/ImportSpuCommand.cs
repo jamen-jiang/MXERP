@@ -1,4 +1,3 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Currencies;
@@ -8,6 +7,7 @@ using MXERP.Domain.Suppliers;
 using MXERP.Domain.TaxRates;
 using Snow.Messaging;
 using MXERP.Domain.Units;
+using Snow.Exceptions;
 using UnitEntity = MXERP.Domain.Units.Unit;
 
 namespace MXERP.Application.Spus.Commands;
@@ -262,7 +262,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
 
         if (errors.Length > 0)
         {
-            throw new ApiException(errors.ToString().Trim(','));
+            throw new UserFriendlyException(errors.ToString().Trim(','));
         }
 
         Spu model = await _domainService.ImportCreateAsync(

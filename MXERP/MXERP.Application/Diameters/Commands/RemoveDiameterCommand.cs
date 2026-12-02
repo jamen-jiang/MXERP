@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Diameters;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveDiameterCommandHandler : ICommandHandler<RemoveDiamete
     public async Task HandleAsync(RemoveDiameterCommand command, CancellationToken cancellationToken)
     {
         Diameter diameter = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"直径{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"直径{command.Id}不存在!");
 
         // 先走领域对象的 Delete(): 它自己挡默认直径(IsDefault 时抛异常);
         // 仓储的 DeleteAsync 只是把实体标记为 Deleted, 不会触发这条领域校验。

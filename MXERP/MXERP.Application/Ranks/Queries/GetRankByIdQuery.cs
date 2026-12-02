@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Ranks.Queries;
@@ -42,6 +42,6 @@ public sealed class GetRankByIdQueryHandler : IQueryHandler<GetRankByIdQuery, Ra
     /// <inheritdoc />
     public async Task<RankDto> HandleAsync(GetRankByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("职级不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("职级不存在!");
     }
 }

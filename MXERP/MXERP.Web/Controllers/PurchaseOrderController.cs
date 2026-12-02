@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.PurchaseOrders.Commands;
 using MXERP.Application.PurchaseOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -99,7 +99,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要审核的采购单");
+            throw new UserFriendlyException("请选择要审核的采购单");
         }
 
         foreach (long id in ids)
@@ -121,7 +121,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要弃审的采购单");
+            throw new UserFriendlyException("请选择要弃审的采购单");
         }
 
         foreach (long id in ids)
@@ -142,7 +142,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要完成的采购单");
+            throw new UserFriendlyException("请选择要完成的采购单");
         }
 
         foreach (long id in ids)
@@ -164,7 +164,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的采购单");
+            throw new UserFriendlyException("请选择要取消的采购单");
         }
 
         foreach (long id in ids)

@@ -1,7 +1,6 @@
 using System.Globalization;
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.Diameters;
@@ -9,6 +8,7 @@ using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Application.BulkOrders.Services.Parsers;
 
@@ -65,19 +65,19 @@ public sealed class DefaultEndProductParser
         string customerCode = first.Cell(3, 3);
         if (string.IsNullOrWhiteSpace(customerCode))
         {
-            throw new ApiException("文件" + filename + "工作表" + first.Name + ":Customer不允许为空!");
+            throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Customer不允许为空!");
         }
 
         string innerOrderNo = first.Cell(2, 13);
         if (string.IsNullOrWhiteSpace(innerOrderNo))
         {
-            throw new ApiException("文件" + filename + "工作表" + first.Name + ":Inner Order No不允许为空!");
+            throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Inner Order No不允许为空!");
         }
 
         Store? store = Await(_storeRepository.GetByCodeAsync(customerCode));
         if (store is null)
         {
-            throw new ApiException("门店" + customerCode + "不存在!");
+            throw new UserFriendlyException("门店" + customerCode + "不存在!");
         }
 
         var items = new List<BulkOrderItemPayload>();
@@ -87,13 +87,13 @@ public sealed class DefaultEndProductParser
             {
                 items.Add(ParseSheet(sheet, store.CompanyId, diameters));
             }
-            catch (ApiException)
+            catch (BusinessException)
             {
                 throw;
             }
             catch (Exception ex)
             {
-                throw new ApiException("文件" + filename + "工作表" + sheet.Name + ":" + ex.Message);
+                throw new UserFriendlyException("文件" + filename + "工作表" + sheet.Name + ":" + ex.Message);
             }
         }
 
@@ -138,7 +138,7 @@ public sealed class DefaultEndProductParser
         string salesSpuCode = sheet.Cell(2, 18);
         if (string.IsNullOrWhiteSpace(salesSpuCode))
         {
-            throw new ApiException("Sales Code不允许为空!");
+            throw new UserFriendlyException("Sales Code不允许为空!");
         }
 
         string packetInfo = sheet.Cell(4, 12);
@@ -147,7 +147,7 @@ public sealed class DefaultEndProductParser
         SalesSpu? salesSpu = Await(_salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode));
         if (salesSpu is null)
         {
-            throw new ApiException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
         }
 
         var skus = new List<BulkOrderItemSalesSkuPayload>();
@@ -187,7 +187,7 @@ public sealed class DefaultEndProductParser
 
                 if (qtyStr.Contains('.'))
                 {
-                    throw new ApiException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
+                    throw new UserFriendlyException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
                 }
 
                 // SPH / CYL 以"度"为单位 ×100 存整数; PLANO 视为 0
@@ -216,7 +216,7 @@ public sealed class DefaultEndProductParser
                 SalesSku? salesSku = Await(_salesSkuRepository.GetByAttributesSignatureAsync(signature));
                 if (salesSku is null)
                 {
-                    throw new ApiException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
+                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
                 }
 
                 skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));

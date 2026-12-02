@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.TaxRates;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.TaxRates.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveTaxRateCommandHandler : ICommandHandler<RemoveTaxRateC
     public async Task HandleAsync(RemoveTaxRateCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"税率{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"税率{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

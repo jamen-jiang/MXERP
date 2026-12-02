@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using MXERP.Common.Responses;
 
 namespace MXERP.Web.Filters;
@@ -109,5 +109,5 @@ public sealed class PermissionAttribute : AuthorizeAttribute, IAsyncAuthorizatio
         throw Denied();
     }
 
-    private static ApiException Denied() => new(ApiStatus.Forbidden, "没有访问权限");
+    private static UserFriendlyException Denied() => new("没有访问权限", code: "403");
 }

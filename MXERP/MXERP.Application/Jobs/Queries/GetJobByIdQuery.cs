@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Jobs.Queries;
@@ -52,7 +52,7 @@ public sealed class GetJobByIdQueryHandler : IQueryHandler<GetJobByIdQuery, JobD
         JobDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (dto is null)
         {
-            throw new ApiException("任务不存在!");
+            throw new UserFriendlyException("任务不存在!");
         }
 
         return dto;

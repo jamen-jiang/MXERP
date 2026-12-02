@@ -1,10 +1,11 @@
 using System.Text;
 using MXERP.Application.Companies.Commands;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.Companies.Services;
 
@@ -18,12 +19,11 @@ public sealed class CompanyService
     /// <summary>
     /// 导入模板的表头行数: 第一行标题, 第二行列名
     /// </summary>
-    public const int HeaderRowCount = 2;
 
     /// <summary>
     /// 第一条数据在 Excel 里的行号(1 起算, 便于给用户报「第N行」)
     /// </summary>
-    public const int FirstDataRowNumber = 3;
+    public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
     private readonly IExcelAccessor _excelAccessor;
@@ -45,11 +45,11 @@ public sealed class CompanyService
     /// <param name="stream">上传的文件内容</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>表示导入过程的任务</returns>
-    public async Task ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<CompanyImportFormat> rows = _excelAccessor.ReadExcel<CompanyImportFormat>(stream, HeaderRowCount);
+        List<CompanyImportFormat> rows = _excelAccessor.ReadExcel<CompanyImportFormat>(stream);
 
-        var messageBuilder = new StringBuilder();
+        List<OperationResultDto> results = [];
 
         for (int index = 0; index < rows.Count; index++)
         {
@@ -80,20 +80,14 @@ public sealed class CompanyService
                     cancellationToken
                 );
 
-                _ = messageBuilder.Append($"第{rowNumber}行:导入成功!").Append('\n');
+                results.Add(OperationResultDto.Success($"第{rowNumber}行:导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                _ = messageBuilder.Append($"第{rowNumber}行:{exception.Message}").Append('\n');
+                results.Add(OperationResultDto.Failure($"第{rowNumber}行:{exception.Message}"));
             }
         }
 
-        string message = messageBuilder.ToString().TrimEnd('\n');
-
-        // 与 Java 一致: 有任何一行结果就把整份明细抛成 APP_SHOW_TIP, 前端直接展示
-        if (message.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, message);
-        }
+        return results;
     }
 }

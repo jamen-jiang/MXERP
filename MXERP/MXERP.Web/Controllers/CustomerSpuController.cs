@@ -4,12 +4,12 @@ using MXERP.Application.CustomersSpus.Commands;
 using MXERP.Application.CustomersSpus.Queries;
 using MXERP.Application.CustomersSpus.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -117,7 +117,7 @@ public sealed class CustomerSpuController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的客人产品");
+            throw new UserFriendlyException("请选择要删除的客人产品");
         }
 
         foreach (long id in ids)
@@ -134,7 +134,7 @@ public sealed class CustomerSpuController : ApiControllerBase
     [EndpointSummary("导出客人产品导入模板")]
     [HttpPost]
     [OperationLog(false)]
-    public async Task<IActionResult> ExportTemplate([FromBody] ExportCustomerSpuImportTemplateQuery query)
+    public async Task<IActionResult> ExportTemplate([FromQuery] ExportCustomerSpuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
         Response.Headers.ContentDisposition = file.ContentDisposition;
@@ -151,14 +151,14 @@ public sealed class CustomerSpuController : ApiControllerBase
     [CacheEvict(CacheConst.CustomerSpus)]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _customerSpuService.ImportFileAsync(productType ?? string.Empty, stream);
+        return await _customerSpuService.ImportFileAsync(productType ?? string.Empty, stream);
     }
 }

@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Skus.Queries;
@@ -54,7 +54,7 @@ public sealed class GetSkuByIdQueryHandler : IQueryHandler<GetSkuByIdQuery, SkuD
         SkuDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (dto is null)
         {
-            throw new ApiException("Sku不存在!");
+            throw new UserFriendlyException("Sku不存在!");
         }
 
         return dto;

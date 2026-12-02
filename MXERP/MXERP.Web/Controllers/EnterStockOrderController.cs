@@ -1,6 +1,5 @@
 using MXERP.Application.EnterStockOrders.Commands;
 using MXERP.Application.EnterStockOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
@@ -8,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -114,7 +114,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要审核的入库单");
+            throw new UserFriendlyException("请选择要审核的入库单");
         }
 
         foreach (long id in ids)
@@ -136,7 +136,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的入库单");
+            throw new UserFriendlyException("请选择要取消的入库单");
         }
 
         foreach (long id in ids)

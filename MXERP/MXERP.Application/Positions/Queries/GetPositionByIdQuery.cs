@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Positions.Queries;
@@ -43,6 +43,6 @@ public sealed class GetPositionByIdQueryHandler : IQueryHandler<GetPositionByIdQ
     public async Task<PositionDto> HandleAsync(GetPositionByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("仓位不存在!");
+            ?? throw new UserFriendlyException("仓位不存在!");
     }
 }

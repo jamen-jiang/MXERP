@@ -3,7 +3,6 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Departments;
@@ -15,6 +14,7 @@ using MXERP.Domain.Works;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.PurchaseRequisitionOrders;
 
@@ -239,7 +239,7 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
             string[] strs = serialNumber.Split('-');
             if (strs.Length != 2)
             {
-                throw new ApiException("请输入正确的流水号,不支持模糊筛选!");
+                throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
             }
 
             string departmentNumberCode = strs[0];
@@ -258,13 +258,13 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
                 Sequence = sequence,
             };
         }
-        catch (ApiException)
+        catch (BusinessException)
         {
             throw;
         }
         catch (Exception)
         {
-            throw new ApiException("请输入正确的流水号,不支持模糊筛选!");
+            throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
         }
     }
 

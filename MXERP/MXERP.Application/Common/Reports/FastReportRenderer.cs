@@ -1,7 +1,7 @@
 using FastReport;
 using MXERP.Application.Config;
-using MXERP.Common.Exceptions;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Application.Common.Reports;
 
@@ -30,7 +30,7 @@ public sealed class FastReportRenderer : IFastReportRenderer
         string filePath = ResolveTemplatePath(templateName);
         if (!File.Exists(filePath))
         {
-            throw new ApiException(templateMissingMessage);
+            throw new UserFriendlyException(templateMissingMessage);
         }
 
         List<T> rows = data as List<T> ?? data.ToList();
@@ -45,13 +45,13 @@ public sealed class FastReportRenderer : IFastReportRenderer
             stream.Position = 0;
             return stream;
         }
-        catch (ApiException)
+        catch (BusinessException)
         {
             throw;
         }
         catch (Exception exception)
         {
-            throw new ApiException(templateLoadFailedPrefix + exception.Message);
+            throw new UserFriendlyException(templateLoadFailedPrefix + exception.Message);
         }
     }
 

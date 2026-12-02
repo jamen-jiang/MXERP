@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.LeaveStockBatches.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Brands;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
@@ -21,6 +20,7 @@ using MXERP.Domain.WorkSteps;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.LeaveStockBatches;
 
@@ -113,7 +113,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         LeaveStockBatchRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new ApiException("出库批次不存在!");
+            throw new UserFriendlyException("出库批次不存在!");
         }
 
         LeaveStockBatchDto dto = ToDto(row);
@@ -128,7 +128,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         LeaveStockBatchRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Number == number, cancellationToken);
         if (row is null)
         {
-            throw new ApiException("出库批次不存在!");
+            throw new UserFriendlyException("出库批次不存在!");
         }
 
         LeaveStockBatchDto dto = ToDto(row);
@@ -224,7 +224,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 
         if (list.Count == 0)
         {
-            throw new ApiException("出库批次不存在!");
+            throw new UserFriendlyException("出库批次不存在!");
         }
 
         await FillDetailsAsync(list, cancellationToken);
@@ -248,7 +248,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 
         if (rows.Count == 0)
         {
-            throw new ApiException("出库批次不存在!");
+            throw new UserFriendlyException("出库批次不存在!");
         }
 
         return rows.Select(ToBillDto).ToList();

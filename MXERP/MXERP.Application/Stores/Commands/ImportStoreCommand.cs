@@ -1,6 +1,6 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Stores;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stores.Commands;
@@ -199,7 +199,7 @@ public sealed class ImportStoreCommandHandler : ICommandHandler<ImportStoreComma
     public async Task HandleAsync(ImportStoreCommand command, CancellationToken cancellationToken)
     {
         Company company = await _companyRepository.GetByCodeAsync(command.CompanyCode ?? string.Empty, cancellationToken)
-            ?? throw new ApiException($"公司{command.CompanyCode}不存在!");
+            ?? throw new UserFriendlyException($"公司{command.CompanyCode}不存在!");
 
         Store store = await _domainService.ImportGenerateAsync(
             company.Id,

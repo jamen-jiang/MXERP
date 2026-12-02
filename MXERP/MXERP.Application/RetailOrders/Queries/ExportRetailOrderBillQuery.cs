@@ -1,9 +1,9 @@
 using System.Globalization;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Reports;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attachments;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Queries;
@@ -74,7 +74,7 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
         List<RetailOrderDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
         if (list.Count == 0)
         {
-            throw new ApiException("捡料单生成失败!");
+            throw new UserFriendlyException("捡料单生成失败!");
         }
 
         bool isA5 = string.Equals(query.Type, "A5", StringComparison.OrdinalIgnoreCase);
@@ -87,7 +87,7 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
 
         if (stream.Length == 0)
         {
-            throw new ApiException("捡料单生成失败!");
+            throw new UserFriendlyException("捡料单生成失败!");
         }
 
         string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";

@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.EndProductCodeConfigs;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Commands;
@@ -59,7 +59,7 @@ public sealed class RemoveEndProductCodeConfigCommandHandler : ICommandHandler<R
         ArgumentNullException.ThrowIfNull(command);
 
         EndProductCodeConfig model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"成品代码配置{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"成品代码配置{command.Id}不存在!");
 
         model.Delete();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken: cancellationToken);

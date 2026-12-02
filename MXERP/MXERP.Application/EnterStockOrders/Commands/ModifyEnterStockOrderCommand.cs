@@ -1,9 +1,9 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.EnterStockOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.EnterStockOrders.Commands;
@@ -57,7 +57,7 @@ public sealed class ModifyEnterStockOrderCommandHandler : ICommandHandler<Modify
     public async Task<string> HandleAsync(ModifyEnterStockOrderCommand command, CancellationToken cancellationToken)
     {
         EnterStockOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"入库单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"入库单{command.Id}不存在!");
 
         model.Modify(command.BusinessType, command.Remark);
 

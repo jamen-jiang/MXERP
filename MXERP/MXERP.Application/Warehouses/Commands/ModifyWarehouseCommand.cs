@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Warehouses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Warehouses.Commands;
@@ -90,7 +90,7 @@ public sealed class ModifyWarehouseCommandHandler : ICommandHandler<ModifyWareho
     public async Task HandleAsync(ModifyWarehouseCommand command, CancellationToken cancellationToken)
     {
         Warehouse warehouse = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException("仓库不存在!");
+            ?? throw new UserFriendlyException("仓库不存在!");
 
         warehouse.Modify(command.Name, command.Address, command.ManageManName, command.Telephone, command.Remark);
 

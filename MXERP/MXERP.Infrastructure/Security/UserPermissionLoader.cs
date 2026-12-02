@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.Security;
 /// <summary>
 /// 用户权限加载器(对应 Java 的 UserPermissionLoader)
 /// <para>展开顺序: 用户 -> 岗位 -> 部门/职级(含子孙) -> 岗位角色 + 用户角色 -> 权限(Privilege) -> 应用(App.License)。</para>
-/// <para>角色Id含 1(ADMIN_ROLE_ID) 视为超级管理员, 直接拿全部非资源应用的 License。</para>
+/// <para>AppIds 一律只取非资源应用(菜单不出现资源型应用), License 一律取全部已授权应用(含资源型应用)。</para>
 /// </summary>
 [ScopedService]
 public class UserPermissionLoader : IUserPermissionLoader
@@ -99,7 +99,7 @@ public class UserPermissionLoader : IUserPermissionLoader
                 PostIds: allPostIds,
                 RankIds: allRankIds,
                 AppIds: accessibleApps.Select(x => x.Id).ToArray(),
-                Licenses: accessibleApps.Where(x => !string.IsNullOrWhiteSpace(x.License)).Select(x => x.License!).Distinct().ToArray());
+                Licenses: allApps.Where(x => !string.IsNullOrWhiteSpace(x.License)).Select(x => x.License!).Distinct().ToArray());
         }
 
         long[] allPostRoleIds = allPosts.SelectMany(x => x.PostRoles).Select(x => x.RoleId).Distinct().ToArray();
@@ -120,7 +120,7 @@ public class UserPermissionLoader : IUserPermissionLoader
             PostIds: allPostIds,
             RankIds: allRankIds,
             AppIds: permittedApps.Select(x => x.Id).ToArray(),
-            Licenses: permittedApps.Where(x => !string.IsNullOrWhiteSpace(x.License)).Select(x => x.License!).Distinct().ToArray());
+            Licenses: apps.Where(x => !string.IsNullOrWhiteSpace(x.License)).Select(x => x.License!).Distinct().ToArray());
     }
 
     /// <summary>

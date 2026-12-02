@@ -3,9 +3,9 @@ using MXERP.Application.Common.Excel;
 using MXERP.Application.Stocks.Queries;
 using MXERP.Common.Compression;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuStocks.Queries;
@@ -152,9 +152,9 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                 return new FileDto("库存明细列表" + stamp + ".xlsx", ToBytes(workbook), ExcelContentType.Xlsx);
             }
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("导出产品库存明细失败: " + exception.Message);
+            throw new UserFriendlyException("导出产品库存明细失败: " + exception.Message);
         }
     }
 

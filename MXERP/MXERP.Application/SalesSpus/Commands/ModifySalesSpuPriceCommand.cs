@@ -1,6 +1,6 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSpus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpus.Commands;
@@ -80,13 +80,13 @@ public sealed class ModifySalesSpuPriceCommandHandler : ICommandHandler<ModifySa
         Company? company = await _companyRepository.GetByCodeAsync(command.CompanyCode, cancellationToken);
         if (company is null)
         {
-            throw new ApiException("公司" + command.CompanyCode + "不存在!");
+            throw new UserFriendlyException("公司" + command.CompanyCode + "不存在!");
         }
 
         SalesSpu? model = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(command.ProductType, company.Id, command.Code.Trim(), cancellationToken);
         if (model is null)
         {
-            throw new ApiException("销售产品不存在!");
+            throw new UserFriendlyException("销售产品不存在!");
         }
 
         model.ModifyPrice(command.Price);

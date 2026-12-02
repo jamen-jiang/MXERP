@@ -285,12 +285,12 @@ public sealed class MXERPModule : SnowModule
 
         IApplicationBuilder app = context.GetApplicationBuilder();
 
-        // 0) 异常兜底: 必须比 Snow 的异常处理更外层 —— 本项目要的是 Java 侧契约(HTTP 恒 200 + body.status),
-        //    而 Snow 的中间件会把异常换成它自己的 error 信封并给 500, 让它在内层兜住它自己关心的场景即可。
-        app.UseMiddleware<ApiExceptionHandlingMiddleware>();
+        // 0) 异常信封适配: 异常分类与消息转换复用 Snow 的 IExceptionToErrorInfoConverter / IHttpExceptionStatusCodeFinder,
+        //    这里只负责把错误信息适配成 ApiDto 信封; HTTP 除 401 外保持 200 + body.status。
+        app.UseMiddleware<ApiDtoExceptionMiddleware>();
 
-        // 0.1) 不再挂 Snow 的异常处理中间件: 它会把异常换成自己的 {error:{...}} 信封并给 500,
-        //     Java 侧契约要求 HTTP 恒 200 + body.status, 两者不可共存; 由上面的兜底中间件统一负责。
+        // 0.1) 不挂 Snow 的异常处理中间件: 它输出 SnowRemoteServiceErrorResponse 的 {error:{...}} 原生信封,
+        //       与前端 ApiDto 契约不一致; 上面的适配中间件复用 Snow 的转换器, 但保留 ApiDto 信封。
 
         // 1) 链路标识: 必须最外层 —— 认证失败 / 授权拒绝 / 路由没匹配(404) 的响应也要带回 X-Correlation-Id
         app.UseSnowCorrelationId();

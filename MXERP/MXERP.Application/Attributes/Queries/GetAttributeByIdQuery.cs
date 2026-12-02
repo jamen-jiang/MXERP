@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Attributes.Queries;
@@ -49,6 +49,6 @@ public sealed class GetAttributeByIdQueryHandler : IQueryHandler<GetAttributeByI
     /// <inheritdoc />
     public async Task<AttributeDto> HandleAsync(GetAttributeByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("属性不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("属性不存在!");
     }
 }

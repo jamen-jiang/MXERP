@@ -1,6 +1,6 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.TaxRates;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Commands;
@@ -166,7 +166,7 @@ public sealed class ImportSupplierCommandHandler : ICommandHandler<ImportSupplie
         if (!command.TaxRateCode.IsNullOrWhiteSpace())
         {
             TaxRate taxRate = await _taxRateRepository.GetByCodeAsync(command.TaxRateCode!, cancellationToken)
-                ?? throw new ApiException($"税率{command.TaxRateCode}不存在!");
+                ?? throw new UserFriendlyException($"税率{command.TaxRateCode}不存在!");
 
             taxRateId = taxRate.Id;
         }

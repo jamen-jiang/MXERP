@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Spus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Spus.Commands;
@@ -58,7 +58,7 @@ public sealed class EnableSpuCommandHandler : ICommandHandler<EnableSpuCommand>
         Spu? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new ApiException("产品" + command.Id + "不存在!");
+            throw new UserFriendlyException("产品" + command.Id + "不存在!");
         }
 
         model.Enable();

@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Queries;
@@ -51,6 +51,6 @@ public sealed class GetPackingSlipByIdQueryHandler : IQueryHandler<GetPackingSli
     {
         PackingSlipDto? model = await _packingSlipQueryService.GetByIdAsync(query.Id, cancellationToken);
 
-        return model ?? throw new ApiException("装箱单不存在!");
+        return model ?? throw new UserFriendlyException("装箱单不存在!");
     }
 }

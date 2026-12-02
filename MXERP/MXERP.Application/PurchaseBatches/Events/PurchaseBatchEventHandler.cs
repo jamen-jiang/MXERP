@@ -1,5 +1,4 @@
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
@@ -9,6 +8,7 @@ using MXERP.Domain.PurchaseRequisitionOrders;
 using Snow.DistributedLocking;
 using Snow.Domain.Repositories;
 using Snow.EventBus;
+using Snow.Exceptions;
 
 namespace MXERP.Application.PurchaseBatches.Events;
 
@@ -126,7 +126,7 @@ public sealed class PurchaseBatchEventHandler :
     private async Task UpdatePurchaseBatchQtyAsync(long purchaseOrderId, double sign, CancellationToken cancellationToken)
     {
         PurchaseOrder? purchaseOrder = await _purchaseOrderRepository.FindAsync(purchaseOrderId, true, cancellationToken)
-            ?? throw new ApiException($"采购单{purchaseOrderId}不存在!");
+            ?? throw new UserFriendlyException($"采购单{purchaseOrderId}不存在!");
 
         Dictionary<long, PurchaseBatch> cache = [];
 
@@ -142,12 +142,12 @@ public sealed class PurchaseBatchEventHandler :
 
                 await using IDistributedLockHandle handle = await _distributedLock
                     .TryAcquireAsync($"{EntityConst.PurchaseBatch}:{purchaseBatchId}", cancellationToken: cancellationToken)
-                    ?? throw new ApiException($"采购批次{purchaseBatchId}加锁失败!");
+                    ?? throw new UserFriendlyException($"采购批次{purchaseBatchId}加锁失败!");
 
                 if (!cache.TryGetValue(purchaseBatchId, out PurchaseBatch? purchaseBatch))
                 {
                     purchaseBatch = await _purchaseBatchRepository.FindAsync(purchaseBatchId, true, cancellationToken)
-                        ?? throw new ApiException($"采购批次{purchaseBatchId}不存在!");
+                        ?? throw new UserFriendlyException($"采购批次{purchaseBatchId}不存在!");
 
                     cache[purchaseBatchId] = purchaseBatch;
                 }

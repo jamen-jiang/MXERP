@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Commands;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.LeaveStockBatches;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Commands;
@@ -64,7 +64,7 @@ public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommandHandler : ICo
     {
         if (command.SkuInfos.Count == 0)
         {
-            throw new ApiException("请选择要生成出库批次的产品明细");
+            throw new UserFriendlyException("请选择要生成出库批次的产品明细");
         }
 
         List<SkuInfoData> skuInfos = command.SkuInfos.Select(x => new SkuInfoData(x.SkuId, x.WarehouseId, x.Qty)).ToList();

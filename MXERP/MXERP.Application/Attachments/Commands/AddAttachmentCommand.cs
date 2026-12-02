@@ -1,6 +1,6 @@
 using MXERP.Application.Attachments.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Attachments;
+using Snow.Exceptions;
 using Snow.Ftping;
 using Snow.Messaging;
 
@@ -87,12 +87,12 @@ public sealed class AddAttachmentCommandHandler : ICommandHandler<AddAttachmentC
     {
         if (command.Content is null || command.Content.Length == 0)
         {
-            throw new ApiException("文件接收异常");
+            throw new UserFriendlyException("文件接收异常");
         }
 
         if (command.ContentType is null || !AllowedContentTypes.Contains(command.ContentType))
         {
-            throw new ApiException("文件格式异常");
+            throw new UserFriendlyException("文件格式异常");
         }
 
         // Java 用 FilenameUtils.getExtension 取后缀后拼成 ".jpg" 形式, 这里等价实现
@@ -106,7 +106,7 @@ public sealed class AddAttachmentCommandHandler : ICommandHandler<AddAttachmentC
         }
         catch (FtpOperationException)
         {
-            throw new ApiException("文件上传异常");
+            throw new UserFriendlyException("文件上传异常");
         }
 
         await _attachmentRepository.InsertAsync(attachment, autoSave: true, cancellationToken);

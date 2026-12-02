@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Posts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Posts.Commands;
@@ -47,7 +47,7 @@ public sealed class RemovePostCommandHandler : ICommandHandler<RemovePostCommand
     public async Task HandleAsync(RemovePostCommand command, CancellationToken cancellationToken)
     {
         Post post = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"岗位{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"岗位{command.Id}不存在!");
 
         // 先走领域对象的 Delete(): 仓储的 DeleteAsync 只是把实体标记为 Deleted, 不会触发聚合自身的校验
         post.Delete();

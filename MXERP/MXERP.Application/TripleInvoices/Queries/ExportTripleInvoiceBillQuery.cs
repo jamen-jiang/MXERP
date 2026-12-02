@@ -1,7 +1,7 @@
 using System.Globalization;
 using MXERP.Application.Common.Reports;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.TripleInvoices.Queries;
@@ -68,7 +68,7 @@ public sealed class ExportTripleInvoiceBillQueryHandler : IQueryHandler<ExportTr
         ArgumentNullException.ThrowIfNull(query);
 
         TripleInvoiceDto model = await _queryService.GetByRetailOrderIdAsync(query.RetailOrderId, cancellationToken)
-            ?? throw new ApiException("三联发票不存在!");
+            ?? throw new UserFriendlyException("三联发票不存在!");
 
         using MemoryStream stream = _renderer.Render(
             TemplateName,

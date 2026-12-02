@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.BulkOrders.Services;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using MXERP.Domain.ExternalOrderLogs;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -134,7 +134,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的批量订单");
+            throw new UserFriendlyException("请选择要取消的批量订单");
         }
 
         foreach (long id in ids)
@@ -156,7 +156,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要完成的批量订单");
+            throw new UserFriendlyException("请选择要完成的批量订单");
         }
 
         foreach (long id in ids)
@@ -178,7 +178,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要自动分配的批量订单");
+            throw new UserFriendlyException("请选择要自动分配的批量订单");
         }
 
         foreach (long id in ids)
@@ -200,7 +200,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要全定制分配的批量订单");
+            throw new UserFriendlyException("请选择要全定制分配的批量订单");
         }
 
         foreach (long id in ids)
@@ -224,7 +224,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要修改的批量订单");
+            throw new UserFriendlyException("请选择要修改的批量订单");
         }
 
         foreach (long id in ids)
@@ -287,12 +287,12 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new ApiException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
         using var stream = new MemoryStream();

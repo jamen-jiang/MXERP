@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 using MXERP.Application.Common.Integration.Jpdb;
 using MXERP.Application.RetailOrders.Commands;
 using MXERP.Application.RetailOrders.Queries;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.CustomersSpus;
@@ -14,6 +14,8 @@ using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
+using Snow.Exceptions;
 
 namespace MXERP.Application.RetailOrders.Services;
 
@@ -117,36 +119,36 @@ public sealed class RetailOrderService
     /// <param name="fileName">上传文件名(只用于消息)</param>
     /// <param name="stream">Excel 内容</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportAsync(string? fileName, Stream? stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportAsync(string? fileName, Stream? stream, CancellationToken cancellationToken = default)
     {
         if (stream is null)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         List<Dictionary<string, object?>> rows;
         try
         {
-            rows = _excelAccessor.ReadRawExcel(stream, 1);
+            rows = _excelAccessor.ReadRawExcel(stream);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("文件读取失败: " + fileName);
+            throw new UserFriendlyException("文件读取失败: " + fileName);
         }
 
         if (rows.Count == 0)
         {
-            throw new ApiException("不支持此文件导入!");
+            throw new UserFriendlyException("不支持此文件导入!");
         }
 
         bool isSmd = HasColumn(rows[0], "SEQUENCE_NUM") && HasColumn(rows[0], "ORDER_NO");
         bool isYjjdk = HasColumn(rows[0], "流水號") && HasColumn(rows[0], "傳出區");
         if (!isSmd && !isYjjdk)
         {
-            throw new ApiException("不支持此文件导入!");
+            throw new UserFriendlyException("不支持此文件导入!");
         }
 
-        StringBuilder message = new();
+        List<OperationResultDto> results = [];
         int rowNumber = 1;
         foreach (Dictionary<string, object?> row in rows)
         {
@@ -162,15 +164,15 @@ public sealed class RetailOrderService
                     await ImportYjjdkRowAsync(row, cancellationToken);
                 }
 
-                message.Append("文件 ").Append(fileName).Append(" 第").Append(rowNumber).Append("行:导入成功!").Append('\n');
+                results.Add(OperationResultDto.Success("文件 " + fileName + " 第" + rowNumber + "行:导入成功!"));
             }
             catch (Exception exception)
             {
-                message.Append("文件 ").Append(fileName).Append(" 第").Append(rowNumber).Append("行:").Append(exception.Message).Append('\n');
+                results.Add(OperationResultDto.Failure("文件 " + fileName + " 第" + rowNumber + "行:" + exception.Message));
             }
         }
 
-        throw new ApiException(ApiStatus.AppShowTip, message.ToString());
+        return results;
     }
 
     /// <summary>
@@ -571,7 +573,7 @@ public sealed class RetailOrderService
             As501OrderResult? as501Order = response?.Data;
             if (as501Order is null)
             {
-                throw new ApiException("原始单数据为空!");
+                throw new UserFriendlyException("原始单数据为空!");
             }
 
             storeCode = as501Order.StoreNo ?? string.Empty;
@@ -580,7 +582,7 @@ public sealed class RetailOrderService
         Store? store = await _storeRepository.GetByCodeAsync(storeCode, cancellationToken);
         if (store is null)
         {
-            throw new ApiException("门店" + storeCode + "不存在!");
+            throw new UserFriendlyException("门店" + storeCode + "不存在!");
         }
 
         return store;
@@ -604,13 +606,13 @@ public sealed class RetailOrderService
     {
         if (string.IsNullOrWhiteSpace(salesSpuCode))
         {
-            throw new ApiException("镜种不允许为空!");
+            throw new UserFriendlyException("镜种不允许为空!");
         }
 
         SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(EndProduct, companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
-            throw new ApiException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
         }
 
         long spuId;
@@ -639,7 +641,7 @@ public sealed class RetailOrderService
             CustomerSpu? customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(EndProduct, customerSpuCode, cancellationToken);
             if (customerSpu is null)
             {
-                throw new ApiException("客人产品" + customerSpuCode + "不存在!");
+                throw new UserFriendlyException("客人产品" + customerSpuCode + "不存在!");
             }
 
             customerSpuId = customerSpu.Id;
@@ -669,7 +671,7 @@ public sealed class RetailOrderService
         string poNumber = customerPONumber ?? string.Empty;
         if (orderNumber.Length < 5)
         {
-            throw new ApiException("客户单号格式不正确!");
+            throw new UserFriendlyException("客户单号格式不正确!");
         }
 
         string customerCode = orderNumber[..5];

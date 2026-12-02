@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.LeaveWarehouseOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Commands;
@@ -51,7 +51,7 @@ public sealed class RemoveLeaveWarehouseOrderCommandHandler : ICommandHandler<Re
     public async Task HandleAsync(RemoveLeaveWarehouseOrderCommand command, CancellationToken cancellationToken = default)
     {
         LeaveWarehouseOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"出仓单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"出仓单:{command.Id}不存在!");
 
         model.Delete();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

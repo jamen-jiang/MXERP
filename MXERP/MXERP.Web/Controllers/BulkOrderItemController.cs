@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.BulkOrderItems.Commands;
 using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -68,7 +68,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要自动分配的批量订单项");
+            throw new UserFriendlyException("请选择要自动分配的批量订单项");
         }
 
         foreach (long id in ids)
@@ -87,7 +87,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要全订购的批量订单项");
+            throw new UserFriendlyException("请选择要全订购的批量订单项");
         }
 
         foreach (long id in ids)
@@ -117,7 +117,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要确认的批量订单项");
+            throw new UserFriendlyException("请选择要确认的批量订单项");
         }
 
         foreach (long id in ids)
@@ -136,7 +136,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消确认的批量订单项");
+            throw new UserFriendlyException("请选择要取消确认的批量订单项");
         }
 
         foreach (long id in ids)

@@ -7,9 +7,9 @@ using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Basics.Queries;
@@ -117,9 +117,9 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
 
             return ExcelUtils.ToBytes(workbook);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
         }
     }
 

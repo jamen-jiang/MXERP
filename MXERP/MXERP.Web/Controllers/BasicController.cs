@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Basics.Queries;
 using MXERP.Application.Common.Contracts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Web.Controllers;
@@ -61,7 +61,7 @@ public sealed class BasicController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不允许为空!");
+            throw new UserFriendlyException("文件不允许为空!");
         }
 
         await using Stream stream = file.OpenReadStream();

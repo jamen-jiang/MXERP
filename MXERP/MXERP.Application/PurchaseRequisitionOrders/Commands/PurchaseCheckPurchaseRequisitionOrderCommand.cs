@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Security.Users;
 
@@ -51,7 +51,7 @@ public sealed class PurchaseCheckPurchaseRequisitionOrderCommandHandler : IComma
     public async Task HandleAsync(PurchaseCheckPurchaseRequisitionOrderCommand command, CancellationToken cancellationToken)
     {
         PurchaseRequisitionOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"申购单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"申购单:{command.Id}不存在!");
 
         model.Check(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
 

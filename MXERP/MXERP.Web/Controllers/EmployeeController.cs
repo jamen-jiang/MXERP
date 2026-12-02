@@ -2,20 +2,21 @@ using MXERP.Application.Employees.Commands;
 using MXERP.Application.Employees.Queries;
 using MXERP.Application.Employees.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
+using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
 /// <summary>
 /// 员工接口(对应 Java EmployeeController)
 /// </summary>
-[Tags("员工管理", "员工增删改查")]
+[Tags("员工管理")]
 public sealed class EmployeeController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -56,6 +57,7 @@ public sealed class EmployeeController : ApiControllerBase
     [EndpointSummary("查询员工分页列表")]
     [Permission("System_Employee_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<PagedResultDto<EmployeeDto>> Query([FromQuery] GetPageEmployeesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -69,6 +71,7 @@ public sealed class EmployeeController : ApiControllerBase
     [EndpointSummary("按Id查询员工详情")]
     [Permission("System_Employee_View")]
     [HttpGet]
+    [OperationLog(false)]
     public Task<EmployeeDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetEmployeeByIdQuery(id));
@@ -83,6 +86,7 @@ public sealed class EmployeeController : ApiControllerBase
     [Permission("System_Employee_Add")]
     [CacheEvict(CacheConst.Employees)]
     [HttpPost]
+    [OperationLog]
     public Task<long> Add([FromBody] AddEmployeeCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -97,6 +101,7 @@ public sealed class EmployeeController : ApiControllerBase
     [Permission("System_Employee_Modify")]
     [CacheEvict(CacheConst.Employees)]
     [HttpPut]
+    [OperationLog]
     public Task<long> Modify([FromBody] ModifyEmployeeCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -110,11 +115,12 @@ public sealed class EmployeeController : ApiControllerBase
     [Permission("System_Employee_Remove")]
     [CacheEvict(CacheConst.Employees)]
     [HttpDelete]
+    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的员工");
+            throw new UserFriendlyException("请选择要删除的员工");
         }
 
         foreach (long id in ids)
@@ -129,6 +135,7 @@ public sealed class EmployeeController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [EndpointSummary("员工导入模版导出")]
     [HttpPost]
+    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportEmployeeImportTemplateQuery());
@@ -145,14 +152,15 @@ public sealed class EmployeeController : ApiControllerBase
     [Permission("System_Employee_Add", "System_Employee_Modify")]
     [CacheEvict(CacheConst.Employees)]
     [HttpPost]
-    public async Task Import([FromForm] IFormFile? file)
+    [OperationLog]
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _employeeService.ImportFileAsync(stream);
+        return await _employeeService.ImportFileAsync(stream);
     }
 }

@@ -3,7 +3,6 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.PurchaseOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Positions;
@@ -15,6 +14,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.PurchaseOrders;
 
@@ -258,7 +258,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
             }
             else
             {
-                throw new ApiException("请输入正确的流水号,不支持模糊筛选!");
+                throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
             }
 
             string yyyyMM = "20" + number.Substring(0, 4);
@@ -275,13 +275,13 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
                 Sequence = sequence,
             };
         }
-        catch (ApiException)
+        catch (BusinessException)
         {
             throw;
         }
         catch (Exception)
         {
-            throw new ApiException("请输入正确的流水号,不支持模糊筛选!");
+            throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
         }
     }
 

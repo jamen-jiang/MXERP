@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Jobs.Commands;
 using MXERP.Application.Jobs.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -97,7 +97,7 @@ public sealed class JobController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的定时任务");
+            throw new UserFriendlyException("请选择要删除的定时任务");
         }
 
         foreach (long id in ids)
@@ -118,7 +118,7 @@ public sealed class JobController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要启用的定时任务");
+            throw new UserFriendlyException("请选择要启用的定时任务");
         }
 
         foreach (long id in ids)
@@ -139,7 +139,7 @@ public sealed class JobController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要停用的定时任务");
+            throw new UserFriendlyException("请选择要停用的定时任务");
         }
 
         foreach (long id in ids)

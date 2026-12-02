@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Warehouses.Queries;
@@ -43,6 +43,6 @@ public sealed class GetWarehouseByIdQueryHandler : IQueryHandler<GetWarehouseByI
     public async Task<WarehouseDto> HandleAsync(GetWarehouseByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("仓库不存在!");
+            ?? throw new UserFriendlyException("仓库不存在!");
     }
 }

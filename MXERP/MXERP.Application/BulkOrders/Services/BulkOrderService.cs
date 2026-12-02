@@ -1,7 +1,6 @@
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Services.Parsers;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
@@ -10,6 +9,7 @@ using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrders.Services;
@@ -87,7 +87,7 @@ public sealed class BulkOrderService
     public async Task<string> AddExternalBulkOrderAsync(ExternalBulkOrderRequest request, CancellationToken cancellationToken = default)
     {
         Store store = await _storeRepository.GetByCodeAsync(request.CustomerCode, cancellationToken)
-            ?? throw new ApiException("门店:" + request.CustomerCode + "不存在!");
+            ?? throw new UserFriendlyException("门店:" + request.CustomerCode + "不存在!");
 
         string productType = request.ProductType ?? nameof(ProductTypeEnum.EndProduct);
         bool isEndProduct = productType == nameof(ProductTypeEnum.EndProduct);
@@ -102,23 +102,23 @@ public sealed class BulkOrderService
             if (!string.IsNullOrWhiteSpace(detail.CustomerLensCode))
             {
                 customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(productType, detail.CustomerLensCode, cancellationToken)
-                    ?? throw new ApiException("客人产品" + detail.CustomerLensCode + "不存在!");
+                    ?? throw new UserFriendlyException("客人产品" + detail.CustomerLensCode + "不存在!");
 
                 salesSpu = await _salesSpuRepository.FindAsync(customerSpu.SalesSpuId, cancellationToken: cancellationToken);
             }
             else if (!string.IsNullOrWhiteSpace(detail.SalesLensCode))
             {
                 salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(productType, store.CompanyId, detail.SalesLensCode, cancellationToken)
-                    ?? throw new ApiException("销售产品" + detail.SalesLensCode + "不存在!");
+                    ?? throw new UserFriendlyException("销售产品" + detail.SalesLensCode + "不存在!");
             }
             else
             {
-                throw new ApiException("销售产品和客人产品不允许都为空!");
+                throw new UserFriendlyException("销售产品和客人产品不允许都为空!");
             }
 
             if (salesSpu is null)
             {
-                throw new ApiException("销售产品不存在!");
+                throw new UserFriendlyException("销售产品不存在!");
             }
 
             var salesSkus = new List<BulkOrderItemSalesSkuPayload>();
@@ -146,7 +146,7 @@ public sealed class BulkOrderService
 
                 string signature = SalesSku.CalculateSignature(salesSpu.Id, skuAttributes);
                 SalesSku salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken)
-                    ?? throw new ApiException("销售产品:" + detail.SalesLensCode + "销售Sku:" + SkuAttributeUtils.ToText(skuAttributes) + "不存在!");
+                    ?? throw new UserFriendlyException("销售产品:" + detail.SalesLensCode + "销售Sku:" + SkuAttributeUtils.ToText(skuAttributes) + "不存在!");
 
                 salesSkus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttributes, otherAttributes, range.Qty));
             }
@@ -192,21 +192,21 @@ public sealed class BulkOrderService
 
         if (sheets.Count == 0)
         {
-            throw new ApiException("文件:" + filename + "解析失败,请检查!");
+            throw new UserFriendlyException("文件:" + filename + "解析失败,请检查!");
         }
 
         IExcelSheetSnapshot first = sheets[0];
 
         if (!Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum type) || !Enum.IsDefined(type))
         {
-            throw new ApiException("产品类型错误: " + productType);
+            throw new UserFriendlyException("产品类型错误: " + productType);
         }
 
         return type switch
         {
             ProductTypeEnum.EndProduct => ParseEndProduct(sheets, first, filename),
             ProductTypeEnum.SemiProduct => ParseSemiProduct(sheets, first, filename),
-            _ => throw new ApiException("暂不支持的订单产品类型: " + type),
+            _ => throw new UserFriendlyException("暂不支持的订单产品类型: " + type),
         };
     }
 
@@ -234,7 +234,7 @@ public sealed class BulkOrderService
             return _smdFormat2Parser.Parse(sheets, filename);
         }
 
-        throw new ApiException("订单格式错误,请检查!");
+        throw new UserFriendlyException("订单格式错误,请检查!");
     }
 
     /// <summary>
@@ -251,7 +251,7 @@ public sealed class BulkOrderService
             return _defaultSemiProductParser.Parse(sheets, filename);
         }
 
-        throw new ApiException("订单格式错误,请检查!");
+        throw new UserFriendlyException("订单格式错误,请检查!");
     }
 
     /// <summary>

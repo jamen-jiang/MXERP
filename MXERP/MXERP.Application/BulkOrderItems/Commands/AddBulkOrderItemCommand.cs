@@ -1,10 +1,10 @@
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.SalesSpus;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Commands;
@@ -107,13 +107,13 @@ public sealed class AddBulkOrderItemCommandHandler : ICommandHandler<AddBulkOrde
     public async Task<long> HandleAsync(AddBulkOrderItemCommand command, CancellationToken cancellationToken)
     {
         SalesSpu salesSpu = await _salesSpuRepository.GetWithDetailsAsync(command.SalesSpuId, cancellationToken)
-            ?? throw new ApiException("销售产品" + command.SalesSpuId + "不存在!");
+            ?? throw new UserFriendlyException("销售产品" + command.SalesSpuId + "不存在!");
 
         string? customerSpuCode = null;
         if (command.CustomerSpuId != null)
         {
             CustomerSpu customerSpu = await _customerSpuRepository.FindAsync(command.CustomerSpuId.Value, true, cancellationToken)
-                ?? throw new ApiException("客人产品" + command.CustomerSpuId + "不存在!");
+                ?? throw new UserFriendlyException("客人产品" + command.CustomerSpuId + "不存在!");
             customerSpuCode = customerSpu.Code;
         }
 

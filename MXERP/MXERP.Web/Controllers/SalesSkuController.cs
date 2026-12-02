@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.SalesSkus.Commands;
 using MXERP.Application.SalesSkus.Queries;
 using MXERP.Application.SalesSkus.Services;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -116,7 +116,7 @@ public sealed class SalesSkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的销售SKU");
+            throw new UserFriendlyException("请选择要删除的销售SKU");
         }
 
         foreach (long id in ids)
@@ -133,7 +133,7 @@ public sealed class SalesSkuController : ApiControllerBase
     [EndpointSummary("销售SKU导入模版导出")]
     [HttpPost]
     [OperationLog(false)]
-    public async Task<IActionResult> ExportTemplate([FromBody] ExportSalesSkuImportTemplateQuery query)
+    public async Task<IActionResult> ExportTemplate([FromQuery] ExportSalesSkuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
         Response.Headers.ContentDisposition = file.ContentDisposition;
@@ -150,14 +150,14 @@ public sealed class SalesSkuController : ApiControllerBase
     [Permission("System_SalesSku_Add", "System_SalesSku_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _salesSkuService.ImportFileAsync(productType ?? string.Empty, stream);
+        return await _salesSkuService.ImportFileAsync(productType ?? string.Empty, stream);
     }
 }

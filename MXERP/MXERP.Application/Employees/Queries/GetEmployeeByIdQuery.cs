@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Employees.Queries;
@@ -43,6 +43,6 @@ public sealed class GetEmployeeByIdQueryHandler : IQueryHandler<GetEmployeeByIdQ
     public async Task<EmployeeDto> HandleAsync(GetEmployeeByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("员工不存在!");
+            ?? throw new UserFriendlyException("员工不存在!");
     }
 }

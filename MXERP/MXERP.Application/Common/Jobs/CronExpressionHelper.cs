@@ -1,8 +1,8 @@
+using Snow.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using MXERP.Common.Exceptions;
 
 namespace MXERP.Application.Common.Jobs;
 
@@ -40,7 +40,7 @@ public static class CronExpressionHelper
 
         if (!TryParse(cron, out _))
         {
-            throw new ApiException("Cron表达式有误!");
+            throw new UserFriendlyException("Cron表达式有误!");
         }
     }
 

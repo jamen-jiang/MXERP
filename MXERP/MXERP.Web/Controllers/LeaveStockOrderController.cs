@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 using MXERP.Application.LeaveStockOrders.Commands;
 using MXERP.Application.LeaveStockOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -121,7 +121,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要审核的出库单");
+            throw new UserFriendlyException("请选择要审核的出库单");
         }
 
         foreach (long id in ids)
@@ -143,7 +143,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的出库单");
+            throw new UserFriendlyException("请选择要取消的出库单");
         }
 
         foreach (long id in ids)
@@ -212,7 +212,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new ApiException($"没拿到数据: queryStr={Request.QueryString.Value}");
+            throw new UserFriendlyException($"没拿到数据: queryStr={Request.QueryString.Value}");
         }
 
         return await _queryBus.QueryAsync(new GetSortingDataByWaveCodeQuery(value));

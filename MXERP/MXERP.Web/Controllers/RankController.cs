@@ -3,10 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Ranks.Commands;
 using MXERP.Application.Ranks.Queries;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -116,7 +116,7 @@ public sealed class RankController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的职级");
+            throw new UserFriendlyException("请选择要删除的职级");
         }
 
         foreach (long id in ids)

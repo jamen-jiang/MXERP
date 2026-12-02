@@ -3,9 +3,9 @@ using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.EndProductCodeConfigs.Queries;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductStockActionLogStatistics.Queries;
@@ -88,9 +88,9 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
             string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
         }
     }
 

@@ -2,9 +2,9 @@ using System.Globalization;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Queries;
@@ -100,9 +100,9 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
             string fileName = "批量订单项明细列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
             return new FileDto(fileName, buffer);
         }
-        catch (Exception exception) when (exception is not ApiException and not OperationCanceledException)
+        catch (Exception exception) when (exception is not BusinessException and not OperationCanceledException)
         {
-            throw new ApiException("导出批量订单项明细失败: " + exception.Message);
+            throw new UserFriendlyException("导出批量订单项明细失败: " + exception.Message);
         }
     }
 

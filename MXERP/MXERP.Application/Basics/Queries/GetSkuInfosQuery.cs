@@ -1,6 +1,6 @@
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Basics.Queries;
@@ -55,7 +55,7 @@ public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, Li
     {
         if (query.File is null)
         {
-            throw new ApiException("文件不允许为空!");
+            throw new UserFriendlyException("文件不允许为空!");
         }
 
         try
@@ -64,7 +64,7 @@ public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, Li
         }
         catch (IOException exception)
         {
-            throw new ApiException("文件读取失败: " + exception.Message);
+            throw new UserFriendlyException("文件读取失败: " + exception.Message);
         }
     }
 }

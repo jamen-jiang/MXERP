@@ -1,8 +1,8 @@
-using MXERP.Common.Exceptions;
 using Scriban;
 using Scriban.Runtime;
 using Scriban.Syntax;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Application.Common.Templates;
 
@@ -43,7 +43,7 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
         Template parsed = Template.Parse(template);
         if (parsed.HasErrors)
         {
-            throw new ApiException("邮件模板语法错误: " + string.Join("; ", parsed.Messages.Select(x => x.Message)));
+            throw new UserFriendlyException("邮件模板语法错误: " + string.Join("; ", parsed.Messages.Select(x => x.Message)));
         }
 
         ScriptObject model = new();
@@ -67,9 +67,9 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
         {
             return parsed.Render(context);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException("邮件模板渲染失败: " + exception.Message);
+            throw new UserFriendlyException("邮件模板渲染失败: " + exception.Message);
         }
     }
 }

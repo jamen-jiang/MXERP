@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalRetailOrderTrackings.Queries;
@@ -43,6 +43,6 @@ public sealed class GetExternalRetailOrderTrackingByIdQueryHandler : IQueryHandl
     public async Task<ExternalRetailOrderTrackingDto> HandleAsync(GetExternalRetailOrderTrackingByIdQuery query, CancellationToken cancellationToken = default)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("外部散镜订单跟踪不存在!");
+            ?? throw new UserFriendlyException("外部散镜订单跟踪不存在!");
     }
 }

@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Users;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Users.Commands;
@@ -46,7 +46,7 @@ public sealed class RemoveUserCommandHandler : ICommandHandler<RemoveUserCommand
     [DistributedLock(EntityConst.User, "command.Id")]
     public async Task HandleAsync(RemoveUserCommand command, CancellationToken cancellationToken)
     {
-        User user = await _repository.FindAsync(command.Id, true, cancellationToken) ?? throw new ApiException($"用户{command.Id}不存在!");
+        User user = await _repository.FindAsync(command.Id, true, cancellationToken) ?? throw new UserFriendlyException($"用户{command.Id}不存在!");
 
         user.Delete();
 

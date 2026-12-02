@@ -286,12 +286,12 @@ public sealed class StockQueryService : IStockQueryService
                                              UnitCode = unit == null ? null : unit.Code,
                                              WarehouseCode = warehouse == null ? null : warehouse.Code,
                                              WarehouseName = warehouse == null ? null : warehouse.Name,
-                                             CreatedBy = stock.CreatorId,
-                                             CreatedByName = stock.Creator,
-                                             CreatedOn = stock.CreationTime,
-                                             UpdatedBy = stock.LastModifierId,
-                                             UpdatedByName = stock.LastModifier,
-                                             UpdatedOn = stock.LastModificationTime,
+                                             CreatorId = stock.CreatorId,
+                                             Creator = stock.Creator,
+                                             CreationTime = stock.CreationTime,
+                                             LastModifierId = stock.LastModifierId,
+                                             LastModifier = stock.LastModifier,
+                                             LastModificationTime = stock.LastModificationTime,
                                          };
 
         return projected;

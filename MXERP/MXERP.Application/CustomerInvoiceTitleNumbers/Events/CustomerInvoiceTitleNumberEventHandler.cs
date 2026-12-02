@@ -1,10 +1,10 @@
 using MXERP.Application.Config;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.CustomerInvoiceTitleNumbers;
 using MXERP.Domain.Stores;
 using MXERP.Domain.TripleInvoices;
 using Microsoft.Extensions.Options;
 using Snow.EventBus;
+using Snow.Exceptions;
 
 namespace MXERP.Application.CustomerInvoiceTitleNumbers.Events;
 
@@ -43,12 +43,12 @@ public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<Tripl
         Store? store = await _storeRepository.FindAsync(@event.StoreId, includeDetails: false, cancellationToken);
         if (store is null)
         {
-            throw new ApiException("门店不存在!");
+            throw new UserFriendlyException("门店不存在!");
         }
 
         if (store.InvoiceTitle.IsNullOrWhiteSpace())
         {
-            throw new ApiException("门店发票抬头不能为空!");
+            throw new UserFriendlyException("门店发票抬头不能为空!");
         }
 
         string invoiceTitle = store.InvoiceTitle;

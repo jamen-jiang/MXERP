@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Options;
 using MXERP.Application.Config;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Privileges;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Privileges.Commands;
@@ -78,7 +78,7 @@ public sealed class ChangePrivilegesCommandHandler : ICommandHandler<ChangePrivi
         // 1. 超级管理员不允许设置权限
         if (command.Id == _options.AdminId)
         {
-            throw new ApiException("超级管理员不需设置权限!");
+            throw new UserFriendlyException("超级管理员不需设置权限!");
         }
 
         // 2. 解析主体类型, 无效直接返回

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.PackingSlips.Services;
@@ -13,6 +14,7 @@ public sealed class PackingSlipImportFormat
     /// <summary>
     /// 客户单号
     /// </summary>
-    [ExcelProperty("客户单号", Required = true)]
+    [ExcelProperty("客户单号")]
+    [Required]
     public string CustomerOrderNumber { get; set; } = string.Empty;
 }

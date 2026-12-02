@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.BulkOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Brands;
 using MXERP.Domain.BulkOrderItems;
@@ -19,6 +18,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.BulkOrders;
 
@@ -118,7 +118,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
         BulkOrderRow? row = await orderQueryable.FirstOrDefaultAsync(x => x.BulkOrder.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new ApiException("批量订单不存在!");
+            throw new UserFriendlyException("批量订单不存在!");
         }
 
         BulkOrderDto dto = ToDto(row);

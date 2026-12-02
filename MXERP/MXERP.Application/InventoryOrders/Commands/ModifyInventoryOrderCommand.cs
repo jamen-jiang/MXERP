@@ -1,9 +1,9 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.InventoryOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.InventoryOrders.Commands;
@@ -56,7 +56,7 @@ public sealed class ModifyInventoryOrderCommandHandler : ICommandHandler<ModifyI
     public async Task<long> HandleAsync(ModifyInventoryOrderCommand command, CancellationToken cancellationToken)
     {
         InventoryOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"盘点单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"盘点单:{command.Id}不存在!");
 
         model.Modify(command.Remark);
 

@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Departments;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
@@ -76,7 +76,7 @@ public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<
     public async Task<long> HandleAsync(AddPurchaseRequisitionOrderCommand command, CancellationToken cancellationToken)
     {
         Department department = await _departmentRepository.FindAsync(command.DepartmentId, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"部门{command.DepartmentId}不存在!");
+            ?? throw new UserFriendlyException($"部门{command.DepartmentId}不存在!");
 
         PurchaseRequisitionOrder model = await _factory.CreateAsync(command.DepartmentId, department.CompanyId, command.Remark, cancellationToken);
 

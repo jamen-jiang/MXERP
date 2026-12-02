@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Dictionaries.Queries;
@@ -50,6 +50,6 @@ public sealed class GetDictionaryByIdQueryHandler : IQueryHandler<GetDictionaryB
     public async Task<DictionaryDto> HandleAsync(GetDictionaryByIdQuery query, CancellationToken cancellationToken)
     {
         DictionaryDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
-        return dto ?? throw new ApiException("字典不存在!");
+        return dto ?? throw new UserFriendlyException("字典不存在!");
     }
 }

@@ -2,8 +2,8 @@ using System.Data;
 using System.Globalization;
 using System.IO.Compression;
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrders.Queries;
@@ -104,7 +104,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
         }
         catch (IOException exception)
         {
-            throw new ApiException("生成 zip 失败: " + exception.Message);
+            throw new UserFriendlyException("生成 zip 失败: " + exception.Message);
         }
 
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);

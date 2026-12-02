@@ -1,12 +1,12 @@
 using MXERP.Application.Apps.Commands;
 using MXERP.Application.Apps.Queries;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -114,7 +114,7 @@ public sealed class AppController : ApiControllerBase
     {
         if (id <= 0)
         {
-            throw new ApiException("请选择要删除的应用");
+            throw new UserFriendlyException("请选择要删除的应用");
         }
 
         await _commandBus.SendAsync(new RemoveAppCommand(id));

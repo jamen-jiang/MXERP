@@ -8,7 +8,7 @@ namespace MXERP.Application.Common.PackingSlips;
 /// <remarks>
 /// <para>对应 Java 侧的 JpdbGateway.getAs501Order 与 Mddb65102Gateway.getYjjdk / getYjjdkFromCustomerOrderNumber。</para>
 /// <para>取不到数据时返回 null, 调用方按 Java 的 "原始单数据为空!" / "装箱单订单号X已存在!" 分支处理;
-/// 对方返回失败状态时由实现抛 ApiException(带对方的 message), 与 Java 一致。</para>
+/// 对方返回失败状态时由实现抛 UserFriendlyException(带对方的 message), 与 Java 一致。</para>
 /// </remarks>
 public interface IPackingSlipOrderSource
 {

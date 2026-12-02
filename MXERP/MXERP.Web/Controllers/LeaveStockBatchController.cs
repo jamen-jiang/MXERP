@@ -5,12 +5,12 @@ using MXERP.Application.EnterStockOrders.Commands;
 using MXERP.Application.LeaveStockBatches.Commands;
 using MXERP.Application.LeaveStockBatches.Queries;
 using MXERP.Application.LeaveStockOrders.Commands;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -120,7 +120,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
         LeaveStockBatchDto? batch = await _queryBus.QueryAsync(new GetLeaveStockBatchQuery(number));
         if (batch is null)
         {
-            throw new ApiException("出库批次不存在!");
+            throw new UserFriendlyException("出库批次不存在!");
         }
 
         await _commandBus.SendAsync(new GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand(number));
@@ -155,7 +155,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的出库批次");
+            throw new UserFriendlyException("请选择要取消的出库批次");
         }
 
         foreach (long id in ids)
@@ -169,6 +169,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     /// </summary>
     /// <param name="command">跟踪命令</param>
     /// <returns>任务</returns>
+    [OperationResult]
     [EndpointSummary("添加出库批次跟踪")]
     [Permission("System_LeaveStockBatch_AddTracking")]
     [HttpPut]
@@ -191,7 +192,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要同步工序的出库批次");
+            throw new UserFriendlyException("请选择要同步工序的出库批次");
         }
 
         foreach (long id in ids)

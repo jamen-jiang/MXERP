@@ -1,6 +1,6 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.SerialNumbers;
 using Snow.EventBus;
+using Snow.Exceptions;
 
 namespace MXERP.Application.SerialNumbers.Events;
 
@@ -33,7 +33,7 @@ public sealed class SerialNumberEventHandler : IEventHandler<OrderAddedEvent>
     public async Task HandleAsync(OrderAddedEvent @event, CancellationToken cancellationToken = default)
     {
         SerialNumber model = await _serialNumberRepository.GetByTypeAsync(@event.Type, cancellationToken)
-            ?? throw new ApiException($"流水号类型 {@event.Type} 未配置!");
+            ?? throw new UserFriendlyException($"流水号类型 {@event.Type} 未配置!");
 
         await _serialNumberRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.PackingSlips;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Commands;
@@ -57,7 +57,7 @@ public sealed class ModifyPackingSlipDeliveredOnCommandHandler : ICommandHandler
 
         if (model is null)
         {
-            throw new ApiException("装箱单" + command.Id + "不存在!");
+            throw new UserFriendlyException("装箱单" + command.Id + "不存在!");
         }
 
         model.Modify(command.DeliveredOn);

@@ -1,13 +1,13 @@
 using MXERP.Application.Departments.Commands;
 using MXERP.Application.Departments.Queries;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -116,7 +116,7 @@ public sealed class DepartmentController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的部门");
+            throw new UserFriendlyException("请选择要删除的部门");
         }
 
         foreach (long id in ids)

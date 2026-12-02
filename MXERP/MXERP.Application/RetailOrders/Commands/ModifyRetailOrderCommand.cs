@@ -1,6 +1,5 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.RetailOrders;
 using Snow.Messaging;
 using Snow.Security.Users;

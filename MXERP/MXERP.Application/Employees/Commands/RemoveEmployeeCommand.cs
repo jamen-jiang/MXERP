@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Employees;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Employees.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveEmployeeCommandHandler : ICommandHandler<RemoveEmploye
     public async Task HandleAsync(RemoveEmployeeCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"员工{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"员工{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken);
     }

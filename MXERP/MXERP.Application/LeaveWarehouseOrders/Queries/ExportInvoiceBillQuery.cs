@@ -1,7 +1,7 @@
 using System.Globalization;
 using MXERP.Application.Common.Reports;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Queries;
@@ -90,7 +90,7 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
             if (orders.Count == 0)
             {
-                throw new ApiException("发票不存在!");
+                throw new UserFriendlyException("发票不存在!");
             }
 
             if (query.IsShowTitle ?? false)
@@ -106,15 +106,15 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
             MemoryStream stream = _renderer.Render(TemplateName, orders, "发票模板不存在!", "发票模板加载失败: ");
             if (stream.Length == 0)
             {
-                throw new ApiException("发票生成失败!");
+                throw new UserFriendlyException("发票生成失败!");
             }
 
             string fileName = "发票" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
             return new FileDto(fileName, stream.ToArray(), ContentType);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"发票生成失败: {exception.Message}");
+            throw new UserFriendlyException($"发票生成失败: {exception.Message}");
         }
     }
 }

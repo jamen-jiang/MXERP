@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Currencies;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveCurrencyCommandHandler : ICommandHandler<RemoveCurrenc
     public async Task HandleAsync(RemoveCurrencyCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException($"币种{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"币种{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

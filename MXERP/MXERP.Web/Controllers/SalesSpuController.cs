@@ -5,12 +5,12 @@ using MXERP.Application.SalesSpus.Commands;
 using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.SalesSpus.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -130,7 +130,7 @@ public sealed class SalesSpuController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的销售产品");
+            throw new UserFriendlyException("请选择要删除的销售产品");
         }
 
         foreach (long id in ids)
@@ -162,7 +162,7 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <returns>Excel 文件</returns>
     [HttpPost]
     [OperationLog(false)]
-    public async Task<IActionResult> ExportTemplate([FromBody] ExportSalesSpuImportTemplateQuery query, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> ExportTemplate([FromQuery] ExportSalesSpuImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
         Response.Headers.ContentDisposition = file.ContentDisposition;
@@ -193,15 +193,15 @@ public sealed class SalesSpuController : ApiControllerBase
     [Permission("System_SalesSpu_Add", "System_SalesSpu_Modify")]
     [CacheEvict(CacheConst.SalesSpus)]
     [OperationLog]
-    public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _salesSpuService.ImportFileAsync(productType ?? string.Empty, stream, cancellationToken);
+        return await _salesSpuService.ImportFileAsync(productType ?? string.Empty, stream, cancellationToken);
     }
 
     /// <summary>
@@ -214,14 +214,14 @@ public sealed class SalesSpuController : ApiControllerBase
     [Permission("System_SalesSpu_SalesSpuPriceImport")]
     [CacheEvict(CacheConst.SalesSpus)]
     [OperationLog]
-    public async Task ImportSalesSpuPrice([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportSalesSpuPrice([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _salesSpuService.ImportSalesSpuPriceAsync(productType ?? string.Empty, stream, cancellationToken);
+        return await _salesSpuService.ImportSalesSpuPriceAsync(productType ?? string.Empty, stream, cancellationToken);
     }
 }

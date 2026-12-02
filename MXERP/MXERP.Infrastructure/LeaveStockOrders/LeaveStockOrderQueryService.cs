@@ -4,7 +4,6 @@ using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.LeaveStockOrders.Queries;
 using MXERP.Application.Stores.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.ExpressOrders;
@@ -19,6 +18,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.LeaveStockOrders;
 
@@ -351,7 +351,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             ExpressOrderRow? expressOrder = await GetExpressOrderAsync(waveCode, cancellationToken);
             if (expressOrder is null)
             {
-                throw new ApiException($"快递单号{waveCode}不存在!");
+                throw new UserFriendlyException($"快递单号{waveCode}不存在!");
             }
 
             return [BuildSingleSortingData(waveCode, expressOrder.Number, expressOrder.CustomerCode)];
@@ -557,7 +557,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         StoreDto? store = await GetStoreAsync(storeCode, cancellationToken);
         if (store is null)
         {
-            throw new ApiException($"门店{storeCode}不存在!");
+            throw new UserFriendlyException($"门店{storeCode}不存在!");
         }
 
         ILookup<long, LeaveStockBatchItem> itemLookup = items

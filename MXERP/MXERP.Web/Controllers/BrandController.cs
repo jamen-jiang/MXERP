@@ -2,7 +2,6 @@ using MXERP.Application.Brands.Commands;
 using MXERP.Application.Brands.Queries;
 using MXERP.Application.Brands.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +10,7 @@ using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -122,7 +122,7 @@ public sealed class BrandController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的品牌");
+            throw new UserFriendlyException("请选择要删除的品牌");
         }
 
         foreach (long id in ids)
@@ -157,14 +157,14 @@ public sealed class BrandController : ApiControllerBase
     [CacheEvict(CacheConst.Brands)]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _brandService.ImportFileAsync(stream);
+        return await _brandService.ImportFileAsync(stream);
     }
 }

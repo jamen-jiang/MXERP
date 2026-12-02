@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.ExternalLeaveStockOrders;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Commands;
@@ -177,10 +177,10 @@ public sealed class AddExternalLeaveStockOrderCommandHandler : ICommandHandler<A
     public async Task HandleAsync(AddExternalLeaveStockOrderCommand command, CancellationToken cancellationToken = default)
     {
         Store store = await _storeRepository.FindAsync(command.StoreId, true, cancellationToken)
-            ?? throw new ApiException("门店" + command.StoreId + "不存在!");
+            ?? throw new UserFriendlyException("门店" + command.StoreId + "不存在!");
 
         SalesSpu salesSpu = await _salesSpuRepository.FindAsync(command.SalesSpuId, true, cancellationToken)
-            ?? throw new ApiException("销售产品" + command.SalesSpuId + "不存在!");
+            ?? throw new UserFriendlyException("销售产品" + command.SalesSpuId + "不存在!");
 
         ExternalLeaveStockOrder model = await _factory.CreateAsync(
             command.ProductType,

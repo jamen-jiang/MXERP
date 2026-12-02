@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Roles.Queries;
@@ -42,6 +42,6 @@ public sealed class GetRoleByIdQueryHandler : IQueryHandler<GetRoleByIdQuery, Ro
     /// <inheritdoc />
     public async Task<RoleDto> HandleAsync(GetRoleByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new ApiException("角色不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("角色不存在!");
     }
 }

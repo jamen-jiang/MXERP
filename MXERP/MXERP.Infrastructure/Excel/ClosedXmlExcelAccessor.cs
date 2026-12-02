@@ -1,68 +1,101 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using ClosedXML.Excel;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
+using MXERP.Domain.Attributes;
+using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
+using Attribute = MXERP.Domain.Attributes.Attribute;
 
 namespace MXERP.Infrastructure.Excel;
 
 /// <summary>
 /// Excel 读写端口的 ClosedXML 实现: 与 Java 侧 PoiExcelAccessor 的列模型规则一致
-/// <para>列模型按 <see cref="ExcelPropertyAttribute"/> 收集: 有标注用标注, 没标注的公共属性也参与(标题取属性名),
-/// <see cref="ExcelIgnoreAttribute"/> 排除。模板是双行表头(标题 + 列名), 必填列标红。</para>
+/// <para>列模型按 ExcelPropertyAttribute 收集: 有标注用标注, 没标注的公共属性不参与, ExcelIgnoreAttribute 排除。
+/// 模板只有一行表头(取 <see cref="ExcelPropertyAttribute.Name"/>, 为空回退属性名), 表头居中且无底色, 标了 [Required] 的列表头字体标红;
+/// 导入同样按表头名称绑定。读导入文件时注入 <see cref="IAttributeRepository"/>, 把 EAV 属性列按「产品类型 + 属性范围」
+/// 展开进 <see cref="IExcelAttributeRow.Attributes"/>。</para>
 /// </summary>
 [ScopedService]
 public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 {
-    private const string HeaderBackgroundColor = "D9E1F2";
-    private const string RequiredHeaderBackgroundColor = "FFC7CE";
+
+    private readonly IAttributeRepository _attributeRepository;
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="attributeRepository">属性仓储: 读取导入文件 / 导出模板时展开 EAV 属性列</param>
+    public ClosedXmlExcelAccessor(IAttributeRepository attributeRepository)
+    {
+        _attributeRepository = attributeRepository;
+    }
 
     /// <inheritdoc />
-    public List<T> ReadExcel<T>(Stream stream, int headerRowCount)
+    public List<T> ReadExcel<T>(Stream stream)
         where T : new()
     {
-        List<Dictionary<string, object?>> rows = ReadRawExcel(stream, headerRowCount);
-        List<ExcelColumn> columns = BuildColumns(typeof(T));
-        var result = new List<T>(rows.Count);
+        return Bind<T>(ReadRawExcel(stream));
+    }
 
-        foreach (Dictionary<string, object?> row in rows)
+    /// <inheritdoc />
+    public async Task<List<T>> ReadExcelAsync<T>(Stream stream, string? productType, AttributeScopeEnum scope, CancellationToken cancellationToken = default)
+        where T : class, IExcelAttributeRow, new()
+    {
+        List<Dictionary<string, object?>> rows = ReadRawExcel(stream);
+        List<T> items = Bind<T>(rows);
+
+        if (items.Count == 0
+            || string.IsNullOrWhiteSpace(productType)
+            || !Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum parsedType))
         {
-            var item = new T();
+            return items;
+        }
 
-            foreach (ExcelColumn column in columns)
+        List<Attribute> attributes = await _attributeRepository.GetListByProductTypeAndScopeAsync(parsedType.ToString(), scope.ToString(), cancellationToken);
+
+        if (attributes.Count == 0)
+        {
+            return items;
+        }
+
+        List<Attribute> orderedAttributes = [.. attributes.OrderBy(x => x.Sort ?? 0).ThenBy(x => x.Code, StringComparer.Ordinal)];
+
+        for (int index = 0; index < items.Count; index++)
+        {
+            Dictionary<string, object?> row = rows[index];
+
+            foreach (Attribute attribute in orderedAttributes)
             {
-                if (!row.TryGetValue(column.Name, out object? value) || value is null)
+                object? value = NormalizeCellValue(row, HeaderName(attribute));
+
+                if (value is null)
                 {
                     continue;
                 }
 
-                column.SetValue(item, value);
+                items[index].Attributes[attribute.Code] = value;
             }
-
-            result.Add(item);
         }
 
-        return result;
+        return items;
     }
 
     /// <inheritdoc />
-    public List<Dictionary<string, object?>> ReadRawExcel(Stream stream, int headerRowCount = 1)
+    public List<Dictionary<string, object?>> ReadRawExcel(Stream stream)
     {
-        if (headerRowCount < 1)
-        {
-            headerRowCount = 1;
-        }
-
         try
         {
             using var workbook = new XLWorkbook(stream);
             IXLWorksheet sheet = workbook.Worksheets.First();
             List<Dictionary<string, object?>> rows = [];
 
-            // 最后一行表头就是列名(模板的第一行是标题, 第二行才是列名)
-            IXLRow headerRow = sheet.Row(headerRowCount);
+            // 单行表头: 第一行就是列名
+            IXLRow headerRow = sheet.Row(1);
             Dictionary<int, string> headers = [];
 
             foreach (IXLCell cell in headerRow.CellsUsed())
@@ -80,9 +113,9 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
                 return rows;
             }
 
-            int lastRow = sheet.LastRowUsed()?.RowNumber() ?? headerRowCount;
+            int lastRow = sheet.LastRowUsed()?.RowNumber() ?? 1;
 
-            for (int rowNumber = headerRowCount + 1; rowNumber <= lastRow; rowNumber++)
+            for (int rowNumber = 2; rowNumber <= lastRow; rowNumber++)
             {
                 IXLRow row = sheet.Row(rowNumber);
                 Dictionary<string, object?> values = [];
@@ -109,22 +142,105 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 
             return rows;
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"解析 Excel 失败: {exception.Message}");
+            throw new UserFriendlyException($"解析 Excel 失败: {exception.Message}");
         }
     }
 
     /// <inheritdoc />
     public byte[] WriteExcel<T>(IReadOnlyList<T> data)
     {
-        return BuildWorkbook(data, typeof(T), template: false);
+        return BuildWorkbook(data, typeof(T));
     }
 
     /// <inheritdoc />
     public byte[] WriteTemplateExcel<T>()
     {
-        return BuildWorkbook<object>(null, typeof(T), template: true);
+        return BuildTemplate(BuildTemplateColumns(typeof(T)));
+    }
+
+    /// <inheritdoc />
+    public async Task<byte[]> WriteTemplateExcelAsync<T>(string? productType, AttributeScopeEnum scope, CancellationToken cancellationToken = default)
+        where T : class
+    {
+        List<Attribute> attributes = [];
+
+        if (Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum parsedType))
+        {
+            List<Attribute> list = await _attributeRepository.GetListByProductTypeAndScopeAsync(parsedType.ToString(), scope.ToString(), cancellationToken);
+            attributes = [.. list.OrderBy(x => x.Sort ?? 0).ThenBy(x => x.Code, StringComparer.Ordinal)];
+        }
+
+        bool hasAttributes = typeof(IExcelAttributeRow).IsAssignableFrom(typeof(T));
+        List<TemplateColumn> columns = [];
+
+        foreach (PropertyInfo property in typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (hasAttributes && property.Name == nameof(IExcelAttributeRow.Attributes))
+            {
+                columns.AddRange(attributes.Select(x => new TemplateColumn(HeaderName(x), x.IsRequired)));
+                continue;
+            }
+
+            if (!property.CanRead || !property.CanWrite)
+            {
+                continue;
+            }
+
+            if (property.GetCustomAttribute<ExcelIgnoreAttribute>(inherit: true) is not null)
+            {
+                continue;
+            }
+
+            ExcelPropertyAttribute? attribute = property.GetCustomAttribute<ExcelPropertyAttribute>(inherit: true);
+
+            if (attribute is null)
+            {
+                continue;
+            }
+
+            columns.Add(new TemplateColumn(HeaderName(attribute, property), property.GetCustomAttribute<RequiredAttribute>(inherit: true) is not null));
+        }
+
+        return BuildTemplate(columns);
+    }
+
+    private static byte[] BuildTemplate(IReadOnlyList<TemplateColumn> columns)
+    {
+        using var workbook = new XLWorkbook();
+        IXLWorksheet sheet = workbook.Worksheets.Add("Sheet1");
+
+        for (int index = 0; index < columns.Count; index++)
+        {
+            TemplateColumn column = columns[index];
+            int columnNumber = index + 1;
+
+            IXLCell titleCell = sheet.Cell(1, columnNumber);
+            titleCell.Value = column.Title;
+            ApplyHeaderStyle(titleCell, column.Required);
+
+            // 列宽按标题长度估: 一个汉字算 2, 再留 4 个字符余量
+            sheet.Column(columnNumber).Width = Math.Min(60, DisplayWidth(column.Title) + 4);
+        }
+
+        using var buffer = new MemoryStream();
+        workbook.SaveAs(buffer);
+
+        return buffer.ToArray();
+    }
+
+    private static void ApplyHeaderStyle(IXLCell cell, bool required)
+    {
+        cell.Style.Font.Bold = true;
+        cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+        // 必填列的列名标红, 其余列保持默认黑色(表头不再填充底色)
+        if (required)
+        {
+            cell.Style.Font.FontColor = XLColor.Red;
+        }
     }
 
     private static object? ReadCell(IXLCell cell)
@@ -145,14 +261,12 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
         };
     }
 
-    private static byte[] BuildWorkbook<T>(IReadOnlyList<T>? data, Type type, bool template)
+    private static byte[] BuildWorkbook<T>(IReadOnlyList<T>? data, Type type)
     {
         List<ExcelColumn> columns = BuildColumns(type);
 
         using var workbook = new XLWorkbook();
         IXLWorksheet sheet = workbook.Worksheets.Add("Sheet1");
-
-        int headerRowCount = template ? 2 : 1;
 
         for (int index = 0; index < columns.Count; index++)
         {
@@ -161,16 +275,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 
             IXLCell titleCell = sheet.Cell(1, columnNumber);
             titleCell.Value = column.Title;
-            titleCell.Style.Font.Bold = true;
-            titleCell.Style.Fill.BackgroundColor = XLColor.FromHtml(column.Required ? RequiredHeaderBackgroundColor : HeaderBackgroundColor);
-
-            if (template)
-            {
-                IXLCell nameCell = sheet.Cell(2, columnNumber);
-                nameCell.Value = column.Name;
-                nameCell.Style.Font.Bold = true;
-                nameCell.Style.Fill.BackgroundColor = XLColor.FromHtml(HeaderBackgroundColor);
-            }
+            ApplyHeaderStyle(titleCell, column.Required);
 
             // 列宽按标题长度估: 一个汉字算 2, 再留 4 个字符余量
             sheet.Column(columnNumber).Width = Math.Min(60, DisplayWidth(column.Title) + 4);
@@ -181,7 +286,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
             for (int rowIndex = 0; rowIndex < data.Count; rowIndex++)
             {
                 T item = data[rowIndex];
-                int rowNumber = headerRowCount + 1 + rowIndex;
+                int rowNumber = 2 + rowIndex;
 
                 for (int index = 0; index < columns.Count; index++)
                 {
@@ -194,6 +299,8 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 
                     IXLCell cell = sheet.Cell(rowNumber, index + 1);
                     cell.Value = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                 }
             }
         }
@@ -202,6 +309,47 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
         workbook.SaveAs(buffer);
 
         return buffer.ToArray();
+    }
+
+    private static List<T> Bind<T>(List<Dictionary<string, object?>> rows)
+        where T : new()
+    {
+        List<ExcelColumn> columns = BuildColumns(typeof(T));
+        List<T> result = new(rows.Count);
+
+        foreach (Dictionary<string, object?> row in rows)
+        {
+            T item = new();
+
+            foreach (ExcelColumn column in columns)
+            {
+                if (!row.TryGetValue(column.Title, out object? value) || value is null)
+                {
+                    continue;
+                }
+
+                column.SetValue(item, value);
+            }
+
+            result.Add(item);
+        }
+
+        return result;
+    }
+
+    private static object? NormalizeCellValue(Dictionary<string, object?> row, string name)
+    {
+        if (!row.TryGetValue(name, out object? value) || value is null)
+        {
+            return null;
+        }
+
+        if (value is string text)
+        {
+            return string.IsNullOrWhiteSpace(text) ? null : text;
+        }
+
+        return value;
     }
 
     private static int DisplayWidth(string text)
@@ -239,26 +387,56 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
                 continue;
             }
 
-            string name = string.IsNullOrWhiteSpace(attribute.Name) ? ToCamelCase(property.Name) : attribute.Name!;
-            string title = string.IsNullOrWhiteSpace(attribute.Title) ? property.Name : attribute.Title!;
+            string title = HeaderName(attribute, property);
 
-            columns.Add(new ExcelColumn(name, title, attribute.Required, property));
+            columns.Add(new ExcelColumn(title, property.GetCustomAttribute<RequiredAttribute>(inherit: true) is not null, property));
         }
 
         return columns;
     }
 
-    private static string ToCamelCase(string name)
+    private static List<TemplateColumn> BuildTemplateColumns(Type type)
     {
-        if (name.Length == 0)
+        List<TemplateColumn> columns = [];
+
+        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            return name;
+            if (!property.CanRead || !property.CanWrite)
+            {
+                continue;
+            }
+
+            if (property.GetCustomAttribute<ExcelIgnoreAttribute>(inherit: true) is not null)
+            {
+                continue;
+            }
+
+            ExcelPropertyAttribute? attribute = property.GetCustomAttribute<ExcelPropertyAttribute>(inherit: true);
+
+            if (attribute is null)
+            {
+                continue;
+            }
+
+            columns.Add(new TemplateColumn(HeaderName(attribute, property), property.GetCustomAttribute<RequiredAttribute>(inherit: true) is not null));
         }
 
-        return char.ToLowerInvariant(name[0]) + name[1..];
+        return columns;
     }
 
-    private sealed record ExcelColumn(string Name, string Title, bool Required, PropertyInfo Property)
+    private static string HeaderName(ExcelPropertyAttribute attribute, PropertyInfo property)
+    {
+        return string.IsNullOrWhiteSpace(attribute.Name) ? property.Name : attribute.Name!;
+    }
+
+    private static string HeaderName(Attribute attribute)
+    {
+        return string.IsNullOrWhiteSpace(attribute.Name) ? attribute.Code : attribute.Name!;
+    }
+
+    private sealed record TemplateColumn(string Title, bool Required);
+
+    private sealed record ExcelColumn(string Title, bool Required, PropertyInfo Property)
     {
         public object? GetValue(object? instance)
         {
@@ -279,9 +457,9 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
             }
             catch (Exception exception) when (exception is FormatException or InvalidCastException or OverflowException or ArgumentException)
             {
-                // 单元格类型与目标类型对不上时按文本再试一次, 仍失败则保留原值不覆盖
+                // 单元格类型与目标类型对不上时按文本再试一次, 仍失败则抛出可读错误
                 string text = JsonSerializer.Serialize(value);
-                throw new ApiException($"列[{Title}]的值无法转换: {text}");
+                throw new UserFriendlyException($"列[{Title}]的值无法转换: {text}");
             }
         }
     }

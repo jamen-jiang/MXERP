@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Skus.Commands;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Skus.Services;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -116,7 +116,7 @@ public sealed class SkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new ApiException("请选择要启用的Sku");
+            throw new UserFriendlyException("请选择要启用的Sku");
         }
 
         foreach (long id in ids)
@@ -138,7 +138,7 @@ public sealed class SkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new ApiException("请选择要禁用的Sku");
+            throw new UserFriendlyException("请选择要禁用的Sku");
         }
 
         foreach (long id in ids)
@@ -160,7 +160,7 @@ public sealed class SkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的Sku");
+            throw new UserFriendlyException("请选择要删除的Sku");
         }
 
         foreach (long id in ids)
@@ -177,7 +177,7 @@ public sealed class SkuController : ApiControllerBase
     [EndpointSummary("SKU导入模版导出")]
     [HttpPost]
     [OperationLog(false)]
-    public async Task<IActionResult> ExportTemplate([FromBody] ExportSkuImportTemplateQuery query)
+    public async Task<IActionResult> ExportTemplate([FromQuery] ExportSkuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
         Response.Headers.ContentDisposition = file.ContentDisposition;
@@ -194,14 +194,14 @@ public sealed class SkuController : ApiControllerBase
     [Permission("System_Sku_Add", "System_Sku_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _skuService.ImportFileAsync(productType, stream);
+        return await _skuService.ImportFileAsync(productType, stream);
     }
 }

@@ -1,7 +1,7 @@
 using MXERP.Application.PurchaseBatches.Commands;
 using MXERP.Application.PurchaseOrders.Commands;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.PurchaseOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Commands;
@@ -106,7 +106,7 @@ public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommandHandler : ICo
     {
         if (command.Items.Count == 0)
         {
-            throw new ApiException("请选择要生成采购单的采购批次");
+            throw new UserFriendlyException("请选择要生成采购单的采购批次");
         }
 
         List<GeneratePurchaseOrderFromBatchData> datas = command.Items

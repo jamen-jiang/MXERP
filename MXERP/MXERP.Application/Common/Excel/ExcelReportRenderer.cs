@@ -1,7 +1,7 @@
 using System.Collections;
 using ClosedXML.Report;
 using MXERP.Application.Config;
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 
 namespace MXERP.Application.Common.Excel;
 
@@ -38,7 +38,7 @@ public static class ExcelReportRenderer
         string filePath = ResolveTemplatePath(templateName);
         if (!File.Exists(filePath))
         {
-            throw new ApiException($"{templateName} 模板不存在!");
+            throw new UserFriendlyException($"{templateName} 模板不存在!");
         }
 
         try
@@ -56,13 +56,13 @@ public static class ExcelReportRenderer
             template.SaveAs(buffer);
             return buffer.ToArray();
         }
-        catch (ApiException)
+        catch (BusinessException)
         {
             throw;
         }
         catch (Exception exception)
         {
-            throw new ApiException($"{templateName} 模板渲染失败: {exception.Message}");
+            throw new UserFriendlyException($"{templateName} 模板渲染失败: {exception.Message}");
         }
     }
 

@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.SerialNumbers;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.SerialNumbers.Commands;
@@ -47,7 +47,7 @@ public sealed class RemoveSerialNumberCommandHandler : ICommandHandler<RemoveSer
     public async Task HandleAsync(RemoveSerialNumberCommand command, CancellationToken cancellationToken)
     {
         SerialNumber model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"流水号{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"流水号{command.Id}不存在!");
 
         model.Delete();
 

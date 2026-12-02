@@ -1,10 +1,10 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Spus;
 using Snow.EventBus;
+using Snow.Exceptions;
 using Snow.Ftping;
 
 namespace MXERP.Application.Attachments.Events;
@@ -107,7 +107,7 @@ public sealed class AttachmentEventHandler :
             string fileExtend = dotIndex < 0 ? string.Empty : item.Key[dotIndex..];
             if (!AllowedExtensions.Contains(fileExtend))
             {
-                throw new ApiException("文件格式错误");
+                throw new UserFriendlyException("文件格式错误");
             }
 
             var attachment = new Attachment(ownerId, ownerType, fileExtend, item.Value.LongLength);

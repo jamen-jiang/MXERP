@@ -5,9 +5,9 @@ using MXERP.Application.Common.Excel;
 using MXERP.Application.SpuStocks.Queries;
 using MXERP.Common.Compression;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockOrders.Queries;
@@ -138,9 +138,9 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
 
             return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"导出产品用量明细失败: {exception.Message}");
+            throw new UserFriendlyException($"导出产品用量明细失败: {exception.Message}");
         }
     }
 

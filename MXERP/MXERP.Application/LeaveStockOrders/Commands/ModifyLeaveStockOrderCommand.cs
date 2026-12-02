@@ -1,9 +1,9 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.LeaveStockOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockOrders.Commands;
@@ -57,7 +57,7 @@ public sealed class ModifyLeaveStockOrderCommandHandler : ICommandHandler<Modify
     public async Task<string> HandleAsync(ModifyLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
         LeaveStockOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"出库单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"出库单{command.Id}不存在!");
 
         model.Modify(command.BusinessType, command.Remark);
 

@@ -1,5 +1,5 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.LeaveWarehouseOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Commands;
@@ -147,11 +147,11 @@ public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLe
     {
         if (string.IsNullOrWhiteSpace(command.ProductType))
         {
-            throw new ApiException("产品类型不允许为空!");
+            throw new UserFriendlyException("产品类型不允许为空!");
         }
         if (string.IsNullOrWhiteSpace(command.Type))
         {
-            throw new ApiException("类型不允许为空!");
+            throw new UserFriendlyException("类型不允许为空!");
         }
 
         LeaveWarehouseOrder model = await _factory.CreateAsync(

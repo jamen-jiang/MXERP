@@ -2,8 +2,8 @@ using System.Globalization;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Queries;
@@ -83,7 +83,7 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
             if (orders.Count == 0)
             {
-                throw new ApiException("发票不存在!");
+                throw new UserFriendlyException("发票不存在!");
             }
 
             if (query.IsShowTitle ?? false)
@@ -106,9 +106,9 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
             string fileName = "发票列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";
             return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"打包发票 Excel 失败: {exception.Message}");
+            throw new UserFriendlyException($"打包发票 Excel 失败: {exception.Message}");
         }
     }
 }

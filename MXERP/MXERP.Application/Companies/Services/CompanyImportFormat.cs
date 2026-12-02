@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MXERP.Common.Excel;
 
 namespace MXERP.Application.Companies.Services;
@@ -10,7 +11,8 @@ public sealed class CompanyImportFormat
     /// <summary>
     /// 区域
     /// </summary>
-    [ExcelProperty("区域", Required = true)]
+    [ExcelProperty("区域")]
+    [Required]
     public string Region { get; set; } = string.Empty;
 
     /// <summary>
@@ -22,13 +24,15 @@ public sealed class CompanyImportFormat
     /// <summary>
     /// 公司代码
     /// </summary>
-    [ExcelProperty("公司代码", Required = true)]
+    [ExcelProperty("公司代码")]
+    [Required]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 公司名称
     /// </summary>
-    [ExcelProperty("公司名称", Required = true)]
+    [ExcelProperty("公司名称")]
+    [Required]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
@@ -76,7 +80,8 @@ public sealed class CompanyImportFormat
     /// <summary>
     /// 币种代码
     /// </summary>
-    [ExcelProperty("币种代码", Required = true)]
+    [ExcelProperty("币种代码")]
+    [Required]
     public string CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>

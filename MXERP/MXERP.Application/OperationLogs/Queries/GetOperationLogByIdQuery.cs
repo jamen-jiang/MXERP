@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.OperationLogs.Queries;
@@ -43,7 +43,7 @@ public sealed class GetOperationLogByIdQueryHandler : IQueryHandler<GetOperation
     public async Task<OperationLogDto> HandleAsync(GetOperationLogByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("操作日志不存在!");
+            ?? throw new UserFriendlyException("操作日志不存在!");
     }
 }
 

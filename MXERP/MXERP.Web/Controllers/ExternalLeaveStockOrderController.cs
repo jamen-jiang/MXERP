@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.ExternalLeaveStockOrders.Commands;
 using MXERP.Application.ExternalLeaveStockOrders.Queries;
 using MXERP.Application.ExternalLeaveStockOrders.Services;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -110,7 +110,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的外部出库单");
+            throw new UserFriendlyException("请选择要取消的外部出库单");
         }
 
         foreach (long id in ids)
@@ -126,6 +126,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <param name="cancellationToken">取消令牌</param>
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_AddTracking")]
+    [OperationResult]
     [EndpointSummary("外部出库单跟踪添加")]
     [OperationLog]
     public Task AddTracking([FromBody] AddExternalLeaveStockOrderTrackingCommand command, CancellationToken cancellationToken)
@@ -178,15 +179,15 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [Permission("System_ExternalLeaveStockOrder_Import")]
     [EndpointSummary("外部出库单导入")]
     [OperationLog]
-    public async Task Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
 
-        await _externalLeaveStockOrderService.ImportFileAsync(productType, stream, cancellationToken);
+        return await _externalLeaveStockOrderService.ImportFileAsync(productType, stream, cancellationToken);
     }
 }

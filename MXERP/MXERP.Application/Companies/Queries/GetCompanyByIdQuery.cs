@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Companies.Queries;
@@ -43,6 +43,6 @@ public sealed class GetCompanyByIdQueryHandler : IQueryHandler<GetCompanyByIdQue
     public async Task<CompanyDto> HandleAsync(GetCompanyByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("公司不存在!");
+            ?? throw new UserFriendlyException("公司不存在!");
     }
 }

@@ -1,7 +1,6 @@
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using MXERP.Common.Responses;
+using Snow.Json;
 
 namespace MXERP.Web.ExceptionHandling;
 
@@ -14,13 +13,6 @@ namespace MXERP.Web.ExceptionHandling;
 /// </summary>
 public sealed class AuthorizationResponseMiddleware
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-
     private readonly RequestDelegate _next;
 
     /// <summary>
@@ -36,7 +28,8 @@ public sealed class AuthorizationResponseMiddleware
     /// 执行管道并在授权拒绝时改写响应
     /// </summary>
     /// <param name="context">HTTP 上下文</param>
-    public async Task InvokeAsync(HttpContext context)
+    /// <param name="serializer">Snow 的 JSON 序列化器(与其它 JSON 出口共用同一套约定)</param>
+    public async Task InvokeAsync(HttpContext context, ISnowJsonSerializer serializer)
     {
         await _next(context);
 
@@ -50,7 +43,7 @@ public sealed class AuthorizationResponseMiddleware
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = "application/json; charset=utf-8";
 
-        IApiDto response = ApiDto.Error(ApiStatus.Forbidden, "没有访问权限");
-        await context.Response.WriteAsync(JsonSerializer.Serialize(response, SerializerOptions), context.RequestAborted);
+        ApiDto<object> response = ApiDto.Error(StatusCodes.Status403Forbidden, "没有访问权限");
+        await context.Response.WriteAsync(serializer.Serialize(response), context.RequestAborted);
     }
 }

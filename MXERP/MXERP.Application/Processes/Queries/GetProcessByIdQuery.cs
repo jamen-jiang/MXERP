@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Processes.Queries;
@@ -43,6 +43,6 @@ public sealed class GetProcessByIdQueryHandler : IQueryHandler<GetProcessByIdQue
     public async Task<ProcessDto> HandleAsync(GetProcessByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("工序不存在!");
+            ?? throw new UserFriendlyException("工序不存在!");
     }
 }

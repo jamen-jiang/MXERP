@@ -1,6 +1,6 @@
 using MXERP.Application.Common.Commands;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.PurchaseBatches;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
@@ -74,7 +74,7 @@ public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommandHand
 
         if (model is null)
         {
-            throw new ApiException($"申购单:{command.PurchaseRequisitionOrderId}没有可生成的采购计划!");
+            throw new UserFriendlyException($"申购单:{command.PurchaseRequisitionOrderId}没有可生成的采购计划!");
         }
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

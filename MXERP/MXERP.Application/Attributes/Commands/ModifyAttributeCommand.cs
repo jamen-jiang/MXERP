@@ -1,8 +1,8 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Attributes.Commands;
@@ -68,7 +68,7 @@ public sealed class ModifyAttributeCommandHandler : ICommandHandler<ModifyAttrib
     {
         // Snow 的 FindAsync 不 Include 导航: 同步子集合必须拿到库里的现有项, 否则会把已有项当成新项重复插入
         AttributeEntity model = await _repository.GetWithItemsAsync(command.Id, cancellationToken)
-            ?? throw new ApiException("属性" + command.Id + "不存在!");
+            ?? throw new UserFriendlyException("属性" + command.Id + "不存在!");
 
         // 主字段修改(code 不在其中)
         model.Modify(command.Name, command.InputType, command.IsRequired, command.IsFilter, command.Sort, command.Remark);

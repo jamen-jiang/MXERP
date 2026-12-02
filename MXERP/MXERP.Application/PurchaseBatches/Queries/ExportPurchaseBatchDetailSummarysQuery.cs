@@ -4,9 +4,9 @@ using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Queries;
@@ -126,9 +126,9 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
 
             return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
-        catch (Exception exception) when (exception is not ApiException)
+        catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new ApiException($"导出采购批次明细汇总失败: {exception.Message}");
+            throw new UserFriendlyException($"导出采购批次明细汇总失败: {exception.Message}");
         }
     }
 

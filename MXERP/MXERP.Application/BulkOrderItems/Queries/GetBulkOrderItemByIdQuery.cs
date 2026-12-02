@@ -1,4 +1,4 @@
-using MXERP.Common.Exceptions;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Queries;
@@ -50,6 +50,6 @@ public sealed class GetBulkOrderItemByIdQueryHandler : IQueryHandler<GetBulkOrde
     public async Task<BulkOrderItemViewResponse> HandleAsync(GetBulkOrderItemByIdQuery query, CancellationToken cancellationToken)
     {
         return await _bulkOrderItemQueryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new ApiException("批量订单项不存在!");
+            ?? throw new UserFriendlyException("批量订单项不存在!");
     }
 }

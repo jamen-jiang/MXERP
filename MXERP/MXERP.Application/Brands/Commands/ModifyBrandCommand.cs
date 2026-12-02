@@ -1,7 +1,7 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Brands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Brands.Commands;
@@ -53,7 +53,7 @@ public sealed class ModifyBrandCommandHandler : ICommandHandler<ModifyBrandComma
     public async Task<long> HandleAsync(ModifyBrandCommand command, CancellationToken cancellationToken)
     {
         Brand brand = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new ApiException("品牌不存在");
+            ?? throw new UserFriendlyException("品牌不存在");
 
         brand.Modify(command.Code, command.Name, command.Remark);
         await _repository.UpdateAsync(brand, autoSave: true, cancellationToken: cancellationToken);

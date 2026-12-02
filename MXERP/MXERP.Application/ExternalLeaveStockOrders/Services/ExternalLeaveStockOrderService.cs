@@ -1,10 +1,12 @@
 using System.Text;
 using MXERP.Application.ExternalLeaveStockOrders.Commands;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
+using Snow.Exceptions;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Services;
 
@@ -12,20 +14,15 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Services;
 /// 外部出库单应用服务(对应 Java ExternalLeaveStockOrderService)
 /// </summary>
 /// <remarks>
-/// 导入用双行表头, 逐行发送 ImportExternalLeaveStockOrderCommand, 汇总成功/失败信息后一次性提示。
+/// 导入用单行表头, 逐行发送 ImportExternalLeaveStockOrderCommand, 汇总成功/失败信息后一次性提示。
 /// </remarks>
 [ScopedService]
 public sealed class ExternalLeaveStockOrderService
 {
     /// <summary>
-    /// 表头行数
-    /// </summary>
-    public const int HeaderRowCount = 2;
-
-    /// <summary>
     /// 首个数据行号
     /// </summary>
-    public const int FirstDataRowNumber = 3;
+    public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
     private readonly IExcelAccessor _excelAccessor;
@@ -47,16 +44,16 @@ public sealed class ExternalLeaveStockOrderService
     /// <param name="productType">产品类型</param>
     /// <param name="stream">导入文件流</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ImportFileAsync(string? productType, Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(string? productType, Stream stream, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new ApiException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<ExternalLeaveStockOrderImportFormat> rows = _excelAccessor.ReadExcel<ExternalLeaveStockOrderImportFormat>(stream, HeaderRowCount);
+        List<ExternalLeaveStockOrderImportFormat> rows = _excelAccessor.ReadExcel<ExternalLeaveStockOrderImportFormat>(stream);
 
-        StringBuilder message = new();
+        List<OperationResultDto> results = [];
         int rowNumber = FirstDataRowNumber;
 
         foreach (ExternalLeaveStockOrderImportFormat row in rows)
@@ -91,20 +88,17 @@ public sealed class ExternalLeaveStockOrderService
                         row.Remark),
                     cancellationToken);
 
-                message.Append("第" + rowNumber + "行:导入成功!\n");
+                results.Add(OperationResultDto.Success("第" + rowNumber + "行:导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                message.Append("第" + rowNumber + "行:" + exception.Message + "\n");
+                results.Add(OperationResultDto.Failure("第" + rowNumber + "行:" + exception.Message));
             }
 
             rowNumber++;
         }
 
-        if (message.Length > 0)
-        {
-            throw new ApiException(ApiStatus.AppShowTip, message.ToString().TrimEnd());
-        }
+        return results;
     }
 
     /// <summary>

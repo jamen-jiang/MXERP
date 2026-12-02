@@ -1,7 +1,6 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Application.PurchaseRequisitionOrders.Commands;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -128,7 +128,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要提交的申购单");
+            throw new UserFriendlyException("请选择要提交的申购单");
         }
 
         foreach (long id in ids)
@@ -151,7 +151,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要取消的申购单");
+            throw new UserFriendlyException("请选择要取消的申购单");
         }
 
         foreach (long id in ids)
@@ -173,7 +173,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要审核的申购单");
+            throw new UserFriendlyException("请选择要审核的申购单");
         }
 
         foreach (long id in ids)
@@ -195,7 +195,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要自动分配的申购单");
+            throw new UserFriendlyException("请选择要自动分配的申购单");
         }
 
         foreach (long id in ids)
@@ -217,7 +217,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要全部定制的申购单");
+            throw new UserFriendlyException("请选择要全部定制的申购单");
         }
 
         foreach (long id in ids)

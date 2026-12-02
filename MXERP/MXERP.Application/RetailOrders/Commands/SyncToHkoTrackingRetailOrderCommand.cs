@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.RetailOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Commands;
@@ -48,7 +48,7 @@ public sealed class SyncToHkoTrackingRetailOrderCommandHandler : ICommandHandler
     public async Task HandleAsync(SyncToHkoTrackingRetailOrderCommand command, CancellationToken cancellationToken = default)
     {
         RetailOrder model = await _retailOrderRepository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new ApiException($"散镜订单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"散镜订单{command.Id}不存在!");
         model.SyncHkoTracking();
         await _retailOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

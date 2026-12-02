@@ -1,7 +1,6 @@
 using System.Globalization;
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
@@ -10,6 +9,7 @@ using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Application.BulkOrders.Services.Parsers;
 
@@ -62,13 +62,13 @@ public sealed class SmdFormat1Parser
             {
                 orders.Add(ParseSheet(sheet, defaultDiameter));
             }
-            catch (ApiException)
+            catch (BusinessException)
             {
                 throw;
             }
             catch (Exception ex)
             {
-                throw new ApiException("文件名" + filename + "工作表" + sheet.Name + ":" + ex.Message);
+                throw new UserFriendlyException("文件名" + filename + "工作表" + sheet.Name + ":" + ex.Message);
             }
         }
 
@@ -87,7 +87,7 @@ public sealed class SmdFormat1Parser
         string customerCode = AfterColon(sheet.Cell(5, 1));
         if (string.IsNullOrWhiteSpace(customerCode))
         {
-            throw new ApiException("客戶代碼不允许为空!");
+            throw new UserFriendlyException("客戶代碼不允许为空!");
         }
 
         string customerOrderNumber = AfterColon(sheet.Cell(4, 1));
@@ -114,7 +114,7 @@ public sealed class SmdFormat1Parser
         Store? store = Await(_storeRepository.GetByCodeAsync(customerCode));
         if (store is null)
         {
-            throw new ApiException("门店" + customerCode + "不存在!");
+            throw new UserFriendlyException("门店" + customerCode + "不存在!");
         }
 
         long storeId = store.Id;
@@ -124,7 +124,7 @@ public sealed class SmdFormat1Parser
         SalesSpu? salesSpu = Await(_salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode));
         if (salesSpu is null)
         {
-            throw new ApiException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
         }
 
         CustomerSpu? customerSpu = null;
@@ -160,7 +160,7 @@ public sealed class SmdFormat1Parser
 
                 if (qtyStr.Contains('.'))
                 {
-                    throw new ApiException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
+                    throw new UserFriendlyException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
                 }
 
                 // SMD 格式 SPH/CYL 已是整数(单位: 度 ×100)
@@ -185,7 +185,7 @@ public sealed class SmdFormat1Parser
                 SalesSku? salesSku = Await(_salesSkuRepository.GetByAttributesSignatureAsync(signature));
                 if (salesSku is null)
                 {
-                    throw new ApiException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
+                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
                 }
 
                 skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));

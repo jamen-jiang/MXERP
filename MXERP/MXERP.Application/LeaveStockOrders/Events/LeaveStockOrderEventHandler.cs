@@ -1,9 +1,9 @@
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockOrders;
 using Snow.DistributedLocking;
 using Snow.EventBus;
+using Snow.Exceptions;
 using Snow.Security.Users;
 
 namespace MXERP.Application.LeaveStockOrders.Events;
@@ -77,7 +77,7 @@ public sealed class LeaveStockOrderEventHandler :
         long leaveStockOrderId = @event.LeaveStockOrder.Id;
 
         LeaveStockOrder model = await _leaveStockOrderRepository.FindAsync(leaveStockOrderId, true, cancellationToken)
-            ?? throw new ApiException($"出库单{leaveStockOrderId}不存在!");
+            ?? throw new UserFriendlyException($"出库单{leaveStockOrderId}不存在!");
 
         // 非红冲单(没有原单)无需回写
         if (model.OriginalId is null)
@@ -90,16 +90,16 @@ public sealed class LeaveStockOrderEventHandler :
         await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(
             $"{EntityConst.LeaveStockOrder}:{originalId}",
             cancellationToken: cancellationToken)
-            ?? throw new ApiException($"出库单{originalId}加锁失败!");
+            ?? throw new UserFriendlyException($"出库单{originalId}加锁失败!");
 
         LeaveStockOrder original = await _leaveStockOrderRepository.FindAsync(originalId, true, cancellationToken)
-            ?? throw new ApiException($"原出库单{originalId}不存在!");
+            ?? throw new UserFriendlyException($"原出库单{originalId}不存在!");
 
         foreach (LeaveStockOrderItem item in model.LeaveStockOrderItems)
         {
             if (item.OriginalId is null)
             {
-                throw new ApiException($"出库单项{item.Id}原出库单项Id不存在!");
+                throw new UserFriendlyException($"出库单项{item.Id}原出库单项Id不存在!");
             }
 
             original.UpdateReversalQty(item.OriginalId.Value, Math.Abs(item.Qty));

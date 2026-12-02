@@ -85,12 +85,12 @@ public sealed class WorkQueryService : IWorkQueryService
                 CurrentTaskAssigner = x.CurrentTaskAssigner,
                 Status = x.Status,
                 FinishedTime = x.FinishedTime,
-                CreatedBy = x.CreatorId,
-                CreatedByName = x.Creator,
-                CreatedOn = x.CreationTime,
-                UpdatedBy = x.LastModifierId,
-                UpdatedByName = x.LastModifier,
-                UpdatedOn = x.LastModificationTime,
+                CreatorId = x.CreatorId,
+                Creator = x.Creator,
+                CreationTime = x.CreationTime,
+                LastModifierId = x.LastModifierId,
+                LastModifier = x.LastModifier,
+                LastModificationTime = x.LastModificationTime,
             })
             .ToListAsync(cancellationToken);
 

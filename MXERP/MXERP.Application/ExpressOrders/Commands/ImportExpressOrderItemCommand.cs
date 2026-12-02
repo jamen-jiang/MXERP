@@ -1,5 +1,5 @@
-using MXERP.Common.Exceptions;
 using MXERP.Domain.ExpressOrders;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExpressOrders.Commands;
@@ -55,7 +55,7 @@ public sealed class ImportExpressOrderItemCommandHandler : ICommandHandler<Impor
             ExpressOrder? model = await _repository.GetWithItemsByNumberAsync(item.ExpressOrderNumber, cancellationToken);
             if (model is null)
             {
-                throw new ApiException("快递单" + item.ExpressOrderNumber + "不存在!");
+                throw new UserFriendlyException("快递单" + item.ExpressOrderNumber + "不存在!");
             }
 
             model.AddOrModifyItem(item.Grid, item.OrderNumber, item.CustomerPONumber, item.LensName, item.Qty);

@@ -1,10 +1,10 @@
 using MXERP.Application.Security;
 using MXERP.Application.SignEntry.Queries;
-using MXERP.Common.Exceptions;
 using System.Security.Claims;
 using MXERP.Domain.Users;
 using Snow.AspNetCore.Authentication;
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Security.Claims;
 
 namespace MXERP.Infrastructure.Security;
@@ -56,7 +56,7 @@ public class SignEntryTokenIssuer : ISignEntryTokenIssuer
         // 账号不存在与密码错误用同一句提示, 避免被用来枚举账号(对齐 Java)
         if (user is null || !string.Equals(password, user.Password, StringComparison.Ordinal))
         {
-            throw new ApiException("账号或密码错误");
+            throw new UserFriendlyException("账号或密码错误");
         }
 
         return await IssueTokensAsync(user, cancellationToken);

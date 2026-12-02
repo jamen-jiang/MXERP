@@ -6,9 +6,9 @@ using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
 using MXERP.Common.Excel;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Basics.Queries;
@@ -77,7 +77,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     {
         if (query.SkuInfos.Count == 0)
         {
-            throw new ApiException("SKU 信息列表不允许为空!");
+            throw new UserFriendlyException("SKU 信息列表不允许为空!");
         }
 
         byte[] buffer = string.Equals(query.ProductType, nameof(ProductTypeEnum.SemiProduct), StringComparison.Ordinal)

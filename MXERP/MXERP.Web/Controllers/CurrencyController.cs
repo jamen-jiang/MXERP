@@ -2,7 +2,6 @@ using MXERP.Application.Currencies.Commands;
 using MXERP.Application.Currencies.Queries;
 using MXERP.Application.Currencies.Services;
 using MXERP.Common.Consts;
-using MXERP.Common.Exceptions;
 using MXERP.Common.Responses;
 using MXERP.Web.Filters;
 using Microsoft.AspNetCore.Http;
@@ -11,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
+using Snow.Exceptions;
 
 namespace MXERP.Web.Controllers;
 
@@ -122,7 +122,7 @@ public sealed class CurrencyController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new ApiException("请选择要删除的币种");
+            throw new UserFriendlyException("请选择要删除的币种");
         }
 
         foreach (long id in ids)
@@ -157,14 +157,14 @@ public sealed class CurrencyController : ApiControllerBase
     [CacheEvict(CacheConst.Currencies)]
     [HttpPost]
     [OperationLog]
-    public async Task Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new ApiException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        await _currencyService.ImportFileAsync(stream);
+        return await _currencyService.ImportFileAsync(stream);
     }
 }
