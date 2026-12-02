@@ -1,7 +1,7 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockOrders;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Security.Users;
@@ -24,7 +24,7 @@ public sealed class LeaveStockOrderEventHandler :
 {
     private readonly ILeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
@@ -32,17 +32,17 @@ public sealed class LeaveStockOrderEventHandler :
     /// </summary>
     /// <param name="domainService">出库单领域服务</param>
     /// <param name="leaveStockOrderRepository">出库单仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     /// <param name="currentUser">当前用户</param>
     public LeaveStockOrderEventHandler(
         ILeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository leaveStockOrderRepository,
-        IDistributedLock distributedLock,
+        DistributedLockManager distributedLockManager,
         ICurrentUser currentUser)
     {
         _domainService = domainService;
         _leaveStockOrderRepository = leaveStockOrderRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
         _currentUser = currentUser;
     }
 
@@ -87,24 +87,25 @@ public sealed class LeaveStockOrderEventHandler :
 
         long originalId = model.OriginalId.Value;
 
-        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(
+        await _distributedLockManager.ExecuteAsync(
             $"{EntityConst.LeaveStockOrder}:{originalId}",
-            cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"出库单{originalId}加锁失败!");
-
-        LeaveStockOrder original = await _leaveStockOrderRepository.FindAsync(originalId, true, cancellationToken)
-            ?? throw new UserFriendlyException($"原出库单{originalId}不存在!");
-
-        foreach (LeaveStockOrderItem item in model.LeaveStockOrderItems)
-        {
-            if (item.OriginalId is null)
+            async () =>
             {
-                throw new UserFriendlyException($"出库单项{item.Id}原出库单项Id不存在!");
-            }
+                LeaveStockOrder original = await _leaveStockOrderRepository.FindAsync(originalId, true, cancellationToken)
+                    ?? throw new UserFriendlyException($"原出库单{originalId}不存在!");
 
-            original.UpdateReversalQty(item.OriginalId.Value, Math.Abs(item.Qty));
-        }
+                foreach (LeaveStockOrderItem item in model.LeaveStockOrderItems)
+                {
+                    if (item.OriginalId is null)
+                    {
+                        throw new UserFriendlyException($"出库单项{item.Id}原出库单项Id不存在!");
+                    }
 
-        await _leaveStockOrderRepository.UpdateAsync(original, autoSave: true, cancellationToken);
+                    original.UpdateReversalQty(item.OriginalId.Value, Math.Abs(item.Qty));
+                }
+
+                await _leaveStockOrderRepository.UpdateAsync(original, autoSave: true, cancellationToken);
+            },
+            cancellationToken: cancellationToken);
     }
 }

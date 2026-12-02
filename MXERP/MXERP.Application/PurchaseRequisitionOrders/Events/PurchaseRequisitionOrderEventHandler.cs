@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
@@ -6,7 +7,6 @@ using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using MXERP.Domain.Works;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -35,7 +35,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
     private readonly IPurchaseRequisitionOrderRepository _purchaseRequisitionOrderRepository;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -43,17 +43,17 @@ public sealed class PurchaseRequisitionOrderEventHandler :
     /// <param name="purchaseRequisitionOrderRepository">申购单仓储</param>
     /// <param name="leaveStockOrderRepository">出库单仓储</param>
     /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     public PurchaseRequisitionOrderEventHandler(
         IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        IDistributedLock distributedLock)
+        DistributedLockManager distributedLockManager)
     {
         _purchaseRequisitionOrderRepository = purchaseRequisitionOrderRepository;
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _leaveStockBatchRepository = leaveStockBatchRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
     }
 
     /// <summary>
@@ -191,20 +191,21 @@ public sealed class PurchaseRequisitionOrderEventHandler :
 
                 long purchaseRequisitionOrderId = leaveStockBatch.RelationId;
 
-                await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(
+                await _distributedLockManager.ExecuteAsync(
                     $"{EntityConst.PurchaseRequisitionOrder}:{purchaseRequisitionOrderId}",
-                    cancellationToken: cancellationToken)
-                    ?? throw new UserFriendlyException($"申购单{purchaseRequisitionOrderId}加锁失败!");
+                    async () =>
+                    {
+                        if (!purchaseRequisitionOrders.TryGetValue(purchaseRequisitionOrderId, out PurchaseRequisitionOrder? purchaseRequisitionOrder))
+                        {
+                            purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.GetByIdAsync(purchaseRequisitionOrderId, cancellationToken)
+                                ?? throw new UserFriendlyException($"申购单{purchaseRequisitionOrderId}不存在!");
 
-                if (!purchaseRequisitionOrders.TryGetValue(purchaseRequisitionOrderId, out PurchaseRequisitionOrder? purchaseRequisitionOrder))
-                {
-                    purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.GetByIdAsync(purchaseRequisitionOrderId, cancellationToken)
-                        ?? throw new UserFriendlyException($"申购单{purchaseRequisitionOrderId}不存在!");
+                            purchaseRequisitionOrders[purchaseRequisitionOrderId] = purchaseRequisitionOrder;
+                        }
 
-                    purchaseRequisitionOrders[purchaseRequisitionOrderId] = purchaseRequisitionOrder;
-                }
-
-                purchaseRequisitionOrder.AddItemLeaveStockQty(leaveStockBatchItem.RelationItemId, relation.Qty);
+                        purchaseRequisitionOrder.AddItemLeaveStockQty(leaveStockBatchItem.RelationItemId, relation.Qty);
+                    },
+                    cancellationToken: cancellationToken);
             }
         }
 

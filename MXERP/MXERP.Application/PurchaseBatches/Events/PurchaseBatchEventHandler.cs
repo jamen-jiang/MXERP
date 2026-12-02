@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
@@ -5,7 +6,6 @@ using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.PurchaseBatches;
 using MXERP.Domain.PurchaseOrders;
 using MXERP.Domain.PurchaseRequisitionOrders;
-using Snow.DistributedLocking;
 using Snow.Domain.Repositories;
 using Snow.EventBus;
 using Snow.Exceptions;
@@ -29,7 +29,7 @@ public sealed class PurchaseBatchEventHandler :
     private readonly IPurchaseBatchDomainService _purchaseBatchDomainService;
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;
     private readonly IReadOnlyRepository<PurchaseOrder> _purchaseOrderRepository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -37,17 +37,17 @@ public sealed class PurchaseBatchEventHandler :
     /// <param name="purchaseBatchDomainService">采购批次领域服务</param>
     /// <param name="purchaseBatchRepository">采购批次仓储</param>
     /// <param name="purchaseOrderRepository">采购单仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     public PurchaseBatchEventHandler(
         IPurchaseBatchDomainService purchaseBatchDomainService,
         IPurchaseBatchRepository purchaseBatchRepository,
         IReadOnlyRepository<PurchaseOrder> purchaseOrderRepository,
-        IDistributedLock distributedLock)
+        DistributedLockManager distributedLockManager)
     {
         _purchaseBatchDomainService = purchaseBatchDomainService;
         _purchaseBatchRepository = purchaseBatchRepository;
         _purchaseOrderRepository = purchaseOrderRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
     }
 
     /// <summary>
@@ -140,19 +140,21 @@ public sealed class PurchaseBatchEventHandler :
             {
                 long purchaseBatchId = relation.RelationId;
 
-                await using IDistributedLockHandle handle = await _distributedLock
-                    .TryAcquireAsync($"{EntityConst.PurchaseBatch}:{purchaseBatchId}", cancellationToken: cancellationToken)
-                    ?? throw new UserFriendlyException($"采购批次{purchaseBatchId}加锁失败!");
+                await _distributedLockManager.ExecuteAsync(
+                    $"{EntityConst.PurchaseBatch}:{purchaseBatchId}",
+                    async () =>
+                    {
+                        if (!cache.TryGetValue(purchaseBatchId, out PurchaseBatch? purchaseBatch))
+                        {
+                            purchaseBatch = await _purchaseBatchRepository.FindAsync(purchaseBatchId, true, cancellationToken)
+                                ?? throw new UserFriendlyException($"采购批次{purchaseBatchId}不存在!");
 
-                if (!cache.TryGetValue(purchaseBatchId, out PurchaseBatch? purchaseBatch))
-                {
-                    purchaseBatch = await _purchaseBatchRepository.FindAsync(purchaseBatchId, true, cancellationToken)
-                        ?? throw new UserFriendlyException($"采购批次{purchaseBatchId}不存在!");
+                            cache[purchaseBatchId] = purchaseBatch;
+                        }
 
-                    cache[purchaseBatchId] = purchaseBatch;
-                }
-
-                purchaseBatch.UpdatePurchaseQty(relation.RelationItemId, sign * relation.Qty);
+                        purchaseBatch.UpdatePurchaseQty(relation.RelationItemId, sign * relation.Qty);
+                    },
+                    cancellationToken: cancellationToken);
             }
         }
 

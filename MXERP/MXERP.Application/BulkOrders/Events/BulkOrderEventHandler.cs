@@ -6,7 +6,6 @@ using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -41,7 +40,7 @@ public sealed class BulkOrderEventHandler :
     /// <summary>
     /// 分布式锁
     /// </summary>
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器注入
@@ -49,17 +48,17 @@ public sealed class BulkOrderEventHandler :
     /// <param name="bulkOrderRepository">批量订单仓储</param>
     /// <param name="leaveStockOrderRepository">出库单仓储</param>
     /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     public BulkOrderEventHandler(
         IBulkOrderRepository bulkOrderRepository,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        IDistributedLock distributedLock)
+        DistributedLockManager distributedLockManager)
     {
         _bulkOrderRepository = bulkOrderRepository;
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _leaveStockBatchRepository = leaveStockBatchRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
     }
 
     /// <summary>
@@ -138,22 +137,25 @@ public sealed class BulkOrderEventHandler :
                 }
 
                 long bulkOrderId = leaveStockBatch.RelationId;
-                string lockName = $"{EntityConst.BulkOrder}:{bulkOrderId}";
-                await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(lockName, cancellationToken: cancellationToken)
-                    ?? throw new UserFriendlyException($"批量订单{bulkOrderId}加锁失败!");
 
-                if (!dict.TryGetValue(bulkOrderId, out BulkOrder? model))
-                {
-                    model = await _bulkOrderRepository.FindAsync(bulkOrderId, includeDetails: false, cancellationToken);
-                    if (model is null)
+                await _distributedLockManager.ExecuteAsync(
+                    $"{EntityConst.BulkOrder}:{bulkOrderId}",
+                    async () =>
                     {
-                        throw new UserFriendlyException($"批量订单{bulkOrderId}不存在!");
-                    }
+                        if (!dict.TryGetValue(bulkOrderId, out BulkOrder? model))
+                        {
+                            model = await _bulkOrderRepository.FindAsync(bulkOrderId, includeDetails: false, cancellationToken);
+                            if (model is null)
+                            {
+                                throw new UserFriendlyException($"批量订单{bulkOrderId}不存在!");
+                            }
 
-                    dict[bulkOrderId] = model;
-                }
+                            dict[bulkOrderId] = model;
+                        }
 
-                model.UpdateLeaveStockQty(relation.Qty);
+                        model.UpdateLeaveStockQty(relation.Qty);
+                    },
+                    cancellationToken: cancellationToken);
             }
         }
 

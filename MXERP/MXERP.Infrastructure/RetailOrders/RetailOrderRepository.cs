@@ -77,6 +77,6 @@ public class RetailOrderRepository : EfCoreRepository<MXERPDbContext, RetailOrde
     /// <inheritdoc />
     public async Task<List<RetailOrderTracking>> GetUnsyncedTrackingListAsync(int limit, CancellationToken cancellationToken = default)
     {
-        return await (await GetDbContextCoreAsync()).Set<RetailOrderTracking>().Where(x => !x.IsSyncHkoTracking).Take(limit).ToListAsync(cancellationToken);
+        return await (await GetDbContextAsync()).Set<RetailOrderTracking>().Where(x => !x.IsSyncHkoTracking).Take(limit).ToListAsync(cancellationToken);
     }
 }

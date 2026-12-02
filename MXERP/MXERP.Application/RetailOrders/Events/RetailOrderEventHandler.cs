@@ -1,9 +1,9 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.RetailOrders;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
@@ -19,7 +19,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
     private readonly IReadOnlyRepository<LeaveStockBatchItem> _leaveStockBatchItemRepository;
     private readonly IRetailOrderRepository _retailOrderRepository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -28,19 +28,19 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
     /// <param name="leaveStockBatchRepository">出库批次仓储</param>
     /// <param name="leaveStockBatchItemRepository">出库批次项仓储</param>
     /// <param name="retailOrderRepository">散镜订单仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     public RetailOrderEventHandler(
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
         IReadOnlyRepository<LeaveStockBatchItem> leaveStockBatchItemRepository,
         IRetailOrderRepository retailOrderRepository,
-        IDistributedLock distributedLock)
+        DistributedLockManager distributedLockManager)
     {
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _leaveStockBatchRepository = leaveStockBatchRepository;
         _leaveStockBatchItemRepository = leaveStockBatchItemRepository;
         _retailOrderRepository = retailOrderRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
     }
 
     /// <summary>
@@ -89,28 +89,30 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
 
                 long retailOrderId = leaveStockBatch.RelationId;
                 long retailOrderItemId = batchItem.RelationItemId;
-                string lockName = $"{EntityConst.RetailOrder}:{retailOrderId}";
-                await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(lockName, cancellationToken: cancellationToken)
-                    ?? throw new UserFriendlyException($"散镜订单{retailOrderId}加锁失败!");
-
-                if (!dict.TryGetValue(retailOrderId, out RetailOrder? model))
-                {
-                    model = await _retailOrderRepository.GetWithDetailsAsync(retailOrderId, cancellationToken);
-                    if (model is null)
+                await _distributedLockManager.ExecuteAsync(
+                    $"{EntityConst.RetailOrder}:{retailOrderId}",
+                    async () =>
                     {
-                        throw new UserFriendlyException($"散镜订单{retailOrderId}不存在!");
-                    }
+                        if (!dict.TryGetValue(retailOrderId, out RetailOrder? model))
+                        {
+                            model = await _retailOrderRepository.GetWithDetailsAsync(retailOrderId, cancellationToken);
+                            if (model is null)
+                            {
+                                throw new UserFriendlyException($"散镜订单{retailOrderId}不存在!");
+                            }
 
-                    dict[retailOrderId] = model;
-                }
+                            dict[retailOrderId] = model;
+                        }
 
-                RetailOrderItem? retailOrderItem = model.RetailOrderItems.FirstOrDefault(x => x.Id == retailOrderItemId);
-                if (retailOrderItem is null)
-                {
-                    throw new UserFriendlyException($"散镜订单项{retailOrderItemId}不存在!");
-                }
+                        RetailOrderItem? retailOrderItem = model.RetailOrderItems.FirstOrDefault(x => x.Id == retailOrderItemId);
+                        if (retailOrderItem is null)
+                        {
+                            throw new UserFriendlyException($"散镜订单项{retailOrderItemId}不存在!");
+                        }
 
-                model.UpdateLeaveStockQty(retailOrderItemId, relation.Qty);
+                        model.UpdateLeaveStockQty(retailOrderItemId, relation.Qty);
+                    },
+                    cancellationToken: cancellationToken);
             }
         }
 

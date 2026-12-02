@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
@@ -8,7 +9,6 @@ using MXERP.Domain.LeaveWarehouseOrders;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Skus;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Security.Users;
@@ -32,7 +32,7 @@ public sealed class LeaveStockBatchEventHandler :
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly ISkuRepository _skuRepository;
     private readonly ICurrentUser _currentUser;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -43,7 +43,7 @@ public sealed class LeaveStockBatchEventHandler :
     /// <param name="leaveStockOrderRepository">出库单仓储</param>
     /// <param name="skuRepository">Sku仓储</param>
     /// <param name="currentUser">当前用户</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     public LeaveStockBatchEventHandler(
         ILeaveStockBatchRepository leaveStockBatchRepository,
         ILeaveStockBatchFactory leaveStockBatchFactory,
@@ -51,7 +51,7 @@ public sealed class LeaveStockBatchEventHandler :
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ISkuRepository skuRepository,
         ICurrentUser currentUser,
-        IDistributedLock distributedLock)
+        DistributedLockManager distributedLockManager)
     {
         _leaveStockBatchRepository = leaveStockBatchRepository;
         _leaveStockBatchFactory = leaveStockBatchFactory;
@@ -59,7 +59,7 @@ public sealed class LeaveStockBatchEventHandler :
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _skuRepository = skuRepository;
         _currentUser = currentUser;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
     }
 
     /// <summary>
@@ -178,14 +178,20 @@ public sealed class LeaveStockBatchEventHandler :
             foreach (LeaveStockOrderRelation relation in relations)
             {
                 long leaveStockBatchId = relation.RelationId;
-                await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(EntityConst.LeaveStockBatch + ":" + leaveStockBatchId, cancellationToken: cancellationToken) ?? throw new UserFriendlyException("出库批次" + leaveStockBatchId + "加锁失败!");
-                if (!dict.TryGetValue(leaveStockBatchId, out LeaveStockBatch? leaveStockBatch))
-                {
-                    leaveStockBatch = await _leaveStockBatchRepository.FindAsync(leaveStockBatchId, true, cancellationToken) ?? throw new UserFriendlyException("出库批次" + leaveStockBatchId + "不存在!");
-                    dict[leaveStockBatchId] = leaveStockBatch;
-                }
 
-                await _leaveStockBatchDomainService.UpdateLeaveStockQtyAsync(leaveStockBatch, relation.RelationItemId, relation.Qty, _currentUser.GetId(), _currentUser.Name ?? string.Empty, cancellationToken);
+                await _distributedLockManager.ExecuteAsync(
+                    EntityConst.LeaveStockBatch + ":" + leaveStockBatchId,
+                    async () =>
+                    {
+                        if (!dict.TryGetValue(leaveStockBatchId, out LeaveStockBatch? leaveStockBatch))
+                        {
+                            leaveStockBatch = await _leaveStockBatchRepository.FindAsync(leaveStockBatchId, true, cancellationToken) ?? throw new UserFriendlyException("出库批次" + leaveStockBatchId + "不存在!");
+                            dict[leaveStockBatchId] = leaveStockBatch;
+                        }
+
+                        await _leaveStockBatchDomainService.UpdateLeaveStockQtyAsync(leaveStockBatch, relation.RelationItemId, relation.Qty, _currentUser.GetId(), _currentUser.Name ?? string.Empty, cancellationToken);
+                    },
+                    cancellationToken: cancellationToken);
             }
         }
 
@@ -203,10 +209,15 @@ public sealed class LeaveStockBatchEventHandler :
     /// <returns>任务</returns>
     public async Task HandleAsync(LeaveWarehouseOrderItemAddedEvent @event, CancellationToken cancellationToken = default)
     {
-        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId, cancellationToken: cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "加锁失败!");
-        LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, true, cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "不存在!");
-        model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.Qty);
-        await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+        await _distributedLockManager.ExecuteAsync(
+            EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId,
+            async () =>
+            {
+                LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, true, cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "不存在!");
+                model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.Qty);
+                await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+            },
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -217,9 +228,14 @@ public sealed class LeaveStockBatchEventHandler :
     /// <returns>任务</returns>
     public async Task HandleAsync(LeaveWarehouseOrderItemDeletedEvent @event, CancellationToken cancellationToken = default)
     {
-        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId, cancellationToken: cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "加锁失败!");
-        LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, true, cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "不存在!");
-        model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, -@event.Qty);
-        await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+        await _distributedLockManager.ExecuteAsync(
+            EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId,
+            async () =>
+            {
+                LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, true, cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "不存在!");
+                model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, -@event.Qty);
+                await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+            },
+            cancellationToken: cancellationToken);
     }
 }

@@ -1,7 +1,7 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.InventoryOrders;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Security.Users;
@@ -24,7 +24,7 @@ public sealed class EnterStockOrderEventHandler :
 {
     private readonly IEnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
@@ -32,17 +32,17 @@ public sealed class EnterStockOrderEventHandler :
     /// </summary>
     /// <param name="domainService">入库单领域服务</param>
     /// <param name="enterStockOrderRepository">入库单仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     /// <param name="currentUser">当前用户</param>
     public EnterStockOrderEventHandler(
         IEnterStockOrderDomainService domainService,
         IEnterStockOrderRepository enterStockOrderRepository,
-        IDistributedLock distributedLock,
+        DistributedLockManager distributedLockManager,
         ICurrentUser currentUser)
     {
         _domainService = domainService;
         _enterStockOrderRepository = enterStockOrderRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
         _currentUser = currentUser;
     }
 
@@ -87,19 +87,20 @@ public sealed class EnterStockOrderEventHandler :
 
         long originalId = model.OriginalId.Value;
 
-        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(
+        await _distributedLockManager.ExecuteAsync(
             $"{EntityConst.EnterStockOrder}:{originalId}",
-            cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"入库单{originalId}加锁失败!");
+            async () =>
+            {
+                // 领域服务内部逐项校验原入库单项Id并累加冲销数量, 返回待保存的原入库单
+                EnterStockOrder? original = await _domainService.UpdateReversalQtyAsync(enterStockOrderId, cancellationToken);
 
-        // 领域服务内部逐项校验原入库单项Id并累加冲销数量, 返回待保存的原入库单
-        EnterStockOrder? original = await _domainService.UpdateReversalQtyAsync(enterStockOrderId, cancellationToken);
+                if (original is null)
+                {
+                    return;
+                }
 
-        if (original is null)
-        {
-            return;
-        }
-
-        await _enterStockOrderRepository.UpdateAsync(original, autoSave: true, cancellationToken);
+                await _enterStockOrderRepository.UpdateAsync(original, autoSave: true, cancellationToken);
+            },
+            cancellationToken: cancellationToken);
     }
 }

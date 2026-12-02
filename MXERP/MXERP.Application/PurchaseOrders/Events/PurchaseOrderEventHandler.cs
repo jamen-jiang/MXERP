@@ -1,8 +1,8 @@
+using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.PurchaseOrders;
-using Snow.DistributedLocking;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -19,22 +19,22 @@ public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFin
 {
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;
     private readonly IPurchaseOrderRepository _purchaseOrderRepository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="enterStockOrderRepository">入库单仓储</param>
     /// <param name="purchaseOrderRepository">采购单仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
+    /// <param name="distributedLockManager">分布式锁管理器</param>
     public PurchaseOrderEventHandler(
         IEnterStockOrderRepository enterStockOrderRepository,
         IPurchaseOrderRepository purchaseOrderRepository,
-        IDistributedLock distributedLock)
+        DistributedLockManager distributedLockManager)
     {
         _enterStockOrderRepository = enterStockOrderRepository;
         _purchaseOrderRepository = purchaseOrderRepository;
-        _distributedLock = distributedLock;
+        _distributedLockManager = distributedLockManager;
     }
 
     /// <summary>
@@ -63,20 +63,21 @@ public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFin
 
                 long purchaseOrderId = relation.RelationId;
 
-                await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync(
+                await _distributedLockManager.ExecuteAsync(
                     $"{EntityConst.PurchaseOrder}:{purchaseOrderId}",
-                    cancellationToken: cancellationToken)
-                    ?? throw new UserFriendlyException($"采购单{purchaseOrderId}加锁失败!");
+                    async () =>
+                    {
+                        if (!purchaseOrders.TryGetValue(purchaseOrderId, out PurchaseOrder? purchaseOrder))
+                        {
+                            purchaseOrder = await _purchaseOrderRepository.GetByIdAsync(purchaseOrderId, cancellationToken)
+                                ?? throw new UserFriendlyException($"采购单{purchaseOrderId}不存在!");
 
-                if (!purchaseOrders.TryGetValue(purchaseOrderId, out PurchaseOrder? purchaseOrder))
-                {
-                    purchaseOrder = await _purchaseOrderRepository.GetByIdAsync(purchaseOrderId, cancellationToken)
-                        ?? throw new UserFriendlyException($"采购单{purchaseOrderId}不存在!");
+                            purchaseOrders[purchaseOrderId] = purchaseOrder;
+                        }
 
-                    purchaseOrders[purchaseOrderId] = purchaseOrder;
-                }
-
-                purchaseOrder.AddEnterStockQty(relation.RelationItemId, relation.Qty);
+                        purchaseOrder.AddEnterStockQty(relation.RelationItemId, relation.Qty);
+                    },
+                    cancellationToken: cancellationToken);
             }
         }
 

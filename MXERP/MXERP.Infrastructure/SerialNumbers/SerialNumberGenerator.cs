@@ -1,7 +1,7 @@
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
+using MXERP.Application.Common.Locking;
 using Snow.DependencyInjection;
-using Snow.DistributedLocking;
 using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.SerialNumbers;
@@ -21,33 +21,39 @@ public class SerialNumberGenerator : ISerialNumberGenerator
     private const string LockPrefix = "SerialNumber";
 
     private readonly ISerialNumberRepository _repository;
-    private readonly IDistributedLock _distributedLock;
+    private readonly DistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">流水号仓储</param>
-    /// <param name="distributedLock">分布式锁</param>
-    public SerialNumberGenerator(ISerialNumberRepository repository, IDistributedLock distributedLock)
+    /// <param name="distributedLockManager">分布式锁管理器</param>
+    public SerialNumberGenerator(ISerialNumberRepository repository, DistributedLockManager distributedLockManager)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
-        _distributedLock = distributedLock ?? throw new ArgumentNullException(nameof(distributedLock));
+        _distributedLockManager = distributedLockManager ?? throw new ArgumentNullException(nameof(distributedLockManager));
     }
 
     /// <inheritdoc />
     public async Task<string> NextAsync(string type, CancellationToken cancellationToken = default)
     {
-        await using IDistributedLockHandle handle = await _distributedLock.TryAcquireAsync($"{LockPrefix}:{type}", cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"流水号类型 {type} 加锁失败!");
+        string number = string.Empty;
 
-        SerialNumber? serialNumber = await _repository.GetByTypeAsync(type, cancellationToken);
-        if (serialNumber is null)
-        {
-            throw new UserFriendlyException($"流水号类型 {type} 未配置!");
-        }
+        await _distributedLockManager.ExecuteAsync(
+            $"{LockPrefix}:{type}",
+            async () =>
+            {
+                SerialNumber? serialNumber = await _repository.GetByTypeAsync(type, cancellationToken);
+                if (serialNumber is null)
+                {
+                    throw new UserFriendlyException($"流水号类型 {type} 未配置!");
+                }
 
-        string number = serialNumber.GetNextNumber();
-        await _repository.UpdateAsync(serialNumber, true, cancellationToken);
+                number = serialNumber.GetNextNumber();
+                await _repository.UpdateAsync(serialNumber, true, cancellationToken);
+            },
+            cancellationToken: cancellationToken);
+
         return number;
     }
 }
