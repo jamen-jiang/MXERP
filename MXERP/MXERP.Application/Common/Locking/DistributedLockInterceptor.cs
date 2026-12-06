@@ -10,7 +10,7 @@ namespace MXERP.Application.Common.Locking;
 /// <para>命令上的特性锁与事件处理器里的手动锁共用同一个管理器、同一本持有记录,
 /// 所以同一条链上重复要同一个键只加计数, 不会自己等自己。</para>
 /// </summary>
-[TransientService]
+[Dependency(ServiceLifetime.Transient)]
 public sealed class DistributedLockInterceptor : SnowInterceptor
 {
     private readonly DistributedLockManager _distributedLockManager;

@@ -13,7 +13,7 @@ namespace MXERP.Domain.PurchaseBatches;
 /// <summary>
 /// 采购批次领域服务, 负责按业务单据生成采购批次与弃审
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchaseBatchDomainService : IPurchaseBatchDomainService
 {
     /// <summary>

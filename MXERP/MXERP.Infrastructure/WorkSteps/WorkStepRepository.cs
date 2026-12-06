@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.WorkSteps;
 /// <summary>
 /// 工序仓储实现(对应 Java WorkStepRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class WorkStepRepository : EfCoreRepository<MXERPDbContext, WorkStep>, IWorkStepRepository
 {
     /// <summary>

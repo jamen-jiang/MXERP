@@ -18,7 +18,7 @@ namespace MXERP.Infrastructure.Stores;
 /// <para>Java 用 MyBatis 嵌套 select 拉联系人; 这里在分页取出主表后一次性按 StoreId 批量取联系人再回填, 避免 N+1。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class StoreQueryService : IStoreQueryService
 {
     private readonly IReadOnlyRepository<Store> _storeRepository;

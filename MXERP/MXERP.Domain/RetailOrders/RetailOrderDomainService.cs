@@ -16,7 +16,7 @@ namespace MXERP.Domain.RetailOrders;
 /// <summary>
 /// 散镜订单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RetailOrderDomainService : IRetailOrderDomainService
 {
     private readonly IRetailOrderRepository _retailOrderRepository;

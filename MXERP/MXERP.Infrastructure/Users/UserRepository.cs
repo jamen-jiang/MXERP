@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Users;
 /// <summary>
 /// 用户仓储实现, 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class UserRepository : EfCoreRepository<MXERPDbContext, User>, IUserRepository
 {
     /// <summary>

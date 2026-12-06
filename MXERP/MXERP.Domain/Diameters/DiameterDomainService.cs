@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Diameters;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DiameterDomainService : IDiameterDomainService
 {
     private readonly DiameterFactory _factory;

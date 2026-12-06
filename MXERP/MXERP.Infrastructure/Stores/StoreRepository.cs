@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Stores;
 /// <summary>
 /// 门店仓储实现, 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class StoreRepository : EfCoreRepository<MXERPDbContext, Store>, IStoreRepository
 {
     /// <summary>

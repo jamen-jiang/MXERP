@@ -13,7 +13,7 @@ namespace MXERP.Application.Stocks.Services;
 /// 这里用 DistributedLockAttribute 的 keys 参数表达同样的锁粒度。</para>
 /// <para>领域服务在数量为 0 或库存不存在时返回 null, 与 Java 一样直接跳过保存。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class StockService : IStockService
 {
     private readonly IStockDomainService _stockDomainService;

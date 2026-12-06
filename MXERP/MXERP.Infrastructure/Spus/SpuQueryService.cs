@@ -28,7 +28,7 @@ namespace MXERP.Infrastructure.Spus;
 /// <para>Java 用 MyBatis 嵌套 select 拉附件Id与公司列表; 这里在取完主表后按产品Id批量回填, 避免 N+1。</para>
 /// <para>属性过滤沿用 Java 的 JSON_VALUE 动态拼接: 键名先过白名单正则, 值走参数化。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SpuQueryService : ISpuQueryService
 {
     /// <summary>

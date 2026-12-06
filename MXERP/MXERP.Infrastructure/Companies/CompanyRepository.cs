@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Companies;
 /// <summary>
 /// 公司仓储实现(对应 Java 的 CompanyRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CompanyRepository : EfCoreRepository<MXERPDbContext, Company>, ICompanyRepository
 {
     /// <summary>

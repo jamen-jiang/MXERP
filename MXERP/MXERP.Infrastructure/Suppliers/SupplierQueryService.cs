@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Suppliers;
 /// <see cref="SupplierJoinShape"/>, 再由 SupplierMappingProfile 摊平成 <see cref="SupplierDto"/>(税率缺失时为空串)。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SupplierQueryService : ISupplierQueryService
 {
     private readonly IReadOnlyRepository<Supplier> _supplierRepository;

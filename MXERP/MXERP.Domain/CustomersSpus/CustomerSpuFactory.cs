@@ -7,7 +7,7 @@ namespace MXERP.Domain.CustomersSpus;
 /// <summary>
 /// 客人镜种工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CustomerSpuFactory : ICustomerSpuFactory
 {
     private readonly ICustomerSpuRepository _customerSpuRepository;

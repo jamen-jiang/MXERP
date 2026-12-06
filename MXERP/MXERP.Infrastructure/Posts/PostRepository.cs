@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Posts;
 /// <summary>
 /// 岗位仓储实现, 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PostRepository : EfCoreRepository<MXERPDbContext, Post>, IPostRepository
 {
     /// <summary>

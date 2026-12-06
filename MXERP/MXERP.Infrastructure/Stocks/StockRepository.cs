@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Stocks;
 /// <summary>
 /// 库存仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class StockRepository : EfCoreRepository<MXERPDbContext, Stock>, IStockRepository
 {
     /// <summary>

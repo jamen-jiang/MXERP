@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Roles;
 /// <para>Java 侧 RoleQueryMapper.xml 的 From 只有 <c>FROM Role r</c>, 没有任何关联,
 /// 所以这里不需要 JoinShape; 成员名与聚合对齐, 映射规则见 <see cref="MXERP.Application.Roles.RoleMappingProfile"/>。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RoleQueryService : IRoleQueryService
 {
     private readonly IReadOnlyRepository<Role> _roleRepository;

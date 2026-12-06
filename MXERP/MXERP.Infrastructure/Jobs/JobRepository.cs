@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// <summary>
 /// 任务仓储实现(对应 Java JobRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class JobRepository : EfCoreRepository<MXERPDbContext, Job>, IJobRepository
 {
     /// <summary>

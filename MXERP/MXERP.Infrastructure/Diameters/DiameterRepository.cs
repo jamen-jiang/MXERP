@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Diameters;
 /// <summary>
 /// 直径仓储实现(对应 Java DiameterRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DiameterRepository : EfCoreRepository<MXERPDbContext, Diameter>, IDiameterRepository
 {
     /// <summary>

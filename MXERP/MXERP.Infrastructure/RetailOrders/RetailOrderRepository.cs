@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.RetailOrders;
 /// <summary>
 /// 散镜订单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RetailOrderRepository : EfCoreRepository<MXERPDbContext, RetailOrder>, IRetailOrderRepository
 {
     /// <summary>

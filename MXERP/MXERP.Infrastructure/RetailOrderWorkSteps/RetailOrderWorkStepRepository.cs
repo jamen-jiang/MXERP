@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.RetailOrderWorkSteps;
 /// <summary>
 /// 散镜订单工作步骤仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RetailOrderWorkStepRepository : EfCoreRepository<MXERPDbContext, RetailOrderWorkStep>, IRetailOrderWorkStepRepository
 {
     /// <summary>

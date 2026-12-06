@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.SalesSpuOtherAssignItems;
 /// <summary>
 /// 销售产品其他分配项仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SalesSpuOtherAssignItemRepository : EfCoreRepository<MXERPDbContext, SalesSpuOtherAssignItem>, ISalesSpuOtherAssignItemRepository
 {
     /// <summary>

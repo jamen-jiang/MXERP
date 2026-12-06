@@ -18,7 +18,7 @@ namespace MXERP.Infrastructure.WorkSteps;
 /// <see cref="MXERP.Application.WorkSteps.WorkStepMappingProfile"/> 里, 这里只组合具名的
 /// <see cref="WorkStepJoinShape"/> 再 ProjectToType。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class WorkStepQueryService : IWorkStepQueryService
 {
     private readonly IReadOnlyRepository<WorkStepEntity> _workStepRepository;

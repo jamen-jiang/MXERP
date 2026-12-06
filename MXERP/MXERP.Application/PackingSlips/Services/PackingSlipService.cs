@@ -25,7 +25,7 @@ namespace MXERP.Application.PackingSlips.Services;
 /// .NET 侧通过 IPackingSlipOrderSource 端口取数; 端口取不到数据时按 Java 的 "原始单数据为空!" 分支处理。</para>
 /// <para>importFile 用单行表头, 按客户单号分组, 每组一次导入。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class PackingSlipService
 {
     /// <summary>

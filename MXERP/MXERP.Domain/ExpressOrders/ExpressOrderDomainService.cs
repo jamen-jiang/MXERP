@@ -6,7 +6,7 @@ namespace MXERP.Domain.ExpressOrders;
 /// <summary>
 /// 快递单领域服务, 负责跨聚合编排和项同步
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExpressOrderDomainService : IExpressOrderDomainService
 {
     private readonly IExpressOrderFactory _expressOrderFactory;

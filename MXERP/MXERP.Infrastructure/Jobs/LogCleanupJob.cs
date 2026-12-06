@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// <para>表名与时间列来自配置(自己维护), 这里仍做标识符校验, 防止配置写错拼出非法 SQL。</para>
 /// <para>任务入口必须无参: JobInvoker 只反射无参方法, 取消令牌一律省略。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class LogCleanupJob
 {
     /// <summary>

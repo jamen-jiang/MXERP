@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.Statistics;
 /// <para>对齐 Java 侧 BulkOrderQueryServiceImpl.getEveryDayQty(): 时间窗为当天 00:00 至 23:59:59,
 /// 按公司组别统计来单量, SMD 公司单独一条。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class StatisticsQueryService : IStatisticsQueryService
 {
     /// <summary>

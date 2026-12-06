@@ -13,7 +13,7 @@ namespace MXERP.Application.Brands.Services;
 /// 品牌导入编排: 与 Java 侧 BrandService 一致 —— 逐行下发导入命令, 把每行结果拼成一段提示
 /// <para>Java 版的行为是「只要有行就抛 APP_SHOW_TIP 把整份结果展示出来」, 这里原样保留, 前端据此弹明细。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class BrandService
 {
     /// <summary>

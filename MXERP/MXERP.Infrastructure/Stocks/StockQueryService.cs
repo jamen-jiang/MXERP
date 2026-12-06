@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Stocks;
 /// <summary>
 /// 库存查询服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class StockQueryService : IStockQueryService
 {
     /// <summary>

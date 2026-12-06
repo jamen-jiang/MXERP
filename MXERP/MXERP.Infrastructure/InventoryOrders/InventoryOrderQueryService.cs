@@ -21,7 +21,7 @@ namespace MXERP.Infrastructure.InventoryOrders;
 /// <para>Java 的 SkuItems 是 STRING_AGG(CONCAT(spu.Code,'|',w.Code), ' , ') over DISTINCT(SpuId, WarehouseId),
 /// 这里用同一次项查询的结果在内存里拼出同样的串。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
 {
     private readonly IReadOnlyRepository<InventoryOrder> _inventoryOrderRepository;

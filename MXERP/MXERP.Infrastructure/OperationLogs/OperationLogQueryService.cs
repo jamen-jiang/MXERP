@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.OperationLogs;
 /// <c>OperationLogPageShape</c> / <c>OperationLogDetailShape</c> 上。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class OperationLogQueryService : IOperationLogQueryService
 {
     private readonly IReadOnlyRepository<OperationLog> _operationLogRepository;

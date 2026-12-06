@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.PurchaseBatches;
 /// <summary>
 /// 采购批次仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchaseBatchRepository : EfCoreRepository<MXERPDbContext, PurchaseBatch>, IPurchaseBatchRepository
 {
     /// <summary>

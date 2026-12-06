@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.PackingSlips;
 /// <summary>
 /// 装箱单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PackingSlipRepository : EfCoreRepository<MXERPDbContext, PackingSlip>, IPackingSlipRepository
 {
     /// <summary>

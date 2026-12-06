@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.SalesSpus;
 /// <summary>
 /// 销售产品仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SalesSpuRepository : EfCoreRepository<MXERPDbContext, SalesSpu>, ISalesSpuRepository
 {
     /// <summary>

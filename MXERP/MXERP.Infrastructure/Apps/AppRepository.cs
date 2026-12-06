@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Apps;
 /// <summary>
 /// 应用仓储实现(对应 Java 的 AppRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AppRepository : EfCoreRepository<MXERPDbContext, App>, IAppRepository
 {
     /// <summary>

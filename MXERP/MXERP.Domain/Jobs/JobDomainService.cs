@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Jobs;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class JobDomainService : IJobDomainService
 {
     private readonly IJobRepository _repository;

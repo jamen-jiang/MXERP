@@ -16,7 +16,7 @@ namespace MXERP.Application.EndProductCodeConfigs.Services;
 /// <para>Java 版的行为是「只要有行结果就抛 FAIL_APP_SHOW_TIP 把整份明细展示出来」, 这里原样保留, 前端据此弹明细。</para>
 /// <para>注意 Java 只在「产品不存在」分支 continue 时不递增行号, 其它分支都会 ++, 这里用 for 循环的 index 统一推算行号, 保证每行都递增。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class EndProductCodeConfigService
 {
     /// <summary>

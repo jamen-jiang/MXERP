@@ -27,7 +27,7 @@ namespace MXERP.Infrastructure.LeaveStockBatches;
 /// <summary>
 /// 出库批次查询服务实现: 对齐 Java 侧 LeaveStockBatchQueryServiceImpl + 三个 QueryMapper 的语义
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 {
     private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;

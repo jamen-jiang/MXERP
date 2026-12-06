@@ -26,7 +26,7 @@ namespace MXERP.Infrastructure.PurchaseRequisitionOrders;
 /// 流水号(SerialNumber)与待出库批次数量(PendingLeaveStockQty)在 Java 里是相关子查询,
 /// LINQ 无法翻译, 这里改在内存里补齐。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionOrderQueryService
 {
     private readonly IReadOnlyRepository<PurchaseRequisitionOrder> _purchaseRequisitionOrders;

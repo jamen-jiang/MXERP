@@ -15,7 +15,7 @@ namespace MXERP.Application.SalesSkus.Services;
 /// 对应 Java 侧 SalesSkuService.importFile。EAV 属性列由 IExcelAccessor 按属性表 SalesSku 范围展开,
 /// 服务只负责把行对象转成命令。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SalesSkuService
 {
     private const int FirstDataRowNumber = 2;

@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Brands;
 /// <summary>
 /// 品牌仓储实现: 复用框架的 EfCoreRepository, 只补按代码查询
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class BrandRepository : EfCoreRepository<MXERPDbContext, Brand>, IBrandRepository
 {
     /// <summary>

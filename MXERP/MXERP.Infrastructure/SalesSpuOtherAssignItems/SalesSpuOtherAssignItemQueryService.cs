@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.SalesSpuOtherAssignItems;
 /// <summary>
 /// 销售产品其他分配项查询服务实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignItemQueryService
 {
     private readonly IReadOnlyRepository<SalesSpuOtherAssignItem> _assignItems;

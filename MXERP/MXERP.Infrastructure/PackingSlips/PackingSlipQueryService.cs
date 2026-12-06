@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.PackingSlips;
 /// <para>主表左连接门店取门店代码/名称/城市/地区, Java XML 里手写的 IsDeleted = 0 由全局软删过滤器负责。</para>
 /// <para>排序与 Java 一致: UpdatedOn DESC, CreatedOn DESC。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class PackingSlipQueryService : IPackingSlipQueryService
 {
     private readonly IReadOnlyRepository<PackingSlipEntity> _packingSlipRepository;

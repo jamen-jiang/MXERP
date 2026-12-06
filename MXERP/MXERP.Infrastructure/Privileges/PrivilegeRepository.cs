@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Privileges;
 /// <summary>
 /// 权限仓储实现(对应 Java 的 PrivilegeRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PrivilegeRepository : EfCoreRepository<MXERPDbContext, Privilege>, IPrivilegeRepository
 {
     /// <summary>

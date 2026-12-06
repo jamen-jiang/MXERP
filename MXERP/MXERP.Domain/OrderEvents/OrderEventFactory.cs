@@ -6,7 +6,7 @@ namespace MXERP.Domain.OrderEvents;
 /// <summary>
 /// 订单事件工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class OrderEventFactory : IOrderEventFactory
 {
     private readonly IOrderEventRepository _orderEventRepository;

@@ -26,7 +26,7 @@ namespace MXERP.Infrastructure.RetailOrders;
 /// <summary>
 /// 散镜订单查询服务实现: 对齐 Java 侧 RetailOrderQueryServiceImpl + RetailOrderQueryMapper.xml 的语义
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class RetailOrderQueryService : IRetailOrderQueryService
 {
     /// <summary>

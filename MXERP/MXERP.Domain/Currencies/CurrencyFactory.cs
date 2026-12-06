@@ -6,7 +6,7 @@ namespace MXERP.Domain.Currencies;
 /// <summary>
 /// 币种工厂: 创建前校验代码唯一
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CurrencyFactory : ICurrencyFactory
 {
     private readonly ICurrencyRepository _repository;

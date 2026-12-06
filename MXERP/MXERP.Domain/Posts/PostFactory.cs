@@ -2,7 +2,7 @@ using Snow.DependencyInjection;
 
 namespace MXERP.Domain.Posts;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PostFactory : IPostFactory
 {
     private readonly IPostRepository _repository;

@@ -19,7 +19,6 @@
     <PackageReference Include="Snow.Authorization" />
     <PackageReference Include="Snow.Caching.StackExchangeRedis" />
     <PackageReference Include="Snow.Castle" />
-    <PackageReference Include="Snow.Data" />
     <PackageReference Include="Snow.DistributedLocking" />
     <PackageReference Include="Snow.Emailing" />
     <PackageReference Include="Snow.EntityFrameworkCore" />
@@ -35,10 +34,12 @@
     <PackageReference Include="Snow.OpenApi" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Timing" />
-    <PackageReference Include="Snow.Tracing" />
     <PackageReference Include="Snow.Uow" />
     <PackageReference Include="Snow.Validation.FluentValidation" />
-    <PackageReference Include="Snow.Workflows" />
+    <PackageReference Include="Elsa" />
+    <PackageReference Include="Elsa.Expressions.JavaScript" />
+    <PackageReference Include="Elsa.Workflows.Management" />
+    <PackageReference Include="Elsa.Workflows.Runtime" />
   </ItemGroup>
 
   <!-- Hangfire 持久化存储: 只宿主需要, 框架包本身不引 -->

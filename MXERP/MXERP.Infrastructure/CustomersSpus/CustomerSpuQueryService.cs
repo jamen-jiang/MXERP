@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.CustomersSpus;
 /// <para>Java 每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
 /// <para>attachmentIds 在 Java 里是嵌套 select getIdsByCustomerSpuId, 这里取回主表数据后按 OwnerType + OwnerId 批量回填。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CustomerSpuQueryService : ICustomerSpuQueryService
 {
     private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;

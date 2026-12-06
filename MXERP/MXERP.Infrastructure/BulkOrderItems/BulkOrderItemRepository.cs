@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.BulkOrderItems;
 /// <summary>
 /// 批量订单项仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class BulkOrderItemRepository : EfCoreRepository<MXERPDbContext, BulkOrderItem>, IBulkOrderItemRepository
 {
     /// <summary>

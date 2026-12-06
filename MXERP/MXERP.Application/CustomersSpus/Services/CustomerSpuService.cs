@@ -14,7 +14,7 @@ namespace MXERP.Application.CustomersSpus.Services;
 /// 客人产品导入编排: 与 Java 侧 CustomerSpuService 一致 —— 逐行下发导入命令, 最后把整份明细抛成提示
 /// <para>Java 侧在「产品不存在」等分支 continue 时不递增行号, 这里用 for 循环的 index 统一推算行号, 保证每行都递增。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class CustomerSpuService
 {
     /// <summary>

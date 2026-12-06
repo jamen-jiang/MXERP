@@ -7,7 +7,7 @@ namespace MXERP.Domain.PurchasePlans;
 /// <summary>
 /// 采购计划工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchasePlanFactory : IPurchasePlanFactory
 {
     /// <summary>

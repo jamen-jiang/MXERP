@@ -6,7 +6,7 @@ namespace MXERP.Domain.Ranks;
 /// <summary>
 /// 职级领域服务(对应 Java RankDomainService): 负责层级编排
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RankDomainService : IRankDomainService
 {
     private readonly IRankRepository _repository;

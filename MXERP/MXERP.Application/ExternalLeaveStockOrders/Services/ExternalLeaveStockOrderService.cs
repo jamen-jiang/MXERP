@@ -16,7 +16,7 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Services;
 /// <remarks>
 /// 导入用单行表头, 逐行发送 ImportExternalLeaveStockOrderCommand, 汇总成功/失败信息后一次性提示。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class ExternalLeaveStockOrderService
 {
     /// <summary>

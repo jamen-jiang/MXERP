@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.LeaveStockPlans;
 /// <summary>
 /// 出库计划仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class LeaveStockPlanRepository : EfCoreRepository<MXERPDbContext, LeaveStockPlan>, ILeaveStockPlanRepository
 {
     /// <summary>

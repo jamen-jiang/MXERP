@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Departments;
 /// <see cref="DepartmentDto"/>(把 Company.Code / Parent.Name 摊平成 CompanyCode / ParentName 这一步放在映射里)。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DepartmentQueryService : IDepartmentQueryService
 {
     private readonly IReadOnlyRepository<Department> _departmentRepository;

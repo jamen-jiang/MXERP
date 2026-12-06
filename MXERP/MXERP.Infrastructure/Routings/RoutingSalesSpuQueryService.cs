@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.Routings;
 /// 对应 Java RoutingSalesSpuQueryServiceImpl + SalesSpuRoutingQueryMapper.xml。
 /// 唯一索引 UX_SalesSpuRouting_SalesSpuId_SpuId 保证未删除记录里每个 (SalesSpuId, SpuId) 只有一条。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class RoutingSalesSpuQueryService : IRoutingSalesSpuQueryService
 {
     private readonly IReadOnlyRepository<SalesSpuRouting> _salesSpuRoutingRepository;

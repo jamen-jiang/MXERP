@@ -6,7 +6,7 @@ namespace MXERP.Domain.Dictionaries;
 /// <summary>
 /// 字典领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DictionaryDomainService : IDictionaryDomainService
 {
     private readonly DictionaryFactory _factory;

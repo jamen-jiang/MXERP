@@ -9,7 +9,7 @@ namespace MXERP.Application.TaxRates.Services;
 /// <summary>
 /// 税率导入编排: 逐行下发导入命令, 每行结果收进 results 交给前端弹明细
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class TaxRateService
 {
     /// <summary>

@@ -23,7 +23,7 @@ namespace MXERP.Application.RetailOrders.Services;
 /// 散镜订单应用服务(对应 Java 的 RetailOrderService): Excel 导入 + 外部系统下单
 /// <para>与 Java 一致: AS500 客户要用 IJpdbClient 回查 AS501 原始单, 取原始单的 StoreNo 换门店。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class RetailOrderService
 {
     /// <summary>

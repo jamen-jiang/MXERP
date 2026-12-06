@@ -2,7 +2,7 @@ using Snow.DependencyInjection;
 
 namespace MXERP.Domain.SpuCompanies;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SpuCompanyDomainService : ISpuCompanyDomainService
 {
     private readonly ISpuCompanyRepository _repository;

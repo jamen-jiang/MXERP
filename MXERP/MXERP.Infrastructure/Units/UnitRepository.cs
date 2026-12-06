@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Units;
 /// <summary>
 /// 单位仓储实现(对应 Java UnitRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class UnitRepository : EfCoreRepository<MXERPDbContext, Unit>, IUnitRepository
 {
     /// <summary>

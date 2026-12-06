@@ -14,7 +14,7 @@ namespace MXERP.Domain.LeaveStockOrders;
 /// <summary>
 /// 出库单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
 {
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;

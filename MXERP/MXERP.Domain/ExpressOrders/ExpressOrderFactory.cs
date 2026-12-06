@@ -6,7 +6,7 @@ namespace MXERP.Domain.ExpressOrders;
 /// <summary>
 /// 快递单工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExpressOrderFactory : IExpressOrderFactory
 {
     private readonly IExpressOrderRepository _expressOrderRepository;

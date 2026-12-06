@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.InventoryOrders;
 /// <summary>
 /// 盘点单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class InventoryOrderRepository : EfCoreRepository<MXERPDbContext, InventoryOrder>, IInventoryOrderRepository
 {
     /// <summary>

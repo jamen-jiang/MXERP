@@ -24,7 +24,7 @@ namespace MXERP.Infrastructure.StockActionLogs;
 /// 视图没有 Id 列, 不能当实体登记仓储, 所以直接拿 DbContext 用 Set&lt;StockActionLogView&gt;() 查,
 /// 再左连接产品/供应商/仓库/门店/公司补齐代码与名称(对应 Java StockActionLogQueryMapper 的五个 LEFT JOIN)。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class StockActionLogQueryService : IStockActionLogQueryService
 {
     /// <summary>

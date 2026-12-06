@@ -16,7 +16,7 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 /// <para>特征: 第 1 行 Customer / 第 2 行 Order # / 第 3 行 Order ref。只处理第一个可见 sheet。从第 10 行起逐行读 RL/R/L 数量, 按 salesSpuCode 分组, 每个 SPU 生成一条明细。</para>
 /// <para>仓储方法为异步, 解析入口沿用 Java 侧同步签名, 内部用 Await 阻塞等待。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class DefaultSemiProductParser
 {
     /// <summary>

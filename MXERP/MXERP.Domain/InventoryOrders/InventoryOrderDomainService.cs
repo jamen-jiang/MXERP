@@ -14,7 +14,7 @@ namespace MXERP.Domain.InventoryOrders;
 /// <summary>
 /// 盘点单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class InventoryOrderDomainService : IInventoryOrderDomainService
 {
     private readonly IInventoryOrderRepository _inventoryOrderRepository;

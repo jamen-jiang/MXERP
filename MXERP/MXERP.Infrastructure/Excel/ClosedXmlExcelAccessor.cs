@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.Excel;
 /// 导入同样按表头名称绑定。读导入文件时注入 <see cref="IAttributeRepository"/>, 把 EAV 属性列按「产品类型 + 属性范围」
 /// 展开进 <see cref="IExcelAttributeRow.Attributes"/>。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 {
 

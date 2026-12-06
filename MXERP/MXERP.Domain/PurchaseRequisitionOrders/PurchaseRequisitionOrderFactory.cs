@@ -8,7 +8,7 @@ namespace MXERP.Domain.PurchaseRequisitionOrders;
 /// <summary>
 /// 申购单工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchaseRequisitionOrderFactory : IPurchaseRequisitionOrderFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;

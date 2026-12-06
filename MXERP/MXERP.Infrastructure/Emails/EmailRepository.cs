@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Emails;
 /// <summary>
 /// 邮件仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EmailRepository : EfCoreRepository<MXERPDbContext, Email>, IEmailRepository
 {
     /// <summary>

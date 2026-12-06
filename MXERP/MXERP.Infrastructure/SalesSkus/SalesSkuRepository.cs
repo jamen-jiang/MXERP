@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.SalesSkus;
 /// <summary>
 /// 销售SKU仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SalesSkuRepository : EfCoreRepository<MXERPDbContext, SalesSku>, ISalesSkuRepository
 {
     /// <summary>

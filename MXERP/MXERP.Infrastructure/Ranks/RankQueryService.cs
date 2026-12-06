@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.Ranks;
 /// <para>Java 侧 RankQueryMapper.xml 的 From 只有 <c>FROM Rank r</c>, 没有任何关联,
 /// 所以这里不需要 JoinShape, DTO 成员名与聚合完全对齐, 也就不需要额外的映射配置。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RankQueryService : IRankQueryService
 {
     private readonly IReadOnlyRepository<Rank> _rankRepository;

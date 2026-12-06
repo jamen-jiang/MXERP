@@ -6,7 +6,7 @@ namespace MXERP.Domain.Suppliers;
 /// <summary>
 /// 供应商领域服务(对应 Java SupplierDomainService)
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SupplierDomainService : ISupplierDomainService
 {
     private readonly SupplierFactory _factory;

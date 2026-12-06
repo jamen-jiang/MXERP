@@ -10,7 +10,7 @@ namespace MXERP.Domain.Skus;
 /// <summary>
 /// SKU领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SkuDomainService : ISkuDomainService
 {
     private readonly ISkuRepository _skuRepository;

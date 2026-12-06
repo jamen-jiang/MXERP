@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Routings;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RoutingDomainService : IRoutingDomainService
 {
     private readonly IRoutingFactory _factory;

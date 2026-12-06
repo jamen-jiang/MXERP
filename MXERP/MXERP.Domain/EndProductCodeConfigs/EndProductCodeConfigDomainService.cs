@@ -4,7 +4,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.EndProductCodeConfigs;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainService
 {
     private readonly EndProductCodeConfigFactory _factory;

@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.ExternalRetailOrderTrackings;
 /// <see cref="MXERP.Application.ExternalRetailOrderTrackings.ExternalRetailOrderTrackingMappingProfile"/> 里, 这里只组合具名的
 /// <see cref="ExternalRetailOrderTrackingJoinShape"/> 再 ProjectToType。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrderTrackingQueryService
 {
     private readonly IReadOnlyRepository<ExternalRetailOrderTracking> _trackingRepository;

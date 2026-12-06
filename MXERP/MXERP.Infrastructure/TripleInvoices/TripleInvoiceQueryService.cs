@@ -21,7 +21,7 @@ namespace MXERP.Infrastructure.TripleInvoices;
 /// 对应 Java 侧 TripleInvoiceQueryServiceImpl + TripleInvoiceQueryMapper.getByRetailOrderId。
 /// 主表 + 门店/公司 + 右眼 7 张维表 + 左眼 7 张维表, 全部 LEFT JOIN, 一次投影成 Dto。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class TripleInvoiceQueryService : ITripleInvoiceQueryService
 {
     private readonly IReadOnlyRepository<TripleInvoice> _tripleInvoiceRepository;

@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Roles;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RoleDomainService : IRoleDomainService
 {
     private readonly RoleFactory _factory;

@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.EndProductCodeConfigs;
 /// 产品缺失时 SpuCode 取空串(与 Java 侧投影到 String 默认值一致)。</para>
 /// <para>排序与 Java 完全一致: ORDER BY c.Category ASC, c.Sort ASC, c.Id ASC。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EndProductCodeConfigQueryService : IEndProductCodeConfigQueryService
 {
     private readonly IReadOnlyRepository<EndProductCodeConfig> _configRepository;

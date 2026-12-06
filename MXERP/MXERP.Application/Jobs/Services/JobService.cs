@@ -27,7 +27,7 @@ namespace MXERP.Application.Jobs.Services;
 /// <para>JobInvoker 只反射无参方法, 所以每个任务入口都不带参数, 内部调用一律省略取消令牌。</para>
 /// <para>方法名与 Java 保持一致, 数据库里已配好的 Job 记录(methodName)可以直接沿用。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class JobService
 {
     /// <summary>

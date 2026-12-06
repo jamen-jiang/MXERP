@@ -6,7 +6,7 @@ namespace MXERP.Domain.Departments;
 /// <summary>
 /// 部门领域服务(对应 Java DepartmentDomainService): 负责层级编排
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DepartmentDomainService : IDepartmentDomainService
 {
     private readonly IDepartmentRepository _repository;

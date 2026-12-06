@@ -25,7 +25,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// </list>
 /// <para>Java 侧重试耗尽还会推 websocket 通知, 本项目 SignalR 推送尚未迁移, 这里先只记错误日志。</para>
 /// </remarks>
-[SingletonService]
+[Dependency(ServiceLifetime.Singleton)]
 public sealed class JobContextFilter : IClientFilter, IServerFilter
 {
     /// <summary>作业参数名: 用户 Id</summary>

@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.AuditLogs;
 /// <remarks>
 /// 对应 Java 侧 AuditLogQueryMapper 的按聚合查询(EntityType + EntityId, 按创建时间倒序)。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class AuditLogQueryService : IAuditLogQueryService
 {
     private readonly IReadOnlyRepository<AuditLog> _auditLogRepository;

@@ -10,7 +10,7 @@ namespace MXERP.Domain.BulkOrders;
 /// <summary>
 /// 批量订单领域服务, 负责跨聚合编排
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class BulkOrderDomainService : IBulkOrderDomainService
 {
     /// <summary>

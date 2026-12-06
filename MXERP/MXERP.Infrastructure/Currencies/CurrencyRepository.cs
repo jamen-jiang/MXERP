@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Currencies;
 /// <summary>
 /// 货币仓储实现(对应 Java CurrencyRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CurrencyRepository : EfCoreRepository<MXERPDbContext, Currency>, ICurrencyRepository
 {
     /// <summary>

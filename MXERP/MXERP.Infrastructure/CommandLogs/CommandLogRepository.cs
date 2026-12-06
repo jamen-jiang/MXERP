@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.CommandLogs;
 /// <summary>
 /// CommandLog仓储实现(对应 Java 仓储), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CommandLogRepository : EfCoreRepository<MXERPDbContext, CommandLog>, ICommandLogRepository
 {
     /// <summary>

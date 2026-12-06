@@ -18,7 +18,7 @@ namespace MXERP.Domain.PurchaseRequisitionOrders;
 /// <summary>
 /// 申购单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDomainService
 {
     /// <summary>

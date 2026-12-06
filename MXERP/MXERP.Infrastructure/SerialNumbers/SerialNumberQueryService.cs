@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.SerialNumbers;
 /// <para>Java 的 XML 是单表查询, 没有 JOIN; <c>AND IsDeleted = 0</c> 由全局软删过滤器负责, 这里不再重复。</para>
 /// <para>投影走 <c>ProjectToType</c>, 成员名与实体完全对齐, 因此不需要额外的 IRegister 映射。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SerialNumberQueryService : ISerialNumberQueryService
 {
     private readonly IReadOnlyRepository<SerialNumber> _serialNumberRepository;

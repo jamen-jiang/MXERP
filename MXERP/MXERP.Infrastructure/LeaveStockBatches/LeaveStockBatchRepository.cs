@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.LeaveStockBatches;
 /// <summary>
 /// 出库批次仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class LeaveStockBatchRepository : EfCoreRepository<MXERPDbContext, LeaveStockBatch>, ILeaveStockBatchRepository
 {
     /// <summary>

@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.CustomersSpus;
 /// <summary>
 /// 客人镜种仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CustomerSpuRepository : EfCoreRepository<MXERPDbContext, CustomerSpu>, ICustomerSpuRepository
 {
     /// <summary>

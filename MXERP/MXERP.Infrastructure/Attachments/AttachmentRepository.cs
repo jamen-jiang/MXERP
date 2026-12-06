@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Attachments;
 /// <summary>
 /// 附件仓储实现(对应 Java 的 AttachmentRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AttachmentRepository : EfCoreRepository<MXERPDbContext, Attachment>, IAttachmentRepository
 {
     /// <summary>

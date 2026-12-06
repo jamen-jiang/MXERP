@@ -7,7 +7,7 @@ namespace MXERP.Domain.PackingSlips;
 /// <summary>
 /// 装箱单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PackingSlipDomainService : IPackingSlipDomainService
 {
     private readonly IPackingSlipRepository _packingSlipRepository;

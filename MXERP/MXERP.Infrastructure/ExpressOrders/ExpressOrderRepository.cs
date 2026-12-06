@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.ExpressOrders;
 /// <summary>
 /// 快递单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExpressOrderRepository : EfCoreRepository<MXERPDbContext, ExpressOrder>, IExpressOrderRepository
 {
     /// <summary>

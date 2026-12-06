@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Suppliers;
 /// <summary>
 /// 供应商仓储实现(对应 Java SupplierRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SupplierRepository : EfCoreRepository<MXERPDbContext, Supplier>, ISupplierRepository
 {
     /// <summary>

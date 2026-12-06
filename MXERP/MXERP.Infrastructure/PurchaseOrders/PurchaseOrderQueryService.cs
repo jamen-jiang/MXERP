@@ -27,7 +27,7 @@ namespace MXERP.Infrastructure.PurchaseOrders;
 /// 公司 + 同产品类型 + 同月的单号集合后在内存里算位置。</para>
 /// <para>2. <c>SkuItems</c> / <c>RelationNumber</c> 在 Java 是 STRING_AGG 子查询, 这里同样在内存里拼。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
 {
     private readonly IReadOnlyRepository<PurchaseOrder> _purchaseOrders;

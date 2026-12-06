@@ -6,8 +6,9 @@ namespace MXERP.Application.Workflows;
 /// 审批工作流服务
 /// </summary>
 /// <remarks>
-/// 对应 Java 侧 ApprovalWorkflowService。Java 侧由 Flowable 引擎驱动, .NET 侧改用 Snow.Workflows(Elsa) 的
-/// <c>ISnowWorkflowRunner</c> 启动流程, 本地用 Work 聚合承载待办与审批日志。
+/// 对应 Java 侧 ApprovalWorkflowService。Java 侧由 Flowable 引擎驱动, .NET 侧直接用 Elsa:
+/// 流程定义见 <see cref="PurchaseRequisitionApproval"/>, 启动/恢复走 Elsa 的 IWorkflowRuntime 与 IWorkflowResumer,
+/// 本地用 Work 聚合承载待办与审批日志。
 /// </remarks>
 public interface IApprovalWorkflowService
 {

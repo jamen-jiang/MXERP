@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Positions;
 /// <summary>
 /// 职位仓储实现(对应 Java PositionRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PositionRepository : EfCoreRepository<MXERPDbContext, Position>, IPositionRepository
 {
     /// <summary>

@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.ExternalRetailOrderTrackings;
 /// <summary>
 /// 外部散镜订单跟踪仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExternalRetailOrderTrackingRepository : EfCoreRepository<MXERPDbContext, ExternalRetailOrderTracking>, IExternalRetailOrderTrackingRepository
 {
     /// <summary>

@@ -23,7 +23,7 @@ namespace MXERP.Infrastructure.BulkOrderItems;
 /// <summary>
 /// 批量订单项查询服务实现: 对齐 Java 侧 BulkOrderItemQueryServiceImpl + BulkOrderItemQueryMapper.xml
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 {
     /// <summary>

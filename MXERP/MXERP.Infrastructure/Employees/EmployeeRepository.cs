@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Employees;
 /// <summary>
 /// 员工仓储实现(对应 Java 的 EmployeeRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EmployeeRepository : EfCoreRepository<MXERPDbContext, Employee>, IEmployeeRepository
 {
     /// <summary>

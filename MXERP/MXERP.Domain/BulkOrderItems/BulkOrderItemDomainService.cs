@@ -17,7 +17,7 @@ namespace MXERP.Domain.BulkOrderItems;
 /// <summary>
 /// 批量订单项领域服务, 负责批量订单项的增删改和销售SKU行同步
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class BulkOrderItemDomainService : IBulkOrderItemDomainService
 {
     /// <summary>

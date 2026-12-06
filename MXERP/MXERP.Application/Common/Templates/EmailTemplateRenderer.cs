@@ -19,7 +19,7 @@ namespace MXERP.Application.Common.Templates;
 /// </list>
 /// <para>变量名与 C# 对象成员名逐字一致(不做 PascalCase 到 snake_case 的改名), 所以实体属性直接写 <c>item.Number</c>。</para>
 /// </remarks>
-[SingletonService]
+[Dependency(ServiceLifetime.Singleton)]
 public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
 {
     /// <summary>

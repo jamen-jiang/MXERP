@@ -13,7 +13,7 @@ namespace MXERP.Application.Common.Reports;
 /// 另外兜底查 wwwroot 与当前工作目录, 方便 dotnet run 直接跑。</para>
 /// <para>RegisterData 必须传强类型集合: FastReport 用元素类型反射建列, 传 List&lt;object&gt; 会一列都建不出来。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class FastReportRenderer : IFastReportRenderer
 {
     private const string ReportAlias = "Bills";

@@ -19,7 +19,7 @@ namespace MXERP.Infrastructure.Attributes;
 /// <para>Java 每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责(集合投影里同样生效), 这里不再重复。</para>
 /// <para>缓存只在控制器动作上(对应 Java 侧 @Cacheable/@CacheEvict 的位置), 这一层不缓存也不读缓存。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AttributeQueryService : IAttributeQueryService
 {
     private readonly IReadOnlyRepository<AttributeEntity> _attributeRepository;

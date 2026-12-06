@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.PurchaseOrders;
 /// <summary>
 /// 采购单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchaseOrderRepository : EfCoreRepository<MXERPDbContext, PurchaseOrder>, IPurchaseOrderRepository
 {
     /// <summary>

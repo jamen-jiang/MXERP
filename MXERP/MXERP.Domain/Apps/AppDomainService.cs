@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Apps;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AppDomainService : IAppDomainService
 {
     private readonly IAppRepository _repository;

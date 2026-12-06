@@ -3,7 +3,6 @@
   <ItemGroup>
     <PackageReference Include="Snow.Application" />
     <PackageReference Include="Snow.Caching" />
-    <PackageReference Include="Snow.Guids" />
     <PackageReference Include="Snow.Core" />
     <PackageReference Include="Snow.Domain" />
     <PackageReference Include="Snow.Messaging" />
@@ -14,7 +13,8 @@
     <PackageReference Include="Snow.DistributedLocking" />
     <PackageReference Include="Snow.EventBus" />
     <PackageReference Include="Snow.Uow" />
-    <PackageReference Include="Snow.Workflows" />
+    <PackageReference Include="Elsa.Workflows.Core" />
+    <PackageReference Include="Elsa.Workflows.Runtime" />
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="ClosedXML" />

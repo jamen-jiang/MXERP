@@ -21,7 +21,7 @@ namespace MXERP.Infrastructure.Users;
 /// <para>Java 用 MyBatis 嵌套 select 拉角色与岗位; 这里在主表取出后一次性按 UserId 批量取回再回填, 避免 N+1。</para>
 /// <para>岗位详情(公司/部门/职级)复用 <see cref="PostJoinShape"/> 与 PostMappingProfile, 与岗位查询服务保持一致。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class UserQueryService : IUserQueryService
 {
     private readonly IReadOnlyRepository<User> _userRepository;

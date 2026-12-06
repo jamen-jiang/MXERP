@@ -30,7 +30,7 @@ namespace MXERP.Infrastructure.SpuStockActionLogStatistics;
 /// SKU 级期初/期末用 StockActionLogView 的净变化口径: 入库为负、出库为正。</para>
 /// <para>视图没有 Id 列, 不能登记仓储, 统一走 dbContext.Set&lt;TView&gt;()。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLogStatisticsQueryService
 {
     /// <summary>

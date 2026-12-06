@@ -27,7 +27,7 @@ namespace MXERP.Infrastructure.LeaveStockPlans;
 /// <para>子集合(出库计划项)按 Java 的做法先查主表再批量查子表回填, 不放进同一条 SQL:
 /// 主表是"按关联项查一条/按关联Id查一批", 子表用 Id 集合过滤即可, 避免集合展开导致行数放大。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class LeaveStockPlanQueryService : ILeaveStockPlanQueryService
 {
     private readonly IReadOnlyRepository<LeaveStockPlan> _leaveStockPlanRepository;

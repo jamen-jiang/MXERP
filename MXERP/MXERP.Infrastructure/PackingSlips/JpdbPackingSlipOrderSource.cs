@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.PackingSlips;
 /// orderNumber 取本地单号, customerOrderNumber 取 AS501 的 orderNumber, storeCode 取 AS501 的 storeNo,
 /// orderer 取 AS501 的 customerName, 数值型按 Java 的 intOrDefault / doubleToInt 语义(null 视为 0, double 截断取整)。
 /// </remarks>
-[SingletonService]
+[Dependency(ServiceLifetime.Singleton)]
 public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
 {
     private readonly IMddb65102Client _mddb65102Client;

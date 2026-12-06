@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Processes;
 /// <summary>
 /// 工序仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ProcessRepository : EfCoreRepository<MXERPDbContext, Process>, IProcessRepository
 {
     /// <summary>

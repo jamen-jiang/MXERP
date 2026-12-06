@@ -19,7 +19,7 @@ namespace MXERP.Infrastructure.Routings;
 /// Java 的 ResultMap 用嵌套 select 带出工序行, 这里改为按路线Id批量取工序行再分组填充;
 /// Java XML 手写的 IsDeleted = 0 由全局软删过滤器负责。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class RoutingQueryService : IRoutingQueryService
 {
     private readonly IReadOnlyRepository<Routing> _routingRepository;

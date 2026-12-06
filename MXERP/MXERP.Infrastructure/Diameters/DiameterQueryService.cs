@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.Diameters;
 /// 只依赖只读仓储 <see cref="IReadOnlyRepository{TEntity}"/>, 拿不到写方法;
 /// 投影用 Mapster 的 ProjectToType 下推到 SQL, 不在内存里映射。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DiameterQueryService : IDiameterQueryService
 {
     private readonly IReadOnlyRepository<Diameter> _diameterRepository;

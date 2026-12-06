@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.TripleInvoices;
 /// <summary>
 /// 三联发票仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class TripleInvoiceRepository : EfCoreRepository<MXERPDbContext, TripleInvoice>, ITripleInvoiceRepository
 {
     /// <summary>

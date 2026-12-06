@@ -6,7 +6,7 @@ namespace MXERP.Domain.SalesSpuOtherAssignItems;
 /// <summary>
 /// 销售产品其他分配项工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SalesSpuOtherAssignItemFactory : ISalesSpuOtherAssignItemFactory
 {
     private readonly ISalesSpuOtherAssignItemRepository _salesSpuOtherAssignItemRepository;

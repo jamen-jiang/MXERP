@@ -12,7 +12,7 @@ namespace MXERP.Application.SpuBrands.Services;
 /// <summary>
 /// 产品品牌服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SpuBrandService
 {
     private const int FirstDataRowNumber = 2;

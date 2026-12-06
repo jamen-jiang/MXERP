@@ -14,7 +14,7 @@ namespace MXERP.Application.SalesSpus.Services;
 /// <para>导入销售产品按 (客户代码, 销售产品代码) 分组: 每组首行取主信息, 组内所有行作为分配项。
 /// EAV 属性列由 IExcelAccessor 按属性表 SalesSpu 范围展开。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SalesSpuService
 {
     /// <summary>

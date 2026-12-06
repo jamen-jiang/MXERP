@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.EnterStockOrders;
 /// <summary>
 /// 入库单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EnterStockOrderRepository : EfCoreRepository<MXERPDbContext, EnterStockOrder>, IEnterStockOrderRepository
 {
     /// <summary>

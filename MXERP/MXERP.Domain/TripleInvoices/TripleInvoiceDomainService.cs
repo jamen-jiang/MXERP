@@ -10,7 +10,7 @@ namespace MXERP.Domain.TripleInvoices;
 /// <summary>
 /// 三联发票领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class TripleInvoiceDomainService : ITripleInvoiceDomainService
 {
     private readonly IRetailOrderRepository _retailOrderRepository;

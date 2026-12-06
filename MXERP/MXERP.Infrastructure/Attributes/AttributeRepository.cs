@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.Attributes;
 /// <summary>
 /// 属性仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AttributeRepository : EfCoreRepository<MXERPDbContext, AttributeEntity>, IAttributeRepository
 {
     /// <summary>

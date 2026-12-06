@@ -17,7 +17,7 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 /// <para>特征: 第一行 Lens Type / Customer PO, 第二行 Inner Order No。支持多 sheet: 每个可见 sheet 生成一条订单明细, 最后合成一条订单。SPH 为行、CYL 为列, 单元格填充色映射到镜片尺寸。</para>
 /// <para>仓储方法为异步, 解析入口沿用 Java 侧同步签名, 内部用 Await 阻塞等待。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class DefaultEndProductParser
 {
     /// <summary>

@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.Posts;
 /// 这里同样左连接, 先把连接结果投影成 <see cref="PostJoinShape"/>, 再由 PostMappingProfile 摊平成 <see cref="PostDto"/>。</para>
 /// <para>Java 用 MyBatis 嵌套 select 拉角色列表; 这里在主表取出后一次性按 PostId 批量取角色再回填, 避免 N+1。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class PostQueryService : IPostQueryService
 {
     private readonly IReadOnlyRepository<Post> _postRepository;

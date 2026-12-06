@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Employees;
 /// <see cref="EmployeeJoinShape"/>, 再由 EmployeeMappingProfile 摊平成 <see cref="EmployeeDto"/>。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EmployeeQueryService : IEmployeeQueryService
 {
     private readonly IReadOnlyRepository<Employee> _employeeRepository;

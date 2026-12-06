@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.TaxRates;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class TaxRateFactory : ITaxRateFactory
 {
     private readonly ITaxRateRepository _repository;

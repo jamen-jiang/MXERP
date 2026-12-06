@@ -16,7 +16,7 @@ namespace MXERP.Domain.PurchaseOrders;
 /// <summary>
 /// 采购订单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PurchaseOrderDomainService : IPurchaseOrderDomainService
 {
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;

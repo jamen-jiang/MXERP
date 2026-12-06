@@ -15,7 +15,7 @@ namespace MXERP.Application.Skus.Services;
 /// 对应 Java 侧 SkuService.importFile。EAV 属性列由 IExcelAccessor 按属性表 Sku 范围展开,
 /// 服务只负责把行对象转成命令。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SkuService
 {
     private const int FirstDataRowNumber = 2;

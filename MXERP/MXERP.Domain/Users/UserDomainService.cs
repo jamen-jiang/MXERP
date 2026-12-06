@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Users;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class UserDomainService : IUserDomainService
 {
     private readonly IUserRepository _repository;

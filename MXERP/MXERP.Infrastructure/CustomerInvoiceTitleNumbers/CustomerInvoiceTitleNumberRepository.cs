@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.CustomerInvoiceTitleNumbers;
 /// <summary>
 /// 客户票号仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CustomerInvoiceTitleNumberRepository : EfCoreRepository<MXERPDbContext, CustomerInvoiceTitleNumber>, ICustomerInvoiceTitleNumberRepository
 {
     /// <summary>

@@ -18,7 +18,7 @@ namespace MXERP.Domain.LeaveStockBatches;
 /// <summary>
 /// 出库批次领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 {
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;

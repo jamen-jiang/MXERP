@@ -13,7 +13,7 @@ namespace MXERP.Domain.EnterStockOrders;
 /// <summary>
 /// 入库单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EnterStockOrderDomainService : IEnterStockOrderDomainService
 {
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;

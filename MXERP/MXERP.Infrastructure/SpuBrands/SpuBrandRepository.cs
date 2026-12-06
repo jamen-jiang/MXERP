@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.SpuBrands;
 /// <summary>
 /// 产品品牌仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SpuBrandRepository : EfCoreRepository<MXERPDbContext, SpuBrand>, ISpuBrandRepository
 {
     /// <summary>

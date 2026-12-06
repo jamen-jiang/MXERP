@@ -7,7 +7,7 @@ namespace MXERP.Domain.Attributes;
 /// <summary>
 /// 属性工厂, 负责创建属性
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AttributeFactory : IAttributeFactory
 {
     private readonly IAttributeRepository _attributeRepository;

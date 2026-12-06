@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Works;
 /// <summary>
 /// 工作仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class WorkRepository : EfCoreRepository<MXERPDbContext, Work>, IWorkRepository
 {
     /// <summary>

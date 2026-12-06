@@ -7,7 +7,7 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 /// <summary>
 /// 出仓单工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class LeaveWarehouseOrderFactory : ILeaveWarehouseOrderFactory
 {
     /// <summary>

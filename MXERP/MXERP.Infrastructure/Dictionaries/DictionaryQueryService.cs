@@ -14,7 +14,7 @@ namespace MXERP.Infrastructure.Dictionaries;
 /// <para>投影统一走 <c>ProjectToType</c>: 字典项的排序在
 /// <c>DictionaryMappingProfile</c> 里声明, 由 Mapster 翻译成 SQL 的 ORDER BY。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DictionaryQueryService : IDictionaryQueryService
 {
     private readonly IReadOnlyRepository<Dictionary> _dictionaryRepository;

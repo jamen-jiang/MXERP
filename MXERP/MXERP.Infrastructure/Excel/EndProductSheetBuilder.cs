@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.Excel;
 /// 这里只负责: 解析产品/仓库、拼条目名、写表头行、加边框与列宽、打包 zip。</para>
 /// <para>非成品或没有数值的产品不出条目。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
 {
     private const string NumberFormat = "0.####";

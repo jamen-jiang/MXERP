@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Routings;
 /// <summary>
 /// 工艺路线仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RoutingRepository : EfCoreRepository<MXERPDbContext, Routing>, IRoutingRepository
 {
     /// <summary>

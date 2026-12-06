@@ -23,7 +23,7 @@ namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 /// 与 Java 侧 LeaveWarehouseOrderQueryServiceImpl + LeaveWarehouseOrderQueryMapper.xml 对齐:
 /// 出仓单项的关联类型/关联号来自出库批次, 币种来自公司 -> 币种, 均在查询侧连接得到。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryService
 {
     private readonly IReadOnlyRepository<LeaveWarehouseOrder> _leaveWarehouseOrderRepository;

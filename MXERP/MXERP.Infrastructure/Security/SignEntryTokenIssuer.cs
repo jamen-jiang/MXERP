@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.Security;
 /// <para>有效性是白名单模型: 会话存在才算登录, 登出即删会话, 令牌立刻失效(不搞刷新令牌, 过期就重新登录)。</para>
 /// <para>密码校验是明文比对: 历史库与 Java 侧都存明文, 不做摘要。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SignEntryTokenIssuer : ISignEntryTokenIssuer
 {
     /// <summary>

@@ -2,6 +2,7 @@ using Elsa.Extensions;
 using Elsa.Features.Services;
 using Elsa.Persistence.Dapper.Extensions;
 using Elsa.Persistence.Dapper.Services;
+using Elsa.Workflows.Runtime;
 using FluentMigrator.Runner;
 using Hangfire;
 using Hangfire.Storage.SQLite;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MXERP.Application;
+using MXERP.Application.Workflows;
 using MXERP.Infrastructure;
 using MXERP.Infrastructure.Jobs;
 using MXERP.Web;
@@ -28,7 +30,6 @@ using Snow.AspNetCore.SignalR;
 using Snow.Authorization;
 using Snow.Caching.StackExchangeRedis;
 using Snow.Castle;
-using Snow.Data;
 using Snow.DistributedLocking;
 using Snow.Emailing;
 using Snow.EntityFrameworkCore;
@@ -45,10 +46,8 @@ using Snow.ObjectMapping;
 using Snow.OpenApi;
 using Snow.Security;
 using Snow.Timing;
-using Snow.Tracing;
 using Snow.Uow;
 using Snow.Validation.FluentValidation;
-using Snow.Workflows;
 using StackExchange.Redis;
 
 namespace MXERP;
@@ -71,7 +70,6 @@ namespace MXERP;
     typeof(SnowAuthorizationModule),
     typeof(SnowHangfireModule),
     typeof(SnowCachingStackExchangeRedisModule),
-    typeof(SnowDataModule),
     typeof(SnowDistributedLockingModule),
     typeof(SnowEmailingModule),
     typeof(SnowEntityFrameworkCoreModule),
@@ -86,10 +84,8 @@ namespace MXERP;
     typeof(SnowOpenApiModule),
     typeof(SnowSecurityModule),
     typeof(SnowTimingModule),
-    typeof(SnowTracingModule),
     typeof(SnowUowModule),
-    typeof(SnowValidationFluentValidationModule),
-    typeof(SnowWorkflowsModule)
+    typeof(SnowValidationFluentValidationModule)
 )]
 public sealed class MXERPModule : SnowModule
 {
@@ -128,11 +124,29 @@ public sealed class MXERPModule : SnowModule
         // sqlite 不会自动建目录: 目录不存在时连接直接 CannotOpen。
         _ = Directory.CreateDirectory(Path.GetDirectoryName(sqliteDatabase.DataSource)!);
 
-        context.Services.PreConfigure<IModule>(elsa =>
+        // Elsa 引擎: 由宿主直接注册(Snow.Workflows 已不再引用), 先挂最小内置特性, 再按需替换存储。
+        context.Services.AddElsa(elsa =>
         {
+            // 引擎最小内置特性: 表达式、JS 表达式、内存缓存(对齐原先 Snow.Workflows 模块的加载方式)
+            elsa.UseExpressions(_ => { });
+            elsa.UseJavaScript((global::Elsa.Expressions.JavaScript.Features.JavaScriptFeature _) => { });
+            elsa.UseMemoryCache(_ => { });
+
             // ① 持久化: 管理与运行时都换成 Dapper 存储(框架默认挂的是 EF Core)。
-            elsa.UseWorkflowManagement(management => management.UseDapper(_ => { }));
-            elsa.UseWorkflowRuntime(runtime => runtime.UseDapper(_ => { }));
+            elsa.UseWorkflowManagement(management =>
+            {
+                management.UseCache(_ => { });
+                management.UseDapper(_ => { });
+            });
+            elsa.UseWorkflowRuntime(runtime =>
+            {
+                runtime.UseCache(_ => { });
+                runtime.UseDefaultRuntime(_ => { });
+                runtime.UseDapper(_ => { });
+
+                // 代码方式定义的流程: 运行时按类名导入定义(Elsa 的默认定义标识就是类名), 见 MXERP.Application/Workflows。
+                runtime.AddWorkflow<PurchaseRequisitionApproval>();
+            });
 
             // ② Dapper 存储: 连接提供者 + 启动即迁移(表结构与包版本对不上时先建/补)。
             elsa.UseDapper(dapper =>
@@ -151,35 +165,8 @@ public sealed class MXERPModule : SnowModule
                 );
             });
 
-            // ③ 工作流 HTTP 端点(/workflows): 关掉时管理 API 仍在。
-            elsa.UseHttp(http =>
-            {
-                http.UseCache(_ => { });
-                http.ConfigureHttpOptions = httpOptions => httpOptions.BasePath = "/workflows";
-            });
-
-            // ④ 管理 API(/elsa/api): 工作流定义的增删改查与手动触发。
-            elsa.UseWorkflowsApi();
-
-            // ⑤ 代码方式定义的工作流: 有工作流类时用 context.Services.AddWorkflow<XxxWorkflow>() 登记; MXERP 目前还没有。
-
-            // ⑥ 身份(Identity): 一样是 Dapper 存储, 管理员账号与令牌有效期由宿主给。
-            elsa.UseIdentity(identity =>
-            {
-                identity.UseDapper(_ => { });
-
-                // 管理员账号: 每个租户激活时按用户名/密码/角色建一次(幂等)。
-                identity.UseDefaultAdmin("admin", "Admin@123456", "admin");
-
-                // 令牌: 签名密钥不配就用 Elsa 的默认值, 这里用代码改有效期。
-                identity.TokenOptions = token =>
-                {
-                    // 签发 JWT 必须有密钥: 不给就抛 "No signing key configured", 登录端点直接 500。
-                    token.SigningKey = "mxerp-elsa-signing-key-please-change-0123456789";
-                    token.AccessTokenLifetime = TimeSpan.FromHours(8);
-                    token.RefreshTokenLifetime = TimeSpan.FromDays(7);
-                };
-            });
+            // ③ 只留引擎本体: Elsa 自带的 HTTP 端点(/workflows)、管理 API(/elsa/api) 与身份体系都不接。
+            //    审批由业务侧 ApprovalWorkflowService 驱动, 不需要外部触发流程, 也不需要第二套登录入口。
         });
 
         // Hangfire 的配置全由宿主给: 框架不绑定任何存储库(与 ABP 一样), 用 PreConfigure 登记兼容级别、序列化器与存储。
@@ -279,6 +266,20 @@ public sealed class MXERPModule : SnowModule
             migrationScope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
         }
 
+        // 流程定义导入: 代码方式定义的流程要先写进 Elsa 的存储才能按标识启动(已导入的版本会跳过)。
+        using (IServiceScope workflowScope = context.ServiceProvider.CreateScope())
+        {
+            // Elsa 的 SQLite 表结构平时由 RunMigrationsStartupTask 在首个 HTTP 请求时创建;
+            // 这里只留引擎本体、没有 Elsa 的中间件, 所以自己在导入定义前跑一次迁移。
+            workflowScope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
+
+            workflowScope.ServiceProvider
+                .GetRequiredService<IWorkflowDefinitionStorePopulator>()
+                .PopulateStoreAsync(true)
+                .GetAwaiter()
+                .GetResult();
+        }
+
         // 任务上下文过滤器: 入队时记下登录用户, 执行时恢复身份(对应 Java 侧 JobContextFilter)。
         // Hangfire 的全局过滤器是静态集合, 而过滤器要拿 DI 里的作用域工厂, 只能在 DI 就绪后挂。
         GlobalJobFilters.Filters.Add(context.ServiceProvider.GetRequiredService<JobContextFilter>());
@@ -318,10 +319,7 @@ public sealed class MXERPModule : SnowModule
         // 7) 后台作业仪表盘(/hangfire): 授权之后、端点之前 —— 终端分支, 早于授权就对匿名请求可见
         app.UseSnowHangfireDashboard();
 
-        // 8) 工作流 HTTP 端点(/workflows): 同上, 终端分支, 落点必须在授权之后
-        app.UseSnowWorkflows();
-
-        // 9) 端点映射: 管道最后一步, 统一展开各模块登记的端点(含 OpenAPI / Scalar 文档)
+        // 8) 端点映射: 管道最后一步, 统一展开各模块登记的端点(含 OpenAPI / Scalar 文档)
         app.UseSnowEndpoints();
     }
 }

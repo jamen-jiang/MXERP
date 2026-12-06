@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Ranks;
 /// <summary>
 /// 职级仓储实现(对应 Java RankRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RankRepository : EfCoreRepository<MXERPDbContext, Rank>, IRankRepository
 {
     /// <summary>

@@ -14,7 +14,7 @@ namespace MXERP.Infrastructure.Apps;
 /// 所以 <c>ProjectToType</c> 能直接映射, 不用显式 Select。</para>
 /// <para>缓存只在控制器动作上(对应 Java 侧 @Cacheable/@CacheEvict 的位置), 这一层不缓存也不读缓存。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class AppQueryService : IAppQueryService
 {
     private readonly IReadOnlyRepository<App> _appRepository;

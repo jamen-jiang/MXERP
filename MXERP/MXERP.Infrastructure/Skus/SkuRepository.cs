@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Skus;
 /// <summary>
 /// SKU仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SkuRepository : EfCoreRepository<MXERPDbContext, Sku>, ISkuRepository
 {
     /// <summary>

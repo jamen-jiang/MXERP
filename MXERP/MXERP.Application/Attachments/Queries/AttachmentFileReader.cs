@@ -12,7 +12,7 @@ namespace MXERP.Application.Attachments.Queries;
 /// 按附件记录的 SavePath 走 HTTP 通道读文件: 地址为 MXERP:AttachmentUrl 配置 + SavePath;
 /// 没有附件、地址未配置、请求失败都按"没有图"返回, 让报表照常渲染, 与 Java 侧 attachmentDownloader 失败即忽略的口径一致。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class AttachmentFileReader : IAttachmentFileReader
 {
     /// <summary>

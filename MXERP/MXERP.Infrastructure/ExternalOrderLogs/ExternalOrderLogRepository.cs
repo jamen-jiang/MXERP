@@ -10,7 +10,7 @@ namespace MXERP.Infrastructure.ExternalOrderLogs;
 /// <summary>
 /// 外部订单日志仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExternalOrderLogRepository : EfCoreRepository<MXERPDbContext, ExternalOrderLog>, IExternalOrderLogRepository
 {
     /// <summary>

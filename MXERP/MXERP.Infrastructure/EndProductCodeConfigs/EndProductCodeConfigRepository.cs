@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.EndProductCodeConfigs;
 /// <summary>
 /// 成品代码配置仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class EndProductCodeConfigRepository : EfCoreRepository<MXERPDbContext, EndProductCodeConfig>, IEndProductCodeConfigRepository
 {
     /// <summary>

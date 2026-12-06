@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.SalesSkus;
 /// <summary>
 /// 销售SKU查询服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SalesSkuQueryService : ISalesSkuQueryService
 {
     /// <summary>

@@ -12,7 +12,7 @@ namespace MXERP.Application.Processes.Services;
 /// <summary>
 /// 工序服务: 只负责 Excel 导入的逐行编排, 与 Java 侧 ProcessService 一一对应
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class ProcessService
 {
     /// <summary>

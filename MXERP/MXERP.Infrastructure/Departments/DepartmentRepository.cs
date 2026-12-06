@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Departments;
 /// <summary>
 /// 部门仓储实现(对应 Java DepartmentRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DepartmentRepository : EfCoreRepository<MXERPDbContext, Department>, IDepartmentRepository
 {
     /// <summary>

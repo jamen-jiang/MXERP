@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.SerialNumbers;
 /// <summary>
 /// 流水号仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SerialNumberRepository : EfCoreRepository<MXERPDbContext, SerialNumber>, ISerialNumberRepository
 {
     /// <summary>

@@ -6,7 +6,7 @@ namespace MXERP.Domain.WorkSteps;
 /// <summary>
 /// 工作步骤领域服务(对应 Java WorkStepDomainService): 负责序列编排
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class WorkStepDomainService : IWorkStepDomainService
 {
     private readonly IWorkStepRepository _repository;

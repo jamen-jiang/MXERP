@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 /// <summary>
 /// 出仓单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class LeaveWarehouseOrderRepository : EfCoreRepository<MXERPDbContext, LeaveWarehouseOrder>, ILeaveWarehouseOrderRepository
 {
     /// <summary>

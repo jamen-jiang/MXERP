@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// 因为反射对象(Method、Bean)无法序列化。这里保持同样结构: 调度时把两个字符串作为参数交给
 /// <see cref="JobInvoker"/>, Hangfire 序列化的只是参数, 不含类型信息。</para>
 /// </remarks>
-[SingletonService]
+[Dependency(ServiceLifetime.Singleton)]
 public sealed class HangfireBackgroundJob : IBackgroundJob
 {
     private readonly IBackgroundJobScheduler _scheduler;

@@ -21,7 +21,7 @@ namespace MXERP.Infrastructure.OrderEvents;
 /// <para>部门用 DepartmentJoinShape + DepartmentMappingProfile 摊平(与 DepartmentQueryService 同一套映射),
 /// 公司用 CompanyJoinShape + CompanyMappingProfile 摊平(与 CompanyQueryService 同一套映射)。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class OrderEventQueryService : IOrderEventQueryService
 {
     private readonly IReadOnlyRepository<OrderEvent> _orderEventRepository;

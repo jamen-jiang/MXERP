@@ -19,7 +19,7 @@ namespace MXERP.Application.Common.Excel;
 /// <para>半成品 sheet: 按 (EyeType, Diameter, Base, Add) 汇总, R / L / RL 三列分开, 末尾追加合计行。</para>
 /// <para>导入解析: 成品按矩阵反解回 (SPH, CYL) 组合, 半成品按表头反序列化。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SkuInfoService : ISkuInfoService
 {
     private const int DegreesStep = 25;

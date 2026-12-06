@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Roles;
 /// <summary>
 /// 角色仓储实现(对应 Java RoleRepository), 复用框架 EfCoreRepository
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RoleRepository : EfCoreRepository<MXERPDbContext, Role>, IRoleRepository
 {
     /// <summary>

@@ -12,7 +12,7 @@ namespace MXERP.Application.SalesSpuOtherAssignItems.Services;
 /// <summary>
 /// 销售产品其他分配项服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SalesSpuOtherAssignItemService
 {
     private const int FirstDataRowNumber = 2;

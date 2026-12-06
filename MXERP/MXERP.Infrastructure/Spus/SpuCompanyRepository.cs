@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Spus;
 /// <summary>
 /// 产品公司关联仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SpuCompanyRepository : EfCoreRepository<MXERPDbContext, SpuCompany>, ISpuCompanyRepository
 {
     /// <summary>

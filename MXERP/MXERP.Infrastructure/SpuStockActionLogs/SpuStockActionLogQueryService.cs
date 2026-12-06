@@ -21,7 +21,7 @@ namespace MXERP.Infrastructure.SpuStockActionLogs;
 /// 数据来自数据库视图 SpuStockActionLogView(db/migration/R__create_SpuStockActionLogView.sql)。
 /// 视图按产品+仓库汇总, 没有 Id 列, 不能当实体登记仓储, 所以直接拿 DbContext 用 Set&lt;SpuStockActionLogView&gt;() 查。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryService
 {
     private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;

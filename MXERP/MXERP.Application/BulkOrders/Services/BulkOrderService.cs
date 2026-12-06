@@ -17,7 +17,7 @@ namespace MXERP.Application.BulkOrders.Services;
 /// <summary>
 /// 批量订单应用服务(对应 Java BulkOrderService)
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class BulkOrderService
 {
     private readonly ICommandBus _commandBus;

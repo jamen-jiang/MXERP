@@ -22,7 +22,7 @@ namespace MXERP.Infrastructure.SpuStocks;
 /// 再左连接产品/供应商/单位/仓库补齐代码与名称(对应 Java SpuStockQueryMapper 的四个 JOIN)。</para>
 /// <para>group 过滤时与 Java 一致额外排除 16 号仓(A008)。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SpuStockQueryService : ISpuStockQueryService
 {
     /// <summary>

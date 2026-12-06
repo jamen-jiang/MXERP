@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Dictionaries;
 /// <summary>
 /// 字典仓储实现
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class DictionaryRepository : EfCoreRepository<MXERPDbContext, Dictionary>, IDictionaryRepository
 {
     /// <summary>

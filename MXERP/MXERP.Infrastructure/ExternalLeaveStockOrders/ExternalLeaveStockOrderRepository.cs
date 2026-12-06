@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 /// <summary>
 /// 外部出库单仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExternalLeaveStockOrderRepository : EfCoreRepository<MXERPDbContext, ExternalLeaveStockOrder>, IExternalLeaveStockOrderRepository
 {
     /// <summary>

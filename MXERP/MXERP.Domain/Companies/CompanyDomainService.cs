@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Companies;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CompanyDomainService : ICompanyDomainService
 {
     private readonly ICompanyFactory _factory;

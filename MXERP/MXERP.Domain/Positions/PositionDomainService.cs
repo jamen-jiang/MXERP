@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Positions;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PositionDomainService : IPositionDomainService
 {
     private readonly PositionFactory _factory;

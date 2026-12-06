@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Processes;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ProcessFactory : IProcessFactory
 {
     private readonly IProcessRepository _repository;

@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Posts;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class PostDomainService : IPostDomainService
 {
     private readonly IPostFactory _factory;

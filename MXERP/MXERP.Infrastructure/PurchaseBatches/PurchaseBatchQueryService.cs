@@ -29,7 +29,7 @@ namespace MXERP.Infrastructure.PurchaseBatches;
 /// 关联号(RelationNumber)、产品列表(SkuItems)、欠数(OweQty)、待出货数量(PendingLeaveStockQty)
 /// 在 Java 侧由 mapper 的子查询拼装, 这里改为分步查询后回填。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
 {
     private readonly IReadOnlyRepository<PurchaseBatch> _purchaseBatchRepository;

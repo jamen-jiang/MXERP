@@ -6,7 +6,7 @@ namespace MXERP.Domain.RetailOrders;
 /// <summary>
 /// 散镜订单工厂
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class RetailOrderFactory : IRetailOrderFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;

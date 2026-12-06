@@ -28,7 +28,7 @@ namespace MXERP.Infrastructure.EndProductStockActionLogStatistics;
 /// 所以这里把 Stock 行取到内存后再算 DegreesType, 再按 (SpuId, DegreesType) 去重。</para>
 /// <para>出入库明细统一走 StockActionLogView(keyless 视图实体), 净变化口径与 Java 一致: 入库为负、出库为正。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class EndProductStockActionLogStatisticsQueryService : IEndProductStockActionLogStatisticsQueryService
 {
     /// <summary>

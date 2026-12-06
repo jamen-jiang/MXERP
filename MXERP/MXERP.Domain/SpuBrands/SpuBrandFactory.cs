@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.SpuBrands;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class SpuBrandFactory : ISpuBrandFactory
 {
     private readonly ISpuBrandRepository _repository;

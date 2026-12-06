@@ -8,20 +8,25 @@ namespace MXERP.Application.Common.Locking;
 /// <summary>
 /// 分布式锁管理器(对应 Java 侧 <c>DistributedLockExecutor</c>)
 /// <para>把业务包成委托传进来, 锁在委托返回后释放: 有活动工作单元时挂到
-/// <see cref="IUnitOfWork.OnCompleted"/> / <see cref="IUnitOfWork.OnRollback"/>, 等事务提交或回滚之后再放;
+/// <see cref="IUnitOfWork.OnCompleted"/> 与登记在工作单元上的 <see cref="ISupportsRollback"/> 实现, 等事务提交或回滚之后再放;
 /// 没有工作单元时委托返回即放 —— 与 Java 侧 <c>DistributedLockExecutorImpl.execute</c> 完全一致。</para>
-/// <para>可重入: 同一条链重复要同一个键只加计数, 不重复抢锁(对应 Redisson <c>RLock</c> 的同线程重入计数),
-/// 最外层那次负责真正释放。记账优先挂工作单元 —— 命令与它触发的事件处理器共用同一个工作单元对象,
-/// 因此跨事件边界仍然看得到; 没有工作单元时记在执行流上(<see cref="AsyncLocal{T}"/>)。</para>
+/// <para>可重入: 同一条执行链上重复要同一个键不重复抢锁(对应 Redisson <c>RLock</c> 的重入计数),
+/// 谁抢到谁负责释放。没有工作单元时沿执行流逐层记账 —— 每层只持有并释放自己抢到的那把锁,
+/// 嵌套里换了键也不会碰到外层已经握着的锁。</para>
 /// </summary>
-[SingletonService]
+[Dependency(ServiceLifetime.Singleton)]
 public sealed class DistributedLockManager
 {
+    /// <summary>
+    /// 锁账本在工作单元上的登记名
+    /// </summary>
+    private const string LockLedgerApiKey = "MXERP.DistributedLocking.LockLedger";
+
     private readonly IDistributedLock _distributedLock;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     /// <summary>
-    /// 没有工作单元时沿执行流传递的持有记录
+    /// 没有工作单元时沿执行流传递的持有记录; 每层执行只指向自己那本账, 父层通过 <see cref="Ledger.Parent"/> 串起来
     /// </summary>
     private readonly AsyncLocal<Ledger?> _current = new();
 
@@ -51,34 +56,51 @@ public sealed class DistributedLockManager
         TimeSpan? timeout = null,
         CancellationToken cancellationToken = default)
     {
-        IUnitOfWork? unitOfWork = _unitOfWorkManager.Current is { IsActive: true } current ? current : null;
+        IUnitOfWork? unitOfWork = _unitOfWorkManager.Current;
 
-        Ledger ledger = unitOfWork is not null
-            ? unitOfWork.GetOrAddApi(static () => new Ledger())
-            : _current.Value ??= new Ledger();
-
-        // 1. 已经持有该键: 只加计数, 由最外层那次负责释放(对应 RLock 的可重入计数)
-        if (ledger.Contains(key))
+        // 1. 有工作单元: 记账挂在工作单元上, 跨命令与事件处理器共用, 等提交/回滚再放
+        if (unitOfWork is not null)
         {
-            ledger.Enter(key, null);
-        }
-        else
-        {
-            // 2. 没持有: 抢锁; 抢不到直接抛, 不进 try, 也就不会误放外层还握着的锁
-            IDistributedLockHandle handle = await _distributedLock
-                .TryAcquireAsync(key, timeout ?? Timeout.InfiniteTimeSpan, cancellationToken)
-                .ConfigureAwait(false)
-                ?? throw new UserFriendlyException("获取分布式锁失败: " + key);
+            // 工作单元按 key 登记数据库 API: 账本挂在 API 上, 回滚由工作单元遍历 ISupportsRollback 触发
+            LockLedgerApi api = (LockLedgerApi)unitOfWork.GetOrAddDatabaseApi(LockLedgerApiKey, static () => new LockLedgerApi());
+            Ledger ledger = api.Ledger;
 
-            ledger.Enter(key, handle);
-
-            if (unitOfWork is not null)
+            if (!ledger.Contains(key))
             {
-                // 事务提交/回滚之后才放锁, 与 Java 的 afterCompletion 一致
+                IDistributedLockHandle handle = await AcquireAsync(key, timeout, cancellationToken).ConfigureAwait(false);
+
+                ledger.Enter(key, handle);
+
+                // 事务提交之后才放锁, 与 Java 的 afterCompletion 一致; 回滚由 LockLedgerApi.RollbackAsync 负责
                 unitOfWork.OnCompleted(ledger.ReleaseAsync);
-                unitOfWork.OnRollback(_ => ledger.ReleaseAsync());
+
+                // Dispose 兜底: 拦截器的 FailAsync 是空实现, 走到 Dispose 而不是 RollbackAsync 时不会遍历 ISupportsRollback,
+                // 这里再挂一次释放(释放本身幂等), 保证没提交就被释放的工作单元不漏锁
+                unitOfWork.Disposed += (_, _) => _ = ledger.ReleaseQuietlyAsync();
             }
+
+            await action().ConfigureAwait(false);
+
+            return;
         }
+
+        // 2. 没有工作单元: 先看执行链上是否已经有人握着这个键
+        Ledger? parent = _current.Value;
+
+        if (ContainsInChain(parent, key))
+        {
+            await action().ConfigureAwait(false);
+
+            return;
+        }
+
+        // 3. 没握着: 抢锁并把自己那本账挂到执行流上, 委托返回后只放自己这把
+        IDistributedLockHandle acquired = await AcquireAsync(key, timeout, cancellationToken).ConfigureAwait(false);
+
+        Ledger current = new(parent);
+
+        current.Enter(key, acquired);
+        _current.Value = current;
 
         try
         {
@@ -86,24 +108,94 @@ public sealed class DistributedLockManager
         }
         finally
         {
-            // 3. 计数归零: 有事务时交给事务回调放, 没事务时这里放
-            if (ledger.Exit(key) == 0 && unitOfWork is null)
-            {
-                await ledger.ReleaseAsync().ConfigureAwait(false);
-            }
+            _current.Value = parent;
+
+            await current.ReleaseAsync().ConfigureAwait(false);
         }
     }
 
     /// <summary>
-    /// 一条执行流(或一个工作单元)上的持有记录
+    /// 抢锁, 抢不到抛业务异常
+    /// </summary>
+    /// <param name="key">锁键</param>
+    /// <param name="timeout">等锁上限</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>锁句柄</returns>
+    /// <exception cref="UserFriendlyException">抢锁失败</exception>
+    private async Task<IDistributedLockHandle> AcquireAsync(string key, TimeSpan? timeout, CancellationToken cancellationToken)
+    {
+        IDistributedLockHandle handle = await _distributedLock
+            .TryAcquireAsync(key, timeout ?? Timeout.InfiniteTimeSpan, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new UserFriendlyException("获取分布式锁失败: " + key);
+
+        return handle;
+    }
+
+    /// <summary>
+    /// 沿父链查找某个键是否已被外层持有
+    /// </summary>
+    /// <param name="ledger">最内层账本</param>
+    /// <param name="key">锁键</param>
+    /// <returns>已持有返回 true</returns>
+    private static bool ContainsInChain(Ledger? ledger, string key)
+    {
+        for (Ledger? cursor = ledger; cursor is not null; cursor = cursor.Parent)
+        {
+            if (cursor.Contains(key))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 挂在工作单元上的锁账本容器: 工作单元回滚时遍历登记过的数据库 API, 命中 <see cref="ISupportsRollback"/> 就调它放开锁
+    /// </summary>
+    private sealed class LockLedgerApi : IDatabaseApi, ISupportsRollback
+    {
+        /// <summary>
+        /// 本工作单元上持有的锁
+        /// </summary>
+        internal Ledger Ledger { get; } = new Ledger(null);
+
+        /// <summary>
+        /// 回滚: 放开本工作单元抢到的锁
+        /// </summary>
+        /// <param name="cancellationToken">取消令牌(放锁不响应取消)</param>
+        /// <returns>任务</returns>
+        public Task RollbackAsync(CancellationToken cancellationToken = default)
+        {
+            return this.Ledger.ReleaseAsync();
+        }
+    }
+
+    /// <summary>
+    /// 一层执行(或一个工作单元)上的持有记录
     /// </summary>
     private sealed class Ledger
     {
-        private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, IDistributedLockHandle> _entries = new(StringComparer.Ordinal);
         private int _released;
 
         /// <summary>
-        /// 是否已经持有该键
+        /// 构造
+        /// </summary>
+        /// <param name="parent">外层账本; 最外层为 null</param>
+        internal Ledger(Ledger? parent)
+        {
+            Parent = parent;
+        }
+
+        /// <summary>
+        /// 外层账本
+        /// </summary>
+        internal Ledger? Parent { get; }
+
+        /// <summary>
+        /// 本层是否持有该键
         /// </summary>
         /// <param name="key">锁键</param>
         /// <returns>已持有返回 true</returns>
@@ -116,45 +208,20 @@ public sealed class DistributedLockManager
         }
 
         /// <summary>
-        /// 进入一层
+        /// 记下本层抢到的锁
         /// </summary>
         /// <param name="key">锁键</param>
-        /// <param name="handle">真实锁句柄; 重入时传 null</param>
-        internal void Enter(string key, IDistributedLockHandle? handle)
+        /// <param name="handle">锁句柄</param>
+        internal void Enter(string key, IDistributedLockHandle handle)
         {
             lock (_entries)
             {
-                if (_entries.TryGetValue(key, out Entry? entry))
-                {
-                    entry.Count++;
-
-                    return;
-                }
-
-                _entries[key] = new Entry { Handle = handle };
+                _entries[key] = handle;
             }
         }
 
         /// <summary>
-        /// 退出一层
-        /// </summary>
-        /// <param name="key">锁键</param>
-        /// <returns>该键剩余的层数</returns>
-        internal int Exit(string key)
-        {
-            lock (_entries)
-            {
-                if (!_entries.TryGetValue(key, out Entry? entry))
-                {
-                    return 0;
-                }
-
-                return --entry.Count;
-            }
-        }
-
-        /// <summary>
-        /// 释放全部真实锁(事务结束或最外层返回时调用, 只生效一次)
+        /// 释放本层抢到的全部锁, 只生效一次
         /// </summary>
         /// <returns>任务</returns>
         internal async Task ReleaseAsync()
@@ -168,10 +235,7 @@ public sealed class DistributedLockManager
 
             lock (_entries)
             {
-                handles = _entries.Values
-                    .Where(x => x.Handle is not null)
-                    .Select(x => x.Handle!)
-                    .ToList();
+                handles = [.. _entries.Values];
 
                 _entries.Clear();
             }
@@ -183,19 +247,20 @@ public sealed class DistributedLockManager
         }
 
         /// <summary>
-        /// 单个键的持有状态
+        /// 释放本层抢到的全部锁, 失败不外抛
+        /// <para>供 <see cref="IUnitOfWork.Disposed"/> 兜底使用: 释放发生在 Dispose 期间, 没有可上报异常的位置。</para>
         /// </summary>
-        private sealed class Entry
+        /// <returns>任务</returns>
+        internal async Task ReleaseQuietlyAsync()
         {
-            /// <summary>
-            /// 重入层数
-            /// </summary>
-            internal int Count { get; set; } = 1;
-
-            /// <summary>
-            /// 真实锁句柄(最外层那次抢到的)
-            /// </summary>
-            internal IDistributedLockHandle? Handle { get; set; }
+            try
+            {
+                await ReleaseAsync().ConfigureAwait(false);
+            }
+            catch
+            {
+                // 释放是尽力而为: 与 UnitOfWork.RollbackAllAsync 一致, 吞掉失败
+            }
         }
     }
 }

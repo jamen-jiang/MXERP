@@ -18,7 +18,7 @@ namespace MXERP.Infrastructure.RetailOrderWorkSteps;
 /// <see cref="MXERP.Application.RetailOrderWorkSteps.RetailOrderWorkStepMappingProfile"/> 里, 这里只组合具名的
 /// <see cref="RetailOrderWorkStepJoinShape"/> 再 ProjectToType。
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryService
 {
     private readonly IReadOnlyRepository<RetailOrderWorkStepEntity> _workStepRepository;

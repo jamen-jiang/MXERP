@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.OrderEvents;
 /// <summary>
 /// 订单事件仓储
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class OrderEventRepository : EfCoreRepository<MXERPDbContext, OrderEvent>, IOrderEventRepository
 {
     /// <summary>

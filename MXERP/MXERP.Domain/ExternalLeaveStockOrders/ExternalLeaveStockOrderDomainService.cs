@@ -8,7 +8,7 @@ namespace MXERP.Domain.ExternalLeaveStockOrders;
 /// <summary>
 /// 外部出库单领域服务
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDomainService
 {
     /// <summary>

@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Warehouses;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class WarehouseDomainService : IWarehouseDomainService
 {
     private readonly IWarehouseRepository _repository;

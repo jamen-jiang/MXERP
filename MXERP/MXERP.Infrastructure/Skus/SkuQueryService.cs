@@ -30,7 +30,7 @@ namespace MXERP.Infrastructure.Skus;
 /// <para>模块查询部分对应 Java 侧 SkuQueryService, SQL 是 Sku LEFT JOIN Spu / Supplier / SpuBrand
 /// 以及 COALESCE 后的 Currency / Unit / TaxRate。</para>
 /// </remarks>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SkuQueryService : ISkuQueryService
 {
     /// <summary>

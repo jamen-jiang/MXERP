@@ -18,7 +18,7 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 /// <para>特征: 第 1 行含"訂單號", 第 2 行含"鏡種", 第 3 行含"訂單日期"。每个可见 sheet 生成一条独立订单。SPH/CYL 已是整数, 不再 ×100。镜片尺寸取默认直径。</para>
 /// <para>仓储方法为异步, 解析入口沿用 Java 侧同步签名, 内部用 Await 阻塞等待。</para>
 /// </summary>
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public sealed class SmdFormat1Parser
 {
     private readonly IDiameterRepository _diameterRepository;

@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.CustomerInvoiceTitleNumbers;
 
-[ScopedService]
+[Dependency(ServiceLifetime.Scoped)]
 public class CustomerInvoiceTitleNumberFactory : ICustomerInvoiceTitleNumberFactory
 {
     private readonly ICustomerInvoiceTitleNumberRepository _repository;
