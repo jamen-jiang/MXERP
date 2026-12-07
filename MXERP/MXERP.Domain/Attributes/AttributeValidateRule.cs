@@ -47,12 +47,12 @@ public class AttributeValidateRule : DeletionAuditedEntity
         string? trimmedErrorMessage = errorMessage?.Trim();
         if (string.IsNullOrEmpty(trimmedExpression))
         {
-            throw new BusinessException("表达式不能为空");
+            throw new UserFriendlyException("表达式不能为空");
         }
 
         if (string.IsNullOrEmpty(trimmedErrorMessage))
         {
-            throw new BusinessException("错误提示不能为空");
+            throw new UserFriendlyException("错误提示不能为空");
         }
 
         Expression = trimmedExpression;
@@ -72,12 +72,12 @@ public class AttributeValidateRule : DeletionAuditedEntity
         string? trimmedErrorMessage = errorMessage?.Trim();
         if (string.IsNullOrEmpty(trimmedExpression))
         {
-            throw new BusinessException("表达式不能为空");
+            throw new UserFriendlyException("表达式不能为空");
         }
 
         if (string.IsNullOrEmpty(trimmedErrorMessage))
         {
-            throw new BusinessException("错误提示不能为空");
+            throw new UserFriendlyException("错误提示不能为空");
         }
 
         Expression = trimmedExpression;

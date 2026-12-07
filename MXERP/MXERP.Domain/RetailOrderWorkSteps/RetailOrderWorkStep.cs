@@ -51,12 +51,12 @@ public class RetailOrderWorkStep : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("散镜订单工作步骤代码不能为空");
+            throw new UserFriendlyException("散镜订单工作步骤代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("散镜订单工作步骤名称不能为空");
+            throw new UserFriendlyException("散镜订单工作步骤名称不能为空");
         }
 
         DepartmentId = departmentId;
@@ -75,7 +75,7 @@ public class RetailOrderWorkStep : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("散镜订单工作步骤名称不能为空");
+            throw new UserFriendlyException("散镜订单工作步骤名称不能为空");
         }
 
         DepartmentId = departmentId;

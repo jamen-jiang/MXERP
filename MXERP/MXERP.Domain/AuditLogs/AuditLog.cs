@@ -47,7 +47,7 @@ public class AuditLog : CreationAuditedAggregateRoot
     {
         if (entityType.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("实体类型不能为空");
+            throw new UserFriendlyException("实体类型不能为空");
         }
 
         EntityType = entityType.Trim();

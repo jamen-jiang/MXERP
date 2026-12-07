@@ -152,9 +152,9 @@ public enum SerialNumberTypeEnum
     SemiProductRequisition,
 
     /// <summary>
-    /// 成品申请
+    /// 成品备货申请
     /// </summary>
-    [Description("成品申请")]
+    [Description("成品备货申请")]
     EndProductRequisition,
 
     /// <summary>

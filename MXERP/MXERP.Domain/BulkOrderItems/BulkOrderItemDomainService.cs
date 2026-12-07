@@ -112,18 +112,18 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new BusinessException("批量订单:" + bulkOrderId + "不存在!");
+            throw new UserFriendlyException("批量订单:" + bulkOrderId + "不存在!");
         }
 
         if (bulkOrder.Status != nameof(BulkOrderStatusEnum.Pending))
         {
-            throw new BusinessException("批量订单" + bulkOrder.Number + "当前状态不允许添加批量订单项!");
+            throw new UserFriendlyException("批量订单" + bulkOrder.Number + "当前状态不允许添加批量订单项!");
         }
 
         bool isExist = await _bulkOrderItemRepository.IsExistByBulkOrderIdAndSalesSpuIdExcludeIdAsync(bulkOrderId, salesSpuId, null, cancellationToken);
         if (isExist)
         {
-            throw new BusinessException("销售产品" + salesSpuId + " 已存在!");
+            throw new UserFriendlyException("销售产品" + salesSpuId + " 已存在!");
         }
 
         return new BulkOrderItem(bulkOrderId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, warehouseId, packetInfo, remark, attachmentIds, attachments);
@@ -135,18 +135,18 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrderItem? item = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (item is null)
         {
-            throw new BusinessException("批量订单项" + id + "不存在!");
+            throw new UserFriendlyException("批量订单项" + id + "不存在!");
         }
 
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(item.BulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new BusinessException("批量订单:" + item.BulkOrderId + "不存在!");
+            throw new UserFriendlyException("批量订单:" + item.BulkOrderId + "不存在!");
         }
 
         if (bulkOrder.Status != nameof(BulkOrderStatusEnum.Pending))
         {
-            throw new BusinessException("批量订单" + bulkOrder.Number + "当前状态不允许修改批量订单项!");
+            throw new UserFriendlyException("批量订单" + bulkOrder.Number + "当前状态不允许修改批量订单项!");
         }
 
         item.Modify(item.SalesSpuCode, customerSpuId, customerSpuCode, item.SpuId, item.WarehouseId, packetInfo, remark, attachmentIds, attachments);
@@ -159,19 +159,19 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("批量订单项" + id + "不存在!");
+            throw new UserFriendlyException("批量订单项" + id + "不存在!");
         }
 
         bool hasLeaveStockBatch = await _leaveStockBatchRepository.IsExistByRelationAsync(nameof(BusinessOrderTypeEnum.BulkOrder), model.BulkOrderId, model.Id, cancellationToken);
         if (hasLeaveStockBatch)
         {
-            throw new BusinessException("批量订单项" + id + "已生成出库批次不允许取消确认!");
+            throw new UserFriendlyException("批量订单项" + id + "已生成出库批次不允许取消确认!");
         }
 
         bool hasPurchaseBatch = await _purchaseBatchRepository.IsExistByRelationAsync(nameof(BusinessOrderTypeEnum.BulkOrder), model.BulkOrderId, model.Id, cancellationToken);
         if (hasPurchaseBatch)
         {
-            throw new BusinessException("批量订单项" + id + "已生成采购批次不允许取消确认!");
+            throw new UserFriendlyException("批量订单项" + id + "已生成采购批次不允许取消确认!");
         }
 
         model.UnConfirm();
@@ -234,18 +234,18 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (bulkOrderItem is null)
         {
-            throw new BusinessException("批量订单项:" + id + "不存在!");
+            throw new UserFriendlyException("批量订单项:" + id + "不存在!");
         }
 
         if (bulkOrderItem.IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + id + "已确认不允许分配!");
+            throw new UserFriendlyException("批量订单项:" + id + "已确认不允许分配!");
         }
 
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new BusinessException("批量订单:" + bulkOrderItem.BulkOrderId + "不存在!");
+            throw new UserFriendlyException("批量订单:" + bulkOrderItem.BulkOrderId + "不存在!");
         }
 
         string businessOrderType = nameof(BusinessOrderTypeEnum.BulkOrder);
@@ -276,14 +276,14 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 Sku? sku = await _skuRepository.FindAsync(skuInfo.SkuId, cancellationToken);
                 if (sku is null)
                 {
-                    throw new BusinessException("产品Sku " + skuInfo.SkuId + "不存在!");
+                    throw new UserFriendlyException("产品Sku " + skuInfo.SkuId + "不存在!");
                 }
 
                 BulkOrderItemSalesSku? salesSku = bulkOrderItem.BulkOrderItemSalesSkus
                     .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
                 if (salesSku is null)
                 {
-                    throw new BusinessException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
                 }
 
                 double otherQty = leaveStockPlanItems
@@ -291,7 +291,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                     .Sum(x => x.Qty);
                 if (salesSku.Qty - otherQty < skuInfo.Qty)
                 {
-                    throw new BusinessException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
                 }
 
                 leaveStockPlanItems.Add(new LeaveStockPlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, skuInfo.SkuId, skuInfo.WarehouseId, skuInfo.Qty, salesSku.SkuAttributes, salesSku.OtherAttributes));
@@ -312,14 +312,14 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 Sku? sku = await _skuRepository.FindAsync(skuInfo.SkuId, cancellationToken);
                 if (sku is null)
                 {
-                    throw new BusinessException("产品Sku " + skuInfo.SkuId + "不存在!");
+                    throw new UserFriendlyException("产品Sku " + skuInfo.SkuId + "不存在!");
                 }
 
                 BulkOrderItemSalesSku? salesSku = bulkOrderItem.BulkOrderItemSalesSkus
                     .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
                 if (salesSku is null)
                 {
-                    throw new BusinessException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
                 }
 
                 double otherQty = purchasePlanItems
@@ -330,7 +330,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                     .Sum(x => x.Qty);
                 if (salesSku.Qty - otherQty < skuInfo.Qty)
                 {
-                    throw new BusinessException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + ":产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + ":产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
                 }
 
                 purchasePlanItems.Add(new PurchasePlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, skuInfo.SkuId, skuInfo.WarehouseId, skuInfo.Qty, salesSku.SkuAttributes, salesSku.OtherAttributes));
@@ -349,12 +349,12 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (bulkOrderItem is null)
         {
-            throw new BusinessException("批量订单项:" + id + "不存在!");
+            throw new UserFriendlyException("批量订单项:" + id + "不存在!");
         }
 
         if (bulkOrderItem.IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + id + "已确认不允许分配!");
+            throw new UserFriendlyException("批量订单项:" + id + "已确认不允许分配!");
         }
 
         return await AutomaticAssignItemAsync(bulkOrderItem, cancellationToken);
@@ -366,12 +366,12 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new BusinessException("批量订单:" + bulkOrderItem.BulkOrderId + "不存在!");
+            throw new UserFriendlyException("批量订单:" + bulkOrderItem.BulkOrderId + "不存在!");
         }
 
         if (bulkOrderItem.IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + bulkOrderItem.Id + "已确认不允许分配!");
+            throw new UserFriendlyException("批量订单项:" + bulkOrderItem.Id + "已确认不允许分配!");
         }
 
         return await DoAutomaticAssignAsync(bulkOrder, bulkOrderItem, cancellationToken);
@@ -383,12 +383,12 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
         if (bulkOrderItem is null)
         {
-            throw new BusinessException("批量订单项:" + id + "不存在!");
+            throw new UserFriendlyException("批量订单项:" + id + "不存在!");
         }
 
         if (bulkOrderItem.IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + id + "已确认不允许分配!");
+            throw new UserFriendlyException("批量订单项:" + id + "已确认不允许分配!");
         }
 
         return await AllCustomizedAssignItemAsync(bulkOrderItem, cancellationToken);
@@ -400,12 +400,12 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new BusinessException("批量订单:" + bulkOrderItem.BulkOrderId + "不存在!");
+            throw new UserFriendlyException("批量订单:" + bulkOrderItem.BulkOrderId + "不存在!");
         }
 
         if (bulkOrderItem.IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + bulkOrderItem.Id + "已确认不允许分配!");
+            throw new UserFriendlyException("批量订单项:" + bulkOrderItem.Id + "已确认不允许分配!");
         }
 
         return await DoAllCustomizedAssignAsync(bulkOrder, bulkOrderItem, cancellationToken);
@@ -423,7 +423,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.GetWithDetailsAsync(bulkOrderItem.SalesSpuId, cancellationToken);
         if (salesSpu is null)
         {
-            throw new BusinessException("批量订单" + bulkOrder.Number + ":销售产品不存在!");
+            throw new UserFriendlyException("批量订单" + bulkOrder.Number + ":销售产品不存在!");
         }
 
         string businessOrderType = nameof(BusinessOrderTypeEnum.BulkOrder);
@@ -536,7 +536,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.GetWithDetailsAsync(bulkOrderItem.SalesSpuId, cancellationToken);
         if (salesSpu is null)
         {
-            throw new BusinessException("销售产品:" + bulkOrderItem.SalesSpuId + "不存在!");
+            throw new UserFriendlyException("销售产品:" + bulkOrderItem.SalesSpuId + "不存在!");
         }
 
         string businessOrderType = nameof(BusinessOrderTypeEnum.BulkOrder);
@@ -602,7 +602,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
         if (salesSku is null || salesSku.Qty == 0)
         {
-            throw new BusinessException("产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "出库不允许超出下单范围!");
+            throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "出库不允许超出下单范围!");
         }
 
         return new LeaveStockPlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, sku.Id, warehouseId, qty, sku.KeyAttributes, salesSku.OtherAttributes);
@@ -622,7 +622,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
         if (salesSku is null || salesSku.Qty == 0)
         {
-            throw new BusinessException("产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "订购不允许超出下单范围!");
+            throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "订购不允许超出下单范围!");
         }
 
         return new PurchasePlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, sku.Id, warehouseId, qty, sku.KeyAttributes, salesSku.OtherAttributes);

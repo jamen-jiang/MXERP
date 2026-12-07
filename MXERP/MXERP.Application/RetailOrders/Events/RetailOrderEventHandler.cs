@@ -56,7 +56,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
         LeaveStockOrder? leaveStockOrder = orders.FirstOrDefault();
         if (leaveStockOrder is null)
         {
-            throw new BusinessException($"出库单{leaveStockOrderId}不存在!");
+            throw new UserFriendlyException($"出库单{leaveStockOrderId}不存在!");
         }
 
         Dictionary<long, RetailOrder> dict = [];
@@ -72,7 +72,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
                 LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.FindAsync(relation.RelationId, cancellationToken);
                 if (leaveStockBatch is null)
                 {
-                    throw new BusinessException($"出库批次{relation.RelationId}不存在!");
+                    throw new UserFriendlyException($"出库批次{relation.RelationId}不存在!");
                 }
 
                 if (leaveStockBatch.RelationType != nameof(BusinessOrderTypeEnum.RetailOrder))
@@ -84,7 +84,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
                 LeaveStockBatchItem? batchItem = batchItemQueryable.FirstOrDefault(x => x.Id == relation.RelationItemId);
                 if (batchItem is null)
                 {
-                    throw new BusinessException($"出库批次项{relation.RelationItemId}不存在!");
+                    throw new UserFriendlyException($"出库批次项{relation.RelationItemId}不存在!");
                 }
 
                 long retailOrderId = leaveStockBatch.RelationId;
@@ -98,7 +98,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
                             model = await _retailOrderRepository.GetWithDetailsAsync(retailOrderId, cancellationToken);
                             if (model is null)
                             {
-                                throw new BusinessException($"散镜订单{retailOrderId}不存在!");
+                                throw new UserFriendlyException($"散镜订单{retailOrderId}不存在!");
                             }
 
                             dict[retailOrderId] = model;
@@ -107,7 +107,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
                         RetailOrderItem? retailOrderItem = model.RetailOrderItems.FirstOrDefault(x => x.Id == retailOrderItemId);
                         if (retailOrderItem is null)
                         {
-                            throw new BusinessException($"散镜订单项{retailOrderItemId}不存在!");
+                            throw new UserFriendlyException($"散镜订单项{retailOrderItemId}不存在!");
                         }
 
                         model.UpdateLeaveStockQty(retailOrderItemId, relation.Qty);

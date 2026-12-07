@@ -83,7 +83,7 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
             if (orders.Count == 0)
             {
-                throw new BusinessException("发票不存在!");
+                throw new UserFriendlyException("发票不存在!");
             }
 
             if (query.IsShowTitle ?? false)
@@ -108,7 +108,7 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException($"打包发票 Excel 失败: {exception.Message}");
+            throw new UserFriendlyException($"打包发票 Excel 失败: {exception.Message}");
         }
     }
 }

@@ -100,7 +100,7 @@ public sealed class ModifyBulkOrderItemCommandHandler : ICommandHandler<ModifyBu
         if (command.CustomerSpuId != null)
         {
             CustomerSpu customerSpu = await _customerSpuRepository.FindAsync(command.CustomerSpuId.Value, cancellationToken)
-                ?? throw new BusinessException("客人产品" + command.CustomerSpuId + "不存在!");
+                ?? throw new UserFriendlyException("客人产品" + command.CustomerSpuId + "不存在!");
             customerSpuCode = customerSpu.Code;
         }
 

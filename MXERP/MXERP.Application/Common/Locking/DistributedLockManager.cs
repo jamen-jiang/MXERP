@@ -121,7 +121,7 @@ public sealed class DistributedLockManager
         IDistributedLockHandle handle = await _distributedLock
             .TryAcquireAsync(key, timeout ?? Timeout.InfiniteTimeSpan, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new BusinessException("获取分布式锁失败: " + key);
+            ?? throw new UserFriendlyException("获取分布式锁失败: " + key);
 
         return handle;
     }

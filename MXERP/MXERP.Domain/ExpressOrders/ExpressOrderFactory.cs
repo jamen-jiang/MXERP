@@ -26,7 +26,7 @@ public class ExpressOrderFactory : IExpressOrderFactory
         bool isExist = await _expressOrderRepository.IsExistByNumberExcludeIdAsync(number, null, cancellationToken);
         if (isExist)
         {
-            throw new BusinessException("快递单号" + number + "已存在!");
+            throw new UserFriendlyException("快递单号" + number + "已存在!");
         }
 
         return new ExpressOrder(number, customerCode);

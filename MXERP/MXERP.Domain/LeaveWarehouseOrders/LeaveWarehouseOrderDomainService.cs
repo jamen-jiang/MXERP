@@ -68,7 +68,7 @@ public class LeaveWarehouseOrderDomainService : ILeaveWarehouseOrderDomainServic
         {
             if (item.Qty <= 0)
             {
-                throw new BusinessException("出仓单" + leaveWarehouseOrder.Number + "出仓单项出仓数量不允许小于等于0!");
+                throw new UserFriendlyException("出仓单" + leaveWarehouseOrder.Number + "出仓单项出仓数量不允许小于等于0!");
             }
 
             SalesSpu? salesSpu = null;
@@ -80,13 +80,13 @@ public class LeaveWarehouseOrderDomainService : ILeaveWarehouseOrderDomainServic
             Spu? spu = await _spuRepository.FindAsync(item.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new BusinessException("产品 " + item.SpuId + "不存在!");
+                throw new UserFriendlyException("产品 " + item.SpuId + "不存在!");
             }
 
             LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.FindAsync(item.LeaveStockBatchId, cancellationToken);
             if (leaveStockBatch is null)
             {
-                throw new BusinessException("出库批次" + item.LeaveStockBatchId + "不存在!");
+                throw new UserFriendlyException("出库批次" + item.LeaveStockBatchId + "不存在!");
             }
 
             string? salesSpuCode = null;

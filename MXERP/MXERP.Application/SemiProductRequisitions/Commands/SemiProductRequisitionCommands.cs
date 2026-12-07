@@ -8,10 +8,10 @@ using Snow.Messaging;
 
 namespace MXERP.Application.SemiProductRequisitions.Commands;
 
-/// <summary>半成品申请明细入参</summary>
+/// <summary>半成品备货申请明细入参</summary>
 public sealed class SemiProductRequisitionItemPayload
 {
-    public string SemiFinishCode { get; set; } = string.Empty;
+    public string SpuCode { get; set; } = string.Empty;
     public int Diameter { get; set; }
     public int Base { get; set; }
     public long SupplierId { get; set; }
@@ -20,7 +20,7 @@ public sealed class SemiProductRequisitionItemPayload
     public decimal Price { get; set; }
 }
 
-/// <summary>添加半成品申请</summary>
+/// <summary>添加半成品备货申请</summary>
 public class AddSemiProductRequisitionCommand : ICommand<long>
 {
     public long SalesForecastId { get; set; }
@@ -33,7 +33,7 @@ public class AddSemiProductRequisitionCommand : ICommand<long>
     public List<SemiProductRequisitionItemPayload> Items { get; set; } = [];
 }
 
-/// <summary>添加半成品申请处理器</summary>
+/// <summary>添加半成品备货申请处理器</summary>
 public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<AddSemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -53,7 +53,7 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
     public async Task<long> HandleAsync(AddSemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         SalesForecast forecast = await _salesForecastRepository.FindAsync(command.SalesForecastId, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"销售预测:{command.SalesForecastId}不存在!");
+            ?? throw new UserFriendlyException($"销售预测:{command.SalesForecastId}不存在!");
 
         SemiProductRequisition model = new(
             string.Empty,
@@ -78,7 +78,7 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
         foreach (SemiProductRequisitionItemPayload item in items)
         {
             model.AddItem(
-                item.SemiFinishCode,
+                item.SpuCode,
                 item.Diameter,
                 item.Base,
                 item.SupplierId,
@@ -89,13 +89,13 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
     }
 }
 
-/// <summary>修改半成品申请</summary>
+/// <summary>修改半成品备货申请</summary>
 public sealed class ModifySemiProductRequisitionCommand : AddSemiProductRequisitionCommand
 {
     public long Id { get; set; }
 }
 
-/// <summary>修改半成品申请处理器</summary>
+/// <summary>修改半成品备货申请处理器</summary>
 public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler<ModifySemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -113,10 +113,10 @@ public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler
     public async Task<long> HandleAsync(ModifySemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         SemiProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"半成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"半成品备货申请:{command.Id}不存在!");
 
         SalesForecast forecast = await _salesForecastRepository.FindAsync(command.SalesForecastId, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"销售预测:{command.SalesForecastId}不存在!");
+            ?? throw new UserFriendlyException($"销售预测:{command.SalesForecastId}不存在!");
 
         model.Update(
             forecast.Id,
@@ -135,13 +135,13 @@ public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler
     }
 }
 
-/// <summary>提交半成品申请</summary>
+/// <summary>提交半成品备货申请</summary>
 public sealed class CommitSemiProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>提交半成品申请处理器</summary>
+/// <summary>提交半成品备货申请处理器</summary>
 public sealed class CommitSemiProductRequisitionCommandHandler : ICommandHandler<CommitSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -155,19 +155,19 @@ public sealed class CommitSemiProductRequisitionCommandHandler : ICommandHandler
     public async Task HandleAsync(CommitSemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         SemiProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"半成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"半成品备货申请:{command.Id}不存在!");
         model.Commit();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }
 
-/// <summary>取消半成品申请</summary>
+/// <summary>取消半成品备货申请</summary>
 public sealed class CancelSemiProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>取消半成品申请处理器</summary>
+/// <summary>取消半成品备货申请处理器</summary>
 public sealed class CancelSemiProductRequisitionCommandHandler : ICommandHandler<CancelSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -181,19 +181,19 @@ public sealed class CancelSemiProductRequisitionCommandHandler : ICommandHandler
     public async Task HandleAsync(CancelSemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         SemiProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"半成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"半成品备货申请:{command.Id}不存在!");
         model.Cancel();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }
 
-/// <summary>删除半成品申请</summary>
+/// <summary>删除半成品备货申请</summary>
 public sealed class RemoveSemiProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>删除半成品申请处理器</summary>
+/// <summary>删除半成品备货申请处理器</summary>
 public sealed class RemoveSemiProductRequisitionCommandHandler : ICommandHandler<RemoveSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -207,10 +207,10 @@ public sealed class RemoveSemiProductRequisitionCommandHandler : ICommandHandler
     public async Task HandleAsync(RemoveSemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         SemiProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"半成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"半成品备货申请:{command.Id}不存在!");
         if (model.Status != nameof(SemiProductRequisitionStatusEnum.Pending))
         {
-            throw new BusinessException("只有待提交的半成品申请才能删除!");
+            throw new UserFriendlyException("只有待提交的半成品备货申请才能删除!");
         }
 
         await _repository.DeleteAsync(model, autoSave: true, cancellationToken);

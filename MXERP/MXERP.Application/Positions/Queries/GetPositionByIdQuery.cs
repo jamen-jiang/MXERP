@@ -43,6 +43,6 @@ public sealed class GetPositionByIdQueryHandler : IQueryHandler<GetPositionByIdQ
     public async Task<PositionDto> HandleAsync(GetPositionByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("仓位不存在!");
+            ?? throw new UserFriendlyException("仓位不存在!");
     }
 }

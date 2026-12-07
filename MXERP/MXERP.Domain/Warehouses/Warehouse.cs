@@ -57,12 +57,12 @@ public class Warehouse : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓库代码不能为空");
+            throw new UserFriendlyException("仓库代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓库名称不能为空");
+            throw new UserFriendlyException("仓库名称不能为空");
         }
 
         Code = code.Trim();
@@ -85,7 +85,7 @@ public class Warehouse : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓库名称不能为空");
+            throw new UserFriendlyException("仓库名称不能为空");
         }
 
         Name = name.Trim();

@@ -154,7 +154,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
 
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new BusinessException("出库计划项已存在!");
+            throw new UserFriendlyException("出库计划项已存在!");
         }
 
         LeaveStockPlanItem item = new LeaveStockPlanItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
@@ -186,7 +186,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
 
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new BusinessException("出库计划项已存在!");
+            throw new UserFriendlyException("出库计划项已存在!");
         }
 
         LeaveStockPlanItem item = new LeaveStockPlanItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
@@ -199,7 +199,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
             int distinctSalesSpuCount = _leaveStockPlanItems.Select(x => x.SalesSpuId).Distinct().Count();
             if (distinctSalesSpuCount > 1)
             {
-                throw new BusinessException("关联类型为批量订单的出库计划不允许添加多个销售产品!");
+                throw new UserFriendlyException("关联类型为批量订单的出库计划不允许添加多个销售产品!");
             }
         }
     }

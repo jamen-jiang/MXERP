@@ -3,7 +3,7 @@ using System.ComponentModel;
 namespace MXERP.Domain.EndProductRequisitions;
 
 /// <summary>
-/// 成品申请状态枚举(以编码字符串存储, 审批流暂未接入)
+/// 成品备货申请状态枚举(以编码字符串存储, 审批流暂未接入)
 /// </summary>
 public enum EndProductRequisitionStatusEnum
 {

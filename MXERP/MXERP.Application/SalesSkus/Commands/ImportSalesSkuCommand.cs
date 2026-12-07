@@ -120,7 +120,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
 
         if (errors.Length > 0)
         {
-            throw new BusinessException(errors.ToString().Trim(','));
+            throw new UserFriendlyException(errors.ToString().Trim(','));
         }
 
         SalesSku model = await _domainService.ImportGenerateAsync(

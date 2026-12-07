@@ -47,7 +47,7 @@ public sealed class RemoveCurrencyCommandHandler : ICommandHandler<RemoveCurrenc
     public async Task HandleAsync(RemoveCurrencyCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"币种{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"币种{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

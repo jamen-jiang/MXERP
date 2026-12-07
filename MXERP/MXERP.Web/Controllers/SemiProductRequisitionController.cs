@@ -12,9 +12,9 @@ using Snow.Messaging;
 namespace MXERP.Web.Controllers;
 
 /// <summary>
-/// 半成品申请
+/// 半成品备货申请
 /// </summary>
-[Tags("半成品申请")]
+[Tags("半成品备货申请")]
 public sealed class SemiProductRequisitionController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -26,8 +26,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         _queryBus = queryBus;
     }
 
-    /// <summary>分页查询半成品申请</summary>
-    [EndpointSummary("分页查询半成品申请")]
+    /// <summary>分页查询半成品备货申请</summary>
+    [EndpointSummary("分页查询半成品备货申请")]
     [Permission("System_SemiProductRequisition_View")]
     [HttpGet]
     [OperationLog(false)]
@@ -36,8 +36,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(query);
     }
 
-    /// <summary>查询半成品申请详情</summary>
-    [EndpointSummary("查询半成品申请详情")]
+    /// <summary>查询半成品备货申请详情</summary>
+    [EndpointSummary("查询半成品备货申请详情")]
     [Permission("System_SemiProductRequisition_View")]
     [HttpGet]
     [OperationLog(false)]
@@ -46,8 +46,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(new GetSemiProductRequisitionByIdQuery(id));
     }
 
-    /// <summary>添加半成品申请</summary>
-    [EndpointSummary("添加半成品申请")]
+    /// <summary>添加半成品备货申请</summary>
+    [EndpointSummary("添加半成品备货申请")]
     [Permission("System_SemiProductRequisition_Add")]
     [HttpPost]
     [OperationLog]
@@ -56,8 +56,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>修改半成品申请</summary>
-    [EndpointSummary("修改半成品申请")]
+    /// <summary>修改半成品备货申请</summary>
+    [EndpointSummary("修改半成品备货申请")]
     [Permission("System_SemiProductRequisition_Modify")]
     [HttpPut]
     [OperationLog]
@@ -66,8 +66,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>提交半成品申请</summary>
-    [EndpointSummary("提交半成品申请")]
+    /// <summary>提交半成品备货申请</summary>
+    [EndpointSummary("提交半成品备货申请")]
     [Permission("System_SemiProductRequisition_Submit")]
     [HttpPut]
     [OperationLog]
@@ -75,7 +75,7 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要提交的半成品申请");
+            throw new UserFriendlyException("请选择要提交的半成品备货申请");
         }
 
         foreach (long id in ids)
@@ -84,8 +84,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>取消半成品申请</summary>
-    [EndpointSummary("取消半成品申请")]
+    /// <summary>取消半成品备货申请</summary>
+    [EndpointSummary("取消半成品备货申请")]
     [Permission("System_SemiProductRequisition_Cancel")]
     [HttpPut]
     [OperationLog]
@@ -93,7 +93,7 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的半成品申请");
+            throw new UserFriendlyException("请选择要取消的半成品备货申请");
         }
 
         foreach (long id in ids)
@@ -102,8 +102,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>删除半成品申请</summary>
-    [EndpointSummary("删除半成品申请")]
+    /// <summary>删除半成品备货申请</summary>
+    [EndpointSummary("删除半成品备货申请")]
     [Permission("System_SemiProductRequisition_Remove")]
     [HttpDelete]
     [OperationLog]
@@ -111,7 +111,7 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的半成品申请");
+            throw new UserFriendlyException("请选择要删除的半成品备货申请");
         }
 
         foreach (long id in ids)

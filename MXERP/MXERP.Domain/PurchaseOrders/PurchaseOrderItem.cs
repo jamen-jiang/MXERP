@@ -148,7 +148,7 @@ public class PurchaseOrderItem : DeletionAuditedEntity
         EnterStockQty += qty;
         if (EnterStockQty < 0)
         {
-            throw new BusinessException("入库数量不允许小于0!");
+            throw new UserFriendlyException("入库数量不允许小于0!");
         }
     }
 

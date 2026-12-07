@@ -53,12 +53,12 @@ public class AttributeItem : DeletionAuditedEntity
         string? trimmedName = name?.Trim();
         if (string.IsNullOrEmpty(trimmedValue))
         {
-            throw new BusinessException("属性值不能为空");
+            throw new UserFriendlyException("属性值不能为空");
         }
 
         if (string.IsNullOrEmpty(trimmedName))
         {
-            throw new BusinessException("属性值名称不能为空");
+            throw new UserFriendlyException("属性值名称不能为空");
         }
 
         Value = trimmedValue;
@@ -78,7 +78,7 @@ public class AttributeItem : DeletionAuditedEntity
         string? trimmedName = name?.Trim();
         if (string.IsNullOrEmpty(trimmedName))
         {
-            throw new BusinessException("属性值名称不能为空");
+            throw new UserFriendlyException("属性值名称不能为空");
         }
 
         Name = trimmedName;

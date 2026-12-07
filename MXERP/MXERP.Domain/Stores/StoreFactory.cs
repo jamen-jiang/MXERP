@@ -22,7 +22,7 @@ public class StoreFactory : IStoreFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"门店代码{code}已存在!");
+            throw new UserFriendlyException($"门店代码{code}已存在!");
         }
 
         return new Store(companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress);

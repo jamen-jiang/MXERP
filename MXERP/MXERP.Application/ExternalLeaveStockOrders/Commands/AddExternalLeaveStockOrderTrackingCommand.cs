@@ -86,39 +86,32 @@ public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandH
     public async Task HandleAsync(AddExternalLeaveStockOrderTrackingCommand command, CancellationToken cancellationToken = default)
     {
         Employee employee = await _employeeRepository.FindAsync(command.EmployeeId, cancellationToken)
-            ?? throw new BusinessException("员工" + command.EmployeeId + "不存在!");
+            ?? throw new UserFriendlyException("员工" + command.EmployeeId + "不存在!");
 
         // Java 用 currentUser.getDepartmentIds(), Snow 的 ICurrentUser 不带部门, 只能经权限加载器取
         long userId = _currentUser.GetId();
         User? user = await _userRepository.GetWithDetailsAsync(userId, cancellationToken);
         UserPermissionData permission = user is null
-            ? throw new BusinessException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!")
+            ? throw new UserFriendlyException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!")
             : await _permissionLoader.LoadAsync(user, cancellationToken);
 
         long inDepartmentId = permission.DepartmentIds.FirstOrDefault();
         if (inDepartmentId == 0)
         {
-            throw new BusinessException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!");
+            throw new UserFriendlyException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!");
         }
 
-        try
-        {
-            ExternalLeaveStockOrder model = await _domainService.AddTrackingAsync(
-                command.ExternalLeaveStockOrderNumber,
-                command.WorkStepId,
-                command.Reason,
-                employee.Id,
-                employee.DepartmentId,
-                inDepartmentId,
-                userId,
-                _currentUser.UserName ?? string.Empty,
-                cancellationToken);
+        ExternalLeaveStockOrder model = await _domainService.AddTrackingAsync(
+            command.ExternalLeaveStockOrderNumber,
+            command.WorkStepId,
+            command.Reason,
+            employee.Id,
+            employee.DepartmentId,
+            inDepartmentId,
+            userId,
+            _currentUser.UserName ?? string.Empty,
+            cancellationToken);
 
-            await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
-        }
-        catch (BusinessException ex)
-        {
-            throw new OperationFailedException(ex.Message);
-        }
+        await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }

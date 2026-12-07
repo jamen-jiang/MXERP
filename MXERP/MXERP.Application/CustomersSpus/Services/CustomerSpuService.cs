@@ -51,7 +51,7 @@ public sealed class CustomerSpuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new BusinessException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
         List<CustomerSpuImportFormat> rows = _excelAccessor.ReadExcel<CustomerSpuImportFormat>(stream);

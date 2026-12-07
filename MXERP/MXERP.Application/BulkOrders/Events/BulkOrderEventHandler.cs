@@ -116,7 +116,7 @@ public sealed class BulkOrderEventHandler :
         LeaveStockOrder? leaveStockOrder = await _leaveStockOrderRepository.GetByIdAsync(leaveStockOrderId, cancellationToken);
         if (leaveStockOrder is null)
         {
-            throw new BusinessException($"出库单{leaveStockOrderId}不存在!");
+            throw new UserFriendlyException($"出库单{leaveStockOrderId}不存在!");
         }
 
         Dictionary<long, BulkOrder> dict = [];
@@ -128,7 +128,7 @@ public sealed class BulkOrderEventHandler :
                 LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.FindAsync(relation.RelationId, cancellationToken);
                 if (leaveStockBatch is null)
                 {
-                    throw new BusinessException($"出库批次{relation.RelationId}不存在!");
+                    throw new UserFriendlyException($"出库批次{relation.RelationId}不存在!");
                 }
 
                 if (leaveStockBatch.RelationType != nameof(BusinessOrderTypeEnum.BulkOrder))
@@ -147,7 +147,7 @@ public sealed class BulkOrderEventHandler :
                             model = await _bulkOrderRepository.FindAsync(bulkOrderId, cancellationToken);
                             if (model is null)
                             {
-                                throw new BusinessException($"批量订单{bulkOrderId}不存在!");
+                                throw new UserFriendlyException($"批量订单{bulkOrderId}不存在!");
                             }
 
                             dict[bulkOrderId] = model;
@@ -182,7 +182,7 @@ public sealed class BulkOrderEventHandler :
         BulkOrder? model = await _bulkOrderRepository.FindAsync(relationId, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException($"批量订单{relationId}不存在!");
+            throw new UserFriendlyException($"批量订单{relationId}不存在!");
         }
 
         model.UpdateDeductQty(qty);
@@ -206,7 +206,7 @@ public sealed class BulkOrderEventHandler :
         BulkOrder? model = await _bulkOrderRepository.FindAsync(relationId, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException($"批量订单{relationId}不存在!");
+            throw new UserFriendlyException($"批量订单{relationId}不存在!");
         }
 
         model.UpdateCustomizedQty(qty);

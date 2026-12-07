@@ -68,7 +68,7 @@ public sealed class ExportTripleInvoiceBillQueryHandler : IQueryHandler<ExportTr
         ArgumentNullException.ThrowIfNull(query);
 
         TripleInvoiceDto model = await _queryService.GetByRetailOrderIdAsync(query.RetailOrderId, cancellationToken)
-            ?? throw new BusinessException("三联发票不存在!");
+            ?? throw new UserFriendlyException("三联发票不存在!");
 
         using MemoryStream stream = _renderer.Render(
             TemplateName,

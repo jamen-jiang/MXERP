@@ -5,7 +5,7 @@ using MXERP.Domain.EndProductRequisitions;
 namespace MXERP.Infrastructure.EndProductRequisitions;
 
 /// <summary>
-/// 成品申请实体配置
+/// 成品备货申请实体配置
 /// </summary>
 public sealed class EndProductRequisitionConfiguration : IEntityTypeConfiguration<EndProductRequisition>
 {
@@ -16,7 +16,7 @@ public sealed class EndProductRequisitionConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.Number).HasMaxLength(30);
         builder.Property(x => x.ApplicationDepartment).HasMaxLength(200);
         builder.Property(x => x.CustomerId);
-        builder.Property(x => x.Applicant).HasMaxLength(40);
+        builder.Property(x => x.Applicant).HasMaxLength(50);
         builder.Property(x => x.StorageRegion).HasMaxLength(50);
         builder.Property(x => x.ApplicationReason).HasMaxLength(1000);
         builder.Property(x => x.Package).HasMaxLength(100);

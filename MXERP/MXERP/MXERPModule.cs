@@ -270,7 +270,6 @@ public sealed class MXERPModule : SnowModule
             .BuildServiceProvider())
         using (IServiceScope migrationScope = migrationProvider.CreateScope())
         {
-
             migrationScope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
         }
 
@@ -303,14 +302,14 @@ public sealed class MXERPModule : SnowModule
         // 2) 路由
         app.UseRouting();
 
-        // 3) 认证
+        // 3) 后台作业仪表盘(/hangfire): 必须在认证/授权之前, 否则全局 FallbackPolicy 会先拦截匿名请求。
+        app.UseSnowHangfireDashboard();
+
+        // 4) 认证
         app.UseAuthentication();
 
-        // 4) 授权
+        // 5) 授权
         app.UseAuthorization();
-
-        // 5) 后台作业仪表盘(/hangfire): 授权之后、端点之前 —— 终端分支, 早于授权就对匿名请求可见
-        app.UseSnowHangfireDashboard();
 
         // 6) 端点映射: 控制器 + OpenAPI / Scalar 文档
         app.MapControllers();

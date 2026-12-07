@@ -14,12 +14,12 @@ public sealed class SemiProductRequisitionItemConfiguration : IEntityTypeConfigu
     {
         builder.ToTable("SemiProductRequisitionItem");
         builder.Property(x => x.SemiProductRequisitionId);
-        builder.Property(x => x.SemiFinishCode).HasMaxLength(60);
+        builder.Property(x => x.SpuCode).HasMaxLength(100);
         builder.Property(x => x.Diameter);
         builder.Property(x => x.Base);
         builder.Property(x => x.SupplierId);
         builder.Property(x => x.Forecast);
-        builder.Property(x => x.RequisitionNumber).HasMaxLength(60);
+        builder.Property(x => x.RequisitionNumber).HasMaxLength(50);
         builder.Property(x => x.Price).HasPrecision(18, 2);
 
         builder.HasIndex(x => x.SemiProductRequisitionId).HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");

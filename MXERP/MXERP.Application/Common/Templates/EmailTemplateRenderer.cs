@@ -43,7 +43,7 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
         Template parsed = Template.Parse(template);
         if (parsed.HasErrors)
         {
-            throw new BusinessException("邮件模板语法错误: " + string.Join("; ", parsed.Messages.Select(x => x.Message)));
+            throw new UserFriendlyException("邮件模板语法错误: " + string.Join("; ", parsed.Messages.Select(x => x.Message)));
         }
 
         ScriptObject model = new();
@@ -69,7 +69,7 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("邮件模板渲染失败: " + exception.Message);
+            throw new UserFriendlyException("邮件模板渲染失败: " + exception.Message);
         }
     }
 }

@@ -22,12 +22,12 @@ public class JobFactory : IJobFactory
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))
         {
-            throw new BusinessException($"任务名称{name}已存在!");
+            throw new UserFriendlyException($"任务名称{name}已存在!");
         }
 
         if (await _repository.IsExistByBeanAndMethodExcludeIdAsync(beanName, methodName, null, cancellationToken))
         {
-            throw new BusinessException($"Bean名称{beanName}和方法名称{methodName}的组合已存在!");
+            throw new UserFriendlyException($"Bean名称{beanName}和方法名称{methodName}的组合已存在!");
         }
 
         return new Job(name, beanName, methodName, cron, remark);

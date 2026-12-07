@@ -80,7 +80,7 @@ public sealed class ExportPurchaseOrderBillQueryHandler : IQueryHandler<ExportPu
         PurchaseOrderDto? model = await _purchaseOrderQueryService.GetByIdAsync(query.Id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("采购单不存在!");
+            throw new UserFriendlyException("采购单不存在!");
         }
 
         CompanyDto? company = await _companyQueryService.GetByIdAsync(model.CompanyId, cancellationToken);
@@ -92,7 +92,7 @@ public sealed class ExportPurchaseOrderBillQueryHandler : IQueryHandler<ExportPu
         MemoryStream stream = _fastReportRenderer.Render(templateName, rows, "采购单模板不存在!", "采购单模板加载失败: ");
         if (stream is null || stream.Length == 0)
         {
-            throw new BusinessException("采购单生成失败!");
+            throw new UserFriendlyException("采购单生成失败!");
         }
 
         string fileName = "采购单" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";

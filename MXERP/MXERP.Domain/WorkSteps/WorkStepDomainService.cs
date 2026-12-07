@@ -32,17 +32,17 @@ public class WorkStepDomainService : IWorkStepDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException("工作步骤代码已存在!");
+            throw new UserFriendlyException("工作步骤代码已存在!");
         }
 
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))
         {
-            throw new BusinessException("工作步骤名称已存在!");
+            throw new UserFriendlyException("工作步骤名称已存在!");
         }
 
         if (prevSequence != 0 && await _repository.GetBySequenceAsync(prevSequence, cancellationToken) is null)
         {
-            throw new BusinessException($"上一个序列{prevSequence}的工作步骤不存在!");
+            throw new UserFriendlyException($"上一个序列{prevSequence}的工作步骤不存在!");
         }
 
         var model = new WorkStep(departmentId, code, name, isMust, remark);
@@ -64,13 +64,13 @@ public class WorkStepDomainService : IWorkStepDomainService
     {
         if (prevSequence != 0 && await _repository.GetBySequenceAsync(prevSequence, cancellationToken) is null)
         {
-            throw new BusinessException($"上一个序列{prevSequence}的工作步骤不存在!");
+            throw new UserFriendlyException($"上一个序列{prevSequence}的工作步骤不存在!");
         }
 
         WorkStep? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("工作步骤不存在!");
+            throw new UserFriendlyException("工作步骤不存在!");
         }
 
         await ModifyAsync(model, departmentId, code, name, isMust, remark, cancellationToken);
@@ -91,12 +91,12 @@ public class WorkStepDomainService : IWorkStepDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, model.Id, cancellationToken))
         {
-            throw new BusinessException("工作步骤代码已存在!");
+            throw new UserFriendlyException("工作步骤代码已存在!");
         }
 
         if (await _repository.IsExistByNameExcludeIdAsync(name, model.Id, cancellationToken))
         {
-            throw new BusinessException("工作步骤名称已存在!");
+            throw new UserFriendlyException("工作步骤名称已存在!");
         }
 
         model.Modify(departmentId, name, isMust, remark);

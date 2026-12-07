@@ -60,12 +60,12 @@ public class Routing : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("路线代码不能为空");
+            throw new UserFriendlyException("路线代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("路线名称不能为空");
+            throw new UserFriendlyException("路线名称不能为空");
         }
 
         Code = code.Trim();
@@ -82,7 +82,7 @@ public class Routing : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("路线名称不能为空");
+            throw new UserFriendlyException("路线名称不能为空");
         }
 
         Name = name.Trim();
@@ -117,7 +117,7 @@ public class Routing : AuditedAggregateRoot
     {
         if (IsExistStep(workStepId))
         {
-            throw new BusinessException("工序已存在!");
+            throw new UserFriendlyException("工序已存在!");
         }
 
         _routingSteps.Add(new RoutingStep(workStepId, sequence, isMust, timeInMins, remark));
@@ -137,12 +137,12 @@ public class Routing : AuditedAggregateRoot
         RoutingStep? step = FindStep(routingStepId);
         if (step is null)
         {
-            throw new BusinessException("工序行不存在!");
+            throw new UserFriendlyException("工序行不存在!");
         }
 
         if (step.WorkStepId != workStepId && IsExistStep(workStepId))
         {
-            throw new BusinessException("工序已存在!");
+            throw new UserFriendlyException("工序已存在!");
         }
 
         step.Modify(workStepId, sequence, isMust, timeInMins, remark);

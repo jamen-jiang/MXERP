@@ -46,7 +46,7 @@ public sealed class RemoveRoleCommandHandler : ICommandHandler<RemoveRoleCommand
     [DistributedLock(EntityConst.Role, "command.Id")]
     public async Task HandleAsync(RemoveRoleCommand command, CancellationToken cancellationToken)
     {
-        Role role = await _repository.FindAsync(command.Id, cancellationToken) ?? throw new BusinessException($"角色{command.Id}不存在!");
+        Role role = await _repository.FindAsync(command.Id, cancellationToken) ?? throw new UserFriendlyException($"角色{command.Id}不存在!");
 
         role.Delete();
 

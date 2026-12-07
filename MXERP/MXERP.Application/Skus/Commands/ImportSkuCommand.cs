@@ -148,7 +148,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
 
         if (errors.Length > 0)
         {
-            throw new BusinessException(errors.ToString().Trim(','));
+            throw new UserFriendlyException(errors.ToString().Trim(','));
         }
 
         Sku model = await _domainService.ImportGenerateAsync(

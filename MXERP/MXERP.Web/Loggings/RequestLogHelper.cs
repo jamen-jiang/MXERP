@@ -175,7 +175,7 @@ internal static class RequestLogHelper
         User? user = await userRepository.GetByUserNameAsync(UserConst.ZidongjiedanUsername, CancellationToken.None);
         if (user is null)
         {
-            throw new BusinessException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
+            throw new UserFriendlyException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
         }
 
         ICurrentPrincipalAccessor principalAccessor = httpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>();

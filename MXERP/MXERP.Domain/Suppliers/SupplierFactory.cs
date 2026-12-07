@@ -40,7 +40,7 @@ public class SupplierFactory : ISupplierFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"供应商代码{code}已存在!");
+            throw new UserFriendlyException($"供应商代码{code}已存在!");
         }
 
         return new Supplier(code, oldCode, name, number, shortName, address, telephone, fax, email, contactPerson, taxRateId, payMode, deliveryMode, remark);

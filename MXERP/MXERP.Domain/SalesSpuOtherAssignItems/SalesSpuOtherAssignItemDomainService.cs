@@ -46,7 +46,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
         SalesSpuOtherAssignItem? model = await _salesSpuOtherAssignItemRepository.FindAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new BusinessException("销售产品其他分配项不存在!");
+            throw new UserFriendlyException("销售产品其他分配项不存在!");
         }
 
         await ModifyAsync(model, salesSpuId, coating, spuId, warehouseId, cancellationToken);
@@ -58,7 +58,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
     {
         if (await _salesSpuOtherAssignItemRepository.IsExistBySalesSpuIdAndCoatingExcludeIdAsync(salesSpuId, coating, model.Id, cancellationToken))
         {
-            throw new BusinessException("销售产品其他分配项已存在");
+            throw new UserFriendlyException("销售产品其他分配项已存在");
         }
 
         model.Modify(salesSpuId, coating, spuId, warehouseId);
@@ -98,7 +98,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
 
         if (errors.Count > 0)
         {
-            throw new BusinessException(string.Join(",", errors));
+            throw new UserFriendlyException(string.Join(",", errors));
         }
 
         SalesSpuOtherAssignItem? model = await _salesSpuOtherAssignItemRepository.GetBySalesSpuIdAndCoatingAsync(salesSpu!.Id, coating, cancellationToken);

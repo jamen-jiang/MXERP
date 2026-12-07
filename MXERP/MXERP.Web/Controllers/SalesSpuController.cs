@@ -131,7 +131,7 @@ public sealed class SalesSpuController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的销售产品");
+            throw new UserFriendlyException("请选择要删除的销售产品");
         }
 
         foreach (long id in ids)
@@ -191,15 +191,15 @@ public sealed class SalesSpuController : ApiControllerBase
     [Permission("System_SalesSpu_Add", "System_SalesSpu_Modify")]
     [CacheEvict(CacheConst.SalesSpus)]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _salesSpuService.ImportFileAsync(productType ?? string.Empty, stream, cancellationToken));
+        return await _salesSpuService.ImportFileAsync(productType ?? string.Empty, stream, cancellationToken);
     }
 
     /// <summary>
@@ -212,14 +212,14 @@ public sealed class SalesSpuController : ApiControllerBase
     [Permission("System_SalesSpu_SalesSpuPriceImport")]
     [CacheEvict(CacheConst.SalesSpus)]
     [OperationLog]
-    public async Task<IActionResult> ImportSalesSpuPrice([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportSalesSpuPrice([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _salesSpuService.ImportSalesSpuPriceAsync(productType ?? string.Empty, stream, cancellationToken));
+        return await _salesSpuService.ImportSalesSpuPriceAsync(productType ?? string.Empty, stream, cancellationToken);
     }
 }

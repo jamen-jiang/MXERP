@@ -25,7 +25,7 @@ public class SalesSpuOtherAssignItemFactory : ISalesSpuOtherAssignItemFactory
     {
         if (await _salesSpuOtherAssignItemRepository.IsExistBySalesSpuIdAndCoatingExcludeIdAsync(salesSpuId, coating, null, cancellationToken))
         {
-            throw new BusinessException("销售产品其他分配项已存在!");
+            throw new UserFriendlyException("销售产品其他分配项已存在!");
         }
 
         return new SalesSpuOtherAssignItem(salesSpuId, coating, spuId, warehouseId);

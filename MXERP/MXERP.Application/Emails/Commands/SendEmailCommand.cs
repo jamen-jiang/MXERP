@@ -422,7 +422,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("生成批量订单邮件附件失败：" + exception.Message);
+            throw new UserFriendlyException("生成批量订单邮件附件失败：" + exception.Message);
         }
     }
 

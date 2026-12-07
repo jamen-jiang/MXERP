@@ -117,7 +117,7 @@ public sealed class RankController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的职级");
+            throw new UserFriendlyException("请选择要删除的职级");
         }
 
         foreach (long id in ids)

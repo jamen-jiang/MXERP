@@ -154,7 +154,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("导出产品库存明细失败: " + exception.Message);
+            throw new UserFriendlyException("导出产品库存明细失败: " + exception.Message);
         }
     }
 

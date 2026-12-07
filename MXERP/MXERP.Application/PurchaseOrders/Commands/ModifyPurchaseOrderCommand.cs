@@ -79,7 +79,7 @@ public sealed class ModifyPurchaseOrderCommandHandler : ICommandHandler<ModifyPu
     public async Task<long> HandleAsync(ModifyPurchaseOrderCommand command, CancellationToken cancellationToken = default)
     {
         PurchaseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"采购单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"采购单:{command.Id}不存在!");
 
         model.Modify(
             command.CompanyId,

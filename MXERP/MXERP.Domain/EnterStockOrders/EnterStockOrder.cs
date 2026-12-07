@@ -143,7 +143,7 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (nameof(EnterStockOrderStatusEnum.Pending) != Status)
         {
-            throw new BusinessException($"入库单{Number}当前状态不允许修改!");
+            throw new UserFriendlyException($"入库单{Number}当前状态不允许修改!");
         }
         BusinessType = businessType.ToEnumName<EnterStockBusinessTypeEnum>("业务类型");
         Remark = remark;
@@ -160,11 +160,11 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (Qty == 0)
         {
-            throw new BusinessException($"入库单{Number}入库数量不允许等于0!");
+            throw new UserFriendlyException($"入库单{Number}入库数量不允许等于0!");
         }
         if (nameof(EnterStockOrderStatusEnum.Pending) != Status)
         {
-            throw new BusinessException($"入库单{Number}当前状态不允许审核!");
+            throw new UserFriendlyException($"入库单{Number}当前状态不允许审核!");
         }
         FinisherId = userId;
         Finisher = name;
@@ -185,11 +185,11 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (RelationType is not null)
         {
-            throw new BusinessException("不允许取消关联单生成的入库单!");
+            throw new UserFriendlyException("不允许取消关联单生成的入库单!");
         }
         if (nameof(EnterStockOrderStatusEnum.Pending) != Status)
         {
-            throw new BusinessException($"入库单{Number}当前状态不允许取消!");
+            throw new UserFriendlyException($"入库单{Number}当前状态不允许取消!");
         }
         CancelerId = userId;
         Canceler = name;
@@ -276,11 +276,11 @@ public class EnterStockOrder : OrderAggregateRoot
         ValidateQtyDirection(qty);
         if (RelationType is not null)
         {
-            throw new BusinessException("系统生成的入库单不允许添加入库单项!");
+            throw new UserFriendlyException("系统生成的入库单不允许添加入库单项!");
         }
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new BusinessException($"产品Sku {skuId}仓库{warehouseId}已存在!");
+            throw new UserFriendlyException($"产品Sku {skuId}仓库{warehouseId}已存在!");
         }
         EnterStockOrderItem item = new EnterStockOrderItem(originalId, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
         _enterStockOrderItems.Add(item);
@@ -312,12 +312,12 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (RelationType is not null)
         {
-            throw new BusinessException("系统生成的入库单不允许修改入库单项!");
+            throw new UserFriendlyException("系统生成的入库单不允许修改入库单项!");
         }
         EnterStockOrderItem? item = _enterStockOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item == null)
         {
-            throw new BusinessException($"入库单{Number}项{itemId}不存在!");
+            throw new UserFriendlyException($"入库单{Number}项{itemId}不存在!");
         }
         item.Modify(qty);
         UpdateQty();
@@ -332,12 +332,12 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (RelationType is not null)
         {
-            throw new BusinessException("系统生成的入库单不允许删除入库项!");
+            throw new UserFriendlyException("系统生成的入库单不允许删除入库项!");
         }
         EnterStockOrderItem? item = _enterStockOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item == null)
         {
-            throw new BusinessException($"入库单{Number}项{itemId}不存在!");
+            throw new UserFriendlyException($"入库单{Number}项{itemId}不存在!");
         }
         item.Delete();
         UpdateQty();
@@ -353,12 +353,12 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (nameof(EnterStockOrderStatusEnum.Finished) != Status)
         {
-            throw new BusinessException($"入库单{Number}当前状态不允许冲销!");
+            throw new UserFriendlyException($"入库单{Number}当前状态不允许冲销!");
         }
         EnterStockOrderItem? item = _enterStockOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item == null)
         {
-            throw new BusinessException($"入库单{Number}项{itemId}不存在!");
+            throw new UserFriendlyException($"入库单{Number}项{itemId}不存在!");
         }
         item.UpdateReversalQty(qty);
         UpdateReversalQty();
@@ -390,11 +390,11 @@ public class EnterStockOrder : OrderAggregateRoot
     {
         if (OriginalId != null && qty > 0)
         {
-            throw new BusinessException("红冲入库单数量必须是负数!");
+            throw new UserFriendlyException("红冲入库单数量必须是负数!");
         }
         if (OriginalId == null && qty < 0)
         {
-            throw new BusinessException("正常入库单数量必须是正数!");
+            throw new UserFriendlyException("正常入库单数量必须是正数!");
         }
     }
 
@@ -426,7 +426,7 @@ public class EnterStockOrder : OrderAggregateRoot
         ReversalQty = _enterStockOrderItems.Where(x => !x.IsDeleted).Sum(x => x.ReversalQty);
         if (ReversalQty > Qty)
         {
-            throw new BusinessException("冲销数量不能超出入库数量!");
+            throw new UserFriendlyException("冲销数量不能超出入库数量!");
         }
     }
 }

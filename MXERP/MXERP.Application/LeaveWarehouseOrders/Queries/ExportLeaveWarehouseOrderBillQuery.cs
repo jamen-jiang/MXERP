@@ -68,7 +68,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
             if (orders.Count == 0)
             {
-                throw new BusinessException("出仓单不存在!");
+                throw new UserFriendlyException("出仓单不存在!");
             }
 
             foreach (LeaveWarehouseOrderDto order in orders)
@@ -80,7 +80,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
             MemoryStream stream = _renderer.Render(TemplateName, orders, "出仓单模板不存在!", "出仓单模板加载失败: ");
             if (stream.Length == 0)
             {
-                throw new BusinessException("出仓单生成失败!");
+                throw new UserFriendlyException("出仓单生成失败!");
             }
 
             string fileName = "出仓单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -88,7 +88,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException($"出仓单生成失败: {exception.Message}");
+            throw new UserFriendlyException($"出仓单生成失败: {exception.Message}");
         }
     }
 }

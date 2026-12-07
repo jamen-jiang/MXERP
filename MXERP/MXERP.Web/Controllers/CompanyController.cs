@@ -122,7 +122,7 @@ public sealed class CompanyController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的公司");
+            throw new UserFriendlyException("请选择要删除的公司");
         }
 
         foreach (long id in ids)
@@ -155,14 +155,14 @@ public sealed class CompanyController : ApiControllerBase
     [CacheEvict(CacheConst.Companies)]
     [HttpPost]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _companyService.ImportFileAsync(stream));
+        return await _companyService.ImportFileAsync(stream);
     }
 }

@@ -75,7 +75,7 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
         RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException($"散镜订单{query.Number}不存在!");
+            throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
         }
 
         string templateName = ResolveTemplate(query.Type);
@@ -88,7 +88,7 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
 
         if (stream.Length == 0)
         {
-            throw new BusinessException("质保卡生成失败!");
+            throw new UserFriendlyException("质保卡生成失败!");
         }
 
         string fileName = "质保卡" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -128,6 +128,6 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
             return KhTemplate;
         }
 
-        throw new BusinessException($"不支持的质保卡类型: {type}");
+        throw new UserFriendlyException($"不支持的质保卡类型: {type}");
     }
 }

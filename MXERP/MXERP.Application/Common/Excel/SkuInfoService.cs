@@ -64,7 +64,7 @@ public sealed class SkuInfoService : ISkuInfoService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
         }
     }
 
@@ -198,7 +198,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
         if (skus.Count == 0)
         {
-            throw new BusinessException("产品不存在!");
+            throw new UserFriendlyException("产品不存在!");
         }
 
         // 单产品 sheet: 两侧 SemiKey 必须带同一个 spuCode, 否则汇总结果对不上
@@ -688,7 +688,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
             if (titleRow is null || !string.Equals(GetCellString(firstSheet.Cell(2, 1)), "SPH", StringComparison.Ordinal))
             {
-                throw new BusinessException("请导入成品文件!");
+                throw new UserFriendlyException("请导入成品文件!");
             }
 
             // 按 SPH:CYL 建索引: 保留首个命中
@@ -755,7 +755,7 @@ public sealed class SkuInfoService : ISkuInfoService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("Excel 解析失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 解析失败: " + exception.Message);
         }
     }
 
@@ -782,7 +782,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
                 if (!hasDiameterColumn)
                 {
-                    throw new BusinessException("请导入半成品文件!");
+                    throw new UserFriendlyException("请导入半成品文件!");
                 }
             }
 
@@ -837,7 +837,7 @@ public sealed class SkuInfoService : ISkuInfoService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("Excel 解析失败: " + exception.Message);
+            throw new UserFriendlyException("Excel 解析失败: " + exception.Message);
         }
     }
 

@@ -120,7 +120,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
         LeaveStockBatchDto? batch = await _queryBus.QueryAsync(new GetLeaveStockBatchQuery(number));
         if (batch is null)
         {
-            throw new BusinessException("出库批次不存在!");
+            throw new UserFriendlyException("出库批次不存在!");
         }
 
         await _commandBus.SendAsync(new GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand(number));
@@ -155,7 +155,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的出库批次");
+            throw new UserFriendlyException("请选择要取消的出库批次");
         }
 
         foreach (long id in ids)
@@ -191,7 +191,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要同步工序的出库批次");
+            throw new UserFriendlyException("请选择要同步工序的出库批次");
         }
 
         foreach (long id in ids)

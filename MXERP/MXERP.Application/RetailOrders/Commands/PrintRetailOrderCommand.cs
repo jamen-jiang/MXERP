@@ -53,7 +53,7 @@ public sealed class PrintRetailOrderCommandHandler : ICommandHandler<PrintRetail
     public async Task HandleAsync(PrintRetailOrderCommand command, CancellationToken cancellationToken = default)
     {
         RetailOrder model = await _retailOrderRepository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"散镜订单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"散镜订单{command.Id}不存在!");
         model.Print(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
         await _retailOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

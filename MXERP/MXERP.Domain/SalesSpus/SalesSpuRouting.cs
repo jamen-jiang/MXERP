@@ -39,12 +39,12 @@ public class SalesSpuRouting : DeletionAuditedEntity
     {
         if (spuId <= 0)
         {
-            throw new BusinessException("产品不能为空");
+            throw new UserFriendlyException("产品不能为空");
         }
 
         if (routingId <= 0)
         {
-            throw new BusinessException("路线不能为空");
+            throw new UserFriendlyException("路线不能为空");
         }
 
         SpuId = spuId;
@@ -59,7 +59,7 @@ public class SalesSpuRouting : DeletionAuditedEntity
     {
         if (routingId <= 0)
         {
-            throw new BusinessException("路线不能为空");
+            throw new UserFriendlyException("路线不能为空");
         }
 
         RoutingId = routingId;

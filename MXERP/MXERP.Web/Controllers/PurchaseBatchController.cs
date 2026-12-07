@@ -104,7 +104,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要审核的采购批次");
+            throw new UserFriendlyException("请选择要审核的采购批次");
         }
 
         foreach (long id in ids)
@@ -126,7 +126,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要弃审的采购批次");
+            throw new UserFriendlyException("请选择要弃审的采购批次");
         }
 
         foreach (long id in ids)
@@ -148,7 +148,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的采购批次");
+            throw new UserFriendlyException("请选择要取消的采购批次");
         }
 
         foreach (long id in ids)
@@ -214,7 +214,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要生成出库批次的采购批次");
+            throw new UserFriendlyException("请选择要生成出库批次的采购批次");
         }
 
         foreach (long id in ids)

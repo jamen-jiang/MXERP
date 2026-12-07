@@ -199,7 +199,7 @@ public class SalesSpu : AuditedAggregateRoot
     {
         if (IsExistAssignItem(spuId, warehouseId))
         {
-            throw new BusinessException("分配项已存在!");
+            throw new UserFriendlyException("分配项已存在!");
         }
 
         _salesSpuAssignItems.Add(new SalesSpuAssignItem(spuId, warehouseId, sequence, isPriorityCustomized));
@@ -218,7 +218,7 @@ public class SalesSpu : AuditedAggregateRoot
         SalesSpuAssignItem? item = _salesSpuAssignItems.FirstOrDefault(x => x.Id == assignItemId);
         if (item is null)
         {
-            throw new BusinessException("分配项不存在!");
+            throw new UserFriendlyException("分配项不存在!");
         }
 
         item.Modify(spuId, warehouseId, sequence, isPriorityCustomized);
@@ -247,7 +247,7 @@ public class SalesSpu : AuditedAggregateRoot
     {
         if (IsExistWorkStep(workStepId))
         {
-            throw new BusinessException("工序已存在!");
+            throw new UserFriendlyException("工序已存在!");
         }
 
         _salesSpuWorkSteps.Add(new SalesSpuWorkStep(workStepId));
@@ -277,7 +277,7 @@ public class SalesSpu : AuditedAggregateRoot
         SalesSpuAssignItem? assignItem = _salesSpuAssignItems.OrderBy(x => x.Sequence).FirstOrDefault();
         if (assignItem is null)
         {
-            throw new BusinessException("销售产品" + Code + "分配项不存在!");
+            throw new UserFriendlyException("销售产品" + Code + "分配项不存在!");
         }
 
         return assignItem;
@@ -292,7 +292,7 @@ public class SalesSpu : AuditedAggregateRoot
     {
         if (IsExistRouting(spuId))
         {
-            throw new BusinessException("产品路线已存在!");
+            throw new UserFriendlyException("产品路线已存在!");
         }
 
         _salesSpuRoutings.Add(new SalesSpuRouting(spuId, routingId));
@@ -308,7 +308,7 @@ public class SalesSpu : AuditedAggregateRoot
         SalesSpuRouting? item = FindRouting(salesSpuRoutingId);
         if (item is null)
         {
-            throw new BusinessException("产品路线不存在!");
+            throw new UserFriendlyException("产品路线不存在!");
         }
 
         item.Modify(routingId);

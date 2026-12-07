@@ -102,7 +102,7 @@ public sealed class UserController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的用户");
+            throw new UserFriendlyException("请选择要删除的用户");
         }
 
         foreach (long id in ids)

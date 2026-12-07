@@ -126,7 +126,7 @@ public sealed class PurchaseBatchEventHandler :
     private async Task UpdatePurchaseBatchQtyAsync(long purchaseOrderId, double sign, CancellationToken cancellationToken)
     {
         PurchaseOrder? purchaseOrder = await _purchaseOrderRepository.FindAsync(purchaseOrderId, cancellationToken)
-            ?? throw new BusinessException($"采购单{purchaseOrderId}不存在!");
+            ?? throw new UserFriendlyException($"采购单{purchaseOrderId}不存在!");
 
         Dictionary<long, PurchaseBatch> cache = [];
 
@@ -147,7 +147,7 @@ public sealed class PurchaseBatchEventHandler :
                         if (!cache.TryGetValue(purchaseBatchId, out PurchaseBatch? purchaseBatch))
                         {
                             purchaseBatch = await _purchaseBatchRepository.FindAsync(purchaseBatchId, cancellationToken)
-                                ?? throw new BusinessException($"采购批次{purchaseBatchId}不存在!");
+                                ?? throw new UserFriendlyException($"采购批次{purchaseBatchId}不存在!");
 
                             cache[purchaseBatchId] = purchaseBatch;
                         }

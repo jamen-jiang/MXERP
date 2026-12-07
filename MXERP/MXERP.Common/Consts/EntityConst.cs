@@ -699,12 +699,12 @@ public static class EntityConst
     public const string SalesForecast = "SalesForecast";
 
     /// <summary>
-    /// 半成品申请
+    /// 半成品备货申请
     /// </summary>
     public const string SemiProductRequisition = "SemiProductRequisition";
 
     /// <summary>
-    /// 成品申请
+    /// 成品备货申请
     /// </summary>
     public const string EndProductRequisition = "EndProductRequisition";
 }

@@ -136,7 +136,7 @@ public class RetailOrderItem : DeletionAuditedEntity
     {
         if (qty > 1)
         {
-            throw new BusinessException("一个眼只允许最多下1片!");
+            throw new UserFriendlyException("一个眼只允许最多下1片!");
         }
 
         EyeType = eyeType.ToEnumName<EyeTypeEnum>("眼睛类型");
@@ -199,11 +199,11 @@ public class RetailOrderItem : DeletionAuditedEntity
         LeaveStockQty += leaveStockQty;
         if (LeaveStockQty > Qty)
         {
-            throw new BusinessException("出库数量不允许大于散镜订单数量!");
+            throw new UserFriendlyException("出库数量不允许大于散镜订单数量!");
         }
         if (LeaveStockQty < 0)
         {
-            throw new BusinessException("散镜订单出库数量不允许小于0!");
+            throw new UserFriendlyException("散镜订单出库数量不允许小于0!");
         }
     }
 }

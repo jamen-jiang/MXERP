@@ -91,12 +91,12 @@ public class Dictionary : AuditedAggregateRoot
     {
         if (IsExistItemByValue(value, null))
         {
-            throw new BusinessException($"字典类型{Category}字典项值{value}已存在!");
+            throw new UserFriendlyException($"字典类型{Category}字典项值{value}已存在!");
         }
 
         if (IsExistItemByLabel(label, null))
         {
-            throw new BusinessException($"字典类型{Category}字典项标签{label}已存在!");
+            throw new UserFriendlyException($"字典类型{Category}字典项标签{label}已存在!");
         }
 
         _dictionaryItems.Add(new DictionaryItem(value, label, sort, remark));
@@ -114,18 +114,18 @@ public class Dictionary : AuditedAggregateRoot
     {
         if (IsExistItemByValue(value, itemId))
         {
-            throw new BusinessException($"字典类型{Category}字典项值{value}已存在!");
+            throw new UserFriendlyException($"字典类型{Category}字典项值{value}已存在!");
         }
 
         if (IsExistItemByLabel(label, itemId))
         {
-            throw new BusinessException($"字典类型{Category}字典项标签{label}已存在!");
+            throw new UserFriendlyException($"字典类型{Category}字典项标签{label}已存在!");
         }
 
         DictionaryItem? item = _dictionaryItems.FirstOrDefault(x => x.Id == itemId);
         if (item is null)
         {
-            throw new BusinessException($"字典类型{Category}字典项不存在!");
+            throw new UserFriendlyException($"字典类型{Category}字典项不存在!");
         }
 
         item.Modify(value, label, sort, remark);

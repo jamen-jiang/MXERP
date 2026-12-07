@@ -101,7 +101,7 @@ public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySa
     public async Task<long> HandleAsync(ModifySalesForecastCommand command, CancellationToken cancellationToken)
     {
         SalesForecast model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"销售预测:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"销售预测:{command.Id}不存在!");
 
         model.Update(command.LaunchDate, command.CustomerId, command.ProjectName, command.SalesRegion, command.Salesperson);
         model.RemoveAllItems();
@@ -132,7 +132,7 @@ public sealed class CommitSalesForecastCommandHandler : ICommandHandler<CommitSa
     public async Task HandleAsync(CommitSalesForecastCommand command, CancellationToken cancellationToken)
     {
         SalesForecast model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"销售预测:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"销售预测:{command.Id}不存在!");
         model.Commit();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
@@ -158,7 +158,7 @@ public sealed class CancelSalesForecastCommandHandler : ICommandHandler<CancelSa
     public async Task HandleAsync(CancelSalesForecastCommand command, CancellationToken cancellationToken)
     {
         SalesForecast model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"销售预测:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"销售预测:{command.Id}不存在!");
         model.Cancel();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
@@ -184,10 +184,10 @@ public sealed class RemoveSalesForecastCommandHandler : ICommandHandler<RemoveSa
     public async Task HandleAsync(RemoveSalesForecastCommand command, CancellationToken cancellationToken)
     {
         SalesForecast model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"销售预测:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"销售预测:{command.Id}不存在!");
         if (model.Status != nameof(SalesForecastStatusEnum.Pending))
         {
-            throw new BusinessException("只有待提交的销售预测才能删除!");
+            throw new UserFriendlyException("只有待提交的销售预测才能删除!");
         }
 
         await _repository.DeleteAsync(model, autoSave: true, cancellationToken);

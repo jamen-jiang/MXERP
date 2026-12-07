@@ -50,7 +50,7 @@ public sealed class GetLeaveWarehouseOrderQueryHandler : IQueryHandler<GetLeaveW
         LeaveWarehouseOrderDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (dto is null)
         {
-            throw new BusinessException($"出仓单:{query.Id}不存在!");
+            throw new UserFriendlyException($"出仓单:{query.Id}不存在!");
         }
         return dto;
     }

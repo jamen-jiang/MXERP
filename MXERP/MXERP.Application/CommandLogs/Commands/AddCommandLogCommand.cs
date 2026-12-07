@@ -18,8 +18,8 @@ public sealed class AddCommandLogCommand : ICommand, INoLogCommand
     /// <param name="traceId">TraceId(可空)</param>
     /// <param name="userId">用户Id(可空, 0 视为 null)</param>
     /// <param name="userName">用户名称(可空)</param>
-    /// <param name="startedOn">开始时间</param>
-    /// <param name="endedOn">结束时间</param>
+    /// <param name="startedTime">开始时间</param>
+    /// <param name="endedTime">结束时间</param>
     /// <param name="elapsedMilliseconds">耗时(毫秒)</param>
     /// <param name="name">命令名称</param>
     /// <param name="typeName">命令类型名称</param>
@@ -32,8 +32,8 @@ public sealed class AddCommandLogCommand : ICommand, INoLogCommand
         string? traceId,
         long? userId,
         string? userName,
-        DateTime startedOn,
-        DateTime endedOn,
+        DateTime startedTime,
+        DateTime endedTime,
         long elapsedMilliseconds,
         string name,
         string typeName,
@@ -46,8 +46,8 @@ public sealed class AddCommandLogCommand : ICommand, INoLogCommand
         TraceId = traceId;
         UserId = userId;
         UserName = userName;
-        StartedTime = startedOn;
-        EndedTime = endedOn;
+        StartedTime = startedTime;
+        EndedTime = endedTime;
         ElapsedMilliseconds = elapsedMilliseconds;
         Name = name;
         TypeName = typeName;

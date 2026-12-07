@@ -3,9 +3,9 @@ using FluentMigrator;
 namespace MXERP.Migrations;
 
 /// <summary>
-/// 新建销售预测(含产品行) / 半成品采购申请(含明细行) / 成品申请三组表。
+/// 新建销售预测(含产品行) / 半成品采购申请(含明细行) / 成品备货申请三组表。
 /// </summary>
-[Migration(202612060001, "新建销售预测/半成品采购申请/成品申请表")]
+[Migration(202612060001, "新建销售预测/半成品采购申请/成品备货申请表")]
 
 public sealed class CreateSalesForecastTables : Migration
 {
@@ -19,7 +19,7 @@ public sealed class CreateSalesForecastTables : Migration
             .WithColumn("CustomerId").AsInt64().NotNullable()
             .WithColumn("ProjectName").AsString(200).Nullable()
             .WithColumn("SalesRegion").AsString(200).NotNullable()
-            .WithColumn("Salesperson").AsString(40).NotNullable()
+            .WithColumn("Salesperson").AsString(50).NotNullable()
             .WithColumn("Status").AsString(50).NotNullable()
             .WithColumn("CreatorId").AsInt64().NotNullable()
             .WithColumn("Creator").AsString(50).NotNullable()
@@ -66,7 +66,7 @@ public sealed class CreateSalesForecastTables : Migration
             .WithColumn("Number").AsString(30).NotNullable()
             .WithColumn("SalesForecastId").AsInt64().NotNullable()
             .WithColumn("CustomerId").AsInt64().NotNullable()
-            .WithColumn("Applicant").AsString(40).NotNullable()
+            .WithColumn("Applicant").AsString(50).NotNullable()
             .WithColumn("ApplicationRegion").AsString(200).NotNullable()
             .WithColumn("StorageRegion").AsString(50).NotNullable()
             .WithColumn("RequestDeliveryDate").AsDateTime2().NotNullable()
@@ -88,12 +88,12 @@ public sealed class CreateSalesForecastTables : Migration
         Create.Table("SemiProductRequisitionItem")
             .WithColumn("Id").AsInt64().Identity().PrimaryKey().NotNullable()
             .WithColumn("SemiProductRequisitionId").AsInt64().NotNullable()
-            .WithColumn("SemiFinishCode").AsString(60).NotNullable()
+            .WithColumn("SpuCode").AsString(100).NotNullable()
             .WithColumn("Diameter").AsInt32().NotNullable()
             .WithColumn("Base").AsInt32().NotNullable()
             .WithColumn("SupplierId").AsInt64().NotNullable()
             .WithColumn("Forecast").AsDouble().NotNullable()
-            .WithColumn("RequisitionNumber").AsString(60).NotNullable()
+            .WithColumn("RequisitionNumber").AsString(50).NotNullable()
             .WithColumn("Price").AsDecimal(18, 2).NotNullable()
             .WithColumn("CreatorId").AsInt64().NotNullable()
             .WithColumn("Creator").AsString(50).NotNullable()
@@ -115,7 +115,7 @@ public sealed class CreateSalesForecastTables : Migration
             .WithColumn("Number").AsString(30).NotNullable()
             .WithColumn("ApplicationDepartment").AsString(200).NotNullable()
             .WithColumn("CustomerId").AsInt64().NotNullable()
-            .WithColumn("Applicant").AsString(40).NotNullable()
+            .WithColumn("Applicant").AsString(50).NotNullable()
             .WithColumn("StorageRegion").AsString(50).NotNullable()
             .WithColumn("ApplicationReason").AsString(1000).NotNullable()
             .WithColumn("Package").AsString(100).NotNullable()
@@ -138,7 +138,7 @@ public sealed class CreateSalesForecastTables : Migration
         Create.Table("EndProductRequisitionItem")
             .WithColumn("Id").AsInt64().Identity().PrimaryKey().NotNullable()
             .WithColumn("EndProductRequisitionId").AsInt64().NotNullable()
-            .WithColumn("LensCode").AsString(100).NotNullable()
+            .WithColumn("SpuCode").AsString(100).NotNullable()
             .WithColumn("Description").AsString(200).NotNullable()
             .WithColumn("Month1Qty").AsDouble().NotNullable()
             .WithColumn("Month2Qty").AsDouble().NotNullable()
@@ -160,7 +160,7 @@ public sealed class CreateSalesForecastTables : Migration
             .WithColumn("IsDeleted").AsBoolean().NotNullable().WithDefaultValue(false);
 
         Create.Index("IX_EndProductRequisitionItem_EndProductRequisitionId").OnTable("EndProductRequisitionItem").OnColumn("EndProductRequisitionId");
-        Create.Index("IX_EndProductRequisitionItem_LensCode").OnTable("EndProductRequisitionItem").OnColumn("LensCode");
+        Create.Index("IX_EndProductRequisitionItem_SpuCode").OnTable("EndProductRequisitionItem").OnColumn("SpuCode");
 
         Create.ForeignKey("FK_EndProductRequisitionItem_EndProductRequisition")
             .FromTable("EndProductRequisitionItem").ForeignColumn("EndProductRequisitionId")

@@ -68,7 +68,7 @@ public sealed class SyncRoutingStepsCommandHandler : ICommandHandler<SyncRouting
         Routing? model = await _repository.GetWithStepsAsync(command.Id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("路线" + command.Id + "不存在!");
+            throw new UserFriendlyException("路线" + command.Id + "不存在!");
         }
 
         await _domainService.SyncRoutingStepsAsync(model, AddRoutingCommandHandler.ToStepData(command.Steps), cancellationToken);

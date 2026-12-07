@@ -26,7 +26,7 @@ public class PostDomainService : IPostDomainService
         Post? post = await _repository.FindAsync(id, cancellationToken);
         if (post is null)
         {
-            throw new BusinessException("岗位不存在!");
+            throw new UserFriendlyException("岗位不存在!");
         }
 
         await ModifyAsync(post, name, departmentId, rankId, remark, roleIds, cancellationToken);

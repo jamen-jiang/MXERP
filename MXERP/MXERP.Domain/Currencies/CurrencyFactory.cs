@@ -25,7 +25,7 @@ public class CurrencyFactory : ICurrencyFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"币种代码{code}已存在!");
+            throw new UserFriendlyException($"币种代码{code}已存在!");
         }
 
         return new Currency(code, name, symbol, acceptRate, adjustRate, isStandard, isEnable);

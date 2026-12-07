@@ -73,7 +73,7 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
         RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException($"散镜订单{query.Number}不存在!");
+            throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
         }
 
         if (model.SalesSpuIdR is not null)
@@ -81,7 +81,7 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
             SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(model.SalesSpuIdR.Value, cancellationToken);
             if (salesSpu?.Attributes is not null && salesSpu.Attributes.TryGetValue("Type", out object? typeValue) && typeValue?.ToString() == "RX")
             {
-                throw new BusinessException("不支持RX销售镜种!");
+                throw new UserFriendlyException("不支持RX销售镜种!");
             }
         }
 
@@ -95,7 +95,7 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
 
         if (stream.Length == 0)
         {
-            throw new BusinessException("镜袋生成失败!");
+            throw new UserFriendlyException("镜袋生成失败!");
         }
 
         string fileName = "镜袋" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -120,7 +120,7 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
             return CommonTemplate;
         }
 
-        throw new BusinessException($"不支持的镜袋类型: {type}");
+        throw new UserFriendlyException($"不支持的镜袋类型: {type}");
     }
 
     /// <summary>

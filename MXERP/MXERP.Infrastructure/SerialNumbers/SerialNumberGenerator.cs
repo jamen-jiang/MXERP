@@ -46,7 +46,7 @@ public class SerialNumberGenerator : ISerialNumberGenerator
                 SerialNumber? serialNumber = await _repository.GetByTypeAsync(type, cancellationToken);
                 if (serialNumber is null)
                 {
-                    throw new BusinessException($"流水号类型 {type} 未配置!");
+                    throw new UserFriendlyException($"流水号类型 {type} 未配置!");
                 }
 
                 number = serialNumber.GetNextNumber();

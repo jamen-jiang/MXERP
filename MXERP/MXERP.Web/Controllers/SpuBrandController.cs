@@ -118,7 +118,7 @@ public sealed class SpuBrandController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的产品品牌");
+            throw new UserFriendlyException("请选择要删除的产品品牌");
         }
 
         foreach (long id in ids)
@@ -149,14 +149,14 @@ public sealed class SpuBrandController : ApiControllerBase
     [CacheEvict(CacheConst.SpuBrands)]
     [HttpPost]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _spuBrandService.ImportFileAsync(stream));
+        return await _spuBrandService.ImportFileAsync(stream);
     }
 }

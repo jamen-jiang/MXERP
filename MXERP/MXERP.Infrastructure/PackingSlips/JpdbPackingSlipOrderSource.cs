@@ -154,6 +154,6 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
 
         string message = response is null || string.IsNullOrWhiteSpace(response.Message) ? fallbackMessage : response.Message;
 
-        throw new BusinessException(message);
+        throw new UserFriendlyException(message);
     }
 }

@@ -45,7 +45,7 @@ public class SupplierDomainService : ISupplierDomainService
         Supplier? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("供应商不存在!");
+            throw new UserFriendlyException("供应商不存在!");
         }
 
         await ModifyAsync(model, code, oldCode, name, number, shortName, address, telephone, fax, email, contactPerson, taxRateId, payMode, deliveryMode, remark, cancellationToken);
@@ -73,7 +73,7 @@ public class SupplierDomainService : ISupplierDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, supplier.Id, cancellationToken))
         {
-            throw new BusinessException($"供应商代码{code}已存在!");
+            throw new UserFriendlyException($"供应商代码{code}已存在!");
         }
 
         supplier.Modify(code, oldCode, name, number, shortName, address, telephone, fax, email, contactPerson, taxRateId, payMode, deliveryMode, remark);

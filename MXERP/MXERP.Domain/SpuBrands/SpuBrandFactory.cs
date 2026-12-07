@@ -22,7 +22,7 @@ public class SpuBrandFactory : ISpuBrandFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"品牌代码{code}已存在!");
+            throw new UserFriendlyException($"品牌代码{code}已存在!");
         }
 
         return new SpuBrand(code, name, remark);

@@ -163,7 +163,7 @@ public class SalesForecast : OrderAggregateRoot
     {
         if (Status != nameof(SalesForecastStatusEnum.Pending))
         {
-            throw new BusinessException("只有待提交的销售预测才能修改!");
+            throw new UserFriendlyException("只有待提交的销售预测才能修改!");
         }
     }
 

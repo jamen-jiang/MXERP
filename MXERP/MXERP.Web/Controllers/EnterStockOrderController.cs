@@ -114,7 +114,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要审核的入库单");
+            throw new UserFriendlyException("请选择要审核的入库单");
         }
 
         foreach (long id in ids)
@@ -136,7 +136,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的入库单");
+            throw new UserFriendlyException("请选择要取消的入库单");
         }
 
         foreach (long id in ids)

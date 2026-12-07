@@ -47,7 +47,7 @@ public sealed class RemoveBrandCommandHandler : ICommandHandler<RemoveBrandComma
     public async Task HandleAsync(RemoveBrandCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"品牌{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"品牌{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

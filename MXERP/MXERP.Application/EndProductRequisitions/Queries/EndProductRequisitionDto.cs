@@ -3,7 +3,7 @@ using Snow.Application.Dtos;
 namespace MXERP.Application.EndProductRequisitions.Queries;
 
 /// <summary>
-/// 成品申请 DTO
+/// 成品备货申请 DTO
 /// </summary>
 public class EndProductRequisitionDto : AuditedEntityDto
 {
@@ -44,12 +44,12 @@ public class EndProductRequisitionDto : AuditedEntityDto
 }
 
 /// <summary>
-/// 成品申请明细行 DTO
+/// 成品备货申请明细行 DTO
 /// </summary>
 public class EndProductRequisitionItemDto : EntityDto
 {
-    /// <summary>镜片代码</summary>
-    public string LensCode { get; set; } = string.Empty;
+    /// <summary>SPU代码</summary>
+    public string SpuCode { get; set; } = string.Empty;
     /// <summary>镜片描述</summary>
     public string Description { get; set; } = string.Empty;
     public double Month1Qty { get; set; }

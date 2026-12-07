@@ -29,7 +29,7 @@ public class DictionaryDomainService : IDictionaryDomainService
         Dictionary? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("字典不存在!");
+            throw new UserFriendlyException("字典不存在!");
         }
 
         await ModifyAsync(model, category, name, remark, cancellationToken);
@@ -74,12 +74,12 @@ public class DictionaryDomainService : IDictionaryDomainService
     {
         if (await _repository.IsExistByCategoryExcludeIdAsync(category, model.Id, cancellationToken))
         {
-            throw new BusinessException($"字典类型{category}已存在!");
+            throw new UserFriendlyException($"字典类型{category}已存在!");
         }
 
         if (await _repository.IsExistByNameExcludeIdAsync(name, model.Id, cancellationToken))
         {
-            throw new BusinessException($"字典类型名称{name}已存在!");
+            throw new UserFriendlyException($"字典类型名称{name}已存在!");
         }
 
         model.Modify(category, name, remark);

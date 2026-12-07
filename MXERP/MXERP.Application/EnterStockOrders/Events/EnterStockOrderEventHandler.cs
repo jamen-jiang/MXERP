@@ -77,7 +77,7 @@ public sealed class EnterStockOrderEventHandler :
         long enterStockOrderId = @event.EnterStockOrder.Id;
 
         EnterStockOrder model = await _enterStockOrderRepository.GetByIdAsync(enterStockOrderId, cancellationToken)
-            ?? throw new BusinessException($"入库单{enterStockOrderId}不存在!");
+            ?? throw new UserFriendlyException($"入库单{enterStockOrderId}不存在!");
 
         // 非红冲单(没有原单)无需回写
         if (model.OriginalId is null)

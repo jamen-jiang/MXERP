@@ -121,7 +121,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要审核的出库单");
+            throw new UserFriendlyException("请选择要审核的出库单");
         }
 
         foreach (long id in ids)
@@ -143,7 +143,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的出库单");
+            throw new UserFriendlyException("请选择要取消的出库单");
         }
 
         foreach (long id in ids)
@@ -210,7 +210,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new BusinessException($"没拿到数据: queryStr={Request.QueryString.Value}");
+            throw new UserFriendlyException($"没拿到数据: queryStr={Request.QueryString.Value}");
         }
 
         return await _queryBus.QueryAsync(new GetSortingDataByWaveCodeQuery(value));

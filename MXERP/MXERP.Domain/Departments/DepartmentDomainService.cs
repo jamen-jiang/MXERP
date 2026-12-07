@@ -37,7 +37,7 @@ public class DepartmentDomainService : IDepartmentDomainService
     {
         if (await _repository.IsExistByCodeAndCompanyIdExcludeIdAsync(code, companyId, null, cancellationToken))
         {
-            throw new BusinessException($"部门代码{code}已存在!");
+            throw new UserFriendlyException($"部门代码{code}已存在!");
         }
 
         string? level = await GetLevelAsync(parentId, cancellationToken);
@@ -65,13 +65,13 @@ public class DepartmentDomainService : IDepartmentDomainService
     {
         if (await _repository.IsExistByCodeAndCompanyIdExcludeIdAsync(code, companyId, id, cancellationToken))
         {
-            throw new BusinessException($"部门代码{code}已存在!");
+            throw new UserFriendlyException($"部门代码{code}已存在!");
         }
 
         Department? department = await _repository.FindAsync(id, cancellationToken);
         if (department is null)
         {
-            throw new BusinessException("部门不存在!");
+            throw new UserFriendlyException("部门不存在!");
         }
 
         string? level = await GetLevelAsync(parentId, cancellationToken);
@@ -109,7 +109,7 @@ public class DepartmentDomainService : IDepartmentDomainService
         Department? parent = await _repository.FindAsync(parentId.Value, cancellationToken);
         if (parent is null)
         {
-            throw new BusinessException($"父部门不存在: {parentId}");
+            throw new UserFriendlyException($"父部门不存在: {parentId}");
         }
 
         if (parent.Level.IsNullOrWhiteSpace())

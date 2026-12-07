@@ -7,10 +7,10 @@ using Snow.Messaging;
 
 namespace MXERP.Application.EndProductRequisitions.Commands;
 
-/// <summary>成品申请明细入参</summary>
+/// <summary>成品备货申请明细入参</summary>
 public sealed class EndProductRequisitionItemPayload
 {
-    public string LensCode { get; set; } = string.Empty;
+    public string SpuCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public double Month1Qty { get; set; }
     public double Month2Qty { get; set; }
@@ -25,7 +25,7 @@ public sealed class EndProductRequisitionItemPayload
     public int MaxCyl { get; set; }
 }
 
-/// <summary>添加成品申请</summary>
+/// <summary>添加成品备货申请</summary>
 public class AddEndProductRequisitionCommand : ICommand<long>
 {
     public string ApplicationDepartment { get; set; } = string.Empty;
@@ -41,7 +41,7 @@ public class AddEndProductRequisitionCommand : ICommand<long>
     public List<EndProductRequisitionItemPayload> Items { get; set; } = [];
 }
 
-/// <summary>添加成品申请处理器</summary>
+/// <summary>添加成品备货申请处理器</summary>
 public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<AddEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -82,7 +82,7 @@ public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<Add
         foreach (EndProductRequisitionItemPayload item in items)
         {
             model.AddItem(
-                item.LensCode,
+                item.SpuCode,
                 item.Description,
                 item.Month1Qty,
                 item.Month2Qty,
@@ -99,13 +99,13 @@ public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<Add
     }
 }
 
-/// <summary>修改成品申请</summary>
+/// <summary>修改成品备货申请</summary>
 public sealed class ModifyEndProductRequisitionCommand : AddEndProductRequisitionCommand
 {
     public long Id { get; set; }
 }
 
-/// <summary>修改成品申请处理器</summary>
+/// <summary>修改成品备货申请处理器</summary>
 public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<ModifyEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -119,7 +119,7 @@ public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<
     public async Task<long> HandleAsync(ModifyEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         EndProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"成品备货申请:{command.Id}不存在!");
 
         model.Update(
             command.ApplicationDepartment,
@@ -140,13 +140,13 @@ public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<
     }
 }
 
-/// <summary>提交成品申请</summary>
+/// <summary>提交成品备货申请</summary>
 public sealed class CommitEndProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>提交成品申请处理器</summary>
+/// <summary>提交成品备货申请处理器</summary>
 public sealed class CommitEndProductRequisitionCommandHandler : ICommandHandler<CommitEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -160,19 +160,19 @@ public sealed class CommitEndProductRequisitionCommandHandler : ICommandHandler<
     public async Task HandleAsync(CommitEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         EndProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"成品备货申请:{command.Id}不存在!");
         model.Commit();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }
 
-/// <summary>取消成品申请</summary>
+/// <summary>取消成品备货申请</summary>
 public sealed class CancelEndProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>取消成品申请处理器</summary>
+/// <summary>取消成品备货申请处理器</summary>
 public sealed class CancelEndProductRequisitionCommandHandler : ICommandHandler<CancelEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -186,19 +186,19 @@ public sealed class CancelEndProductRequisitionCommandHandler : ICommandHandler<
     public async Task HandleAsync(CancelEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         EndProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"成品备货申请:{command.Id}不存在!");
         model.Cancel();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }
 
-/// <summary>删除成品申请</summary>
+/// <summary>删除成品备货申请</summary>
 public sealed class RemoveEndProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>删除成品申请处理器</summary>
+/// <summary>删除成品备货申请处理器</summary>
 public sealed class RemoveEndProductRequisitionCommandHandler : ICommandHandler<RemoveEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -212,10 +212,10 @@ public sealed class RemoveEndProductRequisitionCommandHandler : ICommandHandler<
     public async Task HandleAsync(RemoveEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         EndProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"成品申请:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"成品备货申请:{command.Id}不存在!");
         if (model.Status != nameof(EndProductRequisitionStatusEnum.Pending))
         {
-            throw new BusinessException("只有待提交的成品申请才能删除!");
+            throw new UserFriendlyException("只有待提交的成品备货申请才能删除!");
         }
 
         await _repository.DeleteAsync(model, autoSave: true, cancellationToken);

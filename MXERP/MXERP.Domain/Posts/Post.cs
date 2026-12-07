@@ -59,7 +59,7 @@ public class Post : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("岗位名称不能为空");
+            throw new UserFriendlyException("岗位名称不能为空");
         }
 
         Name = name.Trim();
@@ -81,7 +81,7 @@ public class Post : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("岗位名称不能为空");
+            throw new UserFriendlyException("岗位名称不能为空");
         }
 
         Name = name.Trim();

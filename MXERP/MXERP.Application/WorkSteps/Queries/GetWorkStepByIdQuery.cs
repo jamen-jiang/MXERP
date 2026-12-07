@@ -43,6 +43,6 @@ public sealed class GetWorkStepByIdQueryHandler : IQueryHandler<GetWorkStepByIdQ
     public async Task<WorkStepDto> HandleAsync(GetWorkStepByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("工作步骤不存在!");
+            ?? throw new UserFriendlyException("工作步骤不存在!");
     }
 }

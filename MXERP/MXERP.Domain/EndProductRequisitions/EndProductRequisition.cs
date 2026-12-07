@@ -6,7 +6,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.EndProductRequisitions;
 
 /// <summary>
-/// 成品申请(对应 Excel Stock Requisition 表单)
+/// 成品备货申请(对应 Excel Stock Requisition 表单)
 /// </summary>
 public class EndProductRequisition : OrderAggregateRoot
 {
@@ -148,7 +148,7 @@ public class EndProductRequisition : OrderAggregateRoot
     /// 添加明细行
     /// </summary>
     public void AddItem(
-        string lensCode,
+        string spuCode,
         string description,
         double month1Qty,
         double month2Qty,
@@ -164,7 +164,7 @@ public class EndProductRequisition : OrderAggregateRoot
     {
         _endProductRequisitionItems.Add(new EndProductRequisitionItem(
             Id,
-            lensCode,
+            spuCode,
             description,
             month1Qty,
             month2Qty,
@@ -217,7 +217,7 @@ public class EndProductRequisition : OrderAggregateRoot
     {
         if (Status != nameof(EndProductRequisitionStatusEnum.Pending))
         {
-            throw new BusinessException("只有待提交的成品申请才能修改!");
+            throw new UserFriendlyException("只有待提交的成品备货申请才能修改!");
         }
     }
 

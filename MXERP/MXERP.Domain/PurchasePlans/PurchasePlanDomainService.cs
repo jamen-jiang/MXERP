@@ -58,13 +58,13 @@ public class PurchasePlanDomainService : IPurchasePlanDomainService
             Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku is null)
             {
-                throw new BusinessException("产品Sku " + item.SkuId + "不存在!");
+                throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
             }
 
             Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new BusinessException("产品 " + sku.SpuId + "不存在!");
+                throw new UserFriendlyException("产品 " + sku.SpuId + "不存在!");
             }
 
             ItemKey key = new ItemKey(item.SkuId, item.WarehouseId);

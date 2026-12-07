@@ -26,7 +26,7 @@ public class CustomerSpuFactory : ICustomerSpuFactory
     {
         if (await _customerSpuRepository.IsExistByProductTypeAndCodeAsync(productType, code, cancellationToken))
         {
-            throw new BusinessException("客人产品" + code + "已存在!");
+            throw new UserFriendlyException("客人产品" + code + "已存在!");
         }
 
         return new CustomerSpu(productType, salesSpuId, brandId, code, name, bagNumber, attachmentIds);

@@ -91,7 +91,7 @@ public sealed class LeaveStockBatchEventHandler :
             Sku? sku = await _skuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
             if (sku is null)
             {
-                throw new BusinessException("产品Sku:" + SkuAttributeUtils.ToText(keyAttributes) + "不存在!");
+                throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(keyAttributes) + "不存在!");
             }
 
             LeaveStockBatch model = await _leaveStockBatchFactory.CreateAsync(
@@ -168,7 +168,7 @@ public sealed class LeaveStockBatchEventHandler :
     public async Task HandleAsync(LeaveStockOrderFinishedEvent @event, CancellationToken cancellationToken = default)
     {
         long leaveStockOrderId = @event.AggregateRoot.Id;
-        LeaveStockOrder leaveStockOrder = await _leaveStockOrderRepository.FindAsync(leaveStockOrderId, cancellationToken) ?? throw new BusinessException("出库单" + leaveStockOrderId + "不存在!");
+        LeaveStockOrder leaveStockOrder = await _leaveStockOrderRepository.FindAsync(leaveStockOrderId, cancellationToken) ?? throw new UserFriendlyException("出库单" + leaveStockOrderId + "不存在!");
         Dictionary<long, LeaveStockBatch> dict = [];
         foreach (LeaveStockOrderItem leaveStockOrderItem in leaveStockOrder.LeaveStockOrderItems)
         {
@@ -185,7 +185,7 @@ public sealed class LeaveStockBatchEventHandler :
                     {
                         if (!dict.TryGetValue(leaveStockBatchId, out LeaveStockBatch? leaveStockBatch))
                         {
-                            leaveStockBatch = await _leaveStockBatchRepository.FindAsync(leaveStockBatchId, cancellationToken) ?? throw new BusinessException("出库批次" + leaveStockBatchId + "不存在!");
+                            leaveStockBatch = await _leaveStockBatchRepository.FindAsync(leaveStockBatchId, cancellationToken) ?? throw new UserFriendlyException("出库批次" + leaveStockBatchId + "不存在!");
                             dict[leaveStockBatchId] = leaveStockBatch;
                         }
 
@@ -213,7 +213,7 @@ public sealed class LeaveStockBatchEventHandler :
             EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId,
             async () =>
             {
-                LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, cancellationToken) ?? throw new BusinessException("出库批次" + @event.LeaveStockBatchId + "不存在!");
+                LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "不存在!");
                 model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.Qty);
                 await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
             },
@@ -232,7 +232,7 @@ public sealed class LeaveStockBatchEventHandler :
             EntityConst.LeaveStockBatch + ":" + @event.LeaveStockBatchId,
             async () =>
             {
-                LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, cancellationToken) ?? throw new BusinessException("出库批次" + @event.LeaveStockBatchId + "不存在!");
+                LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, cancellationToken) ?? throw new UserFriendlyException("出库批次" + @event.LeaveStockBatchId + "不存在!");
                 model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, -@event.Qty);
                 await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
             },

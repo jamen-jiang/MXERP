@@ -32,7 +32,7 @@ public class AppDomainService : IAppDomainService
         App? app = await _repository.FindAsync(id, cancellationToken);
         if (app is null)
         {
-            throw new BusinessException("应用不存在!");
+            throw new UserFriendlyException("应用不存在!");
         }
 
         app.Modify(parentId, await GetLevelAsync(parentId, cancellationToken), name, path, component, redirect, license, remark, title, i18nKey, icon, isKeepAlive, fixedIndexInTab, isMultiTab, isHide, sort);
@@ -69,7 +69,7 @@ public class AppDomainService : IAppDomainService
         App? parent = await _repository.FindAsync(parentId.Value, cancellationToken);
         if (parent is null)
         {
-            throw new BusinessException($"父应用不存在: {parentId}");
+            throw new UserFriendlyException($"父应用不存在: {parentId}");
         }
 
         if (string.IsNullOrWhiteSpace(parent.Level))

@@ -46,7 +46,7 @@ public class StockDomainService : IStockDomainService
             Sku? sku = await _skuRepository.FindAsync(skuId, cancellationToken);
             if (sku is null)
             {
-                throw new BusinessException("Sku不存在!");
+                throw new UserFriendlyException("Sku不存在!");
             }
 
             model = new Stock(sku.ProductType, sku.SpuId, skuId, warehouseId, sku.KeyAttributes);
@@ -69,7 +69,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("库存不存在!");
+            throw new UserFriendlyException("库存不存在!");
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);
@@ -89,7 +89,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("库存不存在!");
+            throw new UserFriendlyException("库存不存在!");
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);
@@ -109,7 +109,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("库存不存在!");
+            throw new UserFriendlyException("库存不存在!");
         }
 
         model.FreezeStockAgain(qty);
@@ -127,7 +127,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("库存不存在!");
+            throw new UserFriendlyException("库存不存在!");
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);

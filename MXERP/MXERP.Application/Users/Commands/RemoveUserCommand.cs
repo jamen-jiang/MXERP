@@ -46,7 +46,7 @@ public sealed class RemoveUserCommandHandler : ICommandHandler<RemoveUserCommand
     [DistributedLock(EntityConst.User, "command.Id")]
     public async Task HandleAsync(RemoveUserCommand command, CancellationToken cancellationToken)
     {
-        User user = await _repository.FindAsync(command.Id, cancellationToken) ?? throw new BusinessException($"用户{command.Id}不存在!");
+        User user = await _repository.FindAsync(command.Id, cancellationToken) ?? throw new UserFriendlyException($"用户{command.Id}不存在!");
 
         user.Delete();
 

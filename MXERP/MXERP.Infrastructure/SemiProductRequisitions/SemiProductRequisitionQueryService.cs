@@ -10,7 +10,7 @@ using Snow.Domain.Repositories;
 
 namespace MXERP.Infrastructure.SemiProductRequisitions;
 
-/// <summary>半成品申请查询服务</summary>
+/// <summary>半成品备货申请查询服务</summary>
 [ScopedService]
 public sealed class SemiProductRequisitionQueryService : ISemiProductRequisitionQueryService
 {
@@ -198,7 +198,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
                 return new SemiProductRequisitionItemDto
                 {
                     Id = x.Id,
-                    SemiFinishCode = x.SemiFinishCode,
+                    SpuCode = x.SpuCode,
                     Diameter = x.Diameter,
                     Base = x.Base,
                     SupplierId = x.SupplierId,

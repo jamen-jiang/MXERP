@@ -123,7 +123,7 @@ public sealed class RetailOrderService
     {
         if (stream is null)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         List<Dictionary<string, object?>> rows;
@@ -133,19 +133,19 @@ public sealed class RetailOrderService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException("文件读取失败: " + fileName);
+            throw new UserFriendlyException("文件读取失败: " + fileName);
         }
 
         if (rows.Count == 0)
         {
-            throw new BusinessException("不支持此文件导入!");
+            throw new UserFriendlyException("不支持此文件导入!");
         }
 
         bool isSmd = HasColumn(rows[0], "SEQUENCE_NUM") && HasColumn(rows[0], "ORDER_NO");
         bool isYjjdk = HasColumn(rows[0], "流水號") && HasColumn(rows[0], "傳出區");
         if (!isSmd && !isYjjdk)
         {
-            throw new BusinessException("不支持此文件导入!");
+            throw new UserFriendlyException("不支持此文件导入!");
         }
 
         List<OperationResultDto> results = [];
@@ -573,7 +573,7 @@ public sealed class RetailOrderService
             As501OrderResult? as501Order = response?.Data;
             if (as501Order is null)
             {
-                throw new BusinessException("原始单数据为空!");
+                throw new UserFriendlyException("原始单数据为空!");
             }
 
             storeCode = as501Order.StoreNo ?? string.Empty;
@@ -582,7 +582,7 @@ public sealed class RetailOrderService
         Store? store = await _storeRepository.GetByCodeAsync(storeCode, cancellationToken);
         if (store is null)
         {
-            throw new BusinessException("门店" + storeCode + "不存在!");
+            throw new UserFriendlyException("门店" + storeCode + "不存在!");
         }
 
         return store;
@@ -606,13 +606,13 @@ public sealed class RetailOrderService
     {
         if (string.IsNullOrWhiteSpace(salesSpuCode))
         {
-            throw new BusinessException("镜种不允许为空!");
+            throw new UserFriendlyException("镜种不允许为空!");
         }
 
         SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(EndProduct, companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
-            throw new BusinessException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
         }
 
         long spuId;
@@ -641,7 +641,7 @@ public sealed class RetailOrderService
             CustomerSpu? customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(EndProduct, customerSpuCode, cancellationToken);
             if (customerSpu is null)
             {
-                throw new BusinessException("客人产品" + customerSpuCode + "不存在!");
+                throw new UserFriendlyException("客人产品" + customerSpuCode + "不存在!");
             }
 
             customerSpuId = customerSpu.Id;
@@ -671,7 +671,7 @@ public sealed class RetailOrderService
         string poNumber = customerPONumber ?? string.Empty;
         if (orderNumber.Length < 5)
         {
-            throw new BusinessException("客户单号格式不正确!");
+            throw new UserFriendlyException("客户单号格式不正确!");
         }
 
         string customerCode = orderNumber[..5];

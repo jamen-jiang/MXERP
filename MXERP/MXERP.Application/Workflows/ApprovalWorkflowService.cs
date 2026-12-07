@@ -85,7 +85,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     {
         if (!ProcessKeyMap.TryGetValue(businessType, out string? processKey))
         {
-            throw new BusinessException("未配置业务类型对应的流程：" + businessType);
+            throw new UserFriendlyException("未配置业务类型对应的流程：" + businessType);
         }
 
         Dictionary<string, object> input = new()
@@ -124,16 +124,16 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     {
         if (string.IsNullOrWhiteSpace(workflowId))
         {
-            throw new BusinessException("工作流Id不能为空!");
+            throw new UserFriendlyException("工作流Id不能为空!");
         }
 
         Work work = await _workRepository.GetByWorkflowIdAsync(workflowId, cancellationToken)
-            ?? throw new BusinessException("未找到待办任务，workflowId=" + workflowId);
+            ?? throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
 
         // 对齐 Java: 按当前任务名定位书签; 任务名为空说明当前没有待办
         if (string.IsNullOrWhiteSpace(work.CurrentTask))
         {
-            throw new BusinessException("未找到待办任务，workflowId=" + workflowId);
+            throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
         }
 
         string taskName = work.CurrentTask;
@@ -157,13 +157,13 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
             cancellationToken)];
 
         RunWorkflowInstanceResponse response = responses.FirstOrDefault()
-            ?? throw new BusinessException("工作流实例已结束或当前节点已被处理，workflowId=" + workflowId);
+            ?? throw new UserFriendlyException("工作流实例已结束或当前节点已被处理，workflowId=" + workflowId);
 
         // Elsa 会把书签回调中的异常记录为 incident, 而不是让 ResumeAsync 抛出; 这里转成业务异常, 避免静默失败
         if (response.Incidents.Count > 0)
         {
             string detail = string.Join("; ", response.Incidents.Select(x => x.Message));
-            throw new BusinessException("审批任务处理失败：" + detail);
+            throw new UserFriendlyException("审批任务处理失败：" + detail);
         }
 
         // 完成日志、候选人校验、下一节点/结束 Work 都由 ApprovalTaskActivity / FetchApproversActivity / FinishWorkActivity 处理

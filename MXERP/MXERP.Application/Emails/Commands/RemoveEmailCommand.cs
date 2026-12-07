@@ -47,7 +47,7 @@ public sealed class RemoveEmailCommandHandler : ICommandHandler<RemoveEmailComma
     public async Task HandleAsync(RemoveEmailCommand command, CancellationToken cancellationToken)
     {
         Email model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"邮件{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"邮件{command.Id}不存在!");
 
         // 软删必须走领域方法: EfCoreRepository.DeleteAsync 只做 Remove, 不会把 IsDeleted 置位
         model.Delete();

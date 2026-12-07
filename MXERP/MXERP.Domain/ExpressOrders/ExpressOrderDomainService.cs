@@ -29,7 +29,7 @@ public class ExpressOrderDomainService : IExpressOrderDomainService
         ExpressOrder? expressOrder = await _expressOrderRepository.FindAsync(id, cancellationToken);
         if (expressOrder is null)
         {
-            throw new BusinessException("快递单不存在!");
+            throw new UserFriendlyException("快递单不存在!");
         }
 
         Modify(expressOrder, customerCode);

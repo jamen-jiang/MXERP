@@ -144,7 +144,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException($"解析 Excel 失败: {exception.Message}");
+            throw new UserFriendlyException($"解析 Excel 失败: {exception.Message}");
         }
     }
 
@@ -459,7 +459,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
             {
                 // 单元格类型与目标类型对不上时按文本再试一次, 仍失败则抛出可读错误
                 string text = JsonSerializer.Serialize(value);
-                throw new BusinessException($"列[{Title}]的值无法转换: {text}");
+                throw new UserFriendlyException($"列[{Title}]的值无法转换: {text}");
             }
         }
     }

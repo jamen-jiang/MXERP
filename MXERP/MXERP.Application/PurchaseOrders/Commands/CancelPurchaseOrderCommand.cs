@@ -58,7 +58,7 @@ public sealed class CancelPurchaseOrderCommandHandler : ICommandHandler<CancelPu
     public async Task HandleAsync(CancelPurchaseOrderCommand command, CancellationToken cancellationToken = default)
     {
         PurchaseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"采购单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"采购单:{command.Id}不存在!");
 
         model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

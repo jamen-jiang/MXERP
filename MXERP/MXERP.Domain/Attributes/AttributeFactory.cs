@@ -26,7 +26,7 @@ public class AttributeFactory : IAttributeFactory
     {
         if (await _attributeRepository.IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(productType, scope, code, null, cancellationToken))
         {
-            throw new BusinessException("属性代码" + code + "已存在!");
+            throw new UserFriendlyException("属性代码" + code + "已存在!");
         }
 
         return new Attribute(productType, scope, code, name, isKey, inputType, dataType, isRequired, isFilter, sort, remark);

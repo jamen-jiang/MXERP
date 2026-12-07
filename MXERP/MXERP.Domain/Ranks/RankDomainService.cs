@@ -25,7 +25,7 @@ public class RankDomainService : IRankDomainService
     {
         if (await _repository.IsExistAsync(name, parentId, null, cancellationToken))
         {
-            throw new BusinessException($"同级职级名称{name}已存在!");
+            throw new UserFriendlyException($"同级职级名称{name}已存在!");
         }
 
         string? level = await GetLevelAsync(parentId, cancellationToken);
@@ -41,7 +41,7 @@ public class RankDomainService : IRankDomainService
         Rank? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("职级不存在!");
+            throw new UserFriendlyException("职级不存在!");
         }
 
         await ModifyAsync(model, parentId, name, sort, remark, cancellationToken);
@@ -55,7 +55,7 @@ public class RankDomainService : IRankDomainService
     {
         if (await _repository.IsExistAsync(name, parentId, rank.Id, cancellationToken))
         {
-            throw new BusinessException($"同级职级名称{name}已存在!");
+            throw new UserFriendlyException($"同级职级名称{name}已存在!");
         }
 
         string? level = await GetLevelAsync(parentId, cancellationToken);
@@ -90,7 +90,7 @@ public class RankDomainService : IRankDomainService
         Rank? parent = await _repository.FindAsync(parentId.Value, cancellationToken);
         if (parent is null)
         {
-            throw new BusinessException($"父职级不存在: {parentId}");
+            throw new UserFriendlyException($"父职级不存在: {parentId}");
         }
 
         if (parent.Level.IsNullOrWhiteSpace())

@@ -27,7 +27,7 @@ public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainServ
         EndProductCodeConfig? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("成品代码配置不存在!");
+            throw new UserFriendlyException("成品代码配置不存在!");
         }
 
         await ModifyAsync(model, category, spuId, degreesType, sort, cancellationToken);
@@ -40,7 +40,7 @@ public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainServ
         degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         if (await _repository.IsExistBySpuIdAndDegreesTypeExcludeIdAsync(spuId, degreesType, model.Id, cancellationToken))
         {
-            throw new BusinessException($"产品Id {spuId} {degreesType} 已存在!");
+            throw new UserFriendlyException($"产品Id {spuId} {degreesType} 已存在!");
         }
 
         model.Modify(category, spuId, degreesType, sort);

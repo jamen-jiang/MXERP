@@ -40,12 +40,12 @@ public class SpuBrand : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("品牌代码不能为空");
+            throw new UserFriendlyException("品牌代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("品牌名称不能为空");
+            throw new UserFriendlyException("品牌名称不能为空");
         }
 
         Code = code.Trim();
@@ -62,7 +62,7 @@ public class SpuBrand : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("品牌名称不能为空");
+            throw new UserFriendlyException("品牌名称不能为空");
         }
 
         Name = name.Trim();

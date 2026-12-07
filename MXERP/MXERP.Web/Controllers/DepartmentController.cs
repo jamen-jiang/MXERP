@@ -117,7 +117,7 @@ public sealed class DepartmentController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的部门");
+            throw new UserFriendlyException("请选择要删除的部门");
         }
 
         foreach (long id in ids)

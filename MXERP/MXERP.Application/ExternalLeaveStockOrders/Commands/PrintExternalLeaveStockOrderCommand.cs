@@ -51,7 +51,7 @@ public sealed class PrintExternalLeaveStockOrderCommandHandler : ICommandHandler
     public async Task HandleAsync(PrintExternalLeaveStockOrderCommand command, CancellationToken cancellationToken = default)
     {
         ExternalLeaveStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException("外部出库单:" + command.Id + "不存在!");
+            ?? throw new UserFriendlyException("外部出库单:" + command.Id + "不存在!");
 
         model.Print(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
 

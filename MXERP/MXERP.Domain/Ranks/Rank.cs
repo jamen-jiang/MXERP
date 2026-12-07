@@ -48,7 +48,7 @@ public class Rank : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("职级名称不能为空");
+            throw new UserFriendlyException("职级名称不能为空");
         }
 
         Level = level?.Trim();
@@ -70,7 +70,7 @@ public class Rank : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("职级名称不能为空");
+            throw new UserFriendlyException("职级名称不能为空");
         }
 
         Level = level?.Trim();

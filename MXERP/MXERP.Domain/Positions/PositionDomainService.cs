@@ -26,7 +26,7 @@ public class PositionDomainService : IPositionDomainService
         Position? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("仓位不存在!");
+            throw new UserFriendlyException("仓位不存在!");
         }
 
         await ModifyAsync(model, category, code, name, shortName, endProductCode, semiProductCode, sort, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class PositionDomainService : IPositionDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, position.Id, cancellationToken))
         {
-            throw new BusinessException($"仓位代码{code}已存在!");
+            throw new UserFriendlyException($"仓位代码{code}已存在!");
         }
 
         position.Modify(category, code, name, shortName, endProductCode, semiProductCode, sort, remark);

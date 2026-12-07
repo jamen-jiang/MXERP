@@ -119,7 +119,7 @@ public sealed class StoreController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的门店");
+            throw new UserFriendlyException("请选择要删除的门店");
         }
 
         foreach (long id in ids)
@@ -151,14 +151,14 @@ public sealed class StoreController : ApiControllerBase
     [Permission("System_Store_Add", "System_Store_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _storeService.ImportFileAsync(stream));
+        return await _storeService.ImportFileAsync(stream);
     }
 }

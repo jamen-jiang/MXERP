@@ -203,7 +203,7 @@ public sealed class SkuQueryService : ISkuQueryService
 
         if (spu is null)
         {
-            throw new BusinessException("产品不存在!");
+            throw new UserFriendlyException("产品不存在!");
         }
 
         return new SpuSummaryDto
@@ -222,7 +222,7 @@ public sealed class SkuQueryService : ISkuQueryService
 
         if (salesSpu is null)
         {
-            throw new BusinessException("销售产品不存在!");
+            throw new UserFriendlyException("销售产品不存在!");
         }
 
         return new SpuSummaryDto

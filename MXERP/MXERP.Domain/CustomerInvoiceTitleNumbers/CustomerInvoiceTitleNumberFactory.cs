@@ -22,7 +22,7 @@ public class CustomerInvoiceTitleNumberFactory : ICustomerInvoiceTitleNumberFact
     {
         if (await _repository.IsExistByInvoiceTitleExcludeIdAsync(invoiceTitle, null, cancellationToken))
         {
-            throw new BusinessException($"发票抬头{invoiceTitle}已存在!");
+            throw new UserFriendlyException($"发票抬头{invoiceTitle}已存在!");
         }
 
         return new CustomerInvoiceTitleNumber(invoiceTitle, padNumber);

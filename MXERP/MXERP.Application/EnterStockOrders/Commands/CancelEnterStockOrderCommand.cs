@@ -58,7 +58,7 @@ public sealed class CancelEnterStockOrderCommandHandler : ICommandHandler<Cancel
     public async Task HandleAsync(CancelEnterStockOrderCommand command, CancellationToken cancellationToken)
     {
         EnterStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"入库单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"入库单{command.Id}不存在!");
 
         model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
 

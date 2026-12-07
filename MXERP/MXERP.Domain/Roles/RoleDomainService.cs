@@ -26,7 +26,7 @@ public class RoleDomainService : IRoleDomainService
         Role? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("角色不存在!");
+            throw new UserFriendlyException("角色不存在!");
         }
 
         await ModifyAsync(model, name, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class RoleDomainService : IRoleDomainService
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, role.Id, cancellationToken))
         {
-            throw new BusinessException($"角色{name}已存在!");
+            throw new UserFriendlyException($"角色{name}已存在!");
         }
 
         role.Modify(name, remark);

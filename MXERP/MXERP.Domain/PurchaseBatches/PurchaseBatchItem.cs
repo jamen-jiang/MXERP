@@ -125,12 +125,12 @@ public class PurchaseBatchItem : DeletionAuditedEntity
         PurchaseQty += qty;
         if (PurchaseQty < 0)
         {
-            throw new BusinessException("采购批次采购数量不允许小于0!");
+            throw new UserFriendlyException("采购批次采购数量不允许小于0!");
         }
 
         if (PurchaseQty > Qty)
         {
-            throw new BusinessException("采购批次采购数量不允许大于采购批次数量!");
+            throw new UserFriendlyException("采购批次采购数量不允许大于采购批次数量!");
         }
     }
 
@@ -143,12 +143,12 @@ public class PurchaseBatchItem : DeletionAuditedEntity
         LeaveStockQty += qty;
         if (LeaveStockQty < 0)
         {
-            throw new BusinessException("采购批次出库数量不允许小于0!");
+            throw new UserFriendlyException("采购批次出库数量不允许小于0!");
         }
 
         if (LeaveStockQty > Qty)
         {
-            throw new BusinessException("采购批次出库数量不允许大于采购批次数量!");
+            throw new UserFriendlyException("采购批次出库数量不允许大于采购批次数量!");
         }
     }
 }

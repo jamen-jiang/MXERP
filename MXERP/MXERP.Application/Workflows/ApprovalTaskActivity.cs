@@ -32,13 +32,13 @@ public sealed class ApprovalTaskActivity : Activity
     /// <inheritdoc />
     protected override async ValueTask ExecuteAsync(ActivityExecutionContext context)
     {
-        string taskName = context.Get(TaskName) ?? throw new BusinessException("审批任务名称不能为空!");
-        string variableName = context.Get(CandidateUsersVariable) ?? throw new BusinessException("候选人变量名不能为空!");
+        string taskName = context.Get(TaskName) ?? throw new UserFriendlyException("审批任务名称不能为空!");
+        string variableName = context.Get(CandidateUsersVariable) ?? throw new UserFriendlyException("候选人变量名不能为空!");
         string candidates = context.GetVariable<string>(variableName) ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(candidates))
         {
-            throw new BusinessException("审批任务" + taskName + "没有候选人!");
+            throw new UserFriendlyException("审批任务" + taskName + "没有候选人!");
         }
 
         // 对应 Java ApprovalTaskListener.onTaskCreated: 更新 Work 的当前任务 + 候选人
@@ -66,8 +66,8 @@ public sealed class ApprovalTaskActivity : Activity
     private static async ValueTask ResumeAsync(ActivityExecutionContext context)
     {
         ApprovalTaskActivity activity = (ApprovalTaskActivity)context.Activity;
-        string taskName = context.Get(activity.TaskName) ?? throw new BusinessException("审批任务名称不能为空!");
-        string variableName = context.Get(activity.CandidateUsersVariable) ?? throw new BusinessException("候选人变量名不能为空!");
+        string taskName = context.Get(activity.TaskName) ?? throw new UserFriendlyException("审批任务名称不能为空!");
+        string variableName = context.Get(activity.CandidateUsersVariable) ?? throw new UserFriendlyException("候选人变量名不能为空!");
         string candidates = context.GetVariable<string>(variableName) ?? string.Empty;
 
         long userId = ApprovalInput.GetInt64(context, "userId");
@@ -78,12 +78,12 @@ public sealed class ApprovalTaskActivity : Activity
         // 对应 Java AuthorizationStep: 只有候选人可以处理
         if (!IsCandidate(candidates, userId))
         {
-            throw new BusinessException("用户 " + userId + " 不在 " + taskName + " 的待办列表中，无权操作");
+            throw new UserFriendlyException("用户 " + userId + " 不在 " + taskName + " 的待办列表中，无权操作");
         }
 
         if (status is not (nameof(UserTaskStatusEnum.Approve) or nameof(UserTaskStatusEnum.Refuse)))
         {
-            throw new BusinessException("未知的操作结果：" + status);
+            throw new UserFriendlyException("未知的操作结果：" + status);
         }
 
         bool passed = status == nameof(UserTaskStatusEnum.Approve);
@@ -101,7 +101,7 @@ public sealed class ApprovalTaskActivity : Activity
         }
         else
         {
-            throw new BusinessException("未知的审批任务：" + taskName);
+            throw new UserFriendlyException("未知的审批任务：" + taskName);
         }
 
         // 对应 Java LogStep: 记录日志; Work.AddLog 会清空当前任务, 后续节点会重新写入

@@ -45,7 +45,7 @@ public sealed class SalesSkuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new BusinessException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
         List<SalesSkuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SalesSkuImportFormat>(

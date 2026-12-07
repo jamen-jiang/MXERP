@@ -80,7 +80,7 @@ public sealed class PackingSlipService
 
         if (payload is null)
         {
-            throw new BusinessException("原始单数据为空!");
+            throw new UserFriendlyException("原始单数据为空!");
         }
 
         PackingSlip? model = await _packingSlipRepository.GetByCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken);
@@ -93,14 +93,14 @@ public sealed class PackingSlipService
 
         if (model is null)
         {
-            throw new BusinessException("装箱单为空!");
+            throw new UserFriendlyException("装箱单为空!");
         }
 
         Store? store = await _storeRepository.FindAsync(model.StoreId, cancellationToken: cancellationToken);
 
         if (store is null)
         {
-            throw new BusinessException("门店" + model.StoreId + "不存在!");
+            throw new UserFriendlyException("门店" + model.StoreId + "不存在!");
         }
 
         PackingSlipDto dto = await _packingSlipQueryService.GetByIdAsync(model.Id, cancellationToken) ?? ToDto(model, store);
@@ -138,12 +138,12 @@ public sealed class PackingSlipService
 
         if (payload is null)
         {
-            throw new BusinessException("原始单数据为空!");
+            throw new UserFriendlyException("原始单数据为空!");
         }
 
         if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken))
         {
-            throw new BusinessException("装箱单订单号" + number + "已存在!");
+            throw new UserFriendlyException("装箱单订单号" + number + "已存在!");
         }
 
         await _commandBus.SendAsync(new AddPackingSlipCommand(payload), cancellationToken);

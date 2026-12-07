@@ -54,7 +54,7 @@ public sealed class GetRoutingQueryHandler : IQueryHandler<GetRoutingQuery, Rout
         RoutingDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (response is null)
         {
-            throw new BusinessException("路线不存在!");
+            throw new UserFriendlyException("路线不存在!");
         }
 
         return response;

@@ -3,7 +3,7 @@ using Snow.Application.Dtos;
 namespace MXERP.Application.SemiProductRequisitions.Queries;
 
 /// <summary>
-/// 半成品申请 DTO
+/// 半成品备货申请 DTO
 /// </summary>
 public class SemiProductRequisitionDto : AuditedEntityDto
 {
@@ -42,12 +42,12 @@ public class SemiProductRequisitionDto : AuditedEntityDto
 }
 
 /// <summary>
-/// 半成品申请明细行 DTO
+/// 半成品备货申请明细行 DTO
 /// </summary>
 public class SemiProductRequisitionItemDto : EntityDto
 {
     /// <summary>半成品代码</summary>
-    public string SemiFinishCode { get; set; } = string.Empty;
+    public string SpuCode { get; set; } = string.Empty;
     /// <summary>直径</summary>
     public int Diameter { get; set; }
     /// <summary>基弧</summary>

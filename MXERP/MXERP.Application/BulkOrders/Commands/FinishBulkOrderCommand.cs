@@ -58,7 +58,7 @@ public sealed class FinishBulkOrderCommandHandler : ICommandHandler<FinishBulkOr
     public async Task HandleAsync(FinishBulkOrderCommand command, CancellationToken cancellationToken = default)
     {
         BulkOrder model = await _bulkOrderRepository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException("批量订单:" + command.Id + "不存在!");
+            ?? throw new UserFriendlyException("批量订单:" + command.Id + "不存在!");
 
         model.Finish(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
         await _bulkOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);

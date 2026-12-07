@@ -84,23 +84,16 @@ public sealed class AddRetailOrderTrackingCommandHandler : ICommandHandler<AddRe
     public async Task HandleAsync(AddRetailOrderTrackingCommand command, CancellationToken cancellationToken = default)
     {
         long inDepartmentId = await GetCurrentDepartmentIdAsync(cancellationToken);
-        try
-        {
-            RetailOrder model = await _retailOrderDomainService.AddTrackingAsync(
-                command.RetailOrderNumber,
-                command.RetailOrderWorkStepId,
-                command.Reason,
-                command.EmployeeId,
-                inDepartmentId,
-                _currentUser.GetId(),
-                _currentUser.UserName ?? string.Empty,
-                cancellationToken);
-            await _retailOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);
-        }
-        catch (BusinessException ex)
-        {
-            throw new OperationFailedException(ex.Message);
-        }
+        RetailOrder model = await _retailOrderDomainService.AddTrackingAsync(
+            command.RetailOrderNumber,
+            command.RetailOrderWorkStepId,
+            command.Reason,
+            command.EmployeeId,
+            inDepartmentId,
+            _currentUser.GetId(),
+            _currentUser.UserName ?? string.Empty,
+            cancellationToken);
+        await _retailOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 
     /// <summary>
@@ -110,17 +103,17 @@ public sealed class AddRetailOrderTrackingCommandHandler : ICommandHandler<AddRe
     {
         long userId = _currentUser.GetId();
         User user = await _userRepository.FindAsync(userId, cancellationToken)
-            ?? throw new BusinessException($"用户{userId}不存在!");
+            ?? throw new UserFriendlyException($"用户{userId}不存在!");
         List<long> postIds = user.UserPosts.Where(x => !x.IsDeleted).Select(x => x.PostId).ToList();
         if (postIds.Count == 0)
         {
-            throw new BusinessException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         Post? post = (await _postRepository.GetListByIdsAsync(postIds, cancellationToken)).FirstOrDefault();
         if (post is null)
         {
-            throw new BusinessException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         return post.DepartmentId;

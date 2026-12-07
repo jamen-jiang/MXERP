@@ -43,6 +43,6 @@ public sealed class GetWarehouseByIdQueryHandler : IQueryHandler<GetWarehouseByI
     public async Task<WarehouseDto> HandleAsync(GetWarehouseByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("仓库不存在!");
+            ?? throw new UserFriendlyException("仓库不存在!");
     }
 }

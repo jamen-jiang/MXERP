@@ -136,7 +136,7 @@ public sealed class RoutingController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要启用的工艺路线");
+            throw new UserFriendlyException("请选择要启用的工艺路线");
         }
 
         foreach (long id in ids)
@@ -157,7 +157,7 @@ public sealed class RoutingController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要停用的工艺路线");
+            throw new UserFriendlyException("请选择要停用的工艺路线");
         }
 
         foreach (long id in ids)
@@ -178,7 +178,7 @@ public sealed class RoutingController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的工艺路线");
+            throw new UserFriendlyException("请选择要删除的工艺路线");
         }
 
         foreach (long id in ids)

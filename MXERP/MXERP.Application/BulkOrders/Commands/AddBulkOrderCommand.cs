@@ -160,7 +160,7 @@ public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCom
         foreach (BulkOrderItemPayload itemPayload in command.BulkOrderItems)
         {
             SalesSpu salesSpu = await _salesSpuRepository.GetWithDetailsAsync(itemPayload.SalesSpuId, cancellationToken)
-                ?? throw new BusinessException("销售产品" + itemPayload.SalesSpuId + "不存在!");
+                ?? throw new UserFriendlyException("销售产品" + itemPayload.SalesSpuId + "不存在!");
 
             SalesSpuAssignItem assignItem = salesSpu.GetDefaultAssignItem();
 
@@ -208,7 +208,7 @@ public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCom
 
             if (!hasSize)
             {
-                throw new BusinessException("销售产品" + salesSpu.Code + ":" + SkuAttributeUtils.ToText(skuInfo.SkuAttributes) + " 镜大不存在!");
+                throw new UserFriendlyException("销售产品" + salesSpu.Code + ":" + SkuAttributeUtils.ToText(skuInfo.SkuAttributes) + " 镜大不存在!");
             }
         }
     }

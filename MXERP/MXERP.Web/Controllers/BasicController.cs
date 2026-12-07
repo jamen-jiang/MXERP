@@ -61,7 +61,7 @@ public sealed class BasicController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不允许为空!");
+            throw new UserFriendlyException("文件不允许为空!");
         }
 
         await using Stream stream = file.OpenReadStream();

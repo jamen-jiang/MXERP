@@ -25,7 +25,7 @@ public class BrandFactory : IBrandFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"品牌代码{code}已存在!");
+            throw new UserFriendlyException($"品牌代码{code}已存在!");
         }
 
         return new Brand(code, name, remark);

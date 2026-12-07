@@ -47,7 +47,7 @@ public sealed class SalesSpuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new BusinessException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
         List<SalesSpuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SalesSpuImportFormat>(
@@ -125,7 +125,7 @@ public sealed class SalesSpuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new BusinessException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
         List<SalesSpuPriceImportFormat> formats = _excelAccessor.ReadExcel<SalesSpuPriceImportFormat>(stream);

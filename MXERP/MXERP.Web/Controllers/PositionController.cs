@@ -119,7 +119,7 @@ public sealed class PositionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的仓位");
+            throw new UserFriendlyException("请选择要删除的仓位");
         }
 
         foreach (long id in ids)

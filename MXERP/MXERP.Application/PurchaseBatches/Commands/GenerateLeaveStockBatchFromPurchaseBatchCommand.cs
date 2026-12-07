@@ -64,7 +64,7 @@ public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommandHandler : ICo
     {
         if (command.SkuInfos.Count == 0)
         {
-            throw new BusinessException("请选择要生成出库批次的产品明细");
+            throw new UserFriendlyException("请选择要生成出库批次的产品明细");
         }
 
         List<SkuInfoData> skuInfos = command.SkuInfos.Select(x => new SkuInfoData(x.SkuId, x.WarehouseId, x.Qty)).ToList();

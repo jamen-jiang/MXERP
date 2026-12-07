@@ -51,7 +51,7 @@ public sealed class PurchaseCheckPurchaseRequisitionOrderCommandHandler : IComma
     public async Task HandleAsync(PurchaseCheckPurchaseRequisitionOrderCommand command, CancellationToken cancellationToken)
     {
         PurchaseRequisitionOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"申购单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"申购单:{command.Id}不存在!");
 
         model.Check(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
 

@@ -146,12 +146,12 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
         LeaveStockQty += qty;
         if (LeaveStockQty < 0)
         {
-            throw new BusinessException("出库数量不允许小于0!");
+            throw new UserFriendlyException("出库数量不允许小于0!");
         }
 
         if (LeaveStockQty > Qty)
         {
-            throw new BusinessException("出库数量不允许大于批次数量!");
+            throw new UserFriendlyException("出库数量不允许大于批次数量!");
         }
     }
 
@@ -164,7 +164,7 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
         BillingQty += qty;
         if (BillingQty > LeaveStockQty)
         {
-            throw new BusinessException("开单数量不允许超出出库数量!");
+            throw new UserFriendlyException("开单数量不允许超出出库数量!");
         }
     }
 
@@ -177,7 +177,7 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
         BillingQty -= qty;
         if (BillingQty < 0)
         {
-            throw new BusinessException("开单数量不允许小于0!");
+            throw new UserFriendlyException("开单数量不允许小于0!");
         }
     }
 }

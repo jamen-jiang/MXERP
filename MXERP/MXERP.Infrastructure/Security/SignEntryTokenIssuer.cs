@@ -56,7 +56,7 @@ public class SignEntryTokenIssuer : ISignEntryTokenIssuer
         // 账号不存在与密码错误用同一句提示, 避免被用来枚举账号(对齐 Java)
         if (user is null || !string.Equals(password, user.Password, StringComparison.Ordinal))
         {
-            throw new BusinessException("账号或密码错误");
+            throw new UserFriendlyException("账号或密码错误");
         }
 
         return await IssueTokensAsync(user, cancellationToken);

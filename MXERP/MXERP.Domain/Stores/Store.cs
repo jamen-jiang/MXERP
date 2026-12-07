@@ -133,11 +133,11 @@ public class Store : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("门店代码不能为空");
+            throw new UserFriendlyException("门店代码不能为空");
         }
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("门店名称不能为空");
+            throw new UserFriendlyException("门店名称不能为空");
         }
 
         CompanyId = companyId;
@@ -187,11 +187,11 @@ public class Store : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("门店代码不能为空");
+            throw new UserFriendlyException("门店代码不能为空");
         }
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("门店名称不能为空");
+            throw new UserFriendlyException("门店名称不能为空");
         }
 
         CompanyId = companyId;
@@ -227,7 +227,7 @@ public class Store : AuditedAggregateRoot
     {
         if (IsExistContact(name))
         {
-            throw new BusinessException($"联系人{name}已存在!");
+            throw new UserFriendlyException($"联系人{name}已存在!");
         }
 
         _storeContacts.Add(new StoreContact(name, companyId, telephone, area, address));
@@ -246,7 +246,7 @@ public class Store : AuditedAggregateRoot
         StoreContact? contact = _storeContacts.FirstOrDefault(c => c.Id == contactId);
         if (contact is null)
         {
-            throw new BusinessException($"联系人Id{contactId}不存在!");
+            throw new UserFriendlyException($"联系人Id{contactId}不存在!");
         }
 
         contact.Modify(companyId, telephone, area, address);

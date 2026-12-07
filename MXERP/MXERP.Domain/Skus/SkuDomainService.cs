@@ -61,7 +61,7 @@ public class SkuDomainService : ISkuDomainService
         Sku? model = await _skuRepository.FindAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new BusinessException("产品Sku不存在!");
+            throw new UserFriendlyException("产品Sku不存在!");
         }
 
         await ModifyAsync(model, opc, purchasePrice, currencyId, unitId, taxRateId, moq, attributes, cancellationToken);
@@ -74,7 +74,7 @@ public class SkuDomainService : ISkuDomainService
         Spu? spu = await _spuRepository.FindAsync(spuId, cancellationToken);
         if (spu == null)
         {
-            throw new BusinessException("产品" + spuId + "不存在!");
+            throw new UserFriendlyException("产品" + spuId + "不存在!");
         }
 
         List<Sku> existing = await _skuRepository.GetListBySpuIdAsync(spu.Id, cancellationToken);
@@ -112,19 +112,19 @@ public class SkuDomainService : ISkuDomainService
         Spu? spu = await _spuRepository.FindAsync(spuId, cancellationToken);
         if (spu == null)
         {
-            throw new BusinessException("产品" + spuId + "不存在!");
+            throw new UserFriendlyException("产品" + spuId + "不存在!");
         }
 
         if (!string.IsNullOrWhiteSpace(opc) && await _skuRepository.IsExistBySpuIdAndOpcExcludeIdAsync(spuId, opc, null, cancellationToken))
         {
-            throw new BusinessException("OPC:" + opc + "已存在!");
+            throw new UserFriendlyException("OPC:" + opc + "已存在!");
         }
 
         Sku model = new Sku(productType, spuId, opc, purchasePrice, currencyId, unitId, taxRateId, moq, keyAttributes, otherAttributes);
 
         if (await _skuRepository.IsExistByAttributesSignatureAsync(model.AttributesSignature, cancellationToken))
         {
-            throw new BusinessException("相同属性组合的Sku已存在!");
+            throw new UserFriendlyException("相同属性组合的Sku已存在!");
         }
 
         return model;
@@ -146,7 +146,7 @@ public class SkuDomainService : ISkuDomainService
     {
         if (!string.IsNullOrWhiteSpace(opc) && await _skuRepository.IsExistBySpuIdAndOpcExcludeIdAsync(model.SpuId, opc, model.Id, cancellationToken))
         {
-            throw new BusinessException("OPC:" + opc + "已存在!");
+            throw new UserFriendlyException("OPC:" + opc + "已存在!");
         }
 
         SortedDictionary<string, object?> otherAttributes = await FilterOtherAttributesAsync(model.ProductType, attributes, cancellationToken);
@@ -220,7 +220,7 @@ public class SkuDomainService : ISkuDomainService
         AttributeEntity? attribute = await _attributeRepository.GetByProductTypeAndScopeAndCodeAsync(productType, nameof(AttributeScopeEnum.Sku), attributeCode, cancellationToken);
         if (attribute == null)
         {
-            throw new BusinessException("属性" + attributeCode + ":不存在!");
+            throw new UserFriendlyException("属性" + attributeCode + ":不存在!");
         }
 
         return attribute;
@@ -358,7 +358,7 @@ public class SkuDomainService : ISkuDomainService
         object? value = spu.Attributes == null ? null : spu.Attributes.TryGetValue(key, out object? v) ? v : null;
         if (value == null)
         {
-            throw new BusinessException("产品属性[" + key + "]不存在!");
+            throw new UserFriendlyException("产品属性[" + key + "]不存在!");
         }
 
         return int.Parse(value.ToString()!);

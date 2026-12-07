@@ -34,7 +34,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
     {
         if (await _salesSpuRepository.IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(productType, companyId, code, null, cancellationToken))
         {
-            throw new BusinessException("销售产品代码" + code + "已存在!");
+            throw new UserFriendlyException("销售产品代码" + code + "已存在!");
         }
 
         await ValidateAttributesAsync(productType, attributes, cancellationToken);
@@ -74,7 +74,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
         SalesSpu? model = await _salesSpuRepository.GetWithDetailsAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new BusinessException("销售产品不存在!");
+            throw new UserFriendlyException("销售产品不存在!");
         }
 
         await ModifyAsync(model, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds, cancellationToken);
@@ -86,7 +86,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
     {
         if (await _salesSpuRepository.IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(model.ProductType, model.CompanyId, code, model.Id, cancellationToken))
         {
-            throw new BusinessException("销售产品代码" + code + "已存在!");
+            throw new UserFriendlyException("销售产品代码" + code + "已存在!");
         }
 
         await ValidateAttributesAsync(model.ProductType, attributes, cancellationToken);
@@ -211,7 +211,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
         {
             if (!await _attributeRepository.IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(productType, nameof(AttributeScopeEnum.SalesSpu), attributeCode, null, cancellationToken))
             {
-                throw new BusinessException("属性" + attributeCode + ":不存在!");
+                throw new UserFriendlyException("属性" + attributeCode + ":不存在!");
             }
         }
     }

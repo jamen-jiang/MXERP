@@ -97,7 +97,7 @@ public sealed class JobController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的定时任务");
+            throw new UserFriendlyException("请选择要删除的定时任务");
         }
 
         foreach (long id in ids)
@@ -118,7 +118,7 @@ public sealed class JobController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要启用的定时任务");
+            throw new UserFriendlyException("请选择要启用的定时任务");
         }
 
         foreach (long id in ids)
@@ -139,7 +139,7 @@ public sealed class JobController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要停用的定时任务");
+            throw new UserFriendlyException("请选择要停用的定时任务");
         }
 
         foreach (long id in ids)

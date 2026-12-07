@@ -62,7 +62,7 @@ public sealed class ModifyLeaveWarehouseOrderCreatedOnCommandHandler : ICommandH
     public async Task HandleAsync(ModifyLeaveWarehouseOrderCreatedOnCommand command, CancellationToken cancellationToken = default)
     {
         LeaveWarehouseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"出仓单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"出仓单:{command.Id}不存在!");
 
         model.ModifyCreateInfo(_currentUser.GetId(), _currentUser.Name ?? string.Empty, command.CreatedOn);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

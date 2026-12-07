@@ -34,7 +34,7 @@ public class OrderEventFactory : IOrderEventFactory
     {
         if (await _orderEventRepository.IsExistByOrderTypeAndOrderStatusExcludeIdAsync(orderType, orderStatus, null, cancellationToken))
         {
-            throw new BusinessException("订单事件已存在!");
+            throw new UserFriendlyException("订单事件已存在!");
         }
         return new OrderEvent(orderType, orderStatus, to, cc, subject, template, remark, departmentIds);
     }

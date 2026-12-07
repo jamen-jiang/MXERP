@@ -53,7 +53,7 @@ public sealed class ModifySpuBrandCommandHandler : ICommandHandler<ModifySpuBran
         ArgumentNullException.ThrowIfNull(command);
 
         SpuBrand model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException("产品品牌不存在!");
+            ?? throw new UserFriendlyException("产品品牌不存在!");
 
         model.Modify(command.Name, command.Remark);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

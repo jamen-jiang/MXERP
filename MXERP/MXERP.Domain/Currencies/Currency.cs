@@ -64,7 +64,7 @@ public class Currency : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("币种代码不能为空");
+            throw new UserFriendlyException("币种代码不能为空");
         }
 
         Code = code.Trim();

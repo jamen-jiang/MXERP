@@ -17,8 +17,8 @@ public sealed class AddExternalOrderLogCommand : ICommand, INoLogCommand
     /// <param name="type">类型</param>
     /// <param name="userId">用户Id(可空)</param>
     /// <param name="userName">用户名称(可空)</param>
-    /// <param name="startedOn">开始时间</param>
-    /// <param name="endedOn">结束时间</param>
+    /// <param name="startedTime">开始时间</param>
+    /// <param name="endedTime">结束时间</param>
     /// <param name="elapsedMilliseconds">耗时(毫秒)</param>
     /// <param name="hkNumber">流水號HK(可空)</param>
     /// <param name="documentaryBarCode">跟单条码(可空)</param>
@@ -43,8 +43,8 @@ public sealed class AddExternalOrderLogCommand : ICommand, INoLogCommand
         string type,
         long? userId,
         string? userName,
-        DateTime startedOn,
-        DateTime endedOn,
+        DateTime startedTime,
+        DateTime endedTime,
         long elapsedMilliseconds,
         string? hkNumber,
         string? documentaryBarCode,
@@ -69,8 +69,8 @@ public sealed class AddExternalOrderLogCommand : ICommand, INoLogCommand
         Type = type;
         UserId = userId;
         UserName = userName;
-        StartedTime = startedOn;
-        EndedTime = endedOn;
+        StartedTime = startedTime;
+        EndedTime = endedTime;
         ElapsedMilliseconds = elapsedMilliseconds;
         HKNumber = hkNumber;
         DocumentaryBarCode = documentaryBarCode;

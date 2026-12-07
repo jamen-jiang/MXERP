@@ -57,17 +57,17 @@ public class Job : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("任务名称不能为空");
+            throw new UserFriendlyException("任务名称不能为空");
         }
 
         if (beanName.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("Bean名称不能为空");
+            throw new UserFriendlyException("Bean名称不能为空");
         }
 
         if (methodName.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("方法名称不能为空");
+            throw new UserFriendlyException("方法名称不能为空");
         }
 
         Name = name.Trim();
@@ -98,17 +98,17 @@ public class Job : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("任务名称不能为空");
+            throw new UserFriendlyException("任务名称不能为空");
         }
 
         if (beanName.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("Bean名称不能为空");
+            throw new UserFriendlyException("Bean名称不能为空");
         }
 
         if (methodName.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("方法名称不能为空");
+            throw new UserFriendlyException("方法名称不能为空");
         }
 
         Name = name.Trim();

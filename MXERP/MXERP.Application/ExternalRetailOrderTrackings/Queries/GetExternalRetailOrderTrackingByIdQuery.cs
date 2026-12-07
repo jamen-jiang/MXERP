@@ -43,6 +43,6 @@ public sealed class GetExternalRetailOrderTrackingByIdQueryHandler : IQueryHandl
     public async Task<ExternalRetailOrderTrackingDto> HandleAsync(GetExternalRetailOrderTrackingByIdQuery query, CancellationToken cancellationToken = default)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("外部散镜订单跟踪不存在!");
+            ?? throw new UserFriendlyException("外部散镜订单跟踪不存在!");
     }
 }

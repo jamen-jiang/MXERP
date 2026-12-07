@@ -47,7 +47,7 @@ public sealed class RemoveWarehouseCommandHandler : ICommandHandler<RemoveWareho
     public async Task HandleAsync(RemoveWarehouseCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"仓库{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"仓库{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken);
     }

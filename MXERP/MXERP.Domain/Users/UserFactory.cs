@@ -22,15 +22,15 @@ public class UserFactory : IUserFactory
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))
         {
-            throw new BusinessException($"用户名称{name}已存在!");
+            throw new UserFriendlyException($"用户名称{name}已存在!");
         }
         if (await _repository.IsExistByUserNameExcludeIdAsync(userName, null, cancellationToken))
         {
-            throw new BusinessException($"用户账号{userName}已存在!");
+            throw new UserFriendlyException($"用户账号{userName}已存在!");
         }
         if (!string.IsNullOrWhiteSpace(email) && await _repository.IsExistByEmailExcludeIdAsync(email, null, cancellationToken))
         {
-            throw new BusinessException($"用户邮箱{email}已存在!");
+            throw new UserFriendlyException($"用户邮箱{email}已存在!");
         }
 
         return new User(name, userName, email, password, remark, postIds, roleIds);

@@ -102,7 +102,7 @@ public sealed class SerialNumberController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的流水号");
+            throw new UserFriendlyException("请选择要删除的流水号");
         }
 
         foreach (long id in ids)

@@ -22,7 +22,7 @@ public sealed class FetchReviewersActivity : Activity
         long applicantId = ApprovalInput.GetInt64(context, "applicantId");
         if (applicantId <= 0)
         {
-            throw new BusinessException("用户Id不能为空!");
+            throw new UserFriendlyException("用户Id不能为空!");
         }
 
         long departmentId = ApprovalInput.GetInt64(context, "departmentId");
@@ -45,7 +45,7 @@ public sealed class FetchReviewersActivity : Activity
         string businessType = ApprovalInput.GetString(context, "businessType");
         if (string.IsNullOrWhiteSpace(businessType))
         {
-            throw new BusinessException("业务类型不能为空!");
+            throw new UserFriendlyException("业务类型不能为空!");
         }
 
         string workName = ApprovalInput.GetString(context, "workName");

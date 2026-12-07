@@ -47,7 +47,7 @@ public sealed class RemoveTaxRateCommandHandler : ICommandHandler<RemoveTaxRateC
     public async Task HandleAsync(RemoveTaxRateCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"税率{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"税率{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

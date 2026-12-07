@@ -43,12 +43,12 @@ public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<Tripl
         Store? store = await _storeRepository.FindAsync(@event.StoreId, cancellationToken);
         if (store is null)
         {
-            throw new BusinessException("门店不存在!");
+            throw new UserFriendlyException("门店不存在!");
         }
 
         if (store.InvoiceTitle.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("门店发票抬头不能为空!");
+            throw new UserFriendlyException("门店发票抬头不能为空!");
         }
 
         string invoiceTitle = store.InvoiceTitle;

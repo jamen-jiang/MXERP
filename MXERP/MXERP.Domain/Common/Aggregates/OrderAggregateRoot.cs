@@ -45,7 +45,7 @@ public abstract class OrderAggregateRoot : AuditedAggregateRoot
     {
         if (!string.IsNullOrWhiteSpace(Number))
         {
-            throw new BusinessException("已分配单号，不能重复分配!");
+            throw new UserFriendlyException("已分配单号，不能重复分配!");
         }
 
         Number = number;

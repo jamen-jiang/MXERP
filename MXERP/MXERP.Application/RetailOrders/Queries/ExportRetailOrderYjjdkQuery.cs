@@ -85,7 +85,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new BusinessException($"{SheetName}生成失败: {exception.Message}");
+            throw new UserFriendlyException($"{SheetName}生成失败: {exception.Message}");
         }
     }
 

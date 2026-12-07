@@ -36,12 +36,12 @@ public class OrderEventDomainService : IOrderEventDomainService
     {
         if (await _orderEventRepository.IsExistByOrderTypeAndOrderStatusExcludeIdAsync(orderType, orderStatus, id, cancellationToken))
         {
-            throw new BusinessException("订单事件已存在!");
+            throw new UserFriendlyException("订单事件已存在!");
         }
         OrderEvent? model = await _orderEventRepository.GetWithDetailsAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new BusinessException("订单事件不存在!");
+            throw new UserFriendlyException("订单事件不存在!");
         }
         model.Modify(orderType, orderStatus, to, cc, subject, template, remark, departmentIds);
         SyncOrderEventItems(model, orderEventItems);

@@ -78,7 +78,7 @@ public sealed class ChangePrivilegesCommandHandler : ICommandHandler<ChangePrivi
         // 1. 超级管理员不允许设置权限
         if (command.Id == _options.AdminId)
         {
-            throw new BusinessException("超级管理员不需设置权限!");
+            throw new UserFriendlyException("超级管理员不需设置权限!");
         }
 
         // 2. 解析主体类型, 无效直接返回

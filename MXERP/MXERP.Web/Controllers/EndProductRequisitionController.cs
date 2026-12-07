@@ -12,9 +12,9 @@ using Snow.Messaging;
 namespace MXERP.Web.Controllers;
 
 /// <summary>
-/// 成品申请
+/// 成品备货申请
 /// </summary>
-[Tags("成品申请")]
+[Tags("成品备货申请")]
 public sealed class EndProductRequisitionController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -26,8 +26,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         _queryBus = queryBus;
     }
 
-    /// <summary>分页查询成品申请</summary>
-    [EndpointSummary("分页查询成品申请")]
+    /// <summary>分页查询成品备货申请</summary>
+    [EndpointSummary("分页查询成品备货申请")]
     [Permission("System_EndProductRequisition_View")]
     [HttpGet]
     [OperationLog(false)]
@@ -36,8 +36,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(query);
     }
 
-    /// <summary>查询成品申请详情</summary>
-    [EndpointSummary("查询成品申请详情")]
+    /// <summary>查询成品备货申请详情</summary>
+    [EndpointSummary("查询成品备货申请详情")]
     [Permission("System_EndProductRequisition_View")]
     [HttpGet]
     [OperationLog(false)]
@@ -46,8 +46,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(new GetEndProductRequisitionByIdQuery(id));
     }
 
-    /// <summary>添加成品申请</summary>
-    [EndpointSummary("添加成品申请")]
+    /// <summary>添加成品备货申请</summary>
+    [EndpointSummary("添加成品备货申请")]
     [Permission("System_EndProductRequisition_Add")]
     [HttpPost]
     [OperationLog]
@@ -56,8 +56,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>修改成品申请</summary>
-    [EndpointSummary("修改成品申请")]
+    /// <summary>修改成品备货申请</summary>
+    [EndpointSummary("修改成品备货申请")]
     [Permission("System_EndProductRequisition_Modify")]
     [HttpPut]
     [OperationLog]
@@ -66,8 +66,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>提交成品申请</summary>
-    [EndpointSummary("提交成品申请")]
+    /// <summary>提交成品备货申请</summary>
+    [EndpointSummary("提交成品备货申请")]
     [Permission("System_EndProductRequisition_Submit")]
     [HttpPut]
     [OperationLog]
@@ -75,7 +75,7 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要提交的成品申请");
+            throw new UserFriendlyException("请选择要提交的成品备货申请");
         }
 
         foreach (long id in ids)
@@ -84,8 +84,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>取消成品申请</summary>
-    [EndpointSummary("取消成品申请")]
+    /// <summary>取消成品备货申请</summary>
+    [EndpointSummary("取消成品备货申请")]
     [Permission("System_EndProductRequisition_Cancel")]
     [HttpPut]
     [OperationLog]
@@ -93,7 +93,7 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的成品申请");
+            throw new UserFriendlyException("请选择要取消的成品备货申请");
         }
 
         foreach (long id in ids)
@@ -102,8 +102,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>删除成品申请</summary>
-    [EndpointSummary("删除成品申请")]
+    /// <summary>删除成品备货申请</summary>
+    [EndpointSummary("删除成品备货申请")]
     [Permission("System_EndProductRequisition_Remove")]
     [HttpDelete]
     [OperationLog]
@@ -111,7 +111,7 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的成品申请");
+            throw new UserFriendlyException("请选择要删除的成品备货申请");
         }
 
         foreach (long id in ids)

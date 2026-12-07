@@ -48,7 +48,7 @@ public sealed class SyncToHkoTrackingRetailOrderCommandHandler : ICommandHandler
     public async Task HandleAsync(SyncToHkoTrackingRetailOrderCommand command, CancellationToken cancellationToken = default)
     {
         RetailOrder model = await _retailOrderRepository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"散镜订单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"散镜订单{command.Id}不存在!");
         model.SyncHkoTracking();
         await _retailOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

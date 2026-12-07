@@ -631,12 +631,12 @@ public class MXERPDbContext : SnowDbContext
     public DbSet<SemiProductRequisitionItem> SemiProductRequisitionItems => Set<SemiProductRequisitionItem>();
 
     /// <summary>
-    /// 成品申请
+    /// 成品备货申请
     /// </summary>
     public DbSet<EndProductRequisition> EndProductRequisitions => Set<EndProductRequisition>();
 
     /// <summary>
-    /// 成品申请明细
+    /// 成品备货申请明细
     /// </summary>
     public DbSet<EndProductRequisitionItem> EndProductRequisitionItems => Set<EndProductRequisitionItem>();
 

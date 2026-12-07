@@ -43,7 +43,7 @@ public sealed class GetOperationLogByIdQueryHandler : IQueryHandler<GetOperation
     public async Task<OperationLogDto> HandleAsync(GetOperationLogByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("操作日志不存在!");
+            ?? throw new UserFriendlyException("操作日志不存在!");
     }
 }
 

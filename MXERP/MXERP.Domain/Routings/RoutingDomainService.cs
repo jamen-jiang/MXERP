@@ -34,7 +34,7 @@ public class RoutingDomainService : IRoutingDomainService
         Routing? model = await _repository.GetWithStepsAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException($"路线{id}不存在!");
+            throw new UserFriendlyException($"路线{id}不存在!");
         }
 
         model.Modify(name, remark);

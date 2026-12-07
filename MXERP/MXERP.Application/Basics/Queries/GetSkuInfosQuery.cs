@@ -55,7 +55,7 @@ public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, Li
     {
         if (query.File is null)
         {
-            throw new BusinessException("文件不允许为空!");
+            throw new UserFriendlyException("文件不允许为空!");
         }
 
         try
@@ -64,7 +64,7 @@ public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, Li
         }
         catch (IOException exception)
         {
-            throw new BusinessException("文件读取失败: " + exception.Message);
+            throw new UserFriendlyException("文件读取失败: " + exception.Message);
         }
     }
 }

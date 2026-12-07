@@ -131,12 +131,12 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     {
         if (CustomizedQty > 0 || DeductQty > 0)
         {
-            throw new BusinessException("批量订单项:" + Id + "已分配不允许修改!");
+            throw new UserFriendlyException("批量订单项:" + Id + "已分配不允许修改!");
         }
 
         if (IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + Id + "已确认不允许修改!");
+            throw new UserFriendlyException("批量订单项:" + Id + "已确认不允许修改!");
         }
 
         SalesSpuCode = salesSpuCode;
@@ -183,12 +183,12 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     {
         if (!GetIsAssign())
         {
-            throw new BusinessException("批量订单项:" + Id + "未分配不允许确认!");
+            throw new UserFriendlyException("批量订单项:" + Id + "未分配不允许确认!");
         }
 
         if (IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + Id + "已确认!");
+            throw new UserFriendlyException("批量订单项:" + Id + "已确认!");
         }
 
         IsConfirm = true;
@@ -202,7 +202,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     {
         if (!IsConfirm)
         {
-            throw new BusinessException("批量订单项:" + Id + "已取消确认!");
+            throw new UserFriendlyException("批量订单项:" + Id + "已取消确认!");
         }
 
         IsConfirm = false;
@@ -276,7 +276,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
 
         if (IsExistSalesSku(salesSkuId))
         {
-            throw new BusinessException("销售产品" + SalesSpuId + "销售Sku " + salesSkuId + " 已存在");
+            throw new UserFriendlyException("销售产品" + SalesSpuId + "销售Sku " + salesSkuId + " 已存在");
         }
 
         BulkOrderItemSalesSku salesSku = new BulkOrderItemSalesSku(SalesSpuId, salesSkuId, skuAttributes, otherAttributes, qty);
@@ -295,7 +295,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
         BulkOrderItemSalesSku? salesSku = FindBulkOrderItemSalesSku(bulkOrderItemSalesSkuId);
         if (salesSku is null)
         {
-            throw new BusinessException("批量订单项" + Id + "销售Sku行 " + bulkOrderItemSalesSkuId + "不存在");
+            throw new UserFriendlyException("批量订单项" + Id + "销售Sku行 " + bulkOrderItemSalesSkuId + "不存在");
         }
 
         if (qty > 0)

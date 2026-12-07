@@ -49,7 +49,7 @@ public sealed class RemoveSpuBrandCommandHandler : ICommandHandler<RemoveSpuBran
         ArgumentNullException.ThrowIfNull(command);
 
         SpuBrand model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException("产品品牌不存在!");
+            ?? throw new UserFriendlyException("产品品牌不存在!");
 
         model.Delete();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

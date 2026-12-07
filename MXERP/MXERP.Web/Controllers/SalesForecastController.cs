@@ -75,7 +75,7 @@ public sealed class SalesForecastController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要提交的销售预测");
+            throw new UserFriendlyException("请选择要提交的销售预测");
         }
 
         foreach (long id in ids)
@@ -93,7 +93,7 @@ public sealed class SalesForecastController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的销售预测");
+            throw new UserFriendlyException("请选择要取消的销售预测");
         }
 
         foreach (long id in ids)
@@ -111,7 +111,7 @@ public sealed class SalesForecastController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的销售预测");
+            throw new UserFriendlyException("请选择要删除的销售预测");
         }
 
         foreach (long id in ids)

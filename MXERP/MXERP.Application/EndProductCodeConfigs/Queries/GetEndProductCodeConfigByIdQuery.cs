@@ -52,6 +52,6 @@ public sealed class GetEndProductCodeConfigByIdQueryHandler : IQueryHandler<GetE
         ArgumentNullException.ThrowIfNull(query);
 
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("成品代码配置不存在!");
+            ?? throw new UserFriendlyException("成品代码配置不存在!");
     }
 }

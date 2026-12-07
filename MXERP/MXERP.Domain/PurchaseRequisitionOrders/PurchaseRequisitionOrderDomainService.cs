@@ -102,13 +102,13 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
             Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku is null)
             {
-                throw new BusinessException("产品Sku " + item.SkuId + "不存在!");
+                throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
             }
 
             Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new BusinessException("产品 " + sku.SpuId + "不存在!");
+                throw new UserFriendlyException("产品 " + sku.SpuId + "不存在!");
             }
 
             if (existingDict.TryGetValue(item.SkuId, out long id))
@@ -149,13 +149,13 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         PurchaseRequisitionOrder? model = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("申购单不存在!");
+            throw new UserFriendlyException("申购单不存在!");
         }
 
         Department? department = await _departmentRepository.FindAsync(departmentId, cancellationToken);
         if (department is null)
         {
-            throw new BusinessException("部门" + departmentId + "不存在!");
+            throw new UserFriendlyException("部门" + departmentId + "不存在!");
         }
 
         model.Modify(departmentId, department.CompanyId, remark);
@@ -168,7 +168,7 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
         if (purchaseRequisitionOrder is null)
         {
-            throw new BusinessException("申购单不存在!");
+            throw new UserFriendlyException("申购单不存在!");
         }
 
         LeaveStockPlan leaveStockPlan = await GetOrCreateLeaveStockPlanAsync(purchaseRequisitionOrder, cancellationToken);
@@ -224,7 +224,7 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
         if (purchaseRequisitionOrder is null)
         {
-            throw new BusinessException("申购单不存在!");
+            throw new UserFriendlyException("申购单不存在!");
         }
 
         LeaveStockPlan leaveStockPlan = await GetOrCreateLeaveStockPlanAsync(purchaseRequisitionOrder, cancellationToken);
@@ -257,12 +257,12 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
         if (purchaseRequisitionOrder is null)
         {
-            throw new BusinessException("申购单不存在!");
+            throw new UserFriendlyException("申购单不存在!");
         }
 
         if (purchaseRequisitionOrder.Status != nameof(PurchaseRequisitionOrderStatusEnum.PendingPurchaseCheck))
         {
-            throw new BusinessException("申购单" + purchaseRequisitionOrder.Number + "当前状态不允许分配!");
+            throw new UserFriendlyException("申购单" + purchaseRequisitionOrder.Number + "当前状态不允许分配!");
         }
 
         LeaveStockPlan leaveStockPlan = await GetOrCreateLeaveStockPlanAsync(purchaseRequisitionOrder, cancellationToken);
@@ -281,25 +281,25 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
                 Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
                 if (sku is null)
                 {
-                    throw new BusinessException("Sku " + item.SkuId + "不存在!");
+                    throw new UserFriendlyException("Sku " + item.SkuId + "不存在!");
                 }
 
                 Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
                 if (spu is null)
                 {
-                    throw new BusinessException("产品" + sku.SpuId + "不存在!");
+                    throw new UserFriendlyException("产品" + sku.SpuId + "不存在!");
                 }
 
                 PurchaseRequisitionOrderItem? purchaseRequisitionOrderItem = purchaseRequisitionOrder.PurchaseRequisitionOrderItems
                     .FirstOrDefault(x => x.SkuId == item.SkuId);
                 if (purchaseRequisitionOrderItem is null)
                 {
-                    throw new BusinessException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "不存在!");
+                    throw new UserFriendlyException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "不存在!");
                 }
 
                 if (purchaseRequisitionOrderItem.Qty < item.Qty)
                 {
-                    throw new BusinessException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "超出可生成数量!");
+                    throw new UserFriendlyException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "超出可生成数量!");
                 }
 
                 leaveStockPlanItems.Add(new LeaveStockPlanItemData(purchaseRequisitionOrderItem.Id, item.SkuId, item.WarehouseId, item.Qty));
@@ -319,26 +319,26 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
                 Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
                 if (sku is null)
                 {
-                    throw new BusinessException("Sku " + item.SkuId + "不存在!");
+                    throw new UserFriendlyException("Sku " + item.SkuId + "不存在!");
                 }
 
                 Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
                 if (spu is null)
                 {
-                    throw new BusinessException("产品" + sku.SpuId + "不存在!");
+                    throw new UserFriendlyException("产品" + sku.SpuId + "不存在!");
                 }
 
                 PurchaseRequisitionOrderItem? purchaseRequisitionOrderItem = purchaseRequisitionOrder.PurchaseRequisitionOrderItems
                     .FirstOrDefault(x => x.SkuId == item.SkuId);
                 if (purchaseRequisitionOrderItem is null)
                 {
-                    throw new BusinessException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "不存在!");
+                    throw new UserFriendlyException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "不存在!");
                 }
 
                 double otherQty = leaveStockPlanItems.Where(x => x.SkuId == sku.Id).Sum(x => x.Qty);
                 if (purchaseRequisitionOrderItem.Qty - otherQty < item.Qty)
                 {
-                    throw new BusinessException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "超出可生成数量!");
+                    throw new UserFriendlyException("申购单" + purchaseRequisitionOrder.Number + "产品" + spu.Code + "超出可生成数量!");
                 }
 
                 purchasePlanItems.Add(new PurchasePlanItemData(purchaseRequisitionOrderItem.Id, item.SkuId, item.WarehouseId, item.Qty));

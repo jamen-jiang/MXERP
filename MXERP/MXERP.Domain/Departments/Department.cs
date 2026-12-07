@@ -83,12 +83,12 @@ public class Department : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("部门代码不能为空");
+            throw new UserFriendlyException("部门代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("部门名称不能为空");
+            throw new UserFriendlyException("部门名称不能为空");
         }
 
         Level = level?.Trim();
@@ -124,12 +124,12 @@ public class Department : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("部门代码不能为空");
+            throw new UserFriendlyException("部门代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("部门名称不能为空");
+            throw new UserFriendlyException("部门名称不能为空");
         }
 
         Level = level?.Trim();

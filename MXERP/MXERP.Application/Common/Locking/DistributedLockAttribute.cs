@@ -92,7 +92,7 @@ public sealed class DistributedLockAttribute : Attribute
 
         if (!arguments.TryGetValue(rootName, out object? value) || value is null)
         {
-            throw new BusinessException(
+            throw new UserFriendlyException(
                 $"分布式锁的键参数 '{rootName}' 取不到值: {invocation.Method.DeclaringType?.Name}.{invocation.Method.Name}");
         }
 
@@ -101,7 +101,7 @@ public sealed class DistributedLockAttribute : Attribute
             string memberName = segments[index];
 
             value = ResolveMember(value, memberName)
-                ?? throw new BusinessException(
+                ?? throw new UserFriendlyException(
                     $"分布式锁的键 '{path}' 取到的值为空: {value.GetType().Name}.{memberName}");
         }
 
@@ -129,7 +129,7 @@ public sealed class DistributedLockAttribute : Attribute
             return field.GetValue(target);
         }
 
-        throw new BusinessException($"分布式锁的键在 {type.Name} 上找不到成员 '{memberName}'。");
+        throw new UserFriendlyException($"分布式锁的键在 {type.Name} 上找不到成员 '{memberName}'。");
     }
 
     /// <summary>

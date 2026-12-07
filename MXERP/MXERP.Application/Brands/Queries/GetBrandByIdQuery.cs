@@ -43,6 +43,6 @@ public sealed class GetBrandByIdQueryHandler : IQueryHandler<GetBrandByIdQuery, 
     public async Task<BrandDto> HandleAsync(GetBrandByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("品牌不存在!");
+            ?? throw new UserFriendlyException("品牌不存在!");
     }
 }

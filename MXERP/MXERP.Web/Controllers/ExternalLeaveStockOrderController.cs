@@ -110,7 +110,7 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要取消的外部出库单");
+            throw new UserFriendlyException("请选择要取消的外部出库单");
         }
 
         foreach (long id in ids)
@@ -174,15 +174,15 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     [Permission("System_ExternalLeaveStockOrder_Import")]
     [EndpointSummary("外部出库单导入")]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
 
-        return Operation(await _externalLeaveStockOrderService.ImportFileAsync(productType, stream, cancellationToken));
+        return await _externalLeaveStockOrderService.ImportFileAsync(productType, stream, cancellationToken);
     }
 }

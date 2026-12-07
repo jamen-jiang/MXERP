@@ -331,7 +331,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     {
         if (Status != nameof(ExternalLeaveStockOrderStatusEnum.Pending))
         {
-            throw new BusinessException("外部出库单" + Number + "当前状态不允许修改!");
+            throw new UserFriendlyException("外部出库单" + Number + "当前状态不允许修改!");
         }
 
         CustomerOrderNumber = customerOrderNumber;
@@ -373,7 +373,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     {
         if (Status == nameof(ExternalLeaveStockOrderStatusEnum.Canceled))
         {
-            throw new BusinessException("外部出库单" + Number + "已取消,不允许录入!");
+            throw new UserFriendlyException("外部出库单" + Number + "已取消,不允许录入!");
         }
 
         _externalLeaveStockOrderTrackings.Add(new ExternalLeaveStockOrderTracking(workStepId, employeeId, outDepartmentId, inDepartmentId));
@@ -400,7 +400,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     {
         if (Status != nameof(ExternalLeaveStockOrderStatusEnum.Pending))
         {
-            throw new BusinessException("外部出库单" + Number + "当前状态不允许完成!");
+            throw new UserFriendlyException("外部出库单" + Number + "当前状态不允许完成!");
         }
 
         FinisherId = userId;
@@ -420,7 +420,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     {
         if (Status != nameof(ExternalLeaveStockOrderStatusEnum.Pending))
         {
-            throw new BusinessException("外部出库单" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException("外部出库单" + Number + "当前状态不允许取消!");
         }
 
         CancelerId = userId;

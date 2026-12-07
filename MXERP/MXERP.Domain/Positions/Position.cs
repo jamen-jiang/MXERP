@@ -63,12 +63,12 @@ public class Position : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓位代码不能为空");
+            throw new UserFriendlyException("仓位代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓位名称不能为空");
+            throw new UserFriendlyException("仓位名称不能为空");
         }
 
         Category = category;
@@ -96,12 +96,12 @@ public class Position : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓位代码不能为空");
+            throw new UserFriendlyException("仓位代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("仓位名称不能为空");
+            throw new UserFriendlyException("仓位名称不能为空");
         }
 
         Category = category;

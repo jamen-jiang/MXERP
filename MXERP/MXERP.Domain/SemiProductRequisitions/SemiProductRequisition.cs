@@ -131,7 +131,7 @@ public class SemiProductRequisition : OrderAggregateRoot
     /// 添加明细行
     /// </summary>
     public void AddItem(
-        string semiFinishCode,
+        string spuCode,
         int diameter,
         int @base,
         long supplierId,
@@ -141,7 +141,7 @@ public class SemiProductRequisition : OrderAggregateRoot
     {
         _semiProductRequisitionItems.Add(new SemiProductRequisitionItem(
             Id,
-            semiFinishCode,
+            spuCode,
             diameter,
             @base,
             supplierId,
@@ -188,7 +188,7 @@ public class SemiProductRequisition : OrderAggregateRoot
     {
         if (Status != nameof(SemiProductRequisitionStatusEnum.Pending))
         {
-            throw new BusinessException("只有待提交的半成品申请才能修改!");
+            throw new UserFriendlyException("只有待提交的半成品备货申请才能修改!");
         }
     }
 

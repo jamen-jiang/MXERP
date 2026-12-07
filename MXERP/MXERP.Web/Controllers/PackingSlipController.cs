@@ -110,15 +110,15 @@ public sealed class PackingSlipController : ApiControllerBase
     [HttpPost]
     [Permission("System_PackingSlip_Add")]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _packingSlipService.ImportFileAsync(stream, cancellationToken));
+        return await _packingSlipService.ImportFileAsync(stream, cancellationToken);
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public sealed class PackingSlipController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要修改的装箱单");
+            throw new UserFriendlyException("请选择要修改的装箱单");
         }
 
         foreach (long id in ids)

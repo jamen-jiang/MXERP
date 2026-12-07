@@ -258,7 +258,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
             }
             else
             {
-                throw new BusinessException("请输入正确的流水号,不支持模糊筛选!");
+                throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
             }
 
             string yyyyMM = "20" + number.Substring(0, 4);
@@ -281,7 +281,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
         }
         catch (Exception)
         {
-            throw new BusinessException("请输入正确的流水号,不支持模糊筛选!");
+            throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
         }
     }
 

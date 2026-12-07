@@ -54,7 +54,7 @@ public sealed class UnCheckPurchaseOrderCommandHandler : ICommandHandler<UnCheck
     public async Task HandleAsync(UnCheckPurchaseOrderCommand command, CancellationToken cancellationToken = default)
     {
         PurchaseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"采购单:{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"采购单:{command.Id}不存在!");
 
         model.UnCheck(command.Remark);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

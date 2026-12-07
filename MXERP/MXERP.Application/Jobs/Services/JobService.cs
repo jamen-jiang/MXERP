@@ -194,7 +194,7 @@ public sealed class JobService
 
             if (!response.IsSuccess)
             {
-                throw new BusinessException(response.Message);
+                throw new UserFriendlyException(response.Message);
             }
 
             // 命令为单条, 逐条发送标记已同步
@@ -250,7 +250,7 @@ public sealed class JobService
 
             if (!response.IsSuccess)
             {
-                throw new BusinessException(response.Message);
+                throw new UserFriendlyException(response.Message);
             }
 
             foreach (BomOrderFlowPathRequest request in batch)

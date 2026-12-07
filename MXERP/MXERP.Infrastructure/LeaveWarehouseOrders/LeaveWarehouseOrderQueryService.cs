@@ -240,7 +240,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         if (string.IsNullOrWhiteSpace(month)
             || !DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime monthStart))
         {
-            throw new BusinessException($"月份{month}格式不正确!");
+            throw new UserFriendlyException($"月份{month}格式不正确!");
         }
         DateTime monthEnd = monthStart.AddMonths(1);
 

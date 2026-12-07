@@ -162,7 +162,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
         long leaveStockOrderId = @event.LeaveStockOrder.Id;
 
         LeaveStockOrder leaveStockOrder = await _leaveStockOrderRepository.GetByIdAsync(leaveStockOrderId, cancellationToken)
-            ?? throw new BusinessException($"出库单{leaveStockOrderId}不存在!");
+            ?? throw new UserFriendlyException($"出库单{leaveStockOrderId}不存在!");
 
         // 同一申购单可能被多个出库批次关联, 这里按申购单Id缓存聚合, 最后统一保存
         Dictionary<long, PurchaseRequisitionOrder> purchaseRequisitionOrders = [];
@@ -179,7 +179,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
                 long leaveStockBatchId = relation.RelationId;
 
                 LeaveStockBatch leaveStockBatch = await _leaveStockBatchRepository.GetWithItemsAsync(leaveStockBatchId, cancellationToken)
-                    ?? throw new BusinessException($"出库批次{leaveStockBatchId}不存在!");
+                    ?? throw new UserFriendlyException($"出库批次{leaveStockBatchId}不存在!");
 
                 if (!IsPurchaseRequisitionOrder(leaveStockBatch.RelationType))
                 {
@@ -187,7 +187,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
                 }
 
                 LeaveStockBatchItem leaveStockBatchItem = leaveStockBatch.LeaveStockBatchItems.FirstOrDefault(x => x.Id == relation.RelationItemId)
-                    ?? throw new BusinessException($"出库批次项{relation.RelationItemId}不存在!");
+                    ?? throw new UserFriendlyException($"出库批次项{relation.RelationItemId}不存在!");
 
                 long purchaseRequisitionOrderId = leaveStockBatch.RelationId;
 
@@ -198,7 +198,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
                         if (!purchaseRequisitionOrders.TryGetValue(purchaseRequisitionOrderId, out PurchaseRequisitionOrder? purchaseRequisitionOrder))
                         {
                             purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.GetByIdAsync(purchaseRequisitionOrderId, cancellationToken)
-                                ?? throw new BusinessException($"申购单{purchaseRequisitionOrderId}不存在!");
+                                ?? throw new UserFriendlyException($"申购单{purchaseRequisitionOrderId}不存在!");
 
                             purchaseRequisitionOrders[purchaseRequisitionOrderId] = purchaseRequisitionOrder;
                         }
@@ -234,6 +234,6 @@ public sealed class PurchaseRequisitionOrderEventHandler :
     private async Task<PurchaseRequisitionOrder> LoadOrderAsync(long id, CancellationToken cancellationToken)
     {
         return await _purchaseRequisitionOrderRepository.GetByIdAsync(id, cancellationToken)
-            ?? throw new BusinessException($"申购单{id}不存在!");
+            ?? throw new UserFriendlyException($"申购单{id}不存在!");
     }
 }

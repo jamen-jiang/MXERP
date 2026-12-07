@@ -27,7 +27,7 @@ public class LeaveStockPlanFactory : ILeaveStockPlanFactory
         bool isExist = await _leaveStockPlanRepository.IsExistByRelationAsync(relationType, relationId, relationItemId, cancellationToken);
         if (isExist)
         {
-            throw new BusinessException("出库计划已存在!");
+            throw new UserFriendlyException("出库计划已存在!");
         }
 
         return new LeaveStockPlan(productType, storeId, companyId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
@@ -39,7 +39,7 @@ public class LeaveStockPlanFactory : ILeaveStockPlanFactory
         bool isExist = await _leaveStockPlanRepository.IsExistByRelationAsync(relationType, relationId, null, cancellationToken);
         if (isExist)
         {
-            throw new BusinessException("出库计划已存在!");
+            throw new UserFriendlyException("出库计划已存在!");
         }
 
         return new LeaveStockPlan(productType, departmentId, companyId, relationType, relationId, relationNumber, remark);

@@ -77,7 +77,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     {
         if (query.SkuInfos.Count == 0)
         {
-            throw new BusinessException("SKU 信息列表不允许为空!");
+            throw new UserFriendlyException("SKU 信息列表不允许为空!");
         }
 
         byte[] buffer = string.Equals(query.ProductType, nameof(ProductTypeEnum.SemiProduct), StringComparison.Ordinal)

@@ -30,7 +30,7 @@ public sealed class FastReportRenderer : IFastReportRenderer
         string filePath = ResolveTemplatePath(templateName);
         if (!File.Exists(filePath))
         {
-            throw new BusinessException(templateMissingMessage);
+            throw new UserFriendlyException(templateMissingMessage);
         }
 
         List<T> rows = data as List<T> ?? data.ToList();
@@ -51,7 +51,7 @@ public sealed class FastReportRenderer : IFastReportRenderer
         }
         catch (Exception exception)
         {
-            throw new BusinessException(templateLoadFailedPrefix + exception.Message);
+            throw new UserFriendlyException(templateLoadFailedPrefix + exception.Message);
         }
     }
 

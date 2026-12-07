@@ -125,7 +125,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的出仓单");
+            throw new UserFriendlyException("请选择要删除的出仓单");
         }
         foreach (long id in ids)
         {
@@ -146,7 +146,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new BusinessException("请选择要修改的出仓单");
+            throw new UserFriendlyException("请选择要修改的出仓单");
         }
         foreach (long id in ids)
         {

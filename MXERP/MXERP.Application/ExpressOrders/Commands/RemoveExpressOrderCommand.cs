@@ -58,7 +58,7 @@ public sealed class RemoveExpressOrderCommandHandler : ICommandHandler<RemoveExp
         ExpressOrder? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("快递单" + command.Id + "不存在!");
+            throw new UserFriendlyException("快递单" + command.Id + "不存在!");
         }
 
         model.Delete();

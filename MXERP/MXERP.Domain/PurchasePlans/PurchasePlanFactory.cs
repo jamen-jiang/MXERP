@@ -30,7 +30,7 @@ public class PurchasePlanFactory : IPurchasePlanFactory
         bool isExist = await _purchasePlanRepository.IsExistByRelationAsync(relationType, relationId, relationItemId, cancellationToken);
         if (isExist)
         {
-            throw new BusinessException("采购计划已存在!");
+            throw new UserFriendlyException("采购计划已存在!");
         }
 
         return new PurchasePlan(productType, storeId, companyId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
@@ -42,7 +42,7 @@ public class PurchasePlanFactory : IPurchasePlanFactory
         bool isExist = await _purchasePlanRepository.IsExistByRelationAsync(relationType, relationId, null, cancellationToken);
         if (isExist)
         {
-            throw new BusinessException("采购计划已存在!");
+            throw new UserFriendlyException("采购计划已存在!");
         }
 
         return new PurchasePlan(productType, departmentId, companyId, relationType, relationId, relationNumber, remark);

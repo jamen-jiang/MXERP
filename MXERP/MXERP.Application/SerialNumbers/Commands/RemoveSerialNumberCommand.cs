@@ -47,7 +47,7 @@ public sealed class RemoveSerialNumberCommandHandler : ICommandHandler<RemoveSer
     public async Task HandleAsync(RemoveSerialNumberCommand command, CancellationToken cancellationToken)
     {
         SerialNumber model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"流水号{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"流水号{command.Id}不存在!");
 
         model.Delete();
 

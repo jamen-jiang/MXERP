@@ -22,7 +22,7 @@ public class TaxRateFactory : ITaxRateFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"税率代码{code}已存在!");
+            throw new UserFriendlyException($"税率代码{code}已存在!");
         }
 
         return new TaxRate(code, name, rate, sort, remark);

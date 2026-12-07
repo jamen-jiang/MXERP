@@ -52,7 +52,7 @@ public class StoreContact : DeletionAuditedEntity
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("姓名不能为空");
+            throw new UserFriendlyException("姓名不能为空");
         }
 
         Name = name.Trim();

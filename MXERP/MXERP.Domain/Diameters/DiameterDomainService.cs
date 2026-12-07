@@ -25,13 +25,13 @@ public class DiameterDomainService : IDiameterDomainService
     {
         if (await _repository.IsExistByColorExcludeIdAsync(color, id, cancellationToken))
         {
-            throw new BusinessException($"颜色{color}已存在!");
+            throw new UserFriendlyException($"颜色{color}已存在!");
         }
 
         Diameter? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("直径不存在!");
+            throw new UserFriendlyException("直径不存在!");
         }
 
         model.Modify(color, remark);
@@ -44,7 +44,7 @@ public class DiameterDomainService : IDiameterDomainService
         Diameter? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("直径不存在!");
+            throw new UserFriendlyException("直径不存在!");
         }
 
         Diameter? currentDefault = await _repository.GetDefaultAsync(cancellationToken);

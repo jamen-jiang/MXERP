@@ -41,12 +41,12 @@ public class EmployeeFactory : IEmployeeFactory
     {
         if (await _repository.IsExistByNumberAsync(number, cancellationToken))
         {
-            throw new BusinessException($"员工号{number}已存在!");
+            throw new UserFriendlyException($"员工号{number}已存在!");
         }
 
         if (await _repository.IsExistByBarCodeExcludeIdAsync(barCode, null, cancellationToken))
         {
-            throw new BusinessException($"员工条码{barCode}已存在!");
+            throw new UserFriendlyException($"员工条码{barCode}已存在!");
         }
     }
 }

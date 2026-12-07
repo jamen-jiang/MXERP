@@ -26,7 +26,7 @@ public class CompanyDomainService : ICompanyDomainService
         Company? company = await _repository.FindAsync(id, cancellationToken);
         if (company is null)
         {
-            throw new BusinessException("公司不存在!");
+            throw new UserFriendlyException("公司不存在!");
         }
 
         await ModifyAsync(company, region, group, code, name, shortName, numberCode, telephone, fax, email, areaCode, postCode, currencyId, address, billingAddress, sort, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class CompanyDomainService : ICompanyDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, company.Id, cancellationToken))
         {
-            throw new BusinessException($"公司代码{code}已存在!");
+            throw new UserFriendlyException($"公司代码{code}已存在!");
         }
 
         company.Modify(region, group, code, name, shortName, numberCode, telephone, fax, email, areaCode, postCode, currencyId, address, billingAddress, sort, remark);

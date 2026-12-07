@@ -106,7 +106,7 @@ public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommandHandler : ICo
     {
         if (command.Items.Count == 0)
         {
-            throw new BusinessException("请选择要生成采购单的采购批次");
+            throw new UserFriendlyException("请选择要生成采购单的采购批次");
         }
 
         List<GeneratePurchaseOrderFromBatchData> datas = command.Items

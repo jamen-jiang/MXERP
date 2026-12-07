@@ -47,7 +47,7 @@ public sealed class RemoveUnitCommandHandler : ICommandHandler<RemoveUnitCommand
     public async Task HandleAsync(RemoveUnitCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new BusinessException($"单位{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"单位{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

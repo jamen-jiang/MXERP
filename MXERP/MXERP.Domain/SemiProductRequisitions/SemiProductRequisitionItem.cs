@@ -13,9 +13,9 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     public long SemiProductRequisitionId { get; private set; }
 
     /// <summary>
-    /// 半成品代码
+    /// SPU代码
     /// </summary>
-    public string SemiFinishCode { get; private set; } = string.Empty;
+    public string SpuCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 直径
@@ -59,7 +59,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// </summary>
     internal SemiProductRequisitionItem(
         long semiProductRequisitionId,
-        string semiFinishCode,
+        string spuCode,
         int diameter,
         int @base,
         long supplierId,
@@ -68,7 +68,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
         decimal price)
     {
         SemiProductRequisitionId = semiProductRequisitionId;
-        SemiFinishCode = semiFinishCode;
+        SpuCode = spuCode;
         Diameter = diameter;
         Base = @base;
         SupplierId = supplierId;

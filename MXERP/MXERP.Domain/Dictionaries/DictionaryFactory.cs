@@ -25,12 +25,12 @@ public class DictionaryFactory : IDictionaryFactory
     {
         if (await _repository.IsExistByCategoryExcludeIdAsync(category, null, cancellationToken))
         {
-            throw new BusinessException($"字典类型{category}已存在!");
+            throw new UserFriendlyException($"字典类型{category}已存在!");
         }
 
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))
         {
-            throw new BusinessException($"字典类型名称{name}已存在!");
+            throw new UserFriendlyException($"字典类型名称{name}已存在!");
         }
 
         return new Dictionary(category, name, remark);

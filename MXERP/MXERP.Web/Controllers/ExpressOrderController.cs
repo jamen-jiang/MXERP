@@ -104,7 +104,7 @@ public sealed class ExpressOrderController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new BusinessException("请选择要删除的快递单");
+            throw new UserFriendlyException("请选择要删除的快递单");
         }
 
         foreach (long id in ids)
@@ -122,15 +122,15 @@ public sealed class ExpressOrderController : ApiControllerBase
     [Permission("System_ExpressOrder_Add", "System_ExpressOrder_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task<IActionResult> Import([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _expressOrderService.ImportFileAsync(stream));
+        return await _expressOrderService.ImportFileAsync(stream);
     }
 
     /// <summary>
@@ -142,15 +142,15 @@ public sealed class ExpressOrderController : ApiControllerBase
     [Permission("System_ExpressOrder_Add", "System_ExpressOrder_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task<IActionResult> ImportItem([FromForm] IFormFile? file)
+    public async Task<List<OperationResultDto>> ImportItem([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return Operation(await _expressOrderService.ImportItemAsync(stream));
+        return await _expressOrderService.ImportItemAsync(stream);
     }
 
     /// <summary>

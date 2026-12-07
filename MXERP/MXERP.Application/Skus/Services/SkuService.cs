@@ -45,12 +45,12 @@ public sealed class SkuService
     {
         if (stream is null || stream == Stream.Null)
         {
-            throw new BusinessException("文件不能为空!");
+            throw new UserFriendlyException("文件不能为空!");
         }
 
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new BusinessException("产品类型不能为空!");
+            throw new UserFriendlyException("产品类型不能为空!");
         }
 
         List<SkuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SkuImportFormat>(

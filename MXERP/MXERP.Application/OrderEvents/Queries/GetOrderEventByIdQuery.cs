@@ -54,7 +54,7 @@ public sealed class GetOrderEventByIdQueryHandler : IQueryHandler<GetOrderEventB
         OrderEventDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (response is null)
         {
-            throw new BusinessException("订单事件不存在!");
+            throw new UserFriendlyException("订单事件不存在!");
         }
 
         return response;

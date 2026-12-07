@@ -8,7 +8,7 @@ using Snow.Domain.Repositories;
 
 namespace MXERP.Infrastructure.EndProductRequisitions;
 
-/// <summary>成品申请查询服务</summary>
+/// <summary>成品备货申请查询服务</summary>
 [ScopedService]
 public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQueryService
 {
@@ -134,7 +134,7 @@ public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQu
             .Select(x => new EndProductRequisitionItemDto
             {
                 Id = x.Id,
-                LensCode = x.LensCode,
+                SpuCode = x.SpuCode,
                 Description = x.Description,
                 Month1Qty = x.Month1Qty,
                 Month2Qty = x.Month2Qty,

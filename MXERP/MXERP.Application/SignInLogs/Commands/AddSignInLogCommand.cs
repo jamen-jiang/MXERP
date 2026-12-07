@@ -18,8 +18,8 @@ public sealed class AddSignInLogCommand : ICommand, INoLogCommand
     /// <param name="userId">用户Id(可空, 0 视为 null)</param>
     /// <param name="userCode">登录账号(可空)</param>
     /// <param name="userName">用户名称(可空)</param>
-    /// <param name="startedOn">开始时间</param>
-    /// <param name="endedOn">结束时间</param>
+    /// <param name="startedTime">开始时间</param>
+    /// <param name="endedTime">结束时间</param>
     /// <param name="elapsedMilliseconds">耗时(毫秒)</param>
     /// <param name="token">令牌(可空)</param>
     /// <param name="refreshToken">刷新令牌(可空)</param>
@@ -37,8 +37,8 @@ public sealed class AddSignInLogCommand : ICommand, INoLogCommand
         long? userId,
         string? userCode,
         string? userName,
-        DateTime startedOn,
-        DateTime endedOn,
+        DateTime startedTime,
+        DateTime endedTime,
         long elapsedMilliseconds,
         string? token,
         string? refreshToken,
@@ -56,8 +56,8 @@ public sealed class AddSignInLogCommand : ICommand, INoLogCommand
         UserId = userId;
         UserCode = userCode;
         UserName = userName;
-        StartedTime = startedOn;
-        EndedTime = endedOn;
+        StartedTime = startedTime;
+        EndedTime = endedTime;
         ElapsedMilliseconds = elapsedMilliseconds;
         Token = token;
         RefreshToken = refreshToken;

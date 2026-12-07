@@ -50,6 +50,6 @@ public sealed class GetExternalLeaveStockOrderByIdQueryHandler : IQueryHandler<G
     public async Task<ExternalLeaveStockOrderDto> HandleAsync(GetExternalLeaveStockOrderByIdQuery query, CancellationToken cancellationToken = default)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("外部出库单不存在!");
+            ?? throw new UserFriendlyException("外部出库单不存在!");
     }
 }

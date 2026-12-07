@@ -122,19 +122,19 @@ public class User : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("用户名称不能为空");
+            throw new UserFriendlyException("用户名称不能为空");
         }
         if (userName.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("账号不能为空");
+            throw new UserFriendlyException("账号不能为空");
         }
         if (password.IsNullOrWhiteSpace())
         {
-            throw new BusinessException("密码不能为空");
+            throw new UserFriendlyException("密码不能为空");
         }
         if (postIds.Count == 0)
         {
-            throw new BusinessException("岗位不允许为空!");
+            throw new UserFriendlyException("岗位不允许为空!");
         }
     }
 

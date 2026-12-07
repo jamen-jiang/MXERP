@@ -114,7 +114,7 @@ public class App : AuditedAggregateRoot
     {
         if (parentId is not null && parentId == Id)
         {
-            throw new BusinessException("上级应用不能是自己!");
+            throw new UserFriendlyException("上级应用不能是自己!");
         }
 
         ParentId = parentId;

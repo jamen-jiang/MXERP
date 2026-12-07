@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Snow.Authorization;
 using Snow.Exceptions;
 using MXERP.Common.Responses;
 
@@ -109,5 +110,5 @@ public sealed class PermissionAttribute : AuthorizeAttribute, IAsyncAuthorizatio
         throw Denied();
     }
 
-    private static ForbiddenException Denied() => new("没有访问权限");
+    private static SnowAuthorizationException Denied() => new("没有访问权限");
 }

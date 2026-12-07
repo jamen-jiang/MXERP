@@ -23,7 +23,7 @@ public class WarehouseDomainService : IWarehouseDomainService
         Warehouse? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("仓库不存在!");
+            throw new UserFriendlyException("仓库不存在!");
         }
 
         Warehouse? currentDefault = await _repository.GetDefaultAsync(cancellationToken);

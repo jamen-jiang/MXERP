@@ -23,12 +23,12 @@ public class SerialNumberFactory : ISerialNumberFactory
     {
         if (await _repository.IsExistByTypeExcludeIdAsync(type, null, cancellationToken))
         {
-            throw new BusinessException($"类型{type}已存在!");
+            throw new UserFriendlyException($"类型{type}已存在!");
         }
 
         if (await _repository.IsExistByPrefixExcludeIdAsync(prefix, null, cancellationToken))
         {
-            throw new BusinessException($"前缀{prefix}已存在!");
+            throw new UserFriendlyException($"前缀{prefix}已存在!");
         }
 
         return new SerialNumber(type, prefix, dateFormat, pad, padSymbol, isSplit, splitSymbol, rule);

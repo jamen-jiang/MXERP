@@ -107,7 +107,7 @@ public sealed class AttachmentEventHandler :
             string fileExtend = dotIndex < 0 ? string.Empty : item.Key[dotIndex..];
             if (!AllowedExtensions.Contains(fileExtend))
             {
-                throw new BusinessException("文件格式错误");
+                throw new UserFriendlyException("文件格式错误");
             }
 
             var attachment = new Attachment(ownerId, ownerType, fileExtend, item.Value.LongLength);

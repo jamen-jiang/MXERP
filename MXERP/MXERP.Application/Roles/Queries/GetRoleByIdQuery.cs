@@ -42,6 +42,6 @@ public sealed class GetRoleByIdQueryHandler : IQueryHandler<GetRoleByIdQuery, Ro
     /// <inheritdoc />
     public async Task<RoleDto> HandleAsync(GetRoleByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new BusinessException("角色不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("角色不存在!");
     }
 }

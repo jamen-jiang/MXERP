@@ -42,7 +42,7 @@ public sealed class GetSerialNumberByIdQueryHandler : IQueryHandler<GetSerialNum
     /// <inheritdoc />
     public async Task<SerialNumberDto> HandleAsync(GetSerialNumberByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new BusinessException("流水号不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("流水号不存在!");
     }
 }
 

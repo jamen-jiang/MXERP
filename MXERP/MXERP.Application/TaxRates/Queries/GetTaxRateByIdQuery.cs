@@ -43,6 +43,6 @@ public sealed class GetTaxRateByIdQueryHandler : IQueryHandler<GetTaxRateByIdQue
     public async Task<TaxRateDto> HandleAsync(GetTaxRateByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new BusinessException("税率不存在!");
+            ?? throw new UserFriendlyException("税率不存在!");
     }
 }

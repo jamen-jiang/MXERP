@@ -77,7 +77,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException($"散镜订单{query.Number}不存在!");
+            throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
         }
 
         MemoryStream stream = query.Type.ToUpperInvariant() switch
@@ -95,12 +95,12 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             "AS704" => BuildAs704Bills(model),
             "AS214" => await BuildAs214Async(model, cancellationToken),
             "KH" => BuildKhBills(model),
-            _ => throw new BusinessException($"不支持的条码贴纸类型: {query.Type}"),
+            _ => throw new UserFriendlyException($"不支持的条码贴纸类型: {query.Type}"),
         };
 
         if (stream.Length == 0)
         {
-            throw new BusinessException("条码贴纸生成失败!");
+            throw new UserFriendlyException("条码贴纸生成失败!");
         }
 
         string fileName = "条码贴纸" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -128,13 +128,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             ApiResult<BaseJinsLensTwResult>? lensR = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
             if (lensR?.Data is null)
             {
-                throw new BusinessException("R" + NoBaseDataMessage);
+                throw new UserFriendlyException("R" + NoBaseDataMessage);
             }
 
             ApiResult<BaseJinsLensTwResult>? lensL = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
             if (lensL?.Data is null)
             {
-                throw new BusinessException("L" + NoBaseDataMessage);
+                throw new UserFriendlyException("L" + NoBaseDataMessage);
             }
         }
         else
@@ -142,13 +142,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             ApiResult<BaseJinsLensResult>? lensR = await _mddbClient.GetBaseJinsLensAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
             if (lensR?.Data is null)
             {
-                throw new BusinessException("R" + NoBaseDataMessage);
+                throw new UserFriendlyException("R" + NoBaseDataMessage);
             }
 
             ApiResult<BaseJinsLensResult>? lensL = await _mddbClient.GetBaseJinsLensAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
             if (lensL?.Data is null)
             {
-                throw new BusinessException("L" + NoBaseDataMessage);
+                throw new UserFriendlyException("L" + NoBaseDataMessage);
             }
         }
 
@@ -177,19 +177,19 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     {
         if (model.QtyR + model.QtyL > 2)
         {
-            throw new BusinessException("R数量+L数量>2，無法進行打印操作!");
+            throw new UserFriendlyException("R数量+L数量>2，無法進行打印操作!");
         }
 
         ApiResult<BaseKtLensResult>? lensR = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new BusinessException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException("R" + NoBaseDataMessage);
         }
 
         ApiResult<BaseKtLensResult>? lensL = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new BusinessException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException("L" + NoBaseDataMessage);
         }
 
         List<KtBillRow> rows = [];
@@ -260,13 +260,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseTwOdLensResult>? lensR = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new BusinessException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException("R" + NoBaseDataMessage);
         }
 
         ApiResult<BaseTwOdLensResult>? lensL = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new BusinessException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException("L" + NoBaseDataMessage);
         }
 
         string dateCode = model.CreationTime.ToString("yyMMdd", CultureInfo.InvariantCulture) + " " + BuildDateCode(model.CreationTime);
@@ -302,13 +302,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseRodenstockLensResult>? lensR = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new BusinessException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException("R" + NoBaseDataMessage);
         }
 
         ApiResult<BaseRodenstockLensResult>? lensL = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new BusinessException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException("L" + NoBaseDataMessage);
         }
 
         List<RodenstockBillRow> rows = [];
@@ -334,25 +334,25 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseSumindaLens2Result>? sumindaR = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeR, cancellationToken);
         if (sumindaR?.Data is null)
         {
-            throw new BusinessException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException("R" + NoBaseDataMessage);
         }
 
         ApiResult<BaseSumindaLens2Result>? sumindaL = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeL, cancellationToken);
         if (sumindaL?.Data is null)
         {
-            throw new BusinessException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException("L" + NoBaseDataMessage);
         }
 
         ApiResult<BaseSumindaLens1Result>? lensR = await _mddbClient.GetBaseSumindaLens1Async(model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new BusinessException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException("R" + NoBaseDataMessage);
         }
 
         ApiResult<BaseSumindaLens1Result>? lensL = await _mddbClient.GetBaseSumindaLens1Async(model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new BusinessException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException("L" + NoBaseDataMessage);
         }
 
         bool same = lensR.Data.No is not null && lensR.Data.No == lensL.Data.No && model.SphR == model.SphL;
@@ -637,7 +637,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             10 => "O",
             11 => "S",
             12 => "W",
-            _ => throw new BusinessException($"非法月份: {month}"),
+            _ => throw new UserFriendlyException($"非法月份: {month}"),
         };
     }
 

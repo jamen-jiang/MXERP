@@ -51,7 +51,7 @@ public sealed class FinishEnterStockOrderCommandHandler : ICommandHandler<Finish
     public async Task HandleAsync(FinishEnterStockOrderCommand command, CancellationToken cancellationToken)
     {
         EnterStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"入库单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"入库单{command.Id}不存在!");
 
         model.Finish(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
 

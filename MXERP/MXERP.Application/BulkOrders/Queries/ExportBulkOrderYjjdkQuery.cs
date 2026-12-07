@@ -104,7 +104,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
         }
         catch (IOException exception)
         {
-            throw new BusinessException("生成 zip 失败: " + exception.Message);
+            throw new UserFriendlyException("生成 zip 失败: " + exception.Message);
         }
 
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);

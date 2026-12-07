@@ -58,7 +58,7 @@ public sealed class EnableSpuCommandHandler : ICommandHandler<EnableSpuCommand>
         Spu? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("产品" + command.Id + "不存在!");
+            throw new UserFriendlyException("产品" + command.Id + "不存在!");
         }
 
         model.Enable();

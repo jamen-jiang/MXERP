@@ -118,7 +118,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
         BulkOrderRow? row = await orderQueryable.FirstOrDefaultAsync(x => x.BulkOrder.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new BusinessException("批量订单不存在!");
+            throw new UserFriendlyException("批量订单不存在!");
         }
 
         BulkOrderDto dto = ToDto(row);

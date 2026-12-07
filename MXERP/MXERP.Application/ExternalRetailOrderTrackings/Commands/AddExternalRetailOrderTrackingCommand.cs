@@ -87,35 +87,28 @@ public sealed class AddExternalRetailOrderTrackingCommandHandler : ICommandHandl
         long userId = _currentUser.GetId();
         User? user = await _userRepository.GetWithDetailsAsync(userId, cancellationToken);
         UserPermissionData permission = user is null
-            ? throw new BusinessException("外部散镜订单" + command.ExternalRetailOrderNumber + "当前用户关联的部门不存在!")
+            ? throw new UserFriendlyException("外部散镜订单" + command.ExternalRetailOrderNumber + "当前用户关联的部门不存在!")
             : await _permissionLoader.LoadAsync(user, cancellationToken);
 
         long inDepartmentId = permission.DepartmentIds.FirstOrDefault();
         if (inDepartmentId == 0)
         {
-            throw new BusinessException("外部散镜订单" + command.ExternalRetailOrderNumber + "当前用户关联的部门不存在!");
+            throw new UserFriendlyException("外部散镜订单" + command.ExternalRetailOrderNumber + "当前用户关联的部门不存在!");
         }
 
-        try
+        ExternalRetailOrderTracking? tracking = await _domainService.AddTrackingAsync(
+            command.ExternalRetailOrderNumber,
+            command.ExternalRetailOrderWorkStepId,
+            command.Reason,
+            command.EmployeeId,
+            inDepartmentId,
+            cancellationToken);
+
+        if (tracking is null)
         {
-            ExternalRetailOrderTracking? tracking = await _domainService.AddTrackingAsync(
-                command.ExternalRetailOrderNumber,
-                command.ExternalRetailOrderWorkStepId,
-                command.Reason,
-                command.EmployeeId,
-                inDepartmentId,
-                cancellationToken);
-
-            if (tracking is null)
-            {
-                return;
-            }
-
-            await _repository.InsertAsync(tracking, autoSave: true, cancellationToken);
+            return;
         }
-        catch (BusinessException ex)
-        {
-            throw new OperationFailedException(ex.Message);
-        }
+
+        await _repository.InsertAsync(tracking, autoSave: true, cancellationToken);
     }
 }

@@ -54,7 +54,7 @@ public sealed class GetSkuByIdQueryHandler : IQueryHandler<GetSkuByIdQuery, SkuD
         SkuDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (dto is null)
         {
-            throw new BusinessException("Sku不存在!");
+            throw new UserFriendlyException("Sku不存在!");
         }
 
         return dto;

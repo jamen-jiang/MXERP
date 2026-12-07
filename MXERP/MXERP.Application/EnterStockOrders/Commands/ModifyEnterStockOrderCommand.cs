@@ -57,7 +57,7 @@ public sealed class ModifyEnterStockOrderCommandHandler : ICommandHandler<Modify
     public async Task<string> HandleAsync(ModifyEnterStockOrderCommand command, CancellationToken cancellationToken)
     {
         EnterStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
-            ?? throw new BusinessException($"入库单{command.Id}不存在!");
+            ?? throw new UserFriendlyException($"入库单{command.Id}不存在!");
 
         model.Modify(command.BusinessType, command.Remark);
 

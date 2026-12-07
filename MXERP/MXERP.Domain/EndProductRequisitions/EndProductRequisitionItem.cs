@@ -3,19 +3,19 @@ using Snow.Domain.Entities;
 namespace MXERP.Domain.EndProductRequisitions;
 
 /// <summary>
-/// 成品申请明细行(对应 Excel Stock Requisition 表单的镜片明细网格, 一单可多行)。
+/// 成品备货申请明细行(对应 Excel Stock Requisition 表单的镜片明细网格, 一单可多行)。
 /// </summary>
 public class EndProductRequisitionItem : DeletionAuditedEntity
 {
     /// <summary>
-    /// 成品申请Id
+    /// 成品备货申请Id
     /// </summary>
     public long EndProductRequisitionId { get; private set; }
 
     /// <summary>
-    /// 镜片代码
+    /// SPU代码
     /// </summary>
-    public string LensCode { get; private set; } = string.Empty;
+    public string SpuCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 镜片描述
@@ -94,7 +94,7 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
     /// </summary>
     internal EndProductRequisitionItem(
         long endProductRequisitionId,
-        string lensCode,
+        string spuCode,
         string description,
         double month1Qty,
         double month2Qty,
@@ -109,7 +109,7 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
         int maxCyl)
     {
         EndProductRequisitionId = endProductRequisitionId;
-        LensCode = lensCode;
+        SpuCode = spuCode;
         Description = description;
         Month1Qty = month1Qty;
         Month2Qty = month2Qty;

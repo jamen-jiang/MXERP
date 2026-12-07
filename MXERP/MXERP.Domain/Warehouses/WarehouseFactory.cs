@@ -22,7 +22,7 @@ public class WarehouseFactory : IWarehouseFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new BusinessException($"仓库代码{code}已存在!");
+            throw new UserFriendlyException($"仓库代码{code}已存在!");
         }
 
         return new Warehouse(code, name, address, manageManName, telephone, remark);

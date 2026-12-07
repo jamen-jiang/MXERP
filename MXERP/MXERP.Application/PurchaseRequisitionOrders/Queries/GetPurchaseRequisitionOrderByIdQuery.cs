@@ -48,6 +48,6 @@ public sealed class GetPurchaseRequisitionOrderByIdQueryHandler
     {
         PurchaseRequisitionOrderDto? model = await _queryService.GetByIdAsync(query.Id, cancellationToken);
 
-        return model ?? throw new BusinessException("申购单不存在!");
+        return model ?? throw new UserFriendlyException("申购单不存在!");
     }
 }

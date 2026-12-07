@@ -26,7 +26,7 @@ public class ProcessDomainService : IProcessDomainService
         Process? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new BusinessException("工序不存在!");
+            throw new UserFriendlyException("工序不存在!");
         }
 
         await ModifyAsync(model, type, code, name, price, cost, isCFUsable, isKCUsable, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class ProcessDomainService : IProcessDomainService
     {
         if (await _repository.IsExistByTypeAndCodeExcludeIdAsync(type, code, process.Id, cancellationToken))
         {
-            throw new BusinessException($"工序代码{code}已存在!");
+            throw new UserFriendlyException($"工序代码{code}已存在!");
         }
 
         process.Modify(type, code, name, price, cost, isCFUsable, isKCUsable, remark);
