@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc;
@@ -6,14 +7,14 @@ using Microsoft.Extensions.Options;
 using MXERP.Web.ExceptionHandling;
 using Snow.Json;
 using Snow.Modules;
-using System.Text.Json;
 
 namespace MXERP.Web;
 
 /// <summary>
-/// Web 层模块: 统一响应由 Snow ApiResultFilter 负责, JSON 命名策略与控制器登记在此配置。
+/// Web 层模块: 统一响应由 Snow ApiResultFilter 负责, JSON 命名策略在此配置。
 /// <para>异常由管道最外层的 Snow ExceptionHandlingMiddleware 负责, 授权失败由 ApiResultAuthorizationMiddlewareResultHandler 输出 ApiResult。</para>
-/// <para>Snow 0.1.0 的 SnowAspNetCoreModule 只做 AddMvcCore, 不扫描控制器, 这里显式登记本程序集。</para>
+/// <para>MVC 服务(AddControllers + Snow JSON 约定 + 校验失败统一信封)由 SnowAspNetCoreModule 注册, 模块程序集由框架在启动期自动登记;
+/// 这里不再调用 AddControllers / AddApplicationPart, 宿主只负责 MapControllers。</para>
 /// </summary>
 public sealed class WebModule : SnowModule
 {
@@ -35,10 +36,10 @@ public sealed class WebModule : SnowModule
             options.OutputDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
         });
 
-        // Snow 0.1.0 不再自动扫描控制器: 显式登记本程序集并启用控制器(WebApplication 端点映射见宿主模块)。
-        context.Services.AddControllers().AddApplicationPart(typeof(WebModule).Assembly);
-
         // 403 也用 Snow ApiResult 输出; 401 交给默认处理器, 保持真 401 让前端 tokenRefresher 能触发刷新。
-        context.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ApiResultAuthorizationMiddlewareResultHandler>();
+        context.Services.AddSingleton<
+            IAuthorizationMiddlewareResultHandler,
+            ApiResultAuthorizationMiddlewareResultHandler
+        >();
     }
 }
