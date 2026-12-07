@@ -43,5 +43,8 @@ public sealed class AttributeConfiguration : IEntityTypeConfiguration<AttributeE
             .WithOne()
             .HasForeignKey(x => x.AttributeId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.AttributeItems).AutoInclude();
+        builder.Navigation(x => x.AttributeValidateRules).AutoInclude();
     }
 }

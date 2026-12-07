@@ -47,7 +47,7 @@ public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFin
         long enterStockOrderId = @event.EnterStockOrder.Id;
 
         EnterStockOrder enterStockOrder = await _enterStockOrderRepository.GetByIdAsync(enterStockOrderId, cancellationToken)
-            ?? throw new UserFriendlyException($"入库单{enterStockOrderId}不存在!");
+            ?? throw new BusinessException($"入库单{enterStockOrderId}不存在!");
 
         // 同一采购单可能被多个入库单项关联, 这里按采购单Id缓存聚合, 最后统一保存
         Dictionary<long, PurchaseOrder> purchaseOrders = [];
@@ -70,7 +70,7 @@ public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFin
                         if (!purchaseOrders.TryGetValue(purchaseOrderId, out PurchaseOrder? purchaseOrder))
                         {
                             purchaseOrder = await _purchaseOrderRepository.GetByIdAsync(purchaseOrderId, cancellationToken)
-                                ?? throw new UserFriendlyException($"采购单{purchaseOrderId}不存在!");
+                                ?? throw new BusinessException($"采购单{purchaseOrderId}不存在!");
 
                             purchaseOrders[purchaseOrderId] = purchaseOrder;
                         }

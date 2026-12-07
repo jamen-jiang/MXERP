@@ -1,5 +1,5 @@
 using MXERP.Domain.Common.Enums;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.CustomerInvoiceTitleNumbers;
 

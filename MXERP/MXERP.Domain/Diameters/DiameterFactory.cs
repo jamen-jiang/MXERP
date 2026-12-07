@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Diameters;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class DiameterFactory : IDiameterFactory
 {
     private readonly IDiameterRepository _repository;
@@ -22,12 +22,12 @@ public class DiameterFactory : IDiameterFactory
     {
         if (await _repository.IsExistBySizeExcludeIdAsync(size, null, cancellationToken))
         {
-            throw new UserFriendlyException($"直径{size}已存在!");
+            throw new BusinessException($"直径{size}已存在!");
         }
 
         if (await _repository.IsExistByColorExcludeIdAsync(color, null, cancellationToken))
         {
-            throw new UserFriendlyException($"颜色{color}已存在!");
+            throw new BusinessException($"颜色{color}已存在!");
         }
 
         return new Diameter(size, color, remark);

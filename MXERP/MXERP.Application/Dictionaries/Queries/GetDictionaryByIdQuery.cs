@@ -50,6 +50,6 @@ public sealed class GetDictionaryByIdQueryHandler : IQueryHandler<GetDictionaryB
     public async Task<DictionaryDto> HandleAsync(GetDictionaryByIdQuery query, CancellationToken cancellationToken)
     {
         DictionaryDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
-        return dto ?? throw new UserFriendlyException("字典不存在!");
+        return dto ?? throw new BusinessException("字典不存在!");
     }
 }

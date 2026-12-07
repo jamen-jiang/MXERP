@@ -15,8 +15,8 @@ using MXERP.Domain.Stores;
 using Snow.Exceptions;
 using Snow.DependencyInjection;
 using Snow.Emailing;
-using Snow.Emailing.Configuration;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.Jobs.Services;
 
@@ -27,7 +27,7 @@ namespace MXERP.Application.Jobs.Services;
 /// <para>JobInvoker 只反射无参方法, 所以每个任务入口都不带参数, 内部调用一律省略取消令牌。</para>
 /// <para>方法名与 Java 保持一致, 数据库里已配好的 Job 记录(methodName)可以直接沿用。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class JobService
 {
     /// <summary>
@@ -78,7 +78,7 @@ public sealed class JobService
     private readonly IQueryBus _queryBus;
     private readonly ICommandBus _commandBus;
     private readonly IEmailSender _emailSender;
-    private readonly IEmailSenderConfiguration _emailSenderConfiguration;
+    private readonly IOptions<EmailOptions> _emailOptions;
     private readonly IOptions<EmailSendOptions> _emailSendOptions;
     private readonly IEmailTemplateRenderer _templateRenderer;
     private readonly IRetailOrderRepository _retailOrderRepository;
@@ -94,7 +94,7 @@ public sealed class JobService
         IQueryBus queryBus,
         ICommandBus commandBus,
         IEmailSender emailSender,
-        IEmailSenderConfiguration emailSenderConfiguration,
+        IOptions<EmailOptions> emailOptions,
         IOptions<EmailSendOptions> emailSendOptions,
         IEmailTemplateRenderer templateRenderer,
         IRetailOrderRepository retailOrderRepository,
@@ -106,7 +106,7 @@ public sealed class JobService
         _queryBus = queryBus;
         _commandBus = commandBus;
         _emailSender = emailSender;
-        _emailSenderConfiguration = emailSenderConfiguration;
+        _emailOptions = emailOptions;
         _emailSendOptions = emailSendOptions;
         _templateRenderer = templateRenderer;
         _retailOrderRepository = retailOrderRepository;
@@ -189,12 +189,12 @@ public sealed class JobService
 
         foreach (List<BomOrderRequest> batch in Paging(requests, HkoBatchSize))
         {
-            ApiDto<object> response = await _hkoTrackingClient.BulkAddBomOrderAsync(
+            ApiResult<object> response = await _hkoTrackingClient.BulkAddBomOrderAsync(
                 new BomOrderBatchRequest { BomOrders = batch });
 
             if (!response.IsSuccess)
             {
-                throw new UserFriendlyException(response.Message);
+                throw new BusinessException(response.Message);
             }
 
             // 命令为单条, 逐条发送标记已同步
@@ -245,12 +245,12 @@ public sealed class JobService
 
         foreach (List<BomOrderFlowPathRequest> batch in Paging(requests, HkoBatchSize))
         {
-            ApiDto<object> response = await _hkoTrackingClient.BulkAddBomOrderFlowPathAsync(
+            ApiResult<object> response = await _hkoTrackingClient.BulkAddBomOrderFlowPathAsync(
                 new BomOrderFlowPathBatchRequest { BomOrderFlowPaths = batch });
 
             if (!response.IsSuccess)
             {
-                throw new UserFriendlyException(response.Message);
+                throw new BusinessException(response.Message);
             }
 
             foreach (BomOrderFlowPathRequest request in batch)
@@ -416,8 +416,8 @@ public sealed class JobService
         string attachmentFileName,
         byte[] attachmentData)
     {
-        string from = await _emailSenderConfiguration.GetDefaultFromAddressAsync();
-        string name = await _emailSenderConfiguration.GetDefaultFromDisplayNameAsync();
+        string from = _emailOptions.Value.UserName ?? string.Empty;
+        string name = _emailOptions.Value.DefaultFromDisplayName ?? string.Empty;
 
         EmailMessage message = new()
         {

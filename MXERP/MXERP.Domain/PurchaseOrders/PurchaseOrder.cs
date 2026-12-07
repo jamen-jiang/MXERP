@@ -217,7 +217,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许修改!");
+            throw new BusinessException("采购单" + Number + "当前状态不允许修改!");
         }
 
         CompanyId = companyId;
@@ -284,7 +284,7 @@ public class PurchaseOrder : OrderAggregateRoot
             long distinctCount = _purchaseOrderItems.Select(x => x.SpuId + "_" + x.WarehouseId).Distinct().LongCount();
             if (distinctCount > 1)
             {
-                throw new UserFriendlyException("成品或半成品采购订单不允许添加多个不同产品或不同仓库!");
+                throw new BusinessException("成品或半成品采购订单不允许添加多个不同产品或不同仓库!");
             }
         }
 
@@ -305,7 +305,7 @@ public class PurchaseOrder : OrderAggregateRoot
         PurchaseOrderItem? item = _purchaseOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item is null)
         {
-            throw new UserFriendlyException("采购单项不存在!");
+            throw new BusinessException("采购单项不存在!");
         }
 
         item.Modify(price, taxRate, discount);
@@ -341,7 +341,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许审核!");
+            throw new BusinessException("采购单" + Number + "当前状态不允许审核!");
         }
 
         CheckerId = userId;
@@ -359,7 +359,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.EnterStock))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许弃审!");
+            throw new BusinessException("采购单" + Number + "当前状态不允许弃审!");
         }
 
         CheckerId = null;
@@ -379,7 +379,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许取消!");
+            throw new BusinessException("采购单" + Number + "当前状态不允许取消!");
         }
 
         CancelerId = userId;

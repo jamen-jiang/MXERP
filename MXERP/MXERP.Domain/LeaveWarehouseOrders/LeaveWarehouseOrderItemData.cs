@@ -6,23 +6,6 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 public class LeaveWarehouseOrderItemData
 {
     /// <summary>
-    /// 构造器
-    /// </summary>
-    /// <param name="leaveStockBatchId">出库批次Id</param>
-    /// <param name="salesSpuId">销售产品Id(可空)</param>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="qty">数量</param>
-    /// <param name="remark">备注(可空)</param>
-    public LeaveWarehouseOrderItemData(long leaveStockBatchId, long? salesSpuId, long spuId, double qty, string? remark)
-    {
-        LeaveStockBatchId = leaveStockBatchId;
-        SalesSpuId = salesSpuId;
-        SpuId = spuId;
-        Qty = qty;
-        Remark = remark;
-    }
-
-    /// <summary>
     /// 出库批次Id
     /// </summary>
     public long LeaveStockBatchId { get; }
@@ -46,4 +29,20 @@ public class LeaveWarehouseOrderItemData
     /// 备注(可空)
     /// </summary>
     public string? Remark { get; }
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="leaveStockBatchId">出库批次Id</param>
+    /// <param name="salesSpuId">销售产品Id(可空)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="qty">数量</param>
+    /// <param name="remark">备注(可空)</param>
+    public LeaveWarehouseOrderItemData(long leaveStockBatchId, long? salesSpuId, long spuId, double qty, string? remark)
+    {
+        LeaveStockBatchId = leaveStockBatchId;
+        SalesSpuId = salesSpuId;
+        SpuId = spuId;
+        Qty = qty;
+        Remark = remark;
+    }
 }

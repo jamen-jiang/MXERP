@@ -59,7 +59,7 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
 
         if (sheets.Count == 0)
         {
-            throw new UserFriendlyException("没有可导出的数据");
+            throw new BusinessException("没有可导出的数据");
         }
 
         try
@@ -76,7 +76,7 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
+            throw new BusinessException("Excel 生成失败: " + exception.Message);
         }
     }
 }

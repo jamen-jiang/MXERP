@@ -23,7 +23,7 @@ namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 /// 与 Java 侧 LeaveWarehouseOrderQueryServiceImpl + LeaveWarehouseOrderQueryMapper.xml 对齐:
 /// 出仓单项的关联类型/关联号来自出库批次, 币种来自公司 -> 币种, 均在查询侧连接得到。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryService
 {
     private readonly IReadOnlyRepository<LeaveWarehouseOrder> _leaveWarehouseOrderRepository;
@@ -240,7 +240,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         if (string.IsNullOrWhiteSpace(month)
             || !DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime monthStart))
         {
-            throw new UserFriendlyException($"月份{month}格式不正确!");
+            throw new BusinessException($"月份{month}格式不正确!");
         }
         DateTime monthEnd = monthStart.AddMonths(1);
 

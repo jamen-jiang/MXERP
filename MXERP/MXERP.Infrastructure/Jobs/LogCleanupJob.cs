@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// <para>表名与时间列来自配置(自己维护), 这里仍做标识符校验, 防止配置写错拼出非法 SQL。</para>
 /// <para>任务入口必须无参: JobInvoker 只反射无参方法, 取消令牌一律省略。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class LogCleanupJob
 {
     /// <summary>
@@ -30,19 +30,30 @@ public sealed class LogCleanupJob
     /// </summary>
     private static readonly Regex IdentifierRegex = new("^[A-Za-z_][A-Za-z0-9_]*$", RegexOptions.Compiled);
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IOptions<LogCleanupOptions> _options;
     private readonly ILogger<LogCleanupJob> _logger;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">数据库上下文提供者</param>
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
     /// <param name="options">日志清理配置</param>
     /// <param name="logger">日志</param>
-    public LogCleanupJob(IDbContextProvider<MXERPDbContext> dbContextProvider, IOptions<LogCleanupOptions> options, ILogger<LogCleanupJob> logger)
+    public LogCleanupJob(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider, IOptions<LogCleanupOptions> options, ILogger<LogCleanupJob> logger)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _options = options;
         _logger = logger;
     }
@@ -97,7 +108,7 @@ public sealed class LogCleanupJob
     /// <returns>删除的总行数</returns>
     private async Task<int> CleanupTableAsync(string table, string timeColumn, DateTime cutoff)
     {
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         string sql = $"DELETE TOP ({BatchSize}) FROM [{table}] WHERE [{timeColumn}] < {{0}}";
 
         int total = 0;

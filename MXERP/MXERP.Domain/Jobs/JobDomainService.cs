@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Jobs;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class JobDomainService : IJobDomainService
 {
     private readonly IJobRepository _repository;
@@ -20,10 +20,10 @@ public class JobDomainService : IJobDomainService
     /// <inheritdoc />
     public async Task<Job> ModifyAsync(long id, string name, string beanName, string methodName, string? cron, string? remark, CancellationToken cancellationToken = default)
     {
-        Job? model = await _repository.FindAsync(id, true, cancellationToken);
+        Job? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("任务不存在!");
+            throw new BusinessException("任务不存在!");
         }
 
         await ModifyAsync(model, name, beanName, methodName, cron, remark, cancellationToken);
@@ -35,12 +35,12 @@ public class JobDomainService : IJobDomainService
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, job.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"任务名称{name}已存在!");
+            throw new BusinessException($"任务名称{name}已存在!");
         }
 
         if (await _repository.IsExistByBeanAndMethodExcludeIdAsync(beanName, methodName, job.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"Bean名称{beanName}和方法名称{methodName}的组合已存在!");
+            throw new BusinessException($"Bean名称{beanName}和方法名称{methodName}的组合已存在!");
         }
 
         job.Modify(name, beanName, methodName, cron, remark);

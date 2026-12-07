@@ -257,12 +257,12 @@ public class LeaveStockBatch : OrderAggregateRoot
     {
         if (nameof(LeaveStockBatchStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("出库批次" + Number + "当前状态不允许取消!");
+            throw new BusinessException("出库批次" + Number + "当前状态不允许取消!");
         }
 
         if (LeaveStockQty > 0)
         {
-            throw new UserFriendlyException("出库批次" + Number + "已出库,不允许取消!");
+            throw new BusinessException("出库批次" + Number + "已出库,不允许取消!");
         }
 
         CancelerId = userId;
@@ -282,7 +282,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     {
         if (nameof(BusinessOrderTypeEnum.BulkOrder) != RelationType)
         {
-            throw new UserFriendlyException("出库批次" + Number + "业务单类型不是批量订单,不允许打印!");
+            throw new BusinessException("出库批次" + Number + "业务单类型不是批量订单,不允许打印!");
         }
 
         IsPrinted = true;
@@ -346,13 +346,13 @@ public class LeaveStockBatch : OrderAggregateRoot
             bool hasSameSalesSpu = _leaveStockBatchItems.Any(x => x.SalesSpuId == salesSpuId);
             if (!hasSameSalesSpu)
             {
-                throw new UserFriendlyException("关联类型为批量订单的出库批次不允许添加多个销售产品!");
+                throw new BusinessException("关联类型为批量订单的出库批次不允许添加多个销售产品!");
             }
 
             bool hasSameSpuAndWarehouse = _leaveStockBatchItems.Any(x => x.SpuId == spuId && x.WarehouseId == warehouseId);
             if (!hasSameSpuAndWarehouse)
             {
-                throw new UserFriendlyException("关联类型为批量订单的出库批次不允许添加多个不同产品或不同仓库!");
+                throw new BusinessException("关联类型为批量订单的出库批次不允许添加多个不同产品或不同仓库!");
             }
         }
 
@@ -409,7 +409,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     {
         if (nameof(LeaveStockBatchStatusEnum.Canceled) == Status)
         {
-            throw new UserFriendlyException("出库批次" + Number + "已取消,不允许录入!");
+            throw new BusinessException("出库批次" + Number + "已取消,不允许录入!");
         }
 
         _leaveStockBatchTrackings.Add(new LeaveStockBatchTracking(workStepId, employeeId, outDepartmentId, inDepartmentId));
@@ -443,7 +443,7 @@ public class LeaveStockBatch : OrderAggregateRoot
 
         if (BillingQty > 0)
         {
-            throw new UserFriendlyException("出库批次已开单,不允许添加出库数量!");
+            throw new BusinessException("出库批次已开单,不允许添加出库数量!");
         }
 
         LeaveStockBatchItem? item = _leaveStockBatchItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
@@ -518,10 +518,10 @@ public class LeaveStockBatch : OrderAggregateRoot
         {
             if (isAdd)
             {
-                throw new UserFriendlyException("开单数量不允许超出出库批次" + Number + "出库数量!");
+                throw new BusinessException("开单数量不允许超出出库批次" + Number + "出库数量!");
             }
 
-            throw new UserFriendlyException("减去开单数量不允许超出出库批次" + Number + "开单数量!");
+            throw new BusinessException("减去开单数量不允许超出出库批次" + Number + "开单数量!");
         }
 
         UpdateBillingQtyTotal();
@@ -637,7 +637,7 @@ public class LeaveStockBatch : OrderAggregateRoot
         LeaveStockQty = _leaveStockBatchItems.Where(x => !x.IsDeleted).Sum(x => x.LeaveStockQty);
         if (Qty - LeaveStockQty < 0)
         {
-            throw new UserFriendlyException("出库数量不允许超出出库批次数量!");
+            throw new BusinessException("出库数量不允许超出出库批次数量!");
         }
     }
 
@@ -657,7 +657,7 @@ public class LeaveStockBatch : OrderAggregateRoot
         }
         else
         {
-            throw new UserFriendlyException("开单数量不允许大于出库数量!");
+            throw new BusinessException("开单数量不允许大于出库数量!");
         }
     }
 }

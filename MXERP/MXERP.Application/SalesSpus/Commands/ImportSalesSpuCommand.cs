@@ -195,7 +195,7 @@ public sealed class ImportSalesSpuCommandHandler : ICommandHandler<ImportSalesSp
 
         if (errors.Length > 0)
         {
-            throw new UserFriendlyException(errors.ToString().Trim(','));
+            throw new BusinessException(errors.ToString().Trim(','));
         }
 
         SalesSpu model = await _domainService.ImportGenerateAsync(

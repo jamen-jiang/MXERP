@@ -53,7 +53,7 @@ public sealed class StopJobCommandHandler : ICommandHandler<StopJobCommand>
         Job? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("任务不存在!");
+            throw new BusinessException("任务不存在!");
         }
 
         model.Stop();

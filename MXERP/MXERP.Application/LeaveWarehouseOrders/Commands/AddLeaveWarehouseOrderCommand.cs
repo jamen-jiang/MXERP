@@ -147,11 +147,11 @@ public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLe
     {
         if (string.IsNullOrWhiteSpace(command.ProductType))
         {
-            throw new UserFriendlyException("产品类型不允许为空!");
+            throw new BusinessException("产品类型不允许为空!");
         }
         if (string.IsNullOrWhiteSpace(command.Type))
         {
-            throw new UserFriendlyException("类型不允许为空!");
+            throw new BusinessException("类型不允许为空!");
         }
 
         LeaveWarehouseOrder model = await _factory.CreateAsync(

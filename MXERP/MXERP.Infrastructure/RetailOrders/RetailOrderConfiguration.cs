@@ -74,5 +74,8 @@ public sealed class RetailOrderConfiguration : IEntityTypeConfiguration<RetailOr
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_RetailOrder_Status");
         builder.HasIndex(x => x.IsSyncHkoTracking).HasDatabaseName("IX_RetailOrder_IsSyncHkoTracking");
         builder.HasIndex(x => new { x.CustomerOrderNumber, x.CustomerPONumber }).IsUnique().HasDatabaseName("UX_RetailOrder_CustomerOrderNumber_CustomerPONumber").HasFilter("[IsDeleted] = 0 AND [Status] <> 'Canceled'");
+
+        builder.Navigation(x => x.RetailOrderItems).AutoInclude();
+        builder.Navigation(x => x.RetailOrderTrackings).AutoInclude();
     }
 }

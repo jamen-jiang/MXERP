@@ -10,6 +10,7 @@ using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
+using Snow.AspNetCore.Caching;
 
 namespace MXERP.Web.Controllers;
 
@@ -117,7 +118,7 @@ public sealed class CustomerSpuController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的客人产品");
+            throw new BusinessException("请选择要删除的客人产品");
         }
 
         foreach (long id in ids)
@@ -137,8 +138,7 @@ public sealed class CustomerSpuController : ApiControllerBase
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportCustomerSpuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -151,14 +151,14 @@ public sealed class CustomerSpuController : ApiControllerBase
     [CacheEvict(CacheConst.CustomerSpus)]
     [HttpPost]
     [OperationLog]
-    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
+    public async Task<IActionResult> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return await _customerSpuService.ImportFileAsync(productType ?? string.Empty, stream);
+        return Operation(await _customerSpuService.ImportFileAsync(productType ?? string.Empty, stream));
     }
 }

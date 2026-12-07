@@ -35,5 +35,9 @@ public sealed class SalesSpuConfiguration : IEntityTypeConfiguration<SalesSpu>
         builder.HasMany(x => x.SalesSpuAssignItems).WithOne().HasForeignKey(x => x.SalesSpuId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(x => x.SalesSpuWorkSteps).WithOne().HasForeignKey(x => x.SalesSpuId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(x => x.SalesSpuRoutings).WithOne().HasForeignKey(x => x.SalesSpuId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.SalesSpuAssignItems).AutoInclude();
+        builder.Navigation(x => x.SalesSpuWorkSteps).AutoInclude();
+        builder.Navigation(x => x.SalesSpuRoutings).AutoInclude();
     }
 }

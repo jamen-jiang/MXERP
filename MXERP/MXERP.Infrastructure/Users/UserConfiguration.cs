@@ -32,5 +32,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .WithOne()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.UserPosts).AutoInclude();
+        builder.Navigation(x => x.UserRoles).AutoInclude();
     }
 }

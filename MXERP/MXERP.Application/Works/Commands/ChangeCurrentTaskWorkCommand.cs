@@ -68,7 +68,7 @@ public sealed class ChangeCurrentTaskWorkCommandHandler : ICommandHandler<Change
         ArgumentNullException.ThrowIfNull(command);
 
         Work model = await _workRepository.GetByWorkflowIdAsync(command.WorkflowId, cancellationToken)
-            ?? throw new UserFriendlyException("工作不存在!");
+            ?? throw new BusinessException("工作不存在!");
 
         model.Modify(command.CurrentTask, command.CurrentTaskAssigner);
         await _workRepository.UpdateAsync(model, autoSave: true, cancellationToken);

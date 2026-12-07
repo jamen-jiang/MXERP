@@ -42,6 +42,6 @@ public sealed class GetRankByIdQueryHandler : IQueryHandler<GetRankByIdQuery, Ra
     /// <inheritdoc />
     public async Task<RankDto> HandleAsync(GetRankByIdQuery query, CancellationToken cancellationToken)
     {
-        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new UserFriendlyException("职级不存在!");
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken) ?? throw new BusinessException("职级不存在!");
     }
 }

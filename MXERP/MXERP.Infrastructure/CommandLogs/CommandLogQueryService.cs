@@ -18,7 +18,7 @@ namespace MXERP.Infrastructure.CommandLogs;
 /// 两套规则分别写在 <see cref="MXERP.Application.CommandLogs.CommandLogMappingProfile"/> 的 <c>CommandLogJoinShape</c> / <c>CommandLogPageShape</c> 上。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CommandLogQueryService : ICommandLogQueryService
 {
     private readonly IReadOnlyRepository<CommandLog> _commandLogRepository;

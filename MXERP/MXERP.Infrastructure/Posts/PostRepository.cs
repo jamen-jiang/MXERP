@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Posts;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -9,17 +9,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.Posts;
 
 /// <summary>
-/// 岗位仓储实现, 复用框架 EfCoreRepository
+/// 岗位仓储实现, 复用框架 EfRepository
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class PostRepository : EfCoreRepository<MXERPDbContext, Post>, IPostRepository
+[ScopedService]
+public class PostRepository : EfRepository<MXERPDbContext, Post>, IPostRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public PostRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public PostRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

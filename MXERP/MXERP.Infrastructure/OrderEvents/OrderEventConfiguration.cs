@@ -34,5 +34,8 @@ public sealed class OrderEventConfiguration : IEntityTypeConfiguration<OrderEven
             .WithOne()
             .HasForeignKey(x => x.OrderEventId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.OrderEventDepartments).AutoInclude();
+        builder.Navigation(x => x.OrderEventItems).AutoInclude();
     }
 }

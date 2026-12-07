@@ -107,7 +107,7 @@ public sealed class AttachmentEventHandler :
             string fileExtend = dotIndex < 0 ? string.Empty : item.Key[dotIndex..];
             if (!AllowedExtensions.Contains(fileExtend))
             {
-                throw new UserFriendlyException("文件格式错误");
+                throw new BusinessException("文件格式错误");
             }
 
             var attachment = new Attachment(ownerId, ownerType, fileExtend, item.Value.LongLength);
@@ -151,7 +151,7 @@ public sealed class AttachmentEventHandler :
 
         foreach (long attachmentId in attachmentIds)
         {
-            Attachment? attachment = await _attachmentRepository.FindAsync(attachmentId, true, cancellationToken);
+            Attachment? attachment = await _attachmentRepository.FindAsync(attachmentId, cancellationToken);
             if (attachment is null)
             {
                 continue;

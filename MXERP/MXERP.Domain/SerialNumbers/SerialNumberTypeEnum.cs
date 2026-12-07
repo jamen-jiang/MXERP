@@ -140,6 +140,24 @@ public enum SerialNumberTypeEnum
     PurchaseRequisitionOrder,
 
     /// <summary>
+    /// 销售预测
+    /// </summary>
+    [Description("销售预测")]
+    SalesForecast,
+
+    /// <summary>
+    /// 半成品采购申请
+    /// </summary>
+    [Description("半成品采购申请")]
+    SemiProductRequisition,
+
+    /// <summary>
+    /// 成品申请
+    /// </summary>
+    [Description("成品申请")]
+    EndProductRequisition,
+
+    /// <summary>
     /// 正常出仓单
     /// </summary>
     [Description("正常出仓单")]

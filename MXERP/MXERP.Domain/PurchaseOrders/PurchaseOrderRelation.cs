@@ -1,5 +1,4 @@
 using Snow.Domain.Entities;
-using Snow.Domain.Entities.Auditing;
 using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.PurchaseOrders;

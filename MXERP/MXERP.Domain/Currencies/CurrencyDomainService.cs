@@ -5,7 +5,7 @@ namespace MXERP.Domain.Currencies;
 /// <summary>
 /// 币种领域服务: 存在则修改, 不存在则创建
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CurrencyDomainService : ICurrencyDomainService
 {
     private readonly CurrencyFactory _factory;

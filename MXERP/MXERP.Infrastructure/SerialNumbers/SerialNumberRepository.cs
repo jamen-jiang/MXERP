@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.SerialNumbers;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -12,15 +12,16 @@ namespace MXERP.Infrastructure.SerialNumbers;
 /// <summary>
 /// 流水号仓储实现
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class SerialNumberRepository : EfCoreRepository<MXERPDbContext, SerialNumber>, ISerialNumberRepository
+[ScopedService]
+public class SerialNumberRepository : EfRepository<MXERPDbContext, SerialNumber>, ISerialNumberRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public SerialNumberRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public SerialNumberRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

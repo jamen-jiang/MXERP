@@ -16,7 +16,7 @@ namespace MXERP.Domain.PurchaseOrders;
 /// <summary>
 /// 采购订单领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PurchaseOrderDomainService : IPurchaseOrderDomainService
 {
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;
@@ -81,10 +81,10 @@ public class PurchaseOrderDomainService : IPurchaseOrderDomainService
 
         foreach (long supplierId in supplierIds)
         {
-            Supplier? supplier = await _supplierRepository.FindAsync(supplierId, true, cancellationToken);
+            Supplier? supplier = await _supplierRepository.FindAsync(supplierId, cancellationToken);
             if (supplier is null)
             {
-                throw new UserFriendlyException("供应商" + supplierId + "不存在!");
+                throw new BusinessException("供应商" + supplierId + "不存在!");
             }
 
             foreach (Spu spu in spus.Where(x => x.SupplierId == supplierId).ToList())
@@ -138,12 +138,12 @@ public class PurchaseOrderDomainService : IPurchaseOrderDomainService
                                 .FirstOrDefault(x => x.SkuId == skuInfo.SkuId && x.WarehouseId == warehouseId);
                             if (item is null)
                             {
-                                throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "产品Sku " + skuInfo.SkuId + "仓库" + warehouseId + "不存在!");
+                                throw new BusinessException("采购批次" + purchaseBatch.Number + "产品Sku " + skuInfo.SkuId + "仓库" + warehouseId + "不存在!");
                             }
 
                             if (item.Qty - item.PurchaseQty - skuInfo.Qty < 0)
                             {
-                                throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "产品Sku " + skuInfo.SkuId + "仓库" + warehouseId + "超出可生成数量!");
+                                throw new BusinessException("采购批次" + purchaseBatch.Number + "产品Sku " + skuInfo.SkuId + "仓库" + warehouseId + "超出可生成数量!");
                             }
 
                             model.AddItem(

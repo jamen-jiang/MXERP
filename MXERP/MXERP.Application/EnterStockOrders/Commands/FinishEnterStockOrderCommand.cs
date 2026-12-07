@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.EnterStockOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.EnterStockOrders.Commands;
 
@@ -50,8 +50,8 @@ public sealed class FinishEnterStockOrderCommandHandler : ICommandHandler<Finish
     [DistributedLock(EntityConst.EnterStockOrder, "command.Id")]
     public async Task HandleAsync(FinishEnterStockOrderCommand command, CancellationToken cancellationToken)
     {
-        EnterStockOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"入库单{command.Id}不存在!");
+        EnterStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"入库单{command.Id}不存在!");
 
         model.Finish(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
 

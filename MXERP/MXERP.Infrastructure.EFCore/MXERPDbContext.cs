@@ -47,15 +47,18 @@ using MXERP.Domain.RetailOrders;
 using MXERP.Domain.RetailOrderWorkSteps;
 using MXERP.Domain.Roles;
 using MXERP.Domain.Routings;
+using MXERP.Domain.SalesForecasts;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpuOtherAssignItems;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.SerialNumbers;
+using MXERP.Domain.SemiProductRequisitions;
 using MXERP.Domain.SignInLogs;
 using MXERP.Domain.Skus;
 using MXERP.Domain.SpuBrands;
 using MXERP.Domain.SpuCompanies;
 using MXERP.Domain.Spus;
+using MXERP.Domain.EndProductRequisitions;
 using MXERP.Domain.Stocks;
 using MXERP.Domain.Stores;
 using MXERP.Domain.Suppliers;
@@ -610,13 +613,40 @@ public class MXERPDbContext : SnowDbContext
     public DbSet<LeaveStockOrderRelation> LeaveStockOrderRelations =>
         Set<LeaveStockOrderRelation>();
 
+    /// <summary>
+    /// 销售预测
+    /// </summary>
+    public DbSet<SalesForecast> SalesForecasts => Set<SalesForecast>();
+
+    public DbSet<SalesForecastItem> SalesForecastItems => Set<SalesForecastItem>();
+
+    /// <summary>
+    /// 半成品采购申请
+    /// </summary>
+    public DbSet<SemiProductRequisition> SemiProductRequisitions => Set<SemiProductRequisition>();
+
+    /// <summary>
+    /// 半成品采购申请明细
+    /// </summary>
+    public DbSet<SemiProductRequisitionItem> SemiProductRequisitionItems => Set<SemiProductRequisitionItem>();
+
+    /// <summary>
+    /// 成品申请
+    /// </summary>
+    public DbSet<EndProductRequisition> EndProductRequisitions => Set<EndProductRequisition>();
+
+    /// <summary>
+    /// 成品申请明细
+    /// </summary>
+    public DbSet<EndProductRequisitionItem> EndProductRequisitionItems => Set<EndProductRequisitionItem>();
+
     // 视图(SpuStockView / StockActionLogView / SpuStockActionLogView)刻意不写成 DbSet:
     // Snow 的 SnowEntityFrameworkCoreModule 会为每个 DbSet 实体自动登记 IRepository<TEntity>,
     // 而仓储约束是 where TEntity : class, IEntity; 视图没有唯一键也没有 Id 列, 不能当实体,
-    // 所以只在 ConfigureByConvention 里通过配置注册进模型, 查询时用 Set<TView>() 取。
+    // 所以只在 OnModelCreating 里通过配置注册进模型, 查询时用 Set<TView>() 取。
 
     /// <inheritdoc />
-    protected override void ConfigureByConvention(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // 属性字典统一按 JSON 列映射(见 SortedDictionaryJsonExtensions), 不应作为实体参与约定发现。
         modelBuilder.Ignore(typeof(SortedDictionary<string, object>));
@@ -644,5 +674,7 @@ public class MXERPDbContext : SnowDbContext
                 }
             }
         }
+
+        base.OnModelCreating(modelBuilder);
     }
 }

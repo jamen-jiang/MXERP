@@ -47,7 +47,7 @@ public sealed class RemoveEmployeeCommandHandler : ICommandHandler<RemoveEmploye
     public async Task HandleAsync(RemoveEmployeeCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"员工{command.Id}不存在!");
+            ?? throw new BusinessException($"员工{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken);
     }

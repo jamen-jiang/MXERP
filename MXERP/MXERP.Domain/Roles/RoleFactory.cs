@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Roles;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class RoleFactory : IRoleFactory
 {
     private readonly IRoleRepository _repository;
@@ -22,7 +22,7 @@ public class RoleFactory : IRoleFactory
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))
         {
-            throw new UserFriendlyException($"角色{name}已存在!");
+            throw new BusinessException($"角色{name}已存在!");
         }
 
         return new Role(name, remark);

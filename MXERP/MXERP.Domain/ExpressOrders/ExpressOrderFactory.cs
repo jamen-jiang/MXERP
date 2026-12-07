@@ -6,7 +6,7 @@ namespace MXERP.Domain.ExpressOrders;
 /// <summary>
 /// 快递单工厂
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ExpressOrderFactory : IExpressOrderFactory
 {
     private readonly IExpressOrderRepository _expressOrderRepository;
@@ -26,7 +26,7 @@ public class ExpressOrderFactory : IExpressOrderFactory
         bool isExist = await _expressOrderRepository.IsExistByNumberExcludeIdAsync(number, null, cancellationToken);
         if (isExist)
         {
-            throw new UserFriendlyException("快递单号" + number + "已存在!");
+            throw new BusinessException("快递单号" + number + "已存在!");
         }
 
         return new ExpressOrder(number, customerCode);

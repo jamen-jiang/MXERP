@@ -228,7 +228,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许修改!");
+            throw new BusinessException("散镜订单" + Number + "当前状态不允许修改!");
         }
 
         OutArea = outArea;
@@ -268,7 +268,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许审核!");
+            throw new BusinessException("散镜订单" + Number + "当前状态不允许审核!");
         }
 
         CheckerId = userId;
@@ -287,7 +287,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Delivery) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许弃审!");
+            throw new BusinessException("散镜订单" + Number + "当前状态不允许弃审!");
         }
 
         CheckerId = null;
@@ -307,7 +307,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许取消!");
+            throw new BusinessException("散镜订单" + Number + "当前状态不允许取消!");
         }
 
         CancelerId = userId;
@@ -326,7 +326,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Delivered) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许完成!");
+            throw new BusinessException("散镜订单" + Number + "当前状态不允许完成!");
         }
 
         FinisherId = userId;
@@ -345,7 +345,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Finished) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许退回!");
+            throw new BusinessException("散镜订单" + Number + "当前状态不允许退回!");
         }
 
         FinisherId = null;
@@ -358,16 +358,16 @@ public class RetailOrder : OrderAggregateRoot
     /// <summary>
     /// 添加或修改项
     /// </summary>
-    public void AddOrModifyItem(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? baseCurve, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
+    public void AddOrModifyItem(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? @base, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
     {
         RetailOrderItem? retailOrderItem = GetItem(eyeType);
         if (retailOrderItem is not null)
         {
-            retailOrderItem.Modify(eyeType, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, warehouseId, sph, cyl, add, diameter, axis, pd, ph, baseCurve, centerThickness, knifeSide, decenter, prism, qty);
+            retailOrderItem.Modify(eyeType, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, warehouseId, sph, cyl, add, diameter, axis, pd, ph, @base, centerThickness, knifeSide, decenter, prism, qty);
         }
         else
         {
-            retailOrderItem = new RetailOrderItem(eyeType, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, warehouseId, sph, cyl, add, diameter, axis, pd, ph, baseCurve, centerThickness, knifeSide, decenter, prism, qty);
+            retailOrderItem = new RetailOrderItem(eyeType, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, warehouseId, sph, cyl, add, diameter, axis, pd, ph, @base, centerThickness, knifeSide, decenter, prism, qty);
             _retailOrderItems.Add(retailOrderItem);
         }
 
@@ -396,7 +396,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Canceled) == Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "已取消,不允许录入!");
+            throw new BusinessException("散镜订单" + Number + "已取消,不允许录入!");
         }
 
         _retailOrderTrackings.Add(new RetailOrderTracking(workStepId, employeeId, outDepartmentId, inDepartmentId));

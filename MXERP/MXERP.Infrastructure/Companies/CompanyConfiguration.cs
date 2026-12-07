@@ -41,5 +41,7 @@ public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
             .WithOne()
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.CompanyContacts).AutoInclude();
     }
 }

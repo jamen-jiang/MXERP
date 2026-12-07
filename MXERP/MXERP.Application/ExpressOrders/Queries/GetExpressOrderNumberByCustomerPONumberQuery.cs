@@ -54,7 +54,7 @@ public sealed class GetExpressOrderNumberByCustomerPONumberQueryHandler : IQuery
         List<string> numbers = await _queryService.GetNumbersByCustomerPONumberAsync(query.Number, cancellationToken);
         if (numbers.Count == 0)
         {
-            throw new UserFriendlyException("未匹配到快递单!");
+            throw new BusinessException("未匹配到快递单!");
         }
 
         return numbers;

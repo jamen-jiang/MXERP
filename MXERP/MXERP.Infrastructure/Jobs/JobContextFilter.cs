@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using MXERP.Domain.Users;
 using Snow.DependencyInjection;
 using Snow.Security.Claims;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Infrastructure.Jobs;
 
@@ -25,7 +25,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// </list>
 /// <para>Java 侧重试耗尽还会推 websocket 通知, 本项目 SignalR 推送尚未迁移, 这里先只记错误日志。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Singleton)]
+[SingletonService]
 public sealed class JobContextFilter : IClientFilter, IServerFilter
 {
     /// <summary>作业参数名: 用户 Id</summary>

@@ -18,5 +18,7 @@ public sealed class DictionaryConfiguration : IEntityTypeConfiguration<Dictionar
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Dictionary_Name");
         builder.HasMany(x => x.DictionaryItems).WithOne().HasForeignKey(i => i.DictionaryId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.DictionaryItems).AutoInclude();
     }
 }

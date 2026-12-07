@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MXERP.Common.Responses;
+using Snow.AspNetCore.Api;
+using Snow.Application.Dtos;
 
 namespace MXERP.Web.Controllers;
 
@@ -16,4 +19,15 @@ namespace MXERP.Web.Controllers;
 [Authorize]
 public abstract class ApiControllerBase : ControllerBase
 {
+    /// <summary>
+    /// 将导入结果包装成 Snow 的 OperationResult，由 ApiResultFilter 统一写入响应 results。
+    /// </summary>
+    protected static OperationResult Operation(IReadOnlyList<OperationResultDto> results)
+        => new(results);
+
+    /// <summary>
+    /// 将文件载体写成下载响应，文件名交由 FileContentResult 设置 Content-Disposition。
+    /// </summary>
+    protected FileContentResult Download(FileDto file)
+        => File(file.Buffer, file.ContentType, file.FileName);
 }

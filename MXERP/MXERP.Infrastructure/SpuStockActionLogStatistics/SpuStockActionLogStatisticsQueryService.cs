@@ -30,7 +30,7 @@ namespace MXERP.Infrastructure.SpuStockActionLogStatistics;
 /// SKU 级期初/期末用 StockActionLogView 的净变化口径: 入库为负、出库为正。</para>
 /// <para>视图没有 Id 列, 不能登记仓储, 统一走 dbContext.Set&lt;TView&gt;()。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLogStatisticsQueryService
 {
     /// <summary>
@@ -93,7 +93,16 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// </summary>
     private static readonly string[] SemiProductFixedHeaders = ["供应商代码", "供应商旧代码", "产品代码", "产品名称", "Diameter", "Base", "Add"];
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IReadOnlyRepository<Spu> _spuRepository;
     private readonly IReadOnlyRepository<Supplier> _supplierRepository;
     private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
@@ -105,7 +114,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// 构造器
     /// </summary>
     public SpuStockActionLogStatisticsQueryService(
-        IDbContextProvider<MXERPDbContext> dbContextProvider,
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
         IReadOnlyRepository<Spu> spuRepository,
         IReadOnlyRepository<Supplier> supplierRepository,
         IReadOnlyRepository<Warehouse> warehouseRepository,
@@ -113,7 +122,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         IReadOnlyRepository<Company> companyRepository,
         IReadOnlyRepository<Stock> stockRepository)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _spuRepository = spuRepository;
         _supplierRepository = supplierRepository;
         _warehouseRepository = warehouseRepository;
@@ -258,7 +268,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? warehouseId,
         CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<SpuStockView> stockQueryable = dbContext.Set<SpuStockView>().AsNoTracking();
         IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
         IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
@@ -378,7 +388,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         }
 
         DateTime target = date.Value;
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
 
         var rows = await (
@@ -426,7 +436,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? spuId = query.SpuId;
         long? warehouseId = query.WarehouseId;
 
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
         IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
 
@@ -476,7 +486,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
 
         DateTime start = createdOnStart.Value;
         DateTime end = createdOnEnd.Value;
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>().AsNoTracking();
         IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
         IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
@@ -571,7 +581,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         }
 
         DateTime target = date.Value;
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>().AsNoTracking();
 
         var rows = await (
@@ -605,7 +615,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<string>? uniqueValues,
         CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<Sku> skus = await _skuRepository.GetQueryableAsync();
         IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
         IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
@@ -789,7 +799,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// </summary>
     private async Task<List<DictItem>> LoadDictItemsAsync(string category, CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         Dictionary? dictionary = await dbContext.Dictionaries
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Category == category, cancellationToken);

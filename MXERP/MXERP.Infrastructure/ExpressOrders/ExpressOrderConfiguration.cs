@@ -21,5 +21,7 @@ public sealed class ExpressOrderConfiguration : IEntityTypeConfiguration<Express
 
         builder.HasIndex(x => x.Number).HasDatabaseName("IX_ExpressOrder_Number");
         builder.HasIndex(x => x.CustomerCode).HasDatabaseName("IX_ExpressOrder_CustomerCode");
+
+        builder.Navigation(x => x.ExpressOrderItems).AutoInclude();
     }
 }

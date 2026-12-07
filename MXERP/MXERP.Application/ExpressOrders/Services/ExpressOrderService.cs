@@ -18,7 +18,7 @@ namespace MXERP.Application.ExpressOrders.Services;
 /// 与 Java 的差异: Java 的 importItem 在有行级错误时抛不带状态码的业务异常;
 /// C# 由导入接口逐行返回 results 明细(OperationResultDto), 不再抛异常。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class ExpressOrderService
 {
     private readonly ICommandBus _commandBus;

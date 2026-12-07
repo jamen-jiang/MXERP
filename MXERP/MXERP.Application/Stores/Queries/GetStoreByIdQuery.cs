@@ -43,6 +43,6 @@ public sealed class GetStoreByIdQueryHandler : IQueryHandler<GetStoreByIdQuery, 
     public async Task<StoreDto> HandleAsync(GetStoreByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new UserFriendlyException("门店不存在!");
+            ?? throw new BusinessException("门店不存在!");
     }
 }

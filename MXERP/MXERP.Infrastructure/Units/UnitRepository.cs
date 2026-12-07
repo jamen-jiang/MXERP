@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Units;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -9,17 +9,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.Units;
 
 /// <summary>
-/// 单位仓储实现(对应 Java UnitRepository), 复用框架 EfCoreRepository
+/// 单位仓储实现(对应 Java UnitRepository), 复用框架 EfRepository
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class UnitRepository : EfCoreRepository<MXERPDbContext, Unit>, IUnitRepository
+[ScopedService]
+public class UnitRepository : EfRepository<MXERPDbContext, Unit>, IUnitRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public UnitRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public UnitRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

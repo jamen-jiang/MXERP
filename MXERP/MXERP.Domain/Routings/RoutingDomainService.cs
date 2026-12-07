@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Routings;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class RoutingDomainService : IRoutingDomainService
 {
     private readonly IRoutingFactory _factory;
@@ -34,7 +34,7 @@ public class RoutingDomainService : IRoutingDomainService
         Routing? model = await _repository.GetWithStepsAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException($"路线{id}不存在!");
+            throw new BusinessException($"路线{id}不存在!");
         }
 
         model.Modify(name, remark);

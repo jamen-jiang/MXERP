@@ -3,7 +3,7 @@ using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -13,15 +13,16 @@ namespace MXERP.Infrastructure.Attributes;
 /// <summary>
 /// 属性仓储实现
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class AttributeRepository : EfCoreRepository<MXERPDbContext, AttributeEntity>, IAttributeRepository
+[ScopedService]
+public class AttributeRepository : EfRepository<MXERPDbContext, AttributeEntity>, IAttributeRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public AttributeRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public AttributeRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

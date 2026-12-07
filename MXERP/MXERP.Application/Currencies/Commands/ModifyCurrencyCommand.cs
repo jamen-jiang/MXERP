@@ -57,7 +57,7 @@ public sealed class ModifyCurrencyCommandHandler : ICommandHandler<ModifyCurrenc
     public async Task<long> HandleAsync(ModifyCurrencyCommand command, CancellationToken cancellationToken)
     {
         Currency currency = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"币种{command.Id}不存在!");
+            ?? throw new BusinessException($"币种{command.Id}不存在!");
 
         // 与 Java 一致: 修改不动 code, 只改其余字段
         currency.Modify(

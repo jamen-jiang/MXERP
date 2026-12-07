@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.SerialNumbers.Commands;
 using MXERP.Application.SerialNumbers.Queries;
 using Snow.Application.Dtos;
-using Snow.Authorization;
+using MXERP.Web.Filters;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
@@ -102,7 +102,7 @@ public sealed class SerialNumberController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的流水号");
+            throw new BusinessException("请选择要删除的流水号");
         }
 
         foreach (long id in ids)

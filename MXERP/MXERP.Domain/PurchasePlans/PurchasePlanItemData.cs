@@ -8,6 +8,40 @@ namespace MXERP.Domain.PurchasePlans;
 public class PurchasePlanItemData : SkuInfoData
 {
     /// <summary>
+    /// 关联项Id
+    /// </summary>
+    public long RelationItemId { get; }
+
+    /// <summary>
+    /// 销售产品Id（可空）
+    /// </summary>
+    public long? SalesSpuId { get; }
+
+    /// <summary>
+    /// 销售产品Code（可空）
+    /// </summary>
+    public string? SalesSpuCode { get; }
+
+    /// <summary>
+    /// 客人产品Id（可空）
+    /// </summary>
+    public long? CustomerSpuId { get; }
+
+    /// <summary>
+    /// 客人产品Code（可空）
+    /// </summary>
+    public string? CustomerSpuCode { get; }
+
+    /// <summary>
+    /// Sku属性值（可空）
+    /// </summary>
+    public SortedDictionary<string, object?>? SkuAttributes { get; }
+
+    /// <summary>
+    /// 非关键属性值（可空）
+    /// </summary>
+    public SortedDictionary<string, object?>? OtherAttributes { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="relationItemId">关联项Id</param>
@@ -43,39 +77,4 @@ public class PurchasePlanItemData : SkuInfoData
         : this(relationItemId, null, null, null, null, skuId, warehouseId, qty, null, null)
     {
     }
-
-    /// <summary>
-    /// 关联项Id
-    /// </summary>
-    public long RelationItemId { get; }
-
-    /// <summary>
-    /// 销售产品Id（可空）
-    /// </summary>
-    public long? SalesSpuId { get; }
-
-    /// <summary>
-    /// 销售产品Code（可空）
-    /// </summary>
-    public string? SalesSpuCode { get; }
-
-    /// <summary>
-    /// 客人产品Id（可空）
-    /// </summary>
-    public long? CustomerSpuId { get; }
-
-    /// <summary>
-    /// 客人产品Code（可空）
-    /// </summary>
-    public string? CustomerSpuCode { get; }
-
-    /// <summary>
-    /// Sku属性值（可空）
-    /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; }
-
-    /// <summary>
-    /// 非关键属性值（可空）
-    /// </summary>
-    public SortedDictionary<string, object?>? OtherAttributes { get; }
 }

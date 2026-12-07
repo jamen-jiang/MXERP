@@ -10,7 +10,7 @@ namespace MXERP.Domain.SalesSkus;
 /// <summary>
 /// 销售SKU领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SalesSkuDomainService : ISalesSkuDomainService
 {
     private readonly ISalesSkuRepository _salesSkuRepository;
@@ -58,10 +58,10 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// <inheritdoc />
     public async Task<SalesSku> ModifyAsync(long id, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default)
     {
-        SalesSku? model = await _salesSkuRepository.FindAsync(id, true, cancellationToken);
+        SalesSku? model = await _salesSkuRepository.FindAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new UserFriendlyException("产品Sku不存在!");
+            throw new BusinessException("产品Sku不存在!");
         }
 
         await ModifyAsync(model, opc, attributes, cancellationToken);
@@ -71,10 +71,10 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// <inheritdoc />
     public async Task<List<SalesSku>> CreateFromSalesSpuAsync(long salesSpuId, CancellationToken cancellationToken = default)
     {
-        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, true, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
         if (salesSpu == null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new BusinessException("销售产品" + salesSpuId + "不存在!");
         }
 
         List<SalesSku> existing = await _salesSkuRepository.GetBySalesSpuIdAsync(salesSpu.Id, cancellationToken);
@@ -104,22 +104,22 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// <returns>销售SKU</returns>
     private async Task<SalesSku> BuildSalesSkuAsync(string productType, long salesSpuId, string? opc, SortedDictionary<string, object?>? keyAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken)
     {
-        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, true, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
         if (salesSpu == null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new BusinessException("销售产品" + salesSpuId + "不存在!");
         }
 
         if (!string.IsNullOrWhiteSpace(opc) && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CompanyId, opc, null, cancellationToken))
         {
-            throw new UserFriendlyException("OPC:" + opc + "已存在!");
+            throw new BusinessException("OPC:" + opc + "已存在!");
         }
 
         SalesSku model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, opc, keyAttributes, otherAttributes);
 
         if (await _salesSkuRepository.IsExistByAttributesSignatureAsync(model.AttributesSignature, cancellationToken))
         {
-            throw new UserFriendlyException("相同属性组合的SalesSku已存在!");
+            throw new BusinessException("相同属性组合的SalesSku已存在!");
         }
 
         return model;
@@ -136,7 +136,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     {
         if (!string.IsNullOrWhiteSpace(opc) && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(model.CompanyId, opc, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException("OPC:" + opc + "已存在!");
+            throw new BusinessException("OPC:" + opc + "已存在!");
         }
 
         SortedDictionary<string, object?> otherAttributes = await FilterOtherAttributesAsync(model.ProductType, attributes, cancellationToken);
@@ -210,7 +210,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         AttributeEntity? attribute = await _attributeRepository.GetByProductTypeAndScopeAndCodeAsync(productType, nameof(AttributeScopeEnum.SalesSku), attributeCode, cancellationToken);
         if (attribute == null)
         {
-            throw new UserFriendlyException("属性" + attributeCode + ":不存在!");
+            throw new BusinessException("属性" + attributeCode + ":不存在!");
         }
 
         return attribute;
@@ -348,7 +348,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         object? value = salesSpu.Attributes == null ? null : salesSpu.Attributes.TryGetValue(key, out object? v) ? v : null;
         if (value == null)
         {
-            throw new UserFriendlyException("销售产品属性[" + key + "]不存在!");
+            throw new BusinessException("销售产品属性[" + key + "]不存在!");
         }
 
         return int.Parse(value.ToString()!);

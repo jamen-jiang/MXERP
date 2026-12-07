@@ -6,7 +6,7 @@ namespace MXERP.Domain.Currencies;
 /// <summary>
 /// 币种工厂: 创建前校验代码唯一
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CurrencyFactory : ICurrencyFactory
 {
     private readonly ICurrencyRepository _repository;
@@ -25,7 +25,7 @@ public class CurrencyFactory : ICurrencyFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"币种代码{code}已存在!");
+            throw new BusinessException($"币种代码{code}已存在!");
         }
 
         return new Currency(code, name, symbol, acceptRate, adjustRate, isStandard, isEnable);

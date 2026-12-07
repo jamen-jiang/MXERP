@@ -46,8 +46,8 @@ public sealed class RemoveProcessCommandHandler : ICommandHandler<RemoveProcessC
     [DistributedLock(EntityConst.Process, "command.Id")]
     public async Task HandleAsync(RemoveProcessCommand command, CancellationToken cancellationToken)
     {
-        Process process = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"工序{command.Id}不存在!");
+        Process process = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"工序{command.Id}不存在!");
 
         process.Delete();
 

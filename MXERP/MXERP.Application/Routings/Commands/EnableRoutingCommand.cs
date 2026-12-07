@@ -58,7 +58,7 @@ public sealed class EnableRoutingCommandHandler : ICommandHandler<EnableRoutingC
         Routing? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("路线" + command.Id + "不存在!");
+            throw new BusinessException("路线" + command.Id + "不存在!");
         }
 
         model.Enable();

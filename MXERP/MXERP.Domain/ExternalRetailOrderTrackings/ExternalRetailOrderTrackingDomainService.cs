@@ -11,7 +11,7 @@ namespace MXERP.Domain.ExternalRetailOrderTrackings;
 /// <summary>
 /// 外部散镜订单跟踪领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrackingDomainService
 {
     private readonly IExternalRetailOrderTrackingRepository _externalRetailOrderTrackingRepository;
@@ -39,44 +39,44 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
     {
         if (number.Length != 16)
         {
-            throw new UserFriendlyException("外部散镜订单号只能是16位!");
+            throw new BusinessException("外部散镜订单号只能是16位!");
         }
 
-        Employee? employee = await _employeeRepository.FindAsync(employeeId, true, cancellationToken);
+        Employee? employee = await _employeeRepository.FindAsync(employeeId, cancellationToken);
         if (employee is null)
         {
-            throw new UserFriendlyException("外部散镜订单" + number + "员工不存在!");
+            throw new BusinessException("外部散镜订单" + number + "员工不存在!");
         }
 
-        Department? outDepartment = await _departmentRepository.FindAsync(employee.DepartmentId, true, cancellationToken);
+        Department? outDepartment = await _departmentRepository.FindAsync(employee.DepartmentId, cancellationToken);
         if (outDepartment is null)
         {
-            throw new UserFriendlyException("外部散镜订单" + number + "员工部门不存在!");
+            throw new BusinessException("外部散镜订单" + number + "员工部门不存在!");
         }
 
-        Department? inDepartment = await _departmentRepository.FindAsync(inDepartmentId, true, cancellationToken);
+        Department? inDepartment = await _departmentRepository.FindAsync(inDepartmentId, cancellationToken);
         if (inDepartment is null)
         {
-            throw new UserFriendlyException("外部散镜订单" + number + "当前用户关联的部门不存在!");
+            throw new BusinessException("外部散镜订单" + number + "当前用户关联的部门不存在!");
         }
 
         if (workStepId is not null && string.IsNullOrWhiteSpace(reason))
         {
-            RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.FindAsync(workStepId.Value, true, cancellationToken);
+            RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.FindAsync(workStepId.Value, cancellationToken);
             if (workStep is null)
             {
-                throw new UserFriendlyException("外部散镜订单" + number + "工序不存在!");
+                throw new BusinessException("外部散镜订单" + number + "工序不存在!");
             }
 
             ExternalRetailOrderTracking? exist = await _externalRetailOrderTrackingRepository.GetByNumberAndWorkStepIdAsync(number, workStepId.Value, cancellationToken);
             if (exist is not null)
             {
-                throw new UserFriendlyException("外部散镜订单" + number + "工序 " + workStep.Name + " 重复录入!");
+                throw new BusinessException("外部散镜订单" + number + "工序 " + workStep.Name + " 重复录入!");
             }
 
             if (workStep.DepartmentId != employee.DepartmentId)
             {
-                throw new UserFriendlyException("外部散镜订单" + number + "不允许跨部门录入工序!");
+                throw new BusinessException("外部散镜订单" + number + "不允许跨部门录入工序!");
             }
 
             List<ExternalRetailOrderTracking> trackings = await _externalRetailOrderTrackingRepository.GetListByNumberAsync(number, cancellationToken);
@@ -87,7 +87,7 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
                 bool aboveDone = trackings.Any(x => x.WorkStepId == above.Id);
                 if (!aboveDone)
                 {
-                    throw new UserFriendlyException("外部散镜订单" + number + "不允许跳过工序 " + above.Name + " 录入!");
+                    throw new BusinessException("外部散镜订单" + number + "不允许跳过工序 " + above.Name + " 录入!");
                 }
             }
 
@@ -110,6 +110,6 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
     private async Task<List<RetailOrderWorkStep>> GetEffectiveWorkStepsAsync(CancellationToken cancellationToken)
     {
         List<RetailOrderWorkStep> workSteps = await _retailOrderWorkStepRepository.GetAllOrderBySequenceAsync(cancellationToken);
-        return workSteps.Where(x => x.Code != RetailOrderWorkStepEnum.SongCangKu.GetDescription() && x.Code != RetailOrderWorkStepEnum.JieShouDingDan.GetDescription()).ToList();
+        return workSteps.Where(x => x.Code != RetailOrderWorkStepEnum.SongCangKu.GetEnumDescription() && x.Code != RetailOrderWorkStepEnum.JieShouDingDan.GetEnumDescription()).ToList();
     }
 }

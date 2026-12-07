@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Posts;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PostDomainService : IPostDomainService
 {
     private readonly IPostFactory _factory;
@@ -23,10 +23,10 @@ public class PostDomainService : IPostDomainService
     /// <inheritdoc />
     public async Task<Post> ModifyAsync(long id, string name, long departmentId, long rankId, string? remark, List<long> roleIds, CancellationToken cancellationToken = default)
     {
-        Post? post = await _repository.FindAsync(id, true, cancellationToken);
+        Post? post = await _repository.FindAsync(id, cancellationToken);
         if (post is null)
         {
-            throw new UserFriendlyException("岗位不存在!");
+            throw new BusinessException("岗位不存在!");
         }
 
         await ModifyAsync(post, name, departmentId, rankId, remark, roleIds, cancellationToken);

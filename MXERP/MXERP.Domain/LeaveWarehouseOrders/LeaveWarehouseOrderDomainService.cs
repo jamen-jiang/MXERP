@@ -9,7 +9,7 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 /// <summary>
 /// 出仓单领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class LeaveWarehouseOrderDomainService : ILeaveWarehouseOrderDomainService
 {
     /// <summary>
@@ -68,25 +68,25 @@ public class LeaveWarehouseOrderDomainService : ILeaveWarehouseOrderDomainServic
         {
             if (item.Qty <= 0)
             {
-                throw new UserFriendlyException("出仓单" + leaveWarehouseOrder.Number + "出仓单项出仓数量不允许小于等于0!");
+                throw new BusinessException("出仓单" + leaveWarehouseOrder.Number + "出仓单项出仓数量不允许小于等于0!");
             }
 
             SalesSpu? salesSpu = null;
             if (item.SalesSpuId is not null)
             {
-                salesSpu = await _salesSpuRepository.FindAsync(item.SalesSpuId.Value, true, cancellationToken);
+                salesSpu = await _salesSpuRepository.FindAsync(item.SalesSpuId.Value, cancellationToken);
             }
 
-            Spu? spu = await _spuRepository.FindAsync(item.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(item.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品 " + item.SpuId + "不存在!");
+                throw new BusinessException("产品 " + item.SpuId + "不存在!");
             }
 
-            LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.FindAsync(item.LeaveStockBatchId, true, cancellationToken);
+            LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.FindAsync(item.LeaveStockBatchId, cancellationToken);
             if (leaveStockBatch is null)
             {
-                throw new UserFriendlyException("出库批次" + item.LeaveStockBatchId + "不存在!");
+                throw new BusinessException("出库批次" + item.LeaveStockBatchId + "不存在!");
             }
 
             string? salesSpuCode = null;

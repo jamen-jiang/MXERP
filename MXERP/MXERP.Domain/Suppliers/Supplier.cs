@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Suppliers;
@@ -93,12 +93,12 @@ public class Supplier : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("供应商代码不能为空");
+            throw new BusinessException("供应商代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("供应商名称不能为空");
+            throw new BusinessException("供应商名称不能为空");
         }
 
         Code = code.Trim();
@@ -138,12 +138,12 @@ public class Supplier : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("供应商代码不能为空");
+            throw new BusinessException("供应商代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("供应商名称不能为空");
+            throw new BusinessException("供应商名称不能为空");
         }
 
         Code = code.Trim();

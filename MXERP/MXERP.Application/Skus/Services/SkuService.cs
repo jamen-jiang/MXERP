@@ -5,6 +5,7 @@ using MXERP.Domain.Attributes;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.Skus.Services;
 
@@ -15,7 +16,7 @@ namespace MXERP.Application.Skus.Services;
 /// 对应 Java 侧 SkuService.importFile。EAV 属性列由 IExcelAccessor 按属性表 Sku 范围展开,
 /// 服务只负责把行对象转成命令。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SkuService
 {
     private const int FirstDataRowNumber = 2;
@@ -44,12 +45,12 @@ public sealed class SkuService
     {
         if (stream is null || stream == Stream.Null)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new UserFriendlyException("产品类型不能为空!");
+            throw new BusinessException("产品类型不能为空!");
         }
 
         List<SkuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SkuImportFormat>(

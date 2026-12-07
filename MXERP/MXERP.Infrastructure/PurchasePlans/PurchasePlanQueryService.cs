@@ -28,7 +28,7 @@ namespace MXERP.Infrastructure.PurchasePlans;
 /// 主表是"按关联项查一条/按关联Id查一批", 子表用 Id 集合过滤即可, 避免集合展开导致行数放大。</para>
 /// <para>Java 侧两个 select 都没有 ORDER BY, 这里为了结果稳定补了主表按 Id、子表按 Id 的排序。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
 {
     private readonly IReadOnlyRepository<PurchasePlan> _purchasePlanRepository;

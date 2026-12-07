@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -12,15 +12,16 @@ namespace MXERP.Infrastructure.LeaveStockBatches;
 /// <summary>
 /// 出库批次仓储
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class LeaveStockBatchRepository : EfCoreRepository<MXERPDbContext, LeaveStockBatch>, ILeaveStockBatchRepository
+[ScopedService]
+public class LeaveStockBatchRepository : EfRepository<MXERPDbContext, LeaveStockBatch>, ILeaveStockBatchRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public LeaveStockBatchRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public LeaveStockBatchRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

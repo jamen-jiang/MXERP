@@ -6,6 +6,7 @@ using MXERP.Domain.Attributes;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.SalesSpus.Services;
 
@@ -14,7 +15,7 @@ namespace MXERP.Application.SalesSpus.Services;
 /// <para>导入销售产品按 (客户代码, 销售产品代码) 分组: 每组首行取主信息, 组内所有行作为分配项。
 /// EAV 属性列由 IExcelAccessor 按属性表 SalesSpu 范围展开。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SalesSpuService
 {
     /// <summary>
@@ -46,7 +47,7 @@ public sealed class SalesSpuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new UserFriendlyException("产品类型不能为空!");
+            throw new BusinessException("产品类型不能为空!");
         }
 
         List<SalesSpuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SalesSpuImportFormat>(
@@ -124,7 +125,7 @@ public sealed class SalesSpuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new UserFriendlyException("产品类型不能为空!");
+            throw new BusinessException("产品类型不能为空!");
         }
 
         List<SalesSpuPriceImportFormat> formats = _excelAccessor.ReadExcel<SalesSpuPriceImportFormat>(stream);

@@ -26,7 +26,7 @@ namespace MXERP.Infrastructure.RetailOrders;
 /// <summary>
 /// 散镜订单查询服务实现: 对齐 Java 侧 RetailOrderQueryServiceImpl + RetailOrderQueryMapper.xml 的语义
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class RetailOrderQueryService : IRetailOrderQueryService
 {
     /// <summary>
@@ -123,7 +123,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         RetailOrderRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Order.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new UserFriendlyException("散镜订单不存在!");
+            throw new BusinessException("散镜订单不存在!");
         }
 
         RetailOrderDto dto = ToDto(row);
@@ -138,7 +138,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         RetailOrderRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Order.Number == number, cancellationToken);
         if (row is null)
         {
-            throw new UserFriendlyException($"散镜订单{number}不存在!");
+            throw new BusinessException($"散镜订单{number}不存在!");
         }
 
         RetailOrderDto dto = ToDto(row);
@@ -153,12 +153,12 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         RetailOrderRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Order.Number == number, cancellationToken);
         if (row is null)
         {
-            throw new UserFriendlyException($"散镜订单{number}不存在!");
+            throw new BusinessException($"散镜订单{number}不存在!");
         }
 
         if (row.Order.Status != nameof(RetailOrderStatusEnum.Delivery))
         {
-            throw new UserFriendlyException($"散镜订单{number}不是待出库状态!");
+            throw new BusinessException($"散镜订单{number}不是待出库状态!");
         }
 
         RetailOrderDto dto = ToDto(row);

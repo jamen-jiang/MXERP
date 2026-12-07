@@ -9,7 +9,7 @@ namespace MXERP.Domain.Stocks;
 /// <summary>
 /// 库存领域服务, 负责库存增减、冻结、解冻
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class StockDomainService : IStockDomainService
 {
     private readonly IStockRepository _stockRepository;
@@ -43,10 +43,10 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            Sku? sku = await _skuRepository.FindAsync(skuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(skuId, cancellationToken);
             if (sku is null)
             {
-                throw new UserFriendlyException("Sku不存在!");
+                throw new BusinessException("Sku不存在!");
             }
 
             model = new Stock(sku.ProductType, sku.SpuId, skuId, warehouseId, sku.KeyAttributes);
@@ -69,7 +69,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("库存不存在!");
+            throw new BusinessException("库存不存在!");
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);
@@ -89,7 +89,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("库存不存在!");
+            throw new BusinessException("库存不存在!");
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);
@@ -109,7 +109,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("库存不存在!");
+            throw new BusinessException("库存不存在!");
         }
 
         model.FreezeStockAgain(qty);
@@ -127,7 +127,7 @@ public class StockDomainService : IStockDomainService
         Stock? model = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(skuId, warehouseId, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("库存不存在!");
+            throw new BusinessException("库存不存在!");
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);
@@ -144,7 +144,7 @@ public class StockDomainService : IStockDomainService
     /// <returns>产品代码, 不存在返回"未知"</returns>
     private async Task<string> FindSpuCodeAsync(long spuId, CancellationToken cancellationToken)
     {
-        Spu? spu = await _spuRepository.FindAsync(spuId, true, cancellationToken);
+        Spu? spu = await _spuRepository.FindAsync(spuId, cancellationToken);
         if (spu is null)
         {
             return "未知";
@@ -161,7 +161,7 @@ public class StockDomainService : IStockDomainService
     /// <returns>仓库代码, 不存在返回"未知"</returns>
     private async Task<string> FindWarehouseCodeAsync(long warehouseId, CancellationToken cancellationToken)
     {
-        Warehouse? warehouse = await _warehouseRepository.FindAsync(warehouseId, true, cancellationToken);
+        Warehouse? warehouse = await _warehouseRepository.FindAsync(warehouseId, cancellationToken);
         if (warehouse is null)
         {
             return "未知";

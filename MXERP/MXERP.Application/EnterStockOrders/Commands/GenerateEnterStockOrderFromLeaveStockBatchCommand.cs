@@ -2,7 +2,7 @@ using MXERP.Application.Common.Commands;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.EnterStockOrders;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.EnterStockOrders.Commands;
 

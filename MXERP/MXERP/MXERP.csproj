@@ -12,10 +12,7 @@
     <PackageReference Include="Serilog.Sinks.MSSqlServer" />
     <PackageReference Include="Snow.AspNetCore" />
     <PackageReference Include="Snow.AspNetCore.Authentication" />
-    <PackageReference Include="Snow.AspNetCore.Mvc" />
-    <PackageReference Include="Snow.AspNetCore.RateLimiting" />
     <PackageReference Include="Snow.AspNetCore.Serilog" />
-    <PackageReference Include="Snow.AspNetCore.SignalR" />
     <PackageReference Include="Snow.Authorization" />
     <PackageReference Include="Snow.Caching.StackExchangeRedis" />
     <PackageReference Include="Snow.Castle" />
@@ -28,14 +25,12 @@
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Json" />
-    <PackageReference Include="Snow.Localization" />
     <PackageReference Include="Snow.Messaging" />
     <PackageReference Include="Snow.ObjectMapping" />
     <PackageReference Include="Snow.OpenApi" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Timing" />
     <PackageReference Include="Snow.Uow" />
-    <PackageReference Include="Snow.Validation.FluentValidation" />
     <PackageReference Include="Elsa" />
     <PackageReference Include="Elsa.Expressions.JavaScript" />
     <PackageReference Include="Elsa.Workflows.Management" />

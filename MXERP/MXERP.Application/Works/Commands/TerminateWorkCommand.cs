@@ -55,7 +55,7 @@ public sealed class TerminateWorkCommandHandler : ICommandHandler<TerminateWorkC
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        Work? model = await _workRepository.FindAsync(command.WorkId, includeDetails: false, cancellationToken);
+        Work? model = await _workRepository.FindAsync(command.WorkId, cancellationToken);
         if (model == null)
         {
             return;

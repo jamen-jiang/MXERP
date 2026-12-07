@@ -57,7 +57,7 @@ public sealed class ModifyPackingSlipDeliveredOnCommandHandler : ICommandHandler
 
         if (model is null)
         {
-            throw new UserFriendlyException("装箱单" + command.Id + "不存在!");
+            throw new BusinessException("装箱单" + command.Id + "不存在!");
         }
 
         model.Modify(command.DeliveredOn);

@@ -71,13 +71,13 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
         RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
+            throw new BusinessException($"散镜订单{query.Number}不存在!");
         }
 
         string? salesSpuType = null;
         if (model.SalesSpuIdR is not null)
         {
-            SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(model.SalesSpuIdR.Value, true, cancellationToken);
+            SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(model.SalesSpuIdR.Value, cancellationToken);
             if (salesSpu?.Attributes is not null && salesSpu.Attributes.TryGetValue("Type", out object? typeValue))
             {
                 salesSpuType = typeValue?.ToString();
@@ -86,7 +86,7 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
 
         if (salesSpuType is null || salesSpuType == "STOCK")
         {
-            throw new UserFriendlyException("不支持STOCK销售镜种!");
+            throw new BusinessException("不支持STOCK销售镜种!");
         }
 
         string templateName = ResolveTemplate(query.Type);
@@ -99,7 +99,7 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
 
         if (stream.Length == 0)
         {
-            throw new UserFriendlyException("镜袋生成失败!");
+            throw new BusinessException("镜袋生成失败!");
         }
 
         string fileName = "镜袋" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -119,7 +119,7 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
             return CommonTemplate;
         }
 
-        throw new UserFriendlyException($"不支持的镜袋类型: {type}");
+        throw new BusinessException($"不支持的镜袋类型: {type}");
     }
 
     /// <summary>

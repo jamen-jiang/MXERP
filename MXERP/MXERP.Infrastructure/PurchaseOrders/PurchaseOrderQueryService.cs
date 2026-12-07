@@ -27,7 +27,7 @@ namespace MXERP.Infrastructure.PurchaseOrders;
 /// 公司 + 同产品类型 + 同月的单号集合后在内存里算位置。</para>
 /// <para>2. <c>SkuItems</c> / <c>RelationNumber</c> 在 Java 是 STRING_AGG 子查询, 这里同样在内存里拼。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
 {
     private readonly IReadOnlyRepository<PurchaseOrder> _purchaseOrders;
@@ -258,7 +258,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
             }
             else
             {
-                throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
+                throw new BusinessException("请输入正确的流水号,不支持模糊筛选!");
             }
 
             string yyyyMM = "20" + number.Substring(0, 4);
@@ -281,7 +281,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
         }
         catch (Exception)
         {
-            throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
+            throw new BusinessException("请输入正确的流水号,不支持模糊筛选!");
         }
     }
 

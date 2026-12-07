@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.CustomerInvoiceTitleNumbers;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CustomerInvoiceTitleNumberFactory : ICustomerInvoiceTitleNumberFactory
 {
     private readonly ICustomerInvoiceTitleNumberRepository _repository;
@@ -22,7 +22,7 @@ public class CustomerInvoiceTitleNumberFactory : ICustomerInvoiceTitleNumberFact
     {
         if (await _repository.IsExistByInvoiceTitleExcludeIdAsync(invoiceTitle, null, cancellationToken))
         {
-            throw new UserFriendlyException($"发票抬头{invoiceTitle}已存在!");
+            throw new BusinessException($"发票抬头{invoiceTitle}已存在!");
         }
 
         return new CustomerInvoiceTitleNumber(invoiceTitle, padNumber);

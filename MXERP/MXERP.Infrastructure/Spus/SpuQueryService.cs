@@ -28,7 +28,7 @@ namespace MXERP.Infrastructure.Spus;
 /// <para>Java 用 MyBatis 嵌套 select 拉附件Id与公司列表; 这里在取完主表后按产品Id批量回填, 避免 N+1。</para>
 /// <para>属性过滤沿用 Java 的 JSON_VALUE 动态拼接: 键名先过白名单正则, 值走参数化。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SpuQueryService : ISpuQueryService
 {
     /// <summary>
@@ -36,7 +36,16 @@ public sealed class SpuQueryService : ISpuQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IReadOnlyRepository<Spu> _spuRepository;
     private readonly IReadOnlyRepository<SupplierEntity> _supplierRepository;
     private readonly IReadOnlyRepository<SpuBrandEntity> _spuBrandRepository;
@@ -51,7 +60,8 @@ public sealed class SpuQueryService : ISpuQueryService
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">数据库上下文提供器</param>
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="supplierRepository">供应商仓储</param>
     /// <param name="spuBrandRepository">产品品牌仓储</param>
@@ -63,7 +73,7 @@ public sealed class SpuQueryService : ISpuQueryService
     /// <param name="companyQueryService">公司查询服务: 公司列表要求带币种代码与联系人, 直接复用</param>
     /// <param name="attachmentQueryService">附件查询服务</param>
     public SpuQueryService(
-        IDbContextProvider<MXERPDbContext> dbContextProvider,
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
         IReadOnlyRepository<Spu> spuRepository,
         IReadOnlyRepository<SupplierEntity> supplierRepository,
         IReadOnlyRepository<SpuBrandEntity> spuBrandRepository,
@@ -75,7 +85,8 @@ public sealed class SpuQueryService : ISpuQueryService
         ICompanyQueryService companyQueryService,
         IAttachmentQueryService attachmentQueryService)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _spuRepository = spuRepository;
         _supplierRepository = supplierRepository;
         _spuBrandRepository = spuBrandRepository;
@@ -245,7 +256,7 @@ public sealed class SpuQueryService : ISpuQueryService
         }
 
         string sql = "SELECT * FROM Spu WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         cancellationToken.ThrowIfCancellationRequested();
 
         return dbContext.Set<Spu>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();

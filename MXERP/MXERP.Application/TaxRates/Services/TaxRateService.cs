@@ -3,13 +3,14 @@ using MXERP.Application.TaxRates.Commands;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.TaxRates.Services;
 
 /// <summary>
 /// 税率导入编排: 逐行下发导入命令, 每行结果收进 results 交给前端弹明细
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class TaxRateService
 {
     /// <summary>

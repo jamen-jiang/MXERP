@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.BulkOrders.Commands;
 
@@ -57,8 +57,8 @@ public sealed class FinishBulkOrderCommandHandler : ICommandHandler<FinishBulkOr
     [DistributedLock(EntityConst.BulkOrder, "command.Id")]
     public async Task HandleAsync(FinishBulkOrderCommand command, CancellationToken cancellationToken = default)
     {
-        BulkOrder model = await _bulkOrderRepository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException("批量订单:" + command.Id + "不存在!");
+        BulkOrder model = await _bulkOrderRepository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException("批量订单:" + command.Id + "不存在!");
 
         model.Finish(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
         await _bulkOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);

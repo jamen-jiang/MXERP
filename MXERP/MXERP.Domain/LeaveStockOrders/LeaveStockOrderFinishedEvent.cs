@@ -8,6 +8,10 @@ namespace MXERP.Domain.LeaveStockOrders;
 public class LeaveStockOrderFinishedEvent : DomainEvent
 {
     /// <summary>
+    /// 出库单
+    /// </summary>
+    public LeaveStockOrder LeaveStockOrder { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="leaveStockOrder">出库单</param>
@@ -16,9 +20,4 @@ public class LeaveStockOrderFinishedEvent : DomainEvent
     {
         LeaveStockOrder = leaveStockOrder;
     }
-
-    /// <summary>
-    /// 出库单
-    /// </summary>
-    public LeaveStockOrder LeaveStockOrder { get; }
 }

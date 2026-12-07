@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Companies;
 /// <see cref="CompanyJoinShape"/>, 再由 CompanyMappingProfile 摊平成 <see cref="CompanyDto"/>(币种缺失时为空串)。</para>
 /// <para>Java 用 MyBatis 嵌套 select 拉联系人; 这里在分页取出主表后一次性按 CompanyId 批量取联系人再回填, 避免 N+1。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CompanyQueryService : ICompanyQueryService
 {
     private readonly IReadOnlyRepository<Company> _companyRepository;

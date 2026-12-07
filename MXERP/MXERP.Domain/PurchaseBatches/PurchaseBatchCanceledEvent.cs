@@ -8,6 +8,10 @@ namespace MXERP.Domain.PurchaseBatches;
 public class PurchaseBatchCanceledEvent : DomainEvent
 {
     /// <summary>
+    /// 采购批次
+    /// </summary>
+    public PurchaseBatch PurchaseBatch { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="purchaseBatch">采购批次</param>
@@ -16,9 +20,4 @@ public class PurchaseBatchCanceledEvent : DomainEvent
     {
         PurchaseBatch = purchaseBatch;
     }
-
-    /// <summary>
-    /// 采购批次
-    /// </summary>
-    public PurchaseBatch PurchaseBatch { get; }
 }

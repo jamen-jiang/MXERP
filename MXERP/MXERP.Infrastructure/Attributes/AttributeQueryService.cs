@@ -14,12 +14,12 @@ namespace MXERP.Infrastructure.Attributes;
 /// <para>投影走 Mapster 的 <c>ProjectToType</c> + <see cref="MXERP.Application.Attributes.AttributeMappingProfile"/>:
 /// 主表按成员名对齐, 两个子集合的 ORDER BY 写在 Profile 里, 与 Java 的嵌套 select(fetchType=eager) 等价。</para>
 /// <para>一次投影里带两个集合导航, 关系型提供程序默认会拼成一条带 JOIN 的大 SQL(items × rules 行数放大);
-/// EFCoreModule 里全局配了 <c>UseQuerySplittingBehavior(SplitQuery)</c>, EF 会把集合投影拆成多条 SQL, 代价与
+/// Snow 的 UseSqlServer 扩展里全局配了 <c>UseQuerySplittingBehavior(SplitQuery)</c>, EF 会把集合投影拆成多条 SQL, 代价与
 /// 原来"一条主查询 + 两条子查询"持平。</para>
 /// <para>Java 每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责(集合投影里同样生效), 这里不再重复。</para>
 /// <para>缓存只在控制器动作上(对应 Java 侧 @Cacheable/@CacheEvict 的位置), 这一层不缓存也不读缓存。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class AttributeQueryService : IAttributeQueryService
 {
     private readonly IReadOnlyRepository<AttributeEntity> _attributeRepository;

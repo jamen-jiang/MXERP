@@ -55,7 +55,7 @@ public sealed class ModifyUnitCommandHandler : ICommandHandler<ModifyUnitCommand
     public async Task<long> HandleAsync(ModifyUnitCommand command, CancellationToken cancellationToken)
     {
         UnitEntity unit = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException("单位不存在!");
+            ?? throw new BusinessException("单位不存在!");
 
         // 与 Java 一致: 修改不动 code, 只改其余字段
         unit.Modify(command.Name, command.Sort, command.Remark);

@@ -55,7 +55,7 @@ public sealed class ModifyTaxRateCommandHandler : ICommandHandler<ModifyTaxRateC
     public async Task<long> HandleAsync(ModifyTaxRateCommand command, CancellationToken cancellationToken)
     {
         TaxRate taxRate = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException("税率不存在!");
+            ?? throw new BusinessException("税率不存在!");
 
         // 与 Java 一致: 修改不动 code, 只改其余字段
         taxRate.Modify(command.Name, command.Rate, command.Sort, command.Remark);

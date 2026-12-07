@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.Excel;
 /// 导入同样按表头名称绑定。读导入文件时注入 <see cref="IAttributeRepository"/>, 把 EAV 属性列按「产品类型 + 属性范围」
 /// 展开进 <see cref="IExcelAttributeRow.Attributes"/>。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class ClosedXmlExcelAccessor : IExcelAccessor
 {
 
@@ -144,7 +144,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException($"解析 Excel 失败: {exception.Message}");
+            throw new BusinessException($"解析 Excel 失败: {exception.Message}");
         }
     }
 
@@ -459,7 +459,7 @@ public sealed class ClosedXmlExcelAccessor : IExcelAccessor
             {
                 // 单元格类型与目标类型对不上时按文本再试一次, 仍失败则抛出可读错误
                 string text = JsonSerializer.Serialize(value);
-                throw new UserFriendlyException($"列[{Title}]的值无法转换: {text}");
+                throw new BusinessException($"列[{Title}]的值无法转换: {text}");
             }
         }
     }

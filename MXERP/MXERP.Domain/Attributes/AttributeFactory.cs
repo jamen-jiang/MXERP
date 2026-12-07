@@ -7,7 +7,7 @@ namespace MXERP.Domain.Attributes;
 /// <summary>
 /// 属性工厂, 负责创建属性
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class AttributeFactory : IAttributeFactory
 {
     private readonly IAttributeRepository _attributeRepository;
@@ -26,7 +26,7 @@ public class AttributeFactory : IAttributeFactory
     {
         if (await _attributeRepository.IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(productType, scope, code, null, cancellationToken))
         {
-            throw new UserFriendlyException("属性代码" + code + "已存在!");
+            throw new BusinessException("属性代码" + code + "已存在!");
         }
 
         return new Attribute(productType, scope, code, name, isKey, inputType, dataType, isRequired, isFilter, sort, remark);

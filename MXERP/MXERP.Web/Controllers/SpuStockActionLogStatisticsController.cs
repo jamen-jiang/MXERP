@@ -68,7 +68,6 @@ public sealed class SpuStockActionLogStatisticsController : ApiControllerBase
     public async Task<IActionResult> ExportDetail([FromBody] ExportSpuStockActionLogStatisticsDetailQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

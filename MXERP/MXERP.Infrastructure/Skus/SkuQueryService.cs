@@ -30,7 +30,7 @@ namespace MXERP.Infrastructure.Skus;
 /// <para>模块查询部分对应 Java 侧 SkuQueryService, SQL 是 Sku LEFT JOIN Spu / Supplier / SpuBrand
 /// 以及 COALESCE 后的 Currency / Unit / TaxRate。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SkuQueryService : ISkuQueryService
 {
     /// <summary>
@@ -47,7 +47,16 @@ public sealed class SkuQueryService : ISkuQueryService
     private readonly IReadOnlyRepository<Currency> _currencyRepository;
     private readonly IReadOnlyRepository<Unit> _unitRepository;
     private readonly IReadOnlyRepository<TaxRate> _taxRateRepository;
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
 
     /// <summary>
     /// 构造器
@@ -61,7 +70,8 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <param name="currencyRepository">币种只读仓储</param>
     /// <param name="unitRepository">单位只读仓储</param>
     /// <param name="taxRateRepository">税率只读仓储</param>
-    /// <param name="dbContextProvider">数据库上下文提供器</param>
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
     public SkuQueryService(
         IReadOnlyRepository<Sku> skuRepository,
         IReadOnlyRepository<Spu> spuRepository,
@@ -72,7 +82,7 @@ public sealed class SkuQueryService : ISkuQueryService
         IReadOnlyRepository<Currency> currencyRepository,
         IReadOnlyRepository<Unit> unitRepository,
         IReadOnlyRepository<TaxRate> taxRateRepository,
-        IDbContextProvider<MXERPDbContext> dbContextProvider)
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
     {
         _skuRepository = skuRepository;
         _spuRepository = spuRepository;
@@ -83,7 +93,8 @@ public sealed class SkuQueryService : ISkuQueryService
         _currencyRepository = currencyRepository;
         _unitRepository = unitRepository;
         _taxRateRepository = taxRateRepository;
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
     }
 
     /// <inheritdoc />
@@ -188,11 +199,11 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SpuSummaryDto> GetSpuSummaryAsync(long? spuId, CancellationToken cancellationToken = default)
     {
-        Spu? spu = spuId is null ? null : await _spuRepository.FindAsync(spuId.Value, false, cancellationToken);
+        Spu? spu = spuId is null ? null : await _spuRepository.FindAsync(spuId.Value, cancellationToken);
 
         if (spu is null)
         {
-            throw new UserFriendlyException("产品不存在!");
+            throw new BusinessException("产品不存在!");
         }
 
         return new SpuSummaryDto
@@ -207,11 +218,11 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SpuSummaryDto> GetSalesSpuSummaryAsync(long? salesSpuId, CancellationToken cancellationToken = default)
     {
-        SalesSpu? salesSpu = salesSpuId is null ? null : await _salesSpuRepository.FindAsync(salesSpuId.Value, false, cancellationToken);
+        SalesSpu? salesSpu = salesSpuId is null ? null : await _salesSpuRepository.FindAsync(salesSpuId.Value, cancellationToken);
 
         if (salesSpu is null)
         {
-            throw new UserFriendlyException("销售产品不存在!");
+            throw new BusinessException("销售产品不存在!");
         }
 
         return new SpuSummaryDto
@@ -391,7 +402,7 @@ public sealed class SkuQueryService : ISkuQueryService
         }
 
         string sql = "SELECT * FROM Sku WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         cancellationToken.ThrowIfCancellationRequested();
 
         return dbContext.Set<Sku>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();

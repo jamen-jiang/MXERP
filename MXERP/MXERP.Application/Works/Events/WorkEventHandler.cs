@@ -9,7 +9,7 @@ namespace MXERP.Application.Works.Events;
 /// 工作事件处理器: 对齐 Java 侧 WorkEventHandler
 /// </summary>
 /// <remarks>
-/// 申购单提交后启动审批流程, Work 记录由 ApprovalWorkflowService 统一创建。
+/// 申购单提交后启动审批流程, Work 记录由 AddWorkCommand 统一创建。
 /// </remarks>
 public sealed class WorkEventHandler : IEventHandler<PurchaseRequisitionOrderCommittedEvent>
 {

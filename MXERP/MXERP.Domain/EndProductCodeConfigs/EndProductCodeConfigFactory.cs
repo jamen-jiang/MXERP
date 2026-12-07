@@ -4,7 +4,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.EndProductCodeConfigs;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class EndProductCodeConfigFactory : IEndProductCodeConfigFactory
 {
     private readonly IEndProductCodeConfigRepository _repository;
@@ -24,7 +24,7 @@ public class EndProductCodeConfigFactory : IEndProductCodeConfigFactory
         degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         if (await _repository.IsExistBySpuIdAndDegreesTypeExcludeIdAsync(spuId, degreesType, null, cancellationToken))
         {
-            throw new UserFriendlyException($"产品Id {spuId} {degreesType} 已存在!");
+            throw new BusinessException($"产品Id {spuId} {degreesType} 已存在!");
         }
 
         return new EndProductCodeConfig(category, spuId, degreesType, sort);

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.BulkOrderItems;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -11,15 +11,16 @@ namespace MXERP.Infrastructure.BulkOrderItems;
 /// <summary>
 /// 批量订单项仓储
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class BulkOrderItemRepository : EfCoreRepository<MXERPDbContext, BulkOrderItem>, IBulkOrderItemRepository
+[ScopedService]
+public class BulkOrderItemRepository : EfRepository<MXERPDbContext, BulkOrderItem>, IBulkOrderItemRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public BulkOrderItemRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public BulkOrderItemRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

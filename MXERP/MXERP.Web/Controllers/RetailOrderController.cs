@@ -147,7 +147,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要审核的散镜订单");
+            throw new BusinessException("请选择要审核的散镜订单");
         }
 
         foreach (long id in ids)
@@ -170,7 +170,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要弃审的散镜订单");
+            throw new BusinessException("请选择要弃审的散镜订单");
         }
 
         foreach (long id in ids)
@@ -193,7 +193,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的散镜订单");
+            throw new BusinessException("请选择要取消的散镜订单");
         }
 
         foreach (long id in ids)
@@ -215,7 +215,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要完成的散镜订单");
+            throw new BusinessException("请选择要完成的散镜订单");
         }
 
         foreach (long id in ids)
@@ -238,7 +238,7 @@ public sealed class RetailOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要退回的散镜订单");
+            throw new BusinessException("请选择要退回的散镜订单");
         }
 
         foreach (long id in ids)
@@ -252,7 +252,6 @@ public sealed class RetailOrderController : ApiControllerBase
     /// </summary>
     /// <param name="command">跟踪添加命令</param>
     /// <returns>任务</returns>
-    [OperationResult]
     [EndpointSummary("跟踪添加")]
     [Permission("System_RetailOrder_AddTracking")]
     [HttpPut]
@@ -278,8 +277,7 @@ public sealed class RetailOrderController : ApiControllerBase
         }
 
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -293,8 +291,7 @@ public sealed class RetailOrderController : ApiControllerBase
     public async Task<IActionResult> ExportBarCode([FromBody] ExportRetailOrderBarCodeQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -308,8 +305,7 @@ public sealed class RetailOrderController : ApiControllerBase
     public async Task<IActionResult> ExportWarrantyCard([FromBody] ExportRetailOrderWarrantyCardQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -323,8 +319,7 @@ public sealed class RetailOrderController : ApiControllerBase
     public async Task<IActionResult> ExportBag([FromBody] ExportRetailOrderBagQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -338,8 +333,7 @@ public sealed class RetailOrderController : ApiControllerBase
     public async Task<IActionResult> ExportRxBag([FromBody] ExportRetailOrderRXBagQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -353,8 +347,7 @@ public sealed class RetailOrderController : ApiControllerBase
     public async Task<IActionResult> ExportYjjdk([FromBody] ExportRetailOrderYjjdkQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -370,8 +363,7 @@ public sealed class RetailOrderController : ApiControllerBase
         await _commandBus.SendAsync(new AddTripleInvoiceCommand(id));
 
         FileDto file = await _queryBus.QueryAsync(new ExportTripleInvoiceBillQuery(id));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -383,15 +375,15 @@ public sealed class RetailOrderController : ApiControllerBase
     [Permission("System_RetailOrder_Import")]
     [HttpPost]
     [OperationLog]
-    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
+    public async Task<IActionResult> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return await _retailOrderService.ImportAsync(file.FileName, stream);
+        return Operation(await _retailOrderService.ImportAsync(file.FileName, stream));
     }
 
     /// <summary>

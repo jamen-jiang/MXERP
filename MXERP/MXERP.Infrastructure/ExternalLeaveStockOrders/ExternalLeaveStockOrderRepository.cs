@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.ExternalLeaveStockOrders;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -11,15 +11,16 @@ namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 /// <summary>
 /// 外部出库单仓储
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class ExternalLeaveStockOrderRepository : EfCoreRepository<MXERPDbContext, ExternalLeaveStockOrder>, IExternalLeaveStockOrderRepository
+[ScopedService]
+public class ExternalLeaveStockOrderRepository : EfRepository<MXERPDbContext, ExternalLeaveStockOrder>, IExternalLeaveStockOrderRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public ExternalLeaveStockOrderRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public ExternalLeaveStockOrderRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

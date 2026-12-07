@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Employees;
@@ -58,17 +58,17 @@ public class Employee : AuditedAggregateRoot
     {
         if (number.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("员工号不能为空");
+            throw new BusinessException("员工号不能为空");
         }
 
         if (barCode.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("员工条码不能为空");
+            throw new BusinessException("员工条码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("员工姓名不能为空");
+            throw new BusinessException("员工姓名不能为空");
         }
 
         Number = number.Trim();
@@ -108,12 +108,12 @@ public class Employee : AuditedAggregateRoot
     {
         if (barCode.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("员工条码不能为空");
+            throw new BusinessException("员工条码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("员工姓名不能为空");
+            throw new BusinessException("员工姓名不能为空");
         }
 
         BarCode = barCode.Trim();

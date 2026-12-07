@@ -40,15 +40,15 @@ public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<Tripl
     /// <inheritdoc />
     public async Task HandleAsync(TripleInvoiceAddedEvent @event, CancellationToken cancellationToken = default)
     {
-        Store? store = await _storeRepository.FindAsync(@event.StoreId, includeDetails: false, cancellationToken);
+        Store? store = await _storeRepository.FindAsync(@event.StoreId, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException("门店不存在!");
+            throw new BusinessException("门店不存在!");
         }
 
         if (store.InvoiceTitle.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("门店发票抬头不能为空!");
+            throw new BusinessException("门店发票抬头不能为空!");
         }
 
         string invoiceTitle = store.InvoiceTitle;

@@ -28,7 +28,7 @@ namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 /// 与 Java 侧 ExternalLeaveStockOrderQueryServiceImpl + ExternalLeaveStockOrderQueryMapper.xml 对齐:
 /// 主表左连门店/公司/销售产品/产品/供应商, 工序跟踪与审计日志在投影后批量回填。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrderQueryService
 {
     private readonly IReadOnlyRepository<ExternalLeaveStockOrderEntity> _externalLeaveStockOrderRepository;

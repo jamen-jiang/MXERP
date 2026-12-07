@@ -90,7 +90,7 @@ public sealed class ModifyWarehouseCommandHandler : ICommandHandler<ModifyWareho
     public async Task HandleAsync(ModifyWarehouseCommand command, CancellationToken cancellationToken)
     {
         Warehouse warehouse = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException("仓库不存在!");
+            ?? throw new BusinessException("仓库不存在!");
 
         warehouse.Modify(command.Name, command.Address, command.ManageManName, command.Telephone, command.Remark);
 

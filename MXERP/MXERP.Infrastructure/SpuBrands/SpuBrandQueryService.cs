@@ -10,7 +10,7 @@ namespace MXERP.Infrastructure.SpuBrands;
 /// <summary>
 /// 产品品牌查询服务实现
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SpuBrandQueryService : ISpuBrandQueryService
 {
     private readonly IReadOnlyRepository<SpuBrand> _repository;

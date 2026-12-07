@@ -9,29 +9,6 @@ namespace MXERP.Domain.PurchasePlans;
 public class PurchasePlanItemDeletedEvent : DomainEvent
 {
     /// <summary>
-    /// 构造器
-    /// </summary>
-    /// <param name="purchasePlan">采购计划</param>
-    /// <param name="relationType">关联类型</param>
-    /// <param name="relationId">关联Id</param>
-    /// <param name="relationItemId">关联项Id（可空）</param>
-    /// <param name="itemRelationItemId">采购计划项关联项Id</param>
-    /// <param name="skuId">产品SkuId</param>
-    /// <param name="warehouseId">仓库Id</param>
-    /// <param name="qty">数量</param>
-    public PurchasePlanItemDeletedEvent(PurchasePlan purchasePlan, string relationType, long relationId, long? relationItemId, long itemRelationItemId, long skuId, long warehouseId, double qty)
-        : base(purchasePlan)
-    {
-        RelationType = relationType;
-        RelationId = relationId;
-        RelationItemId = relationItemId;
-        ItemRelationItemId = itemRelationItemId;
-        SkuId = skuId;
-        WarehouseId = warehouseId;
-        Qty = qty;
-    }
-
-    /// <summary>
     /// 关联类型
     /// </summary>
     public string RelationType { get; }
@@ -65,4 +42,26 @@ public class PurchasePlanItemDeletedEvent : DomainEvent
     /// 数量
     /// </summary>
     public double Qty { get; }
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="purchasePlan">采购计划</param>
+    /// <param name="relationType">关联类型</param>
+    /// <param name="relationId">关联Id</param>
+    /// <param name="relationItemId">关联项Id（可空）</param>
+    /// <param name="itemRelationItemId">采购计划项关联项Id</param>
+    /// <param name="skuId">产品SkuId</param>
+    /// <param name="warehouseId">仓库Id</param>
+    /// <param name="qty">数量</param>
+    public PurchasePlanItemDeletedEvent(PurchasePlan purchasePlan, string relationType, long relationId, long? relationItemId, long itemRelationItemId, long skuId, long warehouseId, double qty)
+        : base(purchasePlan)
+    {
+        RelationType = relationType;
+        RelationId = relationId;
+        RelationItemId = relationItemId;
+        ItemRelationItemId = itemRelationItemId;
+        SkuId = skuId;
+        WarehouseId = warehouseId;
+        Qty = qty;
+    }
 }

@@ -28,7 +28,7 @@ public interface IExpressOrderRepository : IRepository<ExpressOrder>
     /// 按快递单号查询(含快递单项), 不存在返回 null
     /// </summary>
     /// <remarks>
-    /// Snow 的 FindAsync 忽略 includeDetails, 不会 Include 导航集合;
+    /// Snow 的 FindAsync 不再接收 includeDetails, 默认查询不会 Include 导航集合;
     /// 需要操作 ExpressOrderItems 的场景必须用本方法, 否则集合为空导致累加失效。
     /// </remarks>
     /// <param name="number">快递单号</param>

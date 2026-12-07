@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Warehouses;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class WarehouseDomainService : IWarehouseDomainService
 {
     private readonly IWarehouseRepository _repository;
@@ -20,10 +20,10 @@ public class WarehouseDomainService : IWarehouseDomainService
     /// <inheritdoc />
     public async Task<MarkDefaultResult> MarkDefaultAsync(long id, CancellationToken cancellationToken = default)
     {
-        Warehouse? model = await _repository.FindAsync(id, true, cancellationToken);
+        Warehouse? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("仓库不存在!");
+            throw new BusinessException("仓库不存在!");
         }
 
         Warehouse? currentDefault = await _repository.GetDefaultAsync(cancellationToken);

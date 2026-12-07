@@ -14,7 +14,7 @@ namespace MXERP.Domain.LeaveStockOrders;
 /// <summary>
 /// 出库单领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
 {
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
@@ -74,15 +74,15 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         foreach (SkuInfoData item in finalSkuInfos)
         {
             // 3. 查产品Sku
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku == null)
             {
-                throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
+                throw new BusinessException($"产品Sku {item.SkuId}不存在!");
             }
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu == null)
             {
-                throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
+                throw new BusinessException($"产品 {sku.SpuId}不存在!");
             }
 
             // 4. 更新：存在的
@@ -109,14 +109,14 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
     public async Task<LeaveStockOrder> GenerateAsync(long leaveStockOrderId, string? remark, IReadOnlyCollection<SkuInfoData> skuInfos, long userId, string userName, CancellationToken cancellationToken = default)
     {
         // 1. 查原出库单
-        LeaveStockOrder? originalLeaveStockOrder = await _leaveStockOrderRepository.FindAsync(leaveStockOrderId, true, cancellationToken);
+        LeaveStockOrder? originalLeaveStockOrder = await _leaveStockOrderRepository.FindAsync(leaveStockOrderId, cancellationToken);
         if (originalLeaveStockOrder == null)
         {
-            throw new UserFriendlyException("出库单不存在!");
+            throw new BusinessException("出库单不存在!");
         }
         if (nameof(LeaveStockOrderStatusEnum.Finished) != originalLeaveStockOrder.Status)
         {
-            throw new UserFriendlyException($"出库单{originalLeaveStockOrder.Number}当前状态不允许冲销!");
+            throw new BusinessException($"出库单{originalLeaveStockOrder.Number}当前状态不允许冲销!");
         }
 
         // 2. 生成红冲出库单（委托工厂，含发号）
@@ -133,21 +133,21 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         // 3. 添加明细
         foreach (SkuInfoData item in skuInfos.Where(x => x.Qty != 0).ToList())
         {
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku == null)
             {
-                throw new UserFriendlyException($"产品Sku{item.SkuId}不存在!");
+                throw new BusinessException($"产品Sku{item.SkuId}不存在!");
             }
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu == null)
             {
-                throw new UserFriendlyException($"产品{sku.SpuId}不存在!");
+                throw new BusinessException($"产品{sku.SpuId}不存在!");
             }
             LeaveStockOrderItem? leaveStockOrderItem = originalLeaveStockOrder.LeaveStockOrderItems
                 .FirstOrDefault(x => x.SkuId == item.SkuId && x.WarehouseId == item.WarehouseId);
             if (leaveStockOrderItem == null)
             {
-                throw new UserFriendlyException("出库单项不存在!");
+                throw new BusinessException("出库单项不存在!");
             }
 
             decimal price = spu.PurchasePrice;
@@ -175,7 +175,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 }
                 if (remainingToReverse > 0)
                 {
-                    throw new UserFriendlyException("冲销数量超过原出库数量!");
+                    throw new BusinessException("冲销数量超过原出库数量!");
                 }
             }
             else
@@ -197,7 +197,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         List<LeaveStockBatch> batches = await _leaveStockBatchRepository.GetListByIdsAsync(batchIds, cancellationToken);
         if (batches.Count < batchIds.Count)
         {
-            throw new UserFriendlyException("出库批次不存在!");
+            throw new BusinessException("出库批次不存在!");
         }
 
         // 2. 校验抽仓 / 订购类型
@@ -205,7 +205,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         long customizedCount = batches.Count(x => x.LeaveStockPlanId == null);
         if (deductCount > 0 && customizedCount > 0)
         {
-            throw new UserFriendlyException("抽仓和订购类型不允许同时生成出库单!");
+            throw new BusinessException("抽仓和订购类型不允许同时生成出库单!");
         }
 
         // 3. 生成出库单（委托工厂）
@@ -224,13 +224,13 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             LeaveStockBatch? batch = batches.FirstOrDefault(x => x.Id == data.LeaveStockBatchId);
             if (batch == null)
             {
-                throw new UserFriendlyException($"出库批次{data.LeaveStockBatchId}不存在!");
+                throw new BusinessException($"出库批次{data.LeaveStockBatchId}不存在!");
             }
 
             // 3.2 校验批次状态
             if (nameof(LeaveStockBatchStatusEnum.Pending) != batch.Status)
             {
-                throw new UserFriendlyException($"出库批次{batch.Number}当前状态不允许生成出库单!");
+                throw new BusinessException($"出库批次{batch.Number}当前状态不允许生成出库单!");
             }
 
             // 3.3 遍历批次项添加出库单明细
@@ -240,19 +240,19 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 LeaveStockBatchItem? batchItem = batch.LeaveStockBatchItems.FirstOrDefault(x => x.Id == item.Id);
                 if (batchItem == null)
                 {
-                    throw new UserFriendlyException("出库批次项不存在!");
+                    throw new BusinessException("出库批次项不存在!");
                 }
 
                 // 3.3.2 查产品Sku、产品
-                Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+                Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
                 if (sku == null)
                 {
-                    throw new UserFriendlyException($"产品Sku{item.SkuId}不存在!");
+                    throw new BusinessException($"产品Sku{item.SkuId}不存在!");
                 }
-                Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+                Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
                 if (spu == null)
                 {
-                    throw new UserFriendlyException($"产品{sku.SpuId}不存在!");
+                    throw new BusinessException($"产品{sku.SpuId}不存在!");
                 }
 
                 decimal price = spu.PurchasePrice;
@@ -277,11 +277,11 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         LeaveStockBatch? batch = await _leaveStockBatchRepository.GetByNumberAsync(batchNumber, cancellationToken);
         if (batch == null)
         {
-            throw new UserFriendlyException($"出库批次{batchNumber}不存在!");
+            throw new BusinessException($"出库批次{batchNumber}不存在!");
         }
         if (nameof(LeaveStockBatchStatusEnum.Pending) != batch.Status)
         {
-            throw new UserFriendlyException($"出库批次{batchNumber}当前状态不允许生成出库单!");
+            throw new BusinessException($"出库批次{batchNumber}当前状态不允许生成出库单!");
         }
 
         // 2. 生成出库单（委托工厂）
@@ -297,15 +297,15 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         foreach (LeaveStockBatchItem item in batch.LeaveStockBatchItems)
         {
             // 3.1 查产品Sku、产品
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku == null)
             {
-                throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
+                throw new BusinessException($"产品Sku {item.SkuId}不存在!");
             }
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu == null)
             {
-                throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
+                throw new BusinessException($"产品 {sku.SpuId}不存在!");
             }
 
             decimal price = spu.PurchasePrice;
@@ -325,10 +325,10 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
     /// <inheritdoc />
     public async Task<LeaveStockOrder?> GenerateFromInventoryOrderAsync(long inventoryOrderId, long userId, string userName, CancellationToken cancellationToken = default)
     {
-        InventoryOrder? inventoryOrder = await _inventoryOrderRepository.FindAsync(inventoryOrderId, true, cancellationToken);
+        InventoryOrder? inventoryOrder = await _inventoryOrderRepository.FindAsync(inventoryOrderId, cancellationToken);
         if (inventoryOrder == null)
         {
-            throw new UserFriendlyException($"盘点单{inventoryOrderId}不存在!");
+            throw new BusinessException($"盘点单{inventoryOrderId}不存在!");
         }
 
         if (inventoryOrder.LossQty <= 0)
@@ -345,15 +345,15 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         foreach (InventoryOrderItem item in inventoryOrder.InventoryOrderItems.Where(x => x.LossQty > 0).ToList())
         {
             // 2.1 查产品Sku、产品
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku == null)
             {
-                throw new UserFriendlyException($"产品Sku{item.SkuId}不存在!");
+                throw new BusinessException($"产品Sku{item.SkuId}不存在!");
             }
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu == null)
             {
-                throw new UserFriendlyException($"产品{sku.SpuId}不存在!");
+                throw new BusinessException($"产品{sku.SpuId}不存在!");
             }
 
             decimal price = spu.PurchasePrice;
@@ -377,38 +377,38 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         RetailOrder? retailOrder = await _retailOrderRepository.GetByNumberAsync(retailOrderNumber, cancellationToken);
         if (retailOrder == null)
         {
-            throw new UserFriendlyException($"散镜订单{retailOrderNumber}不存在!");
+            throw new BusinessException($"散镜订单{retailOrderNumber}不存在!");
         }
 
         // 2. 查出库批次列表
         List<LeaveStockBatch> leaveStockBatches = await _leaveStockBatchRepository.GetListByRelationAsync(nameof(BusinessOrderTypeEnum.RetailOrder), retailOrder.Id, cancellationToken);
         if (leaveStockBatches.Count == 0)
         {
-            throw new UserFriendlyException($"散镜订单{retailOrderNumber}出库批次不存在!");
+            throw new BusinessException($"散镜订单{retailOrderNumber}出库批次不存在!");
         }
 
         // 3. 查散镜订单项
         RetailOrderItem? itemR = retailOrder.RetailOrderItems.FirstOrDefault(x => x.Id == retailOrderItemIdR);
         if (itemR == null)
         {
-            throw new UserFriendlyException($"散镜订单项{retailOrderItemIdR}不存在!");
+            throw new BusinessException($"散镜订单项{retailOrderItemIdR}不存在!");
         }
         RetailOrderItem? itemL = retailOrder.RetailOrderItems.FirstOrDefault(x => x.Id == retailOrderItemIdL);
         if (itemL == null)
         {
-            throw new UserFriendlyException($"散镜订单项{retailOrderItemIdL}不存在!");
+            throw new BusinessException($"散镜订单项{retailOrderItemIdL}不存在!");
         }
 
         // 4. 查产品
-        Spu? spuR = await _spuRepository.FindAsync(spuIdR, true, cancellationToken);
+        Spu? spuR = await _spuRepository.FindAsync(spuIdR, cancellationToken);
         if (spuR == null)
         {
-            throw new UserFriendlyException($"产品{spuIdR}不存在!");
+            throw new BusinessException($"产品{spuIdR}不存在!");
         }
-        Spu? spuL = await _spuRepository.FindAsync(spuIdL, true, cancellationToken);
+        Spu? spuL = await _spuRepository.FindAsync(spuIdL, cancellationToken);
         if (spuL == null)
         {
-            throw new UserFriendlyException($"产品{spuIdL}不存在!");
+            throw new BusinessException($"产品{spuIdL}不存在!");
         }
 
         List<LeaveStockOrder> list = new List<LeaveStockOrder>();
@@ -433,7 +433,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 Sku? skuR = await _skuRepository.GetByAttributesSignatureAsync(signatureR, cancellationToken);
                 if (skuR == null)
                 {
-                    throw new UserFriendlyException($"产品{spuR.Code}产品Sku {SkuAttributeUtils.ToText(skuAttributesR)} 不存在!");
+                    throw new BusinessException($"产品{spuR.Code}产品Sku {SkuAttributeUtils.ToText(skuAttributesR)} 不存在!");
                 }
                 decimal priceR = spuR.PurchasePrice;
                 if (skuR.PurchasePrice != null)
@@ -453,7 +453,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 Sku? skuL = await _skuRepository.GetByAttributesSignatureAsync(signatureL, cancellationToken);
                 if (skuL == null)
                 {
-                    throw new UserFriendlyException($"产品{spuL.Code}产品Sku {SkuAttributeUtils.ToText(skuAttributesL)} 不存在!");
+                    throw new BusinessException($"产品{spuL.Code}产品Sku {SkuAttributeUtils.ToText(skuAttributesL)} 不存在!");
                 }
                 decimal priceL = spuL.PurchasePrice;
                 if (skuL.PurchasePrice != null)
@@ -474,10 +474,10 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
     public async Task<LeaveStockOrder?> UpdateReversalQtyAsync(long reversalLeaveStockOrderId, CancellationToken cancellationToken = default)
     {
         // 1. 查红冲出库单
-        LeaveStockOrder? reversalLeaveStockOrder = await _leaveStockOrderRepository.FindAsync(reversalLeaveStockOrderId, true, cancellationToken);
+        LeaveStockOrder? reversalLeaveStockOrder = await _leaveStockOrderRepository.FindAsync(reversalLeaveStockOrderId, cancellationToken);
         if (reversalLeaveStockOrder == null)
         {
-            throw new UserFriendlyException($"出库单{reversalLeaveStockOrderId}不存在!");
+            throw new BusinessException($"出库单{reversalLeaveStockOrderId}不存在!");
         }
         if (reversalLeaveStockOrder.OriginalId == null)
         {
@@ -485,10 +485,10 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         }
 
         // 2. 查原出库单
-        LeaveStockOrder? model = await _leaveStockOrderRepository.FindAsync(reversalLeaveStockOrder.OriginalId.Value, true, cancellationToken);
+        LeaveStockOrder? model = await _leaveStockOrderRepository.FindAsync(reversalLeaveStockOrder.OriginalId.Value, cancellationToken);
         if (model == null)
         {
-            throw new UserFriendlyException("原出库单不存在!");
+            throw new BusinessException("原出库单不存在!");
         }
 
         // 3. 累加冲销数量
@@ -496,7 +496,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         {
             if (item.OriginalId == null)
             {
-                throw new UserFriendlyException($"出库单项{item.Id}不存在原出库单项Id!");
+                throw new BusinessException($"出库单项{item.Id}不存在原出库单项Id!");
             }
             model.UpdateReversalQty(item.OriginalId.Value, Math.Abs(item.Qty));
         }

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.OperationLogs.Queries;
 using Snow.Application.Dtos;
-using Snow.Authorization;
+using MXERP.Web.Filters;
 using Snow.Messaging;
 
 namespace MXERP.Web.Controllers;

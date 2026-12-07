@@ -1,3 +1,5 @@
+using UAParser;
+
 namespace MXERP.Web.Loggings;
 
 /// <summary>
@@ -5,35 +7,7 @@ namespace MXERP.Web.Loggings;
 /// </summary>
 internal static class UserAgentHelper
 {
-    private static readonly string[][] BrowserTokens =
-    [
-        ["MicroMessenger", "WeChat"],
-        ["Edg/", "Microsoft Edge"],
-        ["OPR/", "Opera"],
-        ["Firefox/", "Firefox"],
-        ["Chrome/", "Chrome"],
-        ["Safari/", "Safari"],
-        ["MSIE ", "Internet Explorer"],
-        ["Trident/", "Internet Explorer"],
-        ["PostmanRuntime", "Postman Runtime"],
-        ["python-requests", "Python Requests"],
-        ["okhttp", "okhttp"],
-        ["curl/", "curl"],
-    ];
-
-    private static readonly string[][] OperatingSystemTokens =
-    [
-        ["Windows NT 10.0", "Windows 10"],
-        ["Windows NT 6.3", "Windows 8.1"],
-        ["Windows NT 6.2", "Windows 8"],
-        ["Windows NT 6.1", "Windows 7"],
-        ["Windows", "Windows"],
-        ["Android", "Android"],
-        ["iPhone", "iOS"],
-        ["iPad", "iOS"],
-        ["Mac OS X", "macOS"],
-        ["Linux", "Linux"],
-    ];
+    private static readonly Parser Parser = Parser.GetDefault();
 
     /// <summary>
     /// 解析浏览器与操作系统名称
@@ -47,19 +21,14 @@ internal static class UserAgentHelper
             return (null, null);
         }
 
-        return (Resolve(userAgent, BrowserTokens), Resolve(userAgent, OperatingSystemTokens));
+        ClientInfo client = Parser.Parse(userAgent);
+        return (Normalize(client.UA.Family), Normalize(client.OS.Family));
     }
 
-    private static string? Resolve(string userAgent, string[][] tokens)
+    private static string? Normalize(string? value)
     {
-        foreach (string[] token in tokens)
-        {
-            if (userAgent.Contains(token[0], StringComparison.OrdinalIgnoreCase))
-            {
-                return token[1];
-            }
-        }
-
-        return null;
+        return string.IsNullOrWhiteSpace(value) || string.Equals(value, "Other", StringComparison.OrdinalIgnoreCase)
+            ? null
+            : value;
     }
 }

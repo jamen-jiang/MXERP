@@ -5,11 +5,11 @@ using MXERP;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // 装配启动模块及其全部依赖, 并立即执行服务注册阶段
-await builder.AddApplicationAsync<MXERPModule>();
+builder.AddApplication<MXERPModule>();
 
 WebApplication app = builder.Build();
 
 // 驱动模块生命周期(必须 Build 之后、Run 之前调用一次)
-await app.InitializeApplicationAsync();
+app.InitializeApplication();
 
 await app.RunAsync();

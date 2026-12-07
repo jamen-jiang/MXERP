@@ -68,7 +68,6 @@ public sealed class EndProductStockActionLogStatisticsController : ApiController
     public async Task<IActionResult> ExportFixedEndProductStockActionLogStatistics([FromBody] ExportFixedEndProductStockActionLogStatisticsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

@@ -27,5 +27,7 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
             .WithOne()
             .HasForeignKey(x => x.PostId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.PostRoles).AutoInclude();
     }
 }

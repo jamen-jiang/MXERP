@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.LeaveStockOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.LeaveStockOrders.Commands;
 
@@ -57,8 +57,8 @@ public sealed class CancelLeaveStockOrderCommandHandler : ICommandHandler<Cancel
     [DistributedLock(EntityConst.LeaveStockOrder, "command.Id")]
     public async Task HandleAsync(CancelLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
-        LeaveStockOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"出库单{command.Id}不存在!");
+        LeaveStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"出库单{command.Id}不存在!");
 
         model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
 

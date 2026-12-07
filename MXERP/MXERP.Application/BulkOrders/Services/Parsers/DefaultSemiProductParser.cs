@@ -16,7 +16,7 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 /// <para>特征: 第 1 行 Customer / 第 2 行 Order # / 第 3 行 Order ref。只处理第一个可见 sheet。从第 10 行起逐行读 RL/R/L 数量, 按 salesSpuCode 分组, 每个 SPU 生成一条明细。</para>
 /// <para>仓储方法为异步, 解析入口沿用 Java 侧同步签名, 内部用 Await 阻塞等待。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class DefaultSemiProductParser
 {
     /// <summary>
@@ -65,7 +65,7 @@ public sealed class DefaultSemiProductParser
         }
         catch (Exception ex)
         {
-            throw new UserFriendlyException("文件" + filename + "工作表" + sheet.Name + ":" + ex.Message);
+            throw new BusinessException("文件" + filename + "工作表" + sheet.Name + ":" + ex.Message);
         }
     }
 
@@ -119,20 +119,20 @@ public sealed class DefaultSemiProductParser
         string customerCode = sheet.Cell(1, 2);
         if (string.IsNullOrWhiteSpace(customerCode))
         {
-            throw new UserFriendlyException("Customer不允许为空!");
+            throw new BusinessException("Customer不允许为空!");
         }
 
         string innerOrderNumber = sheet.Cell(2, 2);
         if (string.IsNullOrWhiteSpace(innerOrderNumber))
         {
-            throw new UserFriendlyException("Order #不允许为空!");
+            throw new BusinessException("Order #不允许为空!");
         }
 
         // ===== 客户 → store =====
         Store? store = Await(_storeRepository.GetByCodeAsync(customerCode));
         if (store is null)
         {
-            throw new UserFriendlyException("门店" + customerCode + "不存在!");
+            throw new BusinessException("门店" + customerCode + "不存在!");
         }
 
         long storeId = store.Id;
@@ -150,7 +150,7 @@ public sealed class DefaultSemiProductParser
             SalesSpu? salesSpu = Await(_salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.SemiProduct), companyId, salesSpuCode));
             if (salesSpu is null)
             {
-                throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
+                throw new BusinessException("销售产品" + salesSpuCode + "不存在!");
             }
 
             // ===== 逐行展开 RL / R / L 三种 SKU =====
@@ -229,7 +229,7 @@ public sealed class DefaultSemiProductParser
         SalesSku? salesSku = Await(_salesSkuRepository.GetByAttributesSignatureAsync(signature));
         if (salesSku is null)
         {
-            throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
+            throw new BusinessException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
         }
 
         return new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty);

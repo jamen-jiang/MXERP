@@ -7,7 +7,7 @@ namespace MXERP.Domain.PurchaseBatches;
 /// <summary>
 /// 采购批次工厂
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PurchaseBatchFactory : IPurchaseBatchFactory
 {
     /// <summary>

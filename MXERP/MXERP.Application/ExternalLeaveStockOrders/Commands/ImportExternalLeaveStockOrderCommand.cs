@@ -223,21 +223,21 @@ public sealed class ImportExternalLeaveStockOrderCommandHandler : ICommandHandle
     public async Task HandleAsync(ImportExternalLeaveStockOrderCommand command, CancellationToken cancellationToken = default)
     {
         Store store = await _storeRepository.GetByCodeAsync(command.StoreCode, cancellationToken)
-            ?? throw new UserFriendlyException("门店" + command.StoreCode + "不存在!");
+            ?? throw new BusinessException("门店" + command.StoreCode + "不存在!");
 
         SalesSpu salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(
                 command.ProductType,
                 store.CompanyId,
                 command.SalesSpuCode,
                 cancellationToken)
-            ?? throw new UserFriendlyException("销售产品" + command.SalesSpuCode + "不存在!");
+            ?? throw new BusinessException("销售产品" + command.SalesSpuCode + "不存在!");
 
         SalesSpu detailed = await _salesSpuRepository.GetWithDetailsAsync(salesSpu.Id, cancellationToken) ?? salesSpu;
 
         SalesSpuAssignItem firstAssignItem = detailed.SalesSpuAssignItems
             .OrderBy(x => x.Sequence)
             .FirstOrDefault()
-            ?? throw new UserFriendlyException("销售产品" + command.SalesSpuCode + "未分配产品!");
+            ?? throw new BusinessException("销售产品" + command.SalesSpuCode + "未分配产品!");
 
         ExternalLeaveStockOrder model = await _factory.CreateAsync(
             command.ProductType,

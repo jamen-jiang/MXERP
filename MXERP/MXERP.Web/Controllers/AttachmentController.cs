@@ -42,7 +42,7 @@ public sealed class AttachmentController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件接收异常");
+            throw new BusinessException("文件接收异常");
         }
 
         await using Stream stream = file.OpenReadStream();

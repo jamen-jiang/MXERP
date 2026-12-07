@@ -46,5 +46,7 @@ public sealed class PurchaseRequisitionOrderConfiguration : IEntityTypeConfigura
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_PurchaseRequisitionOrder_DepartmentId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_PurchaseRequisitionOrder_CompanyId");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_PurchaseRequisitionOrder_Status");
+
+        builder.Navigation(x => x.PurchaseRequisitionOrderItems).AutoInclude();
     }
 }

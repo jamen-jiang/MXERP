@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.SalesSpus;

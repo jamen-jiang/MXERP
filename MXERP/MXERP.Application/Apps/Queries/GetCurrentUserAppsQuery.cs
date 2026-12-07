@@ -2,7 +2,7 @@ using MXERP.Application.Security;
 using MXERP.Domain.Apps;
 using MXERP.Domain.Users;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.Apps.Queries;
 

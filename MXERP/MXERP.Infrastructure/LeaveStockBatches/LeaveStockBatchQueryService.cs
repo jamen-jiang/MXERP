@@ -27,7 +27,7 @@ namespace MXERP.Infrastructure.LeaveStockBatches;
 /// <summary>
 /// 出库批次查询服务实现: 对齐 Java 侧 LeaveStockBatchQueryServiceImpl + 三个 QueryMapper 的语义
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 {
     private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
@@ -113,7 +113,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         LeaveStockBatchRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new UserFriendlyException("出库批次不存在!");
+            throw new BusinessException("出库批次不存在!");
         }
 
         LeaveStockBatchDto dto = ToDto(row);
@@ -128,7 +128,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         LeaveStockBatchRow? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Number == number, cancellationToken);
         if (row is null)
         {
-            throw new UserFriendlyException("出库批次不存在!");
+            throw new BusinessException("出库批次不存在!");
         }
 
         LeaveStockBatchDto dto = ToDto(row);
@@ -224,7 +224,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 
         if (list.Count == 0)
         {
-            throw new UserFriendlyException("出库批次不存在!");
+            throw new BusinessException("出库批次不存在!");
         }
 
         await FillDetailsAsync(list, cancellationToken);
@@ -248,7 +248,7 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 
         if (rows.Count == 0)
         {
-            throw new UserFriendlyException("出库批次不存在!");
+            throw new BusinessException("出库批次不存在!");
         }
 
         return rows.Select(ToBillDto).ToList();

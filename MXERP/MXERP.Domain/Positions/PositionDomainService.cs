@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Positions;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PositionDomainService : IPositionDomainService
 {
     private readonly PositionFactory _factory;
@@ -23,10 +23,10 @@ public class PositionDomainService : IPositionDomainService
     /// <inheritdoc />
     public async Task<Position> ModifyAsync(long id, string? category, string code, string name, string? shortName, string? endProductCode, string? semiProductCode, int? sort, string? remark, CancellationToken cancellationToken = default)
     {
-        Position? model = await _repository.FindAsync(id, true, cancellationToken);
+        Position? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("仓位不存在!");
+            throw new BusinessException("仓位不存在!");
         }
 
         await ModifyAsync(model, category, code, name, shortName, endProductCode, semiProductCode, sort, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class PositionDomainService : IPositionDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, position.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"仓位代码{code}已存在!");
+            throw new BusinessException($"仓位代码{code}已存在!");
         }
 
         position.Modify(category, code, name, shortName, endProductCode, semiProductCode, sort, remark);

@@ -48,7 +48,7 @@ public sealed class RemoveAttributeCommandHandler : ICommandHandler<RemoveAttrib
     public async Task HandleAsync(RemoveAttributeCommand command, CancellationToken cancellationToken = default)
     {
         AttributeEntity model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException("属性" + command.Id + "不存在!");
+            ?? throw new BusinessException("属性" + command.Id + "不存在!");
 
         // 软删除: DeleteAsync 只 DbSet.Remove, 不触发领域对象的 Delete(), 所以走 Update
         model.Delete();

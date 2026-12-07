@@ -25,7 +25,7 @@ namespace MXERP.Infrastructure.BulkOrders;
 /// <summary>
 /// 批量订单查询服务实现: 对齐 Java 侧 BulkOrderQueryServiceImpl + BulkOrderQueryMapper.xml / BulkOrderItemQueryMapper.xml / BulkOrderItemSalesSkuQueryMapper.xml
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class BulkOrderQueryService : IBulkOrderQueryService
 {
     /// <summary>
@@ -118,7 +118,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
         BulkOrderRow? row = await orderQueryable.FirstOrDefaultAsync(x => x.BulkOrder.Id == id, cancellationToken);
         if (row is null)
         {
-            throw new UserFriendlyException("批量订单不存在!");
+            throw new BusinessException("批量订单不存在!");
         }
 
         BulkOrderDto dto = ToDto(row);

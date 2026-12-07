@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Diameters;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class DiameterDomainService : IDiameterDomainService
 {
     private readonly DiameterFactory _factory;
@@ -25,13 +25,13 @@ public class DiameterDomainService : IDiameterDomainService
     {
         if (await _repository.IsExistByColorExcludeIdAsync(color, id, cancellationToken))
         {
-            throw new UserFriendlyException($"颜色{color}已存在!");
+            throw new BusinessException($"颜色{color}已存在!");
         }
 
-        Diameter? model = await _repository.FindAsync(id, true, cancellationToken);
+        Diameter? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("直径不存在!");
+            throw new BusinessException("直径不存在!");
         }
 
         model.Modify(color, remark);
@@ -41,10 +41,10 @@ public class DiameterDomainService : IDiameterDomainService
     /// <inheritdoc />
     public async Task<MarkDefaultResult> MarkDefaultAsync(long id, CancellationToken cancellationToken = default)
     {
-        Diameter? model = await _repository.FindAsync(id, true, cancellationToken);
+        Diameter? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("直径不存在!");
+            throw new BusinessException("直径不存在!");
         }
 
         Diameter? currentDefault = await _repository.GetDefaultAsync(cancellationToken);

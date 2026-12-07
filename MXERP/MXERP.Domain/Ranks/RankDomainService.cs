@@ -6,7 +6,7 @@ namespace MXERP.Domain.Ranks;
 /// <summary>
 /// 职级领域服务(对应 Java RankDomainService): 负责层级编排
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class RankDomainService : IRankDomainService
 {
     private readonly IRankRepository _repository;
@@ -25,7 +25,7 @@ public class RankDomainService : IRankDomainService
     {
         if (await _repository.IsExistAsync(name, parentId, null, cancellationToken))
         {
-            throw new UserFriendlyException($"同级职级名称{name}已存在!");
+            throw new BusinessException($"同级职级名称{name}已存在!");
         }
 
         string? level = await GetLevelAsync(parentId, cancellationToken);
@@ -38,10 +38,10 @@ public class RankDomainService : IRankDomainService
     /// <inheritdoc />
     public async Task<RankGenerateResult> ModifyAsync(long id, long? parentId, string name, int? sort, string? remark, CancellationToken cancellationToken = default)
     {
-        Rank? model = await _repository.FindAsync(id, true, cancellationToken);
+        Rank? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("职级不存在!");
+            throw new BusinessException("职级不存在!");
         }
 
         await ModifyAsync(model, parentId, name, sort, remark, cancellationToken);
@@ -55,7 +55,7 @@ public class RankDomainService : IRankDomainService
     {
         if (await _repository.IsExistAsync(name, parentId, rank.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"同级职级名称{name}已存在!");
+            throw new BusinessException($"同级职级名称{name}已存在!");
         }
 
         string? level = await GetLevelAsync(parentId, cancellationToken);
@@ -87,10 +87,10 @@ public class RankDomainService : IRankDomainService
             return null;
         }
 
-        Rank? parent = await _repository.FindAsync(parentId.Value, true, cancellationToken);
+        Rank? parent = await _repository.FindAsync(parentId.Value, cancellationToken);
         if (parent is null)
         {
-            throw new UserFriendlyException($"父职级不存在: {parentId}");
+            throw new BusinessException($"父职级不存在: {parentId}");
         }
 
         if (parent.Level.IsNullOrWhiteSpace())

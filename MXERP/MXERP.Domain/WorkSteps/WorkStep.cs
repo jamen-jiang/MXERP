@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.WorkSteps;
@@ -52,12 +52,12 @@ public class WorkStep : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("工作步骤代码不能为空");
+            throw new BusinessException("工作步骤代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("工作步骤名称不能为空");
+            throw new BusinessException("工作步骤名称不能为空");
         }
 
         DepartmentId = departmentId;
@@ -78,7 +78,7 @@ public class WorkStep : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("工作步骤名称不能为空");
+            throw new BusinessException("工作步骤名称不能为空");
         }
 
         DepartmentId = departmentId;

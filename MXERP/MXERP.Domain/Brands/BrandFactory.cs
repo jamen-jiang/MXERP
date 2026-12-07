@@ -6,7 +6,7 @@ namespace MXERP.Domain.Brands;
 /// <summary>
 /// 品牌工厂(对应 Java 的 BrandFactory): 负责创建前的代码唯一性校验
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class BrandFactory : IBrandFactory
 {
     private readonly IBrandRepository _repository;
@@ -25,7 +25,7 @@ public class BrandFactory : IBrandFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"品牌代码{code}已存在!");
+            throw new BusinessException($"品牌代码{code}已存在!");
         }
 
         return new Brand(code, name, remark);

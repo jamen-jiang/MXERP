@@ -12,7 +12,7 @@ namespace MXERP.Application.Warehouses.Services;
 /// <summary>
 /// 仓库服务: 只负责 Excel 导入的逐行编排, 与 Java 侧 WarehouseService 一一对应
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class WarehouseService
 {
     /// <summary>

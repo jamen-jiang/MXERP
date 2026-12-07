@@ -119,7 +119,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
+            throw new BusinessException("Excel 生成失败: " + exception.Message);
         }
     }
 

@@ -140,7 +140,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException($"导出产品用量明细失败: {exception.Message}");
+            throw new BusinessException($"导出产品用量明细失败: {exception.Message}");
         }
     }
 

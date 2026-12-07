@@ -1,6 +1,5 @@
 using MXERP.Domain.Common.Enums;
 using Snow.Domain.Entities;
-using Snow.Domain.Entities.Auditing;
 
 namespace MXERP.Domain.LeaveStockOrders;
 
@@ -9,38 +8,6 @@ namespace MXERP.Domain.LeaveStockOrders;
 /// </summary>
 public class LeaveStockOrderItem : DeletionAuditedEntity
 {
-    /// <summary>
-    /// 供 EF 使用的无参构造器
-    /// </summary>
-    protected LeaveStockOrderItem()
-    {
-        _leaveStockOrderRelations = new List<LeaveStockOrderRelation>();
-    }
-
-    /// <summary>
-    /// 业务构造器
-    /// </summary>
-    /// <param name="originalId">原出库单项Id（可空）</param>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="skuId">产品SkuId</param>
-    /// <param name="warehouseId">仓库Id</param>
-    /// <param name="qty">数量</param>
-    /// <param name="price">价格</param>
-    /// <param name="skuAttributes">Sku 属性值（可空）</param>
-    /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal LeaveStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
-        : this()
-    {
-        OriginalId = originalId;
-        SpuId = spuId;
-        SkuId = skuId;
-        WarehouseId = warehouseId;
-        Qty = qty;
-        Price = price;
-        SkuAttributes = skuAttributes;
-        OtherAttributes = otherAttributes;
-    }
-
     /// <summary>
     /// 出库单Id
     /// </summary>
@@ -94,14 +61,45 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 出库单项关联列表
     /// </summary>
-    private readonly List<LeaveStockOrderRelation> _leaveStockOrderRelations;
+    public IReadOnlyCollection<LeaveStockOrderRelation> LeaveStockOrderRelations
+    {
+        get { return _leaveStockOrderRelations.AsReadOnly(); }
+    }
 
     /// <summary>
     /// 出库单项关联列表
     /// </summary>
-    public IReadOnlyCollection<LeaveStockOrderRelation> LeaveStockOrderRelations
+    private readonly List<LeaveStockOrderRelation> _leaveStockOrderRelations;
+    /// <summary>
+    /// 供 EF 使用的无参构造器
+    /// </summary>
+    protected LeaveStockOrderItem()
     {
-        get { return _leaveStockOrderRelations.AsReadOnly(); }
+        _leaveStockOrderRelations = new List<LeaveStockOrderRelation>();
+    }
+
+    /// <summary>
+    /// 业务构造器
+    /// </summary>
+    /// <param name="originalId">原出库单项Id（可空）</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="skuId">产品SkuId</param>
+    /// <param name="warehouseId">仓库Id</param>
+    /// <param name="qty">数量</param>
+    /// <param name="price">价格</param>
+    /// <param name="skuAttributes">Sku 属性值（可空）</param>
+    /// <param name="otherAttributes">非关键属性值（可空）</param>
+    internal LeaveStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+        : this()
+    {
+        OriginalId = originalId;
+        SpuId = spuId;
+        SkuId = skuId;
+        WarehouseId = warehouseId;
+        Qty = qty;
+        Price = price;
+        SkuAttributes = skuAttributes;
+        OtherAttributes = otherAttributes;
     }
 
     /// <summary>

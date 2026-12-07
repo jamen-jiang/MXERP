@@ -61,7 +61,7 @@ public sealed class BasicController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不允许为空!");
+            throw new BusinessException("文件不允许为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
@@ -81,9 +81,8 @@ public sealed class BasicController : ApiControllerBase
     public async Task<IActionResult> ExportRangeExcel([FromBody] ExportRangeExcelQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -96,8 +95,7 @@ public sealed class BasicController : ApiControllerBase
     public async Task<IActionResult> ExportRangeTemplate([FromBody] ExportRangeTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

@@ -52,7 +52,7 @@ public sealed class GetSpuBrandByIdQueryHandler : IQueryHandler<GetSpuBrandByIdQ
         SpuBrandDto? response = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (response is null)
         {
-            throw new UserFriendlyException("品牌不存在!");
+            throw new BusinessException("品牌不存在!");
         }
 
         return response;

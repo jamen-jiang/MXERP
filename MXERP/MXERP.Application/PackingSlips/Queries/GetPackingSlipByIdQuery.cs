@@ -51,6 +51,6 @@ public sealed class GetPackingSlipByIdQueryHandler : IQueryHandler<GetPackingSli
     {
         PackingSlipDto? model = await _packingSlipQueryService.GetByIdAsync(query.Id, cancellationToken);
 
-        return model ?? throw new UserFriendlyException("装箱单不存在!");
+        return model ?? throw new BusinessException("装箱单不存在!");
     }
 }

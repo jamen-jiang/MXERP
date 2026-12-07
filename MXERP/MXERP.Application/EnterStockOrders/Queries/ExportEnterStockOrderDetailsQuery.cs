@@ -85,7 +85,7 @@ public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<Exp
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException($"导出入库单明细失败: {exception.Message}");
+            throw new BusinessException($"导出入库单明细失败: {exception.Message}");
         }
     }
 }

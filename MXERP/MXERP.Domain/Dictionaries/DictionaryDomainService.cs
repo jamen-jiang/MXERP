@@ -6,7 +6,7 @@ namespace MXERP.Domain.Dictionaries;
 /// <summary>
 /// 字典领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class DictionaryDomainService : IDictionaryDomainService
 {
     private readonly DictionaryFactory _factory;
@@ -26,10 +26,10 @@ public class DictionaryDomainService : IDictionaryDomainService
     /// <inheritdoc />
     public async Task<Dictionary> ModifyAsync(long id, string category, string name, string? remark, CancellationToken cancellationToken = default)
     {
-        Dictionary? model = await _repository.FindAsync(id, true, cancellationToken);
+        Dictionary? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("字典不存在!");
+            throw new BusinessException("字典不存在!");
         }
 
         await ModifyAsync(model, category, name, remark, cancellationToken);
@@ -74,12 +74,12 @@ public class DictionaryDomainService : IDictionaryDomainService
     {
         if (await _repository.IsExistByCategoryExcludeIdAsync(category, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"字典类型{category}已存在!");
+            throw new BusinessException($"字典类型{category}已存在!");
         }
 
         if (await _repository.IsExistByNameExcludeIdAsync(name, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"字典类型名称{name}已存在!");
+            throw new BusinessException($"字典类型名称{name}已存在!");
         }
 
         model.Modify(category, name, remark);

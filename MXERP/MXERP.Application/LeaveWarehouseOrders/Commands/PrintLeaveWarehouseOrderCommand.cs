@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.LeaveWarehouseOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Commands;
 
@@ -54,8 +54,8 @@ public sealed class PrintLeaveWarehouseOrderCommandHandler : ICommandHandler<Pri
     [DistributedLock(EntityConst.LeaveWarehouseOrder, "command.Id")]
     public async Task HandleAsync(PrintLeaveWarehouseOrderCommand command, CancellationToken cancellationToken = default)
     {
-        LeaveWarehouseOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"出仓单:{command.Id}不存在!");
+        LeaveWarehouseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"出仓单:{command.Id}不存在!");
 
         model.Print(_currentUser.GetId(), _currentUser.Name ?? string.Empty);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

@@ -68,7 +68,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要自动分配的批量订单项");
+            throw new BusinessException("请选择要自动分配的批量订单项");
         }
 
         foreach (long id in ids)
@@ -87,7 +87,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要全订购的批量订单项");
+            throw new BusinessException("请选择要全订购的批量订单项");
         }
 
         foreach (long id in ids)
@@ -117,7 +117,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要确认的批量订单项");
+            throw new BusinessException("请选择要确认的批量订单项");
         }
 
         foreach (long id in ids)
@@ -136,7 +136,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消确认的批量订单项");
+            throw new BusinessException("请选择要取消确认的批量订单项");
         }
 
         foreach (long id in ids)
@@ -164,8 +164,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     public async Task<IActionResult> ExportDetail([FromBody] ExportBulkOrderItemDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>

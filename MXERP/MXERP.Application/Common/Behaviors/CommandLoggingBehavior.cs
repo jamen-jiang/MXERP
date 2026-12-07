@@ -7,7 +7,7 @@ using MXERP.Application.CommandLogs.Commands;
 using MXERP.Application.Common.Commands;
 using Snow.Hangfire;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.Common.Behaviors;
 

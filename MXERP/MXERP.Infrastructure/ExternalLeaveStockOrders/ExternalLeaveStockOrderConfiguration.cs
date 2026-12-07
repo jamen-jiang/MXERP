@@ -67,5 +67,7 @@ public sealed class ExternalLeaveStockOrderConfiguration : IEntityTypeConfigurat
         builder.HasIndex(x => x.SalesSpuCode).HasDatabaseName("IX_ExternalLeaveStockOrder_SalesSpuCode");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_ExternalLeaveStockOrder_SpuId");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_ExternalLeaveStockOrder_Status");
+
+        builder.Navigation(x => x.ExternalLeaveStockOrderTrackings).AutoInclude();
     }
 }

@@ -1,6 +1,6 @@
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.SerialNumbers;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Common.Aggregates;
@@ -45,7 +45,7 @@ public abstract class OrderAggregateRoot : AuditedAggregateRoot
     {
         if (!string.IsNullOrWhiteSpace(Number))
         {
-            throw new UserFriendlyException("已分配单号，不能重复分配!");
+            throw new BusinessException("已分配单号，不能重复分配!");
         }
 
         Number = number;

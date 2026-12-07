@@ -19,7 +19,7 @@ using Snow.Exceptions;
 using Snow.Hangfire;
 using Snow.Messaging;
 using Snow.Security.Claims;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Web.Loggings;
 
@@ -175,7 +175,7 @@ internal static class RequestLogHelper
         User? user = await userRepository.GetByUserNameAsync(UserConst.ZidongjiedanUsername, CancellationToken.None);
         if (user is null)
         {
-            throw new UserFriendlyException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
+            throw new BusinessException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
         }
 
         ICurrentPrincipalAccessor principalAccessor = httpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>();

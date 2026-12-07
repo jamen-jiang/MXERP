@@ -128,7 +128,7 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException($"导出出库批次明细失败: {exception.Message}");
+            throw new BusinessException($"导出出库批次明细失败: {exception.Message}");
         }
     }
 

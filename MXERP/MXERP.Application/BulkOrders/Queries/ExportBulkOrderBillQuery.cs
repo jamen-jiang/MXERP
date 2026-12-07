@@ -107,12 +107,12 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         BulkOrderDto? model = await _bulkOrderQueryService.GetByIdOrNumberAsync(new GetBulkOrderByIdOrNumberQuery(query.Id), cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("批量订单不存在!");
+            throw new BusinessException("批量订单不存在!");
         }
 
         if (model.IsAssign == false)
         {
-            throw new UserFriendlyException("批量订单未分配不支持打印捡料单!");
+            throw new BusinessException("批量订单未分配不支持打印捡料单!");
         }
 
         List<DiameterDto> diameters = await _diameterQueryService.GetListAsync(cancellationToken);
@@ -132,7 +132,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
 
         if (stream is null || stream.Length == 0)
         {
-            throw new UserFriendlyException("捡料单生成失败!");
+            throw new BusinessException("捡料单生成失败!");
         }
 
         string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -206,13 +206,13 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品不存在!");
+                throw new BusinessException("产品不存在!");
             }
 
             WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(warehouseId, cancellationToken);
             if (warehouse is null)
             {
-                throw new UserFriendlyException("仓库不存在!");
+                throw new BusinessException("仓库不存在!");
             }
 
             List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);
@@ -419,13 +419,13 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品不存在!");
+                throw new BusinessException("产品不存在!");
             }
 
             WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(warehouseId, cancellationToken);
             if (warehouse is null)
             {
-                throw new UserFriendlyException("仓库不存在!");
+                throw new BusinessException("仓库不存在!");
             }
 
             List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);

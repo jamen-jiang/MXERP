@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Units;
@@ -43,12 +43,12 @@ public class Unit : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("单位代码不能为空");
+            throw new BusinessException("单位代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("单位名称不能为空");
+            throw new BusinessException("单位名称不能为空");
         }
 
         Code = code.Trim();
@@ -67,7 +67,7 @@ public class Unit : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("单位名称不能为空");
+            throw new BusinessException("单位名称不能为空");
         }
 
         Name = name.Trim();

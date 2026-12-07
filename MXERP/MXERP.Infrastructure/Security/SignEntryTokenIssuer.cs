@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.Security;
 /// <para>有效性是白名单模型: 会话存在才算登录, 登出即删会话, 令牌立刻失效(不搞刷新令牌, 过期就重新登录)。</para>
 /// <para>密码校验是明文比对: 历史库与 Java 侧都存明文, 不做摘要。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SignEntryTokenIssuer : ISignEntryTokenIssuer
 {
     /// <summary>
@@ -56,7 +56,7 @@ public class SignEntryTokenIssuer : ISignEntryTokenIssuer
         // 账号不存在与密码错误用同一句提示, 避免被用来枚举账号(对齐 Java)
         if (user is null || !string.Equals(password, user.Password, StringComparison.Ordinal))
         {
-            throw new UserFriendlyException("账号或密码错误");
+            throw new BusinessException("账号或密码错误");
         }
 
         return await IssueTokensAsync(user, cancellationToken);

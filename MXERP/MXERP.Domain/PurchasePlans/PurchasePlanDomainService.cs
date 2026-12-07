@@ -8,7 +8,7 @@ namespace MXERP.Domain.PurchasePlans;
 /// <summary>
 /// 采购计划领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PurchasePlanDomainService : IPurchasePlanDomainService
 {
     /// <summary>
@@ -55,16 +55,16 @@ public class PurchasePlanDomainService : IPurchasePlanDomainService
 
         foreach (PurchasePlanItemData item in target)
         {
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku is null)
             {
-                throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
+                throw new BusinessException("产品Sku " + item.SkuId + "不存在!");
             }
 
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品 " + sku.SpuId + "不存在!");
+                throw new BusinessException("产品 " + sku.SpuId + "不存在!");
             }
 
             ItemKey key = new ItemKey(item.SkuId, item.WarehouseId);

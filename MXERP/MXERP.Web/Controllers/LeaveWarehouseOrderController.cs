@@ -125,7 +125,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的出仓单");
+            throw new BusinessException("请选择要删除的出仓单");
         }
         foreach (long id in ids)
         {
@@ -146,7 +146,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要修改的出仓单");
+            throw new BusinessException("请选择要修改的出仓单");
         }
         foreach (long id in ids)
         {
@@ -169,8 +169,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
             await _commandBus.SendAsync(new PrintLeaveWarehouseOrderCommand(id));
         }
         FileDto file = await _queryBus.QueryAsync(new ExportLeaveWarehouseOrderBillQuery(ids.ToList()));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -185,8 +184,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     public async Task<IActionResult> ExportStatementBill([FromQuery] string month, [FromQuery] long companyId)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportStatementBillQuery(month, companyId, null));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -200,8 +198,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     public async Task<IActionResult> ExportInvoiceBill([FromBody] long[] ids)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportInvoiceBillQuery(ids.ToList(), null));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -215,8 +212,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     public async Task<IActionResult> ExportInvoiceBillExcelReport([FromBody] ExportInvoiceBillExcelQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -230,7 +226,6 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     public async Task<IActionResult> ExportStatementBillExcelReport([FromBody] ExportStatementBillExcelQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Processes;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -12,15 +12,16 @@ namespace MXERP.Infrastructure.Processes;
 /// <summary>
 /// 工序仓储实现
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class ProcessRepository : EfCoreRepository<MXERPDbContext, Process>, IProcessRepository
+[ScopedService]
+public class ProcessRepository : EfRepository<MXERPDbContext, Process>, IProcessRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public ProcessRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public ProcessRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

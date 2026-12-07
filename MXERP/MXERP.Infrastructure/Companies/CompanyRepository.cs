@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Companies;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -9,17 +9,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.Companies;
 
 /// <summary>
-/// 公司仓储实现(对应 Java 的 CompanyRepository), 复用框架 EfCoreRepository
+/// 公司仓储实现(对应 Java 的 CompanyRepository), 复用框架 EfRepository
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class CompanyRepository : EfCoreRepository<MXERPDbContext, Company>, ICompanyRepository
+[ScopedService]
+public class CompanyRepository : EfRepository<MXERPDbContext, Company>, ICompanyRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public CompanyRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public CompanyRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

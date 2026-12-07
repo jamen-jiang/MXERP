@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Companies;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CompanyDomainService : ICompanyDomainService
 {
     private readonly ICompanyFactory _factory;
@@ -23,10 +23,10 @@ public class CompanyDomainService : ICompanyDomainService
     /// <inheritdoc />
     public async Task<Company> ModifyAsync(long id, string region, string? group, string code, string name, string? shortName, string? numberCode, string? telephone, string? fax, string? email, string? areaCode, string? postCode, long currencyId, string? address, string? billingAddress, int? sort, string? remark, CancellationToken cancellationToken = default)
     {
-        Company? company = await _repository.FindAsync(id, true, cancellationToken);
+        Company? company = await _repository.FindAsync(id, cancellationToken);
         if (company is null)
         {
-            throw new UserFriendlyException("公司不存在!");
+            throw new BusinessException("公司不存在!");
         }
 
         await ModifyAsync(company, region, group, code, name, shortName, numberCode, telephone, fax, email, areaCode, postCode, currencyId, address, billingAddress, sort, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class CompanyDomainService : ICompanyDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, company.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"公司代码{code}已存在!");
+            throw new BusinessException($"公司代码{code}已存在!");
         }
 
         company.Modify(region, group, code, name, shortName, numberCode, telephone, fax, email, areaCode, postCode, currencyId, address, billingAddress, sort, remark);

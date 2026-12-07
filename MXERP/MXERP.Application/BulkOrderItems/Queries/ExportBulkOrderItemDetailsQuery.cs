@@ -102,7 +102,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
         }
         catch (Exception exception) when (exception is not BusinessException and not OperationCanceledException)
         {
-            throw new UserFriendlyException("导出批量订单项明细失败: " + exception.Message);
+            throw new BusinessException("导出批量订单项明细失败: " + exception.Message);
         }
     }
 

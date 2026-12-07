@@ -6,7 +6,7 @@ namespace MXERP.Domain.ExpressOrders;
 /// <summary>
 /// 快递单领域服务, 负责跨聚合编排和项同步
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ExpressOrderDomainService : IExpressOrderDomainService
 {
     private readonly IExpressOrderFactory _expressOrderFactory;
@@ -26,10 +26,10 @@ public class ExpressOrderDomainService : IExpressOrderDomainService
     /// <inheritdoc />
     public async Task<ExpressOrder> ModifyAsync(long id, string customerCode, CancellationToken cancellationToken = default)
     {
-        ExpressOrder? expressOrder = await _expressOrderRepository.FindAsync(id, true, cancellationToken);
+        ExpressOrder? expressOrder = await _expressOrderRepository.FindAsync(id, cancellationToken);
         if (expressOrder is null)
         {
-            throw new UserFriendlyException("快递单不存在!");
+            throw new BusinessException("快递单不存在!");
         }
 
         Modify(expressOrder, customerCode);

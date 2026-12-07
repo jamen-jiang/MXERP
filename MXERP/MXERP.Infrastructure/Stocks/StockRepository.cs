@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Stocks;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -11,15 +11,16 @@ namespace MXERP.Infrastructure.Stocks;
 /// <summary>
 /// 库存仓储
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class StockRepository : EfCoreRepository<MXERPDbContext, Stock>, IStockRepository
+[ScopedService]
+public class StockRepository : EfRepository<MXERPDbContext, Stock>, IStockRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public StockRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public StockRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

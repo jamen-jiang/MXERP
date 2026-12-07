@@ -3,7 +3,7 @@ using MXERP.Domain.Posts;
 using MXERP.Domain.Users;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.LeaveStockBatches.Commands;
 
@@ -80,8 +80,15 @@ public sealed class AddLeaveStockBatchTrackingCommandHandler : ICommandHandler<A
     public async Task HandleAsync(AddLeaveStockBatchTrackingCommand command, CancellationToken cancellationToken)
     {
         long departmentId = await GetCurrentDepartmentIdAsync(cancellationToken);
-        LeaveStockBatch model = await _leaveStockBatchDomainService.AddTrackingAsync(command.LeaveStockBatchNumber, command.WorkStepId, command.Reason, command.EmployeeId, departmentId, cancellationToken);
-        await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+        try
+        {
+            LeaveStockBatch model = await _leaveStockBatchDomainService.AddTrackingAsync(command.LeaveStockBatchNumber, command.WorkStepId, command.Reason, command.EmployeeId, departmentId, cancellationToken);
+            await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
+        }
+        catch (BusinessException ex)
+        {
+            throw new OperationFailedException(ex.Message);
+        }
     }
 
     /// <summary>
@@ -92,23 +99,23 @@ public sealed class AddLeaveStockBatchTrackingCommandHandler : ICommandHandler<A
     private async Task<long> GetCurrentDepartmentIdAsync(CancellationToken cancellationToken)
     {
         long userId = _currentUser.GetId();
-        User? user = await _userRepository.FindAsync(userId, true, cancellationToken);
+        User? user = await _userRepository.FindAsync(userId, cancellationToken);
         if (user is null)
         {
-            throw new UserFriendlyException($"用户{userId}不存在!");
+            throw new BusinessException($"用户{userId}不存在!");
         }
 
         List<long> postIds = user.UserPosts.Where(x => !x.IsDeleted).Select(x => x.PostId).ToList();
         if (postIds.Count == 0)
         {
-            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new BusinessException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         List<Post> posts = await _postRepository.GetListByIdsAsync(postIds, cancellationToken);
         Post? post = posts.FirstOrDefault();
         if (post is null)
         {
-            throw new UserFriendlyException($"用户{userId}未关联岗位,无法确定部门!");
+            throw new BusinessException($"用户{userId}未关联岗位,无法确定部门!");
         }
 
         return post.DepartmentId;

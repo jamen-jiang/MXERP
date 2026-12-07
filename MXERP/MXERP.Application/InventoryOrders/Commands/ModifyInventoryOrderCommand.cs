@@ -55,8 +55,8 @@ public sealed class ModifyInventoryOrderCommandHandler : ICommandHandler<ModifyI
     [DistributedLock(EntityConst.InventoryOrder, "command.Id")]
     public async Task<long> HandleAsync(ModifyInventoryOrderCommand command, CancellationToken cancellationToken)
     {
-        InventoryOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"盘点单:{command.Id}不存在!");
+        InventoryOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"盘点单:{command.Id}不存在!");
 
         model.Modify(command.Remark);
 

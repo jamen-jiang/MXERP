@@ -43,6 +43,6 @@ public sealed class GetUnitByIdQueryHandler : IQueryHandler<GetUnitByIdQuery, Un
     public async Task<UnitDto> HandleAsync(GetUnitByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new UserFriendlyException("单位不存在!");
+            ?? throw new BusinessException("单位不存在!");
     }
 }

@@ -166,7 +166,7 @@ public sealed class ImportSupplierCommandHandler : ICommandHandler<ImportSupplie
         if (!command.TaxRateCode.IsNullOrWhiteSpace())
         {
             TaxRate taxRate = await _taxRateRepository.GetByCodeAsync(command.TaxRateCode!, cancellationToken)
-                ?? throw new UserFriendlyException($"税率{command.TaxRateCode}不存在!");
+                ?? throw new BusinessException($"税率{command.TaxRateCode}不存在!");
 
             taxRateId = taxRate.Id;
         }

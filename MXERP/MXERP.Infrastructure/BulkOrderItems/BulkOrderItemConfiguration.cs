@@ -44,5 +44,7 @@ public sealed class BulkOrderItemConfiguration : IEntityTypeConfiguration<BulkOr
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_BulkOrderItem_SpuId");
         builder.HasIndex(x => x.WarehouseId).HasDatabaseName("IX_BulkOrderItem_WarehouseId");
         builder.HasIndex(x => x.IsConfirm).HasDatabaseName("IX_BulkOrderItem_IsConfirm");
+
+        builder.Navigation(x => x.BulkOrderItemSalesSkus).AutoInclude();
     }
 }

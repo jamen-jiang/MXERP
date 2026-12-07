@@ -8,6 +8,7 @@ using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
+using Snow.AspNetCore.Caching;
 
 namespace MXERP.Web.Controllers;
 
@@ -118,7 +119,7 @@ public sealed class RoleController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的角色");
+            throw new BusinessException("请选择要删除的角色");
         }
 
         foreach (long id in ids)

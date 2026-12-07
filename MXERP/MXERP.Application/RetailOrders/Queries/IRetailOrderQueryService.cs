@@ -12,7 +12,7 @@ public interface IRetailOrderQueryService
     /// </summary>
     /// <param name="id">散镜订单Id</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>散镜订单, 不存在抛 UserFriendlyException</returns>
+    /// <returns>散镜订单, 不存在抛 BusinessException</returns>
     Task<RetailOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -20,7 +20,7 @@ public interface IRetailOrderQueryService
     /// </summary>
     /// <param name="number">散镜订单号</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>散镜订单, 不存在抛 UserFriendlyException</returns>
+    /// <returns>散镜订单, 不存在抛 BusinessException</returns>
     Task<RetailOrderDto?> GetByNumberAsync(string number, CancellationToken cancellationToken = default);
 
     /// <summary>

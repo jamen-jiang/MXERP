@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Positions;
 /// <para>Java 侧 PositionQueryMapper.xml 的 From 只有 <c>FROM Position p</c>, 没有任何关联,
 /// 所以这里不需要 JoinShape, DTO 成员名与聚合完全对齐, 也就不需要额外的映射配置。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PositionQueryService : IPositionQueryService
 {
     private readonly IReadOnlyRepository<Position> _positionRepository;

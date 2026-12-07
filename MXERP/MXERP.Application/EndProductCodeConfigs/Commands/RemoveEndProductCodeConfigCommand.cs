@@ -59,7 +59,7 @@ public sealed class RemoveEndProductCodeConfigCommandHandler : ICommandHandler<R
         ArgumentNullException.ThrowIfNull(command);
 
         EndProductCodeConfig model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"成品代码配置{command.Id}不存在!");
+            ?? throw new BusinessException($"成品代码配置{command.Id}不存在!");
 
         model.Delete();
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken: cancellationToken);

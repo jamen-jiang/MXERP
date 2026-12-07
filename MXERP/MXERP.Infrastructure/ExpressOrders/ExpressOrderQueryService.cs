@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.ExpressOrders;
 /// 详情/按单号查询带出快递单项(Java 用嵌套 select), 分页不返回子项。
 /// Java 的 XML 手写 IsDeleted = 0, C# 由全局软删过滤器负责。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class ExpressOrderQueryService : IExpressOrderQueryService
 {
     private readonly IReadOnlyRepository<ExpressOrder> _orderRepository;

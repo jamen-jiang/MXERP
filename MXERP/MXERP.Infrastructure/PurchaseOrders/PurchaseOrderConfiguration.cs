@@ -55,5 +55,7 @@ public sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purcha
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_PurchaseOrder_CompanyId");
         builder.HasIndex(x => x.SupplierId).HasDatabaseName("IX_PurchaseOrder_SupplierId");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_PurchaseOrder_Status");
+
+        builder.Navigation(x => x.PurchaseOrderItems).AutoInclude();
     }
 }

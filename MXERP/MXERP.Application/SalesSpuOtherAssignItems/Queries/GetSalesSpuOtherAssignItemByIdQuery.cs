@@ -52,7 +52,7 @@ public sealed class GetSalesSpuOtherAssignItemByIdQueryHandler : IQueryHandler<G
         SalesSpuOtherAssignItemDto? dto = await _queryService.GetByIdAsync(query.Id, cancellationToken);
         if (dto == null)
         {
-            throw new UserFriendlyException("销售产品其他分配项不存在!");
+            throw new BusinessException("销售产品其他分配项不存在!");
         }
 
         return dto;

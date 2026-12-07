@@ -68,7 +68,7 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
         List<ExternalLeaveStockOrderDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
         if (list.Count == 0)
         {
-            throw new UserFriendlyException("外部出库单为空!");
+            throw new BusinessException("外部出库单为空!");
         }
 
         using MemoryStream stream = _renderer.Render(
@@ -79,7 +79,7 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
 
         if (stream.Length == 0)
         {
-            throw new UserFriendlyException(FileNamePrefix + "生成失败!");
+            throw new BusinessException(FileNamePrefix + "生成失败!");
         }
 
         string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";

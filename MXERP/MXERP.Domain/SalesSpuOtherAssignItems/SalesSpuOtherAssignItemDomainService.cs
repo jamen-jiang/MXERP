@@ -11,7 +11,7 @@ namespace MXERP.Domain.SalesSpuOtherAssignItems;
 /// <summary>
 /// 销售产品其他分配项领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDomainService
 {
     private readonly ISalesSpuOtherAssignItemFactory _salesSpuOtherAssignItemFactory;
@@ -43,10 +43,10 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
     /// <inheritdoc />
     public async Task<SalesSpuOtherAssignItem> ModifyAsync(long id, long salesSpuId, string coating, long spuId, long warehouseId, CancellationToken cancellationToken = default)
     {
-        SalesSpuOtherAssignItem? model = await _salesSpuOtherAssignItemRepository.FindAsync(id, true, cancellationToken);
+        SalesSpuOtherAssignItem? model = await _salesSpuOtherAssignItemRepository.FindAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new UserFriendlyException("销售产品其他分配项不存在!");
+            throw new BusinessException("销售产品其他分配项不存在!");
         }
 
         await ModifyAsync(model, salesSpuId, coating, spuId, warehouseId, cancellationToken);
@@ -58,7 +58,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
     {
         if (await _salesSpuOtherAssignItemRepository.IsExistBySalesSpuIdAndCoatingExcludeIdAsync(salesSpuId, coating, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException("销售产品其他分配项已存在");
+            throw new BusinessException("销售产品其他分配项已存在");
         }
 
         model.Modify(salesSpuId, coating, spuId, warehouseId);
@@ -98,7 +98,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
 
         if (errors.Count > 0)
         {
-            throw new UserFriendlyException(string.Join(",", errors));
+            throw new BusinessException(string.Join(",", errors));
         }
 
         SalesSpuOtherAssignItem? model = await _salesSpuOtherAssignItemRepository.GetBySalesSpuIdAndCoatingAsync(salesSpu!.Id, coating, cancellationToken);

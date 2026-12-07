@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -12,15 +12,16 @@ namespace MXERP.Infrastructure.SalesSpus;
 /// <summary>
 /// 销售产品仓储实现
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class SalesSpuRepository : EfCoreRepository<MXERPDbContext, SalesSpu>, ISalesSpuRepository
+[ScopedService]
+public class SalesSpuRepository : EfRepository<MXERPDbContext, SalesSpu>, ISalesSpuRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public SalesSpuRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public SalesSpuRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

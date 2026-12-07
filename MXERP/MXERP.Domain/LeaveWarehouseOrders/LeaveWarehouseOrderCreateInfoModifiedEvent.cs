@@ -8,6 +8,10 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 public class LeaveWarehouseOrderCreateInfoModifiedEvent : DomainEvent
 {
     /// <summary>
+    /// 出仓单
+    /// </summary>
+    public LeaveWarehouseOrder LeaveWarehouseOrder { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="leaveWarehouseOrder">出仓单</param>
@@ -15,9 +19,4 @@ public class LeaveWarehouseOrderCreateInfoModifiedEvent : DomainEvent
     {
         LeaveWarehouseOrder = leaveWarehouseOrder;
     }
-
-    /// <summary>
-    /// 出仓单
-    /// </summary>
-    public LeaveWarehouseOrder LeaveWarehouseOrder { get; }
 }

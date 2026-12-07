@@ -7,7 +7,7 @@ namespace MXERP.Domain.CustomersSpus;
 /// <summary>
 /// 客人镜种工厂
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CustomerSpuFactory : ICustomerSpuFactory
 {
     private readonly ICustomerSpuRepository _customerSpuRepository;
@@ -26,7 +26,7 @@ public class CustomerSpuFactory : ICustomerSpuFactory
     {
         if (await _customerSpuRepository.IsExistByProductTypeAndCodeAsync(productType, code, cancellationToken))
         {
-            throw new UserFriendlyException("客人产品" + code + "已存在!");
+            throw new BusinessException("客人产品" + code + "已存在!");
         }
 
         return new CustomerSpu(productType, salesSpuId, brandId, code, name, bagNumber, attachmentIds);

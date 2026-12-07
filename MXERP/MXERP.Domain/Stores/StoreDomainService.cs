@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Stores;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class StoreDomainService : IStoreDomainService
 {
     private readonly IStoreFactory _factory;
@@ -23,10 +23,10 @@ public class StoreDomainService : IStoreDomainService
     /// <inheritdoc />
     public async Task<Store> ModifyAsync(long id, long companyId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
     {
-        Store? store = await _repository.FindAsync(id, true, cancellationToken);
+        Store? store = await _repository.FindAsync(id, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException("门店不存在!");
+            throw new BusinessException("门店不存在!");
         }
 
         await ModifyAsync(store, companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
@@ -38,7 +38,7 @@ public class StoreDomainService : IStoreDomainService
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, store.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"门店代码{code}已存在!");
+            throw new BusinessException($"门店代码{code}已存在!");
         }
 
         store.Modify(companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress);

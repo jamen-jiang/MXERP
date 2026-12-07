@@ -175,7 +175,7 @@ public sealed class ImportCompanyCommandHandler : ICommandHandler<ImportCompanyC
     public async Task HandleAsync(ImportCompanyCommand command, CancellationToken cancellationToken)
     {
         Currency currency = await _currencyRepository.GetByCodeAsync(command.CurrencyCode, cancellationToken)
-            ?? throw new UserFriendlyException($"币种{command.CurrencyCode}不存在!");
+            ?? throw new BusinessException($"币种{command.CurrencyCode}不存在!");
 
         Company company = await _domainService.ImportGenerateAsync(
             command.Region,

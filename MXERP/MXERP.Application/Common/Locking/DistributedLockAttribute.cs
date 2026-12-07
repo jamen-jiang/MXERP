@@ -59,7 +59,7 @@ public sealed class DistributedLockAttribute : Attribute
     /// </summary>
     /// <param name="invocation">方法调用</param>
     /// <returns>形如 <c>Company:42</c> 的锁键</returns>
-    /// <exception cref="UserFriendlyException">参与拼键的参数取不到值</exception>
+    /// <exception cref="BusinessException">参与拼键的参数取不到值</exception>
     public string BuildKey(ISnowMethodInvocation invocation)
     {
         IReadOnlyDictionary<string, object?> arguments = invocation.ArgumentsDictionary;
@@ -92,7 +92,7 @@ public sealed class DistributedLockAttribute : Attribute
 
         if (!arguments.TryGetValue(rootName, out object? value) || value is null)
         {
-            throw new UserFriendlyException(
+            throw new BusinessException(
                 $"分布式锁的键参数 '{rootName}' 取不到值: {invocation.Method.DeclaringType?.Name}.{invocation.Method.Name}");
         }
 
@@ -101,7 +101,7 @@ public sealed class DistributedLockAttribute : Attribute
             string memberName = segments[index];
 
             value = ResolveMember(value, memberName)
-                ?? throw new UserFriendlyException(
+                ?? throw new BusinessException(
                     $"分布式锁的键 '{path}' 取到的值为空: {value.GetType().Name}.{memberName}");
         }
 
@@ -129,7 +129,7 @@ public sealed class DistributedLockAttribute : Attribute
             return field.GetValue(target);
         }
 
-        throw new UserFriendlyException($"分布式锁的键在 {type.Name} 上找不到成员 '{memberName}'。");
+        throw new BusinessException($"分布式锁的键在 {type.Name} 上找不到成员 '{memberName}'。");
     }
 
     /// <summary>
@@ -144,6 +144,31 @@ public sealed class DistributedLockAttribute : Attribute
         return method.GetCustomAttribute<DistributedLockAttribute>(true)
                ?? method.DeclaringType?.GetCustomAttribute<DistributedLockAttribute>(true)
                ?? FindOnInterfaces(method);
+    }
+
+    /// <summary>
+    /// 判断注册类型是否需要接分布式锁拦截器
+    /// <para>类/接口上的特性, 或任意公共实例方法上的特性, 都算需要。</para>
+    /// </summary>
+    /// <param name="type">实现类型</param>
+    /// <returns>需要拦截时返回 <c>true</c></returns>
+    public static bool ShouldIntercept(Type type)
+    {
+        if (type.GetCustomAttribute<DistributedLockAttribute>(true) is not null)
+        {
+            return true;
+        }
+
+        foreach (Type contract in type.GetInterfaces())
+        {
+            if (contract.GetCustomAttribute<DistributedLockAttribute>(true) is not null)
+            {
+                return true;
+            }
+        }
+
+        return type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                   .Any(method => GetAttributeOrNull(method) is not null);
     }
 
     private static DistributedLockAttribute? FindOnInterfaces(MethodInfo method)

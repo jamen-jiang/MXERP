@@ -43,6 +43,6 @@ public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, Po
     public async Task<PostDto> HandleAsync(GetPostByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new UserFriendlyException("岗位不存在!");
+            ?? throw new BusinessException("岗位不存在!");
     }
 }

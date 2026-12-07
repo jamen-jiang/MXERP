@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Stocks.Queries;
 using MXERP.Domain.Spus;
+using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Stocks;
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.Units;
@@ -17,7 +18,7 @@ namespace MXERP.Infrastructure.Stocks;
 /// <summary>
 /// 库存查询服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class StockQueryService : IStockQueryService
 {
     /// <summary>
@@ -30,7 +31,16 @@ public sealed class StockQueryService : IStockQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IReadOnlyRepository<Stock> _stockRepository;
     private readonly IReadOnlyRepository<Spu> _spuRepository;
     private readonly IReadOnlyRepository<Supplier> _supplierRepository;
@@ -41,14 +51,15 @@ public sealed class StockQueryService : IStockQueryService
     /// 构造器
     /// </summary>
     public StockQueryService(
-        IDbContextProvider<MXERPDbContext> dbContextProvider,
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
         IReadOnlyRepository<Stock> stockRepository,
         IReadOnlyRepository<Spu> spuRepository,
         IReadOnlyRepository<Supplier> supplierRepository,
         IReadOnlyRepository<Unit> unitRepository,
         IReadOnlyRepository<Warehouse> warehouseRepository)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _stockRepository = stockRepository;
         _spuRepository = spuRepository;
         _supplierRepository = supplierRepository;
@@ -144,14 +155,14 @@ public sealed class StockQueryService : IStockQueryService
             double qty = await SumQtyByGroupExcludeWarehouseAsync(productType, groupName, A008WarehouseId, cancellationToken);
             list.Add(new EveryDayStockDto
             {
-                Name = group.GetDescription(),
+                Name = group.GetEnumDescription(),
                 Group = groupName,
                 Value = qty,
             });
         }
 
         double a008Qty = await SumQtyByWarehouseIdAsync(productType, A008WarehouseId, cancellationToken);
-        Warehouse? warehouse = await _warehouseRepository.FindAsync(A008WarehouseId, includeDetails: false, cancellationToken);
+        Warehouse? warehouse = await _warehouseRepository.FindAsync(A008WarehouseId, cancellationToken);
         list.Add(new EveryDayStockDto
         {
             Name = warehouse?.Name ?? string.Empty,
@@ -216,7 +227,7 @@ public sealed class StockQueryService : IStockQueryService
         }
 
         string sql = "SELECT * FROM Stock WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         return dbContext.Set<Stock>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();
     }
 
@@ -286,7 +297,7 @@ public sealed class StockQueryService : IStockQueryService
                                              UnitCode = unit == null ? null : unit.Code,
                                              WarehouseCode = warehouse == null ? null : warehouse.Code,
                                              WarehouseName = warehouse == null ? null : warehouse.Name,
-                                             CreatorId = stock.CreatorId,
+                                             CreatorId = stock.CreatorId ?? 0L,
                                              Creator = stock.Creator,
                                              CreationTime = stock.CreationTime,
                                              LastModifierId = stock.LastModifierId,

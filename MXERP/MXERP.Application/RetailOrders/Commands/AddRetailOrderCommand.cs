@@ -1,6 +1,6 @@
 using MXERP.Domain.RetailOrders;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.RetailOrders.Commands;
 

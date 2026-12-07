@@ -21,7 +21,7 @@ namespace MXERP.Infrastructure.EnterStockOrders;
 /// <para>Java 的 SkuItems 是 STRING_AGG(CONCAT(spu.Code,'|',w.Code), ' , ') over DISTINCT(SpuId, WarehouseId),
 /// RelationNumber 是 STRING_AGG(DISTINCT 关联号, ' , '); 这里用同一次项查询的结果在内存里拼出同样的串。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
 {
     private readonly IReadOnlyRepository<EnterStockOrder> _enterStockOrderRepository;

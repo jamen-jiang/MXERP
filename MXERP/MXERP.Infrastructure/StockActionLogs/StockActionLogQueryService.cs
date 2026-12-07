@@ -24,7 +24,7 @@ namespace MXERP.Infrastructure.StockActionLogs;
 /// 视图没有 Id 列, 不能当实体登记仓储, 所以直接拿 DbContext 用 Set&lt;StockActionLogView&gt;() 查,
 /// 再左连接产品/供应商/仓库/门店/公司补齐代码与名称(对应 Java StockActionLogQueryMapper 的五个 LEFT JOIN)。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class StockActionLogQueryService : IStockActionLogQueryService
 {
     /// <summary>
@@ -32,7 +32,16 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IReadOnlyRepository<Spu> _spuRepository;
     private readonly IReadOnlyRepository<Supplier> _supplierRepository;
     private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
@@ -42,21 +51,23 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">数据库上下文提供者</param>
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="supplierRepository">供应商仓储</param>
     /// <param name="warehouseRepository">仓库仓储</param>
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="companyRepository">公司仓储</param>
     public StockActionLogQueryService(
-        IDbContextProvider<MXERPDbContext> dbContextProvider,
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
         IReadOnlyRepository<Spu> spuRepository,
         IReadOnlyRepository<Supplier> supplierRepository,
         IReadOnlyRepository<Warehouse> warehouseRepository,
         IReadOnlyRepository<Store> storeRepository,
         IReadOnlyRepository<Company> companyRepository)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _spuRepository = spuRepository;
         _supplierRepository = supplierRepository;
         _warehouseRepository = warehouseRepository;
@@ -69,7 +80,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
 
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>().AsNoTracking();
 
@@ -94,7 +105,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
 
         IQueryable<StockActionLogView> logQueryable = BuildSkuAttributesQueryable(dbContext, query.SkuAttributes);
 

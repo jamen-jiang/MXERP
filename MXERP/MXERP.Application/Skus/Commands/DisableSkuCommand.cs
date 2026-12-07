@@ -58,7 +58,7 @@ public sealed class DisableSkuCommandHandler : ICommandHandler<DisableSkuCommand
         Sku? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("Sku " + command.Id + "不存在!");
+            throw new BusinessException("Sku " + command.Id + "不存在!");
         }
 
         model.Disable();

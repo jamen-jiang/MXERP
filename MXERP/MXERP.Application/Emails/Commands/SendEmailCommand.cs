@@ -11,10 +11,10 @@ using MXERP.Domain.OrderEvents;
 using MXERP.Domain.Posts;
 using MXERP.Domain.Users;
 using Snow.Emailing;
-using Snow.Emailing.Configuration;
+using Microsoft.Extensions.Options;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.Emails.Commands;
 
@@ -66,7 +66,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     private readonly IEmailRepository _emailRepository;
     private readonly ISkuInfoService _skuInfoService;
     private readonly IEmailSender _emailSender;
-    private readonly IEmailSenderConfiguration _emailSenderConfiguration;
+    private readonly IOptions<EmailOptions> _emailOptions;
     private readonly IEmailTemplateRenderer _emailTemplateRenderer;
     private readonly ICurrentUser _currentUser;
 
@@ -82,7 +82,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// <param name="emailRepository">邮件仓储</param>
     /// <param name="skuInfoService">Sku明细服务</param>
     /// <param name="emailSender">邮件发送器</param>
-    /// <param name="emailSenderConfiguration">邮件发送配置</param>
+    /// <param name="emailOptions">Snow 邮件选项（发件人地址取 UserName）</param>
     /// <param name="emailTemplateRenderer">邮件模板渲染器</param>
     /// <param name="currentUser">当前登录用户</param>
     public SendEmailCommandHandler(
@@ -95,7 +95,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         IEmailRepository emailRepository,
         ISkuInfoService skuInfoService,
         IEmailSender emailSender,
-        IEmailSenderConfiguration emailSenderConfiguration,
+        IOptions<EmailOptions> emailOptions,
         IEmailTemplateRenderer emailTemplateRenderer,
         ICurrentUser currentUser)
     {
@@ -108,7 +108,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         _emailRepository = emailRepository;
         _skuInfoService = skuInfoService;
         _emailSender = emailSender;
-        _emailSenderConfiguration = emailSenderConfiguration;
+        _emailOptions = emailOptions;
         _emailTemplateRenderer = emailTemplateRenderer;
         _currentUser = currentUser;
     }
@@ -116,7 +116,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// <inheritdoc />
     public async Task HandleAsync(SendEmailCommand command, CancellationToken cancellationToken)
     {
-        BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(command.BulkOrderId, includeDetails: false, cancellationToken: cancellationToken);
+        BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(command.BulkOrderId, cancellationToken: cancellationToken);
         if (bulkOrder is null)
         {
             return;
@@ -147,8 +147,8 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
 
         (string FileName, byte[] Data)? attachment = await BuildAttachmentAsync(bulkOrder, bulkOrderItems, cancellationToken);
 
-        string from = await _emailSenderConfiguration.GetDefaultFromAddressAsync();
-        string name = await _emailSenderConfiguration.GetDefaultFromDisplayNameAsync();
+        string from = _emailOptions.Value.UserName ?? string.Empty;
+        string name = _emailOptions.Value.DefaultFromDisplayName ?? string.Empty;
 
         Exception? exception = null;
         try
@@ -422,7 +422,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("生成批量订单邮件附件失败：" + exception.Message);
+            throw new BusinessException("生成批量订单邮件附件失败：" + exception.Message);
         }
     }
 

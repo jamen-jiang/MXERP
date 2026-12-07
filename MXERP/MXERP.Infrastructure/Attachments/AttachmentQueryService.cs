@@ -10,7 +10,7 @@ namespace MXERP.Infrastructure.Attachments;
 /// <summary>
 /// 附件查询服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class AttachmentQueryService : IAttachmentQueryService
 {
     private readonly IReadOnlyRepository<Attachment> _attachmentRepository;

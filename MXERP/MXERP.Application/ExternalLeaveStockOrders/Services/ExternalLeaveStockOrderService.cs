@@ -16,7 +16,7 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Services;
 /// <remarks>
 /// 导入用单行表头, 逐行发送 ImportExternalLeaveStockOrderCommand, 汇总成功/失败信息后一次性提示。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class ExternalLeaveStockOrderService
 {
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class ExternalLeaveStockOrderService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new UserFriendlyException("产品类型不能为空!");
+            throw new BusinessException("产品类型不能为空!");
         }
 
         List<ExternalLeaveStockOrderImportFormat> rows = _excelAccessor.ReadExcel<ExternalLeaveStockOrderImportFormat>(stream);

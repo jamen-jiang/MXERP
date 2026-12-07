@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Diameters;
@@ -42,7 +42,7 @@ public class Diameter : AuditedAggregateRoot
     {
         if (color.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("颜色不能为空");
+            throw new BusinessException("颜色不能为空");
         }
 
         Size = size;
@@ -59,7 +59,7 @@ public class Diameter : AuditedAggregateRoot
     {
         if (color.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("颜色不能为空");
+            throw new BusinessException("颜色不能为空");
         }
 
         Color = color.Trim();
@@ -89,7 +89,7 @@ public class Diameter : AuditedAggregateRoot
     {
         if (IsDefault)
         {
-            throw new UserFriendlyException($"直径{Size}已设置默认,不允许删除!");
+            throw new BusinessException($"直径{Size}已设置默认,不允许删除!");
         }
 
         base.Delete();

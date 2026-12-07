@@ -26,5 +26,7 @@ public sealed class RoutingConfiguration : IEntityTypeConfiguration<Routing>
             .WithOne()
             .HasForeignKey(x => x.RoutingId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.RoutingSteps).AutoInclude();
     }
 }

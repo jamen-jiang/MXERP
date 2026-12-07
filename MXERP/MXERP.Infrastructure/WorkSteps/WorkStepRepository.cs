@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.WorkSteps;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -9,17 +9,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.WorkSteps;
 
 /// <summary>
-/// 工序仓储实现(对应 Java WorkStepRepository), 复用框架 EfCoreRepository
+/// 工序仓储实现(对应 Java WorkStepRepository), 复用框架 EfRepository
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class WorkStepRepository : EfCoreRepository<MXERPDbContext, WorkStep>, IWorkStepRepository
+[ScopedService]
+public class WorkStepRepository : EfRepository<MXERPDbContext, WorkStep>, IWorkStepRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public WorkStepRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public WorkStepRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

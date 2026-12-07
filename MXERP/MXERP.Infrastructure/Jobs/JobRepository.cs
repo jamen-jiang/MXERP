@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Jobs;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -9,17 +9,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.Jobs;
 
 /// <summary>
-/// 任务仓储实现(对应 Java JobRepository), 复用框架 EfCoreRepository
+/// 任务仓储实现(对应 Java JobRepository), 复用框架 EfRepository
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class JobRepository : EfCoreRepository<MXERPDbContext, Job>, IJobRepository
+[ScopedService]
+public class JobRepository : EfRepository<MXERPDbContext, Job>, IJobRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public JobRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public JobRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

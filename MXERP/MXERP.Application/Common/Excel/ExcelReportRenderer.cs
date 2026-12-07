@@ -38,7 +38,7 @@ public static class ExcelReportRenderer
         string filePath = ResolveTemplatePath(templateName);
         if (!File.Exists(filePath))
         {
-            throw new UserFriendlyException($"{templateName} 模板不存在!");
+            throw new BusinessException($"{templateName} 模板不存在!");
         }
 
         try
@@ -62,7 +62,7 @@ public static class ExcelReportRenderer
         }
         catch (Exception exception)
         {
-            throw new UserFriendlyException($"{templateName} 模板渲染失败: {exception.Message}");
+            throw new BusinessException($"{templateName} 模板渲染失败: {exception.Message}");
         }
     }
 

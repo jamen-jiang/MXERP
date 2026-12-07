@@ -6,7 +6,7 @@ namespace MXERP.Domain.SalesSpuOtherAssignItems;
 /// <summary>
 /// 销售产品其他分配项工厂
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SalesSpuOtherAssignItemFactory : ISalesSpuOtherAssignItemFactory
 {
     private readonly ISalesSpuOtherAssignItemRepository _salesSpuOtherAssignItemRepository;
@@ -25,7 +25,7 @@ public class SalesSpuOtherAssignItemFactory : ISalesSpuOtherAssignItemFactory
     {
         if (await _salesSpuOtherAssignItemRepository.IsExistBySalesSpuIdAndCoatingExcludeIdAsync(salesSpuId, coating, null, cancellationToken))
         {
-            throw new UserFriendlyException("销售产品其他分配项已存在!");
+            throw new BusinessException("销售产品其他分配项已存在!");
         }
 
         return new SalesSpuOtherAssignItem(salesSpuId, coating, spuId, warehouseId);

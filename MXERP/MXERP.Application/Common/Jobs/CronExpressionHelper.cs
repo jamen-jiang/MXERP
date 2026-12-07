@@ -40,7 +40,7 @@ public static class CronExpressionHelper
 
         if (!TryParse(cron, out _))
         {
-            throw new UserFriendlyException("Cron表达式有误!");
+            throw new BusinessException("Cron表达式有误!");
         }
     }
 

@@ -4,7 +4,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.LeaveStockOrders;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.LeaveStockOrders.Commands;
 

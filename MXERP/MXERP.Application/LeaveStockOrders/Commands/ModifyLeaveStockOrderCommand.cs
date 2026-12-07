@@ -56,8 +56,8 @@ public sealed class ModifyLeaveStockOrderCommandHandler : ICommandHandler<Modify
     [DistributedLock(EntityConst.LeaveStockOrder, "command.Id")]
     public async Task<string> HandleAsync(ModifyLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
-        LeaveStockOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"出库单{command.Id}不存在!");
+        LeaveStockOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"出库单{command.Id}不存在!");
 
         model.Modify(command.BusinessType, command.Remark);
 

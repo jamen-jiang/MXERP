@@ -57,7 +57,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
 
                     if (string.IsNullOrWhiteSpace(first.StoreCityCode))
                     {
-                        throw new UserFriendlyException("门店区号为空!");
+                        throw new BusinessException("门店区号为空!");
                     }
 
                     ZipArchiveEntry entry = archive.CreateEntry(
@@ -103,7 +103,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
         }
         catch (IOException exception)
         {
-            throw new UserFriendlyException("导出包裹内容失败:" + exception.Message);
+            throw new BusinessException("导出包裹内容失败:" + exception.Message);
         }
 
         string fileName = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";

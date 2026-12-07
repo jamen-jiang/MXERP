@@ -120,7 +120,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
         LeaveStockBatchDto? batch = await _queryBus.QueryAsync(new GetLeaveStockBatchQuery(number));
         if (batch is null)
         {
-            throw new UserFriendlyException("出库批次不存在!");
+            throw new BusinessException("出库批次不存在!");
         }
 
         await _commandBus.SendAsync(new GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand(number));
@@ -155,7 +155,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的出库批次");
+            throw new BusinessException("请选择要取消的出库批次");
         }
 
         foreach (long id in ids)
@@ -169,7 +169,6 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     /// </summary>
     /// <param name="command">跟踪命令</param>
     /// <returns>任务</returns>
-    [OperationResult]
     [EndpointSummary("添加出库批次跟踪")]
     [Permission("System_LeaveStockBatch_AddTracking")]
     [HttpPut]
@@ -192,7 +191,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要同步工序的出库批次");
+            throw new BusinessException("请选择要同步工序的出库批次");
         }
 
         foreach (long id in ids)
@@ -217,8 +216,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
         }
 
         FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockBatchBillQuery(ids.ToList()));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -233,8 +231,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     public async Task<IActionResult> ExportDetail([FromBody] long[] ids, [FromQuery] string? qtyType)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockBatchDetailsQuery(ids.ToList(), qtyType));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -248,8 +245,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     public async Task<IActionResult> ExportPackingList([FromBody] long[] ids)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockBatchPackingListQuery(ids.ToList()));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>

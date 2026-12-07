@@ -51,7 +51,7 @@ public sealed class RemoveSalesSpuOtherAssignItemCommandHandler : ICommandHandle
         SalesSpuOtherAssignItem? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model == null)
         {
-            throw new UserFriendlyException("销售产品其他分配项" + command.Id + "不存在!");
+            throw new BusinessException("销售产品其他分配项" + command.Id + "不存在!");
         }
 
         model.Delete();

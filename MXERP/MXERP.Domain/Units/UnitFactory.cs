@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Units;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class UnitFactory : IUnitFactory
 {
     private readonly IUnitRepository _repository;
@@ -22,7 +22,7 @@ public class UnitFactory : IUnitFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"单位代码{code}已存在!");
+            throw new BusinessException($"单位代码{code}已存在!");
         }
 
         return new Unit(code, name, sort, remark);

@@ -4,7 +4,7 @@ using MXERP.Domain.Works;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Infrastructure.Works;
 
@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.Works;
 /// <para>type=ToDo 时按 CurrentTaskAssigner 里是否包含当前用户过滤; type=Done 时按存在当前用户的工作日志过滤;
 /// 其余情况按创建人过滤。排序固定为创建时间倒序。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class WorkQueryService : IWorkQueryService
 {
     private readonly IReadOnlyRepository<Work> _workRepository;
@@ -85,7 +85,7 @@ public sealed class WorkQueryService : IWorkQueryService
                 CurrentTaskAssigner = x.CurrentTaskAssigner,
                 Status = x.Status,
                 FinishedTime = x.FinishedTime,
-                CreatorId = x.CreatorId,
+                CreatorId = x.CreatorId ?? 0L,
                 Creator = x.Creator,
                 CreationTime = x.CreationTime,
                 LastModifierId = x.LastModifierId,

@@ -99,7 +99,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要审核的采购单");
+            throw new BusinessException("请选择要审核的采购单");
         }
 
         foreach (long id in ids)
@@ -121,7 +121,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要弃审的采购单");
+            throw new BusinessException("请选择要弃审的采购单");
         }
 
         foreach (long id in ids)
@@ -142,7 +142,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要完成的采购单");
+            throw new BusinessException("请选择要完成的采购单");
         }
 
         foreach (long id in ids)
@@ -164,7 +164,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的采购单");
+            throw new BusinessException("请选择要取消的采购单");
         }
 
         foreach (long id in ids)
@@ -198,8 +198,7 @@ public sealed class PurchaseOrderController : ApiControllerBase
     public async Task<IActionResult> ExportDetail([FromBody] ExportPurchaseOrderDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -213,7 +212,6 @@ public sealed class PurchaseOrderController : ApiControllerBase
     public async Task<IActionResult> ExportBill([FromBody] ExportPurchaseOrderBillQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

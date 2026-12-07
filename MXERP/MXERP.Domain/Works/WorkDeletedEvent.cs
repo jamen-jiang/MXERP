@@ -8,6 +8,10 @@ namespace MXERP.Domain.Works;
 public class WorkDeletedEvent : DomainEvent
 {
     /// <summary>
+    /// 工作
+    /// </summary>
+    public Work Work { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="work">工作</param>
@@ -15,9 +19,4 @@ public class WorkDeletedEvent : DomainEvent
     {
         Work = work;
     }
-
-    /// <summary>
-    /// 工作
-    /// </summary>
-    public Work Work { get; }
 }

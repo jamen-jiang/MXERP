@@ -55,5 +55,7 @@ public sealed class PurchaseBatchConfiguration : IEntityTypeConfiguration<Purcha
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_PurchaseBatch_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_PurchaseBatch_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_PurchaseBatch_CompanyId");
+
+        builder.Navigation(x => x.PurchaseBatchItems).AutoInclude();
     }
 }

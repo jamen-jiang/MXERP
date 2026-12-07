@@ -43,5 +43,7 @@ public sealed class StoreConfiguration : IEntityTypeConfiguration<Store>
             .WithOne()
             .HasForeignKey(x => x.StoreId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.StoreContacts).AutoInclude();
     }
 }

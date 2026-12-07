@@ -57,8 +57,8 @@ public sealed class RemoveLeaveWarehouseOrderItemCommandHandler : ICommandHandle
     [DistributedLock(EntityConst.LeaveWarehouseOrder, "command.LeaveWarehouseOrderId")]
     public async Task HandleAsync(RemoveLeaveWarehouseOrderItemCommand command, CancellationToken cancellationToken = default)
     {
-        LeaveWarehouseOrder model = await _repository.FindAsync(command.LeaveWarehouseOrderId, true, cancellationToken)
-            ?? throw new UserFriendlyException($"出仓单:{command.LeaveWarehouseOrderId}不存在!");
+        LeaveWarehouseOrder model = await _repository.FindAsync(command.LeaveWarehouseOrderId, cancellationToken)
+            ?? throw new BusinessException($"出仓单:{command.LeaveWarehouseOrderId}不存在!");
 
         model.DeleteItem(command.Id);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

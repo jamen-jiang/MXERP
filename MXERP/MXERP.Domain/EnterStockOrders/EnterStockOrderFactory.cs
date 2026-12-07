@@ -7,7 +7,7 @@ namespace MXERP.Domain.EnterStockOrders;
 /// <summary>
 /// 入库单工厂
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class EnterStockOrderFactory : IEnterStockOrderFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;

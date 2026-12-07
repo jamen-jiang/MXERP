@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Snow.AspNetCore" />
     <PackageReference Include="Snow.AspNetCore.Authentication" />
-    <PackageReference Include="Snow.AspNetCore.Mvc" />
+    <PackageReference Include="UAParser" />
   </ItemGroup>
 
   <ItemGroup>

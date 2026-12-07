@@ -209,7 +209,7 @@ public class PurchaseBatch : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseBatchStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购批次" + Number + "当前状态不允许审核!");
+            throw new BusinessException("采购批次" + Number + "当前状态不允许审核!");
         }
 
         FinisherId = userId;
@@ -228,7 +228,7 @@ public class PurchaseBatch : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseBatchStatusEnum.Finished))
         {
-            throw new UserFriendlyException("采购批次" + Number + "当前状态不允许取消!");
+            throw new BusinessException("采购批次" + Number + "当前状态不允许取消!");
         }
 
         FinisherId = null;
@@ -248,7 +248,7 @@ public class PurchaseBatch : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseBatchStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购批次" + Number + "当前状态不允许取消!");
+            throw new BusinessException("采购批次" + Number + "当前状态不允许取消!");
         }
 
         CancelerId = userId;
@@ -311,13 +311,13 @@ public class PurchaseBatch : OrderAggregateRoot
             bool hasSameSalesSpu = _purchaseBatchItems.Any(x => x.SalesSpuId is not null && x.SalesSpuId == salesSpuId);
             if (!hasSameSalesSpu)
             {
-                throw new UserFriendlyException("关联类型为批量订单的采购批次不允许添加多个销售产品!");
+                throw new BusinessException("关联类型为批量订单的采购批次不允许添加多个销售产品!");
             }
 
             bool hasSameSpuAndWarehouse = _purchaseBatchItems.Any(x => x.SpuId == spuId && x.WarehouseId == warehouseId);
             if (!hasSameSpuAndWarehouse)
             {
-                throw new UserFriendlyException("关联类型为批量订单的采购批次不允许添加多个不同产品或不同仓库!");
+                throw new BusinessException("关联类型为批量订单的采购批次不允许添加多个不同产品或不同仓库!");
             }
         }
 

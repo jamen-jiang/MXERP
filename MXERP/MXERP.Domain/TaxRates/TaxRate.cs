@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.TaxRates;
@@ -48,12 +48,12 @@ public class TaxRate : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("税率代码不能为空");
+            throw new BusinessException("税率代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("税率名称不能为空");
+            throw new BusinessException("税率名称不能为空");
         }
 
         Code = code.Trim();
@@ -74,7 +74,7 @@ public class TaxRate : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("税率名称不能为空");
+            throw new BusinessException("税率名称不能为空");
         }
 
         Name = name.Trim();

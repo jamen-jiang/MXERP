@@ -8,8 +8,7 @@ namespace MXERP.Infrastructure.Excel;
 /// <summary>
 /// Excel 工作表快照读取端口的 ClosedXML 实现: 与 Java 侧 PoiExcelSheetReader 对应
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-[ExposeServices(typeof(IExcelSheetReader), IncludeSelf = true)]
+[ScopedService]
 public sealed class ClosedXmlExcelSheetReader : IExcelSheetReader
 {
     /// <inheritdoc />

@@ -1,5 +1,5 @@
 using MXERP.Domain.Common.Enums;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.PurchasePlans;
@@ -154,7 +154,7 @@ public class PurchasePlan : AuditedAggregateRoot
 
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new UserFriendlyException("采购计划项已存在!");
+            throw new BusinessException("采购计划项已存在!");
         }
 
         PurchasePlanItem item = new PurchasePlanItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
@@ -186,7 +186,7 @@ public class PurchasePlan : AuditedAggregateRoot
 
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new UserFriendlyException("采购计划项已存在!");
+            throw new BusinessException("采购计划项已存在!");
         }
 
         PurchasePlanItem item = new PurchasePlanItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
@@ -197,7 +197,7 @@ public class PurchasePlan : AuditedAggregateRoot
             long distinctSalesSpuCount = _purchasePlanItems.Select(x => x.SalesSpuId).Distinct().LongCount();
             if (distinctSalesSpuCount > 1)
             {
-                throw new UserFriendlyException("关联类型为批量订单的采购计划不允许添加多个销售产品!");
+                throw new BusinessException("关联类型为批量订单的采购计划不允许添加多个销售产品!");
             }
         }
 

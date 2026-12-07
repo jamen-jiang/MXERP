@@ -10,7 +10,7 @@ namespace MXERP.Domain.BulkOrders;
 /// <summary>
 /// 批量订单领域服务, 负责跨聚合编排
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class BulkOrderDomainService : IBulkOrderDomainService
 {
     /// <summary>
@@ -50,7 +50,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
     {
         if (qty <= 0)
         {
-            throw new UserFriendlyException("数量不能小于等于0!");
+            throw new BusinessException("数量不能小于等于0!");
         }
 
         bool isExist = await _bulkOrderRepository.IsExistByCustomerOrderNumberAndCustomerPONumberAndProductTypeExcludeIdAsync(customerOrderNumber, customerPONumber, productType, null, cancellationToken);
@@ -62,7 +62,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
                 message = message + "客户PO号" + customerPONumber;
             }
 
-            throw new UserFriendlyException(message + "已存在!");
+            throw new BusinessException(message + "已存在!");
         }
 
         await ValidateAsync(productType, companyId, customerPONumber, null, cancellationToken);
@@ -78,13 +78,13 @@ public class BulkOrderDomainService : IBulkOrderDomainService
     {
         if (qty <= 0)
         {
-            throw new UserFriendlyException("数量不能小于等于0!");
+            throw new BusinessException("数量不能小于等于0!");
         }
 
-        BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(id, true, cancellationToken);
+        BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(id, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new UserFriendlyException("批量订单不存在!");
+            throw new BusinessException("批量订单不存在!");
         }
 
         await ModifyAsync(bulkOrder, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, qty, remark, cancellationToken);
@@ -103,7 +103,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
                 message = message + "客户PO号" + customerPONumber;
             }
 
-            throw new UserFriendlyException(message + "已存在!");
+            throw new BusinessException(message + "已存在!");
         }
 
         await ValidateAsync(bulkOrder.ProductType, bulkOrder.CompanyId, customerPONumber, bulkOrder.Id, cancellationToken);
@@ -114,17 +114,17 @@ public class BulkOrderDomainService : IBulkOrderDomainService
     /// <inheritdoc />
     public async Task<BulkOrder> CancelAsync(long id, long userId, string name, string? remark, CancellationToken cancellationToken = default)
     {
-        BulkOrder? model = await _bulkOrderRepository.FindAsync(id, true, cancellationToken);
+        BulkOrder? model = await _bulkOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("批量订单不存在!");
+            throw new BusinessException("批量订单不存在!");
         }
 
         List<BulkOrderItem> bulkOrderItems = await _bulkOrderItemRepository.GetListByBulkOrderIdAsync(id, cancellationToken);
         bool hasConfirmed = bulkOrderItems.Any(x => x.IsConfirm);
         if (hasConfirmed)
         {
-            throw new UserFriendlyException("批量订单已有确认的批量订单项,不允许取消!");
+            throw new BusinessException("批量订单已有确认的批量订单项,不允许取消!");
         }
 
         model.Cancel(userId, name, remark);
@@ -142,10 +142,10 @@ public class BulkOrderDomainService : IBulkOrderDomainService
     /// <returns>任务</returns>
     private async Task ValidateAsync(string productType, long companyId, string? customerPONumber, long? id, CancellationToken cancellationToken = default)
     {
-        Company? company = await _companyRepository.FindAsync(companyId, true, cancellationToken);
+        Company? company = await _companyRepository.FindAsync(companyId, cancellationToken);
         if (company is null)
         {
-            throw new UserFriendlyException("公司" + companyId + "不存在!");
+            throw new BusinessException("公司" + companyId + "不存在!");
         }
 
         if (!string.Equals(company.Code, "SMD", StringComparison.OrdinalIgnoreCase))
@@ -161,7 +161,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
         bool isExist = await _bulkOrderRepository.IsExistByCustomerPONumberAndProductTypeExcludeIdAsync(customerPONumber, productType, id, cancellationToken);
         if (isExist)
         {
-            throw new UserFriendlyException("客户PO号" + customerPONumber + "已存在!");
+            throw new BusinessException("客户PO号" + customerPONumber + "已存在!");
         }
     }
 }

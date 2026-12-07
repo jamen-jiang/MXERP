@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.Security;
 /// <para>展开顺序: 用户 -> 岗位 -> 部门/职级(含子孙) -> 岗位角色 + 用户角色 -> 权限(Privilege) -> 应用(App.License)。</para>
 /// <para>AppIds 一律只取非资源应用(菜单不出现资源型应用), License 一律取全部已授权应用(含资源型应用)。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class UserPermissionLoader : IUserPermissionLoader
 {
     /// <summary>
@@ -89,7 +89,7 @@ public class UserPermissionLoader : IUserPermissionLoader
 
         if (userRoleIds.Contains(AdminRoleId))
         {
-            List<App> allApps = await _appRepository.GetListAsync(includeDetails: false, cancellationToken);
+            List<App> allApps = await _appRepository.GetListAsync(cancellationToken);
             List<App> accessibleApps = allApps.Where(x => x.Type != nameof(AppTypeEnum.Resource)).ToList();
 
             return new UserPermissionData(

@@ -44,5 +44,7 @@ public class LeaveWarehouseOrderConfiguration : IEntityTypeConfiguration<LeaveWa
             .WithOne()
             .HasForeignKey(x => x.LeaveWarehouseOrderId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.LeaveWarehouseOrderItems).AutoInclude();
     }
 }

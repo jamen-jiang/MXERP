@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Emails;
@@ -153,7 +153,7 @@ public class Email : AuditedAggregateRoot
 
         if (_emailAttachments.Any(a => a.FileName == fileName && a.Id != id))
         {
-            throw new UserFriendlyException($"邮件已存在对应附件{fileName}!");
+            throw new BusinessException($"邮件已存在对应附件{fileName}!");
         }
 
         if (attachment is null)

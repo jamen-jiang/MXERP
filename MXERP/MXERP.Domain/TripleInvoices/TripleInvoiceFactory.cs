@@ -6,7 +6,7 @@ namespace MXERP.Domain.TripleInvoices;
 /// <summary>
 /// 三联发票工厂
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class TripleInvoiceFactory : ITripleInvoiceFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;

@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Companies;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CompanyFactory : ICompanyFactory
 {
     private readonly ICompanyRepository _repository;
@@ -22,7 +22,7 @@ public class CompanyFactory : ICompanyFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"公司代码{code}已存在!");
+            throw new BusinessException($"公司代码{code}已存在!");
         }
 
         return new Company(region, group, code, name, shortName, numberCode, telephone, fax, email, areaCode, postCode, currencyId, address, billingAddress, sort, remark);

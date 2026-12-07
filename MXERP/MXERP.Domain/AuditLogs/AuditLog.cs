@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
 
@@ -47,7 +47,7 @@ public class AuditLog : CreationAuditedAggregateRoot
     {
         if (entityType.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("实体类型不能为空");
+            throw new BusinessException("实体类型不能为空");
         }
 
         EntityType = entityType.Trim();

@@ -1,6 +1,6 @@
 using MXERP.Domain.Common.Enums;
 
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Domain.Events;
 
 namespace MXERP.Domain.CustomersSpus;

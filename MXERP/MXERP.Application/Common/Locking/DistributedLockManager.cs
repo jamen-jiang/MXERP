@@ -8,20 +8,15 @@ namespace MXERP.Application.Common.Locking;
 /// <summary>
 /// 分布式锁管理器(对应 Java 侧 <c>DistributedLockExecutor</c>)
 /// <para>把业务包成委托传进来, 锁在委托返回后释放: 有活动工作单元时挂到
-/// <see cref="IUnitOfWork.OnCompleted"/> 与登记在工作单元上的 <see cref="ISupportsRollback"/> 实现, 等事务提交或回滚之后再放;
+/// <see cref="IUnitOfWork.OnCompleted"/> 提交后释放, 未提交由 <see cref="IUnitOfWork.Disposed"/> 兜底释放;
 /// 没有工作单元时委托返回即放 —— 与 Java 侧 <c>DistributedLockExecutorImpl.execute</c> 完全一致。</para>
 /// <para>可重入: 同一条执行链上重复要同一个键不重复抢锁(对应 Redisson <c>RLock</c> 的重入计数),
 /// 谁抢到谁负责释放。没有工作单元时沿执行流逐层记账 —— 每层只持有并释放自己抢到的那把锁,
 /// 嵌套里换了键也不会碰到外层已经握着的锁。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Singleton)]
+[SingletonService]
 public sealed class DistributedLockManager
 {
-    /// <summary>
-    /// 锁账本在工作单元上的登记名
-    /// </summary>
-    private const string LockLedgerApiKey = "MXERP.DistributedLocking.LockLedger";
-
     private readonly IDistributedLock _distributedLock;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
@@ -49,7 +44,7 @@ public sealed class DistributedLockManager
     /// <param name="timeout">等锁上限; 默认一直等到拿到或取消(与 Java 的 <c>lockInterruptibly()</c> 一致)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>任务</returns>
-    /// <exception cref="UserFriendlyException">抢锁失败</exception>
+    /// <exception cref="BusinessException">抢锁失败</exception>
     public async Task ExecuteAsync(
         string key,
         Func<Task> action,
@@ -61,8 +56,8 @@ public sealed class DistributedLockManager
         // 1. 有工作单元: 记账挂在工作单元上, 跨命令与事件处理器共用, 等提交/回滚再放
         if (unitOfWork is not null)
         {
-            // 工作单元按 key 登记数据库 API: 账本挂在 API 上, 回滚由工作单元遍历 ISupportsRollback 触发
-            LockLedgerApi api = (LockLedgerApi)unitOfWork.GetOrAddDatabaseApi(LockLedgerApiKey, static () => new LockLedgerApi());
+            // 账本挂在工作单元上, 提交后 OnCompleted 释放, 未提交 Disposed 兜底释放
+            LockLedgerApi api = unitOfWork.GetOrAddApi(static () => new LockLedgerApi());
             Ledger ledger = api.Ledger;
 
             if (!ledger.Contains(key))
@@ -71,11 +66,10 @@ public sealed class DistributedLockManager
 
                 ledger.Enter(key, handle);
 
-                // 事务提交之后才放锁, 与 Java 的 afterCompletion 一致; 回滚由 LockLedgerApi.RollbackAsync 负责
+                // 事务提交之后才放锁, 与 Java 的 afterCompletion 一致
                 unitOfWork.OnCompleted(ledger.ReleaseAsync);
 
-                // Dispose 兜底: 拦截器的 FailAsync 是空实现, 走到 Dispose 而不是 RollbackAsync 时不会遍历 ISupportsRollback,
-                // 这里再挂一次释放(释放本身幂等), 保证没提交就被释放的工作单元不漏锁
+                // Dispose 兜底: 工作单元被释放而没提交时(回滚/异常路径)放锁; 释放本身幂等
                 unitOfWork.Disposed += (_, _) => _ = ledger.ReleaseQuietlyAsync();
             }
 
@@ -121,13 +115,13 @@ public sealed class DistributedLockManager
     /// <param name="timeout">等锁上限</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>锁句柄</returns>
-    /// <exception cref="UserFriendlyException">抢锁失败</exception>
+    /// <exception cref="BusinessException">抢锁失败</exception>
     private async Task<IDistributedLockHandle> AcquireAsync(string key, TimeSpan? timeout, CancellationToken cancellationToken)
     {
         IDistributedLockHandle handle = await _distributedLock
             .TryAcquireAsync(key, timeout ?? Timeout.InfiniteTimeSpan, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new UserFriendlyException("获取分布式锁失败: " + key);
+            ?? throw new BusinessException("获取分布式锁失败: " + key);
 
         return handle;
     }
@@ -152,24 +146,14 @@ public sealed class DistributedLockManager
     }
 
     /// <summary>
-    /// 挂在工作单元上的锁账本容器: 工作单元回滚时遍历登记过的数据库 API, 命中 <see cref="ISupportsRollback"/> 就调它放开锁
+    /// 挂在工作单元上的锁账本容器: 提交后由 OnCompleted 释放; 未提交就释放由 Disposed 兜底(幂等)。
     /// </summary>
-    private sealed class LockLedgerApi : IDatabaseApi, ISupportsRollback
+    private sealed class LockLedgerApi
     {
         /// <summary>
         /// 本工作单元上持有的锁
         /// </summary>
         internal Ledger Ledger { get; } = new Ledger(null);
-
-        /// <summary>
-        /// 回滚: 放开本工作单元抢到的锁
-        /// </summary>
-        /// <param name="cancellationToken">取消令牌(放锁不响应取消)</param>
-        /// <returns>任务</returns>
-        public Task RollbackAsync(CancellationToken cancellationToken = default)
-        {
-            return this.Ledger.ReleaseAsync();
-        }
     }
 
     /// <summary>

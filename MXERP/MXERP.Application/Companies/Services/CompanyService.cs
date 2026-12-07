@@ -13,7 +13,7 @@ namespace MXERP.Application.Companies.Services;
 /// 公司导入编排: 与 Java 侧 CompanyService 一致 —— 逐行下发导入命令, 把每行结果拼成一段提示
 /// <para>Java 版的行为是「只要有行就抛 APP_SHOW_TIP 把整份结果展示出来」, 这里原样保留, 前端据此弹明细。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class CompanyService
 {
     /// <summary>

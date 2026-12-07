@@ -43,6 +43,6 @@ public sealed class GetSupplierByIdQueryHandler : IQueryHandler<GetSupplierByIdQ
     public async Task<SupplierDto> HandleAsync(GetSupplierByIdQuery query, CancellationToken cancellationToken)
     {
         return await _queryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new UserFriendlyException("供应商不存在!");
+            ?? throw new BusinessException("供应商不存在!");
     }
 }

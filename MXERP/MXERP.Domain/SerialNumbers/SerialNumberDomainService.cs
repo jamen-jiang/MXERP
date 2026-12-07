@@ -4,7 +4,7 @@ using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.SerialNumbers;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SerialNumberDomainService : ISerialNumberDomainService
 {
     private readonly ISerialNumberRepository _repository;
@@ -21,10 +21,10 @@ public class SerialNumberDomainService : ISerialNumberDomainService
     /// <inheritdoc />
     public async Task<SerialNumber> ModifyAsync(long id, string type, string prefix, string? dateFormat, int pad, string padSymbol, bool isSplit, string splitSymbol, string? rule, CancellationToken cancellationToken = default)
     {
-        SerialNumber? serialNumber = await _repository.FindAsync(id, true, cancellationToken);
+        SerialNumber? serialNumber = await _repository.FindAsync(id, cancellationToken);
         if (serialNumber is null)
         {
-            throw new UserFriendlyException("流水号不存在!");
+            throw new BusinessException("流水号不存在!");
         }
 
         await ModifyAsync(serialNumber, type, prefix, dateFormat, pad, padSymbol, isSplit, splitSymbol, rule, cancellationToken);
@@ -36,12 +36,12 @@ public class SerialNumberDomainService : ISerialNumberDomainService
     {
         if (await _repository.IsExistByTypeExcludeIdAsync(type, serialNumber.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"类型{type}已存在!");
+            throw new BusinessException($"类型{type}已存在!");
         }
 
         if (await _repository.IsExistByPrefixExcludeIdAsync(prefix, serialNumber.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"前缀{prefix}已存在!");
+            throw new BusinessException($"前缀{prefix}已存在!");
         }
 
         serialNumber.Modify(type, prefix, dateFormat, pad, padSymbol, isSplit, splitSymbol, rule);

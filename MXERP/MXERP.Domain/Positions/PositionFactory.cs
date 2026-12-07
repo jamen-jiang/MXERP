@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Positions;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PositionFactory : IPositionFactory
 {
     private readonly IPositionRepository _repository;
@@ -22,7 +22,7 @@ public class PositionFactory : IPositionFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"仓位代码{code}已存在!");
+            throw new BusinessException($"仓位代码{code}已存在!");
         }
 
         return new Position(category, code, name, shortName, endProductCode, semiProductCode, sort, remark);

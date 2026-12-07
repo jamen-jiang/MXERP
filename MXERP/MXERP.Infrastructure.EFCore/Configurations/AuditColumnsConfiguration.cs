@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Snow.Auditing;
 using Snow.Domain.Entities;
 
 namespace MXERP.Infrastructure.EFCore.Configurations;

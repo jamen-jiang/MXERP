@@ -13,7 +13,7 @@ namespace MXERP.Application.Common.Reports;
 /// 另外兜底查 wwwroot 与当前工作目录, 方便 dotnet run 直接跑。</para>
 /// <para>RegisterData 必须传强类型集合: FastReport 用元素类型反射建列, 传 List&lt;object&gt; 会一列都建不出来。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class FastReportRenderer : IFastReportRenderer
 {
     private const string ReportAlias = "Bills";
@@ -30,7 +30,7 @@ public sealed class FastReportRenderer : IFastReportRenderer
         string filePath = ResolveTemplatePath(templateName);
         if (!File.Exists(filePath))
         {
-            throw new UserFriendlyException(templateMissingMessage);
+            throw new BusinessException(templateMissingMessage);
         }
 
         List<T> rows = data as List<T> ?? data.ToList();
@@ -51,7 +51,7 @@ public sealed class FastReportRenderer : IFastReportRenderer
         }
         catch (Exception exception)
         {
-            throw new UserFriendlyException(templateLoadFailedPrefix + exception.Message);
+            throw new BusinessException(templateLoadFailedPrefix + exception.Message);
         }
     }
 

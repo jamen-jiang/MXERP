@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.Warehouses;
 /// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
 /// <para>仓库不关联任何维表, 所以不需要 JOIN; 投影走 <c>ProjectToType</c>, 成员名与实体完全对齐。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class WarehouseQueryService : IWarehouseQueryService
 {
     private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;

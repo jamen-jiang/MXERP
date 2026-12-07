@@ -47,7 +47,7 @@ public sealed class RemoveDictionaryCommandHandler : ICommandHandler<RemoveDicti
     public async Task HandleAsync(RemoveDictionaryCommand command, CancellationToken cancellationToken)
     {
         Dictionary model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"字典{command.Id}不存在!");
+            ?? throw new BusinessException($"字典{command.Id}不存在!");
 
         // 软删除: DeleteAsync 只 Set<T>().Remove(entity), 不触发领域对象的 Delete(), 因此走 Update
         model.Delete();

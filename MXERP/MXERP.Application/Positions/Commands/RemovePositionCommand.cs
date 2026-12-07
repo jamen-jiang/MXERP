@@ -47,7 +47,7 @@ public sealed class RemovePositionCommandHandler : ICommandHandler<RemovePositio
     public async Task HandleAsync(RemovePositionCommand command, CancellationToken cancellationToken)
     {
         Position position = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"仓位{command.Id}不存在!");
+            ?? throw new BusinessException($"仓位{command.Id}不存在!");
 
         // 先走领域对象的 Delete(): 仓储的 DeleteAsync 只是把实体标记为 Deleted, 不会触发聚合自身的校验
         position.Delete();

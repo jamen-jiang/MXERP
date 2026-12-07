@@ -90,7 +90,7 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
             List<LeaveWarehouseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
             if (orders.Count == 0)
             {
-                throw new UserFriendlyException("发票不存在!");
+                throw new BusinessException("发票不存在!");
             }
 
             if (query.IsShowTitle ?? false)
@@ -106,7 +106,7 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
             MemoryStream stream = _renderer.Render(TemplateName, orders, "发票模板不存在!", "发票模板加载失败: ");
             if (stream.Length == 0)
             {
-                throw new UserFriendlyException("发票生成失败!");
+                throw new BusinessException("发票生成失败!");
             }
 
             string fileName = "发票" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
@@ -114,7 +114,7 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException($"发票生成失败: {exception.Message}");
+            throw new BusinessException($"发票生成失败: {exception.Message}");
         }
     }
 }

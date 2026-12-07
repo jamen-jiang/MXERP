@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.PurchaseOrders.Commands;
 
@@ -57,8 +57,8 @@ public sealed class CancelPurchaseOrderCommandHandler : ICommandHandler<CancelPu
     [DistributedLock(EntityConst.PurchaseOrder, "command.Id")]
     public async Task HandleAsync(CancelPurchaseOrderCommand command, CancellationToken cancellationToken = default)
     {
-        PurchaseOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"采购单:{command.Id}不存在!");
+        PurchaseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"采购单:{command.Id}不存在!");
 
         model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

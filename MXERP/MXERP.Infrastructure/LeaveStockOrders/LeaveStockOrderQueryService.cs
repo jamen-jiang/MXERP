@@ -29,7 +29,7 @@ namespace MXERP.Infrastructure.LeaveStockOrders;
 /// 与 Java 侧 LeaveStockOrderQueryServiceImpl + LeaveStockOrderQueryMapper.xml 对齐:
 /// 关联号(RelationNumber)与产品列表(SkuItems)都是聚合拼接串, 由本服务在投影后回填。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
 {
     private readonly IReadOnlyRepository<LeaveStockOrder> _leaveStockOrderRepository;
@@ -351,7 +351,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             ExpressOrderRow? expressOrder = await GetExpressOrderAsync(waveCode, cancellationToken);
             if (expressOrder is null)
             {
-                throw new UserFriendlyException($"快递单号{waveCode}不存在!");
+                throw new BusinessException($"快递单号{waveCode}不存在!");
             }
 
             return [BuildSingleSortingData(waveCode, expressOrder.Number, expressOrder.CustomerCode)];
@@ -557,7 +557,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         StoreDto? store = await GetStoreAsync(storeCode, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException($"门店{storeCode}不存在!");
+            throw new BusinessException($"门店{storeCode}不存在!");
         }
 
         ILookup<long, LeaveStockBatchItem> itemLookup = items

@@ -53,7 +53,7 @@ public sealed class ModifyBrandCommandHandler : ICommandHandler<ModifyBrandComma
     public async Task<long> HandleAsync(ModifyBrandCommand command, CancellationToken cancellationToken)
     {
         Brand brand = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException("品牌不存在");
+            ?? throw new BusinessException("品牌不存在");
 
         brand.Modify(command.Code, command.Name, command.Remark);
         await _repository.UpdateAsync(brand, autoSave: true, cancellationToken: cancellationToken);

@@ -104,7 +104,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要审核的采购批次");
+            throw new BusinessException("请选择要审核的采购批次");
         }
 
         foreach (long id in ids)
@@ -126,7 +126,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要弃审的采购批次");
+            throw new BusinessException("请选择要弃审的采购批次");
         }
 
         foreach (long id in ids)
@@ -148,7 +148,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的采购批次");
+            throw new BusinessException("请选择要取消的采购批次");
         }
 
         foreach (long id in ids)
@@ -169,9 +169,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     public async Task<IActionResult> ExportDetail([FromBody] long[] ids, [FromQuery] string? qtyType)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportPurchaseBatchDetailsQuery(ids.ToList(), qtyType));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -186,9 +185,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     public async Task<IActionResult> ExportDetailSummary([FromBody] long[] ids, [FromQuery] string? qtyType)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportPurchaseBatchDetailSummarysQuery(ids.ToList(), qtyType));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -216,7 +214,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要生成出库批次的采购批次");
+            throw new BusinessException("请选择要生成出库批次的采购批次");
         }
 
         foreach (long id in ids)

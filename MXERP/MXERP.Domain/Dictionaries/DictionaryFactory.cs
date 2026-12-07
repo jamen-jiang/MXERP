@@ -6,7 +6,7 @@ namespace MXERP.Domain.Dictionaries;
 /// <summary>
 /// 字典工厂: 负责创建前的类型/名称唯一性校验
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class DictionaryFactory : IDictionaryFactory
 {
     private readonly IDictionaryRepository _repository;
@@ -25,12 +25,12 @@ public class DictionaryFactory : IDictionaryFactory
     {
         if (await _repository.IsExistByCategoryExcludeIdAsync(category, null, cancellationToken))
         {
-            throw new UserFriendlyException($"字典类型{category}已存在!");
+            throw new BusinessException($"字典类型{category}已存在!");
         }
 
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))
         {
-            throw new UserFriendlyException($"字典类型名称{name}已存在!");
+            throw new BusinessException($"字典类型名称{name}已存在!");
         }
 
         return new Dictionary(category, name, remark);

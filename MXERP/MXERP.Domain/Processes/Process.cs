@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
 
@@ -73,12 +73,12 @@ public class Process : AuditedAggregateRoot
         string? trimmedName = name?.Trim();
         if (trimmedCode is null)
         {
-            throw new UserFriendlyException("工序代码不能为空");
+            throw new BusinessException("工序代码不能为空");
         }
 
         if (trimmedName is null)
         {
-            throw new UserFriendlyException("工序名称不能为空");
+            throw new BusinessException("工序名称不能为空");
         }
 
         Type = type.ToEnumName<ProcessTypeEnum>("工序类型");
@@ -108,12 +108,12 @@ public class Process : AuditedAggregateRoot
         string? trimmedName = name?.Trim();
         if (trimmedCode is null)
         {
-            throw new UserFriendlyException("工序代码不能为空");
+            throw new BusinessException("工序代码不能为空");
         }
 
         if (trimmedName is null)
         {
-            throw new UserFriendlyException("工序名称不能为空");
+            throw new BusinessException("工序名称不能为空");
         }
 
         Type = type.ToEnumName<ProcessTypeEnum>("工序类型");

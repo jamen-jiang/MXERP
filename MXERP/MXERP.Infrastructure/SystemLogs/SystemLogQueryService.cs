@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.SystemLogs;
 /// <para>Java 的 XML 只有单表 SystemLog, 没有 JOIN, 也没有 IsDeleted 条件(该表不参与软删)。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SystemLogQueryService : ISystemLogQueryService
 {
     private readonly IReadOnlyRepository<SystemLog> _systemLogRepository;

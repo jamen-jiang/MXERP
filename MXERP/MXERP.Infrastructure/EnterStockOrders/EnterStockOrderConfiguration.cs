@@ -40,5 +40,7 @@ public class EnterStockOrderConfiguration : IEntityTypeConfiguration<EnterStockO
         builder.HasIndex(x => x.RelationType).HasDatabaseName("IX_EnterStockOrder_RelationType");
         builder.HasIndex(x => x.BusinessType).HasDatabaseName("IX_EnterStockOrder_BusinessType");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_EnterStockOrder_Status");
+
+        builder.Navigation(x => x.EnterStockOrderItems).AutoInclude();
     }
 }

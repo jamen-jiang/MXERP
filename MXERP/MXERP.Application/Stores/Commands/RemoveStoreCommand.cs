@@ -47,7 +47,7 @@ public sealed class RemoveStoreCommandHandler : ICommandHandler<RemoveStoreComma
     public async Task HandleAsync(RemoveStoreCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"门店{command.Id}不存在!");
+            ?? throw new BusinessException($"门店{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

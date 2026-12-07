@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Processes;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ProcessDomainService : IProcessDomainService
 {
     private readonly ProcessFactory _factory;
@@ -23,10 +23,10 @@ public class ProcessDomainService : IProcessDomainService
     /// <inheritdoc />
     public async Task<Process> ModifyAsync(long id, string type, string code, string name, decimal price, decimal cost, bool isCFUsable, bool isKCUsable, string? remark, CancellationToken cancellationToken = default)
     {
-        Process? model = await _repository.FindAsync(id, true, cancellationToken);
+        Process? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("工序不存在!");
+            throw new BusinessException("工序不存在!");
         }
 
         await ModifyAsync(model, type, code, name, price, cost, isCFUsable, isKCUsable, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class ProcessDomainService : IProcessDomainService
     {
         if (await _repository.IsExistByTypeAndCodeExcludeIdAsync(type, code, process.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"工序代码{code}已存在!");
+            throw new BusinessException($"工序代码{code}已存在!");
         }
 
         process.Modify(type, code, name, price, cost, isCFUsable, isKCUsable, remark);

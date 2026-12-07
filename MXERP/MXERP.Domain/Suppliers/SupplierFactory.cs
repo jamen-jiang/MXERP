@@ -6,7 +6,7 @@ namespace MXERP.Domain.Suppliers;
 /// <summary>
 /// 供应商工厂(对应 Java SupplierFactory): 创建前校验代码唯一
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SupplierFactory : ISupplierFactory
 {
     private readonly ISupplierRepository _repository;
@@ -40,7 +40,7 @@ public class SupplierFactory : ISupplierFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"供应商代码{code}已存在!");
+            throw new BusinessException($"供应商代码{code}已存在!");
         }
 
         return new Supplier(code, oldCode, name, number, shortName, address, telephone, fax, email, contactPerson, taxRateId, payMode, deliveryMode, remark);

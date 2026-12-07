@@ -6,7 +6,7 @@ namespace MXERP.Domain.Brands;
 /// 品牌领域服务(对应 Java 的 BrandDomainService): 导入式生成 —— 查不到就新建, 查到就修改。
 /// <para>不负责保存, 由调用方(应用服务/控制器)统一提交, 便于组合多个聚合根的同一事务。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class BrandDomainService : IBrandDomainService
 {
     private readonly BrandFactory _factory;

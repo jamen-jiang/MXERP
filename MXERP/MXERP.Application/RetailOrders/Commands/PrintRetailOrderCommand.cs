@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.RetailOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.RetailOrders.Commands;
 
@@ -52,8 +52,8 @@ public sealed class PrintRetailOrderCommandHandler : ICommandHandler<PrintRetail
     [DistributedLock(EntityConst.RetailOrder, "command.Id")]
     public async Task HandleAsync(PrintRetailOrderCommand command, CancellationToken cancellationToken = default)
     {
-        RetailOrder model = await _retailOrderRepository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"散镜订单{command.Id}不存在!");
+        RetailOrder model = await _retailOrderRepository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"散镜订单{command.Id}不存在!");
         model.Print(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
         await _retailOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);
     }

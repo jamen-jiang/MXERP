@@ -8,6 +8,10 @@ namespace MXERP.Domain.EnterStockOrders;
 public class EnterStockOrderFinishedEvent : DomainEvent
 {
     /// <summary>
+    /// 入库单
+    /// </summary>
+    public EnterStockOrder EnterStockOrder { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="enterStockOrder">入库单</param>
@@ -16,9 +20,4 @@ public class EnterStockOrderFinishedEvent : DomainEvent
     {
         EnterStockOrder = enterStockOrder;
     }
-
-    /// <summary>
-    /// 入库单
-    /// </summary>
-    public EnterStockOrder EnterStockOrder { get; }
 }

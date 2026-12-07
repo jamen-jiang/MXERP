@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Users;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class UserDomainService : IUserDomainService
 {
     private readonly IUserRepository _repository;
@@ -21,10 +21,10 @@ public class UserDomainService : IUserDomainService
     /// <inheritdoc />
     public async Task<User> ModifyAsync(long id, string name, string userName, string? email, string password, string? remark, List<long> postIds, List<long>? roleIds, CancellationToken cancellationToken = default)
     {
-        User? user = await _repository.FindAsync(id, true, cancellationToken);
+        User? user = await _repository.FindAsync(id, cancellationToken);
         if (user is null)
         {
-            throw new UserFriendlyException("用户不存在!");
+            throw new BusinessException("用户不存在!");
         }
 
         await ModifyAsync(user, name, userName, email, password, remark, postIds, roleIds, cancellationToken);
@@ -36,15 +36,15 @@ public class UserDomainService : IUserDomainService
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, user.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"用户名称{name}已存在!");
+            throw new BusinessException($"用户名称{name}已存在!");
         }
         if (await _repository.IsExistByUserNameExcludeIdAsync(userName, user.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"用户账号{userName}已存在!");
+            throw new BusinessException($"用户账号{userName}已存在!");
         }
         if (!string.IsNullOrWhiteSpace(email) && await _repository.IsExistByEmailExcludeIdAsync(email, user.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"用户邮箱{email}已存在!");
+            throw new BusinessException($"用户邮箱{email}已存在!");
         }
 
         user.Modify(name, userName, email, password, remark, postIds, roleIds);

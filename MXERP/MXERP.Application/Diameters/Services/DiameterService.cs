@@ -16,7 +16,7 @@ namespace MXERP.Application.Diameters.Services;
 /// <remarks>
 /// 只做 Excel 解析与逐行下发命令, 业务规则全在领域层与命令处理器里。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class DiameterService
 {
     private const int FirstDataRowNumber = 2;

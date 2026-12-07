@@ -37,5 +37,7 @@ public class LeaveStockOrderItemConfiguration : IEntityTypeConfiguration<LeaveSt
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_LeaveStockOrderItem_SpuId");
         builder.HasIndex(x => x.SkuId).HasDatabaseName("IX_LeaveStockOrderItem_SkuId");
         builder.HasIndex(x => x.WarehouseId).HasDatabaseName("IX_LeaveStockOrderItem_WarehouseId");
+
+        builder.Navigation(x => x.LeaveStockOrderRelations).AutoInclude();
     }
 }

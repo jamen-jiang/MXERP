@@ -8,6 +8,15 @@ namespace MXERP.Domain.LeaveStockOrders;
 public class GenerateLeaveStockOrderFromBatchData
 {
     /// <summary>
+    /// 出库批次Id
+    /// </summary>
+    public long LeaveStockBatchId { get; }
+
+    /// <summary>
+    /// Sku信息列表
+    /// </summary>
+    public IReadOnlyCollection<UniqueSkuInfoData> SkuInfos { get; }
+    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="leaveStockBatchId">出库批次Id</param>
@@ -17,14 +26,4 @@ public class GenerateLeaveStockOrderFromBatchData
         LeaveStockBatchId = leaveStockBatchId;
         SkuInfos = skuInfos;
     }
-
-    /// <summary>
-    /// 出库批次Id
-    /// </summary>
-    public long LeaveStockBatchId { get; }
-
-    /// <summary>
-    /// Sku信息列表
-    /// </summary>
-    public IReadOnlyCollection<UniqueSkuInfoData> SkuInfos { get; }
 }

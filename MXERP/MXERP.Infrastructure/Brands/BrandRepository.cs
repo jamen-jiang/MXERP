@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Brands;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -9,17 +9,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.Brands;
 
 /// <summary>
-/// 品牌仓储实现: 复用框架的 EfCoreRepository, 只补按代码查询
+/// 品牌仓储实现: 复用框架的 EfRepository, 只补按代码查询
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class BrandRepository : EfCoreRepository<MXERPDbContext, Brand>, IBrandRepository
+[ScopedService]
+public class BrandRepository : EfRepository<MXERPDbContext, Brand>, IBrandRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public BrandRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public BrandRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

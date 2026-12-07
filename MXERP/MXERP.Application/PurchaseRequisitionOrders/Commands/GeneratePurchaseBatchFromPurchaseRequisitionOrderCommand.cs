@@ -74,7 +74,7 @@ public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommandHand
 
         if (model is null)
         {
-            throw new UserFriendlyException($"申购单:{command.PurchaseRequisitionOrderId}没有可生成的采购计划!");
+            throw new BusinessException($"申购单:{command.PurchaseRequisitionOrderId}没有可生成的采购计划!");
         }
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

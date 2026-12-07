@@ -28,7 +28,7 @@ namespace MXERP.Infrastructure.EndProductStockActionLogStatistics;
 /// 所以这里把 Stock 行取到内存后再算 DegreesType, 再按 (SpuId, DegreesType) 去重。</para>
 /// <para>出入库明细统一走 StockActionLogView(keyless 视图实体), 净变化口径与 Java 一致: 入库为负、出库为正。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class EndProductStockActionLogStatisticsQueryService : IEndProductStockActionLogStatisticsQueryService
 {
     /// <summary>
@@ -76,7 +76,16 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private static readonly string[] FixedExportHeaders = ["供应商代码", "镜种代码", "镜种名称", "库存"];
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IReadOnlyRepository<Stock> _stockRepository;
     private readonly IReadOnlyRepository<Spu> _spuRepository;
     private readonly IReadOnlyRepository<Supplier> _supplierRepository;
@@ -87,14 +96,15 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// 构造器
     /// </summary>
     public EndProductStockActionLogStatisticsQueryService(
-        IDbContextProvider<MXERPDbContext> dbContextProvider,
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
         IReadOnlyRepository<Stock> stockRepository,
         IReadOnlyRepository<Spu> spuRepository,
         IReadOnlyRepository<Supplier> supplierRepository,
         IReadOnlyRepository<EndProductCodeConfig> configRepository,
         IReadOnlyRepository<Warehouse> warehouseRepository)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _stockRepository = stockRepository;
         _spuRepository = spuRepository;
         _supplierRepository = supplierRepository;
@@ -676,7 +686,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             return [];
         }
 
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
             .AsNoTracking()
             .Where(x => x.ProductType == EndProductType && x.FinishedTime >= date.Value);
@@ -719,7 +729,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             return [];
         }
 
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
             .AsNoTracking()
             .Where(x => x.ProductType == EndProductType
@@ -780,7 +790,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private async Task<List<DictItem>> LoadDictItemsAsync(string category, CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         Dictionary? dictionary = await dbContext.Dictionaries
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Category == category, cancellationToken);
@@ -815,7 +825,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         long targetSpuId = spuId.Value;
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
 
         // 1. SKU 级净变化
         Dictionary<string, double> changeMap = [];
@@ -904,7 +914,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             return [];
         }
 
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
             .AsNoTracking()
             .Where(x => x.ProductType == EndProductType

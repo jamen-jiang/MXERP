@@ -116,7 +116,7 @@ public sealed class SalesSkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的销售SKU");
+            throw new BusinessException("请选择要删除的销售SKU");
         }
 
         foreach (long id in ids)
@@ -136,8 +136,7 @@ public sealed class SalesSkuController : ApiControllerBase
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportSalesSkuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -150,14 +149,14 @@ public sealed class SalesSkuController : ApiControllerBase
     [Permission("System_SalesSku_Add", "System_SalesSku_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
+    public async Task<IActionResult> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return await _salesSkuService.ImportFileAsync(productType ?? string.Empty, stream);
+        return Operation(await _salesSkuService.ImportFileAsync(productType ?? string.Empty, stream));
     }
 }

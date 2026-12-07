@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Posts;
@@ -59,7 +59,7 @@ public class Post : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("岗位名称不能为空");
+            throw new BusinessException("岗位名称不能为空");
         }
 
         Name = name.Trim();
@@ -81,7 +81,7 @@ public class Post : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("岗位名称不能为空");
+            throw new BusinessException("岗位名称不能为空");
         }
 
         Name = name.Trim();

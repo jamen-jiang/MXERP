@@ -53,8 +53,8 @@ public sealed class ConfirmBulkOrderItemCommandHandler : ICommandHandler<Confirm
     [DistributedLock(EntityConst.BulkOrderItem, "command.Id")]
     public async Task HandleAsync(ConfirmBulkOrderItemCommand command, CancellationToken cancellationToken)
     {
-        BulkOrderItem model = await _bulkOrderItemRepository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException("批量订单项" + command.Id + "不存在!");
+        BulkOrderItem model = await _bulkOrderItemRepository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException("批量订单项" + command.Id + "不存在!");
 
         model.Confirm();
         await _bulkOrderItemRepository.UpdateAsync(model, autoSave: true, cancellationToken);

@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Routings;
@@ -57,7 +57,7 @@ public class RoutingStep : DeletionAuditedEntity
     {
         if (workStepId <= 0)
         {
-            throw new UserFriendlyException("工序不能为空");
+            throw new BusinessException("工序不能为空");
         }
 
         WorkStepId = workStepId;
@@ -79,7 +79,7 @@ public class RoutingStep : DeletionAuditedEntity
     {
         if (workStepId <= 0)
         {
-            throw new UserFriendlyException("工序不能为空");
+            throw new BusinessException("工序不能为空");
         }
 
         WorkStepId = workStepId;

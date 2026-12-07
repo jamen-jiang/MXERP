@@ -62,5 +62,9 @@ public sealed class LeaveStockBatchConfiguration : IEntityTypeConfiguration<Leav
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_LeaveStockBatch_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_LeaveStockBatch_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_LeaveStockBatch_CompanyId");
+
+        builder.Navigation(x => x.LeaveStockBatchItems).AutoInclude();
+        builder.Navigation(x => x.LeaveStockBatchWorkSteps).AutoInclude();
+        builder.Navigation(x => x.LeaveStockBatchTrackings).AutoInclude();
     }
 }

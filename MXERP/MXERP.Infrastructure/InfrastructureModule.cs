@@ -1,7 +1,7 @@
 using MXERP.Domain;
 using MXERP.Infrastructure.EFCore;
 using Snow.Hangfire;
-using Snow.Modularity;
+using Snow.Modules;
 using Snow.ObjectMapping;
 
 namespace MXERP.Infrastructure;

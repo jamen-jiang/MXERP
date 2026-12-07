@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.InventoryOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.InventoryOrders.Commands;
 
@@ -57,8 +57,8 @@ public sealed class CancelInventoryOrderCommandHandler : ICommandHandler<CancelI
     [DistributedLock(EntityConst.InventoryOrder, "command.Id")]
     public async Task HandleAsync(CancelInventoryOrderCommand command, CancellationToken cancellationToken)
     {
-        InventoryOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"盘点单:{command.Id}不存在!");
+        InventoryOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"盘点单:{command.Id}不存在!");
 
         model.Cancel(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
 

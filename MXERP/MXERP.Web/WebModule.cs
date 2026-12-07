@@ -1,30 +1,26 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using MXERP.Web.Responses;
-using Snow.AspNetCore.Mvc.ExceptionHandling;
+using MXERP.Web.ExceptionHandling;
 using Snow.Json;
-using Snow.Modularity;
+using Snow.Modules;
 using System.Text.Json;
 
 namespace MXERP.Web;
 
 /// <summary>
-/// Web 层模块: 统一响应包装、JSON 命名策略、摘掉 Snow 的异常过滤器。
-/// <para>异常翻译由管道最外层的 <c>ApiDtoExceptionMiddleware</c> 负责。Snow 的 SnowExceptionFilter 一旦在
-/// MVC 内接管异常, 就会把响应改成 500 + {error:{...}} 并置 ExceptionHandled, 外层中间件根本看不到异常,
-/// 所以必须把它从全局过滤器里摘掉。</para>
-/// <para>摘除必须放在 <c>PostConfigure</c>: Snow 的 MvcOptions 配置由它自己的模块登记, 模块加载顺序不保证在我们之前,
-/// 用 <c>Configure</c> 可能先跑一遍然后被 Snow 重新加回来。PostConfigure 一定在所有 Configure 之后执行。</para>
-/// <para>控制器由 Snow 的 MVC 模块自动扫描本程序集登记为 ApplicationPart, 不需要额外 AddApplicationPart。</para>
+/// Web 层模块: 统一响应由 Snow ApiResultFilter 负责, JSON 命名策略与控制器登记在此配置。
+/// <para>异常由管道最外层的 Snow ExceptionHandlingMiddleware 负责, 授权失败由 ApiResultAuthorizationMiddlewareResultHandler 输出 ApiResult。</para>
+/// <para>Snow 0.1.0 的 SnowAspNetCoreModule 只做 AddMvcCore, 不扫描控制器, 这里显式登记本程序集。</para>
 /// </summary>
 public sealed class WebModule : SnowModule
 {
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        // 前端(alova)直接读 data.status / data.message, 是大小写敏感的, 必须显式 camelCase。
+        // 前端按 camelCase 属性名读取 data.status / data.message, 必须显式配置命名策略。
         // Snow 的 AddSnowJson 只配了转换器, 没有命名策略。
         context.Services.Configure<JsonOptions>(options =>
         {
@@ -39,15 +35,10 @@ public sealed class WebModule : SnowModule
             options.OutputDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
         });
 
-        context.Services.PostConfigure<MvcOptions>(options =>
-        {
-            // 摘掉 Snow 的异常过滤器: 让异常冒到管道最外层, 由 ApiDtoExceptionMiddleware 适配成 ApiDto 信封。
-            options.Filters.RemoveAll(filter =>
-                filter is ServiceFilterAttribute serviceFilter && serviceFilter.ServiceType == typeof(SnowExceptionFilter));
+        // Snow 0.1.0 不再自动扫描控制器: 显式登记本程序集并启用控制器(WebApplication 端点映射见宿主模块)。
+        context.Services.AddControllers().AddApplicationPart(typeof(WebModule).Assembly);
 
-            // 结果包装: 把控制器返回值包成 ApiDto 信封。
-            // 顺序写在注册参数上才生效(MvcOptions 的过滤器排序看注册 order, 不看实例上的 IOrderedFilter.Order)。
-            options.Filters.Add<ApiDtoResultFilter>(-3000);
-        });
+        // 403 也用 Snow ApiResult 输出; 401 交给默认处理器, 保持真 401 让前端 tokenRefresher 能触发刷新。
+        context.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ApiResultAuthorizationMiddlewareResultHandler>();
     }
 }

@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Companies;
@@ -47,7 +47,7 @@ public class CompanyContact : DeletionAuditedEntity
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("姓名不能为空");
+            throw new BusinessException("姓名不能为空");
         }
 
         Name = name.Trim();

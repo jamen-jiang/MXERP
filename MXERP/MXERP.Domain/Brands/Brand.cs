@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Brands;
@@ -38,12 +38,12 @@ public class Brand : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("品牌代码不能为空");
+            throw new BusinessException("品牌代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("品牌名称不能为空");
+            throw new BusinessException("品牌名称不能为空");
         }
 
         Code = code.Trim();
@@ -61,12 +61,12 @@ public class Brand : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("品牌代码不能为空");
+            throw new BusinessException("品牌代码不能为空");
         }
 
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("品牌名称不能为空");
+            throw new BusinessException("品牌名称不能为空");
         }
 
         Code = code.Trim();

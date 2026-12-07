@@ -24,7 +24,7 @@ namespace MXERP.Infrastructure.SalesSpus;
 /// <para>主表左连接公司与其币种(币种挂在公司上, 与 Java 一致)。</para>
 /// <para>分配项/工序/路线按主表Id批量回填, 避免 MyBatis 嵌套 select 的 N+1。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SalesSpuQueryService : ISalesSpuQueryService
 {
     private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;

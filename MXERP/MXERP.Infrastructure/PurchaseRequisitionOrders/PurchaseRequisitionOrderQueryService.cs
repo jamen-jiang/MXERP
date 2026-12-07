@@ -26,7 +26,7 @@ namespace MXERP.Infrastructure.PurchaseRequisitionOrders;
 /// 流水号(SerialNumber)与待出库批次数量(PendingLeaveStockQty)在 Java 里是相关子查询,
 /// LINQ 无法翻译, 这里改在内存里补齐。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionOrderQueryService
 {
     private readonly IReadOnlyRepository<PurchaseRequisitionOrder> _purchaseRequisitionOrders;
@@ -239,7 +239,7 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
             string[] strs = serialNumber.Split('-');
             if (strs.Length != 2)
             {
-                throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
+                throw new BusinessException("请输入正确的流水号,不支持模糊筛选!");
             }
 
             string departmentNumberCode = strs[0];
@@ -264,7 +264,7 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         }
         catch (Exception)
         {
-            throw new UserFriendlyException("请输入正确的流水号,不支持模糊筛选!");
+            throw new BusinessException("请输入正确的流水号,不支持模糊筛选!");
         }
     }
 

@@ -19,7 +19,7 @@ namespace MXERP.Infrastructure.Brands;
 /// <para>投影走 Mapster 的 <c>ProjectToType</c>: 没有声明映射的类型按成员名对齐; 需要改映射就在本程序集的
 /// <see cref="IRegister"/> 实现里声明(<c>ForType</c> 链式), 前提是规则能被 EF 翻译成 SQL。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class BrandQueryService : IBrandQueryService
 {
     private readonly IReadOnlyRepository<Brand> _brandRepository;

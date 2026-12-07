@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Currencies;
@@ -64,7 +64,7 @@ public class Currency : AuditedAggregateRoot
     {
         if (code.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("币种代码不能为空");
+            throw new BusinessException("币种代码不能为空");
         }
 
         Code = code.Trim();

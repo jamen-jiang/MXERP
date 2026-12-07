@@ -14,7 +14,7 @@ namespace MXERP.Domain.InventoryOrders;
 /// <summary>
 /// 盘点单领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class InventoryOrderDomainService : IInventoryOrderDomainService
 {
     private readonly IInventoryOrderRepository _inventoryOrderRepository;
@@ -62,16 +62,16 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
 
         foreach (SkuInfoData item in finalSkuInfos)
         {
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku is null)
             {
-                throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
+                throw new BusinessException("产品Sku " + item.SkuId + "不存在!");
             }
 
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品 " + sku.SpuId + "不存在!");
+                throw new BusinessException("产品 " + sku.SpuId + "不存在!");
             }
 
             SkuWarehouse key = new SkuWarehouse(item.SkuId, item.WarehouseId);
@@ -89,10 +89,10 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
     /// <inheritdoc />
     public async Task<InventoryOrder> CheckAsync(long id, long userId, string name, CancellationToken cancellationToken = default)
     {
-        InventoryOrder? model = await _inventoryOrderRepository.FindAsync(id, true, cancellationToken);
+        InventoryOrder? model = await _inventoryOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("盘点单:" + id + "不存在!");
+            throw new BusinessException("盘点单:" + id + "不存在!");
         }
 
         model.Check(userId, name);

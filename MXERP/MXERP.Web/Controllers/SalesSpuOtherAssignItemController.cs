@@ -103,7 +103,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的销售产品其他分配项");
+            throw new BusinessException("请选择要删除的销售产品其他分配项");
         }
 
         foreach (long id in ids)
@@ -122,8 +122,7 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportSalesSpuOtherAssignItemImportTemplateQuery());
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -134,14 +133,14 @@ public sealed class SalesSpuOtherAssignItemController : ApiControllerBase
     [Permission("System_SalesSpuOtherAssignItem_Add", "System_SalesSpuOtherAssignItem_Modify")]
     [HttpPost]
     [OperationLog]
-    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
+    public async Task<IActionResult> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return await _salesSpuOtherAssignItemService.ImportFileAsync(stream);
+        return Operation(await _salesSpuOtherAssignItemService.ImportFileAsync(stream));
     }
 }

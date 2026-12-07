@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.SalesSpuOtherAssignItems;
 

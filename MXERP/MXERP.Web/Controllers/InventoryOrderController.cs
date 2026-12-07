@@ -115,7 +115,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要审核的盘点单");
+            throw new BusinessException("请选择要审核的盘点单");
         }
 
         foreach (long id in ids)
@@ -137,7 +137,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的盘点单");
+            throw new BusinessException("请选择要取消的盘点单");
         }
 
         foreach (long id in ids)

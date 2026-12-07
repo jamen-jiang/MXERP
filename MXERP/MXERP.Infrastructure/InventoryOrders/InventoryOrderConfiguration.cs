@@ -37,5 +37,7 @@ public sealed class InventoryOrderConfiguration : IEntityTypeConfiguration<Inven
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_InventoryOrder_ProductType");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_InventoryOrder_Status");
+
+        builder.Navigation(x => x.InventoryOrderItems).AutoInclude();
     }
 }

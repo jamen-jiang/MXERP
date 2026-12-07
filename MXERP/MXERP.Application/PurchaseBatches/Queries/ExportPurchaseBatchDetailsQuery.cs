@@ -114,7 +114,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException($"导出采购批次明细失败: {exception.Message}");
+            throw new BusinessException($"导出采购批次明细失败: {exception.Message}");
         }
     }
 

@@ -8,7 +8,7 @@ namespace MXERP.Domain.LeaveStockPlans;
 /// <summary>
 /// 出库计划领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class LeaveStockPlanDomainService : ILeaveStockPlanDomainService
 {
     private readonly ISkuRepository _skuRepository;
@@ -44,16 +44,16 @@ public class LeaveStockPlanDomainService : ILeaveStockPlanDomainService
 
         foreach (LeaveStockPlanItemData item in target)
         {
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, true, cancellationToken);
+            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku is null)
             {
-                throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
+                throw new BusinessException("产品Sku " + item.SkuId + "不存在!");
             }
 
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, true, cancellationToken);
+            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品 " + sku.SpuId + "不存在!");
+                throw new BusinessException("产品 " + sku.SpuId + "不存在!");
             }
 
             ItemKey key = new ItemKey(item.SalesSpuId, item.SkuId, item.WarehouseId);

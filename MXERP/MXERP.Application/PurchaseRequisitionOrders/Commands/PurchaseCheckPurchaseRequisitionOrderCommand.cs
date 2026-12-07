@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
 
@@ -50,8 +50,8 @@ public sealed class PurchaseCheckPurchaseRequisitionOrderCommandHandler : IComma
     [DistributedLock(EntityConst.PurchaseRequisitionOrder, "command.Id")]
     public async Task HandleAsync(PurchaseCheckPurchaseRequisitionOrderCommand command, CancellationToken cancellationToken)
     {
-        PurchaseRequisitionOrder model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"申购单:{command.Id}不存在!");
+        PurchaseRequisitionOrder model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"申购单:{command.Id}不存在!");
 
         model.Check(_currentUser.GetId(), _currentUser.UserName ?? string.Empty);
 

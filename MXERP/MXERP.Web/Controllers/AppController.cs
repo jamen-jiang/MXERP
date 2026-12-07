@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
+using Snow.AspNetCore.Caching;
 
 namespace MXERP.Web.Controllers;
 
@@ -114,7 +115,7 @@ public sealed class AppController : ApiControllerBase
     {
         if (id <= 0)
         {
-            throw new UserFriendlyException("请选择要删除的应用");
+            throw new BusinessException("请选择要删除的应用");
         }
 
         await _commandBus.SendAsync(new RemoveAppCommand(id));

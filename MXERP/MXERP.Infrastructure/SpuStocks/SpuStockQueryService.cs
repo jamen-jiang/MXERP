@@ -22,7 +22,7 @@ namespace MXERP.Infrastructure.SpuStocks;
 /// 再左连接产品/供应商/单位/仓库补齐代码与名称(对应 Java SpuStockQueryMapper 的四个 JOIN)。</para>
 /// <para>group 过滤时与 Java 一致额外排除 16 号仓(A008)。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SpuStockQueryService : ISpuStockQueryService
 {
     /// <summary>
@@ -30,7 +30,16 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     /// </summary>
     private const long A008WarehouseId = 16L;
 
-    private readonly IDbContextProvider<MXERPDbContext> _dbContextProvider;
+        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly IServiceProvider _serviceProvider;
+
+    /// <summary>
+    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// </summary>
+    private MXERPDbContext DbContext =>
+        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
+            ? unitOfWork.GetDbContext<MXERPDbContext>()
+            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IReadOnlyRepository<Spu> _spuRepository;
     private readonly IReadOnlyRepository<Supplier> _supplierRepository;
     private readonly IReadOnlyRepository<Unit> _unitRepository;
@@ -39,19 +48,21 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">数据库上下文提供者</param>
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="supplierRepository">供应商仓储</param>
     /// <param name="unitRepository">单位仓储</param>
     /// <param name="warehouseRepository">仓库仓储</param>
     public SpuStockQueryService(
-        IDbContextProvider<MXERPDbContext> dbContextProvider,
+        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
         IReadOnlyRepository<Spu> spuRepository,
         IReadOnlyRepository<Supplier> supplierRepository,
         IReadOnlyRepository<Unit> unitRepository,
         IReadOnlyRepository<Warehouse> warehouseRepository)
     {
-        _dbContextProvider = dbContextProvider;
+                _unitOfWorkManager = unitOfWorkManager;
+        _serviceProvider = serviceProvider;
         _spuRepository = spuRepository;
         _supplierRepository = supplierRepository;
         _unitRepository = unitRepository;
@@ -147,7 +158,7 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     /// <returns>库存视图查询</returns>
     private async Task<IQueryable<SpuStockView>> GetStockQueryableAsync(CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = await _dbContextProvider.GetDbContextAsync();
+        MXERPDbContext dbContext = DbContext;
         return dbContext.Set<SpuStockView>().AsNoTracking();
     }
 

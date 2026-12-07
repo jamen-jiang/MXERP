@@ -4,7 +4,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.EndProductCodeConfigs;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainService
 {
     private readonly EndProductCodeConfigFactory _factory;
@@ -24,10 +24,10 @@ public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainServ
     /// <inheritdoc />
     public async Task<EndProductCodeConfig> ModifyAsync(long id, string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
-        EndProductCodeConfig? model = await _repository.FindAsync(id, true, cancellationToken);
+        EndProductCodeConfig? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("成品代码配置不存在!");
+            throw new BusinessException("成品代码配置不存在!");
         }
 
         await ModifyAsync(model, category, spuId, degreesType, sort, cancellationToken);
@@ -40,7 +40,7 @@ public class EndProductCodeConfigDomainService : IEndProductCodeConfigDomainServ
         degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
         if (await _repository.IsExistBySpuIdAndDegreesTypeExcludeIdAsync(spuId, degreesType, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"产品Id {spuId} {degreesType} 已存在!");
+            throw new BusinessException($"产品Id {spuId} {degreesType} 已存在!");
         }
 
         model.Modify(category, spuId, degreesType, sort);

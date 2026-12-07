@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// 这里同样在投影之后补算, 语义一致(未启用或表达式无效返回 null)。</para>
 /// <para>排序与 Java 一致: ORDER BY j.CreatedOn DESC。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class JobQueryService : IJobQueryService
 {
     private readonly IReadOnlyRepository<Job> _repository;

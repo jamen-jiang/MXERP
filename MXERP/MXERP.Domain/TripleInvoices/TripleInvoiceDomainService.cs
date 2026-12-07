@@ -10,7 +10,7 @@ namespace MXERP.Domain.TripleInvoices;
 /// <summary>
 /// 三联发票领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class TripleInvoiceDomainService : ITripleInvoiceDomainService
 {
     private readonly IRetailOrderRepository _retailOrderRepository;
@@ -47,33 +47,33 @@ public class TripleInvoiceDomainService : ITripleInvoiceDomainService
         RetailOrder? retailOrder = await _retailOrderRepository.GetWithDetailsAsync(retailOrderId, cancellationToken);
         if (retailOrder is null)
         {
-            throw new UserFriendlyException("散镜订单不存在!");
+            throw new BusinessException("散镜订单不存在!");
         }
 
-        Store? store = await _storeRepository.FindAsync(retailOrder.StoreId, true, cancellationToken);
+        Store? store = await _storeRepository.FindAsync(retailOrder.StoreId, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException("门店不存在!");
+            throw new BusinessException("门店不存在!");
         }
         if (store.Number.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("门店" + store.Code + "编号为空!");
+            throw new BusinessException("门店" + store.Code + "编号为空!");
         }
         if (store.InvoiceTitle.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("门店" + store.Code + "发票抬头为空!");
+            throw new BusinessException("门店" + store.Code + "发票抬头为空!");
         }
 
         RetailOrderItem? itemR = retailOrder.RetailOrderItems.FirstOrDefault(x => nameof(EyeTypeEnum.R) == x.EyeType);
         if (itemR is null)
         {
-            throw new UserFriendlyException("散镜订单项R不存在!");
+            throw new BusinessException("散镜订单项R不存在!");
         }
 
         RetailOrderItem? itemL = retailOrder.RetailOrderItems.FirstOrDefault(x => nameof(EyeTypeEnum.L) == x.EyeType);
         if (itemL is null)
         {
-            throw new UserFriendlyException("散镜订单项L不存在!");
+            throw new BusinessException("散镜订单项L不存在!");
         }
 
         CustomerInvoiceTitleNumber? customerInvoiceTitleNumber = await _customerInvoiceTitleNumberRepository.GetByInvoiceTitleAsync(store.InvoiceTitle!, cancellationToken);

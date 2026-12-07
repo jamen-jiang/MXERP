@@ -2,7 +2,7 @@ using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PackingSlips;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.PackingSlips.Commands;
 

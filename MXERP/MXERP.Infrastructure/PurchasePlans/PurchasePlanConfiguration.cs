@@ -38,5 +38,7 @@ public sealed class PurchasePlanConfiguration : IEntityTypeConfiguration<Purchas
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_PurchasePlan_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_PurchasePlan_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_PurchasePlan_CompanyId");
+
+        builder.Navigation(x => x.PurchasePlanItems).AutoInclude();
     }
 }

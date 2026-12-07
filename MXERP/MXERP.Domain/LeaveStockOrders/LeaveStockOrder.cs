@@ -2,7 +2,7 @@ using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.LeaveStockOrders;
@@ -12,45 +12,6 @@ namespace MXERP.Domain.LeaveStockOrders;
 /// </summary>
 public class LeaveStockOrder : OrderAggregateRoot
 {
-    /// <summary>
-    /// 供 EF 使用的无参构造器
-    /// </summary>
-    protected LeaveStockOrder()
-    {
-        _leaveStockOrderItems = new List<LeaveStockOrderItem>();
-    }
-
-    /// <summary>
-    /// 业务构造器
-    /// </summary>
-    /// <param name="productType">产品类型</param>
-    /// <param name="originalId">原出库单Id（可空）</param>
-    /// <param name="businessType">业务类型</param>
-    /// <param name="remark">备注（可空）</param>
-    internal LeaveStockOrder(string productType, long? originalId, string businessType, string? remark)
-        : this()
-    {
-        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
-        OriginalId = originalId;
-        BusinessType = businessType.ToEnumName<LeaveStockBusinessTypeEnum>("业务类型");
-        Remark = remark;
-        Status = nameof(LeaveStockOrderStatusEnum.Pending);
-    }
-
-    /// <summary>
-    /// 业务构造器（带关联类型）
-    /// </summary>
-    /// <param name="productType">产品类型</param>
-    /// <param name="originalId">原出库单Id（可空）</param>
-    /// <param name="relationType">关联类型</param>
-    /// <param name="businessType">业务类型</param>
-    /// <param name="remark">备注（可空）</param>
-    internal LeaveStockOrder(string productType, long? originalId, string relationType, string businessType, string? remark)
-        : this(productType, originalId, businessType, remark)
-    {
-        RelationType = relationType;
-    }
-
     /// <summary>
     /// 产品类型
     /// </summary>
@@ -124,14 +85,52 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// <summary>
     /// 出库单项列表
     /// </summary>
-    private readonly List<LeaveStockOrderItem> _leaveStockOrderItems;
+    public IReadOnlyCollection<LeaveStockOrderItem> LeaveStockOrderItems
+    {
+        get { return _leaveStockOrderItems.AsReadOnly(); }
+    }
 
     /// <summary>
     /// 出库单项列表
     /// </summary>
-    public IReadOnlyCollection<LeaveStockOrderItem> LeaveStockOrderItems
+    private readonly List<LeaveStockOrderItem> _leaveStockOrderItems;
+    /// <summary>
+    /// 供 EF 使用的无参构造器
+    /// </summary>
+    protected LeaveStockOrder()
     {
-        get { return _leaveStockOrderItems.AsReadOnly(); }
+        _leaveStockOrderItems = new List<LeaveStockOrderItem>();
+    }
+
+    /// <summary>
+    /// 业务构造器
+    /// </summary>
+    /// <param name="productType">产品类型</param>
+    /// <param name="originalId">原出库单Id（可空）</param>
+    /// <param name="businessType">业务类型</param>
+    /// <param name="remark">备注（可空）</param>
+    internal LeaveStockOrder(string productType, long? originalId, string businessType, string? remark)
+        : this()
+    {
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
+        OriginalId = originalId;
+        BusinessType = businessType.ToEnumName<LeaveStockBusinessTypeEnum>("业务类型");
+        Remark = remark;
+        Status = nameof(LeaveStockOrderStatusEnum.Pending);
+    }
+
+    /// <summary>
+    /// 业务构造器（带关联类型）
+    /// </summary>
+    /// <param name="productType">产品类型</param>
+    /// <param name="originalId">原出库单Id（可空）</param>
+    /// <param name="relationType">关联类型</param>
+    /// <param name="businessType">业务类型</param>
+    /// <param name="remark">备注（可空）</param>
+    internal LeaveStockOrder(string productType, long? originalId, string relationType, string businessType, string? remark)
+        : this(productType, originalId, businessType, remark)
+    {
+        RelationType = relationType;
     }
 
     /// <summary>
@@ -139,12 +138,12 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// </summary>
     /// <param name="businessType">业务类型</param>
     /// <param name="remark">备注（可空）</param>
-    /// <exception cref="UserFriendlyException">当前状态不允许修改时抛出</exception>
+    /// <exception cref="BusinessException">当前状态不允许修改时抛出</exception>
     public void Modify(string businessType, string? remark)
     {
         if (nameof(LeaveStockOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException($"出库单{Number}当前状态不允许修改!");
+            throw new BusinessException($"出库单{Number}当前状态不允许修改!");
         }
         BusinessType = businessType.ToEnumName<LeaveStockBusinessTypeEnum>("业务类型");
         Remark = remark;
@@ -156,16 +155,16 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// </summary>
     /// <param name="userId">完成人Id</param>
     /// <param name="name">完成人名称</param>
-    /// <exception cref="UserFriendlyException">出库数量等于0 / 当前状态不允许审核时抛出</exception>
+    /// <exception cref="BusinessException">出库数量等于0 / 当前状态不允许审核时抛出</exception>
     public void Finish(long userId, string name)
     {
         if (Qty == 0)
         {
-            throw new UserFriendlyException($"出库单{Number}出库数量不允许等于0!");
+            throw new BusinessException($"出库单{Number}出库数量不允许等于0!");
         }
         if (nameof(LeaveStockOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException($"出库单{Number}当前状态不允许审核!");
+            throw new BusinessException($"出库单{Number}当前状态不允许审核!");
         }
         FinisherId = userId;
         Finisher = name;
@@ -181,16 +180,16 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// <param name="userId">取消人Id</param>
     /// <param name="name">取消人名称</param>
     /// <param name="remark">备注（可空）</param>
-    /// <exception cref="UserFriendlyException">关联单生成不允许取消 / 当前状态不允许取消时抛出</exception>
+    /// <exception cref="BusinessException">关联单生成不允许取消 / 当前状态不允许取消时抛出</exception>
     public void Cancel(long userId, string name, string? remark)
     {
         if (RelationType is not null)
         {
-            throw new UserFriendlyException("不允许取消关联单生成的出库单!");
+            throw new BusinessException("不允许取消关联单生成的出库单!");
         }
         if (nameof(LeaveStockOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException($"出库单{Number}当前状态不允许取消!");
+            throw new BusinessException($"出库单{Number}当前状态不允许取消!");
         }
         CancelerId = userId;
         Canceler = name;
@@ -215,7 +214,7 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    /// <exception cref="UserFriendlyException">红冲/正常出库单数量方向错误时抛出</exception>
+    /// <exception cref="BusinessException">红冲/正常出库单数量方向错误时抛出</exception>
     internal void AddItem(long? originalId, string relationType, long relationId, long relationItemId, string relationNumber, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty == 0)
@@ -267,7 +266,7 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    /// <exception cref="UserFriendlyException">红冲/正常出库单数量方向错误 / 系统生成单不允许添加 / 项已存在时抛出</exception>
+    /// <exception cref="BusinessException">红冲/正常出库单数量方向错误 / 系统生成单不允许添加 / 项已存在时抛出</exception>
     internal void AddItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty == 0)
@@ -277,11 +276,11 @@ public class LeaveStockOrder : OrderAggregateRoot
         ValidateQtyDirection(qty);
         if (RelationType is not null)
         {
-            throw new UserFriendlyException("系统生成的出库单不允许添加出库单项!");
+            throw new BusinessException("系统生成的出库单不允许添加出库单项!");
         }
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new UserFriendlyException($"产品Sku {skuId}仓库 {warehouseId}已存在!");
+            throw new BusinessException($"产品Sku {skuId}仓库 {warehouseId}已存在!");
         }
         LeaveStockOrderItem item = new LeaveStockOrderItem(originalId, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
         _leaveStockOrderItems.Add(item);
@@ -308,17 +307,17 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// </summary>
     /// <param name="itemId">出库单项Id</param>
     /// <param name="qty">数量</param>
-    /// <exception cref="UserFriendlyException">系统生成单不允许修改 / 项不存在时抛出</exception>
+    /// <exception cref="BusinessException">系统生成单不允许修改 / 项不存在时抛出</exception>
     public void ModifyItem(long itemId, double qty)
     {
         if (RelationType is not null)
         {
-            throw new UserFriendlyException("系统生成的出库单不允许修改出库单项!");
+            throw new BusinessException("系统生成的出库单不允许修改出库单项!");
         }
         LeaveStockOrderItem? item = _leaveStockOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item == null)
         {
-            throw new UserFriendlyException($"出库单{Number}项{itemId}不存在!");
+            throw new BusinessException($"出库单{Number}项{itemId}不存在!");
         }
         item.Modify(qty);
         UpdateQty();
@@ -328,17 +327,17 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// 删除项
     /// </summary>
     /// <param name="itemId">出库单项Id</param>
-    /// <exception cref="UserFriendlyException">系统生成单不允许删除 / 项不存在时抛出</exception>
+    /// <exception cref="BusinessException">系统生成单不允许删除 / 项不存在时抛出</exception>
     public void DeleteItem(long itemId)
     {
         if (RelationType is not null)
         {
-            throw new UserFriendlyException("系统生成的出库单不允许删除出库项!");
+            throw new BusinessException("系统生成的出库单不允许删除出库项!");
         }
         LeaveStockOrderItem? item = _leaveStockOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item == null)
         {
-            throw new UserFriendlyException($"出库单{Number}项{itemId}不存在!");
+            throw new BusinessException($"出库单{Number}项{itemId}不存在!");
         }
         item.Delete();
         UpdateQty();
@@ -349,17 +348,17 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// </summary>
     /// <param name="itemId">出库单项Id</param>
     /// <param name="qty">数量</param>
-    /// <exception cref="UserFriendlyException">当前状态不允许冲销 / 项不存在时抛出</exception>
+    /// <exception cref="BusinessException">当前状态不允许冲销 / 项不存在时抛出</exception>
     public void UpdateReversalQty(long itemId, double qty)
     {
         if (nameof(LeaveStockOrderStatusEnum.Finished) != Status)
         {
-            throw new UserFriendlyException($"出库单{Number}当前状态不允许冲销!");
+            throw new BusinessException($"出库单{Number}当前状态不允许冲销!");
         }
         LeaveStockOrderItem? item = _leaveStockOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item == null)
         {
-            throw new UserFriendlyException($"出库单{Number}项{itemId}不存在!");
+            throw new BusinessException($"出库单{Number}项{itemId}不存在!");
         }
         item.UpdateReversalQty(qty);
         UpdateReversalQty();
@@ -386,16 +385,16 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// 校验数量方向
     /// </summary>
     /// <param name="qty">数量</param>
-    /// <exception cref="UserFriendlyException">红冲/正常出库单数量方向错误时抛出</exception>
+    /// <exception cref="BusinessException">红冲/正常出库单数量方向错误时抛出</exception>
     private void ValidateQtyDirection(double qty)
     {
         if (OriginalId != null && qty > 0)
         {
-            throw new UserFriendlyException("红冲出库单数量必须是负数!");
+            throw new BusinessException("红冲出库单数量必须是负数!");
         }
         if (OriginalId == null && qty < 0)
         {
-            throw new UserFriendlyException("正常出库单数量必须是正数!");
+            throw new BusinessException("正常出库单数量必须是正数!");
         }
     }
 
@@ -421,13 +420,13 @@ public class LeaveStockOrder : OrderAggregateRoot
     /// <summary>
     /// 汇总冲销数量，并校验不允许超出出库数量
     /// </summary>
-    /// <exception cref="UserFriendlyException">冲销数量超出出库数量时抛出</exception>
+    /// <exception cref="BusinessException">冲销数量超出出库数量时抛出</exception>
     private void UpdateReversalQty()
     {
         ReversalQty = _leaveStockOrderItems.Where(x => !x.IsDeleted).Sum(x => x.ReversalQty);
         if (ReversalQty > Qty)
         {
-            throw new UserFriendlyException("冲销数量不能超出出库数量!");
+            throw new BusinessException("冲销数量不能超出出库数量!");
         }
     }
 }

@@ -17,7 +17,7 @@ namespace MXERP.Infrastructure.Currencies;
 /// LastModifier/LastModificationTime 与 <see cref="AuditedEntityDto"/> 同名), 所以不手写映射 —— 加了字段也不用改这里。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class CurrencyQueryService : ICurrencyQueryService
 {
     private readonly IReadOnlyRepository<Currency> _currencyRepository;

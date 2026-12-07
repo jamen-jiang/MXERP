@@ -40,5 +40,7 @@ public class LeaveStockOrderConfiguration : IEntityTypeConfiguration<LeaveStockO
         builder.HasIndex(x => x.RelationType).HasDatabaseName("IX_LeaveStockOrder_RelationType");
         builder.HasIndex(x => x.BusinessType).HasDatabaseName("IX_LeaveStockOrder_BusinessType");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_LeaveStockOrder_Status");
+
+        builder.Navigation(x => x.LeaveStockOrderItems).AutoInclude();
     }
 }

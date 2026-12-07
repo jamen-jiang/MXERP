@@ -54,8 +54,8 @@ public sealed class ModifyExternalLeaveStockOrderCommandHandler : ICommandHandle
     [DistributedLock(EntityConst.ExternalLeaveStockOrder, "command.Id")]
     public async Task HandleAsync(ModifyExternalLeaveStockOrderCommand command, CancellationToken cancellationToken = default)
     {
-        SalesSpu salesSpu = await _salesSpuRepository.FindAsync(command.SalesSpuId, true, cancellationToken)
-            ?? throw new UserFriendlyException("销售产品" + command.SalesSpuId + "不存在!");
+        SalesSpu salesSpu = await _salesSpuRepository.FindAsync(command.SalesSpuId, cancellationToken)
+            ?? throw new BusinessException("销售产品" + command.SalesSpuId + "不存在!");
 
         ExternalLeaveStockOrder model = await _domainService.ModifyAsync(
             command.Id,

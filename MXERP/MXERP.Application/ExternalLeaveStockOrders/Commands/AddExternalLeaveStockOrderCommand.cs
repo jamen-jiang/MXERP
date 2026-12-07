@@ -176,11 +176,11 @@ public sealed class AddExternalLeaveStockOrderCommandHandler : ICommandHandler<A
     /// <inheritdoc />
     public async Task HandleAsync(AddExternalLeaveStockOrderCommand command, CancellationToken cancellationToken = default)
     {
-        Store store = await _storeRepository.FindAsync(command.StoreId, true, cancellationToken)
-            ?? throw new UserFriendlyException("门店" + command.StoreId + "不存在!");
+        Store store = await _storeRepository.FindAsync(command.StoreId, cancellationToken)
+            ?? throw new BusinessException("门店" + command.StoreId + "不存在!");
 
-        SalesSpu salesSpu = await _salesSpuRepository.FindAsync(command.SalesSpuId, true, cancellationToken)
-            ?? throw new UserFriendlyException("销售产品" + command.SalesSpuId + "不存在!");
+        SalesSpu salesSpu = await _salesSpuRepository.FindAsync(command.SalesSpuId, cancellationToken)
+            ?? throw new BusinessException("销售产品" + command.SalesSpuId + "不存在!");
 
         ExternalLeaveStockOrder model = await _factory.CreateAsync(
             command.ProductType,

@@ -48,7 +48,6 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     /// 添加外部散镜订单跟踪
     /// </summary>
     /// <param name="command">添加命令</param>
-    [OperationResult]
     [EndpointSummary("外部散镜订单跟踪添加")]
     [Permission("System_ExternalRetailOrderTracking_Add")]
     [HttpPost]
@@ -68,7 +67,6 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     public async Task<IActionResult> LastDateExport()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLastDateExternalRetailOrderTrackingQuery());
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

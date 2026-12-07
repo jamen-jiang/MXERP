@@ -37,5 +37,7 @@ public class EnterStockOrderItemConfiguration : IEntityTypeConfiguration<EnterSt
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_EnterStockOrderItem_SpuId");
         builder.HasIndex(x => x.SkuId).HasDatabaseName("IX_EnterStockOrderItem_SkuId");
         builder.HasIndex(x => x.WarehouseId).HasDatabaseName("IX_EnterStockOrderItem_WarehouseId");
+
+        builder.Navigation(x => x.EnterStockOrderRelations).AutoInclude();
     }
 }

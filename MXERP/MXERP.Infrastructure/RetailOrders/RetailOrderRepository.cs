@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.RetailOrders;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -11,15 +11,16 @@ namespace MXERP.Infrastructure.RetailOrders;
 /// <summary>
 /// 散镜订单仓储
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class RetailOrderRepository : EfCoreRepository<MXERPDbContext, RetailOrder>, IRetailOrderRepository
+[ScopedService]
+public class RetailOrderRepository : EfRepository<MXERPDbContext, RetailOrder>, IRetailOrderRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public RetailOrderRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public RetailOrderRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 
@@ -77,6 +78,6 @@ public class RetailOrderRepository : EfCoreRepository<MXERPDbContext, RetailOrde
     /// <inheritdoc />
     public async Task<List<RetailOrderTracking>> GetUnsyncedTrackingListAsync(int limit, CancellationToken cancellationToken = default)
     {
-        return await (await GetDbContextAsync()).Set<RetailOrderTracking>().Where(x => !x.IsSyncHkoTracking).Take(limit).ToListAsync(cancellationToken);
+        return await DbContext.Set<RetailOrderTracking>().Where(x => !x.IsSyncHkoTracking).Take(limit).ToListAsync(cancellationToken);
     }
 }

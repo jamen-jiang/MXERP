@@ -8,6 +8,7 @@ using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
+using Snow.AspNetCore.Caching;
 
 namespace MXERP.Web.Controllers;
 
@@ -114,7 +115,7 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的散镜订单工作步骤");
+            throw new BusinessException("请选择要删除的散镜订单工作步骤");
         }
 
         foreach (long id in ids)

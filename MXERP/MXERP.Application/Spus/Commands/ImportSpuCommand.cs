@@ -262,7 +262,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
 
         if (errors.Length > 0)
         {
-            throw new UserFriendlyException(errors.ToString().Trim(','));
+            throw new BusinessException(errors.ToString().Trim(','));
         }
 
         Spu model = await _domainService.ImportCreateAsync(

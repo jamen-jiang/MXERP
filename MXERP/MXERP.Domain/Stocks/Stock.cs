@@ -1,6 +1,6 @@
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Stocks;
@@ -103,7 +103,7 @@ public class Stock : AuditedAggregateRoot
         Qty += qty;
         if (Qty < 0)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "入库后库存不允许小于0!");
+            throw new BusinessException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "入库后库存不允许小于0!");
         }
     }
 
@@ -123,7 +123,7 @@ public class Stock : AuditedAggregateRoot
         Qty -= qty;
         if (Qty < 0)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "扣库后库存不允许小于0!");
+            throw new BusinessException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "扣库后库存不允许小于0!");
         }
     }
 
@@ -142,7 +142,7 @@ public class Stock : AuditedAggregateRoot
 
         if (GetActualQty() < qty)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "库存不足冻结!");
+            throw new BusinessException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "库存不足冻结!");
         }
 
         FreezeQty += qty;
@@ -177,7 +177,7 @@ public class Stock : AuditedAggregateRoot
 
         if (FreezeQty < qty)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "冻结库存不足扣除!");
+            throw new BusinessException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "冻结库存不足扣除!");
         }
 
         FreezeQty -= qty;

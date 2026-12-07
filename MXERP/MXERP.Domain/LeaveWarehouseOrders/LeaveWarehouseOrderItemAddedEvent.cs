@@ -8,22 +8,6 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 public class LeaveWarehouseOrderItemAddedEvent : DomainEvent
 {
     /// <summary>
-    /// 构造器
-    /// </summary>
-    /// <param name="leaveWarehouseOrder">出仓单</param>
-    /// <param name="leaveStockBatchId">出库批次Id</param>
-    /// <param name="salesSpuId">销售产品Id(可空)</param>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="qty">数量</param>
-    public LeaveWarehouseOrderItemAddedEvent(LeaveWarehouseOrder leaveWarehouseOrder, long leaveStockBatchId, long? salesSpuId, long spuId, double qty) : base(leaveWarehouseOrder)
-    {
-        LeaveStockBatchId = leaveStockBatchId;
-        SalesSpuId = salesSpuId;
-        SpuId = spuId;
-        Qty = qty;
-    }
-
-    /// <summary>
     /// 出库批次Id
     /// </summary>
     public long LeaveStockBatchId { get; }
@@ -42,4 +26,19 @@ public class LeaveWarehouseOrderItemAddedEvent : DomainEvent
     /// 数量
     /// </summary>
     public double Qty { get; }
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="leaveWarehouseOrder">出仓单</param>
+    /// <param name="leaveStockBatchId">出库批次Id</param>
+    /// <param name="salesSpuId">销售产品Id(可空)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="qty">数量</param>
+    public LeaveWarehouseOrderItemAddedEvent(LeaveWarehouseOrder leaveWarehouseOrder, long leaveStockBatchId, long? salesSpuId, long spuId, double qty) : base(leaveWarehouseOrder)
+    {
+        LeaveStockBatchId = leaveStockBatchId;
+        SalesSpuId = salesSpuId;
+        SpuId = spuId;
+        Qty = qty;
+    }
 }

@@ -5,6 +5,7 @@ using MXERP.Domain.Attributes;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.Spus.Services;
 
@@ -15,7 +16,7 @@ namespace MXERP.Application.Spus.Services;
 /// 对应 Java 侧 SpuService.importFile。EAV 属性列由 IExcelAccessor 按属性表 Spu 范围展开,
 /// 服务只负责把行对象转成命令。
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class SpuService
 {
     private const int FirstDataRowNumber = 2;
@@ -44,7 +45,7 @@ public sealed class SpuService
     {
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new UserFriendlyException("产品类型不能为空!");
+            throw new BusinessException("产品类型不能为空!");
         }
 
         List<SpuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SpuImportFormat>(

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.RetailOrderWorkSteps;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -11,15 +11,16 @@ namespace MXERP.Infrastructure.RetailOrderWorkSteps;
 /// <summary>
 /// 散镜订单工作步骤仓储实现
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class RetailOrderWorkStepRepository : EfCoreRepository<MXERPDbContext, RetailOrderWorkStep>, IRetailOrderWorkStepRepository
+[ScopedService]
+public class RetailOrderWorkStepRepository : EfRepository<MXERPDbContext, RetailOrderWorkStep>, IRetailOrderWorkStepRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public RetailOrderWorkStepRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public RetailOrderWorkStepRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

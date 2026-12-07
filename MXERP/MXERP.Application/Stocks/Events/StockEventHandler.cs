@@ -83,10 +83,10 @@ public sealed class StockEventHandler :
             return;
         }
 
-        Spu? spu = await _spuRepository.FindAsync(@event.SpuId, includeDetails: false, cancellationToken);
+        Spu? spu = await _spuRepository.FindAsync(@event.SpuId, cancellationToken);
         if (spu != null)
         {
-            throw new UserFriendlyException("产品:" + spu.Code + " Sku:" + SkuAttributeUtils.ToText(@event.KeyAttributes) + "库存已存在,不允许删除!");
+            throw new BusinessException("产品:" + spu.Code + " Sku:" + SkuAttributeUtils.ToText(@event.KeyAttributes) + "库存已存在,不允许删除!");
         }
     }
 
@@ -217,7 +217,7 @@ public sealed class StockEventHandler :
         LeaveStockOrder? order = await _leaveStockOrderRepository.GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
-            throw new UserFriendlyException("出库单" + orderId + "不存在!");
+            throw new BusinessException("出库单" + orderId + "不存在!");
         }
 
         foreach (LeaveStockOrderItem item in order.LeaveStockOrderItems)
@@ -237,7 +237,7 @@ public sealed class StockEventHandler :
         EnterStockOrder? order = await _enterStockOrderRepository.GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
-            throw new UserFriendlyException("入库单" + orderId + "不存在!");
+            throw new BusinessException("入库单" + orderId + "不存在!");
         }
 
         foreach (EnterStockOrderItem item in order.EnterStockOrderItems)

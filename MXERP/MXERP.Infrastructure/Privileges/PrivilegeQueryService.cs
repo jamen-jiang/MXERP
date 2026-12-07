@@ -10,7 +10,7 @@ namespace MXERP.Infrastructure.Privileges;
 /// <summary>
 /// 权限查询服务实现(对应 Java 的 PrivilegeQueryServiceImpl)
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class PrivilegeQueryService : IPrivilegeQueryService
 {
     private readonly IReadOnlyRepository<Privilege> _privilegeRepository;

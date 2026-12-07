@@ -47,7 +47,7 @@ public sealed class RemoveSupplierCommandHandler : ICommandHandler<RemoveSupplie
     public async Task HandleAsync(RemoveSupplierCommand command, CancellationToken cancellationToken)
     {
         _ = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"供应商{command.Id}不存在!");
+            ?? throw new BusinessException($"供应商{command.Id}不存在!");
 
         await _repository.DeleteAsync(command.Id, autoSave: true, cancellationToken: cancellationToken);
     }

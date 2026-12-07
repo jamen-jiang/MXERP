@@ -36,5 +36,7 @@ public class WorkConfiguration : IEntityTypeConfiguration<Work>
             .WithOne()
             .HasForeignKey(x => x.WorkId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.WorkLogs).AutoInclude();
     }
 }

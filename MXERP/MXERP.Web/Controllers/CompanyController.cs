@@ -10,6 +10,7 @@ using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
+using Snow.AspNetCore.Caching;
 
 namespace MXERP.Web.Controllers;
 
@@ -121,7 +122,7 @@ public sealed class CompanyController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的公司");
+            throw new BusinessException("请选择要删除的公司");
         }
 
         foreach (long id in ids)
@@ -141,9 +142,7 @@ public sealed class CompanyController : ApiControllerBase
     {
         FileDto file = await _queryBus.QueryAsync(new ExportCompanyImportTemplateQuery());
 
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -156,14 +155,14 @@ public sealed class CompanyController : ApiControllerBase
     [CacheEvict(CacheConst.Companies)]
     [HttpPost]
     [OperationLog]
-    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
+    public async Task<IActionResult> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return await _companyService.ImportFileAsync(stream);
+        return Operation(await _companyService.ImportFileAsync(stream));
     }
 }

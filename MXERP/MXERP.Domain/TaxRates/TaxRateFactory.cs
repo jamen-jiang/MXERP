@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.TaxRates;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class TaxRateFactory : ITaxRateFactory
 {
     private readonly ITaxRateRepository _repository;
@@ -22,7 +22,7 @@ public class TaxRateFactory : ITaxRateFactory
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"税率代码{code}已存在!");
+            throw new BusinessException($"税率代码{code}已存在!");
         }
 
         return new TaxRate(code, name, rate, sort, remark);

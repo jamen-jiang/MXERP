@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Roles;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class RoleDomainService : IRoleDomainService
 {
     private readonly RoleFactory _factory;
@@ -23,10 +23,10 @@ public class RoleDomainService : IRoleDomainService
     /// <inheritdoc />
     public async Task<Role> ModifyAsync(long id, string name, string? remark, CancellationToken cancellationToken = default)
     {
-        Role? model = await _repository.FindAsync(id, true, cancellationToken);
+        Role? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("角色不存在!");
+            throw new BusinessException("角色不存在!");
         }
 
         await ModifyAsync(model, name, remark, cancellationToken);
@@ -38,7 +38,7 @@ public class RoleDomainService : IRoleDomainService
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, role.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"角色{name}已存在!");
+            throw new BusinessException($"角色{name}已存在!");
         }
 
         role.Modify(name, remark);

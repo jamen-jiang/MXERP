@@ -1,5 +1,5 @@
 using MXERP.Domain.Common.Enums;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.RetailOrders;
@@ -126,17 +126,17 @@ public class RetailOrderItem : DeletionAuditedEntity
     /// <param name="axis">轴位(可空)</param>
     /// <param name="pd">瞳距(可空)</param>
     /// <param name="ph">镜高(可空)</param>
-    /// <param name="baseCurve">面弯(可空)</param>
+    /// <param name="base">面弯(可空)</param>
     /// <param name="centerThickness">中心厚度(可空)</param>
     /// <param name="knifeSide">刀边(可空)</param>
     /// <param name="decenter">移心(可空)</param>
     /// <param name="prism">棱镜(可空)</param>
     /// <param name="qty">数量</param>
-    internal RetailOrderItem(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? baseCurve, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
+    internal RetailOrderItem(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? @base, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
     {
         if (qty > 1)
         {
-            throw new UserFriendlyException("一个眼只允许最多下1片!");
+            throw new BusinessException("一个眼只允许最多下1片!");
         }
 
         EyeType = eyeType.ToEnumName<EyeTypeEnum>("眼睛类型");
@@ -154,7 +154,7 @@ public class RetailOrderItem : DeletionAuditedEntity
         Axis = axis;
         Pd = pd;
         Ph = ph;
-        Base = baseCurve;
+        Base = @base;
         CenterThickness = centerThickness;
         KnifeSide = knifeSide;
         Decenter = decenter;
@@ -165,7 +165,7 @@ public class RetailOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 修改订单项
     /// </summary>
-    internal void Modify(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? baseCurve, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
+    internal void Modify(string eyeType, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, int sph, int cyl, int? add, int? diameter, int? axis, double? pd, double? ph, string? @base, double? centerThickness, bool? knifeSide, string? decenter, string? prism, double qty)
     {
         EyeType = eyeType.ToEnumName<EyeTypeEnum>("眼睛类型");
         SalesSpuId = salesSpuId;
@@ -182,7 +182,7 @@ public class RetailOrderItem : DeletionAuditedEntity
         Axis = axis;
         Pd = pd;
         Ph = ph;
-        Base = baseCurve;
+        Base = @base;
         CenterThickness = centerThickness;
         KnifeSide = knifeSide;
         Decenter = decenter;
@@ -199,11 +199,11 @@ public class RetailOrderItem : DeletionAuditedEntity
         LeaveStockQty += leaveStockQty;
         if (LeaveStockQty > Qty)
         {
-            throw new UserFriendlyException("出库数量不允许大于散镜订单数量!");
+            throw new BusinessException("出库数量不允许大于散镜订单数量!");
         }
         if (LeaveStockQty < 0)
         {
-            throw new UserFriendlyException("散镜订单出库数量不允许小于0!");
+            throw new BusinessException("散镜订单出库数量不允许小于0!");
         }
     }
 }

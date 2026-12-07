@@ -1,5 +1,5 @@
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.Users.Queries;
 

@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.SignInLogs;
 /// 时间区间两端都作用在 StartedTime 上(Java 的 endedOn 也是 &lt;= l.StartedOn), 不是 EndedTime。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SignInLogQueryService : ISignInLogQueryService
 {
     private readonly IReadOnlyRepository<SignInLog> _signInLogRepository;

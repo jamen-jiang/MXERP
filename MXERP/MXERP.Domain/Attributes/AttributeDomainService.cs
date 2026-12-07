@@ -5,7 +5,7 @@ namespace MXERP.Domain.Attributes;
 /// <summary>
 /// 属性领域服务, 负责属性子实体同步
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class AttributeDomainService : IAttributeDomainService
 {
     /// <inheritdoc />

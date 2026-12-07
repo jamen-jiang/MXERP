@@ -140,7 +140,7 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseRequisitionOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("申购单" + Number + "当前状态不允许修改!");
+            throw new BusinessException("申购单" + Number + "当前状态不允许修改!");
         }
 
         DepartmentId = departmentId;
@@ -179,7 +179,7 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     {
         if (IsExistItem(skuId))
         {
-            throw new UserFriendlyException("产品Sku " + skuId + "已存在!");
+            throw new BusinessException("产品Sku " + skuId + "已存在!");
         }
 
         _purchaseRequisitionOrderItems.Add(new PurchaseRequisitionOrderItem(spuId, skuId, isFirst, qty, weeklyUsage, currentQty, purpose, mustDeliveryOn, deliveryAddress, deliveryOn, remark));
@@ -214,7 +214,7 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
         PurchaseRequisitionOrderItem? item = _purchaseRequisitionOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item is null)
         {
-            throw new UserFriendlyException("申购单项不存在!");
+            throw new BusinessException("申购单项不存在!");
         }
 
         item.Modify(isFirst, qty, weeklyUsage, currentQty, purpose, mustDeliveryOn, deliveryAddress, deliveryOn, remark);
@@ -246,7 +246,7 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseRequisitionOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("申购单" + Number + "当前状态不允许提交!");
+            throw new BusinessException("申购单" + Number + "当前状态不允许提交!");
         }
 
         CommitterId = userId;
@@ -279,7 +279,7 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseRequisitionOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("申购单" + Number + "当前状态不允许取消!");
+            throw new BusinessException("申购单" + Number + "当前状态不允许取消!");
         }
 
         Status = nameof(PurchaseRequisitionOrderStatusEnum.Canceled);
@@ -298,13 +298,13 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseRequisitionOrderStatusEnum.PendingPurchaseCheck))
         {
-            throw new UserFriendlyException("申购单" + Number + "当前状态不允许采购审核!");
+            throw new BusinessException("申购单" + Number + "当前状态不允许采购审核!");
         }
 
         bool hasUnassigned = _purchaseRequisitionOrderItems.Any(x => !x.GetIsAssign() && !x.IsDeleted);
         if (hasUnassigned)
         {
-            throw new UserFriendlyException("申购单" + Number + "必须所有产品已分配!");
+            throw new BusinessException("申购单" + Number + "必须所有产品已分配!");
         }
 
         Status = nameof(PurchaseRequisitionOrderStatusEnum.Delivery);

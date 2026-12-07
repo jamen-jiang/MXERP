@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// 真正执行时由本类按名称解析服务类型、再从 DI 取实例并反射调用。</para>
 /// <para>服务多为 Scoped, 因此每次执行都新建一个作用域, 避免把 Scoped 实例提升到调度线程的生命周期里。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Singleton)]
+[SingletonService]
 public sealed class JobInvoker
 {
     private static readonly Lazy<Dictionary<string, Type>> ServiceTypes = new(LoadServiceTypes);

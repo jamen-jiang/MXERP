@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
 
@@ -114,7 +114,7 @@ public class App : AuditedAggregateRoot
     {
         if (parentId is not null && parentId == Id)
         {
-            throw new UserFriendlyException("上级应用不能是自己!");
+            throw new BusinessException("上级应用不能是自己!");
         }
 
         ParentId = parentId;

@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
 
@@ -9,36 +9,6 @@ namespace MXERP.Domain.Works;
 /// </summary>
 public class Work : AuditedAggregateRoot
 {
-    /// <summary>
-    /// 供 EF 使用的无参构造器
-    /// </summary>
-    protected Work()
-    {
-        WorkflowId = string.Empty;
-        Name = string.Empty;
-        BusinessNumber = string.Empty;
-        _workLogs = new List<WorkLog>();
-    }
-
-    /// <summary>
-    /// 业务构造器
-    /// </summary>
-    /// <param name="workflowId">工作流Id</param>
-    /// <param name="name">工作名称</param>
-    /// <param name="businessType">业务类型</param>
-    /// <param name="businessId">业务Id</param>
-    /// <param name="businessNumber">业务编号</param>
-    public Work(string workflowId, string name, string businessType, long businessId, string businessNumber)
-        : this()
-    {
-        WorkflowId = workflowId;
-        Name = name;
-        BusinessType = businessType.ToEnumName<WorkBusinessTypeEnum>("业务类型");
-        BusinessId = businessId;
-        BusinessNumber = businessNumber;
-        Status = nameof(WorkStatusEnum.Running);
-    }
-
     /// <summary>
     /// 工作流Id
     /// </summary>
@@ -87,14 +57,43 @@ public class Work : AuditedAggregateRoot
     /// <summary>
     /// 工作日志
     /// </summary>
-    private readonly List<WorkLog> _workLogs;
+    public IReadOnlyCollection<WorkLog> WorkLogs
+    {
+        get { return _workLogs.AsReadOnly(); }
+    }
 
     /// <summary>
     /// 工作日志
     /// </summary>
-    public IReadOnlyCollection<WorkLog> WorkLogs
+    private readonly List<WorkLog> _workLogs;
+    /// <summary>
+    /// 供 EF 使用的无参构造器
+    /// </summary>
+    protected Work()
     {
-        get { return _workLogs.AsReadOnly(); }
+        WorkflowId = string.Empty;
+        Name = string.Empty;
+        BusinessNumber = string.Empty;
+        _workLogs = new List<WorkLog>();
+    }
+
+    /// <summary>
+    /// 业务构造器
+    /// </summary>
+    /// <param name="workflowId">工作流Id</param>
+    /// <param name="name">工作名称</param>
+    /// <param name="businessType">业务类型</param>
+    /// <param name="businessId">业务Id</param>
+    /// <param name="businessNumber">业务编号</param>
+    public Work(string workflowId, string name, string businessType, long businessId, string businessNumber)
+        : this()
+    {
+        WorkflowId = workflowId;
+        Name = name;
+        BusinessType = businessType.ToEnumName<WorkBusinessTypeEnum>("业务类型");
+        BusinessId = businessId;
+        BusinessNumber = businessNumber;
+        Status = nameof(WorkStatusEnum.Running);
     }
 
     /// <summary>

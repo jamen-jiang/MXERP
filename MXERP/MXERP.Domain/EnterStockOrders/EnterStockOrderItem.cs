@@ -1,6 +1,5 @@
 using MXERP.Domain.Common.Enums;
 using Snow.Domain.Entities;
-using Snow.Domain.Entities.Auditing;
 
 namespace MXERP.Domain.EnterStockOrders;
 
@@ -9,38 +8,6 @@ namespace MXERP.Domain.EnterStockOrders;
 /// </summary>
 public class EnterStockOrderItem : DeletionAuditedEntity
 {
-    /// <summary>
-    /// 供 EF 使用的无参构造器
-    /// </summary>
-    protected EnterStockOrderItem()
-    {
-        _enterStockOrderRelations = new List<EnterStockOrderRelation>();
-    }
-
-    /// <summary>
-    /// 业务构造器
-    /// </summary>
-    /// <param name="originalId">原入库单项Id（可空）</param>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="skuId">产品SkuId</param>
-    /// <param name="warehouseId">仓库Id</param>
-    /// <param name="qty">数量</param>
-    /// <param name="price">价格</param>
-    /// <param name="skuAttributes">Sku 属性值（可空）</param>
-    /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal EnterStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
-        : this()
-    {
-        OriginalId = originalId;
-        SpuId = spuId;
-        SkuId = skuId;
-        WarehouseId = warehouseId;
-        Qty = qty;
-        Price = price;
-        SkuAttributes = skuAttributes;
-        // 与 Java 保持一致：非关键属性不赋值
-    }
-
     /// <summary>
     /// 入库单Id
     /// </summary>
@@ -94,14 +61,45 @@ public class EnterStockOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 入库单项关联列表
     /// </summary>
-    private readonly List<EnterStockOrderRelation> _enterStockOrderRelations;
+    public IReadOnlyCollection<EnterStockOrderRelation> EnterStockOrderRelations
+    {
+        get { return _enterStockOrderRelations.AsReadOnly(); }
+    }
 
     /// <summary>
     /// 入库单项关联列表
     /// </summary>
-    public IReadOnlyCollection<EnterStockOrderRelation> EnterStockOrderRelations
+    private readonly List<EnterStockOrderRelation> _enterStockOrderRelations;
+    /// <summary>
+    /// 供 EF 使用的无参构造器
+    /// </summary>
+    protected EnterStockOrderItem()
     {
-        get { return _enterStockOrderRelations.AsReadOnly(); }
+        _enterStockOrderRelations = new List<EnterStockOrderRelation>();
+    }
+
+    /// <summary>
+    /// 业务构造器
+    /// </summary>
+    /// <param name="originalId">原入库单项Id（可空）</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="skuId">产品SkuId</param>
+    /// <param name="warehouseId">仓库Id</param>
+    /// <param name="qty">数量</param>
+    /// <param name="price">价格</param>
+    /// <param name="skuAttributes">Sku 属性值（可空）</param>
+    /// <param name="otherAttributes">非关键属性值（可空）</param>
+    internal EnterStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+        : this()
+    {
+        OriginalId = originalId;
+        SpuId = spuId;
+        SkuId = skuId;
+        WarehouseId = warehouseId;
+        Qty = qty;
+        Price = price;
+        SkuAttributes = skuAttributes;
+        // 与 Java 保持一致：非关键属性不赋值
     }
 
     /// <summary>

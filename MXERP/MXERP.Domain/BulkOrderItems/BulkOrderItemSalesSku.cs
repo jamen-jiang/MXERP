@@ -1,5 +1,4 @@
 using Snow.Domain.Entities;
-using Snow.Domain.Entities.Auditing;
 
 namespace MXERP.Domain.BulkOrderItems;
 

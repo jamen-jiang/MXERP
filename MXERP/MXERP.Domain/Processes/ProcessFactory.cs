@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Processes;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ProcessFactory : IProcessFactory
 {
     private readonly IProcessRepository _repository;
@@ -22,7 +22,7 @@ public class ProcessFactory : IProcessFactory
     {
         if (await _repository.IsExistByTypeAndCodeExcludeIdAsync(type, code, null, cancellationToken))
         {
-            throw new UserFriendlyException($"工序代码{code}已存在!");
+            throw new BusinessException($"工序代码{code}已存在!");
         }
 
         return new Process(type, code, name, price, cost, isCFUsable, isKCUsable, remark);

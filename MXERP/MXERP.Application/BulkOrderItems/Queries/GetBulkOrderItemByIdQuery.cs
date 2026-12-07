@@ -50,6 +50,6 @@ public sealed class GetBulkOrderItemByIdQueryHandler : IQueryHandler<GetBulkOrde
     public async Task<BulkOrderItemViewResponse> HandleAsync(GetBulkOrderItemByIdQuery query, CancellationToken cancellationToken)
     {
         return await _bulkOrderItemQueryService.GetByIdAsync(query.Id, cancellationToken)
-            ?? throw new UserFriendlyException("批量订单项不存在!");
+            ?? throw new BusinessException("批量订单项不存在!");
     }
 }

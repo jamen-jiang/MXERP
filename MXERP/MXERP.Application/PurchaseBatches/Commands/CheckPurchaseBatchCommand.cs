@@ -3,7 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseBatches;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Security.Users;
+using Snow.Users;
 
 namespace MXERP.Application.PurchaseBatches.Commands;
 
@@ -57,8 +57,8 @@ public sealed class CheckPurchaseBatchCommandHandler : ICommandHandler<CheckPurc
     [DistributedLock(EntityConst.PurchaseBatch, "command.Id")]
     public async Task HandleAsync(CheckPurchaseBatchCommand command, CancellationToken cancellationToken = default)
     {
-        PurchaseBatch model = await _repository.FindAsync(command.Id, true, cancellationToken)
-            ?? throw new UserFriendlyException($"采购批次:{command.Id}不存在!");
+        PurchaseBatch model = await _repository.FindAsync(command.Id, cancellationToken)
+            ?? throw new BusinessException($"采购批次:{command.Id}不存在!");
 
         model.Check(_currentUser.GetId(), _currentUser.UserName ?? string.Empty, command.Remark);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

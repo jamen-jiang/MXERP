@@ -5,6 +5,7 @@ using MXERP.Application.Stores.Queries;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
+using Snow.Application.Dtos;
 
 namespace MXERP.Application.LeaveStockOrders.Queries;
 
@@ -77,7 +78,7 @@ public sealed class GetSortingDataByWaveCodeQueryHandler : IQueryHandler<GetSort
         }
 
         // 兜底 1: OMS 分单信息
-        ApiDto<DistributeOrderInfoResult>? omsResponse = await _omsClient.GetDistributeOrderInfoAsync(query.Code, cancellationToken);
+        ApiResult<DistributeOrderInfoResult>? omsResponse = await _omsClient.GetDistributeOrderInfoAsync(query.Code, cancellationToken);
         DistributeOrderInfoResult? oms = omsResponse?.Data;
         if (oms is not null)
         {
@@ -129,18 +130,18 @@ public sealed class GetSortingDataByWaveCodeQueryHandler : IQueryHandler<GetSort
     /// <returns>分拣数据列表</returns>
     private async Task<List<SortingDataDto>> BuildSortingFromYjjdkAsync(string serialNumber, CancellationToken cancellationToken)
     {
-        ApiDto<YjjdkResult>? yjjdkResponse = await _mddbClient.GetYjjdkAsync(serialNumber, cancellationToken);
+        ApiResult<YjjdkResult>? yjjdkResponse = await _mddbClient.GetYjjdkAsync(serialNumber, cancellationToken);
         YjjdkResult? yjjdk = yjjdkResponse?.Data;
         if (yjjdk is null)
         {
-            throw new UserFriendlyException("数据为空!");
+            throw new BusinessException("数据为空!");
         }
 
-        ApiDto<As501OrderResult>? as501Response = await _jpdbClient.GetAs501OrderAsync(yjjdk.CustomerOrderNumber ?? string.Empty, cancellationToken);
+        ApiResult<As501OrderResult>? as501Response = await _jpdbClient.GetAs501OrderAsync(yjjdk.CustomerOrderNumber ?? string.Empty, cancellationToken);
         As501OrderResult? as501Order = as501Response?.Data;
         if (as501Order is null)
         {
-            throw new UserFriendlyException("原始单数据为空!");
+            throw new BusinessException("原始单数据为空!");
         }
 
         StoreDto store = await RequireStoreAsync(as501Order.StoreNo ?? string.Empty, cancellationToken);
@@ -173,7 +174,7 @@ public sealed class GetSortingDataByWaveCodeQueryHandler : IQueryHandler<GetSort
     {
         StoreDto? store = await _storeQueryService.GetByCodeAsync(code, cancellationToken);
 
-        return store ?? throw new UserFriendlyException($"门店{code}不存在!");
+        return store ?? throw new BusinessException($"门店{code}不存在!");
     }
 
     /// <summary>

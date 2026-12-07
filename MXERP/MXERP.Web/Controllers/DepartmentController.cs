@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;
+using Snow.AspNetCore.Caching;
 
 namespace MXERP.Web.Controllers;
 
@@ -116,7 +117,7 @@ public sealed class DepartmentController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的部门");
+            throw new BusinessException("请选择要删除的部门");
         }
 
         foreach (long id in ids)

@@ -14,7 +14,7 @@ namespace MXERP.Application.Common.Enums;
 /// 读字段上的 @Schema(description) 当标签; .NET 侧改成反射 MXERP.Domain / MXERP.Application 两个程序集, 读 [Description] 特性。</para>
 /// <para>value 取枚举成员名(对齐 Java 的 getCode() 缺省回退 name()), 分类名取枚举类型简单名, 首次调用后缓存。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Singleton)]
+[SingletonService]
 public sealed class EnumComboBoxProvider
 {
     /// <summary>

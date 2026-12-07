@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -10,17 +10,18 @@ using MXERP.Infrastructure.EFCore;
 namespace MXERP.Infrastructure.Attachments;
 
 /// <summary>
-/// 附件仓储实现(对应 Java 的 AttachmentRepository), 复用框架 EfCoreRepository
+/// 附件仓储实现(对应 Java 的 AttachmentRepository), 复用框架 EfRepository
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class AttachmentRepository : EfCoreRepository<MXERPDbContext, Attachment>, IAttachmentRepository
+[ScopedService]
+public class AttachmentRepository : EfRepository<MXERPDbContext, Attachment>, IAttachmentRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public AttachmentRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public AttachmentRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

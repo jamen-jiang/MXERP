@@ -134,7 +134,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的批量订单");
+            throw new BusinessException("请选择要取消的批量订单");
         }
 
         foreach (long id in ids)
@@ -156,7 +156,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要完成的批量订单");
+            throw new BusinessException("请选择要完成的批量订单");
         }
 
         foreach (long id in ids)
@@ -178,7 +178,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要自动分配的批量订单");
+            throw new BusinessException("请选择要自动分配的批量订单");
         }
 
         foreach (long id in ids)
@@ -200,7 +200,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要全定制分配的批量订单");
+            throw new BusinessException("请选择要全定制分配的批量订单");
         }
 
         foreach (long id in ids)
@@ -224,7 +224,7 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要修改的批量订单");
+            throw new BusinessException("请选择要修改的批量订单");
         }
 
         foreach (long id in ids)
@@ -287,12 +287,12 @@ public sealed class BulkOrderController : ApiControllerBase
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         if (string.IsNullOrWhiteSpace(productType))
         {
-            throw new UserFriendlyException("产品类型不能为空!");
+            throw new BusinessException("产品类型不能为空!");
         }
 
         using var stream = new MemoryStream();
@@ -311,9 +311,8 @@ public sealed class BulkOrderController : ApiControllerBase
     public async Task<IActionResult> ExportPickingBill([FromQuery] long id)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportBulkOrderBillQuery(id));
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -327,8 +326,7 @@ public sealed class BulkOrderController : ApiControllerBase
     public async Task<IActionResult> ExportYjjdk([FromBody] ExportBulkOrderYjjdkQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

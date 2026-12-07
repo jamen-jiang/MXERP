@@ -86,7 +86,7 @@ public sealed class AddWorkLogCommandHandler : ICommandHandler<AddWorkLogCommand
         ArgumentNullException.ThrowIfNull(command);
 
         Work model = await _workRepository.GetByWorkflowIdAsync(command.WorkflowId, cancellationToken)
-            ?? throw new UserFriendlyException("工作不存在!");
+            ?? throw new BusinessException("工作不存在!");
 
         model.AddLog(command.TaskName, command.HandlerId, command.Handler, command.Status, command.Remark);
         await _workRepository.UpdateAsync(model, autoSave: true, cancellationToken);

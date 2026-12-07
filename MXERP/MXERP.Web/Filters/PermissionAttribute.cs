@@ -109,5 +109,5 @@ public sealed class PermissionAttribute : AuthorizeAttribute, IAsyncAuthorizatio
         throw Denied();
     }
 
-    private static UserFriendlyException Denied() => new("没有访问权限", code: "403");
+    private static ForbiddenException Denied() => new("没有访问权限");
 }

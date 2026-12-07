@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using Snow.Exceptions;
 
 namespace MXERP.Domain.Roles;
@@ -33,7 +33,7 @@ public class Role : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("角色名称不能为空");
+            throw new BusinessException("角色名称不能为空");
         }
 
         Name = name.Trim();
@@ -49,7 +49,7 @@ public class Role : AuditedAggregateRoot
     {
         if (name.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("角色名称不能为空");
+            throw new BusinessException("角色名称不能为空");
         }
 
         Name = name.Trim();

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Domain.PurchaseBatches;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories.EntityFrameworkCore;
+
 using Snow.EntityFrameworkCore;
 
 using MXERP.Infrastructure.EFCore;
@@ -12,15 +12,16 @@ namespace MXERP.Infrastructure.PurchaseBatches;
 /// <summary>
 /// 采购批次仓储
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
-public class PurchaseBatchRepository : EfCoreRepository<MXERPDbContext, PurchaseBatch>, IPurchaseBatchRepository
+[ScopedService]
+public class PurchaseBatchRepository : EfRepository<MXERPDbContext, PurchaseBatch>, IPurchaseBatchRepository
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dbContextProvider">上下文提供器</param>
-    public PurchaseBatchRepository(IDbContextProvider<MXERPDbContext> dbContextProvider)
-        : base(dbContextProvider)
+        /// <param name="unitOfWorkManager">工作单元管理器</param>
+    /// <param name="serviceProvider">服务提供器</param>
+    public PurchaseBatchRepository(Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+        : base(unitOfWorkManager, serviceProvider)
     {
     }
 

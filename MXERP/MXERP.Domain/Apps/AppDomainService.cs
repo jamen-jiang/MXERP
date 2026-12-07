@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Apps;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class AppDomainService : IAppDomainService
 {
     private readonly IAppRepository _repository;
@@ -29,10 +29,10 @@ public class AppDomainService : IAppDomainService
     /// <inheritdoc />
     public async Task<AppGenerateResult> ModifyAsync(long id, long? parentId, string? name, string? path, string? component, string? redirect, string? license, string? remark, string title, string? i18nKey, string? icon, bool isKeepAlive, int? fixedIndexInTab, bool isMultiTab, bool isHide, int? sort, CancellationToken cancellationToken = default)
     {
-        App? app = await _repository.FindAsync(id, true, cancellationToken);
+        App? app = await _repository.FindAsync(id, cancellationToken);
         if (app is null)
         {
-            throw new UserFriendlyException("应用不存在!");
+            throw new BusinessException("应用不存在!");
         }
 
         app.Modify(parentId, await GetLevelAsync(parentId, cancellationToken), name, path, component, redirect, license, remark, title, i18nKey, icon, isKeepAlive, fixedIndexInTab, isMultiTab, isHide, sort);
@@ -66,10 +66,10 @@ public class AppDomainService : IAppDomainService
             return null;
         }
 
-        App? parent = await _repository.FindAsync(parentId.Value, true, cancellationToken);
+        App? parent = await _repository.FindAsync(parentId.Value, cancellationToken);
         if (parent is null)
         {
-            throw new UserFriendlyException($"父应用不存在: {parentId}");
+            throw new BusinessException($"父应用不存在: {parentId}");
         }
 
         if (string.IsNullOrWhiteSpace(parent.Level))

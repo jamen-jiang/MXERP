@@ -19,10 +19,11 @@ namespace MXERP.Application.Workflows;
 /// <remarks>
 /// <para>流程定义标识与 Java 侧一致: 申购单 → PurchaseRequisitionApproval(代码方式定义, 见 <see cref="PurchaseRequisitionApproval"/>)。</para>
 /// <para>引擎直接用 Elsa: 启动走 <see cref="IWorkflowRuntime"/> 的客户端, 审批走 <see cref="IWorkflowResumer"/> 按书签恢复。
-/// 流程此刻挂起在哪个节点由书签名给出(Check / Approve), 这里把书签名同步到 Work 的当前任务。</para>
-/// <para>与 Java 的差异: Flowable 允许预生成实例Id后回填, Elsa 不接受预置实例Id, 因此先启动流程拿到真实实例Id再建 Work。</para>
+/// Work 的建立、当前任务、候选人、日志和结束都由流程活动处理, 与 Java 的 TaskListener/JavaDelegate 对应。</para>
+/// <para>与 Java 的差异: Flowable 允许预生成实例Id后回填, Elsa 不接受预置实例Id, 因此由流程的第一个活动
+/// <see cref="FetchReviewersActivity"/> 用真实实例Id建立 Work。</para>
 /// </remarks>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public sealed class ApprovalWorkflowService : IApprovalWorkflowService
 {
     /// <summary>
@@ -39,6 +40,11 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     /// 恢复书签时传给流程的处理人Id键
     /// </summary>
     private const string UserIdInputKey = "userId";
+
+    /// <summary>
+    /// 恢复书签时传给流程的处理人名称键
+    /// </summary>
+    private const string UserNameInputKey = "userName";
 
     /// <summary>
     /// 业务类型到流程定义标识的映射(对应 Java 的 PROCESS_KEY_MAP)
@@ -79,11 +85,13 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     {
         if (!ProcessKeyMap.TryGetValue(businessType, out string? processKey))
         {
-            throw new UserFriendlyException("未配置业务类型对应的流程：" + businessType);
+            throw new BusinessException("未配置业务类型对应的流程：" + businessType);
         }
 
         Dictionary<string, object> input = new()
         {
+            ["businessType"] = businessType.ToString(),
+            ["workName"] = businessType.GetEnumDescription() + "审批",
             ["businessId"] = businessId,
             ["businessNumber"] = businessNumber,
             ["applicantId"] = applicantId,
@@ -101,18 +109,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
             },
             cancellationToken);
 
-        Work work = new(
-            started.WorkflowInstanceId,
-            businessType.GetDescription() + "审批",
-            businessType.ToString(),
-            businessId,
-            businessNumber);
-
-        // 启动后流程立刻挂起在第一个审批节点, 书签名即当前任务; 认领人暂无分配规则, 留空表示谁都能处理
-        work.Modify(CurrentTaskOf(started), string.Empty);
-
-        await _workRepository.InsertAsync(work, autoSave: true, cancellationToken);
-
+        // 对齐 Java: 流程启动后马上挂起在第一个审批节点; Work 的建立/当前任务由流程活动完成
         return started.WorkflowInstanceId;
     }
 
@@ -127,39 +124,19 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
     {
         if (string.IsNullOrWhiteSpace(workflowId))
         {
-            throw new UserFriendlyException("工作流Id不能为空!");
+            throw new BusinessException("工作流Id不能为空!");
         }
 
         Work work = await _workRepository.GetByWorkflowIdAsync(workflowId, cancellationToken)
-            ?? throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
+            ?? throw new BusinessException("未找到待办任务，workflowId=" + workflowId);
 
-        // 对齐 Java: 待办任务名取自流程节点标识(Check / Approve), 为空说明当前没有待办
+        // 对齐 Java: 按当前任务名定位书签; 任务名为空说明当前没有待办
         if (string.IsNullOrWhiteSpace(work.CurrentTask))
         {
-            throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
-        }
-
-        // 对齐 Java: 认领人记录的是操作人 Id 字符串, 不是姓名; 未分配时不做限制
-        if (!string.IsNullOrWhiteSpace(work.CurrentTaskAssigner)
-            && !string.Equals(work.CurrentTaskAssigner, userId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
-        {
-            throw new UserFriendlyException("任务已被 " + work.CurrentTaskAssigner + " 认领，无法操作");
+            throw new BusinessException("未找到待办任务，workflowId=" + workflowId);
         }
 
         string taskName = work.CurrentTask;
-
-        if (status == UserTaskStatusEnum.Refuse)
-        {
-            // 驳回即终止: 引擎侧取消实例(取消后不能再恢复), 业务侧落日志并结束 Work, 单据状态由 WorkLogAddedEvent 改
-            IWorkflowClient client = await _workflowRuntime.CreateClientAsync(workflowId, cancellationToken);
-            await client.CancelAsync(cancellationToken);
-
-            work.AddLog(taskName, userId, userName, status.ToString(), remark);
-            work.Finish();
-
-            await _workRepository.UpdateAsync(work, autoSave: true, cancellationToken);
-            return;
-        }
 
         List<RunWorkflowInstanceResponse> responses = [.. await _workflowResumer.ResumeAsync(
             new BookmarkFilter
@@ -174,40 +151,21 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
                     [StatusInputKey] = status.ToString(),
                     [RemarkInputKey] = remark ?? string.Empty,
                     [UserIdInputKey] = userId,
+                    [UserNameInputKey] = userName,
                 },
             },
             cancellationToken)];
 
         RunWorkflowInstanceResponse response = responses.FirstOrDefault()
-            ?? throw new UserFriendlyException("工作流实例已结束或当前节点已被处理，workflowId=" + workflowId);
+            ?? throw new BusinessException("工作流实例已结束或当前节点已被处理，workflowId=" + workflowId);
 
-        work.AddLog(taskName, userId, userName, status.ToString(), remark);
-
-        if (response.Status == WorkflowStatus.Finished)
+        // Elsa 会把书签回调中的异常记录为 incident, 而不是让 ResumeAsync 抛出; 这里转成业务异常, 避免静默失败
+        if (response.Incidents.Count > 0)
         {
-            work.Finish();
-        }
-        else
-        {
-            // 流程停到下一个审批节点: 当前任务换成新的书签名
-            work.Modify(CurrentTaskOf(response), string.Empty);
+            string detail = string.Join("; ", response.Incidents.Select(x => x.Message));
+            throw new BusinessException("审批任务处理失败：" + detail);
         }
 
-        await _workRepository.UpdateAsync(work, autoSave: true, cancellationToken);
-    }
-
-    /// <summary>
-    /// 取流程实例当前挂起的审批节点名(即书签名)
-    /// </summary>
-    /// <param name="response">流程实例运行结果</param>
-    /// <returns>当前任务名</returns>
-    private static string CurrentTaskOf(RunWorkflowInstanceResponse response)
-    {
-        string? taskName = response.Bookmarks
-            .Select(x => x.Name)
-            .FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
-
-        return taskName
-            ?? throw new UserFriendlyException("流程没有停在任何审批节点，请检查流程定义。");
+        // 完成日志、候选人校验、下一节点/结束 Work 都由 ApprovalTaskActivity / FetchApproversActivity / FinishWorkActivity 处理
     }
 }

@@ -110,7 +110,7 @@ public sealed class ModifyBulkOrderCommandHandler : ICommandHandler<ModifyBulkOr
         foreach (BulkOrderItemPayload itemPayload in command.BulkOrderItems)
         {
             SalesSpu salesSpu = await _salesSpuRepository.GetWithDetailsAsync(itemPayload.SalesSpuId, cancellationToken)
-                ?? throw new UserFriendlyException("销售产品" + itemPayload.SalesSpuId + "不存在!");
+                ?? throw new BusinessException("销售产品" + itemPayload.SalesSpuId + "不存在!");
 
             keepSalesSpuIds.Add(salesSpu.Id);
 
@@ -118,8 +118,8 @@ public sealed class ModifyBulkOrderCommandHandler : ICommandHandler<ModifyBulkOr
             string? customerSpuCode = null;
             if (customerSpuId is not null)
             {
-                CustomerSpu customerSpu = await _customerSpuRepository.FindAsync(customerSpuId.Value, true, cancellationToken)
-                    ?? throw new UserFriendlyException("客人产品" + customerSpuId + "不存在!");
+                CustomerSpu customerSpu = await _customerSpuRepository.FindAsync(customerSpuId.Value, cancellationToken)
+                    ?? throw new BusinessException("客人产品" + customerSpuId + "不存在!");
                 customerSpuCode = customerSpu.Code;
             }
 

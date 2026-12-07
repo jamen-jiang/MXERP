@@ -1,4 +1,4 @@
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Domain.OrderEvents;

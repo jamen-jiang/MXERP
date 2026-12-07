@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.ExternalOrderLogs;
 /// <para>投影用 Mapster 的 <c>ProjectToType</c>: 成员按名称自动对齐(含基类 UserId/UserName/StartedTime/EndedTime/ElapsedMilliseconds/
 /// Request/Response/IsSuccess/ErrorMessage/Exception), 不手写映射。过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ExternalOrderLogQueryService : IExternalOrderLogQueryService
 {
     private readonly IReadOnlyRepository<ExternalOrderLog> _repository;

@@ -9,7 +9,7 @@ namespace MXERP.Domain.Spus;
 /// <summary>
 /// 产品领域服务
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SpuDomainService : ISpuDomainService
 {
     private readonly ISpuRepository _spuRepository;
@@ -34,7 +34,7 @@ public class SpuDomainService : ISpuDomainService
     {
         if (await _spuRepository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException("产品代码" + code + "已存在!");
+            throw new BusinessException("产品代码" + code + "已存在!");
         }
 
         await ValidateAttributesAsync(productType, attributes, cancellationToken);
@@ -61,10 +61,10 @@ public class SpuDomainService : ISpuDomainService
     /// <inheritdoc />
     public async Task<Spu> ModifyAsync(long id, string? group, long supplierId, long? brandId, string code, string name, string? description, decimal purchasePrice, long currencyId, long unitId, long? taxRateId, decimal? moq, string? remark, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? companyIds, IReadOnlyCollection<long>? attachmentIds, CancellationToken cancellationToken = default)
     {
-        Spu? model = await _spuRepository.FindAsync(id, true, cancellationToken);
+        Spu? model = await _spuRepository.FindAsync(id, cancellationToken);
         if (model == null)
         {
-            throw new UserFriendlyException("产品不存在!");
+            throw new BusinessException("产品不存在!");
         }
 
         await ModifyAsync(model, group, supplierId, brandId, code, name, description, purchasePrice, currencyId, unitId, taxRateId, moq, remark, attributes, companyIds, attachmentIds, cancellationToken);
@@ -76,7 +76,7 @@ public class SpuDomainService : ISpuDomainService
     {
         if (await _spuRepository.IsExistByCodeExcludeIdAsync(code, spu.Id, cancellationToken))
         {
-            throw new UserFriendlyException("产品代码" + code + "已存在!");
+            throw new BusinessException("产品代码" + code + "已存在!");
         }
 
         await ValidateAttributesAsync(spu.ProductType, attributes, cancellationToken);
@@ -100,7 +100,7 @@ public class SpuDomainService : ISpuDomainService
         {
             if (!await _attributeRepository.IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(productType, nameof(AttributeScopeEnum.Spu), attributeCode, null, cancellationToken))
             {
-                throw new UserFriendlyException("属性" + attributeCode + "不存在!");
+                throw new BusinessException("属性" + attributeCode + "不存在!");
             }
         }
     }

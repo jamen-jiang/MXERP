@@ -3,7 +3,7 @@ using Snow.Exceptions;
 
 namespace MXERP.Domain.Employees;
 
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class EmployeeDomainService : IEmployeeDomainService
 {
     private readonly IEmployeeFactory _factory;
@@ -23,10 +23,10 @@ public class EmployeeDomainService : IEmployeeDomainService
     /// <inheritdoc />
     public async Task<Employee> ModifyAsync(long id, string barCode, string name, long departmentId, bool gender, bool isEnable, string? remark, CancellationToken cancellationToken = default)
     {
-        Employee? model = await _repository.FindAsync(id, true, cancellationToken);
+        Employee? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("员工不存在");
+            throw new BusinessException("员工不存在");
         }
 
         await ModifyAsync(model, barCode, name, departmentId, gender, isEnable, remark, cancellationToken);
@@ -36,10 +36,10 @@ public class EmployeeDomainService : IEmployeeDomainService
     /// <inheritdoc />
     public async Task<Employee> ModifyAsync(long id, string barCode, string name, long departmentId, string? gender, bool isEnable, string? remark, CancellationToken cancellationToken = default)
     {
-        Employee? model = await _repository.FindAsync(id, true, cancellationToken);
+        Employee? model = await _repository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("员工不存在");
+            throw new BusinessException("员工不存在");
         }
 
         await ModifyAsync(model, barCode, name, departmentId, gender, isEnable, remark, cancellationToken);
@@ -51,7 +51,7 @@ public class EmployeeDomainService : IEmployeeDomainService
     {
         if (await _repository.IsExistByBarCodeExcludeIdAsync(barCode, employee.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"员工条码{barCode}已存在!");
+            throw new BusinessException($"员工条码{barCode}已存在!");
         }
 
         employee.Modify(barCode, name, departmentId, gender, isEnable, remark);
@@ -62,7 +62,7 @@ public class EmployeeDomainService : IEmployeeDomainService
     {
         if (await _repository.IsExistByBarCodeExcludeIdAsync(barCode, employee.Id, cancellationToken))
         {
-            throw new UserFriendlyException($"员工条码{barCode}已存在!");
+            throw new BusinessException($"员工条码{barCode}已存在!");
         }
 
         employee.Modify(barCode, name, departmentId, gender, isEnable, remark);

@@ -128,7 +128,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要提交的申购单");
+            throw new BusinessException("请选择要提交的申购单");
         }
 
         foreach (long id in ids)
@@ -151,7 +151,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的申购单");
+            throw new BusinessException("请选择要取消的申购单");
         }
 
         foreach (long id in ids)
@@ -173,7 +173,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要审核的申购单");
+            throw new BusinessException("请选择要审核的申购单");
         }
 
         foreach (long id in ids)
@@ -195,7 +195,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要自动分配的申购单");
+            throw new BusinessException("请选择要自动分配的申购单");
         }
 
         foreach (long id in ids)
@@ -217,7 +217,7 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要全部定制的申购单");
+            throw new BusinessException("请选择要全部定制的申购单");
         }
 
         foreach (long id in ids)
@@ -279,7 +279,6 @@ public sealed class PurchaseRequisitionOrderController : ApiControllerBase
     public async Task<IActionResult> ExportBill([FromBody] ExportPurchaseRequisitionOrderBillQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 }

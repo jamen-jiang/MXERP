@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.SerialNumbers;
 /// 即 <c>SerialNumber:{type}</c>; 单机部署用默认的进程内锁, 多实例由 <c>Snow.DistributedLocking.Redis</c> 顶替。</para>
 /// <para>取号后立即落库(autoSave), 保证锁释放前新号已持久化 —— 否则并发请求会读到同一个旧号。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class SerialNumberGenerator : ISerialNumberGenerator
 {
     /// <summary>
@@ -46,7 +46,7 @@ public class SerialNumberGenerator : ISerialNumberGenerator
                 SerialNumber? serialNumber = await _repository.GetByTypeAsync(type, cancellationToken);
                 if (serialNumber is null)
                 {
-                    throw new UserFriendlyException($"流水号类型 {type} 未配置!");
+                    throw new BusinessException($"流水号类型 {type} 未配置!");
                 }
 
                 number = serialNumber.GetNextNumber();

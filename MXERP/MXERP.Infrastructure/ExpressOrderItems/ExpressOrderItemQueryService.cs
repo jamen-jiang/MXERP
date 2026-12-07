@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.ExpressOrderItems;
 /// 查询方法只负责组合具名的 <see cref="ExpressOrderItemJoinShape"/>。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
-[Dependency(ServiceLifetime.Scoped)]
+[ScopedService]
 public class ExpressOrderItemQueryService : IExpressOrderItemQueryService
 {
     private readonly IReadOnlyRepository<ExpressOrderItem> _itemRepository;

@@ -2,7 +2,7 @@ using MXERP.Domain.Common.Enums;
 
 using MXERP.Domain.Common.Aggregates;
 using MXERP.Domain.SerialNumbers;
-using Snow.Domain.Entities.Auditing;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.LeaveWarehouseOrders;
 
@@ -11,50 +11,6 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 /// </summary>
 public class LeaveWarehouseOrder : OrderAggregateRoot
 {
-    /// <summary>
-    /// 供 EF 使用的无参构造器
-    /// </summary>
-    protected LeaveWarehouseOrder()
-    {
-        Sender = string.Empty;
-        Deliveryer = string.Empty;
-        _leaveWarehouseOrderItems = new List<LeaveWarehouseOrderItem>();
-    }
-
-    /// <summary>
-    /// 业务构造器
-    /// </summary>
-    /// <param name="productType">产品类型</param>
-    /// <param name="type">类型</param>
-    /// <param name="companyId">公司Id</param>
-    /// <param name="sendCompanyId">发货公司Id</param>
-    /// <param name="sender">发货人</param>
-    /// <param name="senderTelephone">发货人电话(可空)</param>
-    /// <param name="sendArea">发货地区(可空)</param>
-    /// <param name="sendAddress">发货地址(可空)</param>
-    /// <param name="deliveryCompanyId">收货公司Id</param>
-    /// <param name="deliveryer">收货人</param>
-    /// <param name="deliveryerTelephone">收货人电话(可空)</param>
-    /// <param name="deliveryArea">收货地区(可空)</param>
-    /// <param name="deliveryAddress">收货地址(可空)</param>
-    internal LeaveWarehouseOrder(string productType, string type, long companyId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress)
-        : this()
-    {
-        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
-        Type = type.ToEnumName<LeaveWarehouseOrderTypeEnum>("类型");
-        CompanyId = companyId;
-        SendCompanyId = sendCompanyId;
-        Sender = sender;
-        SenderTelephone = senderTelephone;
-        SendArea = sendArea;
-        SendAddress = sendAddress;
-        DeliveryCompanyId = deliveryCompanyId;
-        Deliveryer = deliveryer;
-        DeliveryerTelephone = deliveryerTelephone;
-        DeliveryArea = deliveryArea;
-        DeliveryAddress = deliveryAddress;
-    }
-
     /// <summary>
     /// 产品类型
     /// </summary>
@@ -153,14 +109,57 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
     /// <summary>
     /// 出仓单详情列表
     /// </summary>
-    private readonly List<LeaveWarehouseOrderItem> _leaveWarehouseOrderItems;
+    public IReadOnlyCollection<LeaveWarehouseOrderItem> LeaveWarehouseOrderItems
+    {
+        get { return _leaveWarehouseOrderItems.AsReadOnly(); }
+    }
 
     /// <summary>
     /// 出仓单详情列表
     /// </summary>
-    public IReadOnlyCollection<LeaveWarehouseOrderItem> LeaveWarehouseOrderItems
+    private readonly List<LeaveWarehouseOrderItem> _leaveWarehouseOrderItems;
+    /// <summary>
+    /// 供 EF 使用的无参构造器
+    /// </summary>
+    protected LeaveWarehouseOrder()
     {
-        get { return _leaveWarehouseOrderItems.AsReadOnly(); }
+        Sender = string.Empty;
+        Deliveryer = string.Empty;
+        _leaveWarehouseOrderItems = new List<LeaveWarehouseOrderItem>();
+    }
+
+    /// <summary>
+    /// 业务构造器
+    /// </summary>
+    /// <param name="productType">产品类型</param>
+    /// <param name="type">类型</param>
+    /// <param name="companyId">公司Id</param>
+    /// <param name="sendCompanyId">发货公司Id</param>
+    /// <param name="sender">发货人</param>
+    /// <param name="senderTelephone">发货人电话(可空)</param>
+    /// <param name="sendArea">发货地区(可空)</param>
+    /// <param name="sendAddress">发货地址(可空)</param>
+    /// <param name="deliveryCompanyId">收货公司Id</param>
+    /// <param name="deliveryer">收货人</param>
+    /// <param name="deliveryerTelephone">收货人电话(可空)</param>
+    /// <param name="deliveryArea">收货地区(可空)</param>
+    /// <param name="deliveryAddress">收货地址(可空)</param>
+    internal LeaveWarehouseOrder(string productType, string type, long companyId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress)
+        : this()
+    {
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
+        Type = type.ToEnumName<LeaveWarehouseOrderTypeEnum>("类型");
+        CompanyId = companyId;
+        SendCompanyId = sendCompanyId;
+        Sender = sender;
+        SenderTelephone = senderTelephone;
+        SendArea = sendArea;
+        SendAddress = sendAddress;
+        DeliveryCompanyId = deliveryCompanyId;
+        Deliveryer = deliveryer;
+        DeliveryerTelephone = deliveryerTelephone;
+        DeliveryArea = deliveryArea;
+        DeliveryAddress = deliveryAddress;
     }
 
     /// <summary>

@@ -66,9 +66,8 @@ public sealed class PackingSlipController : ApiControllerBase
     public async Task<IActionResult> Add([FromQuery] string number, CancellationToken cancellationToken)
     {
         FileDto file = await _packingSlipService.AddAsync(number, cancellationToken);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -101,9 +100,8 @@ public sealed class PackingSlipController : ApiControllerBase
     public async Task<IActionResult> ExportTemplate(CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportPackingSlipImportTemplateQuery(), cancellationToken);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -112,15 +110,15 @@ public sealed class PackingSlipController : ApiControllerBase
     [HttpPost]
     [Permission("System_PackingSlip_Add")]
     [OperationLog]
-    public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<IActionResult> Import([FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
         {
-            throw new UserFriendlyException("文件不能为空!");
+            throw new BusinessException("文件不能为空!");
         }
 
         await using Stream stream = file.OpenReadStream();
-        return await _packingSlipService.ImportFileAsync(stream, cancellationToken);
+        return Operation(await _packingSlipService.ImportFileAsync(stream, cancellationToken));
     }
 
     /// <summary>
@@ -131,9 +129,8 @@ public sealed class PackingSlipController : ApiControllerBase
     public async Task<IActionResult> ExportBill([FromBody] ExportPackingSlipBillQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -144,9 +141,8 @@ public sealed class PackingSlipController : ApiControllerBase
     public async Task<IActionResult> ExportBoxBill([FromBody] ExportPackingSlipBoxBillQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -157,9 +153,8 @@ public sealed class PackingSlipController : ApiControllerBase
     public async Task<IActionResult> ExportParcelContent([FromBody] ExportPackingSlipParcelContentQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
-        Response.Headers.ContentDisposition = file.ContentDisposition;
 
-        return File(file.Buffer, file.ContentType);
+        return Download(file);
     }
 
     /// <summary>
@@ -172,7 +167,7 @@ public sealed class PackingSlipController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要修改的装箱单");
+            throw new BusinessException("请选择要修改的装箱单");
         }
 
         foreach (long id in ids)

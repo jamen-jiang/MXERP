@@ -3,6 +3,7 @@ using MXERP.Application.Common.Integration.Mddb;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
 using MXERP.Common.Responses;
+using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 
@@ -16,7 +17,7 @@ namespace MXERP.Infrastructure.PackingSlips;
 /// orderNumber 取本地单号, customerOrderNumber 取 AS501 的 orderNumber, storeCode 取 AS501 的 storeNo,
 /// orderer 取 AS501 的 customerName, 数值型按 Java 的 intOrDefault / doubleToInt 语义(null 视为 0, double 截断取整)。
 /// </remarks>
-[Dependency(ServiceLifetime.Singleton)]
+[SingletonService]
 public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
 {
     private readonly IMddb65102Client _mddb65102Client;
@@ -36,7 +37,7 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
     /// <inheritdoc />
     public async Task<string?> GetCustomerOrderNumberByColNumberAsync(string colNumber, CancellationToken cancellationToken = default)
     {
-        ApiDto<YjjdkResult>? response = await _mddb65102Client.GetYjjdkAsync(colNumber, cancellationToken);
+        ApiResult<YjjdkResult>? response = await _mddb65102Client.GetYjjdkAsync(colNumber, cancellationToken);
         EnsureSuccess(response, string.Empty);
 
         return response?.Data?.CustomerOrderNumber;
@@ -45,7 +46,7 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
     /// <inheritdoc />
     public async Task<string?> GetSerialNumberByCustomerOrderNumberAsync(string customerOrderNumber, CancellationToken cancellationToken = default)
     {
-        ApiDto<YjjdkResult>? response = await _mddb65102Client.GetYjjdkFromCustomerOrderNumberAsync(customerOrderNumber, cancellationToken);
+        ApiResult<YjjdkResult>? response = await _mddb65102Client.GetYjjdkFromCustomerOrderNumberAsync(customerOrderNumber, cancellationToken);
 
         return response?.Data?.SerialNumber;
     }
@@ -53,7 +54,7 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
     /// <inheritdoc />
     public async Task<PackingSlipPayload?> GetByOrderNumberAsync(string number, string customerOrderNumber, CancellationToken cancellationToken = default)
     {
-        ApiDto<As501OrderResult>? response = await _jpdbClient.GetAs501OrderAsync(customerOrderNumber, cancellationToken);
+        ApiResult<As501OrderResult>? response = await _jpdbClient.GetAs501OrderAsync(customerOrderNumber, cancellationToken);
         EnsureSuccess(response, "获取原始单数据失败!");
 
         As501OrderResult? data = response?.Data;
@@ -142,9 +143,9 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
     }
 
     /// <summary>
-    /// 校验对方返回的状态: 失败时抛 UserFriendlyException(优先对方 message)
+    /// 校验对方返回的状态: 失败时抛 BusinessException(优先对方 message)
     /// </summary>
-    private static void EnsureSuccess<T>(ApiDto<T>? response, string fallbackMessage)
+    private static void EnsureSuccess<T>(ApiResult<T>? response, string fallbackMessage)
     {
         if (response is not null && response.IsSuccess)
         {
@@ -153,6 +154,6 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
 
         string message = response is null || string.IsNullOrWhiteSpace(response.Message) ? fallbackMessage : response.Message;
 
-        throw new UserFriendlyException(message);
+        throw new BusinessException(message);
     }
 }
