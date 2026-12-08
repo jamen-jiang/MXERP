@@ -5,6 +5,7 @@ using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Companies;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Statistics;
 
@@ -23,20 +24,14 @@ public sealed class StatisticsQueryService : IStatisticsQueryService
     /// </summary>
     private const long SmdCompanyId = 349L;
 
-    private readonly IReadOnlyRepository<BulkOrder> _bulkOrderRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="bulkOrderRepository">批发订单仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    public StatisticsQueryService(
-        IReadOnlyRepository<BulkOrder> bulkOrderRepository,
-        IReadOnlyRepository<Company> companyRepository)
+    public StatisticsQueryService(MXERPReadOnlyDbContext context)
     {
-        _bulkOrderRepository = bulkOrderRepository;
-        _companyRepository = companyRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
@@ -44,8 +39,8 @@ public sealed class StatisticsQueryService : IStatisticsQueryService
     {
         DateTime start = DateTime.Today;
         DateTime end = start.AddDays(1).AddTicks(-1);
-        IQueryable<BulkOrder> orderQueryable = await _bulkOrderRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<BulkOrder> orderQueryable = _context.BulkOrder;
+        IQueryable<Company> companyQueryable = _context.Company;
 
         double overseas = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Overseas), start, end, cancellationToken);
         double sea = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Sea), start, end, cancellationToken);

@@ -6,6 +6,7 @@ using MXERP.Domain.Currencies;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Currencies;
 
@@ -20,23 +21,20 @@ namespace MXERP.Infrastructure.Currencies;
 [ScopedService]
 public class CurrencyQueryService : ICurrencyQueryService
 {
-    private readonly IReadOnlyRepository<Currency> _currencyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="currencyRepository">币种仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public CurrencyQueryService(IReadOnlyRepository<Currency> currencyRepository)
+    public CurrencyQueryService(MXERPReadOnlyDbContext context)
     {
-        _currencyRepository = currencyRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<CurrencyDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Currency> queryable = await _currencyRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Currency
             .Where(x => x.Id == id)
             .ProjectToType<CurrencyDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -48,9 +46,7 @@ public class CurrencyQueryService : ICurrencyQueryService
     /// </remarks>
     public async Task<List<CurrencyDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Currency> queryable = await _currencyRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Currency
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<CurrencyDto>()
             .ToListAsync(cancellationToken);
@@ -59,7 +55,7 @@ public class CurrencyQueryService : ICurrencyQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CurrencyDto>> GetPageAsync(GetPageCurrenciesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Currency> queryable = await _currencyRepository.GetQueryableAsync();
+        IQueryable<Currency> queryable = _context.Currency;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

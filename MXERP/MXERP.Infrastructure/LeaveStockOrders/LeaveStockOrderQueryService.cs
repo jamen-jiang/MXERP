@@ -19,6 +19,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.LeaveStockOrders;
 
@@ -32,67 +33,19 @@ namespace MXERP.Infrastructure.LeaveStockOrders;
 [ScopedService]
 public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
 {
-    private readonly IReadOnlyRepository<LeaveStockOrder> _leaveStockOrderRepository;
-    private readonly IReadOnlyRepository<LeaveStockOrderItem> _leaveStockOrderItemRepository;
-    private readonly IReadOnlyRepository<LeaveStockOrderRelation> _leaveStockOrderRelationRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatchItem> _leaveStockBatchItemRepository;
-    private readonly IReadOnlyRepository<RetailOrder> _retailOrderRepository;
-    private readonly IReadOnlyRepository<ExpressOrder> _expressOrderRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Sku> _skuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="leaveStockOrderRepository">出库单仓储</param>
-    /// <param name="leaveStockOrderItemRepository">出库单项仓储</param>
-    /// <param name="leaveStockOrderRelationRepository">出库单关联仓储</param>
-    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="leaveStockBatchItemRepository">出库批次项仓储</param>
-    /// <param name="retailOrderRepository">散镜订单仓储</param>
-    /// <param name="expressOrderRepository">快递单仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="skuRepository">产品Sku仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public LeaveStockOrderQueryService(
-        IReadOnlyRepository<LeaveStockOrder> leaveStockOrderRepository,
-        IReadOnlyRepository<LeaveStockOrderItem> leaveStockOrderItemRepository,
-        IReadOnlyRepository<LeaveStockOrderRelation> leaveStockOrderRelationRepository,
-        IReadOnlyRepository<LeaveStockBatch> leaveStockBatchRepository,
-        IReadOnlyRepository<LeaveStockBatchItem> leaveStockBatchItemRepository,
-        IReadOnlyRepository<RetailOrder> retailOrderRepository,
-        IReadOnlyRepository<ExpressOrder> expressOrderRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Sku> skuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<Company> companyRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _leaveStockOrderRepository = leaveStockOrderRepository;
-        _leaveStockOrderItemRepository = leaveStockOrderItemRepository;
-        _leaveStockOrderRelationRepository = leaveStockOrderRelationRepository;
-        _leaveStockBatchRepository = leaveStockBatchRepository;
-        _leaveStockBatchItemRepository = leaveStockBatchItemRepository;
-        _retailOrderRepository = retailOrderRepository;
-        _expressOrderRepository = expressOrderRepository;
-        _storeRepository = storeRepository;
-        _spuRepository = spuRepository;
-        _skuRepository = skuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _companyRepository = companyRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
@@ -104,8 +57,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return null;
         }
 
-        IQueryable<LeaveStockOrder> queryable = await _leaveStockOrderRepository.GetQueryableAsync();
-
+        IQueryable<LeaveStockOrder> queryable = _context.LeaveStockOrder;
         if (id is not null && !string.IsNullOrWhiteSpace(number))
         {
             queryable = queryable.Where(x => x.Id == id.Value || x.Number == number);
@@ -139,9 +91,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return [];
         }
 
-        IQueryable<LeaveStockOrder> queryable = await _leaveStockOrderRepository.GetQueryableAsync();
-
-        List<LeaveStockOrderDto> list = await queryable
+        List<LeaveStockOrderDto> list = await _context.LeaveStockOrder
             .Where(x => idList.Contains(x.Id))
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<LeaveStockOrderDto>()
@@ -170,8 +120,8 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         DateTime endDate,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockOrder> orderQueryable = await _leaveStockOrderRepository.GetQueryableAsync();
-        IQueryable<LeaveStockOrderItem> itemQueryable = await _leaveStockOrderItemRepository.GetQueryableAsync();
+        IQueryable<LeaveStockOrder> orderQueryable = _context.LeaveStockOrder;
+        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
 
         List<string> typeList = types.ToList();
 
@@ -219,9 +169,9 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
                 Qty = g.Sum(x => x.Qty),
             });
 
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Sku> skuQueryable = await _skuRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Sku> skuQueryable = _context.Sku;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         IQueryable<SpuUsageMonthItemDto> resultQuery =
             from row in aggregated
@@ -256,9 +206,9 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<LeaveStockOrderDto>> GetPageAsync(GetPageLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockOrder> queryable = await _leaveStockOrderRepository.GetQueryableAsync();
-        IQueryable<LeaveStockOrderItem> itemQueryable = await _leaveStockOrderItemRepository.GetQueryableAsync();
-        IQueryable<LeaveStockOrderRelation> relationQueryable = await _leaveStockOrderRelationRepository.GetQueryableAsync();
+        IQueryable<LeaveStockOrder> queryable = _context.LeaveStockOrder;
+        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
+        IQueryable<LeaveStockOrderRelation> relationQueryable = _context.LeaveStockOrderRelation;
 
         queryable = queryable
             .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
@@ -409,8 +359,8 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>按出库单Id分组的关联号</returns>
     private async Task<ILookup<long, string>> BuildRelationNumberLookupAsync(List<long> ids, CancellationToken cancellationToken)
     {
-        IQueryable<LeaveStockOrderItem> itemQueryable = await _leaveStockOrderItemRepository.GetQueryableAsync();
-        IQueryable<LeaveStockOrderRelation> relationQueryable = await _leaveStockOrderRelationRepository.GetQueryableAsync();
+        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
+        IQueryable<LeaveStockOrderRelation> relationQueryable = _context.LeaveStockOrderRelation;
 
         List<RelationNumberRow> rows = await (
             from item in itemQueryable
@@ -436,10 +386,10 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>出库单项查询</returns>
     private async Task<IQueryable<LeaveStockOrderItemJoinShape>> BuildItemQueryAsync(List<long> leaveStockOrderIds)
     {
-        IQueryable<LeaveStockOrderItem> itemQueryable = await _leaveStockOrderItemRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         return
             from item in itemQueryable
@@ -468,9 +418,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>门店(可空)</returns>
     private async Task<StoreDto?> GetStoreAsync(string code, CancellationToken cancellationToken)
     {
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Store
             .Where(x => x.Code == code)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -484,9 +432,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>快递单行(可空)</returns>
     private async Task<ExpressOrderRow?> GetExpressOrderAsync(string number, CancellationToken cancellationToken)
     {
-        IQueryable<ExpressOrder> queryable = await _expressOrderRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.ExpressOrder
             .Where(x => x.Number == number)
             .Select(x => new ExpressOrderRow { Number = x.Number, CustomerCode = x.CustomerCode })
             .FirstOrDefaultAsync(cancellationToken);
@@ -518,8 +464,8 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>分拣数据列表</returns>
     private async Task<List<SortingDataDto>> BuildSortingFromBatchesAsync(string waveCode, CancellationToken cancellationToken)
     {
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatchItem> batchItemQueryable = await _leaveStockBatchItemRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<LeaveStockBatchItem> batchItemQueryable = _context.LeaveStockBatchItem;
 
         // Java: 先按批次号精确取(不过滤状态), 取不到再按客户采购单号取(排除已取消), 按创建时间倒序
         List<LeaveStockBatch> batches = await batchQueryable
@@ -618,9 +564,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>门店代码, 缺失为空串</returns>
     private async Task<string> GetStoreCodeAsync(long storeId, CancellationToken cancellationToken)
     {
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Store
             .Where(x => x.Id == storeId)
             .Select(x => x.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
@@ -634,9 +578,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>散镜订单(可空)</returns>
     private async Task<RetailOrder?> GetRetailOrderAsync(long id, CancellationToken cancellationToken)
     {
-        IQueryable<RetailOrder> queryable = await _retailOrderRepository.GetQueryableAsync();
-
-        return await queryable.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        return await _context.RetailOrder.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
     /// <summary>
@@ -648,9 +590,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <returns>是否匹配</returns>
     private async Task<bool> IsCompanyCodeAsync(long companyId, string code, CancellationToken cancellationToken)
     {
-        IQueryable<Company> queryable = await _companyRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Company
             .Where(x => x.Id == companyId)
             .Select(x => x.Code)
             .FirstOrDefaultAsync(cancellationToken) == code;

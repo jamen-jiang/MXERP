@@ -1,0 +1,11 @@
+namespace MXERP.Application.Views
+{
+    public class LeaveStockBatchTrackingView
+    {
+        public LeaveStockBatchTracking LeaveStockBatchTracking { get; set; } = default!;
+        public WorkStep WorkStep { get; set; } = default!;
+        public Employee Employee { get; set; } = default!;
+        public Department OutDepartment { get; set; } = default!;
+        public Department InDepartment { get; set; } = default!;
+    }
+}

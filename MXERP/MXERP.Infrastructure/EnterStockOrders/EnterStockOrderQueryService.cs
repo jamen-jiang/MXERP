@@ -9,6 +9,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.EnterStockOrders;
 
@@ -24,46 +25,26 @@ namespace MXERP.Infrastructure.EnterStockOrders;
 [ScopedService]
 public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
 {
-    private readonly IReadOnlyRepository<EnterStockOrder> _enterStockOrderRepository;
-    private readonly IReadOnlyRepository<EnterStockOrderItem> _enterStockOrderItemRepository;
-    private readonly IReadOnlyRepository<EnterStockOrderRelation> _enterStockOrderRelationRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="enterStockOrderRepository">入库单仓储</param>
-    /// <param name="enterStockOrderItemRepository">入库单项仓储</param>
-    /// <param name="enterStockOrderRelationRepository">入库单项关联仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public EnterStockOrderQueryService(
-        IReadOnlyRepository<EnterStockOrder> enterStockOrderRepository,
-        IReadOnlyRepository<EnterStockOrderItem> enterStockOrderItemRepository,
-        IReadOnlyRepository<EnterStockOrderRelation> enterStockOrderRelationRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _enterStockOrderRepository = enterStockOrderRepository;
-        _enterStockOrderItemRepository = enterStockOrderItemRepository;
-        _enterStockOrderRelationRepository = enterStockOrderRelationRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
     public async Task<EnterStockOrderDto?> GetByIdOrNumberAsync(long? id, string? number, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrder> queryable = await _enterStockOrderRepository.GetQueryableAsync();
+        IQueryable<EnterStockOrder> queryable = _context.EnterStockOrder;
 
         // 与 Java 的 choose 一致: 两个都传时命中任一即可, 都没传时返回空
         if (id is > 0 && !number.IsNullOrWhiteSpace())
@@ -106,9 +87,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             return [];
         }
 
-        IQueryable<EnterStockOrder> queryable = await _enterStockOrderRepository.GetQueryableAsync();
-
-        List<EnterStockOrderDto> list = await queryable
+        List<EnterStockOrderDto> list = await _context.EnterStockOrder
             .Where(x => idList.Contains(x.Id))
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<EnterStockOrderDto>()
@@ -122,13 +101,13 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<EnterStockOrderDto>> GetPageAsync(GetPageEnterStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrder> queryable = await _enterStockOrderRepository.GetQueryableAsync();
+        IQueryable<EnterStockOrder> queryable = _context.EnterStockOrder;
 
         // 供应商过滤要借产品表: 先把该供应商的产品Id捞出来, 再用 IN 过滤, 与 Java 的 EXISTS + JOIN 等价
         List<long> matchedSpuIds = [];
         if (query.SupplierId is > 0)
         {
-            IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+            IQueryable<Spu> spus = _context.Spu;
             matchedSpuIds = await spus
                 .Where(x => x.SupplierId == query.SupplierId!.Value)
                 .Select(x => x.Id)
@@ -168,7 +147,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<List<EnterStockOrderItemDto>> GetItemListAsync(long enterStockOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrderItem> items = await _enterStockOrderItemRepository.GetQueryableAsync();
+        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem;
 
         return await (await BuildItemQueryAsync(items.Where(x => x.EnterStockOrderId == enterStockOrderId)))
             .ProjectToType<EnterStockOrderItemDto>()
@@ -189,7 +168,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
 
         List<long> ids = list.Select(x => x.Id).ToList();
 
-        IQueryable<EnterStockOrderItem> items = (await _enterStockOrderItemRepository.GetQueryableAsync())
+        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem
             .Where(x => x.EnterStockOrderId.HasValue && ids.Contains(x.EnterStockOrderId.Value));
 
         List<EnterStockOrderItemDto> itemList = await (await BuildItemQueryAsync(items))
@@ -237,10 +216,10 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <returns>入库单Id → 关联号集合</returns>
     private async Task<ILookup<long, string>> BuildRelationNumberLookupAsync(List<long> ids, CancellationToken cancellationToken)
     {
-        IQueryable<EnterStockOrderItem> items = (await _enterStockOrderItemRepository.GetQueryableAsync())
+        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem
             .Where(x => x.EnterStockOrderId.HasValue && ids.Contains(x.EnterStockOrderId.Value));
 
-        IQueryable<EnterStockOrderRelation> relations = await _enterStockOrderRelationRepository.GetQueryableAsync();
+        IQueryable<EnterStockOrderRelation> relations = _context.EnterStockOrderRelation;
 
         List<RelationNumberRow> rows = await (
             from item in items
@@ -264,9 +243,9 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <returns>连接后的查询</returns>
     private async Task<IQueryable<EnterStockOrderItemJoinShape>> BuildItemQueryAsync(IQueryable<EnterStockOrderItem> queryable)
     {
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
 
         return from item in queryable
                join spu in spus on item.SpuId equals spu.Id into spuGroup

@@ -4,6 +4,7 @@ using MXERP.Application.Ranks.Queries;
 using MXERP.Domain.Ranks;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Ranks;
 
@@ -19,23 +20,20 @@ namespace MXERP.Infrastructure.Ranks;
 [ScopedService]
 public class RankQueryService : IRankQueryService
 {
-    private readonly IReadOnlyRepository<Rank> _rankRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="rankRepository">职级只读仓储</param>
-    public RankQueryService(IReadOnlyRepository<Rank> rankRepository)
+    public RankQueryService(MXERPReadOnlyDbContext context)
     {
-        _rankRepository = rankRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<RankDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Rank> queryable = await _rankRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Rank
             .Where(x => x.Id == id)
             .ProjectToType<RankDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -47,9 +45,7 @@ public class RankQueryService : IRankQueryService
     /// </remarks>
     public async Task<List<RankDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Rank> queryable = await _rankRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Rank
             .OrderBy(x => x.Sort)
             .ProjectToType<RankDto>()
             .ToListAsync(cancellationToken);

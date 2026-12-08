@@ -5,6 +5,7 @@ using MXERP.Domain.SignInLogs;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SignInLogs;
 
@@ -18,21 +19,20 @@ namespace MXERP.Infrastructure.SignInLogs;
 [ScopedService]
 public class SignInLogQueryService : ISignInLogQueryService
 {
-    private readonly IReadOnlyRepository<SignInLog> _signInLogRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="signInLogRepository">登录日志仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public SignInLogQueryService(IReadOnlyRepository<SignInLog> signInLogRepository)
+    public SignInLogQueryService(MXERPReadOnlyDbContext context)
     {
-        _signInLogRepository = signInLogRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<SignInLogDto>> GetPageAsync(GetPageSignInLogsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SignInLog> queryable = (await _signInLogRepository.GetQueryableAsync())
+        IQueryable<SignInLog> queryable = _context.SignInLog
             .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.Type == query.Type)
             .WhereIf(!query.UserCode.IsNullOrWhiteSpace(), x => x.UserCode != null && x.UserCode.Contains(query.UserCode!))
             .WhereIf(!query.UserName.IsNullOrWhiteSpace(), x => x.UserName != null && x.UserName.Contains(query.UserName!))
@@ -53,4 +53,3 @@ public class SignInLogQueryService : ISignInLogQueryService
         return new PagedResultDto<SignInLogDto>(totalCount, list);
     }
 }
-

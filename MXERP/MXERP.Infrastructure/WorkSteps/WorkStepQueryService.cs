@@ -6,6 +6,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using WorkStepEntity = MXERP.Domain.WorkSteps.WorkStep;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.WorkSteps;
 
@@ -21,27 +22,21 @@ namespace MXERP.Infrastructure.WorkSteps;
 [ScopedService]
 public sealed class WorkStepQueryService : IWorkStepQueryService
 {
-    private readonly IReadOnlyRepository<WorkStepEntity> _workStepRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="workStepRepository">工作步骤只读仓储</param>
-    /// <param name="departmentRepository">部门只读仓储</param>
-    public WorkStepQueryService(
-        IReadOnlyRepository<WorkStepEntity> workStepRepository,
-        IReadOnlyRepository<Department> departmentRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public WorkStepQueryService(MXERPReadOnlyDbContext context)
     {
-        _workStepRepository = workStepRepository;
-        _departmentRepository = departmentRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<WorkStepDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<WorkStepEntity> queryable = await _workStepRepository.GetQueryableAsync();
-        IQueryable<WorkStepJoinShape> projected = await ProjectAsync(queryable.Where(x => x.Id == id));
+        IQueryable<WorkStepJoinShape> projected = await ProjectAsync(_context.WorkStep.Where(x => x.Id == id));
 
         return await projected
             .ProjectToType<WorkStepDto>()
@@ -51,8 +46,7 @@ public sealed class WorkStepQueryService : IWorkStepQueryService
     /// <inheritdoc />
     public async Task<List<WorkStepDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<WorkStepEntity> queryable = await _workStepRepository.GetQueryableAsync();
-        IQueryable<WorkStepJoinShape> projected = await ProjectAsync(queryable);
+        IQueryable<WorkStepJoinShape> projected = await ProjectAsync(_context.WorkStep);
 
         return await projected
             .OrderBy(x => x.WorkStep.Sequence)
@@ -63,7 +57,7 @@ public sealed class WorkStepQueryService : IWorkStepQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<WorkStepDto>> GetPageAsync(GetPageWorkStepsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<WorkStepEntity> queryable = await _workStepRepository.GetQueryableAsync();
+        IQueryable<WorkStepEntity> queryable = _context.WorkStep;
 
         queryable = queryable
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
@@ -89,8 +83,8 @@ public sealed class WorkStepQueryService : IWorkStepQueryService
     /// <returns>中间形状查询</returns>
     private async Task<IQueryable<WorkStepJoinShape>> ProjectAsync(IQueryable<WorkStepEntity> queryable)
     {
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<WorkStepEntity> workSteps = await _workStepRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<WorkStepEntity> workSteps = _context.WorkStep;
 
         return from workStep in queryable
                join department in departments on workStep.DepartmentId equals department.Id into departmentJoined

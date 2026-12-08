@@ -7,6 +7,7 @@ using MXERP.Domain.Stores;
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -24,47 +25,20 @@ namespace MXERP.Infrastructure.SpuStockActionLogs;
 [ScopedService]
 public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryService
 {
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// 当前只读数据库上下文。
     /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private MXERPReadOnlyDbContext DbContext => _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-        /// <param name="unitOfWorkManager">工作单元管理器</param>
-    /// <param name="serviceProvider">服务提供器</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    public SpuStockActionLogQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository)
+    /// <param name="dbContext">只读数据库上下文</param>
+    public SpuStockActionLogQueryService(MXERPReadOnlyDbContext dbContext)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
+        _context = dbContext;
     }
 
     /// <inheritdoc />
@@ -72,15 +46,15 @@ public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryServi
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
 
         IQueryable<SpuStockActionLogView> logQueryable = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
 
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
+        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
+        IQueryable<Store> storeQueryable = DbContext.Set<Store>().AsNoTracking();
+        IQueryable<Company> companyQueryable = DbContext.Set<Company>().AsNoTracking();
 
         string? stockActionOrderNumber = query.StockActionOrderNumber;
         string? createdByName = query.CreatedByName;

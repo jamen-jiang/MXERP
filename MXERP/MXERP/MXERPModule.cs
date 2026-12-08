@@ -89,33 +89,16 @@ public sealed class MXERPModule : SnowModule
 
         Configure<EmailOptions>(context.Configuration.GetSection("Email"));
         Configure<FtpOptions>(context.Configuration.GetSection("Ftp"));
-        // ==== Elsa: 全部配置由宿主通过 PreConfigure<IModule> 给, 框架模块只保留最小内置特性 ====
-        // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
-        string elsaConnectionString = context.Configuration.GetConnectionString("Elsa")
-            ?? throw new InvalidOperationException(
-                "缺少配置 ConnectionStrings:Elsa: Elsa 需要持久化存储的位置(文件路径或连接串)。"
-            );
+
         string hangfireConnectionString = context.Configuration.GetConnectionString("Hangfire")
             ?? throw new InvalidOperationException(
                 "缺少配置 ConnectionStrings:Hangfire: Hangfire 需要持久化存储的位置(文件路径或连接串)。"
             );
 
-        // Elsa 与 Hangfire 各自一个 SQLite 库, 两个消费方对参数的解析方式不同:
-        //   ① Elsa(Dapper + FluentMigrator) 走 Microsoft.Data.Sqlite, 认 "Data Source=..." 连接串;
-        //   ② Hangfire.Storage.SQLite 走 sqlite-net-pcl, 把参数当裸文件名, 直接给连接串会 CannotOpen。
-        // 两者都把相对路径按"进程工作目录"解析(不是内容根), 从 IIS / 计划任务 / 别的目录启动时库文件会跑到别处,
-        // 所以这里分别取出 DataSource 并按内容根补成绝对路径, 再各自拼回需要的形态。
-        var elsaDatabase = new SqliteConnectionStringBuilder(elsaConnectionString);
+        // Hangfire 使用独立 SQLite 库: sqlite-net-pcl 把参数当裸文件名, 直接给连接串会 CannotOpen。
+        // 相对路径按"进程工作目录"解析(不是内容根), 从 IIS / 计划任务 / 别的目录启动时库文件会跑到别处,
+        // 所以取出 DataSource 并按内容根补成绝对路径。
         var hangfireDatabase = new SqliteConnectionStringBuilder(hangfireConnectionString);
-
-        if (!Path.IsPathRooted(elsaDatabase.DataSource))
-        {
-            elsaDatabase.DataSource = Path.Combine(
-                context.Services.GetHostingEnvironment().ContentRootPath,
-                elsaDatabase.DataSource
-            );
-        }
-
         if (!Path.IsPathRooted(hangfireDatabase.DataSource))
         {
             hangfireDatabase.DataSource = Path.Combine(
@@ -125,10 +108,82 @@ public sealed class MXERPModule : SnowModule
         }
 
         // sqlite 不会自动建目录: 目录不存在时连接直接 CannotOpen。
-        _ = Directory.CreateDirectory(Path.GetDirectoryName(elsaDatabase.DataSource)!);
         _ = Directory.CreateDirectory(Path.GetDirectoryName(hangfireDatabase.DataSource)!);
 
+        // Hangfire 的配置全由宿主给: 框架不绑定任何存储库(与 ABP 一样), 用 PreConfigure 登记兼容级别、序列化器与存储。
+        // 换库换包与 UseXxxStorage 即可: Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql。
+        PreConfigure<IGlobalConfiguration>(configuration =>
+            configuration
+                .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                .UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UseSQLiteStorage(hangfireDatabase.DataSource)
+                .UseFilter(
+                    new AutomaticRetryAttribute
+                    {
+                        Attempts = 3,
+                        ExceptOn =
+                        [
+                            typeof(BusinessException),
+                            typeof(EntityNotFoundException),
+                        ],
+                        //OnAttemptsExceeded = AttemptsExceededAction.Fail,
+                    }
+                )
+        );
+
+        // Hangfire 服务端参数: 队列、心跳、WorkerCount, 由 SnowHangfireModule 的 AddHangfireServer 统一执行。
+        PreConfigure<BackgroundJobServerOptions>(options =>
+        {
+            options.HeartbeatInterval = TimeSpan.FromMilliseconds(10000);
+            options.WorkerCount = 100;
+        });
+
+        // Serilog 的输出目标、级别、Enrich 等全部由宿主给, SnowAspNetCoreSerilogModule 统一执行。
+        PreConfigure<LoggerConfiguration>(loggerConfiguration =>
+        {
+            // MSSQL 表名与列结构由宿主决定; 示例沿用 SystemLog 表, 表需预先存在。
+            var columnOptions = new ColumnOptions();
+            var sinkOptions = new MSSqlServerSinkOptions
+            {
+                TableName = "SystemLog",
+                AutoCreateSqlTable = false,
+            };
+
+            loggerConfiguration
+                .MinimumLevel.Error()
+                .Enrich.FromLogContext()
+                .WriteTo.Console()
+                .WriteTo.MSSqlServer(
+                    connectionString: context.Configuration.GetConnectionString("Default")
+                        ?? throw new InvalidOperationException(
+                            "缺少配置 ConnectionStrings:Default。"
+                        ),
+                    sinkOptions: sinkOptions,
+                    columnOptions: columnOptions
+                );
+        });
+    }
+
+    /// <inheritdoc />
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
         // Elsa 引擎: 由宿主直接注册(Snow.Workflows 已不再引用), 先挂最小内置特性, 再按需替换存储。
+        // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
+        string elsaConnectionString = context.Configuration.GetConnectionString("Elsa")
+            ?? throw new InvalidOperationException(
+                "缺少配置 ConnectionStrings:Elsa: Elsa 需要持久化存储的位置(文件路径或连接串)。"
+            );
+        var elsaDatabase = new SqliteConnectionStringBuilder(elsaConnectionString);
+        if (!Path.IsPathRooted(elsaDatabase.DataSource))
+        {
+            elsaDatabase.DataSource = Path.Combine(
+                context.Services.GetHostingEnvironment().ContentRootPath,
+                elsaDatabase.DataSource
+            );
+        }
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(elsaDatabase.DataSource)!);
+
         context.Services.AddElsa(elsa =>
         {
             // 引擎最小内置特性: 表达式、JS 表达式、内存缓存(对齐原先 Snow.Workflows 模块的加载方式)
@@ -172,65 +227,6 @@ public sealed class MXERPModule : SnowModule
             // ③ 只留引擎本体: Elsa 自带的 HTTP 端点(/workflows)、管理 API(/elsa/api) 与身份体系都不接。
             //    审批由业务侧 ApprovalWorkflowService 驱动, 不需要外部触发流程, 也不需要第二套登录入口。
         });
-
-        // Hangfire 的配置全由宿主给: 框架不绑定任何存储库(与 ABP 一样), 用 PreConfigure 登记兼容级别、序列化器与存储。
-        // 换库换包与 UseXxxStorage 即可: Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql。
-        context.Services.PreConfigure<IGlobalConfiguration>(configuration =>
-            configuration
-                .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-                .UseSimpleAssemblyNameTypeSerializer()
-                .UseRecommendedSerializerSettings()
-                .UseSQLiteStorage(hangfireDatabase.DataSource)
-                .UseFilter(
-                    new AutomaticRetryAttribute
-                    {
-                        Attempts = 3,
-                        ExceptOn =
-                        [
-                            typeof(BusinessException),
-                            typeof(EntityNotFoundException),
-                        ],
-                        //OnAttemptsExceeded = AttemptsExceededAction.Fail,
-                    }
-                )
-        );
-
-        // Hangfire 服务端参数: 队列、心跳、WorkerCount, 由 SnowHangfireModule 的 AddHangfireServer 统一执行。
-        context.Services.PreConfigure<BackgroundJobServerOptions>(options =>
-        {
-            options.HeartbeatInterval = TimeSpan.FromMilliseconds(10000);
-            options.WorkerCount = 100;
-        });
-
-        // Serilog 的输出目标、级别、Enrich 等全部由宿主给, SnowAspNetCoreSerilogModule 统一执行。
-        context.Services.PreConfigure<LoggerConfiguration>(loggerConfiguration =>
-        {
-            // MSSQL 表名与列结构由宿主决定; 示例沿用 SystemLog 表, 表需预先存在。
-            var columnOptions = new ColumnOptions();
-            var sinkOptions = new MSSqlServerSinkOptions
-            {
-                TableName = "SystemLog",
-                AutoCreateSqlTable = false,
-            };
-
-            loggerConfiguration
-                .MinimumLevel.Error()
-                .Enrich.FromLogContext()
-                .WriteTo.Console()
-                .WriteTo.MSSqlServer(
-                    connectionString: context.Configuration.GetConnectionString("Default")
-                        ?? throw new InvalidOperationException(
-                            "缺少配置 ConnectionStrings:Default。"
-                        ),
-                    sinkOptions: sinkOptions,
-                    columnOptions: columnOptions
-                );
-        });
-    }
-
-    /// <inheritdoc />
-    public override void ConfigureServices(ServiceConfigurationContext context)
-    {
 
         // 数据库结构迁移: FluentMigrator 只扫本程序集(MXERP/Migrations), 连接串取 SQL Server 业务库。
         // 这里不往应用容器里注册: ① Elsa 也给自己的 SQLite 迁移注册了一套 FluentMigrator, 共用一个容器

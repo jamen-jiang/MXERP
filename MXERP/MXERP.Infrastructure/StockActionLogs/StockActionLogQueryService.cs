@@ -9,6 +9,7 @@ using MXERP.Domain.Stores;
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -32,47 +33,20 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// 当前只读数据库上下文。
     /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private MXERPReadOnlyDbContext DbContext => _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-        /// <param name="unitOfWorkManager">工作单元管理器</param>
-    /// <param name="serviceProvider">服务提供器</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    public StockActionLogQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository)
+    /// <param name="dbContext">只读数据库上下文</param>
+    public StockActionLogQueryService(MXERPReadOnlyDbContext dbContext)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
+        _context = dbContext;
     }
 
     /// <inheritdoc />
@@ -80,7 +54,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
 
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>().AsNoTracking();
 
@@ -105,7 +79,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
 
         IQueryable<StockActionLogView> logQueryable = BuildSkuAttributesQueryable(dbContext, query.SkuAttributes);
 
@@ -128,7 +102,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         if (query.SupplierId.HasValue)
         {
-            IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+            IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
             projected = projected.Where(x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == query.SupplierId));
         }
 
@@ -148,7 +122,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// <param name="dbContext">数据库上下文</param>
     /// <param name="skuAttributes">Sku 属性过滤条件</param>
     /// <returns>视图查询</returns>
-    private static IQueryable<StockActionLogView> BuildSkuAttributesQueryable(MXERPDbContext dbContext, Dictionary<string, string?>? skuAttributes)
+    private static IQueryable<StockActionLogView> BuildSkuAttributesQueryable(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes)
     {
         IQueryable<StockActionLogView> queryable = dbContext.Set<StockActionLogView>().AsNoTracking();
 
@@ -176,7 +150,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
             return queryable;
         }
 
-        string sql = "SELECT * FROM StockActionLogView WHERE " + string.Join(" AND ", conditions);
+        string sql = "SELECT * FROM [StockActionLogView] AS [s] WHERE " + string.Join(" AND ", conditions);
 
         return dbContext.Set<StockActionLogView>()
             .FromSqlRaw(sql, parameters.ToArray())
@@ -191,11 +165,11 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// <returns>投影后的查询</returns>
     private async Task<IQueryable<StockActionLogDto>> ProjectAsync(IQueryable<StockActionLogView> logQueryable, CancellationToken cancellationToken)
     {
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
+        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
+        IQueryable<Store> storeQueryable = DbContext.Set<Store>().AsNoTracking();
+        IQueryable<Company> companyQueryable = DbContext.Set<Company>().AsNoTracking();
 
         cancellationToken.ThrowIfCancellationRequested();
 

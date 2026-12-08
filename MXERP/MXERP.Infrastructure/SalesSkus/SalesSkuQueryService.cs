@@ -6,6 +6,7 @@ using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -24,39 +25,15 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
-
-    /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
-    /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<SalesSku> _salesSkuRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-        /// <param name="unitOfWorkManager">工作单元管理器</param>
-    /// <param name="serviceProvider">服务提供器</param>
-    /// <param name="salesSkuRepository">销售SKU仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    public SalesSkuQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<SalesSku> salesSkuRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public SalesSkuQueryService(MXERPReadOnlyDbContext context)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _salesSkuRepository = salesSkuRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
@@ -118,8 +95,8 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
     private async Task<IQueryable<SalesSkuJoinShape>> BuildJoinQueryAsync(Dictionary<string, string?>? keyAttributes, CancellationToken cancellationToken)
     {
         IQueryable<SalesSku> salesSkuQueryable = await BuildSalesSkuQueryableAsync(keyAttributes, cancellationToken);
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
 
         return from salesSku in salesSkuQueryable
                join company in companyQueryable on salesSku.CompanyId equals company.Id into companyJoin
@@ -138,7 +115,7 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
     {
         if (keyAttributes is null || keyAttributes.Count == 0)
         {
-            return await _salesSkuRepository.GetQueryableAsync();
+            return _context.SalesSku;
         }
 
         List<string> conditions = ["IsDeleted = 0"];
@@ -156,11 +133,11 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
 
         if (parameters.Count == 0)
         {
-            return await _salesSkuRepository.GetQueryableAsync();
+            return _context.SalesSku;
         }
 
         string sql = "SELECT * FROM SalesSku WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = _context;
         cancellationToken.ThrowIfCancellationRequested();
 
         return dbContext.Set<SalesSku>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();

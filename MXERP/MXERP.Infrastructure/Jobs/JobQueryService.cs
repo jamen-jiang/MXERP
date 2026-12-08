@@ -5,6 +5,7 @@ using MXERP.Domain.Jobs;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Jobs;
 
@@ -20,21 +21,20 @@ namespace MXERP.Infrastructure.Jobs;
 [ScopedService]
 public class JobQueryService : IJobQueryService
 {
-    private readonly IReadOnlyRepository<Job> _repository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="repository">任务仓储</param>
-    public JobQueryService(IReadOnlyRepository<Job> repository)
+    public JobQueryService(MXERPReadOnlyDbContext context)
     {
-        _repository = repository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<JobDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Job> jobs = await _repository.GetQueryableAsync();
+        IQueryable<Job> jobs = _context.Job;
         JobDto? dto = await jobs.AsNoTracking()
             .Where(x => x.Id == id)
             .Select(x => new JobDto
@@ -68,7 +68,7 @@ public class JobQueryService : IJobQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<Job> jobs = await _repository.GetQueryableAsync();
+        IQueryable<Job> jobs = _context.Job;
         jobs = jobs.AsNoTracking()
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 

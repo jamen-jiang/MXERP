@@ -7,6 +7,7 @@ using MXERP.Domain.Employees;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Employees;
 
@@ -20,29 +21,22 @@ namespace MXERP.Infrastructure.Employees;
 [ScopedService]
 public class EmployeeQueryService : IEmployeeQueryService
 {
-    private readonly IReadOnlyRepository<Employee> _employeeRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="employeeRepository">员工仓储: 查询侧只依赖只读契约</param>
-    /// <param name="departmentRepository">部门仓储: 只用于补部门代码/名称</param>
-    public EmployeeQueryService(
-        IReadOnlyRepository<Employee> employeeRepository,
-        IReadOnlyRepository<Department> departmentRepository)
+    public EmployeeQueryService(MXERPReadOnlyDbContext context)
     {
-        _employeeRepository = employeeRepository;
-        _departmentRepository = departmentRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<EmployeeDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Employee> queryable = await _employeeRepository.GetQueryableAsync();
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
 
-        return await BuildQuery(queryable.Where(x => x.Id == id), departments)
+        return await BuildQuery(_context.Employee.Where(x => x.Id == id), departments)
             .ProjectToType<EmployeeDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -53,10 +47,9 @@ public class EmployeeQueryService : IEmployeeQueryService
     /// </remarks>
     public async Task<List<EmployeeDto>> GetListAsync(GetEmployeesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Employee> queryable = await _employeeRepository.GetQueryableAsync();
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
 
-        return await BuildQuery(queryable, departments)
+        return await BuildQuery(_context.Employee, departments)
             .ProjectToType<EmployeeDto>()
             .ToListAsync(cancellationToken);
     }
@@ -64,8 +57,8 @@ public class EmployeeQueryService : IEmployeeQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<EmployeeDto>> GetPageAsync(GetPageEmployeesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Employee> queryable = await _employeeRepository.GetQueryableAsync();
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
+        IQueryable<Employee> queryable = _context.Employee;
+        IQueryable<Department> departments = _context.Department;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

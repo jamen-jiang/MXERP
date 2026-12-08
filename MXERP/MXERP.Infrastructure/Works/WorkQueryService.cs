@@ -5,6 +5,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Users;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Works;
 
@@ -19,23 +20,19 @@ namespace MXERP.Infrastructure.Works;
 [ScopedService]
 public sealed class WorkQueryService : IWorkQueryService
 {
-    private readonly IReadOnlyRepository<Work> _workRepository;
-    private readonly IReadOnlyRepository<WorkLog> _workLogRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="workRepository">工作仓储</param>
-    /// <param name="workLogRepository">工作日志仓储</param>
     /// <param name="currentUser">当前用户</param>
+    /// <param name="context">只读数据库上下文</param>
     public WorkQueryService(
-        IReadOnlyRepository<Work> workRepository,
-        IReadOnlyRepository<WorkLog> workLogRepository,
+        MXERPReadOnlyDbContext context,
         ICurrentUser currentUser)
     {
-        _workRepository = workRepository;
-        _workLogRepository = workLogRepository;
+        _context = context;
         _currentUser = currentUser;
     }
 
@@ -45,8 +42,8 @@ public sealed class WorkQueryService : IWorkQueryService
         long userId = _currentUser.Id ?? 0L;
         string userIdText = userId.ToString();
 
-        IQueryable<Work> workQueryable = await _workRepository.GetQueryableAsync();
-        IQueryable<WorkLog> workLogQueryable = await _workLogRepository.GetQueryableAsync();
+        IQueryable<Work> workQueryable = _context.Work;
+        IQueryable<WorkLog> workLogQueryable = _context.WorkLog;
 
         if (string.Equals(query.Type, "ToDo", StringComparison.Ordinal))
         {

@@ -4,6 +4,7 @@ using MXERP.Application.AuditLogs.Queries;
 using MXERP.Domain.AuditLogs;
 using Snow.Domain.Repositories;
 using Snow.DependencyInjection;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.AuditLogs;
 
@@ -16,23 +17,21 @@ namespace MXERP.Infrastructure.AuditLogs;
 [ScopedService]
 public sealed class AuditLogQueryService : IAuditLogQueryService
 {
-    private readonly IReadOnlyRepository<AuditLog> _auditLogRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="auditLogRepository">审计日志只读仓储</param>
-    public AuditLogQueryService(IReadOnlyRepository<AuditLog> auditLogRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public AuditLogQueryService(MXERPReadOnlyDbContext context)
     {
-        _auditLogRepository = auditLogRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<List<AuditLogDto>> GetListByAggregateAsync(string aggregateType, long aggregateId, CancellationToken cancellationToken = default)
     {
-        IQueryable<AuditLog> queryable = await _auditLogRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.AuditLog
             .Where(x => x.EntityType == aggregateType && x.EntityId == aggregateId)
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<AuditLogDto>()

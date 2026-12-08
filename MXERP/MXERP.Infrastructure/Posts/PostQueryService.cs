@@ -10,6 +10,7 @@ using MXERP.Domain.Roles;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Posts;
 
@@ -23,43 +24,21 @@ namespace MXERP.Infrastructure.Posts;
 [ScopedService]
 public sealed class PostQueryService : IPostQueryService
 {
-    private readonly IReadOnlyRepository<Post> _postRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<Rank> _rankRepository;
-    private readonly IReadOnlyRepository<PostRole> _postRoleRepository;
-    private readonly IReadOnlyRepository<Role> _roleRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="postRepository">岗位仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="rankRepository">职级仓储</param>
-    /// <param name="postRoleRepository">岗位角色关联仓储</param>
-    /// <param name="roleRepository">角色仓储</param>
-    public PostQueryService(
-        IReadOnlyRepository<Post> postRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<Rank> rankRepository,
-        IReadOnlyRepository<PostRole> postRoleRepository,
-        IReadOnlyRepository<Role> roleRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public PostQueryService(MXERPReadOnlyDbContext context)
     {
-        _postRepository = postRepository;
-        _departmentRepository = departmentRepository;
-        _companyRepository = companyRepository;
-        _rankRepository = rankRepository;
-        _postRoleRepository = postRoleRepository;
-        _roleRepository = roleRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PostDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Post> queryable = await _postRepository.GetQueryableAsync();
-        IQueryable<PostJoinShape> projected = await ProjectAsync(queryable.Where(x => x.Id == id));
+        IQueryable<PostJoinShape> projected = await ProjectAsync(_context.Post.Where(x => x.Id == id));
 
         PostDto? dto = await projected
             .ProjectToType<PostDto>()
@@ -80,8 +59,7 @@ public sealed class PostQueryService : IPostQueryService
     /// </remarks>
     public async Task<List<PostDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Post> queryable = await _postRepository.GetQueryableAsync();
-        IQueryable<PostJoinShape> projected = await ProjectAsync(queryable);
+        IQueryable<PostJoinShape> projected = await ProjectAsync(_context.Post);
 
         List<PostDto> list = await projected
             .ProjectToType<PostDto>()
@@ -94,8 +72,7 @@ public sealed class PostQueryService : IPostQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<PostDto>> GetPageAsync(GetPagePostsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Post> queryable = await _postRepository.GetQueryableAsync();
-        IQueryable<PostJoinShape> projected = await ProjectAsync(queryable);
+        IQueryable<PostJoinShape> projected = await ProjectAsync(_context.Post);
 
         // Java: companyId > 0 时按 d.CompanyId 过滤(公司来自部门), departmentId / rankId 同理
         projected = projected
@@ -125,9 +102,9 @@ public sealed class PostQueryService : IPostQueryService
     /// <returns>中间形状查询</returns>
     private async Task<IQueryable<PostJoinShape>> ProjectAsync(IQueryable<Post> queryable)
     {
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
-        IQueryable<Rank> ranks = await _rankRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<Company> companies = _context.Company;
+        IQueryable<Rank> ranks = _context.Rank;
 
         return from post in queryable
                join department in departments on post.DepartmentId equals department.Id into departmentJoined
@@ -161,7 +138,7 @@ public sealed class PostQueryService : IPostQueryService
         List<RoleDto> roles = await GetRolesAsync(postIds, cancellationToken);
 
         // 一次取出全部关联行, 再按 PostId 分组, 避免每个岗位都查一次
-        IQueryable<PostRole> postRoles = await _postRoleRepository.GetQueryableAsync();
+        IQueryable<PostRole> postRoles = _context.PostRole;
         ILookup<long, long> roleIdLookup = postRoles
             .Where(x => x.PostId != null && postIds.Contains(x.PostId.Value))
             .Select(x => new { PostId = x.PostId!.Value, x.RoleId })
@@ -187,8 +164,8 @@ public sealed class PostQueryService : IPostQueryService
     /// <returns>角色列表</returns>
     private async Task<List<RoleDto>> GetRolesAsync(List<long> postIds, CancellationToken cancellationToken)
     {
-        IQueryable<PostRole> postRoles = await _postRoleRepository.GetQueryableAsync();
-        IQueryable<Role> roles = await _roleRepository.GetQueryableAsync();
+        IQueryable<PostRole> postRoles = _context.PostRole;
+        IQueryable<Role> roles = _context.Role;
 
         return await (from postRole in postRoles
                       join role in roles on postRole.RoleId equals role.Id

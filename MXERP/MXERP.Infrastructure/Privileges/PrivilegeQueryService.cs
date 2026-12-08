@@ -4,6 +4,7 @@ using MXERP.Application.Privileges.Queries;
 using MXERP.Domain.Privileges;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Privileges;
 
@@ -13,23 +14,21 @@ namespace MXERP.Infrastructure.Privileges;
 [ScopedService]
 public class PrivilegeQueryService : IPrivilegeQueryService
 {
-    private readonly IReadOnlyRepository<Privilege> _privilegeRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="privilegeRepository">权限仓储</param>
-    public PrivilegeQueryService(IReadOnlyRepository<Privilege> privilegeRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public PrivilegeQueryService(MXERPReadOnlyDbContext context)
     {
-        _privilegeRepository = privilegeRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<List<PrivilegeDto>> GetListByMasterAsync(string master, long masterValue, CancellationToken cancellationToken = default)
     {
-        IQueryable<Privilege> queryable = await _privilegeRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Privilege
             .Where(x => x.Master == master && x.MasterValue == masterValue)
             .ProjectToType<PrivilegeDto>()
             .ToListAsync(cancellationToken);

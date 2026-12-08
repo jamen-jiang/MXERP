@@ -6,6 +6,7 @@ using MXERP.Domain.Dictionaries;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Dictionaries;
 
@@ -17,24 +18,20 @@ namespace MXERP.Infrastructure.Dictionaries;
 [ScopedService]
 public class DictionaryQueryService : IDictionaryQueryService
 {
-    private readonly IReadOnlyRepository<Dictionary> _dictionaryRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="dictionaryRepository">字典只读仓储</param>
-    public DictionaryQueryService(
-        IReadOnlyRepository<Dictionary> dictionaryRepository)
+    public DictionaryQueryService(MXERPReadOnlyDbContext context)
     {
-        _dictionaryRepository = dictionaryRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<DictionaryDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Dictionary> queryable = await _dictionaryRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Dictionary
             .Where(x => x.Id == id)
             .ProjectToType<DictionaryDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -43,7 +40,7 @@ public class DictionaryQueryService : IDictionaryQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<DictionaryDto>> GetPageAsync(GetPageDictionariesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Dictionary> queryable = await _dictionaryRepository.GetQueryableAsync();
+        IQueryable<Dictionary> queryable = _context.Dictionary;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
@@ -65,11 +62,9 @@ public class DictionaryQueryService : IDictionaryQueryService
     /// <inheritdoc />
     public async Task<List<ComboBoxDto>> GetComboBoxsAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Dictionary> queryable = await _dictionaryRepository.GetQueryableAsync();
-
         // 与 Java 的 getComboBoxs 一致: 取全部字典(带字典项), 顺序同 getList 的 CreatedOn DESC,
         // 没有字典项的类型不进下拉框(在 SQL 里用 Any 过滤, 不用加载到内存再判断)
-        return await queryable
+        return await _context.Dictionary
             .Where(x => x.DictionaryItems.Any())
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<ComboBoxDto>()

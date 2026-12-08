@@ -15,6 +15,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.PurchaseOrders;
 
@@ -30,59 +31,26 @@ namespace MXERP.Infrastructure.PurchaseOrders;
 [ScopedService]
 public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
 {
-    private readonly IReadOnlyRepository<PurchaseOrder> _purchaseOrders;
-    private readonly IReadOnlyRepository<PurchaseOrderItem> _purchaseOrderItems;
-    private readonly IReadOnlyRepository<PurchaseOrderRelation> _purchaseOrderRelations;
-    private readonly IReadOnlyRepository<Position> _positions;
-    private readonly IReadOnlyRepository<Company> _companies;
-    private readonly IReadOnlyRepository<Supplier> _suppliers;
-    private readonly IReadOnlyRepository<Spu> _spus;
-    private readonly IReadOnlyRepository<Warehouse> _warehouses;
-    private readonly IReadOnlyRepository<Unit> _units;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="purchaseOrders">采购单仓储</param>
-    /// <param name="purchaseOrderItems">采购单项仓储</param>
-    /// <param name="purchaseOrderRelations">采购单关联仓储</param>
-    /// <param name="positions">仓位仓储</param>
-    /// <param name="companies">公司仓储</param>
-    /// <param name="suppliers">供应商仓储</param>
-    /// <param name="spus">产品仓储</param>
-    /// <param name="warehouses">仓库仓储</param>
-    /// <param name="units">单位仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public PurchaseOrderQueryService(
-        IReadOnlyRepository<PurchaseOrder> purchaseOrders,
-        IReadOnlyRepository<PurchaseOrderItem> purchaseOrderItems,
-        IReadOnlyRepository<PurchaseOrderRelation> purchaseOrderRelations,
-        IReadOnlyRepository<Position> positions,
-        IReadOnlyRepository<Company> companies,
-        IReadOnlyRepository<Supplier> suppliers,
-        IReadOnlyRepository<Spu> spus,
-        IReadOnlyRepository<Warehouse> warehouses,
-        IReadOnlyRepository<Unit> units,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _purchaseOrders = purchaseOrders;
-        _purchaseOrderItems = purchaseOrderItems;
-        _purchaseOrderRelations = purchaseOrderRelations;
-        _positions = positions;
-        _companies = companies;
-        _suppliers = suppliers;
-        _spus = spus;
-        _warehouses = warehouses;
-        _units = units;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
     public async Task<PurchaseOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchaseOrder> queryable = await _purchaseOrders.GetQueryableAsync();
-        IQueryable<PurchaseOrderJoinShape> joined = await ProjectAsync(queryable);
+        IQueryable<PurchaseOrderJoinShape> joined = await ProjectAsync(_context.PurchaseOrder);
 
         PurchaseOrderDto? dto = await joined
             .Where(x => x.PurchaseOrder.Id == id)
@@ -107,8 +75,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
             return [];
         }
 
-        IQueryable<PurchaseOrder> queryable = await _purchaseOrders.GetQueryableAsync();
-        IQueryable<PurchaseOrderJoinShape> joined = await ProjectAsync(queryable);
+        IQueryable<PurchaseOrderJoinShape> joined = await ProjectAsync(_context.PurchaseOrder);
 
         List<PurchaseOrderDto> list = await joined
             .Where(x => idList.Contains(x.PurchaseOrder.Id))
@@ -123,8 +90,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
     /// <inheritdoc />
     public async Task<List<PurchaseOrderItemDto>> GetItemListAsync(long purchaseOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchaseOrderItem> queryable = await _purchaseOrderItems.GetQueryableAsync();
-        IQueryable<PurchaseOrderItemJoinShape> joined = await BuildItemQueryAsync(queryable);
+        IQueryable<PurchaseOrderItemJoinShape> joined = await BuildItemQueryAsync(_context.PurchaseOrderItem);
 
         return await joined
             .Where(x => x.Item.PurchaseOrderId == purchaseOrderId)
@@ -136,7 +102,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<PurchaseOrderDto>> GetPageAsync(GetPagePurchaseOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchaseOrder> queryable = await _purchaseOrders.GetQueryableAsync();
+        IQueryable<PurchaseOrder> queryable = _context.PurchaseOrder;
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType);
         queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!));
@@ -184,7 +150,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
     {
         SerialNumberParts parts = ParseSerialNumber(serialNumber);
 
-        IQueryable<Company> companies = await _companies.GetQueryableAsync();
+        IQueryable<Company> companies = _context.Company;
         List<long> companyIds = await companies
             .Where(x => (x.NumberCode ?? string.Empty) == parts.CompanyNumberCode)
             .Select(x => x.Id)
@@ -200,7 +166,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
 
         if (!string.IsNullOrEmpty(parts.PositionCode))
         {
-            IQueryable<Position> positions = await _positions.GetQueryableAsync();
+            IQueryable<Position> positions = _context.Position;
             string positionCode = parts.PositionCode;
             queryable = queryable.Where(x => positions.Any(p => p.Id == x.PositionId
                 && ((x.ProductType == nameof(ProductTypeEnum.EndProduct) && p.EndProductCode == positionCode)
@@ -292,9 +258,9 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
     /// <returns>连表查询</returns>
     private async Task<IQueryable<PurchaseOrderJoinShape>> ProjectAsync(IQueryable<PurchaseOrder> queryable)
     {
-        IQueryable<Position> positions = await _positions.GetQueryableAsync();
-        IQueryable<Company> companies = await _companies.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _suppliers.GetQueryableAsync();
+        IQueryable<Position> positions = _context.Position;
+        IQueryable<Company> companies = _context.Company;
+        IQueryable<Supplier> suppliers = _context.Supplier;
 
         return from purchaseOrder in queryable
                join position in positions on purchaseOrder.PositionId equals (long?)position.Id into positionGroup
@@ -319,10 +285,10 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
     /// <returns>连表查询</returns>
     private async Task<IQueryable<PurchaseOrderItemJoinShape>> BuildItemQueryAsync(IQueryable<PurchaseOrderItem> queryable)
     {
-        IQueryable<Spu> spus = await _spus.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _suppliers.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouses.GetQueryableAsync();
-        IQueryable<Unit> units = await _units.GetQueryableAsync();
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
+        IQueryable<Unit> units = _context.Unit;
 
         return from item in queryable
                join spu in spus on item.SpuId equals spu.Id into spuGroup
@@ -358,7 +324,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
 
         List<long> orderIds = list.Select(x => x.Id).ToList();
 
-        IQueryable<PurchaseOrderItem> itemQueryable = await _purchaseOrderItems.GetQueryableAsync();
+        IQueryable<PurchaseOrderItem> itemQueryable = _context.PurchaseOrderItem;
         IQueryable<PurchaseOrderItemJoinShape> joinedItems = await BuildItemQueryAsync(itemQueryable);
         List<PurchaseOrderItemDto> items = await joinedItems
             .Where(x => x.Item.PurchaseOrderId != null && orderIds.Contains(x.Item.PurchaseOrderId.Value))
@@ -371,7 +337,7 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
         List<RelationRow> relationRows = [];
         if (itemIds.Count > 0)
         {
-            IQueryable<PurchaseOrderRelation> relationQueryable = await _purchaseOrderRelations.GetQueryableAsync();
+            IQueryable<PurchaseOrderRelation> relationQueryable = _context.PurchaseOrderRelation;
             relationRows = await relationQueryable
                 .Where(x => x.PurchaseOrderItemId != null && itemIds.Contains(x.PurchaseOrderItemId.Value))
                 .Select(x => new RelationRow { PurchaseOrderItemId = x.PurchaseOrderItemId!.Value, RelationNumber = x.RelationNumber })
@@ -412,15 +378,13 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
     {
         List<long> companyIds = list.Select(x => x.CompanyId).Distinct().ToList();
 
-        IQueryable<Company> companyQueryable = await _companies.GetQueryableAsync();
+        IQueryable<Company> companyQueryable = _context.Company;
         Dictionary<long, string> numberCodes = await companyQueryable
             .Where(x => companyIds.Contains(x.Id))
             .Select(x => new { x.Id, x.NumberCode })
             .ToDictionaryAsync(x => x.Id, x => x.NumberCode ?? string.Empty, cancellationToken);
 
-        IQueryable<PurchaseOrder> queryable = await _purchaseOrders.GetQueryableAsync();
-
-        List<PurchaseOrderSequenceRow> rows = await queryable
+        List<PurchaseOrderSequenceRow> rows = await _context.PurchaseOrder
             .Where(x => companyIds.Contains(x.CompanyId) && x.Status != nameof(PurchaseOrderStatusEnum.Canceled))
             .Select(x => new PurchaseOrderSequenceRow { Id = x.Id, CompanyId = x.CompanyId, ProductType = x.ProductType, Number = x.Number, Year = x.CreationTime.Year, Month = x.CreationTime.Month })
             .ToListAsync(cancellationToken);

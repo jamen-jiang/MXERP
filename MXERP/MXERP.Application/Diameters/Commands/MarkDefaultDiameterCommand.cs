@@ -48,7 +48,7 @@ public sealed class MarkDefaultDiameterCommandHandler : ICommandHandler<MarkDefa
     [DistributedLock(EntityConst.Diameter, "command.Id")]
     public async Task HandleAsync(MarkDefaultDiameterCommand command, CancellationToken cancellationToken)
     {
-        MarkDefaultResult result = await _domainService.MarkDefaultAsync(command.Id, cancellationToken);
+        MXERP.Domain.Diameters.MarkDefaultResult result = await _domainService.MarkDefaultAsync(command.Id, cancellationToken);
 
         // 1. 保存旧默认(如果有)
         if (result.OldDefault is not null)

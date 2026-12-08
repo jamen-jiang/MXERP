@@ -20,6 +20,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.RetailOrders;
 
@@ -44,75 +45,19 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private const string EyeTypeL = "L";
 
-    private readonly IReadOnlyRepository<RetailOrder> _retailOrderRepository;
-    private readonly IReadOnlyRepository<RetailOrderItem> _retailOrderItemRepository;
-    private readonly IReadOnlyRepository<RetailOrderTracking> _retailOrderTrackingRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<SpuBrand> _spuBrandRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<WorkStep> _workStepRepository;
-    private readonly IReadOnlyRepository<Employee> _employeeRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="retailOrderRepository">散镜订单仓储</param>
-    /// <param name="retailOrderItemRepository">散镜订单项仓储</param>
-    /// <param name="retailOrderTrackingRepository">散镜订单跟踪仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="customerSpuRepository">客人产品仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="spuBrandRepository">产品品牌仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="workStepRepository">工序仓储</param>
-    /// <param name="employeeRepository">员工仓储</param>
-    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
     /// <param name="auditLogQueryService">操作日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public RetailOrderQueryService(
-        IReadOnlyRepository<RetailOrder> retailOrderRepository,
-        IReadOnlyRepository<RetailOrderItem> retailOrderItemRepository,
-        IReadOnlyRepository<RetailOrderTracking> retailOrderTrackingRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<SpuBrand> spuBrandRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<WorkStep> workStepRepository,
-        IReadOnlyRepository<Employee> employeeRepository,
-        IReadOnlyRepository<LeaveStockBatch> leaveStockBatchRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _retailOrderRepository = retailOrderRepository;
-        _retailOrderItemRepository = retailOrderItemRepository;
-        _retailOrderTrackingRepository = retailOrderTrackingRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _customerSpuRepository = customerSpuRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _spuBrandRepository = spuBrandRepository;
-        _departmentRepository = departmentRepository;
-        _workStepRepository = workStepRepository;
-        _employeeRepository = employeeRepository;
-        _leaveStockBatchRepository = leaveStockBatchRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
@@ -232,7 +177,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             filtered = filtered.Where(x => matchedL.Contains(x.Order.Id));
         }
 
-        IQueryable<RetailOrderTracking> trackingQueryable = await _retailOrderTrackingRepository.GetQueryableAsync();
+        IQueryable<RetailOrderTracking> trackingQueryable = _context.RetailOrderTracking;
         if (!query.Reason.IsNullOrWhiteSpace())
         {
             IQueryable<LatestTrackingRow> latestQueryable = trackingQueryable
@@ -260,7 +205,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
 
         if (query.IsBilling is not null)
         {
-            IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
+            IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
             string relationType = nameof(BusinessOrderTypeEnum.RetailOrder);
             filtered = query.IsBilling.Value
                 ? filtered.Where(x => batchQueryable.Any(b => b.RelationId == x.Order.Id
@@ -287,8 +232,8 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     {
         DateTime start = DateTime.Today;
         DateTime end = start.AddDays(1);
-        IQueryable<RetailOrder> orderQueryable = await _retailOrderRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<RetailOrder> orderQueryable = _context.RetailOrder;
+        IQueryable<Company> companyQueryable = _context.Company;
 
         double overseas = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Overseas), start, end, cancellationToken);
         double sea = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Sea), start, end, cancellationToken);
@@ -373,9 +318,9 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private async Task<IQueryable<RetailOrderRow>> BuildOrderQueryableAsync(CancellationToken cancellationToken)
     {
-        IQueryable<RetailOrder> orderQueryable = await _retailOrderRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<RetailOrder> orderQueryable = _context.RetailOrder;
+        IQueryable<Store> storeQueryable = _context.Store;
+        IQueryable<Company> companyQueryable = _context.Company;
 
         return from order in orderQueryable
                join store in storeQueryable on order.StoreId equals store.Id into storeGroup
@@ -395,13 +340,13 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// </summary>
     private async Task<IQueryable<RetailOrderItemRow>> BuildItemQueryableAsync(CancellationToken cancellationToken)
     {
-        IQueryable<RetailOrderItem> itemQueryable = await _retailOrderItemRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
-        IQueryable<SpuBrand> spuBrandQueryable = await _spuBrandRepository.GetQueryableAsync();
+        IQueryable<RetailOrderItem> itemQueryable = _context.RetailOrderItem;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
+        IQueryable<SpuBrand> spuBrandQueryable = _context.SpuBrand;
 
         return from item in itemQueryable
                join salesSpu in salesSpuQueryable on item.SalesSpuId equals salesSpu.Id into salesSpuGroup
@@ -536,10 +481,10 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<RetailOrderTracking> trackingQueryable = await _retailOrderTrackingRepository.GetQueryableAsync();
-        IQueryable<Department> departmentQueryable = await _departmentRepository.GetQueryableAsync();
-        IQueryable<WorkStep> workStepQueryable = await _workStepRepository.GetQueryableAsync();
-        IQueryable<Employee> employeeQueryable = await _employeeRepository.GetQueryableAsync();
+        IQueryable<RetailOrderTracking> trackingQueryable = _context.RetailOrderTracking;
+        IQueryable<Department> departmentQueryable = _context.Department;
+        IQueryable<WorkStep> workStepQueryable = _context.WorkStep;
+        IQueryable<Employee> employeeQueryable = _context.Employee;
 
         List<RetailOrderTrackingRow> rows = await (from tracking in trackingQueryable
                                                    where tracking.RetailOrderId != null && ids.Contains(tracking.RetailOrderId.Value)

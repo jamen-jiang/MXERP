@@ -21,6 +21,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.LeaveStockBatches;
 
@@ -30,79 +31,19 @@ namespace MXERP.Infrastructure.LeaveStockBatches;
 [ScopedService]
 public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
 {
-    private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatchItem> _leaveStockBatchItemRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatchWorkStep> _leaveStockBatchWorkStepRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatchTracking> _leaveStockBatchTrackingRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<Sku> _skuRepository;
-    private readonly IReadOnlyRepository<WorkStep> _workStepRepository;
-    private readonly IReadOnlyRepository<Employee> _employeeRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="leaveStockBatchItemRepository">出库批次项仓储</param>
-    /// <param name="leaveStockBatchWorkStepRepository">出库批次工序仓储</param>
-    /// <param name="leaveStockBatchTrackingRepository">出库批次跟踪仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="customerSpuRepository">客人产品仓储</param>
-    /// <param name="brandRepository">品牌仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="skuRepository">Sku仓储</param>
-    /// <param name="workStepRepository">工序仓储</param>
-    /// <param name="employeeRepository">员工仓储</param>
     /// <param name="auditLogQueryService">操作日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public LeaveStockBatchQueryService(
-        IReadOnlyRepository<LeaveStockBatch> leaveStockBatchRepository,
-        IReadOnlyRepository<LeaveStockBatchItem> leaveStockBatchItemRepository,
-        IReadOnlyRepository<LeaveStockBatchWorkStep> leaveStockBatchWorkStepRepository,
-        IReadOnlyRepository<LeaveStockBatchTracking> leaveStockBatchTrackingRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<Brand> brandRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<Sku> skuRepository,
-        IReadOnlyRepository<WorkStep> workStepRepository,
-        IReadOnlyRepository<Employee> employeeRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _leaveStockBatchRepository = leaveStockBatchRepository;
-        _leaveStockBatchItemRepository = leaveStockBatchItemRepository;
-        _leaveStockBatchWorkStepRepository = leaveStockBatchWorkStepRepository;
-        _leaveStockBatchTrackingRepository = leaveStockBatchTrackingRepository;
-        _departmentRepository = departmentRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _customerSpuRepository = customerSpuRepository;
-        _brandRepository = brandRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _skuRepository = skuRepository;
-        _workStepRepository = workStepRepository;
-        _employeeRepository = employeeRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
@@ -331,14 +272,14 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
     /// <returns>查询</returns>
     private async Task<IQueryable<LeaveStockBatchJoinShape>> BuildRowQueryableAsync(CancellationToken cancellationToken)
     {
-        IQueryable<LeaveStockBatch> batchQueryable = (await _leaveStockBatchRepository.GetQueryableAsync()).IgnoreAutoIncludes();
-        IQueryable<Department> departmentQueryable = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch.IgnoreAutoIncludes();
+        IQueryable<Department> departmentQueryable = _context.Department;
+        IQueryable<Store> storeQueryable = _context.Store;
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         return from batch in batchQueryable
                from firstItem in batch.LeaveStockBatchItems.OrderBy(x => x.Id).Take(1).DefaultIfEmpty()
@@ -377,14 +318,14 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
     /// <returns>查询</returns>
     private async Task<IQueryable<LeaveStockBatchBillRow>> BuildBillRowQueryableAsync(CancellationToken cancellationToken)
     {
-        IQueryable<LeaveStockBatchItem> itemQueryable = await _leaveStockBatchItemRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<Department> departmentQueryable = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatchItem> itemQueryable = _context.LeaveStockBatchItem;
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<Department> departmentQueryable = _context.Department;
+        IQueryable<Store> storeQueryable = _context.Store;
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Spu> spuQueryable = _context.Spu;
 
         IQueryable<BillGroup> groupQueryable = itemQueryable
             .Where(x => x.LeaveStockBatchId != null)
@@ -433,14 +374,14 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
     /// <returns>查询</returns>
     private async Task<IQueryable<LeaveStockBatchItemJoinShape>> BuildItemQueryableAsync(IReadOnlyCollection<long> leaveStockBatchIds, CancellationToken cancellationToken)
     {
-        IQueryable<LeaveStockBatchItem> itemQueryable = await _leaveStockBatchItemRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Brand> brandQueryable = await _brandRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
-        IQueryable<Sku> skuQueryable = await _skuRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatchItem> itemQueryable = _context.LeaveStockBatchItem;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Brand> brandQueryable = _context.Brand;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
+        IQueryable<Sku> skuQueryable = _context.Sku;
 
         return from item in itemQueryable
                where item.LeaveStockBatchId != null && leaveStockBatchIds.Contains(item.LeaveStockBatchId.Value)
@@ -514,8 +455,8 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveStockBatchWorkStep> workStepQueryable = await _leaveStockBatchWorkStepRepository.GetQueryableAsync();
-        IQueryable<WorkStep> masterWorkStepQueryable = await _workStepRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatchWorkStep> workStepQueryable = _context.LeaveStockBatchWorkStep;
+        IQueryable<WorkStep> masterWorkStepQueryable = _context.WorkStep;
         List<LeaveStockBatchWorkStepDto> workSteps = await (from link in workStepQueryable
                                                            where link.LeaveStockBatchId != null && ids.Contains(link.LeaveStockBatchId.Value)
                                                            join master in masterWorkStepQueryable on link.WorkStepId equals master.Id into masterGroup
@@ -532,9 +473,9 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
                                                            }).ToListAsync(cancellationToken);
         ILookup<long, LeaveStockBatchWorkStepDto> workStepLookup = workSteps.ToLookup(x => x.LeaveStockBatchId);
 
-        IQueryable<LeaveStockBatchTracking> trackingQueryable = await _leaveStockBatchTrackingRepository.GetQueryableAsync();
-        IQueryable<Department> departmentQueryable = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Employee> employeeQueryable = await _employeeRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatchTracking> trackingQueryable = _context.LeaveStockBatchTracking;
+        IQueryable<Department> departmentQueryable = _context.Department;
+        IQueryable<Employee> employeeQueryable = _context.Employee;
         List<LeaveStockBatchTrackingDto> trackings = await (from tracking in trackingQueryable
                                                             where tracking.LeaveStockBatchId != null && ids.Contains(tracking.LeaveStockBatchId.Value)
                                                             join outDepartment in departmentQueryable on tracking.OutDepartmentId equals outDepartment.Id into outGroup
@@ -741,4 +682,3 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
     }
 
 }
-

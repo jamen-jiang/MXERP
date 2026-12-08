@@ -7,6 +7,7 @@ using MXERP.Domain.Suppliers;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SemiProductRequisitions;
 
@@ -14,28 +15,17 @@ namespace MXERP.Infrastructure.SemiProductRequisitions;
 [ScopedService]
 public sealed class SemiProductRequisitionQueryService : ISemiProductRequisitionQueryService
 {
-    private readonly IReadOnlyRepository<SemiProductRequisition> _requisitions;
-    private readonly IReadOnlyRepository<Store> _stores;
-    private readonly IReadOnlyRepository<SalesForecast> _salesForecasts;
-    private readonly IReadOnlyRepository<Supplier> _suppliers;
+    private readonly MXERPReadOnlyDbContext _context;
 
-    public SemiProductRequisitionQueryService(
-        IReadOnlyRepository<SemiProductRequisition> requisitions,
-        IReadOnlyRepository<Store> stores,
-        IReadOnlyRepository<SalesForecast> salesForecasts,
-        IReadOnlyRepository<Supplier> suppliers)
+    public SemiProductRequisitionQueryService(MXERPReadOnlyDbContext context)
     {
-        _requisitions = requisitions;
-        _stores = stores;
-        _salesForecasts = salesForecasts;
-        _suppliers = suppliers;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<SemiProductRequisitionDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<SemiProductRequisition> queryable = await _requisitions.GetQueryableAsync();
-        SemiProductRequisition? model = await queryable
+        SemiProductRequisition? model = await _context.SemiProductRequisition
             .Include(x => x.SemiProductRequisitionItems)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
@@ -56,7 +46,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
         GetPageSemiProductRequisitionsQuery query,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<SemiProductRequisition> queryable = await _requisitions.GetQueryableAsync();
+        IQueryable<SemiProductRequisition> queryable = _context.SemiProductRequisition;
 
         if (!string.IsNullOrWhiteSpace(query.Number))
         {
@@ -99,7 +89,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
 
         if (!string.IsNullOrWhiteSpace(query.SalesForecastNumber))
         {
-            IQueryable<SalesForecast> forecasts = await _salesForecasts.GetQueryableAsync();
+            IQueryable<SalesForecast> forecasts = _context.SalesForecast;
             List<long> forecastIds = await forecasts
                 .Where(x => x.Number.Contains(query.SalesForecastNumber))
                 .Select(x => x.Id)
@@ -153,8 +143,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
             return [];
         }
 
-        IQueryable<Store> queryable = await _stores.GetQueryableAsync();
-        return (await queryable.Where(x => storeIds.Contains(x.Id)).ToListAsync(cancellationToken)).ToDictionary(x => x.Id);
+        return (await _context.Store.Where(x => storeIds.Contains(x.Id)).ToListAsync(cancellationToken)).ToDictionary(x => x.Id);
     }
 
     private async Task<Dictionary<long, string>> GetForecastNumberMapAsync(IEnumerable<long> ids, CancellationToken cancellationToken)
@@ -165,8 +154,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
             return [];
         }
 
-        IQueryable<SalesForecast> queryable = await _salesForecasts.GetQueryableAsync();
-        return (await queryable
+        return (await _context.SalesForecast
             .Where(x => forecastIds.Contains(x.Id))
             .Select(x => new { x.Id, x.Number })
             .ToListAsync(cancellationToken))
@@ -181,8 +169,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
             return [];
         }
 
-        IQueryable<Supplier> queryable = await _suppliers.GetQueryableAsync();
-        return (await queryable.Where(x => supplierIds.Contains(x.Id)).ToListAsync(cancellationToken)).ToDictionary(x => x.Id);
+        return (await _context.Supplier.Where(x => supplierIds.Contains(x.Id)).ToListAsync(cancellationToken)).ToDictionary(x => x.Id);
     }
 
     private static SemiProductRequisitionDto Map(

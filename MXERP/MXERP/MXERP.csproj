@@ -72,9 +72,10 @@
     <ProjectReference Include="..\MXERP.Web\MXERP.Web.csproj" />
   </ItemGroup>
 
-  <!-- 报表模板: 运行时按 AppContext.BaseDirectory + PdfReport:TemplatePath 读取, 必须随生成目录输出 -->
+  <!-- 报表模板: 运行时按 AppContext.BaseDirectory + MXERPOptions.ReportPath 读取, 必须随生成目录输出 -->
   <ItemGroup>
     <Content Update="wwwroot\Reports\**\*.frx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="wwwroot\Reports\**\*.xlsx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -18,6 +18,7 @@ using SpuEntity = MXERP.Domain.Spus.Spu;
 using StoreEntity = MXERP.Domain.Stores.Store;
 using SupplierEntity = MXERP.Domain.Suppliers.Supplier;
 using WorkStepEntity = MXERP.Domain.WorkSteps.WorkStep;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 
@@ -31,55 +32,19 @@ namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 [ScopedService]
 public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrderQueryService
 {
-    private readonly IReadOnlyRepository<ExternalLeaveStockOrderEntity> _externalLeaveStockOrderRepository;
-    private readonly IReadOnlyRepository<ExternalLeaveStockOrderTrackingEntity> _trackingRepository;
-    private readonly IReadOnlyRepository<StoreEntity> _storeRepository;
-    private readonly IReadOnlyRepository<CompanyEntity> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpuEntity> _salesSpuRepository;
-    private readonly IReadOnlyRepository<SpuEntity> _spuRepository;
-    private readonly IReadOnlyRepository<SupplierEntity> _supplierRepository;
-    private readonly IReadOnlyRepository<WorkStepEntity> _workStepRepository;
-    private readonly IReadOnlyRepository<EmployeeEntity> _employeeRepository;
-    private readonly IReadOnlyRepository<DepartmentEntity> _departmentRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="externalLeaveStockOrderRepository">外部出库单仓储</param>
-    /// <param name="trackingRepository">外部出库单跟踪仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="workStepRepository">工序仓储</param>
-    /// <param name="employeeRepository">员工仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public ExternalLeaveStockOrderQueryService(
-        IReadOnlyRepository<ExternalLeaveStockOrderEntity> externalLeaveStockOrderRepository,
-        IReadOnlyRepository<ExternalLeaveStockOrderTrackingEntity> trackingRepository,
-        IReadOnlyRepository<StoreEntity> storeRepository,
-        IReadOnlyRepository<CompanyEntity> companyRepository,
-        IReadOnlyRepository<SalesSpuEntity> salesSpuRepository,
-        IReadOnlyRepository<SpuEntity> spuRepository,
-        IReadOnlyRepository<SupplierEntity> supplierRepository,
-        IReadOnlyRepository<WorkStepEntity> workStepRepository,
-        IReadOnlyRepository<EmployeeEntity> employeeRepository,
-        IReadOnlyRepository<DepartmentEntity> departmentRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _externalLeaveStockOrderRepository = externalLeaveStockOrderRepository;
-        _trackingRepository = trackingRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _workStepRepository = workStepRepository;
-        _employeeRepository = employeeRepository;
-        _departmentRepository = departmentRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
@@ -143,8 +108,8 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalLeaveStockOrderDto>> GetPageAsync(GetPageExternalLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalLeaveStockOrderEntity> queryable = await _externalLeaveStockOrderRepository.GetQueryableAsync();
-        IQueryable<ExternalLeaveStockOrderTrackingEntity> trackingQueryable = await _trackingRepository.GetQueryableAsync();
+        IQueryable<ExternalLeaveStockOrderEntity> queryable = _context.ExternalLeaveStockOrder;
+        IQueryable<ExternalLeaveStockOrderTrackingEntity> trackingQueryable = _context.ExternalLeaveStockOrderTracking;
 
         queryable = queryable
             .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
@@ -244,12 +209,12 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <returns>联表查询</returns>
     private async Task<IQueryable<ExternalLeaveStockOrderJoinShape>> BuildJoinQueryAsync()
     {
-        IQueryable<ExternalLeaveStockOrderEntity> orderQueryable = await _externalLeaveStockOrderRepository.GetQueryableAsync();
-        IQueryable<StoreEntity> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<CompanyEntity> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<SalesSpuEntity> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<SpuEntity> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<SupplierEntity> supplierQueryable = await _supplierRepository.GetQueryableAsync();
+        IQueryable<ExternalLeaveStockOrderEntity> orderQueryable = _context.ExternalLeaveStockOrder;
+        IQueryable<StoreEntity> storeQueryable = _context.Store;
+        IQueryable<CompanyEntity> companyQueryable = _context.Company;
+        IQueryable<SalesSpuEntity> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<SpuEntity> spuQueryable = _context.Spu;
+        IQueryable<SupplierEntity> supplierQueryable = _context.Supplier;
 
         return
             from order in orderQueryable
@@ -281,10 +246,10 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <returns>联表查询</returns>
     private async Task<IQueryable<ExternalLeaveStockOrderTrackingJoinShape>> BuildTrackingQueryAsync(List<long> externalLeaveStockOrderIds)
     {
-        IQueryable<ExternalLeaveStockOrderTrackingEntity> trackingQueryable = await _trackingRepository.GetQueryableAsync();
-        IQueryable<WorkStepEntity> workStepQueryable = await _workStepRepository.GetQueryableAsync();
-        IQueryable<EmployeeEntity> employeeQueryable = await _employeeRepository.GetQueryableAsync();
-        IQueryable<DepartmentEntity> departmentQueryable = await _departmentRepository.GetQueryableAsync();
+        IQueryable<ExternalLeaveStockOrderTrackingEntity> trackingQueryable = _context.ExternalLeaveStockOrderTracking;
+        IQueryable<WorkStepEntity> workStepQueryable = _context.WorkStep;
+        IQueryable<EmployeeEntity> employeeQueryable = _context.Employee;
+        IQueryable<DepartmentEntity> departmentQueryable = _context.Department;
 
         return
             from tracking in trackingQueryable

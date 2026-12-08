@@ -1,0 +1,51 @@
+namespace MXERP.Application.Views
+{
+    public class CompanySpuLeaveStockLogStatisticsView
+    {
+        /// <summary>
+        /// 产品类型
+        /// </summary>
+        public string ProductType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 部门Id
+        /// </summary>
+        public long? DepartmentId { get; set; }
+
+        /// <summary>
+        /// 门店Id
+        /// </summary>
+        public long? StoreId { get; set; }
+
+        /// <summary>
+        /// 公司Id
+        /// </summary>
+        public long? CompanyId { get; set; }
+
+        /// <summary>
+        /// 产品Id
+        /// </summary>
+        public long SpuId { get; set; }
+
+        /// <summary>
+        /// 仓库Id
+        /// </summary>
+        public long WarehouseId { get; set; }
+
+        /// <summary>
+        /// 完成时间
+        /// </summary>
+        public DateTime? FinishedOn { get; set; }
+
+        /// <summary>
+        /// 出库数量
+        /// </summary>
+        public double Qty { get; set; }
+        public Department Department { get; set; } = default!;
+        public Store Store { get; set; } = default!;
+        public Company Company { get; set; } = default!;
+        public Spu Spu { get; set; } = default!;
+        public Supplier Supplier { get; set; } = default!;
+        public Warehouse Warehouse { get; set; } = default!;
+    }
+}

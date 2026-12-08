@@ -4,6 +4,7 @@ using MXERP.Application.Attachments.Queries;
 using MXERP.Domain.Attachments;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Attachments;
 
@@ -13,22 +14,21 @@ namespace MXERP.Infrastructure.Attachments;
 [ScopedService]
 public sealed class AttachmentQueryService : IAttachmentQueryService
 {
-    private readonly IReadOnlyRepository<Attachment> _attachmentRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="attachmentRepository">附件只读仓储</param>
-    public AttachmentQueryService(IReadOnlyRepository<Attachment> attachmentRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public AttachmentQueryService(MXERPReadOnlyDbContext context)
     {
-        _attachmentRepository = attachmentRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<AttachmentDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Attachment> queryable = await _attachmentRepository.GetQueryableAsync();
-        return await queryable.Where(x => x.Id == id).ProjectToType<AttachmentDto>().FirstOrDefaultAsync(cancellationToken);
+        return await _context.Attachment.Where(x => x.Id == id).ProjectToType<AttachmentDto>().FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -39,8 +39,7 @@ public sealed class AttachmentQueryService : IAttachmentQueryService
             return [];
         }
 
-        IQueryable<Attachment> queryable = await _attachmentRepository.GetQueryableAsync();
-        return await queryable
+        return await _context.Attachment
             .Where(x => ids.Contains(x.Id))
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<AttachmentDto>()
@@ -50,8 +49,7 @@ public sealed class AttachmentQueryService : IAttachmentQueryService
     /// <inheritdoc />
     public async Task<List<AttachmentDto>> GetListByOwnerAsync(string ownerType, long ownerId, CancellationToken cancellationToken = default)
     {
-        IQueryable<Attachment> queryable = await _attachmentRepository.GetQueryableAsync();
-        return await queryable
+        return await _context.Attachment
             .Where(x => x.OwnerType == ownerType && x.OwnerId == ownerId)
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<AttachmentDto>()

@@ -9,6 +9,7 @@ using MXERP.Domain.Companies;
 using MXERP.Domain.Spus;
 using MXERP.Domain.SpuCompanies;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -36,65 +37,22 @@ public sealed class SpuQueryService : ISpuQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
-
-    /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
-    /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<SupplierEntity> _supplierRepository;
-    private readonly IReadOnlyRepository<SpuBrandEntity> _spuBrandRepository;
-    private readonly IReadOnlyRepository<CurrencyEntity> _currencyRepository;
-    private readonly IReadOnlyRepository<UnitEntity> _unitRepository;
-    private readonly IReadOnlyRepository<TaxRateEntity> _taxRateRepository;
-    private readonly IReadOnlyRepository<SpuCompany> _spuCompanyRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly ICompanyQueryService _companyQueryService;
     private readonly IAttachmentQueryService _attachmentQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-        /// <param name="unitOfWorkManager">工作单元管理器</param>
-    /// <param name="serviceProvider">服务提供器</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="spuBrandRepository">产品品牌仓储</param>
-    /// <param name="currencyRepository">币种仓储</param>
-    /// <param name="unitRepository">单位仓储</param>
-    /// <param name="taxRateRepository">税率仓储</param>
-    /// <param name="spuCompanyRepository">产品公司关联仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
     /// <param name="companyQueryService">公司查询服务: 公司列表要求带币种代码与联系人, 直接复用</param>
     /// <param name="attachmentQueryService">附件查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public SpuQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<SupplierEntity> supplierRepository,
-        IReadOnlyRepository<SpuBrandEntity> spuBrandRepository,
-        IReadOnlyRepository<CurrencyEntity> currencyRepository,
-        IReadOnlyRepository<UnitEntity> unitRepository,
-        IReadOnlyRepository<TaxRateEntity> taxRateRepository,
-        IReadOnlyRepository<SpuCompany> spuCompanyRepository,
-        IReadOnlyRepository<Company> companyRepository,
+        MXERPReadOnlyDbContext context,
         ICompanyQueryService companyQueryService,
         IAttachmentQueryService attachmentQueryService)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _spuBrandRepository = spuBrandRepository;
-        _currencyRepository = currencyRepository;
-        _unitRepository = unitRepository;
-        _taxRateRepository = taxRateRepository;
-        _spuCompanyRepository = spuCompanyRepository;
-        _companyRepository = companyRepository;
+        _context = context;
         _companyQueryService = companyQueryService;
         _attachmentQueryService = attachmentQueryService;
     }
@@ -194,11 +152,11 @@ public sealed class SpuQueryService : ISpuQueryService
         CancellationToken cancellationToken)
     {
         IQueryable<Spu> spus = await BuildSpuQueryableAsync(attributes, cancellationToken);
-        IQueryable<SupplierEntity> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<SpuBrandEntity> brands = await _spuBrandRepository.GetQueryableAsync();
-        IQueryable<CurrencyEntity> currencies = await _currencyRepository.GetQueryableAsync();
-        IQueryable<UnitEntity> units = await _unitRepository.GetQueryableAsync();
-        IQueryable<TaxRateEntity> taxRates = await _taxRateRepository.GetQueryableAsync();
+        IQueryable<SupplierEntity> suppliers = _context.Supplier;
+        IQueryable<SpuBrandEntity> brands = _context.SpuBrand;
+        IQueryable<CurrencyEntity> currencies = _context.Currency;
+        IQueryable<UnitEntity> units = _context.Unit;
+        IQueryable<TaxRateEntity> taxRates = _context.TaxRate;
 
         return from spu in spus
                join supplier in suppliers on spu.SupplierId equals supplier.Id into supplierJoin
@@ -234,7 +192,7 @@ public sealed class SpuQueryService : ISpuQueryService
     {
         if (attributes is null || attributes.Count == 0)
         {
-            return await _spuRepository.GetQueryableAsync();
+            return _context.Spu;
         }
 
         List<string> conditions = ["IsDeleted = 0"];
@@ -252,11 +210,11 @@ public sealed class SpuQueryService : ISpuQueryService
 
         if (parameters.Count == 0)
         {
-            return await _spuRepository.GetQueryableAsync();
+            return _context.Spu;
         }
 
         string sql = "SELECT * FROM Spu WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = _context;
         cancellationToken.ThrowIfCancellationRequested();
 
         return dbContext.Set<Spu>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();
@@ -296,7 +254,7 @@ public sealed class SpuQueryService : ISpuQueryService
 
         List<long> spuIds = [.. dtos.Select(x => x.Id)];
 
-        IQueryable<SpuCompany> spuCompanies = await _spuCompanyRepository.GetQueryableAsync();
+        IQueryable<SpuCompany> spuCompanies = _context.SpuCompany;
         List<SpuCompany> links = await spuCompanies
             .Where(x => spuIds.Contains(x.SpuId))
             .ToListAsync(cancellationToken);
@@ -307,7 +265,7 @@ public sealed class SpuQueryService : ISpuQueryService
         }
 
         List<long> companyIds = [.. links.Select(x => x.CompanyId).Distinct()];
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companies = _context.Company;
         List<Company> companyEntities = await companies
             .Where(x => companyIds.Contains(x.Id))
             .OrderByDescending(x => x.CreationTime)

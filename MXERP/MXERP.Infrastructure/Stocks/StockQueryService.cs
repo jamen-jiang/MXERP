@@ -8,6 +8,7 @@ using MXERP.Domain.Suppliers;
 using MXERP.Domain.Units;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -31,48 +32,21 @@ public sealed class StockQueryService : IStockQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
-
-    /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
-    /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<Stock> _stockRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Unit> _unitRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    public StockQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<Stock> stockRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Unit> unitRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository)
+    public StockQueryService(MXERPReadOnlyDbContext context)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _stockRepository = stockRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _unitRepository = unitRepository;
-        _warehouseRepository = warehouseRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<StockDto?> GetByProductTypeAndSkuIdAndWarehouseIdAsync(string productType, long skuId, long warehouseId, CancellationToken cancellationToken = default)
     {
-        IQueryable<Stock> queryable = await _stockRepository.GetQueryableAsync();
         List<StockDto> list = await ProjectAsync(
-            queryable.Where(x => x.ProductType == productType && x.SkuId == skuId && x.WarehouseId == warehouseId),
+            _context.Stock.Where(x => x.ProductType == productType && x.SkuId == skuId && x.WarehouseId == warehouseId),
             cancellationToken);
         return list.FirstOrDefault();
     }
@@ -107,8 +81,7 @@ public sealed class StockQueryService : IStockQueryService
             return [];
         }
 
-        IQueryable<Stock> queryable = await _stockRepository.GetQueryableAsync();
-        List<Stock> candidates = await queryable
+        List<Stock> candidates = await _context.Stock
             .Where(x => x.ProductType == productType && spuIds.Contains(x.SpuId) && warehouseIds.Contains(x.WarehouseId))
             .ToListAsync(cancellationToken);
 
@@ -120,9 +93,8 @@ public sealed class StockQueryService : IStockQueryService
     /// <inheritdoc />
     public async Task<List<StockDto>> GetListByProductTypeAndSpuIdAndWarehouseIdAsync(string productType, long spuId, long warehouseId, CancellationToken cancellationToken = default)
     {
-        IQueryable<Stock> queryable = await _stockRepository.GetQueryableAsync();
         return await ProjectAsync(
-            queryable.Where(x => x.ProductType == productType && x.SpuId == spuId && x.WarehouseId == warehouseId),
+            _context.Stock.Where(x => x.ProductType == productType && x.SpuId == spuId && x.WarehouseId == warehouseId),
             cancellationToken);
     }
 
@@ -162,7 +134,7 @@ public sealed class StockQueryService : IStockQueryService
         }
 
         double a008Qty = await SumQtyByWarehouseIdAsync(productType, A008WarehouseId, cancellationToken);
-        Warehouse? warehouse = await _warehouseRepository.FindAsync(A008WarehouseId, cancellationToken);
+        Warehouse? warehouse = await _context.Warehouse.FirstOrDefaultAsync(x => x.Id == A008WarehouseId, cancellationToken);
         list.Add(new EveryDayStockDto
         {
             Name = warehouse?.Name ?? string.Empty,
@@ -186,7 +158,7 @@ public sealed class StockQueryService : IStockQueryService
         if (query.SupplierId is > 0)
         {
             long supplierId = query.SupplierId.Value;
-            IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+            IQueryable<Spu> spuQueryable = _context.Spu;
             queryable = queryable.Where(x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == supplierId));
         }
 
@@ -205,7 +177,7 @@ public sealed class StockQueryService : IStockQueryService
     {
         if (skuAttributes == null || skuAttributes.Count == 0)
         {
-            return await _stockRepository.GetQueryableAsync();
+            return _context.Stock;
         }
 
         List<string> conditions = [];
@@ -223,18 +195,18 @@ public sealed class StockQueryService : IStockQueryService
 
         if (conditions.Count == 0)
         {
-            return await _stockRepository.GetQueryableAsync();
+            return _context.Stock;
         }
 
         string sql = "SELECT * FROM Stock WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = _context;
         return dbContext.Set<Stock>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();
     }
 
     private async Task<double> SumQtyByGroupExcludeWarehouseAsync(string productType, string groupName, long excludeWarehouseId, CancellationToken cancellationToken)
     {
-        IQueryable<Stock> stockQueryable = await _stockRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+        IQueryable<Stock> stockQueryable = _context.Stock;
+        IQueryable<Spu> spuQueryable = _context.Spu;
 
         double? sum = await (from stock in stockQueryable
                              join spu in spuQueryable on stock.SpuId equals spu.Id
@@ -245,7 +217,7 @@ public sealed class StockQueryService : IStockQueryService
 
     private async Task<double> SumQtyByWarehouseIdAsync(string productType, long warehouseId, CancellationToken cancellationToken)
     {
-        IQueryable<Stock> stockQueryable = await _stockRepository.GetQueryableAsync();
+        IQueryable<Stock> stockQueryable = _context.Stock;
         double? sum = await stockQueryable
             .Where(x => x.ProductType == productType && x.WarehouseId == warehouseId)
             .Select(x => (double?)x.Qty)
@@ -261,10 +233,10 @@ public sealed class StockQueryService : IStockQueryService
 
     private async Task<IQueryable<StockDto>> BuildProjectionAsync(IQueryable<Stock> source)
     {
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Unit> unitQueryable = await _unitRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Unit> unitQueryable = _context.Unit;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         IQueryable<StockDto> projected = from stock in source
                                          join spu in spuQueryable on stock.SpuId equals spu.Id into spuGroup

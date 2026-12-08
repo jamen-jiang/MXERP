@@ -5,6 +5,7 @@ using MXERP.Domain.ExternalOrderLogs;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.ExternalOrderLogs;
 
@@ -18,21 +19,20 @@ namespace MXERP.Infrastructure.ExternalOrderLogs;
 [ScopedService]
 public class ExternalOrderLogQueryService : IExternalOrderLogQueryService
 {
-    private readonly IReadOnlyRepository<ExternalOrderLog> _repository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="repository">外部订单日志仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public ExternalOrderLogQueryService(IReadOnlyRepository<ExternalOrderLog> repository)
+    public ExternalOrderLogQueryService(MXERPReadOnlyDbContext context)
     {
-        _repository = repository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalOrderLogDto>> GetPageAsync(GetPageExternalOrderLogsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalOrderLog> queryable = await _repository.GetQueryableAsync();
+        IQueryable<ExternalOrderLog> queryable = _context.ExternalOrderLog;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

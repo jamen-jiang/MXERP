@@ -11,6 +11,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SalesSpuOtherAssignItems;
 
@@ -20,30 +21,15 @@ namespace MXERP.Infrastructure.SalesSpuOtherAssignItems;
 [ScopedService]
 public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignItemQueryService
 {
-    private readonly IReadOnlyRepository<SalesSpuOtherAssignItem> _assignItems;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpus;
-    private readonly IReadOnlyRepository<Company> _companies;
-    private readonly IReadOnlyRepository<Spu> _spus;
-    private readonly IReadOnlyRepository<Supplier> _suppliers;
-    private readonly IReadOnlyRepository<Warehouse> _warehouses;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="assignItems">销售产品其他分配项仓储</param>
-    /// <param name="salesSpus">销售产品仓储</param>
-    /// <param name="companies">公司仓储</param>
-    /// <param name="spus">产品仓储</param>
-    /// <param name="suppliers">供应商仓储</param>
-    /// <param name="warehouses">仓库仓储</param>
-    public SalesSpuOtherAssignItemQueryService(IReadOnlyRepository<SalesSpuOtherAssignItem> assignItems, IReadOnlyRepository<SalesSpu> salesSpus, IReadOnlyRepository<Company> companies, IReadOnlyRepository<Spu> spus, IReadOnlyRepository<Supplier> suppliers, IReadOnlyRepository<Warehouse> warehouses)
+    /// <param name="context">只读数据库上下文</param>
+    public SalesSpuOtherAssignItemQueryService(MXERPReadOnlyDbContext context)
     {
-        _assignItems = assignItems;
-        _salesSpus = salesSpus;
-        _companies = companies;
-        _spus = spus;
-        _suppliers = suppliers;
-        _warehouses = warehouses;
+        _context = context;
     }
 
     /// <inheritdoc />
@@ -118,12 +104,12 @@ public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignIt
 
     private async Task<IQueryable<SalesSpuOtherAssignItemJoinShape>> BuildJoinQueryAsync()
     {
-        IQueryable<SalesSpuOtherAssignItem> assignItems = await _assignItems.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpus = await _salesSpus.GetQueryableAsync();
-        IQueryable<Company> companies = await _companies.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spus.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _suppliers.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouses.GetQueryableAsync();
+        IQueryable<SalesSpuOtherAssignItem> assignItems = _context.SalesSpuOtherAssignItem;
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
+        IQueryable<Company> companies = _context.Company;
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
 
         return from assignItem in assignItems.AsNoTracking()
                join salesSpu in salesSpus on assignItem.SalesSpuId equals salesSpu.Id into salesSpuJoin

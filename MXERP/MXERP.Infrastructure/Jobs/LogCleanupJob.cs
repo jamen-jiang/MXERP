@@ -37,8 +37,9 @@ public sealed class LogCleanupJob
     /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
     /// </summary>
     private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
+        _unitOfWorkManager.Current is not null
+            ? ((IDbContextProvider<MXERPDbContext>)_serviceProvider.GetService(
+                typeof(IDbContextProvider<MXERPDbContext>))!).GetDbContext()
             : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
     private readonly IOptions<LogCleanupOptions> _options;
     private readonly ILogger<LogCleanupJob> _logger;

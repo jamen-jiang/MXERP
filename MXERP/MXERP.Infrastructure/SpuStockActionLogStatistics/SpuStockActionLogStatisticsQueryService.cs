@@ -14,6 +14,7 @@ using MXERP.Domain.StockActionLogs;
 using MXERP.Domain.Stocks;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -93,43 +94,20 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// </summary>
     private static readonly string[] SemiProductFixedHeaders = ["供应商代码", "供应商旧代码", "产品代码", "产品名称", "Diameter", "Base", "Add"];
 
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// 当前只读数据库上下文。
     /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<Sku> _skuRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<Stock> _stockRepository;
+    private MXERPReadOnlyDbContext DbContext => _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    public SpuStockActionLogStatisticsQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<Sku> skuRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<Stock> stockRepository)
+    /// <param name="dbContext">只读数据库上下文</param>
+    public SpuStockActionLogStatisticsQueryService(MXERPReadOnlyDbContext dbContext)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _skuRepository = skuRepository;
-        _companyRepository = companyRepository;
-        _stockRepository = stockRepository;
+        _context = dbContext;
     }
 
     /// <inheritdoc />
@@ -268,11 +246,11 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? warehouseId,
         CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<SpuStockView> stockQueryable = dbContext.Set<SpuStockView>().AsNoTracking();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
+        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
 
         return await (
             from stock in stockQueryable
@@ -388,7 +366,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         }
 
         DateTime target = date.Value;
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
 
         var rows = await (
@@ -436,9 +414,9 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? spuId = query.SpuId;
         long? warehouseId = query.WarehouseId;
 
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companies = DbContext.Set<Company>().AsNoTracking();
 
         var rows = await (
             from a in logs
@@ -486,11 +464,11 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
 
         DateTime start = createdOnStart.Value;
         DateTime end = createdOnEnd.Value;
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>().AsNoTracking();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Company> companies = DbContext.Set<Company>().AsNoTracking();
+        IQueryable<Spu> spus = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Warehouse> warehouses = DbContext.Set<Warehouse>().AsNoTracking();
 
         IQueryable<LogSkuProjection> baseQuery =
             from a in logs
@@ -581,7 +559,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         }
 
         DateTime target = date.Value;
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>().AsNoTracking();
 
         var rows = await (
@@ -615,13 +593,13 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<string>? uniqueValues,
         CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = DbContext;
-        IQueryable<Sku> skus = await _skuRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        MXERPReadOnlyDbContext dbContext = DbContext;
+        IQueryable<Sku> skus = DbContext.Set<Sku>().AsNoTracking();
+        IQueryable<Spu> spus = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Supplier> suppliers = DbContext.Set<Supplier>().AsNoTracking();
+        IQueryable<Warehouse> warehouses = DbContext.Set<Warehouse>().AsNoTracking();
         IQueryable<SpuStockView> spuStocks = dbContext.Set<SpuStockView>().AsNoTracking();
-        IQueryable<Stock> stocks = await _stockRepository.GetQueryableAsync();
+        IQueryable<Stock> stocks = DbContext.Set<Stock>().AsNoTracking();
 
         var rows = await (
             from sku in skus
@@ -671,7 +649,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<long> skuIds = [.. rows.Select(x => x.SkuId).Distinct()];
         Dictionary<long, SortedDictionary<string, object?>?> attributes = skuIds.Count == 0
             ? []
-            : await (await _skuRepository.GetQueryableAsync())
+            : await DbContext.Set<Sku>().AsNoTracking()
                 .Where(x => skuIds.Contains(x.Id))
                 .Select(x => new { x.Id, x.KeyAttributes })
                 .ToDictionaryAsync(x => x.Id, x => x.KeyAttributes, cancellationToken);
@@ -799,8 +777,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// </summary>
     private async Task<List<DictItem>> LoadDictItemsAsync(string category, CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = DbContext;
-        Dictionary? dictionary = await dbContext.Dictionaries
+        MXERPReadOnlyDbContext dbContext = DbContext;
+        Dictionary? dictionary = await dbContext.Dictionary
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Category == category, cancellationToken);
 
@@ -809,7 +787,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             return [];
         }
 
-        List<DictionaryItem> items = await dbContext.DictionaryItems
+        List<DictionaryItem> items = await dbContext.DictionaryItem
             .AsNoTracking()
             .Where(x => x.DictionaryId == dictionary.Id)
             .OrderBy(x => x.Sort)

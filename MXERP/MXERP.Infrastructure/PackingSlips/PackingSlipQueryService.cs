@@ -7,6 +7,7 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using PackingSlipEntity = MXERP.Domain.PackingSlips.PackingSlip;
 using StoreEntity = MXERP.Domain.Stores.Store;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.PackingSlips;
 
@@ -20,20 +21,15 @@ namespace MXERP.Infrastructure.PackingSlips;
 [ScopedService]
 public sealed class PackingSlipQueryService : IPackingSlipQueryService
 {
-    private readonly IReadOnlyRepository<PackingSlipEntity> _packingSlipRepository;
-    private readonly IReadOnlyRepository<StoreEntity> _storeRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="packingSlipRepository">装箱单只读仓储</param>
-    /// <param name="storeRepository">门店只读仓储</param>
-    public PackingSlipQueryService(
-        IReadOnlyRepository<PackingSlipEntity> packingSlipRepository,
-        IReadOnlyRepository<StoreEntity> storeRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public PackingSlipQueryService(MXERPReadOnlyDbContext context)
     {
-        _packingSlipRepository = packingSlipRepository;
-        _storeRepository = storeRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
@@ -81,8 +77,8 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
     /// </summary>
     private async Task<IQueryable<PackingSlipJoinShape>> BuildJoinQueryAsync()
     {
-        IQueryable<PackingSlipEntity> packingSlips = await _packingSlipRepository.GetQueryableAsync();
-        IQueryable<StoreEntity> stores = await _storeRepository.GetQueryableAsync();
+        IQueryable<PackingSlipEntity> packingSlips = _context.PackingSlip;
+        IQueryable<StoreEntity> stores = _context.Store;
 
         return from packingSlip in packingSlips
                join store in stores on packingSlip.StoreId equals store.Id into storeJoin

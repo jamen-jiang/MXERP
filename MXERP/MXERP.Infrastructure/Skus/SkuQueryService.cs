@@ -12,6 +12,7 @@ using MXERP.Domain.Suppliers;
 using MXERP.Domain.TaxRates;
 using MXERP.Domain.Units;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -38,70 +39,21 @@ public sealed class SkuQueryService : ISkuQueryService
     /// </summary>
     private static readonly Regex AttributeKeyPattern = new("^[A-Za-z0-9_]+$", RegexOptions.Compiled);
 
-    private readonly IReadOnlyRepository<Sku> _skuRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<SalesSku> _salesSkuRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<SpuBrand> _spuBrandRepository;
-    private readonly IReadOnlyRepository<Currency> _currencyRepository;
-    private readonly IReadOnlyRepository<Unit> _unitRepository;
-    private readonly IReadOnlyRepository<TaxRate> _taxRateRepository;
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
-
-    /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
-    /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="skuRepository">Sku 只读仓储</param>
-    /// <param name="spuRepository">产品只读仓储</param>
-    /// <param name="salesSkuRepository">销售Sku只读仓储</param>
-    /// <param name="salesSpuRepository">销售产品只读仓储</param>
-    /// <param name="supplierRepository">供应商只读仓储</param>
-    /// <param name="spuBrandRepository">产品品牌只读仓储</param>
-    /// <param name="currencyRepository">币种只读仓储</param>
-    /// <param name="unitRepository">单位只读仓储</param>
-    /// <param name="taxRateRepository">税率只读仓储</param>
-        /// <param name="unitOfWorkManager">工作单元管理器</param>
-    /// <param name="serviceProvider">服务提供器</param>
-    public SkuQueryService(
-        IReadOnlyRepository<Sku> skuRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<SalesSku> salesSkuRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<SpuBrand> spuBrandRepository,
-        IReadOnlyRepository<Currency> currencyRepository,
-        IReadOnlyRepository<Unit> unitRepository,
-        IReadOnlyRepository<TaxRate> taxRateRepository,
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider)
+    public SkuQueryService(MXERPReadOnlyDbContext context)
     {
-        _skuRepository = skuRepository;
-        _spuRepository = spuRepository;
-        _salesSkuRepository = salesSkuRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _supplierRepository = supplierRepository;
-        _spuBrandRepository = spuBrandRepository;
-        _currencyRepository = currencyRepository;
-        _unitRepository = unitRepository;
-        _taxRateRepository = taxRateRepository;
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default)
     {
-        IQueryable<Sku> skus = await _skuRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+        IQueryable<Sku> skus = _context.Sku;
+        IQueryable<Spu> spus = _context.Spu;
 
         // 与 Java 一致: LEFT JOIN, 产品缺失时只留 Sku 侧字段
         return await (from sku in skus
@@ -123,8 +75,8 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default)
     {
-        IQueryable<SalesSku> salesSkus = await _salesSkuRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpus = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<SalesSku> salesSkus = _context.SalesSku;
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
 
         return await (from salesSku in salesSkus
                       join salesSpu in salesSpus on salesSku.SalesSpuId equals salesSpu.Id into salesSpuGroup
@@ -150,8 +102,8 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        IQueryable<Sku> skus = await _skuRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+        IQueryable<Sku> skus = _context.Sku;
+        IQueryable<Spu> spus = _context.Spu;
 
         return await (from sku in skus
                       join spu in spus on sku.SpuId equals spu.Id into spuGroup
@@ -177,8 +129,8 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        IQueryable<SalesSku> salesSkus = await _salesSkuRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpus = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<SalesSku> salesSkus = _context.SalesSku;
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
 
         return await (from salesSku in salesSkus
                       join salesSpu in salesSpus on salesSku.SalesSpuId equals salesSpu.Id into salesSpuGroup
@@ -199,7 +151,7 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SpuSummaryDto> GetSpuSummaryAsync(long? spuId, CancellationToken cancellationToken = default)
     {
-        Spu? spu = spuId is null ? null : await _spuRepository.FindAsync(spuId.Value, cancellationToken);
+        Spu? spu = spuId is null ? null : await _context.Spu.FirstOrDefaultAsync(x => x.Id == spuId.Value, cancellationToken);
 
         if (spu is null)
         {
@@ -218,7 +170,7 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SpuSummaryDto> GetSalesSpuSummaryAsync(long? salesSpuId, CancellationToken cancellationToken = default)
     {
-        SalesSpu? salesSpu = salesSpuId is null ? null : await _salesSpuRepository.FindAsync(salesSpuId.Value, cancellationToken);
+        SalesSpu? salesSpu = salesSpuId is null ? null : await _context.SalesSpu.FirstOrDefaultAsync(x => x.Id == salesSpuId.Value, cancellationToken);
 
         if (salesSpu is null)
         {
@@ -306,12 +258,12 @@ public sealed class SkuQueryService : ISkuQueryService
     private async Task<IQueryable<SkuDto>> BuildDtoQueryableAsync(Dictionary<string, string?>? keyAttributes, CancellationToken cancellationToken)
     {
         IQueryable<Sku> skus = await BuildSkuQueryableAsync(keyAttributes, cancellationToken);
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<SpuBrand> brands = await _spuBrandRepository.GetQueryableAsync();
-        IQueryable<Currency> currencies = await _currencyRepository.GetQueryableAsync();
-        IQueryable<Unit> units = await _unitRepository.GetQueryableAsync();
-        IQueryable<TaxRate> taxRates = await _taxRateRepository.GetQueryableAsync();
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<SpuBrand> brands = _context.SpuBrand;
+        IQueryable<Currency> currencies = _context.Currency;
+        IQueryable<Unit> units = _context.Unit;
+        IQueryable<TaxRate> taxRates = _context.TaxRate;
 
         return from sku in skus
                join spu in spus on sku.SpuId equals spu.Id into spuGroup
@@ -380,7 +332,7 @@ public sealed class SkuQueryService : ISkuQueryService
     {
         if (keyAttributes is null || keyAttributes.Count == 0)
         {
-            return await _skuRepository.GetQueryableAsync();
+            return _context.Sku;
         }
 
         List<string> conditions = ["IsDeleted = 0"];
@@ -398,11 +350,11 @@ public sealed class SkuQueryService : ISkuQueryService
 
         if (parameters.Count == 0)
         {
-            return await _skuRepository.GetQueryableAsync();
+            return _context.Sku;
         }
 
         string sql = "SELECT * FROM Sku WHERE " + string.Join(" AND ", conditions);
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = _context;
         cancellationToken.ThrowIfCancellationRequested();
 
         return dbContext.Set<Sku>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();

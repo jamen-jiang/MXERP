@@ -10,6 +10,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using CurrencyEntity = MXERP.Domain.Currencies.Currency;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.OrderEvents;
 
@@ -24,46 +25,20 @@ namespace MXERP.Infrastructure.OrderEvents;
 [ScopedService]
 public class OrderEventQueryService : IOrderEventQueryService
 {
-    private readonly IReadOnlyRepository<OrderEvent> _orderEventRepository;
-    private readonly IReadOnlyRepository<OrderEventDepartment> _orderEventDepartmentRepository;
-    private readonly IReadOnlyRepository<OrderEventItem> _orderEventItemRepository;
-    private readonly IReadOnlyRepository<OrderEventItemCompany> _orderEventItemCompanyRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<CurrencyEntity> _currencyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="orderEventRepository">订单事件仓储</param>
-    /// <param name="orderEventDepartmentRepository">订单事件-部门中间表仓储</param>
-    /// <param name="orderEventItemRepository">订单事件项仓储</param>
-    /// <param name="orderEventItemCompanyRepository">订单事件项-公司中间表仓储</param>
-    /// <param name="departmentRepository">部门仓储: 只用于补部门明细</param>
-    /// <param name="companyRepository">公司仓储: 只用于补公司明细</param>
-    /// <param name="currencyRepository">币种仓储: 只用于补公司币种代码</param>
-    public OrderEventQueryService(
-        IReadOnlyRepository<OrderEvent> orderEventRepository,
-        IReadOnlyRepository<OrderEventDepartment> orderEventDepartmentRepository,
-        IReadOnlyRepository<OrderEventItem> orderEventItemRepository,
-        IReadOnlyRepository<OrderEventItemCompany> orderEventItemCompanyRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<CurrencyEntity> currencyRepository)
+    public OrderEventQueryService(MXERPReadOnlyDbContext context)
     {
-        _orderEventRepository = orderEventRepository;
-        _orderEventDepartmentRepository = orderEventDepartmentRepository;
-        _orderEventItemRepository = orderEventItemRepository;
-        _orderEventItemCompanyRepository = orderEventItemCompanyRepository;
-        _departmentRepository = departmentRepository;
-        _companyRepository = companyRepository;
-        _currencyRepository = currencyRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<OrderEventDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<OrderEvent> orderEvents = await _orderEventRepository.GetQueryableAsync();
+        IQueryable<OrderEvent> orderEvents = _context.OrderEvent;
 
         OrderEvent? model = await orderEvents
             .AsNoTracking()
@@ -84,7 +59,7 @@ public class OrderEventQueryService : IOrderEventQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<OrderEvent> orderEvents = await _orderEventRepository.GetQueryableAsync();
+        IQueryable<OrderEvent> orderEvents = _context.OrderEvent;
 
         // 与 Java 侧 getPage 一致: 无过滤条件, ORDER BY e.CreatedOn DESC
         int totalCount = await orderEvents.CountAsync(cancellationToken);
@@ -154,7 +129,7 @@ public class OrderEventQueryService : IOrderEventQueryService
     /// <param name="cancellationToken">取消令牌</param>
     private async Task FillDepartmentsAsync(List<OrderEventDto> dtos, List<long> orderEventIds, CancellationToken cancellationToken)
     {
-        IQueryable<OrderEventDepartment> orderEventDepartments = await _orderEventDepartmentRepository.GetQueryableAsync();
+        IQueryable<OrderEventDepartment> orderEventDepartments = _context.OrderEventDepartment;
 
         List<OrderEventDepartment> relations = await orderEventDepartments
             .AsNoTracking()
@@ -168,8 +143,8 @@ public class OrderEventQueryService : IOrderEventQueryService
 
         List<long> departmentIds = relations.Select(x => x.DepartmentId).Distinct().ToList();
 
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<Company> companies = _context.Company;
 
         List<DepartmentDto> departmentDtos = await BuildDepartmentQuery(departments, companies)
             .Where(x => departmentIds.Contains(x.Department.Id))
@@ -198,7 +173,7 @@ public class OrderEventQueryService : IOrderEventQueryService
     /// <param name="cancellationToken">取消令牌</param>
     private async Task FillOrderEventItemsAsync(List<OrderEventDto> dtos, List<long> orderEventIds, CancellationToken cancellationToken)
     {
-        IQueryable<OrderEventItem> orderEventItems = await _orderEventItemRepository.GetQueryableAsync();
+        IQueryable<OrderEventItem> orderEventItems = _context.OrderEventItem;
 
         List<OrderEventItem> items = await orderEventItems
             .AsNoTracking()
@@ -213,7 +188,7 @@ public class OrderEventQueryService : IOrderEventQueryService
 
         List<long> itemIds = items.Select(x => x.Id).ToList();
 
-        IQueryable<OrderEventItemCompany> orderEventItemCompanies = await _orderEventItemCompanyRepository.GetQueryableAsync();
+        IQueryable<OrderEventItemCompany> orderEventItemCompanies = _context.OrderEventItemCompany;
 
         List<OrderEventItemCompany> itemCompanies = await orderEventItemCompanies
             .AsNoTracking()
@@ -260,8 +235,8 @@ public class OrderEventQueryService : IOrderEventQueryService
 
         List<long> companyIds = itemCompanies.Select(x => x.CompanyId).Distinct().ToList();
 
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
-        IQueryable<CurrencyEntity> currencies = await _currencyRepository.GetQueryableAsync();
+        IQueryable<Company> companies = _context.Company;
+        IQueryable<CurrencyEntity> currencies = _context.Currency;
 
         List<CompanyDto> companyDtos = await BuildCompanyQuery(companies, currencies)
             .Where(x => companyIds.Contains(x.Company.Id))

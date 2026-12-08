@@ -6,6 +6,7 @@ using MXERP.Domain.Suppliers;
 using MXERP.Domain.Units;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
+
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -30,43 +31,20 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     /// </summary>
     private const long A008WarehouseId = 16L;
 
-        private readonly Snow.Uow.IUnitOfWorkManager _unitOfWorkManager;
-    private readonly IServiceProvider _serviceProvider;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
-    /// 当前数据库上下文（优先取工作单元上下文，无工作单元时解析作用域上下文）。
+    /// 当前只读数据库上下文。
     /// </summary>
-    private MXERPDbContext DbContext =>
-        _unitOfWorkManager.Current is Snow.EntityFrameworkCore.EfUnitOfWork unitOfWork
-            ? unitOfWork.GetDbContext<MXERPDbContext>()
-            : (MXERPDbContext)_serviceProvider.GetService(typeof(MXERPDbContext))!;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Unit> _unitRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private MXERPReadOnlyDbContext DbContext => _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-        /// <param name="unitOfWorkManager">工作单元管理器</param>
-    /// <param name="serviceProvider">服务提供器</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="unitRepository">单位仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    public SpuStockQueryService(
-        Snow.Uow.IUnitOfWorkManager unitOfWorkManager, IServiceProvider serviceProvider,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Unit> unitRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository)
+    /// <param name="dbContext">只读数据库上下文</param>
+    public SpuStockQueryService(MXERPReadOnlyDbContext dbContext)
     {
-                _unitOfWorkManager = unitOfWorkManager;
-        _serviceProvider = serviceProvider;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _unitRepository = unitRepository;
-        _warehouseRepository = warehouseRepository;
+        _context = dbContext;
     }
 
     /// <inheritdoc />
@@ -158,7 +136,7 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     /// <returns>库存视图查询</returns>
     private async Task<IQueryable<SpuStockView>> GetStockQueryableAsync(CancellationToken cancellationToken)
     {
-        MXERPDbContext dbContext = DbContext;
+        MXERPReadOnlyDbContext dbContext = DbContext;
         return dbContext.Set<SpuStockView>().AsNoTracking();
     }
 
@@ -183,14 +161,14 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
         if (!string.IsNullOrWhiteSpace(query.Group))
         {
             string groupName = query.Group!;
-            IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+            IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
             stocks = stocks.Where(x => x.WarehouseId != A008WarehouseId && spuQueryable.Any(spu => spu.Id == x.SpuId && spu.Group == groupName));
         }
 
         if (query.SupplierId != null)
         {
             long supplierId = query.SupplierId.Value;
-            IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+            IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
             stocks = stocks.Where(x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == supplierId));
         }
 
@@ -205,10 +183,10 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     /// <returns>产品库存 DTO 查询</returns>
     private async Task<IQueryable<SpuStockDto>> BuildProjectionAsync(IQueryable<SpuStockView> stocks, CancellationToken cancellationToken)
     {
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Unit> unitQueryable = await _unitRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
+        IQueryable<Unit> unitQueryable = DbContext.Set<Unit>().AsNoTracking();
+        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
 
         return from stock in stocks
                join spu in spuQueryable on stock.SpuId equals spu.Id into spuJoin

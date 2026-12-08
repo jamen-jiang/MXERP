@@ -11,6 +11,7 @@ using MXERP.Domain.TripleInvoices;
 using MXERP.Domain.Warehouses;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.TripleInvoices;
 
@@ -24,62 +25,28 @@ namespace MXERP.Infrastructure.TripleInvoices;
 [ScopedService]
 public sealed class TripleInvoiceQueryService : ITripleInvoiceQueryService
 {
-    private readonly IReadOnlyRepository<TripleInvoice> _tripleInvoiceRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="tripleInvoiceRepository">三联发票仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="customerSpuRepository">客户产品仓储</param>
-    /// <param name="brandRepository">品牌仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    public TripleInvoiceQueryService(
-        IReadOnlyRepository<TripleInvoice> tripleInvoiceRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<Brand> brandRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository)
+    public TripleInvoiceQueryService(MXERPReadOnlyDbContext context)
     {
-        _tripleInvoiceRepository = tripleInvoiceRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _customerSpuRepository = customerSpuRepository;
-        _brandRepository = brandRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<TripleInvoiceDto?> GetByRetailOrderIdAsync(long retailOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<TripleInvoice> invoiceQueryable = await _tripleInvoiceRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Brand> brandQueryable = await _brandRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<TripleInvoice> invoiceQueryable = _context.TripleInvoice;
+        IQueryable<Store> storeQueryable = _context.Store;
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Brand> brandQueryable = _context.Brand;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         IQueryable<TripleInvoiceDto> projected =
             from invoice in invoiceQueryable.Where(x => x.RetailOrderId == retailOrderId)

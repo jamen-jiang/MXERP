@@ -4,6 +4,7 @@ using MXERP.Application.Apps.Queries;
 using MXERP.Domain.Apps;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Apps;
 
@@ -17,23 +18,21 @@ namespace MXERP.Infrastructure.Apps;
 [ScopedService]
 public class AppQueryService : IAppQueryService
 {
-    private readonly IReadOnlyRepository<App> _appRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="appRepository">应用仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public AppQueryService(IReadOnlyRepository<App> appRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public AppQueryService(MXERPReadOnlyDbContext context)
     {
-        _appRepository = appRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<AppDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<App> queryable = await _appRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.App
             .Where(x => x.Id == id)
             .ProjectToType<AppDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -50,9 +49,7 @@ public class AppQueryService : IAppQueryService
             return [];
         }
 
-        IQueryable<App> queryable = await _appRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.App
             .Where(x => ids.Contains(x.Id))
             .ProjectToType<AppDto>()
             .ToListAsync(cancellationToken);
@@ -61,9 +58,7 @@ public class AppQueryService : IAppQueryService
     /// <inheritdoc />
     public async Task<List<AppDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<App> queryable = await _appRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.App
             .OrderBy(x => x.Meta.Sort)
             .ProjectToType<AppDto>()
             .ToListAsync(cancellationToken);

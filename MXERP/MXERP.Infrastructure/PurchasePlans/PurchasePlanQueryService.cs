@@ -13,6 +13,7 @@ using MXERP.Domain.Suppliers;
 using MXERP.Domain.Warehouses;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.PurchasePlans;
 
@@ -31,65 +32,21 @@ namespace MXERP.Infrastructure.PurchasePlans;
 [ScopedService]
 public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
 {
-    private readonly IReadOnlyRepository<PurchasePlan> _purchasePlanRepository;
-    private readonly IReadOnlyRepository<PurchasePlanItem> _purchasePlanItemRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="purchasePlanRepository">采购计划仓储</param>
-    /// <param name="purchasePlanItemRepository">采购计划项仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="customerSpuRepository">客人产品仓储</param>
-    /// <param name="brandRepository">品牌仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    public PurchasePlanQueryService(
-        IReadOnlyRepository<PurchasePlan> purchasePlanRepository,
-        IReadOnlyRepository<PurchasePlanItem> purchasePlanItemRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<Brand> brandRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository)
+    public PurchasePlanQueryService(MXERPReadOnlyDbContext context)
     {
-        _purchasePlanRepository = purchasePlanRepository;
-        _purchasePlanItemRepository = purchasePlanItemRepository;
-        _departmentRepository = departmentRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _customerSpuRepository = customerSpuRepository;
-        _brandRepository = brandRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PurchasePlanDto?> GetByRelationItemIdAsync(string relationType, long relationItemId, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchasePlan> queryable = await _purchasePlanRepository.GetQueryableAsync();
-
         List<PurchasePlanDto> list = await ProjectAsync(
-            queryable.Where(x => x.RelationType == relationType && x.RelationItemId == relationItemId),
+            _context.PurchasePlan.Where(x => x.RelationType == relationType && x.RelationItemId == relationItemId),
             cancellationToken
         );
 
@@ -99,10 +56,8 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
     /// <inheritdoc />
     public async Task<List<PurchasePlanDto>> GetListByRelationIdAsync(string relationType, long relationId, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchasePlan> queryable = await _purchasePlanRepository.GetQueryableAsync();
-
         return await ProjectAsync(
-            queryable.Where(x => x.RelationType == relationType && x.RelationId == relationId),
+            _context.PurchasePlan.Where(x => x.RelationType == relationType && x.RelationId == relationId),
             cancellationToken
         );
     }
@@ -122,7 +77,7 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<PurchasePlanItem> items = (await _purchasePlanItemRepository.GetQueryableAsync())
+        IQueryable<PurchasePlanItem> items = _context.PurchasePlanItem
             .Where(x => x.PurchasePlanId.HasValue && ids.Contains(x.PurchasePlanId.Value));
 
         List<PurchasePlanItemDto> itemList = await (await BuildItemQueryAsync(items))
@@ -144,9 +99,9 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
     /// </summary>
     private async Task<IQueryable<PurchasePlanJoinShape>> BuildQueryAsync(IQueryable<PurchasePlan> queryable)
     {
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Store> stores = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<Store> stores = _context.Store;
+        IQueryable<Company> companies = _context.Company;
 
         return from plan in queryable
                join department in departments on plan.DepartmentId equals (long?)department.Id into departmentGroup
@@ -170,12 +125,12 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
     /// </summary>
     private async Task<IQueryable<PurchasePlanItemJoinShape>> BuildItemQueryAsync(IQueryable<PurchasePlanItem> queryable)
     {
-        IQueryable<CustomerSpu> customerSpus = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Brand> brands = await _brandRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpus = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<CustomerSpu> customerSpus = _context.CustomerSpu;
+        IQueryable<Brand> brands = _context.Brand;
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
 
         return from item in queryable
                join customerSpu in customerSpus on item.CustomerSpuId equals (long?)customerSpu.Id into customerSpuGroup
@@ -203,4 +158,3 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
                };
     }
 }
-

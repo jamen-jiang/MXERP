@@ -6,6 +6,7 @@ using MXERP.Domain.Spus;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.EndProductCodeConfigs;
 
@@ -19,25 +20,22 @@ namespace MXERP.Infrastructure.EndProductCodeConfigs;
 [ScopedService]
 public class EndProductCodeConfigQueryService : IEndProductCodeConfigQueryService
 {
-    private readonly IReadOnlyRepository<EndProductCodeConfig> _configRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="configRepository">成品代码配置仓储</param>
-    /// <param name="spuRepository">产品仓储: 只为带出产品代码</param>
-    public EndProductCodeConfigQueryService(IReadOnlyRepository<EndProductCodeConfig> configRepository, IReadOnlyRepository<Spu> spuRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public EndProductCodeConfigQueryService(MXERPReadOnlyDbContext context)
     {
-        _configRepository = configRepository;
-        _spuRepository = spuRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<EndProductCodeConfigDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<EndProductCodeConfig> configs = await _configRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+        IQueryable<EndProductCodeConfig> configs = _context.EndProductCodeConfig;
+        IQueryable<Spu> spus = _context.Spu;
 
         IQueryable<EndProductCodeConfigJoinShape> queryable = BuildJoinQuery(configs, spus)
             .Where(x => x.Config.Id == id);
@@ -50,8 +48,8 @@ public class EndProductCodeConfigQueryService : IEndProductCodeConfigQueryServic
     /// <inheritdoc />
     public async Task<List<EndProductCodeConfigDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<EndProductCodeConfig> configs = await _configRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+        IQueryable<EndProductCodeConfig> configs = _context.EndProductCodeConfig;
+        IQueryable<Spu> spus = _context.Spu;
 
         return await BuildJoinQuery(configs, spus)
             .OrderBy(x => x.Config.Category)
@@ -66,8 +64,8 @@ public class EndProductCodeConfigQueryService : IEndProductCodeConfigQueryServic
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<EndProductCodeConfig> configs = await _configRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+        IQueryable<EndProductCodeConfig> configs = _context.EndProductCodeConfig;
+        IQueryable<Spu> spus = _context.Spu;
 
         // WhereIf: 条件不成立时原样返回, 与 Java XML 里的 <if> 分支一一对应
         IQueryable<EndProductCodeConfigJoinShape> queryable = BuildJoinQuery(configs, spus)

@@ -7,6 +7,7 @@ using MXERP.Domain.Stores;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Stores;
 
@@ -21,33 +22,22 @@ namespace MXERP.Infrastructure.Stores;
 [ScopedService]
 public class StoreQueryService : IStoreQueryService
 {
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<StoreContact> _storeContactRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="storeRepository">门店仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="storeContactRepository">门店联系人仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    public StoreQueryService(
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<StoreContact> storeContactRepository,
-        IReadOnlyRepository<Company> companyRepository)
+    public StoreQueryService(MXERPReadOnlyDbContext context)
     {
-        _storeRepository = storeRepository;
-        _storeContactRepository = storeContactRepository;
-        _companyRepository = companyRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<StoreDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companies = _context.Company;
 
-        StoreDto? dto = await BuildQuery(queryable.Where(x => x.Id == id), companies)
+        StoreDto? dto = await BuildQuery(_context.Store.Where(x => x.Id == id), companies)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -68,12 +58,11 @@ public class StoreQueryService : IStoreQueryService
             return null;
         }
 
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companies = _context.Company;
 
         string trimmedCode = code.Trim();
 
-        StoreDto? dto = await BuildQuery(queryable.Where(x => x.Code == trimmedCode), companies)
+        StoreDto? dto = await BuildQuery(_context.Store.Where(x => x.Code == trimmedCode), companies)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -93,8 +82,8 @@ public class StoreQueryService : IStoreQueryService
     /// </remarks>
     public async Task<List<StoreDto>> GetListAsync(GetStoresQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Store> queryable = _context.Store;
+        IQueryable<Company> companies = _context.Company;
 
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
@@ -122,8 +111,8 @@ public class StoreQueryService : IStoreQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<StoreDto>> GetPageAsync(GetPageStoresQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Store> queryable = _context.Store;
+        IQueryable<Company> companies = _context.Company;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
@@ -200,10 +189,9 @@ public class StoreQueryService : IStoreQueryService
             return new List<StoreContactDto>();
         }
 
-        IQueryable<StoreContact> queryable = await _storeContactRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companies = _context.Company;
 
-        return await (from contact in queryable.Where(x => x.StoreId.HasValue && storeIds.Contains(x.StoreId!.Value))
+        return await (from contact in _context.StoreContact.Where(x => x.StoreId.HasValue && storeIds.Contains(x.StoreId!.Value))
                       join company in companies on contact.CompanyId equals company.Id into companyJoin
                       from company in companyJoin.DefaultIfEmpty()
                       select new StoreContactJoinShape

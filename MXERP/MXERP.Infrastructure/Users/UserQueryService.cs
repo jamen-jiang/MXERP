@@ -12,6 +12,7 @@ using MXERP.Domain.Users;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Users;
 
@@ -24,56 +25,21 @@ namespace MXERP.Infrastructure.Users;
 [ScopedService]
 public sealed class UserQueryService : IUserQueryService
 {
-    private readonly IReadOnlyRepository<User> _userRepository;
-    private readonly IReadOnlyRepository<UserRole> _userRoleRepository;
-    private readonly IReadOnlyRepository<UserPost> _userPostRepository;
-    private readonly IReadOnlyRepository<Role> _roleRepository;
-    private readonly IReadOnlyRepository<Post> _postRepository;
-    private readonly IReadOnlyRepository<PostRole> _postRoleRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<Rank> _rankRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="userRepository">用户仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="userRoleRepository">用户角色关联仓储</param>
-    /// <param name="userPostRepository">用户岗位关联仓储</param>
-    /// <param name="roleRepository">角色仓储</param>
-    /// <param name="postRepository">岗位仓储</param>
-    /// <param name="postRoleRepository">岗位角色关联仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="rankRepository">职级仓储</param>
-    public UserQueryService(
-        IReadOnlyRepository<User> userRepository,
-        IReadOnlyRepository<UserRole> userRoleRepository,
-        IReadOnlyRepository<UserPost> userPostRepository,
-        IReadOnlyRepository<Role> roleRepository,
-        IReadOnlyRepository<Post> postRepository,
-        IReadOnlyRepository<PostRole> postRoleRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<Rank> rankRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public UserQueryService(MXERPReadOnlyDbContext context)
     {
-        _userRepository = userRepository;
-        _userRoleRepository = userRoleRepository;
-        _userPostRepository = userPostRepository;
-        _roleRepository = roleRepository;
-        _postRepository = postRepository;
-        _postRoleRepository = postRoleRepository;
-        _departmentRepository = departmentRepository;
-        _companyRepository = companyRepository;
-        _rankRepository = rankRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<UserDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<User> queryable = await _userRepository.GetQueryableAsync();
-
-        UserDto? dto = await queryable
+        UserDto? dto = await _context.User
             .Where(x => x.Id == id)
             .ProjectToType<UserDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -90,9 +56,7 @@ public sealed class UserQueryService : IUserQueryService
     /// <inheritdoc />
     public async Task<UserDto?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default)
     {
-        IQueryable<User> queryable = await _userRepository.GetQueryableAsync();
-
-        UserDto? dto = await queryable
+        UserDto? dto = await _context.User
             .Where(x => x.UserName == userName)
             .ProjectToType<UserDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -113,7 +77,7 @@ public sealed class UserQueryService : IUserQueryService
     /// </remarks>
     public async Task<PagedResultDto<UserDto>> GetPageAsync(GetPageUsersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<User> queryable = await _userRepository.GetQueryableAsync();
+        IQueryable<User> queryable = _context.User;
 
         queryable = queryable
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!))
@@ -151,8 +115,8 @@ public sealed class UserQueryService : IUserQueryService
     {
         _ = cancellationToken;
 
-        IQueryable<Post> posts = await _postRepository.GetQueryableAsync();
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
+        IQueryable<Post> posts = _context.Post;
+        IQueryable<Department> departments = _context.Department;
 
         return from post in posts
                join department in departments on post.DepartmentId equals department.Id
@@ -211,8 +175,8 @@ public sealed class UserQueryService : IUserQueryService
     /// <returns>角色列表</returns>
     private async Task<List<RoleDto>> GetRolesAsync(List<long> userIds, CancellationToken cancellationToken)
     {
-        IQueryable<UserRole> userRoles = await _userRoleRepository.GetQueryableAsync();
-        IQueryable<Role> roles = await _roleRepository.GetQueryableAsync();
+        IQueryable<UserRole> userRoles = _context.UserRole;
+        IQueryable<Role> roles = _context.Role;
 
         return await (from userRole in userRoles
                       join role in roles on userRole.RoleId equals role.Id
@@ -231,8 +195,8 @@ public sealed class UserQueryService : IUserQueryService
     /// <returns>关联行</returns>
     private async Task<List<(long UserId, long RoleId)>> GetRoleLinksAsync(List<long> userIds, CancellationToken cancellationToken)
     {
-        IQueryable<UserRole> userRoles = await _userRoleRepository.GetQueryableAsync();
-        IQueryable<Role> roles = await _roleRepository.GetQueryableAsync();
+        IQueryable<UserRole> userRoles = _context.UserRole;
+        IQueryable<Role> roles = _context.Role;
 
         var rows = await (from userRole in userRoles
                           join role in roles on userRole.RoleId equals role.Id
@@ -259,10 +223,10 @@ public sealed class UserQueryService : IUserQueryService
             return new List<PostDto>();
         }
 
-        IQueryable<Post> posts = await _postRepository.GetQueryableAsync();
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
-        IQueryable<Rank> ranks = await _rankRepository.GetQueryableAsync();
+        IQueryable<Post> posts = _context.Post;
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<Company> companies = _context.Company;
+        IQueryable<Rank> ranks = _context.Rank;
 
         IQueryable<PostJoinShape> shapes = from post in posts
                                            join department in departments on post.DepartmentId equals department.Id into departmentJoined
@@ -296,7 +260,7 @@ public sealed class UserQueryService : IUserQueryService
     /// <returns>关联行</returns>
     private async Task<List<(long UserId, long PostId)>> GetPostLinksAsync(List<long> userIds, CancellationToken cancellationToken)
     {
-        IQueryable<UserPost> userPosts = await _userPostRepository.GetQueryableAsync();
+        IQueryable<UserPost> userPosts = _context.UserPost;
 
         var rows = await (from userPost in userPosts
                           where userPost.UserId != null && userIds.Contains(userPost.UserId.Value)
@@ -320,8 +284,8 @@ public sealed class UserQueryService : IUserQueryService
 
         List<long> postIds = list.Select(x => x.Id).ToList();
 
-        IQueryable<PostRole> postRoles = await _postRoleRepository.GetQueryableAsync();
-        IQueryable<Role> roles = await _roleRepository.GetQueryableAsync();
+        IQueryable<PostRole> postRoles = _context.PostRole;
+        IQueryable<Role> roles = _context.Role;
 
         var rows = await (from postRole in postRoles
                           join role in roles on postRole.RoleId equals role.Id

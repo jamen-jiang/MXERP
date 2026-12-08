@@ -19,6 +19,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.PurchaseBatches;
 
@@ -32,80 +33,26 @@ namespace MXERP.Infrastructure.PurchaseBatches;
 [ScopedService]
 public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
 {
-    private readonly IReadOnlyRepository<PurchaseBatch> _purchaseBatchRepository;
-    private readonly IReadOnlyRepository<PurchaseBatchItem> _purchaseBatchItemRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatchItem> _leaveStockBatchItemRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<Unit> _unitRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="purchaseBatchRepository">采购批次仓储</param>
-    /// <param name="purchaseBatchItemRepository">采购批次项仓储</param>
-    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="leaveStockBatchItemRepository">出库批次项仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="customerSpuRepository">客人镜种仓储</param>
-    /// <param name="brandRepository">品牌仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="unitRepository">单位仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public PurchaseBatchQueryService(
-        IReadOnlyRepository<PurchaseBatch> purchaseBatchRepository,
-        IReadOnlyRepository<PurchaseBatchItem> purchaseBatchItemRepository,
-        IReadOnlyRepository<LeaveStockBatch> leaveStockBatchRepository,
-        IReadOnlyRepository<LeaveStockBatchItem> leaveStockBatchItemRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<Brand> brandRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<Unit> unitRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _purchaseBatchRepository = purchaseBatchRepository;
-        _purchaseBatchItemRepository = purchaseBatchItemRepository;
-        _leaveStockBatchRepository = leaveStockBatchRepository;
-        _leaveStockBatchItemRepository = leaveStockBatchItemRepository;
-        _departmentRepository = departmentRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _customerSpuRepository = customerSpuRepository;
-        _brandRepository = brandRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _unitRepository = unitRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
     public async Task<PurchaseBatchDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchaseBatch> queryable = await _purchaseBatchRepository.GetQueryableAsync();
-
-        PurchaseBatchDto? dto = await queryable
+        PurchaseBatchDto? dto = await _context.PurchaseBatch
             .Where(x => x.Id == id)
             .ProjectToType<PurchaseBatchDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -123,9 +70,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     /// <inheritdoc />
     public async Task<List<PurchaseBatchDto>> GetListByRelationAsync(string relationType, long relationId, long? relationItemId, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchaseBatch> queryable = await _purchaseBatchRepository.GetQueryableAsync();
-
-        List<PurchaseBatchDto> list = await queryable
+        List<PurchaseBatchDto> list = await _context.PurchaseBatch
             .Where(x => x.RelationType == relationType && x.RelationId == relationId)
             .Where(x => relationItemId == null ? x.RelationItemId == null : x.RelationItemId == relationItemId)
             .Where(x => x.Status != nameof(PurchaseBatchStatusEnum.Canceled))
@@ -147,9 +92,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             return [];
         }
 
-        IQueryable<PurchaseBatch> queryable = await _purchaseBatchRepository.GetQueryableAsync();
-
-        List<PurchaseBatchDto> list = await queryable
+        List<PurchaseBatchDto> list = await _context.PurchaseBatch
             .Where(x => idList.Contains(x.Id))
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<PurchaseBatchDto>()
@@ -174,16 +117,16 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<PurchaseBatchDto>> GetPageAsync(GetPagePurchaseBatchsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<PurchaseBatch> queryable = await _purchaseBatchRepository.GetQueryableAsync();
+        IQueryable<PurchaseBatch> queryable = _context.PurchaseBatch;
 
         // 关联出库批次时, 关联Id/关联项Id 以出库批次上的为准(对齐 Java mapper 的 CASE WHEN lsb.Id IS NOT NULL)
-        IQueryable<LeaveStockBatch> leaveStockBatchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatch> leaveStockBatchQueryable = _context.LeaveStockBatch;
         IQueryable<long> leaveStockBatchIdQueryable = leaveStockBatchQueryable
             .Where(x => query.RelationItemId != null && x.RelationItemId == query.RelationItemId)
             .Select(x => x.Id);
 
         // 产品/供应商/仓库过滤走采购批次项子查询
-        IQueryable<PurchaseBatchItem> itemQueryable = await _purchaseBatchItemRepository.GetQueryableAsync();
+        IQueryable<PurchaseBatchItem> itemQueryable = _context.PurchaseBatchItem;
 
         IQueryable<long> spuMatchedIdQueryable = itemQueryable
             .Where(x => query.SpuId != null && x.SpuId == query.SpuId!.Value)
@@ -197,7 +140,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             .Where(x => query.SalesSpuCode != null && x.SalesSpuCode == query.SalesSpuCode)
             .Select(x => x.PurchaseBatchId!.Value);
 
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = _context.Spu;
         IQueryable<long> supplierMatchedIdQueryable =
             from item in itemQueryable
             join spu in spuQueryable on item.SpuId equals spu.Id
@@ -311,8 +254,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             return;
         }
 
-        IQueryable<LeaveStockBatch> queryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        List<LeaveStockBatchRelationRow> rows = await queryable
+        List<LeaveStockBatchRelationRow> rows = await _context.LeaveStockBatch
             .Where(x => relationIds.Contains(x.Id))
             .Select(x => new LeaveStockBatchRelationRow
             {
@@ -355,8 +297,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             return;
         }
 
-        IQueryable<Department> queryable = await _departmentRepository.GetQueryableAsync();
-        ILookup<long, DepartmentRow> lookup = (await queryable
+        ILookup<long, DepartmentRow> lookup = (await _context.Department
             .Where(x => ids.Contains(x.Id))
             .Select(x => new DepartmentRow { Id = x.Id, Code = x.Code, Name = x.Name })
             .ToListAsync(cancellationToken))
@@ -377,7 +318,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     /// <param name="cancellationToken">取消令牌</param>
     private async Task FillStoresAsync(List<PurchaseBatchDto> list, CancellationToken cancellationToken)
     {
-        IQueryable<PurchaseBatch> batchQueryable = await _purchaseBatchRepository.GetQueryableAsync();
+        IQueryable<PurchaseBatch> batchQueryable = _context.PurchaseBatch;
         List<long> batchIds = list.Select(x => x.Id).ToList();
 
         List<StoreIdRow> rows = await batchQueryable
@@ -391,8 +332,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             return;
         }
 
-        IQueryable<Store> queryable = await _storeRepository.GetQueryableAsync();
-        ILookup<long, StoreRow> lookup = (await queryable
+        ILookup<long, StoreRow> lookup = (await _context.Store
             .Where(x => storeIds.Contains(x.Id))
             .Select(x => new StoreRow { Id = x.Id, Code = x.Code, Name = x.Name })
             .ToListAsync(cancellationToken))
@@ -426,8 +366,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             return;
         }
 
-        IQueryable<Company> queryable = await _companyRepository.GetQueryableAsync();
-        ILookup<long, CompanyRow> lookup = (await queryable
+        ILookup<long, CompanyRow> lookup = (await _context.Company
             .Where(x => ids.Contains(x.Id))
             .Select(x => new CompanyRow { Id = x.Id, Code = x.Code, Name = x.Name })
             .ToListAsync(cancellationToken))
@@ -449,7 +388,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     private async Task FillSalesSpuAsync(List<PurchaseBatchDto> list, CancellationToken cancellationToken)
     {
         List<long> batchIds = list.Select(x => x.Id).ToList();
-        IQueryable<PurchaseBatchItem> itemQueryable = await _purchaseBatchItemRepository.GetQueryableAsync();
+        IQueryable<PurchaseBatchItem> itemQueryable = _context.PurchaseBatchItem;
 
         List<FirstItemRow> rows = await itemQueryable
             .Where(x => x.PurchaseBatchId != null && batchIds.Contains(x.PurchaseBatchId.Value) && x.SalesSpuId != null)
@@ -466,7 +405,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         }
 
         List<long> salesSpuIds = salesSpuIdByBatchId.Values.Distinct().ToList();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
         ILookup<long, SalesSpuRow> lookup = (await salesSpuQueryable
             .Where(x => salesSpuIds.Contains(x.Id))
             .Select(x => new SalesSpuRow { Id = x.Id, Code = x.Code, Name = x.Name, Description = x.Description })
@@ -501,7 +440,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     private async Task FillSkuItemsAsync(List<PurchaseBatchDto> list, CancellationToken cancellationToken)
     {
         List<long> batchIds = list.Select(x => x.Id).ToList();
-        IQueryable<PurchaseBatchItem> itemQueryable = await _purchaseBatchItemRepository.GetQueryableAsync();
+        IQueryable<PurchaseBatchItem> itemQueryable = _context.PurchaseBatchItem;
 
         List<SkuItemRow> rows = await itemQueryable
             .Where(x => x.PurchaseBatchId != null && batchIds.Contains(x.PurchaseBatchId.Value))
@@ -509,14 +448,14 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             .Distinct()
             .ToListAsync(cancellationToken);
 
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
+        IQueryable<Spu> spuQueryable = _context.Spu;
         ILookup<long, string> spuCodeLookup = (await spuQueryable
             .Where(x => rows.Select(r => r.SpuId).Contains(x.Id))
             .Select(x => new SpuRow { Id = x.Id, Code = x.Code, Name = x.Name })
             .ToListAsync(cancellationToken))
             .ToLookup(x => x.Id, x => x.Code ?? string.Empty);
 
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
         ILookup<long, string> warehouseCodeLookup = (await warehouseQueryable
             .Where(x => rows.Select(r => r.WarehouseId).Contains(x.Id))
             .Select(x => new WarehouseRow { Id = x.Id, Code = x.Code })
@@ -551,9 +490,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     private async Task FillPendingLeaveStockQtyAsync(List<PurchaseBatchDto> list, CancellationToken cancellationToken)
     {
         List<long> batchIds = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveStockBatch> queryable = await _leaveStockBatchRepository.GetQueryableAsync();
-
-        List<PendingRow> rows = await queryable
+        List<PendingRow> rows = await _context.LeaveStockBatch
             .Where(x => x.PurchaseBatchId != null && batchIds.Contains(x.PurchaseBatchId.Value) && x.Status == nameof(LeaveStockBatchStatusEnum.Pending))
             .GroupBy(x => x.PurchaseBatchId!.Value)
             .Select(g => new PendingRow { PurchaseBatchId = g.Key, Qty = g.Sum(x => x.Qty) })
@@ -584,8 +521,8 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         }
 
         List<long> itemIds = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatchItem> batchItemQueryable = await _leaveStockBatchItemRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<LeaveStockBatchItem> batchItemQueryable = _context.LeaveStockBatchItem;
 
         List<PendingLeaveStockItemRow> rows = await (
                 from batch in batchQueryable
@@ -632,14 +569,14 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     /// <returns>连表查询</returns>
     private async Task<IQueryable<PurchaseBatchItemJoinShape>> BuildItemQueryableAsync(List<long> purchaseBatchIds, CancellationToken cancellationToken)
     {
-        IQueryable<PurchaseBatchItem> itemQueryable = await _purchaseBatchItemRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Brand> brandQueryable = await _brandRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
-        IQueryable<Unit> unitQueryable = await _unitRepository.GetQueryableAsync();
+        IQueryable<PurchaseBatchItem> itemQueryable = _context.PurchaseBatchItem;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Brand> brandQueryable = _context.Brand;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
+        IQueryable<Unit> unitQueryable = _context.Unit;
 
         _ = cancellationToken;
 
@@ -895,4 +832,3 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         public double Qty { get; set; }
     }
 }
-

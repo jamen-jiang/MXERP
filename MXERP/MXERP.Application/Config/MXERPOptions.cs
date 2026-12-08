@@ -24,4 +24,9 @@ public sealed class MXERPOptions
     /// 附件访问地址前缀
     /// </summary>
     public string AttachmentUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 报表模板目录(相对程序基目录, 末尾保留分隔符)
+    /// </summary>
+    public string ReportPath { get; set; } = "wwwroot/Reports/";
 }

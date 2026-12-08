@@ -9,6 +9,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.InventoryOrders;
 
@@ -24,44 +25,26 @@ namespace MXERP.Infrastructure.InventoryOrders;
 [ScopedService]
 public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
 {
-    private readonly IReadOnlyRepository<InventoryOrder> _inventoryOrderRepository;
-    private readonly IReadOnlyRepository<InventoryOrderItem> _inventoryOrderItemRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="inventoryOrderRepository">盘点单仓储</param>
-    /// <param name="inventoryOrderItemRepository">盘点单项仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public InventoryOrderQueryService(
-        IReadOnlyRepository<InventoryOrder> inventoryOrderRepository,
-        IReadOnlyRepository<InventoryOrderItem> inventoryOrderItemRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _inventoryOrderRepository = inventoryOrderRepository;
-        _inventoryOrderItemRepository = inventoryOrderItemRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
     public async Task<InventoryOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<InventoryOrder> queryable = await _inventoryOrderRepository.GetQueryableAsync();
-
-        InventoryOrderDto? dto = await queryable
+        InventoryOrderDto? dto = await _context.InventoryOrder
             .Where(x => x.Id == id)
             .ProjectToType<InventoryOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -79,13 +62,13 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<InventoryOrderDto>> GetPageAsync(GetPageInventoryOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<InventoryOrder> queryable = await _inventoryOrderRepository.GetQueryableAsync();
+        IQueryable<InventoryOrder> queryable = _context.InventoryOrder;
 
         // 供应商过滤要借产品表: 先把该供应商的产品Id捞出来, 再用 IN 过滤, 与 Java 的 EXISTS + JOIN 等价
         List<long> matchedSpuIds = [];
         if (query.SupplierId is > 0)
         {
-            IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
+            IQueryable<Spu> spus = _context.Spu;
             matchedSpuIds = await spus
                 .Where(x => x.SupplierId == query.SupplierId!.Value)
                 .Select(x => x.Id)
@@ -122,7 +105,7 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     /// <inheritdoc />
     public async Task<List<InventoryOrderItemDto>> GetItemListAsync(long inventoryOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<InventoryOrderItem> items = await _inventoryOrderItemRepository.GetQueryableAsync();
+        IQueryable<InventoryOrderItem> items = _context.InventoryOrderItem;
 
         return await (await BuildItemQueryAsync(items.Where(x => x.InventoryOrderId == inventoryOrderId)))
             .ProjectToType<InventoryOrderItemDto>()
@@ -143,7 +126,7 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
 
         List<long> ids = list.Select(x => x.Id).ToList();
 
-        IQueryable<InventoryOrderItem> items = (await _inventoryOrderItemRepository.GetQueryableAsync())
+        IQueryable<InventoryOrderItem> items = _context.InventoryOrderItem
             .Where(x => x.InventoryOrderId.HasValue && ids.Contains(x.InventoryOrderId.Value));
 
         List<InventoryOrderItemDto> itemList = await (await BuildItemQueryAsync(items))
@@ -184,9 +167,9 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     /// <returns>连接后的查询</returns>
     private async Task<IQueryable<InventoryOrderItemJoinShape>> BuildItemQueryAsync(IQueryable<InventoryOrderItem> queryable)
     {
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
 
         return from item in queryable
                join spu in spus on item.SpuId equals spu.Id into spuGroup

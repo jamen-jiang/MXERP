@@ -8,6 +8,7 @@ using MXERP.Domain.RetailOrderWorkSteps;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.ExternalRetailOrderTrackings;
 
@@ -23,35 +24,20 @@ namespace MXERP.Infrastructure.ExternalRetailOrderTrackings;
 [ScopedService]
 public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrderTrackingQueryService
 {
-    private readonly IReadOnlyRepository<ExternalRetailOrderTracking> _trackingRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<RetailOrderWorkStep> _workStepRepository;
-    private readonly IReadOnlyRepository<Employee> _employeeRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="trackingRepository">跟踪仓储</param>
-    /// <param name="departmentRepository">部门仓储</param>
-    /// <param name="workStepRepository">工序仓储</param>
-    /// <param name="employeeRepository">员工仓储</param>
-    public ExternalRetailOrderTrackingQueryService(
-        IReadOnlyRepository<ExternalRetailOrderTracking> trackingRepository,
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<RetailOrderWorkStep> workStepRepository,
-        IReadOnlyRepository<Employee> employeeRepository)
+    public ExternalRetailOrderTrackingQueryService(MXERPReadOnlyDbContext context)
     {
-        _trackingRepository = trackingRepository;
-        _departmentRepository = departmentRepository;
-        _workStepRepository = workStepRepository;
-        _employeeRepository = employeeRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<ExternalRetailOrderTrackingDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalRetailOrderTracking> queryable = await _trackingRepository.GetQueryableAsync();
-        IQueryable<ExternalRetailOrderTrackingJoinShape> projected = await ProjectAsync(queryable.Where(x => x.Id == id), cancellationToken);
+        IQueryable<ExternalRetailOrderTrackingJoinShape> projected = await ProjectAsync(_context.ExternalRetailOrderTracking.Where(x => x.Id == id), cancellationToken);
         return await projected
             .ProjectToType<ExternalRetailOrderTrackingDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -60,7 +46,7 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalRetailOrderTrackingDto>> GetPageAsync(GetPageExternalRetailOrderTrackingsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalRetailOrderTracking> queryable = await _trackingRepository.GetQueryableAsync();
+        IQueryable<ExternalRetailOrderTracking> queryable = _context.ExternalRetailOrderTracking;
 
         queryable = queryable
             .WhereIf(!query.ExternalRetailOrderNumber.IsNullOrWhiteSpace(), x => x.ExternalRetailOrderNumber.Contains(query.ExternalRetailOrderNumber!))
@@ -87,12 +73,10 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     /// <inheritdoc />
     public async Task<List<ExternalRetailOrderTrackingDto>> GetLastDateListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalRetailOrderTracking> queryable = await _trackingRepository.GetQueryableAsync();
-
         // 每个订单号只取创建时间最新的一条: 排除"存在同订单号且创建时间更晚"的记录,
         // 等价 Java 的 ROW_NUMBER() OVER (PARTITION BY ExternalRetailOrderNumber ORDER BY CreatedOn DESC) = 1
-        IQueryable<ExternalRetailOrderTracking> latest = queryable.Where(x =>
-            !queryable.Any(y => y.ExternalRetailOrderNumber == x.ExternalRetailOrderNumber && y.CreationTime > x.CreationTime));
+        IQueryable<ExternalRetailOrderTracking> latest = _context.ExternalRetailOrderTracking.Where(x =>
+            !_context.ExternalRetailOrderTracking.Any(y => y.ExternalRetailOrderNumber == x.ExternalRetailOrderNumber && y.CreationTime > x.CreationTime));
 
         IQueryable<ExternalRetailOrderTrackingJoinShape> projected = await ProjectAsync(latest, cancellationToken);
         return await projected
@@ -106,9 +90,9 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     /// </summary>
     private async Task<IQueryable<ExternalRetailOrderTrackingJoinShape>> ProjectAsync(IQueryable<ExternalRetailOrderTracking> queryable, CancellationToken cancellationToken)
     {
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<RetailOrderWorkStep> workSteps = await _workStepRepository.GetQueryableAsync();
-        IQueryable<Employee> employees = await _employeeRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<RetailOrderWorkStep> workSteps = _context.RetailOrderWorkStep;
+        IQueryable<Employee> employees = _context.Employee;
 
         return from tracking in queryable
                join outDepartment in departments on tracking.OutDepartmentId equals outDepartment.Id into outDepartments

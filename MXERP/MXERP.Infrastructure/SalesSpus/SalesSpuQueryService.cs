@@ -16,6 +16,7 @@ using Snow.Domain.Repositories;
 using Snow.EntityFrameworkCore;
 using CompanyEntity = MXERP.Domain.Companies.Company;
 using CurrencyEntity = MXERP.Domain.Currencies.Currency;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SalesSpus;
 
@@ -27,59 +28,19 @@ namespace MXERP.Infrastructure.SalesSpus;
 [ScopedService]
 public sealed class SalesSpuQueryService : ISalesSpuQueryService
 {
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<CompanyEntity> _companyRepository;
-    private readonly IReadOnlyRepository<CurrencyEntity> _currencyRepository;
-    private readonly IReadOnlyRepository<SalesSpuAssignItem> _assignItemRepository;
-    private readonly IReadOnlyRepository<SalesSpuWorkStep> _workStepLinkRepository;
-    private readonly IReadOnlyRepository<SalesSpuRouting> _routingLinkRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<WorkStep> _workStepRepository;
-    private readonly IReadOnlyRepository<Routing> _routingRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAttachmentQueryService _attachmentQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="currencyRepository">币种仓储</param>
-    /// <param name="assignItemRepository">分配项仓储</param>
-    /// <param name="workStepLinkRepository">销售产品工序关联仓储</param>
-    /// <param name="routingLinkRepository">销售产品路线关联仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="workStepRepository">工序仓储</param>
-    /// <param name="routingRepository">工艺路线仓储</param>
     /// <param name="attachmentQueryService">附件查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public SalesSpuQueryService(
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<CompanyEntity> companyRepository,
-        IReadOnlyRepository<CurrencyEntity> currencyRepository,
-        IReadOnlyRepository<SalesSpuAssignItem> assignItemRepository,
-        IReadOnlyRepository<SalesSpuWorkStep> workStepLinkRepository,
-        IReadOnlyRepository<SalesSpuRouting> routingLinkRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<WorkStep> workStepRepository,
-        IReadOnlyRepository<Routing> routingRepository,
+        MXERPReadOnlyDbContext context,
         IAttachmentQueryService attachmentQueryService)
     {
-        _salesSpuRepository = salesSpuRepository;
-        _companyRepository = companyRepository;
-        _currencyRepository = currencyRepository;
-        _assignItemRepository = assignItemRepository;
-        _workStepLinkRepository = workStepLinkRepository;
-        _routingLinkRepository = routingLinkRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _workStepRepository = workStepRepository;
-        _routingRepository = routingRepository;
+        _context = context;
         _attachmentQueryService = attachmentQueryService;
     }
 
@@ -135,14 +96,14 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         if (query.SpuId.HasValue && query.SpuId.Value > 0)
         {
             long spuId = query.SpuId.Value;
-            IQueryable<SalesSpuAssignItem> assignItems = await _assignItemRepository.GetQueryableAsync();
+            IQueryable<SalesSpuAssignItem> assignItems = _context.SalesSpuAssignItem;
             filtered = filtered.Where(x => assignItems.Any(a => a.SalesSpuId == x.SalesSpu.Id && a.SpuId == spuId));
         }
 
         if (query.WarehouseId.HasValue && query.WarehouseId.Value > 0)
         {
             long warehouseId = query.WarehouseId.Value;
-            IQueryable<SalesSpuAssignItem> assignItems = await _assignItemRepository.GetQueryableAsync();
+            IQueryable<SalesSpuAssignItem> assignItems = _context.SalesSpuAssignItem;
             filtered = filtered.Where(x => assignItems.Any(a => a.SalesSpuId == x.SalesSpu.Id && a.WarehouseId == warehouseId));
         }
 
@@ -195,7 +156,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     /// <inheritdoc />
     public async Task<List<ComboBoxItemDto>> GetComboBoxItemsAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<SalesSpu> salesSpus = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
 
         return await salesSpus
             .Select(x => x.Code)
@@ -214,9 +175,9 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         }
 
         IQueryable<SalesSpuJoinShape> queryable = await BuildJoinQueryAsync(cancellationToken);
-        IQueryable<SalesSpuAssignItem> assignItems = await _assignItemRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<SalesSpuAssignItem> assignItems = _context.SalesSpuAssignItem;
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
 
         List<long> idList = [.. ids];
 
@@ -279,9 +240,9 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        IQueryable<SalesSpu> salesSpus = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CompanyEntity> companies = await _companyRepository.GetQueryableAsync();
-        IQueryable<CurrencyEntity> currencies = await _currencyRepository.GetQueryableAsync();
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
+        IQueryable<CompanyEntity> companies = _context.Company;
+        IQueryable<CurrencyEntity> currencies = _context.Currency;
 
         return from salesSpu in salesSpus
                join company in companies on salesSpu.CompanyId equals company.Id into companyJoin
@@ -310,10 +271,10 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
 
         List<long> salesSpuIds = [.. dtos.Select(x => x.Id).Distinct()];
 
-        IQueryable<SalesSpuAssignItem> assignItems = await _assignItemRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Supplier> suppliers = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouses = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<SalesSpuAssignItem> assignItems = _context.SalesSpuAssignItem;
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Supplier> suppliers = _context.Supplier;
+        IQueryable<Warehouse> warehouses = _context.Warehouse;
 
         List<SalesSpuAssignItemDto> assignItemDtos = await (from assignItem in assignItems
                                                             join spu in spus on assignItem.SpuId equals spu.Id into spuJoin
@@ -368,8 +329,8 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         }
 
         List<long> idList = [.. salesSpuIds];
-        IQueryable<SalesSpuWorkStep> links = await _workStepLinkRepository.GetQueryableAsync();
-        IQueryable<WorkStep> workSteps = await _workStepRepository.GetQueryableAsync();
+        IQueryable<SalesSpuWorkStep> links = _context.SalesSpuWorkStep;
+        IQueryable<WorkStep> workSteps = _context.WorkStep;
 
         List<SalesSpuWorkStepDto> rows = await (from link in links
                                                 join workStep in workSteps on link.WorkStepId equals workStep.Id into workStepJoin
@@ -406,9 +367,9 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         }
 
         List<long> idList = [.. salesSpuIds];
-        IQueryable<SalesSpuRouting> links = await _routingLinkRepository.GetQueryableAsync();
-        IQueryable<Spu> spus = await _spuRepository.GetQueryableAsync();
-        IQueryable<Routing> routings = await _routingRepository.GetQueryableAsync();
+        IQueryable<SalesSpuRouting> links = _context.SalesSpuRouting;
+        IQueryable<Spu> spus = _context.Spu;
+        IQueryable<Routing> routings = _context.Routing;
 
         List<SalesSpuRoutingDto> rows = await (from link in links
                                                join spu in spus on link.SpuId equals spu.Id into spuJoin

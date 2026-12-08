@@ -5,6 +5,7 @@ using MXERP.Domain.Positions;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Positions;
 
@@ -20,23 +21,21 @@ namespace MXERP.Infrastructure.Positions;
 [ScopedService]
 public class PositionQueryService : IPositionQueryService
 {
-    private readonly IReadOnlyRepository<Position> _positionRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="positionRepository">仓位只读仓储</param>
-    public PositionQueryService(IReadOnlyRepository<Position> positionRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public PositionQueryService(MXERPReadOnlyDbContext context)
     {
-        _positionRepository = positionRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PositionDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Position> queryable = await _positionRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Position
             .Where(x => x.Id == id)
             .ProjectToType<PositionDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -48,9 +47,7 @@ public class PositionQueryService : IPositionQueryService
     /// </remarks>
     public async Task<List<PositionDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Position> queryable = await _positionRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Position
             .ProjectToType<PositionDto>()
             .ToListAsync(cancellationToken);
     }
@@ -58,7 +55,7 @@ public class PositionQueryService : IPositionQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<PositionDto>> GetPageAsync(GetPagePositionsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Position> queryable = await _positionRepository.GetQueryableAsync();
+        IQueryable<Position> queryable = _context.Position;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

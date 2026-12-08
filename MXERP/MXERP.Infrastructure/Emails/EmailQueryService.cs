@@ -5,6 +5,7 @@ using MXERP.Domain.Emails;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Emails;
 
@@ -16,24 +17,20 @@ namespace MXERP.Infrastructure.Emails;
 [ScopedService]
 public class EmailQueryService : IEmailQueryService
 {
-    private readonly IReadOnlyRepository<Email> _emailRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="emailRepository">邮件只读仓储</param>
-    public EmailQueryService(
-        IReadOnlyRepository<Email> emailRepository)
+    public EmailQueryService(MXERPReadOnlyDbContext context)
     {
-        _emailRepository = emailRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<EmailDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Email> queryable = await _emailRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Email
             .Where(x => x.Id == id)
             .ProjectToType<EmailDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -42,7 +39,7 @@ public class EmailQueryService : IEmailQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<EmailDto>> GetPageAsync(GetPageEmailsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Email> queryable = await _emailRepository.GetQueryableAsync();
+        IQueryable<Email> queryable = _context.Email;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

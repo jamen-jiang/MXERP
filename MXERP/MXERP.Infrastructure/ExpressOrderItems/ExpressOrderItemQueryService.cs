@@ -5,6 +5,7 @@ using MXERP.Domain.ExpressOrders;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.ExpressOrderItems;
 
@@ -19,27 +20,21 @@ namespace MXERP.Infrastructure.ExpressOrderItems;
 [ScopedService]
 public class ExpressOrderItemQueryService : IExpressOrderItemQueryService
 {
-    private readonly IReadOnlyRepository<ExpressOrderItem> _itemRepository;
-    private readonly IReadOnlyRepository<ExpressOrder> _orderRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="itemRepository">快递单项仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="orderRepository">快递单仓储: 只用于补快递单号/客户代码与审计字段</param>
-    public ExpressOrderItemQueryService(
-        IReadOnlyRepository<ExpressOrderItem> itemRepository,
-        IReadOnlyRepository<ExpressOrder> orderRepository)
+    public ExpressOrderItemQueryService(MXERPReadOnlyDbContext context)
     {
-        _itemRepository = itemRepository;
-        _orderRepository = orderRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<ExpressOrderItemDto>> GetPageAsync(GetPageExpressOrderItemsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExpressOrderItem> items = await _itemRepository.GetQueryableAsync();
-        IQueryable<ExpressOrder> orders = await _orderRepository.GetQueryableAsync();
+        IQueryable<ExpressOrderItem> items = _context.ExpressOrderItem;
+        IQueryable<ExpressOrder> orders = _context.ExpressOrder;
 
         // 过滤条件与 Java 侧 Mapper 一一对应 —— number/customerCode 走快递单, 其余走快递单项
         IQueryable<ExpressOrderItemJoinShape> queryable = BuildQuery(items, orders)

@@ -5,6 +5,7 @@ using MXERP.Domain.Stores;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.EndProductRequisitions;
 
@@ -12,22 +13,17 @@ namespace MXERP.Infrastructure.EndProductRequisitions;
 [ScopedService]
 public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQueryService
 {
-    private readonly IReadOnlyRepository<EndProductRequisition> _requisitions;
-    private readonly IReadOnlyRepository<Store> _stores;
+    private readonly MXERPReadOnlyDbContext _context;
 
-    public EndProductRequisitionQueryService(
-        IReadOnlyRepository<EndProductRequisition> requisitions,
-        IReadOnlyRepository<Store> stores)
+    public EndProductRequisitionQueryService(MXERPReadOnlyDbContext context)
     {
-        _requisitions = requisitions;
-        _stores = stores;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<EndProductRequisitionDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<EndProductRequisition> queryable = await _requisitions.GetQueryableAsync();
-        EndProductRequisition? model = await queryable
+        EndProductRequisition? model = await _context.EndProductRequisition
             .Include(x => x.EndProductRequisitionItems)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
@@ -45,7 +41,7 @@ public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQu
         GetPageEndProductRequisitionsQuery query,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<EndProductRequisition> queryable = await _requisitions.GetQueryableAsync();
+        IQueryable<EndProductRequisition> queryable = _context.EndProductRequisition;
 
         if (!string.IsNullOrWhiteSpace(query.Number))
         {
@@ -124,8 +120,7 @@ public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQu
             return [];
         }
 
-        IQueryable<Store> queryable = await _stores.GetQueryableAsync();
-        return (await queryable.Where(x => storeIds.Contains(x.Id)).ToListAsync(cancellationToken)).ToDictionary(x => x.Id);
+        return (await _context.Store.Where(x => storeIds.Contains(x.Id)).ToListAsync(cancellationToken)).ToDictionary(x => x.Id);
     }
 
     private static EndProductRequisitionDto Map(EndProductRequisition model, Store? store)

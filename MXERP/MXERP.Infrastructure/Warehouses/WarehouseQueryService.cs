@@ -5,6 +5,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Warehouses;
 
@@ -16,24 +17,21 @@ namespace MXERP.Infrastructure.Warehouses;
 [ScopedService]
 public class WarehouseQueryService : IWarehouseQueryService
 {
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="warehouseRepository">仓库仓储: 查询侧只依赖只读契约</param>
-    public WarehouseQueryService(
-        IReadOnlyRepository<Warehouse> warehouseRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public WarehouseQueryService(MXERPReadOnlyDbContext context)
     {
-        _warehouseRepository = warehouseRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<WarehouseDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Warehouse> queryable = await _warehouseRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Warehouse
             .Where(x => x.Id == id)
             .ProjectToType<WarehouseDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -45,9 +43,7 @@ public class WarehouseQueryService : IWarehouseQueryService
     /// </remarks>
     public async Task<List<WarehouseDto>> GetListAsync(GetWarehousesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Warehouse> queryable = await _warehouseRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Warehouse
             .ProjectToType<WarehouseDto>()
             .ToListAsync(cancellationToken);
     }
@@ -55,7 +51,7 @@ public class WarehouseQueryService : IWarehouseQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<WarehouseDto>> GetPageAsync(GetPageWarehousesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Warehouse> queryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<Warehouse> queryable = _context.Warehouse;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

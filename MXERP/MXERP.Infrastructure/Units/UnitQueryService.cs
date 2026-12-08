@@ -5,6 +5,7 @@ using MXERP.Domain.Units;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Units;
 
@@ -19,23 +20,21 @@ namespace MXERP.Infrastructure.Units;
 [ScopedService]
 public class UnitQueryService : IUnitQueryService
 {
-    private readonly IReadOnlyRepository<Unit> _unitRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="unitRepository">单位仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public UnitQueryService(IReadOnlyRepository<Unit> unitRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public UnitQueryService(MXERPReadOnlyDbContext context)
     {
-        _unitRepository = unitRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<UnitDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Unit> queryable = await _unitRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Unit
             .Where(x => x.Id == id)
             .ProjectToType<UnitDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -47,9 +46,7 @@ public class UnitQueryService : IUnitQueryService
     /// </remarks>
     public async Task<List<UnitDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Unit> queryable = await _unitRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Unit
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<UnitDto>()
             .ToListAsync(cancellationToken);
@@ -58,7 +55,7 @@ public class UnitQueryService : IUnitQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<UnitDto>> GetPageAsync(GetPageUnitsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Unit> queryable = await _unitRepository.GetQueryableAsync();
+        IQueryable<Unit> queryable = _context.Unit;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

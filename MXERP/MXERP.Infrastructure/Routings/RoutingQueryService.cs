@@ -8,6 +8,7 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using RoutingStepEntity = MXERP.Domain.Routings.RoutingStep;
 using WorkStepEntity = MXERP.Domain.WorkSteps.WorkStep;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Routings;
 
@@ -22,34 +23,20 @@ namespace MXERP.Infrastructure.Routings;
 [ScopedService]
 public sealed class RoutingQueryService : IRoutingQueryService
 {
-    private readonly IReadOnlyRepository<Routing> _routingRepository;
-    private readonly IReadOnlyRepository<RoutingStepEntity> _routingStepRepository;
-    private readonly IReadOnlyRepository<WorkStepEntity> _workStepRepository;
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="routingRepository">路线只读仓储</param>
-    /// <param name="routingStepRepository">路线工序行只读仓储</param>
-    /// <param name="workStepRepository">工序只读仓储</param>
-    /// <param name="departmentRepository">部门只读仓储</param>
-    public RoutingQueryService(
-        IReadOnlyRepository<Routing> routingRepository,
-        IReadOnlyRepository<RoutingStepEntity> routingStepRepository,
-        IReadOnlyRepository<WorkStepEntity> workStepRepository,
-        IReadOnlyRepository<Department> departmentRepository)
+    public RoutingQueryService(MXERPReadOnlyDbContext context)
     {
-        _routingRepository = routingRepository;
-        _routingStepRepository = routingStepRepository;
-        _workStepRepository = workStepRepository;
-        _departmentRepository = departmentRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<RoutingDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        Routing? model = await (await _routingRepository.GetQueryableAsync())
+        Routing? model = await _context.Routing
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
@@ -67,7 +54,7 @@ public sealed class RoutingQueryService : IRoutingQueryService
     /// <inheritdoc />
     public async Task<List<RoutingDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        List<RoutingDto> list = await (await _routingRepository.GetQueryableAsync())
+        List<RoutingDto> list = await _context.Routing
             .AsNoTracking()
             .Where(x => !x.Disabled)
             .OrderBy(x => x.Code)
@@ -84,7 +71,7 @@ public sealed class RoutingQueryService : IRoutingQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<Routing> queryable = (await _routingRepository.GetQueryableAsync())
+        IQueryable<Routing> queryable = _context.Routing
             .WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Code.Contains(query.Code!))
             .WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Name.Contains(query.Name!))
             .WhereIf(query.Disabled.HasValue, x => x.Disabled == query.Disabled!.Value);
@@ -154,9 +141,9 @@ public sealed class RoutingQueryService : IRoutingQueryService
     /// <returns>中间形状查询</returns>
     private async Task<IQueryable<RoutingStepJoinShape>> BuildStepJoinQueryAsync()
     {
-        IQueryable<RoutingStepEntity> steps = await _routingStepRepository.GetQueryableAsync();
-        IQueryable<WorkStepEntity> workSteps = await _workStepRepository.GetQueryableAsync();
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
+        IQueryable<RoutingStepEntity> steps = _context.RoutingStep;
+        IQueryable<WorkStepEntity> workSteps = _context.WorkStep;
+        IQueryable<Department> departments = _context.Department;
 
         return from step in steps
                join workStep in workSteps on step.WorkStepId equals workStep.Id into workStepJoined

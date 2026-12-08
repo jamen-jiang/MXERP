@@ -7,6 +7,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using CurrencyEntity = MXERP.Domain.Currencies.Currency;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Companies;
 
@@ -20,33 +21,22 @@ namespace MXERP.Infrastructure.Companies;
 [ScopedService]
 public class CompanyQueryService : ICompanyQueryService
 {
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<CompanyContact> _companyContactRepository;
-    private readonly IReadOnlyRepository<CurrencyEntity> _currencyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyRepository">公司仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="companyContactRepository">公司联系人仓储</param>
-    /// <param name="currencyRepository">币种仓储: 只用于补币种代码</param>
-    public CompanyQueryService(
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<CompanyContact> companyContactRepository,
-        IReadOnlyRepository<CurrencyEntity> currencyRepository)
+    public CompanyQueryService(MXERPReadOnlyDbContext context)
     {
-        _companyRepository = companyRepository;
-        _companyContactRepository = companyContactRepository;
-        _currencyRepository = currencyRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<CompanyDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Company> queryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<CurrencyEntity> currencies = await _currencyRepository.GetQueryableAsync();
+        IQueryable<CurrencyEntity> currencies = _context.Currency;
 
-        CompanyDto? dto = await BuildQuery(queryable.Where(x => x.Id == id), currencies)
+        CompanyDto? dto = await BuildQuery(_context.Company.Where(x => x.Id == id), currencies)
             .ProjectToType<CompanyDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -65,10 +55,9 @@ public class CompanyQueryService : ICompanyQueryService
     /// </remarks>
     public async Task<List<CompanyDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Company> queryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<CurrencyEntity> currencies = await _currencyRepository.GetQueryableAsync();
+        IQueryable<CurrencyEntity> currencies = _context.Currency;
 
-        List<CompanyDto> list = await BuildQuery(queryable, currencies)
+        List<CompanyDto> list = await BuildQuery(_context.Company, currencies)
             .OrderBy(x => x.Company.Sort == null)
             .ThenBy(x => x.Company.Sort)
             .ThenByDescending(x => x.Company.CreationTime)
@@ -82,8 +71,8 @@ public class CompanyQueryService : ICompanyQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CompanyDto>> GetPageAsync(GetPageCompaniesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Company> queryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<CurrencyEntity> currencies = await _currencyRepository.GetQueryableAsync();
+        IQueryable<Company> queryable = _context.Company;
+        IQueryable<CurrencyEntity> currencies = _context.Currency;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
@@ -160,9 +149,7 @@ public class CompanyQueryService : ICompanyQueryService
             return new List<CompanyContactDto>();
         }
 
-        IQueryable<CompanyContact> queryable = await _companyContactRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.CompanyContact
             .Where(x => x.CompanyId.HasValue && companyIds.Contains(x.CompanyId!.Value))
             .OrderBy(x => x.Id)
             .ProjectToType<CompanyContactDto>()

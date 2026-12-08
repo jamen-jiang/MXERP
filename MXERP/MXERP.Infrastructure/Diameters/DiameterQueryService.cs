@@ -5,6 +5,7 @@ using MXERP.Domain.Diameters;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Diameters;
 
@@ -18,23 +19,20 @@ namespace MXERP.Infrastructure.Diameters;
 [ScopedService]
 public class DiameterQueryService : IDiameterQueryService
 {
-    private readonly IReadOnlyRepository<Diameter> _diameterRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="diameterRepository">直径只读仓储</param>
-    public DiameterQueryService(IReadOnlyRepository<Diameter> diameterRepository)
+    public DiameterQueryService(MXERPReadOnlyDbContext context)
     {
-        _diameterRepository = diameterRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<DiameterDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Diameter> queryable = await _diameterRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Diameter
             .Where(x => x.Id == id)
             .ProjectToType<DiameterDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -43,9 +41,7 @@ public class DiameterQueryService : IDiameterQueryService
     /// <inheritdoc />
     public async Task<List<DiameterDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Diameter> queryable = await _diameterRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Diameter
             .OrderBy(x => x.Size)
             .ProjectToType<DiameterDto>()
             .ToListAsync(cancellationToken);
@@ -54,7 +50,7 @@ public class DiameterQueryService : IDiameterQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<DiameterDto>> GetPageAsync(GetPageDiametersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Diameter> queryable = await _diameterRepository.GetQueryableAsync();
+        IQueryable<Diameter> queryable = _context.Diameter;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

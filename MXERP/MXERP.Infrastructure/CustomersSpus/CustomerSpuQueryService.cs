@@ -10,6 +10,7 @@ using MXERP.Domain.SalesSpus;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.CustomersSpus;
 
@@ -23,31 +24,19 @@ namespace MXERP.Infrastructure.CustomersSpus;
 [ScopedService]
 public class CustomerSpuQueryService : ICustomerSpuQueryService
 {
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAttachmentQueryService _attachmentQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="customerSpuRepository">客人产品只读仓储</param>
-    /// <param name="salesSpuRepository">销售产品只读仓储: 带出销售产品代码/名称与所属公司</param>
-    /// <param name="companyRepository">公司只读仓储: 带出公司代码/名称</param>
-    /// <param name="brandRepository">品牌只读仓储: 带出品牌代码/名称</param>
     /// <param name="attachmentQueryService">附件查询服务: 回填附件Id集合</param>
+    /// <param name="context">只读数据库上下文</param>
     public CustomerSpuQueryService(
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<Brand> brandRepository,
+        MXERPReadOnlyDbContext context,
         IAttachmentQueryService attachmentQueryService)
     {
-        _customerSpuRepository = customerSpuRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _companyRepository = companyRepository;
-        _brandRepository = brandRepository;
+        _context = context;
         _attachmentQueryService = attachmentQueryService;
     }
 
@@ -116,10 +105,10 @@ public class CustomerSpuQueryService : ICustomerSpuQueryService
     /// <returns>连接后的查询</returns>
     private async Task<IQueryable<CustomerSpuJoinShape>> BuildJoinQueryAsync()
     {
-        IQueryable<CustomerSpu> customerSpus = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpus = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
-        IQueryable<Brand> brands = await _brandRepository.GetQueryableAsync();
+        IQueryable<CustomerSpu> customerSpus = _context.CustomerSpu;
+        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
+        IQueryable<Company> companies = _context.Company;
+        IQueryable<Brand> brands = _context.Brand;
 
         return from customerSpu in customerSpus
                join salesSpu in salesSpus on customerSpu.SalesSpuId equals salesSpu.Id into salesSpuJoin

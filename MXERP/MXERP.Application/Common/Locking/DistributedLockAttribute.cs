@@ -15,7 +15,7 @@ namespace MXERP.Application.Common.Locking;
 /// <para>可以标在方法上, 也可以标在类/接口上(标在类或接口上等于给它的所有方法加锁)。</para>
 /// </summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class | AttributeTargets.Interface, AllowMultiple = false, Inherited = true)]
-public sealed class DistributedLockAttribute : Attribute
+public sealed class DistributedLockAttribute : System.Attribute
 {
     /// <summary>
     /// 构造

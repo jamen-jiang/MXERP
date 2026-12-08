@@ -61,13 +61,17 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
 
     private readonly ILeaveWarehouseOrderQueryService _queryService;
 
+    private readonly ExcelReportRenderer _excelReportRenderer;
+
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出仓单查询服务</param>
-    public ExportInvoiceBillExcelQueryHandler(ILeaveWarehouseOrderQueryService queryService)
+    /// <param name="excelReportRenderer">Excel 报表渲染器</param>
+    public ExportInvoiceBillExcelQueryHandler(ILeaveWarehouseOrderQueryService queryService, ExcelReportRenderer excelReportRenderer)
     {
         _queryService = queryService;
+        _excelReportRenderer = excelReportRenderer;
     }
 
     /// <summary>
@@ -99,7 +103,7 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
             using ZipPackage zipPackage = new();
             foreach (LeaveWarehouseOrderDto order in orders)
             {
-                byte[] content = ExcelReportRenderer.Render(TemplateName, order, RangeName, order.LeaveWarehouseOrderItems);
+                byte[] content = _excelReportRenderer.Render(TemplateName, order, RangeName, order.LeaveWarehouseOrderItems);
                 zipPackage.AddEntry(order.Number + ".xlsx", content);
             }
 

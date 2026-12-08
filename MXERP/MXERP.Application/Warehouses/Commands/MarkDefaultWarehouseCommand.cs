@@ -49,7 +49,7 @@ public sealed class MarkDefaultWarehouseCommandHandler : ICommandHandler<MarkDef
     [DistributedLock(EntityConst.Warehouse, "command.Id")]
     public async Task HandleAsync(MarkDefaultWarehouseCommand command, CancellationToken cancellationToken)
     {
-        MarkDefaultResult result = await _domainService.MarkDefaultAsync(command.Id, cancellationToken);
+        MXERP.Domain.Warehouses.MarkDefaultResult result = await _domainService.MarkDefaultAsync(command.Id, cancellationToken);
 
         if (result.OldDefault is not null)
         {

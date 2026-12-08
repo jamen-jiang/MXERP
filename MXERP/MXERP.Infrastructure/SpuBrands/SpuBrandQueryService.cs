@@ -4,6 +4,7 @@ using MXERP.Domain.SpuBrands;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SpuBrands;
 
@@ -13,22 +14,20 @@ namespace MXERP.Infrastructure.SpuBrands;
 [ScopedService]
 public sealed class SpuBrandQueryService : ISpuBrandQueryService
 {
-    private readonly IReadOnlyRepository<SpuBrand> _repository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="repository">品牌仓储</param>
-    public SpuBrandQueryService(IReadOnlyRepository<SpuBrand> repository)
+    public SpuBrandQueryService(MXERPReadOnlyDbContext context)
     {
-        _repository = repository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<SpuBrandDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<SpuBrand> queryable = await _repository.GetQueryableAsync();
-        return await queryable
+        return await _context.SpuBrand
             .AsNoTracking()
             .Where(x => x.Id == id)
             .Select(x => new SpuBrandDto
@@ -50,8 +49,7 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     /// <inheritdoc />
     public async Task<List<SpuBrandDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<SpuBrand> queryable = await _repository.GetQueryableAsync();
-        return await queryable
+        return await _context.SpuBrand
             .AsNoTracking()
             .OrderByDescending(x => x.CreationTime)
             .ThenByDescending(x => x.Id)
@@ -74,7 +72,7 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SpuBrandDto>> GetPageAsync(GetPageSpuBrandsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SpuBrand> queryable = await _repository.GetQueryableAsync();
+        IQueryable<SpuBrand> queryable = _context.SpuBrand;
         queryable = queryable.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(query.Code))

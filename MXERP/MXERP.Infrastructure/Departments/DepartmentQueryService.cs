@@ -5,6 +5,7 @@ using MXERP.Domain.Companies;
 using MXERP.Domain.Departments;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Departments;
 
@@ -20,27 +21,21 @@ namespace MXERP.Infrastructure.Departments;
 [ScopedService]
 public class DepartmentQueryService : IDepartmentQueryService
 {
-    private readonly IReadOnlyRepository<Department> _departmentRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="departmentRepository">部门仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="companyRepository">公司仓储: 只用于补公司代码/名称</param>
-    public DepartmentQueryService(
-        IReadOnlyRepository<Department> departmentRepository,
-        IReadOnlyRepository<Company> companyRepository)
+    public DepartmentQueryService(MXERPReadOnlyDbContext context)
     {
-        _departmentRepository = departmentRepository;
-        _companyRepository = companyRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<DepartmentDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<Company> companies = _context.Company;
 
         return await BuildQuery(departments, companies)
             .Where(x => x.Department.Id == id)
@@ -51,8 +46,8 @@ public class DepartmentQueryService : IDepartmentQueryService
     /// <inheritdoc />
     public async Task<List<DepartmentDto>> GetListAsync(GetDepartmentsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Department> departments = await _departmentRepository.GetQueryableAsync();
-        IQueryable<Company> companies = await _companyRepository.GetQueryableAsync();
+        IQueryable<Department> departments = _context.Department;
+        IQueryable<Company> companies = _context.Company;
 
         // 与 Java 侧 Mapper 的判断一致: 公司Id 大于 0 才过滤, 父Id 非空才过滤
         return await BuildQuery(departments, companies)

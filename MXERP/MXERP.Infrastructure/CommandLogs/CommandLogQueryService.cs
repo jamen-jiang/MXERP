@@ -6,6 +6,7 @@ using MXERP.Domain.OperationLogs;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.CommandLogs;
 
@@ -21,27 +22,21 @@ namespace MXERP.Infrastructure.CommandLogs;
 [ScopedService]
 public class CommandLogQueryService : ICommandLogQueryService
 {
-    private readonly IReadOnlyRepository<CommandLog> _commandLogRepository;
-    private readonly IReadOnlyRepository<OperationLog> _operationLogRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="commandLogRepository">命令日志仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="operationLogRepository">操作日志仓储: 只用于补接口模块/名称/地址</param>
-    public CommandLogQueryService(
-        IReadOnlyRepository<CommandLog> commandLogRepository,
-        IReadOnlyRepository<OperationLog> operationLogRepository)
+    public CommandLogQueryService(MXERPReadOnlyDbContext context)
     {
-        _commandLogRepository = commandLogRepository;
-        _operationLogRepository = operationLogRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<CommandLogDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<CommandLog> commandLogs = await _commandLogRepository.GetQueryableAsync();
-        IQueryable<OperationLog> operationLogs = await _operationLogRepository.GetQueryableAsync();
+        IQueryable<CommandLog> commandLogs = _context.CommandLog;
+        IQueryable<OperationLog> operationLogs = _context.OperationLog;
 
         return await BuildQuery(commandLogs, operationLogs)
             .Where(x => x.CommandLog.Id == id)
@@ -52,8 +47,8 @@ public class CommandLogQueryService : ICommandLogQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CommandLogDto>> GetPageAsync(GetPageCommandLogsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<CommandLog> commandLogs = await _commandLogRepository.GetQueryableAsync();
-        IQueryable<OperationLog> operationLogs = await _operationLogRepository.GetQueryableAsync();
+        IQueryable<CommandLog> commandLogs = _context.CommandLog;
+        IQueryable<OperationLog> operationLogs = _context.OperationLog;
 
         // 过滤条件与 Java 侧 Mapper 一一对应: traceId/isSuccess 等值, 文本模糊; apiModule/apiName 走 OperationLog 关联
         IQueryable<CommandLogPageShape> queryable = BuildPageQuery(commandLogs, operationLogs)

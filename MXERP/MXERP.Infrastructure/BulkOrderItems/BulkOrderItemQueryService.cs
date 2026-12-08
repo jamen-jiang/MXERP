@@ -17,6 +17,7 @@ using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.BulkOrderItems;
 
@@ -31,68 +32,15 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// </summary>
     private const double AssignEpsilon = 0.000000001;
 
-    private readonly IReadOnlyRepository<BulkOrderItem> _bulkOrderItemRepository;
-    private readonly IReadOnlyRepository<BulkOrder> _bulkOrderRepository;
-    private readonly IReadOnlyRepository<BulkOrderItemSalesSku> _bulkOrderItemSalesSkuRepository;
-    private readonly IReadOnlyRepository<Store> _storeRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<CustomerSpu> _customerSpuRepository;
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<Warehouse> _warehouseRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatchItem> _leaveStockBatchItemRepository;
-    private readonly IReadOnlyRepository<Attachment> _attachmentRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="bulkOrderItemRepository">批量订单项仓储</param>
-    /// <param name="bulkOrderRepository">批量订单仓储</param>
-    /// <param name="bulkOrderItemSalesSkuRepository">批量订单项销售Sku仓储</param>
-    /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="customerSpuRepository">客人产品仓储</param>
-    /// <param name="brandRepository">品牌仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="supplierRepository">供应商仓储</param>
-    /// <param name="warehouseRepository">仓库仓储</param>
-    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="leaveStockBatchItemRepository">出库批次项仓储</param>
-    /// <param name="attachmentRepository">附件仓储</param>
-    public BulkOrderItemQueryService(
-        IReadOnlyRepository<BulkOrderItem> bulkOrderItemRepository,
-        IReadOnlyRepository<BulkOrder> bulkOrderRepository,
-        IReadOnlyRepository<BulkOrderItemSalesSku> bulkOrderItemSalesSkuRepository,
-        IReadOnlyRepository<Store> storeRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<CustomerSpu> customerSpuRepository,
-        IReadOnlyRepository<Brand> brandRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<Warehouse> warehouseRepository,
-        IReadOnlyRepository<LeaveStockBatch> leaveStockBatchRepository,
-        IReadOnlyRepository<LeaveStockBatchItem> leaveStockBatchItemRepository,
-        IReadOnlyRepository<Attachment> attachmentRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public BulkOrderItemQueryService(MXERPReadOnlyDbContext context)
     {
-        _bulkOrderItemRepository = bulkOrderItemRepository;
-        _bulkOrderRepository = bulkOrderRepository;
-        _bulkOrderItemSalesSkuRepository = bulkOrderItemSalesSkuRepository;
-        _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _customerSpuRepository = customerSpuRepository;
-        _brandRepository = brandRepository;
-        _spuRepository = spuRepository;
-        _supplierRepository = supplierRepository;
-        _warehouseRepository = warehouseRepository;
-        _leaveStockBatchRepository = leaveStockBatchRepository;
-        _leaveStockBatchItemRepository = leaveStockBatchItemRepository;
-        _attachmentRepository = attachmentRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
@@ -108,7 +56,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// <inheritdoc />
     public async Task<List<BulkOrderItemSalesSkuInfoDto>> GetItemListByBulkOrderIdAsync(long bulkOrderId, CancellationToken cancellationToken = default)
     {
-        List<long> itemIds = await (await _bulkOrderItemRepository.GetQueryableAsync())
+        List<long> itemIds = await _context.BulkOrderItem
             .Where(x => x.BulkOrderId == bulkOrderId)
             .Select(x => x.Id)
             .ToListAsync(cancellationToken);
@@ -119,7 +67,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// <inheritdoc />
     public async Task<List<BulkOrderItemSalesSkuInfoDto>> GetItemListAsync(long bulkOrderItemId, CancellationToken cancellationToken = default)
     {
-        long? bulkOrderId = await (await _bulkOrderItemRepository.GetQueryableAsync())
+        long? bulkOrderId = await _context.BulkOrderItem
             .Where(x => x.Id == bulkOrderItemId)
             .Select(x => (long?)x.BulkOrderId)
             .FirstOrDefaultAsync(cancellationToken);
@@ -190,9 +138,9 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         }
 
         List<long> ids = itemIds.Distinct().ToList();
-        IQueryable<BulkOrderItemSalesSku> skuQueryable = await _bulkOrderItemSalesSkuRepository.GetQueryableAsync();
-        IQueryable<BulkOrderItem> itemQueryable = await _bulkOrderItemRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<BulkOrderItemSalesSku> skuQueryable = _context.BulkOrderItemSalesSku;
+        IQueryable<BulkOrderItem> itemQueryable = _context.BulkOrderItem;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
 
         List<BulkOrderItemSalesSkuShape> shapes = await (
             from salesSku in skuQueryable
@@ -221,16 +169,16 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// <returns>查询</returns>
     private async Task<IQueryable<BulkOrderItemViewShape>> BuildViewQueryableAsync(CancellationToken cancellationToken)
     {
-        IQueryable<BulkOrderItem> itemQueryable = await _bulkOrderItemRepository.GetQueryableAsync();
-        IQueryable<BulkOrder> bulkOrderQueryable = await _bulkOrderRepository.GetQueryableAsync();
-        IQueryable<Store> storeQueryable = await _storeRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<CustomerSpu> customerSpuQueryable = await _customerSpuRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<Brand> brandQueryable = await _brandRepository.GetQueryableAsync();
-        IQueryable<Supplier> supplierQueryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<Warehouse> warehouseQueryable = await _warehouseRepository.GetQueryableAsync();
+        IQueryable<BulkOrderItem> itemQueryable = _context.BulkOrderItem;
+        IQueryable<BulkOrder> bulkOrderQueryable = _context.BulkOrder;
+        IQueryable<Store> storeQueryable = _context.Store;
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Brand> brandQueryable = _context.Brand;
+        IQueryable<Supplier> supplierQueryable = _context.Supplier;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         return from item in itemQueryable
                join bulkOrder in bulkOrderQueryable on item.BulkOrderId equals bulkOrder.Id
@@ -414,9 +362,9 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         Dictionary<(long, long), double> itemPendingLookup = await BuildItemPendingLookupAsync(bulkOrderIds, cancellationToken);
 
-        IQueryable<BulkOrderItemSalesSku> skuQueryable = await _bulkOrderItemSalesSkuRepository.GetQueryableAsync();
-        IQueryable<BulkOrderItem> itemQueryable = await _bulkOrderItemRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<BulkOrderItemSalesSku> skuQueryable = _context.BulkOrderItemSalesSku;
+        IQueryable<BulkOrderItem> itemQueryable = _context.BulkOrderItem;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
 
         List<BulkOrderItemSalesSkuShape> skuShapes = await (
             from salesSku in skuQueryable
@@ -438,7 +386,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         List<BulkOrderItemSalesSkuInfoDto> skuList = skuShapes.Select(x => ToSalesSkuDto(x, skuPendingLookup.GetValueOrDefault(x.SalesSku.Id))).ToList();
         ILookup<long?, BulkOrderItemSalesSkuInfoDto> skuLookup = skuList.ToLookup(x => x.BulkOrderItemId);
 
-        IQueryable<Attachment> attachmentQueryable = await _attachmentRepository.GetQueryableAsync();
+        IQueryable<Attachment> attachmentQueryable = _context.Attachment;
         string ownerType = nameof(AttachmentOwnerTypeEnum.BulkOrderItem);
         List<Attachment> attachments = await attachmentQueryable
             .Where(x => x.OwnerType == ownerType && x.OwnerId != null && itemIds.Contains(x.OwnerId.Value))
@@ -514,8 +462,8 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             return [];
         }
 
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatchItem> itemQueryable = await _leaveStockBatchItemRepository.GetQueryableAsync();
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<LeaveStockBatchItem> itemQueryable = _context.LeaveStockBatchItem;
         string pendingStatus = nameof(LeaveStockBatchStatusEnum.Pending);
         string relationType = nameof(BusinessOrderTypeEnum.BulkOrder);
         List<long> ids = bulkOrderIds.Distinct().ToList();

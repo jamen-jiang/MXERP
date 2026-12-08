@@ -5,6 +5,7 @@ using MXERP.Domain.ExpressOrders;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.ExpressOrders;
 
@@ -19,21 +20,20 @@ namespace MXERP.Infrastructure.ExpressOrders;
 [ScopedService]
 public sealed class ExpressOrderQueryService : IExpressOrderQueryService
 {
-    private readonly IReadOnlyRepository<ExpressOrder> _orderRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="orderRepository">快递单仓储</param>
-    public ExpressOrderQueryService(IReadOnlyRepository<ExpressOrder> orderRepository)
+    public ExpressOrderQueryService(MXERPReadOnlyDbContext context)
     {
-        _orderRepository = orderRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<ExpressOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        ExpressOrder? model = await (await _orderRepository.GetQueryableAsync())
+        ExpressOrder? model = await _context.ExpressOrder
             .Include(x => x.ExpressOrderItems)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -44,7 +44,7 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     /// <inheritdoc />
     public async Task<ExpressOrderDto?> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        ExpressOrder? model = await (await _orderRepository.GetQueryableAsync())
+        ExpressOrder? model = await _context.ExpressOrder
             .Include(x => x.ExpressOrderItems)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
@@ -57,7 +57,7 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<ExpressOrder> queryable = (await _orderRepository.GetQueryableAsync())
+        IQueryable<ExpressOrder> queryable = _context.ExpressOrder
             .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!))
             .WhereIf(!string.IsNullOrWhiteSpace(query.CustomerCode), x => x.CustomerCode.Contains(query.CustomerCode!));
 
@@ -76,7 +76,7 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     /// <inheritdoc />
     public async Task<List<string>> GetNumbersByCustomerPONumberAsync(string customerPONumber, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExpressOrder> orders = await _orderRepository.GetQueryableAsync();
+        IQueryable<ExpressOrder> orders = _context.ExpressOrder;
         IQueryable<ExpressOrderItem> items = orders.SelectMany(x => x.ExpressOrderItems);
 
         return await (from order in orders

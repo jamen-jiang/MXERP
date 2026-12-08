@@ -13,6 +13,7 @@ using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
 using System.Globalization;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 
@@ -26,43 +27,19 @@ namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 [ScopedService]
 public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryService
 {
-    private readonly IReadOnlyRepository<LeaveWarehouseOrder> _leaveWarehouseOrderRepository;
-    private readonly IReadOnlyRepository<LeaveWarehouseOrderItem> _leaveWarehouseOrderItemRepository;
-    private readonly IReadOnlyRepository<LeaveStockBatch> _leaveStockBatchRepository;
-    private readonly IReadOnlyRepository<Spu> _spuRepository;
-    private readonly IReadOnlyRepository<SalesSpu> _salesSpuRepository;
-    private readonly IReadOnlyRepository<Company> _companyRepository;
-    private readonly IReadOnlyRepository<Currency> _currencyRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="leaveWarehouseOrderRepository">出仓单仓储</param>
-    /// <param name="leaveWarehouseOrderItemRepository">出仓单项仓储</param>
-    /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    /// <param name="spuRepository">产品仓储</param>
-    /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
-    /// <param name="currencyRepository">币种仓储</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public LeaveWarehouseOrderQueryService(
-        IReadOnlyRepository<LeaveWarehouseOrder> leaveWarehouseOrderRepository,
-        IReadOnlyRepository<LeaveWarehouseOrderItem> leaveWarehouseOrderItemRepository,
-        IReadOnlyRepository<LeaveStockBatch> leaveStockBatchRepository,
-        IReadOnlyRepository<Spu> spuRepository,
-        IReadOnlyRepository<SalesSpu> salesSpuRepository,
-        IReadOnlyRepository<Company> companyRepository,
-        IReadOnlyRepository<Currency> currencyRepository,
+        MXERPReadOnlyDbContext context,
         IAuditLogQueryService auditLogQueryService)
     {
-        _leaveWarehouseOrderRepository = leaveWarehouseOrderRepository;
-        _leaveWarehouseOrderItemRepository = leaveWarehouseOrderItemRepository;
-        _leaveStockBatchRepository = leaveStockBatchRepository;
-        _spuRepository = spuRepository;
-        _salesSpuRepository = salesSpuRepository;
-        _companyRepository = companyRepository;
-        _currencyRepository = currencyRepository;
+        _context = context;
         _auditLogQueryService = auditLogQueryService;
     }
 
@@ -74,8 +51,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>出仓单</returns>
     public async Task<LeaveWarehouseOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrder> queryable = await _leaveWarehouseOrderRepository.GetQueryableAsync();
-        LeaveWarehouseOrderDto? dto = await queryable
+        LeaveWarehouseOrderDto? dto = await _context.LeaveWarehouseOrder
             .Where(x => x.Id == id)
             .ProjectToType<LeaveWarehouseOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -100,8 +76,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         {
             return [];
         }
-        IQueryable<LeaveWarehouseOrder> queryable = await _leaveWarehouseOrderRepository.GetQueryableAsync();
-        List<LeaveWarehouseOrderDto> list = await queryable
+        List<LeaveWarehouseOrderDto> list = await _context.LeaveWarehouseOrder
             .Where(x => idList.Contains(x.Id))
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<LeaveWarehouseOrderDto>()
@@ -130,7 +105,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderDto>> GetPageAsync(GetPageLeaveWarehouseOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrder> queryable = await _leaveWarehouseOrderRepository.GetQueryableAsync();
+        IQueryable<LeaveWarehouseOrder> queryable = _context.LeaveWarehouseOrder;
 
         if (!string.IsNullOrWhiteSpace(query.ProductType))
         {
@@ -171,8 +146,8 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
             || !string.IsNullOrWhiteSpace(query.RelationCustomerOrderNumber)
             || !string.IsNullOrWhiteSpace(query.RelationCustomerPONumber))
         {
-            IQueryable<LeaveWarehouseOrderItem> itemQueryable = await _leaveWarehouseOrderItemRepository.GetQueryableAsync();
-            IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
+            IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
+            IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
 
             if (!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber))
             {
@@ -244,8 +219,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         }
         DateTime monthEnd = monthStart.AddMonths(1);
 
-        IQueryable<LeaveWarehouseOrder> queryable = await _leaveWarehouseOrderRepository.GetQueryableAsync();
-        List<LeaveWarehouseOrder> orders = await queryable
+        List<LeaveWarehouseOrder> orders = await _context.LeaveWarehouseOrder
             .Where(x => x.CompanyId == companyId && x.CreationTime >= monthStart && x.CreationTime < monthEnd)
             .ToListAsync(cancellationToken);
         if (orders.Count == 0)
@@ -253,7 +227,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
             return null;
         }
 
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companyQueryable = _context.Company;
         Company? company = await companyQueryable
             .Where(x => x.Id == companyId)
             .FirstOrDefaultAsync(cancellationToken);
@@ -271,11 +245,11 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         };
 
         List<long> orderIds = orders.Select(x => x.Id).ToList();
-        IQueryable<LeaveWarehouseOrderItem> itemQueryable = await _leaveWarehouseOrderItemRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<Currency> currencyQueryable = await _currencyRepository.GetQueryableAsync();
+        IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<Currency> currencyQueryable = _context.Currency;
 
         string currencyCode = string.Empty;
         if (company is not null)
@@ -290,7 +264,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
 
         List<StatementItemBillDto> statementItems = await (
             from item in itemQueryable
-            join order in queryable on item.LeaveWarehouseOrderId equals order.Id
+            join order in _context.LeaveWarehouseOrder on item.LeaveWarehouseOrderId equals order.Id
             where orderIds.Contains(order.Id)
             join batch in batchQueryable on item.LeaveStockBatchId equals batch.Id into batchGroup
             from batch in batchGroup.DefaultIfEmpty()
@@ -467,12 +441,12 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>查询对象</returns>
     private async Task<IQueryable<LeaveWarehouseOrderItemViewJoinShape>> BuildItemViewQueryableAsync()
     {
-        IQueryable<LeaveWarehouseOrderItem> itemQueryable = await _leaveWarehouseOrderItemRepository.GetQueryableAsync();
-        IQueryable<LeaveWarehouseOrder> orderQueryable = await _leaveWarehouseOrderRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
+        IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
+        IQueryable<LeaveWarehouseOrder> orderQueryable = _context.LeaveWarehouseOrder;
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
 
         return from item in itemQueryable
                join order in orderQueryable on item.LeaveWarehouseOrderId equals (long?)order.Id into orderGroup
@@ -517,7 +491,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
             .SelectMany(x => new[] { x.CompanyId, x.SendCompanyId, x.DeliveryCompanyId })
             .Distinct()
             .ToList();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
+        IQueryable<Company> companyQueryable = _context.Company;
         Dictionary<long, Company> companies = await companyQueryable
             .Where(x => companyIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, cancellationToken);
@@ -575,12 +549,12 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>查询对象</returns>
     private async Task<IQueryable<LeaveWarehouseOrderItemJoinShape>> BuildItemQueryableAsync(List<long> orderIds)
     {
-        IQueryable<LeaveWarehouseOrderItem> itemQueryable = await _leaveWarehouseOrderItemRepository.GetQueryableAsync();
-        IQueryable<LeaveStockBatch> batchQueryable = await _leaveStockBatchRepository.GetQueryableAsync();
-        IQueryable<Spu> spuQueryable = await _spuRepository.GetQueryableAsync();
-        IQueryable<SalesSpu> salesSpuQueryable = await _salesSpuRepository.GetQueryableAsync();
-        IQueryable<Company> companyQueryable = await _companyRepository.GetQueryableAsync();
-        IQueryable<Currency> currencyQueryable = await _currencyRepository.GetQueryableAsync();
+        IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
+        IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<Currency> currencyQueryable = _context.Currency;
 
         return from item in itemQueryable
                where item.LeaveWarehouseOrderId != null && orderIds.Contains(item.LeaveWarehouseOrderId.Value)

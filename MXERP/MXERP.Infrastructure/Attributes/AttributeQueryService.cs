@@ -6,6 +6,7 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Attributes;
 
@@ -22,24 +23,21 @@ namespace MXERP.Infrastructure.Attributes;
 [ScopedService]
 public class AttributeQueryService : IAttributeQueryService
 {
-    private readonly IReadOnlyRepository<AttributeEntity> _attributeRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="attributeRepository">属性仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public AttributeQueryService(
-        IReadOnlyRepository<AttributeEntity> attributeRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public AttributeQueryService(MXERPReadOnlyDbContext context)
     {
-        _attributeRepository = attributeRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<AttributeDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<AttributeEntity> queryable = await _attributeRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Attribute
             .Where(x => x.Id == id)
             .ProjectToType<AttributeDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -48,10 +46,8 @@ public class AttributeQueryService : IAttributeQueryService
     /// <inheritdoc />
     public async Task<List<AttributeDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<AttributeEntity> queryable = await _attributeRepository.GetQueryableAsync();
-
         // Java 的 getList 是 ORDER BY a.Sort
-        return await queryable
+        return await _context.Attribute
             .OrderBy(x => x.Sort)
             .ThenBy(x => x.Id)
             .ProjectToType<AttributeDto>()
@@ -61,7 +57,7 @@ public class AttributeQueryService : IAttributeQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<AttributeDto>> GetPageAsync(GetPageAttributesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<AttributeEntity> queryable = await _attributeRepository.GetQueryableAsync();
+        IQueryable<AttributeEntity> queryable = _context.Attribute;
 
         // productType / scope 精确, code / name 模糊(与 Java XML 一致)
         queryable = queryable

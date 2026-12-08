@@ -5,6 +5,7 @@ using MXERP.Domain.Roles;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Roles;
 
@@ -20,23 +21,20 @@ namespace MXERP.Infrastructure.Roles;
 [ScopedService]
 public class RoleQueryService : IRoleQueryService
 {
-    private readonly IReadOnlyRepository<Role> _roleRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="roleRepository">角色只读仓储</param>
-    public RoleQueryService(IReadOnlyRepository<Role> roleRepository)
+    public RoleQueryService(MXERPReadOnlyDbContext context)
     {
-        _roleRepository = roleRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<RoleDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Role> queryable = await _roleRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Role
             .Where(x => x.Id == id)
             .ProjectToType<RoleDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -48,9 +46,7 @@ public class RoleQueryService : IRoleQueryService
     /// </remarks>
     public async Task<List<RoleDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Role> queryable = await _roleRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Role
             .ProjectToType<RoleDto>()
             .ToListAsync(cancellationToken);
     }
@@ -58,7 +54,7 @@ public class RoleQueryService : IRoleQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<RoleDto>> GetPageAsync(GetPageRolesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Role> queryable = await _roleRepository.GetQueryableAsync();
+        IQueryable<Role> queryable = _context.Role;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable.WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));

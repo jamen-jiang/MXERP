@@ -5,6 +5,7 @@ using MXERP.Domain.Processes;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Processes;
 
@@ -16,23 +17,21 @@ namespace MXERP.Infrastructure.Processes;
 [ScopedService]
 public class ProcessQueryService : IProcessQueryService
 {
-    private readonly IReadOnlyRepository<Process> _processRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="processRepository">工序仓储: 查询侧只依赖只读契约</param>
-    public ProcessQueryService(IReadOnlyRepository<Process> processRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public ProcessQueryService(MXERPReadOnlyDbContext context)
     {
-        _processRepository = processRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<ProcessDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Process> queryable = await _processRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Process
             .Where(x => x.Id == id)
             .ProjectToType<ProcessDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -44,9 +43,7 @@ public class ProcessQueryService : IProcessQueryService
     /// </remarks>
     public async Task<List<ProcessDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Process> queryable = await _processRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Process
             .ProjectToType<ProcessDto>()
             .ToListAsync(cancellationToken);
     }
@@ -54,7 +51,7 @@ public class ProcessQueryService : IProcessQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<ProcessDto>> GetPageAsync(GetPageProcessesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Process> queryable = await _processRepository.GetQueryableAsync();
+        IQueryable<Process> queryable = _context.Process;
 
         // Java 侧 Type 是等值过滤, Code/Name 是 LIKE
         queryable = queryable

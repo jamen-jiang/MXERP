@@ -5,6 +5,7 @@ using MXERP.Domain.SystemLogs;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SystemLogs;
 
@@ -16,21 +17,20 @@ namespace MXERP.Infrastructure.SystemLogs;
 [ScopedService]
 public class SystemLogQueryService : ISystemLogQueryService
 {
-    private readonly IReadOnlyRepository<SystemLog> _systemLogRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="systemLogRepository">系统日志仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public SystemLogQueryService(IReadOnlyRepository<SystemLog> systemLogRepository)
+    public SystemLogQueryService(MXERPReadOnlyDbContext context)
     {
-        _systemLogRepository = systemLogRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<SystemLogDto>> GetPageAsync(GetPageSystemLogsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SystemLog> queryable = (await _systemLogRepository.GetQueryableAsync())
+        IQueryable<SystemLog> queryable = _context.SystemLog
             .WhereIf(!query.Level.IsNullOrWhiteSpace(), x => x.Level!.Contains(query.Level!))
             .WhereIf(query.TimeStampStart is not null, x => x.TimeStamp >= query.TimeStampStart!.Value)
             .WhereIf(query.TimeStampEnd is not null, x => x.TimeStamp <= query.TimeStampEnd!.Value);

@@ -7,6 +7,7 @@ using MXERP.Domain.TaxRates;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Suppliers;
 
@@ -20,29 +21,22 @@ namespace MXERP.Infrastructure.Suppliers;
 [ScopedService]
 public class SupplierQueryService : ISupplierQueryService
 {
-    private readonly IReadOnlyRepository<Supplier> _supplierRepository;
-    private readonly IReadOnlyRepository<TaxRate> _taxRateRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="supplierRepository">供应商仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    /// <param name="taxRateRepository">税率仓储: 只用于补税率代码/名称</param>
-    public SupplierQueryService(
-        IReadOnlyRepository<Supplier> supplierRepository,
-        IReadOnlyRepository<TaxRate> taxRateRepository)
+    public SupplierQueryService(MXERPReadOnlyDbContext context)
     {
-        _supplierRepository = supplierRepository;
-        _taxRateRepository = taxRateRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<SupplierDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Supplier> queryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<TaxRate> taxRates = await _taxRateRepository.GetQueryableAsync();
+        IQueryable<TaxRate> taxRates = _context.TaxRate;
 
-        return await BuildQuery(queryable.Where(x => x.Id == id), taxRates)
+        return await BuildQuery(_context.Supplier.Where(x => x.Id == id), taxRates)
             .ProjectToType<SupplierDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -53,10 +47,9 @@ public class SupplierQueryService : ISupplierQueryService
     /// </remarks>
     public async Task<List<SupplierDto>> GetListAsync(GetSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Supplier> queryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<TaxRate> taxRates = await _taxRateRepository.GetQueryableAsync();
+        IQueryable<TaxRate> taxRates = _context.TaxRate;
 
-        return await BuildQuery(queryable, taxRates)
+        return await BuildQuery(_context.Supplier, taxRates)
             .ProjectToType<SupplierDto>()
             .ToListAsync(cancellationToken);
     }
@@ -64,8 +57,8 @@ public class SupplierQueryService : ISupplierQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SupplierDto>> GetPageAsync(GetPageSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Supplier> queryable = await _supplierRepository.GetQueryableAsync();
-        IQueryable<TaxRate> taxRates = await _taxRateRepository.GetQueryableAsync();
+        IQueryable<Supplier> queryable = _context.Supplier;
+        IQueryable<TaxRate> taxRates = _context.TaxRate;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

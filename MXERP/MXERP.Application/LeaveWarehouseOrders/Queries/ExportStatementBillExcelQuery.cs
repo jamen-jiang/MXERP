@@ -61,13 +61,17 @@ public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportS
 
     private readonly ILeaveWarehouseOrderQueryService _queryService;
 
+    private readonly ExcelReportRenderer _excelReportRenderer;
+
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出仓单查询服务</param>
-    public ExportStatementBillExcelQueryHandler(ILeaveWarehouseOrderQueryService queryService)
+    /// <param name="excelReportRenderer">Excel 报表渲染器</param>
+    public ExportStatementBillExcelQueryHandler(ILeaveWarehouseOrderQueryService queryService, ExcelReportRenderer excelReportRenderer)
     {
         _queryService = queryService;
+        _excelReportRenderer = excelReportRenderer;
     }
 
     /// <summary>
@@ -91,7 +95,7 @@ public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportS
             bill.Title3 = Title3;
         }
 
-        byte[] buffer = ExcelReportRenderer.Render(TemplateName, bill, RangeName, bill.StatementItems);
+        byte[] buffer = _excelReportRenderer.Render(TemplateName, bill, RangeName, bill.StatementItems);
         string fileName = "对账单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
         return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
     }

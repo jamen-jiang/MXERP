@@ -5,6 +5,7 @@ using MXERP.Domain.TaxRates;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.TaxRates;
 
@@ -19,23 +20,20 @@ namespace MXERP.Infrastructure.TaxRates;
 [ScopedService]
 public class TaxRateQueryService : ITaxRateQueryService
 {
-    private readonly IReadOnlyRepository<TaxRate> _taxRateRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="taxRateRepository">税率仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public TaxRateQueryService(IReadOnlyRepository<TaxRate> taxRateRepository)
+    public TaxRateQueryService(MXERPReadOnlyDbContext context)
     {
-        _taxRateRepository = taxRateRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<TaxRateDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<TaxRate> queryable = await _taxRateRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.TaxRate
             .Where(x => x.Id == id)
             .ProjectToType<TaxRateDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -47,9 +45,7 @@ public class TaxRateQueryService : ITaxRateQueryService
     /// </remarks>
     public async Task<List<TaxRateDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<TaxRate> queryable = await _taxRateRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.TaxRate
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<TaxRateDto>()
             .ToListAsync(cancellationToken);
@@ -58,7 +54,7 @@ public class TaxRateQueryService : ITaxRateQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<TaxRateDto>> GetPageAsync(GetPageTaxRatesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<TaxRate> queryable = await _taxRateRepository.GetQueryableAsync();
+        IQueryable<TaxRate> queryable = _context.TaxRate;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

@@ -6,6 +6,7 @@ using MXERP.Domain.Brands;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Brands;
 
@@ -22,23 +23,21 @@ namespace MXERP.Infrastructure.Brands;
 [ScopedService]
 public class BrandQueryService : IBrandQueryService
 {
-    private readonly IReadOnlyRepository<Brand> _brandRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="brandRepository">品牌仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public BrandQueryService(IReadOnlyRepository<Brand> brandRepository)
+    /// <param name="context">只读数据库上下文</param>
+    public BrandQueryService(MXERPReadOnlyDbContext context)
     {
-        _brandRepository = brandRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<BrandDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Brand> queryable = await _brandRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Brand
             .Where(x => x.Id == id)
             .ProjectToType<BrandDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -50,9 +49,7 @@ public class BrandQueryService : IBrandQueryService
     /// </remarks>
     public async Task<List<BrandDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<Brand> queryable = await _brandRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.Brand
             .OrderByDescending(x => x.CreationTime)
             .ProjectToType<BrandDto>()
             .ToListAsync(cancellationToken);
@@ -61,7 +58,7 @@ public class BrandQueryService : IBrandQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<BrandDto>> GetPageAsync(GetPageBrandsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Brand> queryable = await _brandRepository.GetQueryableAsync();
+        IQueryable<Brand> queryable = _context.Brand;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

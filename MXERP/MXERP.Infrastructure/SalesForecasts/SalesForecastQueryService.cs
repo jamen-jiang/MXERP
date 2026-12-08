@@ -5,6 +5,7 @@ using MXERP.Domain.Stores;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SalesForecasts;
 
@@ -12,22 +13,17 @@ namespace MXERP.Infrastructure.SalesForecasts;
 [ScopedService]
 public sealed class SalesForecastQueryService : ISalesForecastQueryService
 {
-    private readonly IReadOnlyRepository<SalesForecast> _salesForecasts;
-    private readonly IReadOnlyRepository<Store> _stores;
+    private readonly MXERPReadOnlyDbContext _context;
 
-    public SalesForecastQueryService(
-        IReadOnlyRepository<SalesForecast> salesForecasts,
-        IReadOnlyRepository<Store> stores)
+    public SalesForecastQueryService(MXERPReadOnlyDbContext context)
     {
-        _salesForecasts = salesForecasts;
-        _stores = stores;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<SalesForecastDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<SalesForecast> queryable = await _salesForecasts.GetQueryableAsync();
-        SalesForecast? model = await queryable
+        SalesForecast? model = await _context.SalesForecast
             .Include(x => x.SalesForecastItems)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
@@ -45,7 +41,7 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
         GetPageSalesForecastsQuery query,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<SalesForecast> queryable = await _salesForecasts.GetQueryableAsync();
+        IQueryable<SalesForecast> queryable = _context.SalesForecast;
 
         if (!string.IsNullOrWhiteSpace(query.Number))
         {
@@ -129,8 +125,7 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
             return [];
         }
 
-        IQueryable<Store> queryable = await _stores.GetQueryableAsync();
-        List<Store> stores = await queryable
+        List<Store> stores = await _context.Store
             .Where(x => storeIds.Contains(x.Id))
             .ToListAsync(cancellationToken);
 

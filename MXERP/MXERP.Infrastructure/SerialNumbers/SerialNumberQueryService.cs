@@ -5,6 +5,7 @@ using MXERP.Domain.SerialNumbers;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SerialNumbers;
 
@@ -16,23 +17,20 @@ namespace MXERP.Infrastructure.SerialNumbers;
 [ScopedService]
 public class SerialNumberQueryService : ISerialNumberQueryService
 {
-    private readonly IReadOnlyRepository<SerialNumber> _serialNumberRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="serialNumberRepository">流水号仓储: 查询侧只依赖只读契约</param>
-    public SerialNumberQueryService(IReadOnlyRepository<SerialNumber> serialNumberRepository)
+    public SerialNumberQueryService(MXERPReadOnlyDbContext context)
     {
-        _serialNumberRepository = serialNumberRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<SerialNumberDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<SerialNumber> queryable = await _serialNumberRepository.GetQueryableAsync();
-
-        return await queryable
+        return await _context.SerialNumber
             .Where(x => x.Id == id)
             .ProjectToType<SerialNumberDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -41,7 +39,7 @@ public class SerialNumberQueryService : ISerialNumberQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SerialNumberDto>> GetPageAsync(GetPageSerialNumbersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SerialNumber> queryable = await _serialNumberRepository.GetQueryableAsync();
+        IQueryable<SerialNumber> queryable = _context.SerialNumber;
 
         // Java 侧 type 是精确匹配(AND s.Type = #{query.type}), 不是模糊
         queryable = queryable.WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.Type == query.Type);
@@ -59,4 +57,3 @@ public class SerialNumberQueryService : ISerialNumberQueryService
         return new PagedResultDto<SerialNumberDto>(totalCount, list);
     }
 }
-

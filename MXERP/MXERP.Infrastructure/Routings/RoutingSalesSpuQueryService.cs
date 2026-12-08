@@ -3,6 +3,7 @@ using MXERP.Application.Routings.Queries;
 using MXERP.Domain.SalesSpus;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Routings;
 
@@ -16,19 +17,19 @@ namespace MXERP.Infrastructure.Routings;
 [ScopedService]
 public sealed class RoutingSalesSpuQueryService : IRoutingSalesSpuQueryService
 {
-    private readonly IReadOnlyRepository<SalesSpuRouting> _salesSpuRoutingRepository;
+    private readonly MXERPReadOnlyDbContext _context;
     private readonly IRoutingQueryService _routingQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="salesSpuRoutingRepository">销售产品路线只读仓储</param>
     /// <param name="routingQueryService">路线查询服务</param>
+    /// <param name="context">只读数据库上下文</param>
     public RoutingSalesSpuQueryService(
-        IReadOnlyRepository<SalesSpuRouting> salesSpuRoutingRepository,
+        MXERPReadOnlyDbContext context,
         IRoutingQueryService routingQueryService)
     {
-        _salesSpuRoutingRepository = salesSpuRoutingRepository;
+        _context = context;
         _routingQueryService = routingQueryService;
     }
 
@@ -47,7 +48,7 @@ public sealed class RoutingSalesSpuQueryService : IRoutingSalesSpuQueryService
     /// <inheritdoc />
     public async Task<long?> GetRoutingIdBySalesSpuIdAndSpuIdAsync(long salesSpuId, long spuId, CancellationToken cancellationToken = default)
     {
-        return await (await _salesSpuRoutingRepository.GetQueryableAsync())
+        return await _context.SalesSpuRouting
             .AsNoTracking()
             .Where(x => x.SalesSpuId == salesSpuId && x.SpuId == spuId)
             .OrderByDescending(x => x.Id)

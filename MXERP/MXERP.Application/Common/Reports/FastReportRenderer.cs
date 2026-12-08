@@ -1,4 +1,5 @@
 using FastReport;
+using Microsoft.Extensions.Options;
 using MXERP.Application.Config;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
@@ -9,14 +10,25 @@ namespace MXERP.Application.Common.Reports;
 /// FastReport 开源版渲染器
 /// </summary>
 /// <remarks>
-/// <para>模板从 <c>AppContext.BaseDirectory + AppSetting.PdfReportConfig.TemplatePath</c> 读取(宿主项目把 wwwroot/Reports 复制到输出目录),
-/// 另外兜底查 wwwroot 与当前工作目录, 方便 dotnet run 直接跑。</para>
+/// <para>模板从 <c>AppContext.BaseDirectory + MXERPOptions.ReportPath</c> 读取(宿主项目把 wwwroot/Reports 复制到输出目录),
+/// 另外兜底查当前工作目录, 方便 dotnet run 直接跑。</para>
 /// <para>RegisterData 必须传强类型集合: FastReport 用元素类型反射建列, 传 List&lt;object&gt; 会一列都建不出来。</para>
 /// </remarks>
 [ScopedService]
 public sealed class FastReportRenderer : IFastReportRenderer
 {
     private const string ReportAlias = "Bills";
+
+    private readonly MXERPOptions _options;
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="options">业务配置</param>
+    public FastReportRenderer(IOptions<MXERPOptions> options)
+    {
+        _options = options.Value;
+    }
 
     /// <inheritdoc />
     public MemoryStream Render<T>(string templateName, IReadOnlyCollection<T> data)
@@ -60,15 +72,13 @@ public sealed class FastReportRenderer : IFastReportRenderer
     /// </summary>
     /// <param name="templateName">模板名(不含 .frx)</param>
     /// <returns>首个存在的路径, 都不存在时返回首选路径</returns>
-    private static string ResolveTemplatePath(string templateName)
+    private string ResolveTemplatePath(string templateName)
     {
-        string templatePath = AppSetting.PdfReportConfig.TemplatePath;
+        string templatePath = _options.ReportPath;
         string fileName = templateName + ".frx";
         string[] candidates =
         [
             Path.Combine(AppContext.BaseDirectory, templatePath, fileName),
-            Path.Combine(AppContext.BaseDirectory, "wwwroot", templatePath, fileName),
-            Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", templatePath, fileName),
             Path.Combine(Directory.GetCurrentDirectory(), templatePath, fileName),
         ];
 

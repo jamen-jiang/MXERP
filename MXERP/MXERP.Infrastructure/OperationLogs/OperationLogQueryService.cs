@@ -5,6 +5,7 @@ using MXERP.Domain.OperationLogs;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
+using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.OperationLogs;
 
@@ -20,21 +21,20 @@ namespace MXERP.Infrastructure.OperationLogs;
 [ScopedService]
 public class OperationLogQueryService : IOperationLogQueryService
 {
-    private readonly IReadOnlyRepository<OperationLog> _operationLogRepository;
+    private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="operationLogRepository">操作日志仓储: 查询侧只依赖只读契约, 拿不到写方法</param>
-    public OperationLogQueryService(IReadOnlyRepository<OperationLog> operationLogRepository)
+    public OperationLogQueryService(MXERPReadOnlyDbContext context)
     {
-        _operationLogRepository = operationLogRepository;
+        _context = context;
     }
 
     /// <inheritdoc />
     public async Task<OperationLogDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<OperationLog> operationLogs = await _operationLogRepository.GetQueryableAsync();
+        IQueryable<OperationLog> operationLogs = _context.OperationLog;
 
         return await BuildDetailQuery(operationLogs)
             .Where(x => x.OperationLog.Id == id)
@@ -45,7 +45,7 @@ public class OperationLogQueryService : IOperationLogQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<OperationLogDto>> GetPageAsync(GetPageOperationLogsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<OperationLog> operationLogs = await _operationLogRepository.GetQueryableAsync();
+        IQueryable<OperationLog> operationLogs = _context.OperationLog;
 
         // 过滤条件与 Java 侧 Mapper 一一对应: traceId / isSuccess 等值, userName / apiModule / apiName 模糊
         IQueryable<OperationLogPageShape> queryable = BuildPageQuery(operationLogs)
@@ -92,4 +92,3 @@ public class OperationLogQueryService : IOperationLogQueryService
         });
     }
 }
-
