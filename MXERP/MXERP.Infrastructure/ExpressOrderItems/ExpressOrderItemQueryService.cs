@@ -44,7 +44,7 @@ public class ExpressOrderItemQueryService : IExpressOrderItemQueryService
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        // 排序与 Java 侧一致: ORDER BY eo.CreatedOn DESC
+        // 排序与 Java 侧一致: ORDER BY eo.CreationTime DESC
         List<ExpressOrderItemDto> list = await queryable
             .OrderByDescending(x => x.ExpressOrder.CreationTime)
             .PageBy(query)

@@ -7,7 +7,9 @@ using Snow.Messaging;
 
 namespace MXERP.Application.EndProductRequisitions.Commands;
 
-/// <summary>成品备货申请明细入参</summary>
+/// <summary>
+/// 成品备货申请明细入参
+/// </summary>
 public sealed class EndProductRequisitionItemPayload
 {
     public string SpuCode { get; set; } = string.Empty;
@@ -25,7 +27,9 @@ public sealed class EndProductRequisitionItemPayload
     public int MaxCyl { get; set; }
 }
 
-/// <summary>添加成品备货申请</summary>
+/// <summary>
+/// 添加成品备货申请
+/// </summary>
 public class AddEndProductRequisitionCommand : ICommand<long>
 {
     public string ApplicationDepartment { get; set; } = string.Empty;
@@ -41,7 +45,9 @@ public class AddEndProductRequisitionCommand : ICommand<long>
     public List<EndProductRequisitionItemPayload> Items { get; set; } = [];
 }
 
-/// <summary>添加成品备货申请处理器</summary>
+/// <summary>
+/// 添加成品备货申请处理器
+/// </summary>
 public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<AddEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -99,13 +105,17 @@ public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<Add
     }
 }
 
-/// <summary>修改成品备货申请</summary>
+/// <summary>
+/// 修改成品备货申请
+/// </summary>
 public sealed class ModifyEndProductRequisitionCommand : AddEndProductRequisitionCommand
 {
     public long Id { get; set; }
 }
 
-/// <summary>修改成品备货申请处理器</summary>
+/// <summary>
+/// 修改成品备货申请处理器
+/// </summary>
 public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<ModifyEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -140,13 +150,17 @@ public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<
     }
 }
 
-/// <summary>提交成品备货申请</summary>
+/// <summary>
+/// 提交成品备货申请
+/// </summary>
 public sealed class CommitEndProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>提交成品备货申请处理器</summary>
+/// <summary>
+/// 提交成品备货申请处理器
+/// </summary>
 public sealed class CommitEndProductRequisitionCommandHandler : ICommandHandler<CommitEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -166,13 +180,17 @@ public sealed class CommitEndProductRequisitionCommandHandler : ICommandHandler<
     }
 }
 
-/// <summary>取消成品备货申请</summary>
+/// <summary>
+/// 取消成品备货申请
+/// </summary>
 public sealed class CancelEndProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>取消成品备货申请处理器</summary>
+/// <summary>
+/// 取消成品备货申请处理器
+/// </summary>
 public sealed class CancelEndProductRequisitionCommandHandler : ICommandHandler<CancelEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -192,13 +210,17 @@ public sealed class CancelEndProductRequisitionCommandHandler : ICommandHandler<
     }
 }
 
-/// <summary>删除成品备货申请</summary>
+/// <summary>
+/// 删除成品备货申请
+/// </summary>
 public sealed class RemoveEndProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>删除成品备货申请处理器</summary>
+/// <summary>
+/// 删除成品备货申请处理器
+/// </summary>
 public sealed class RemoveEndProductRequisitionCommandHandler : ICommandHandler<RemoveEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;

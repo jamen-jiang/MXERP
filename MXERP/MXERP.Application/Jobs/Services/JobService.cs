@@ -125,8 +125,8 @@ public sealed class JobService
 
         ExportFixedEndProductStockActionLogStatisticsQuery query = new()
         {
-            CreatedOnStart = yesterday,
-            CreatedOnEnd = yesterday.AddDays(1).AddTicks(-1),
+            FinishedTimeStart = yesterday,
+            FinishedTimeEnd = yesterday.AddDays(1).AddTicks(-1),
         };
 
         FileDto result = await _queryBus.QueryAsync<FileDto>(query);
@@ -150,8 +150,8 @@ public sealed class JobService
         {
             ProductType = nameof(ProductTypeEnum.SemiProduct),
             // 报表区间: 昨天所在月的 1 号 00:00:00 ~ 昨天当前时刻(月累计到昨天, 对齐 Java 逻辑)
-            CreatedOnStart = new DateTime(yesterday.Year, yesterday.Month, 1, 0, 0, 0, DateTimeKind.Unspecified),
-            CreatedOnEnd = date,
+            FinishedTimeStart = new DateTime(yesterday.Year, yesterday.Month, 1, 0, 0, 0, DateTimeKind.Unspecified),
+            FinishedTimeEnd = date,
         };
 
         FileDto result = await _queryBus.QueryAsync<FileDto>(query);

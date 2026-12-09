@@ -41,12 +41,12 @@ public sealed class GetPageExternalRetailOrderTrackingsQuery : PagedResultReques
     /// <summary>
     /// 创建时间起(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
 
     /// <summary>
     /// 创建时间止(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 }
 
 /// <summary>

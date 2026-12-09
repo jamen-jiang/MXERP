@@ -124,9 +124,9 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Type), x => x.LeaveWarehouseOrder.Type == query.Type);
         queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!));
         queryable = queryable.WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault());
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.LeaveWarehouseOrder.Creator.Contains(query.CreatedByName!));
-        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
-        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!));
+        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
         queryable = queryable.WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
 
         queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber), x => x.LeaveWarehouseOrderItemViews.Any(item =>
@@ -193,7 +193,7 @@ item.LeaveStockBatch != null
             CompanyBillingAddress = company?.BillingAddress,
             Qty = orders.Sum(x => x.Qty),
             Money = orders.Sum(x => x.Money),
-            CreatedOn = orders.Max(x => x.CreationTime)
+            CreationTime = orders.Max(x => x.CreationTime)
         };
 
         List<long> orderIds = orders.Select(x => x.Id).ToList();
@@ -233,9 +233,9 @@ item.LeaveStockBatch != null
         queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationCustomerPONumber), x => x.LeaveStockBatch != null
 && x.LeaveStockBatch.RelationCustomerPONumber != null
 && x.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!));
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.LeaveWarehouseOrder.Creator.Contains(query.CreatedByName!));
-        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
-        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!));
+        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
         queryable = queryable.WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
 
         int totalCount = await queryable.CountAsync(cancellationToken);

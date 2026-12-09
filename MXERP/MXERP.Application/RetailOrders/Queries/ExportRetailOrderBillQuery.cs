@@ -205,8 +205,8 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
             Special = order.Special,
             SpecialCode = order.SpecialCode,
             Remark = order.Remark,
-            CreatedByName = order.Creator,
-            CreatedOn = order.CreationTime,
+            Creator = order.Creator,
+            CreationTime = order.CreationTime,
             DocumentaryBarCodeNumber = order.DocumentaryBarCodeNumber,
         };
 

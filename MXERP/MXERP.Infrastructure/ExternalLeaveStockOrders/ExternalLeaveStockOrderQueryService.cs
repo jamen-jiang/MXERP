@@ -101,9 +101,9 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             .WhereIf(query.OrderOnEnd is not null, x => x.OrderOn <= query.OrderOnEnd)
             .WhereIf(query.DeliveryOnStart is not null, x => x.DeliveryOn >= query.DeliveryOnStart)
             .WhereIf(query.DeliveryOnEnd is not null, x => x.DeliveryOn <= query.DeliveryOnEnd)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.Creator.Contains(query.CreatedByName!))
-            .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.Creator.Contains(query.Creator!))
+            .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart)
+            .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd)
             .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
             .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd);
 

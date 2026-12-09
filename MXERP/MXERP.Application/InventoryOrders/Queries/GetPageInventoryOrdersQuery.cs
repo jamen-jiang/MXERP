@@ -36,17 +36,17 @@ public sealed class GetPageInventoryOrdersQuery : PagedResultRequestDto, IQuery<
     /// <summary>
     /// 创建人(可空)
     /// </summary>
-    public string? CreatedByName { get; set; }
+    public string? Creator { get; set; }
 
     /// <summary>
     /// 创建开始时间(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
 
     /// <summary>
     /// 创建结束时间(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 
     /// <summary>
     /// 状态(可空; 不传时默认排除 Canceled)

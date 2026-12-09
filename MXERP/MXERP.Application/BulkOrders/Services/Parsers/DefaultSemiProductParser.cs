@@ -52,9 +52,9 @@ public sealed class DefaultSemiProductParser
     /// <param name="sheets">所有可见工作表快照</param>
     /// <param name="filename">原始文件名(用于错误信息)</param>
     /// <returns>单条订单命令的列表</returns>
-    public List<AddBulkOrderCommand> Parse(List<IExcelSheetSnapshot> sheets, string filename)
+    public List<AddBulkOrderCommand> Parse(List<ExcelSheet> sheets, string filename)
     {
-        IExcelSheetSnapshot sheet = sheets[0];
+        ExcelSheet sheet = sheets[0];
         try
         {
             return [ParseSheet(sheet)];
@@ -74,29 +74,29 @@ public sealed class DefaultSemiProductParser
     /// </summary>
     /// <param name="sheet">工作表快照</param>
     /// <returns>订单命令</returns>
-    private AddBulkOrderCommand ParseSheet(IExcelSheetSnapshot sheet)
+    private AddBulkOrderCommand ParseSheet(ExcelSheet sheet)
     {
-        string remark = sheet.Cell(7, 2);
+        string remark = (sheet.GetCell(7, 2)?.Value ?? string.Empty);
 
         // ===== 逐行扫描范围行 =====
         var rangeItems = new List<RangeItem>();
         for (int r = 10; r <= sheet.LastRowNumber; r++)
         {
             // cell(r,1) 含 "total" → 结束扫描
-            if (sheet.Cell(r, 1).Contains("total", StringComparison.OrdinalIgnoreCase))
+            if ((sheet.GetCell(r, 1)?.Value ?? string.Empty).Contains("total", StringComparison.OrdinalIgnoreCase))
             {
                 break;
             }
 
-            string salesSpuCode = sheet.Cell(r, 3);
+            string salesSpuCode = (sheet.GetCell(r, 3)?.Value ?? string.Empty);
             if (string.IsNullOrWhiteSpace(salesSpuCode))
             {
                 continue;
             }
 
-            int rlQty = ToInt(sheet.Cell(r, 12));
-            int rQty = ToInt(sheet.Cell(r, 13));
-            int lQty = ToInt(sheet.Cell(r, 14));
+            int rlQty = ToInt((sheet.GetCell(r, 12)?.Value ?? string.Empty));
+            int rQty = ToInt((sheet.GetCell(r, 13)?.Value ?? string.Empty));
+            int lQty = ToInt((sheet.GetCell(r, 14)?.Value ?? string.Empty));
             if (rlQty <= 0 && rQty <= 0 && lQty <= 0)
             {
                 continue;
@@ -104,11 +104,11 @@ public sealed class DefaultSemiProductParser
 
             rangeItems.Add(new RangeItem(
                 salesSpuCode,
-                sheet.Cell(r, 5), // customerOrderCode
-                sheet.Cell(r, 7), // packetInfo
-                ToInt(sheet.Cell(r, 9)), // diameter
-                ToInt(sheet.Cell(r, 10)), // base
-                ToInt(sheet.Cell(r, 11)), // add
+                (sheet.GetCell(r, 5)?.Value ?? string.Empty), // customerOrderCode
+                (sheet.GetCell(r, 7)?.Value ?? string.Empty), // packetInfo
+                ToInt((sheet.GetCell(r, 9)?.Value ?? string.Empty)), // diameter
+                ToInt((sheet.GetCell(r, 10)?.Value ?? string.Empty)), // base
+                ToInt((sheet.GetCell(r, 11)?.Value ?? string.Empty)), // add
                 rlQty,
                 rQty,
                 lQty,
@@ -116,13 +116,13 @@ public sealed class DefaultSemiProductParser
         }
 
         // ===== 表头信息 =====
-        string customerCode = sheet.Cell(1, 2);
+        string customerCode = (sheet.GetCell(1, 2)?.Value ?? string.Empty);
         if (string.IsNullOrWhiteSpace(customerCode))
         {
             throw new UserFriendlyException("Customer不允许为空!");
         }
 
-        string innerOrderNumber = sheet.Cell(2, 2);
+        string innerOrderNumber = (sheet.GetCell(2, 2)?.Value ?? string.Empty);
         if (string.IsNullOrWhiteSpace(innerOrderNumber))
         {
             throw new UserFriendlyException("Order #不允许为空!");
@@ -187,10 +187,10 @@ public sealed class DefaultSemiProductParser
 
         // ===== 订单头信息 =====
         string customerOrderNumber = customerCode + "-" + innerOrderNumber;
-        string customerPONumber = sheet.Cell(4, 2);
-        string orderRef = sheet.Cell(3, 2);
+        string customerPONumber = (sheet.GetCell(4, 2)?.Value ?? string.Empty);
+        string orderRef = (sheet.GetCell(3, 2)?.Value ?? string.Empty);
 
-        DateTime? deliveryOn = ParseDateTime(sheet.Cell(6, 2)) ?? DateTime.Now.AddDays(7);
+        DateTime? deliveryOn = ParseDateTime((sheet.GetCell(6, 2)?.Value ?? string.Empty)) ?? DateTime.Now.AddDays(7);
 
         return new AddBulkOrderCommand(
             nameof(ProductTypeEnum.SemiProduct),

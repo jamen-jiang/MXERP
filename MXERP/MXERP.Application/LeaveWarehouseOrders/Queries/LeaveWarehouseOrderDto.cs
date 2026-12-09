@@ -182,16 +182,6 @@ public sealed class LeaveWarehouseOrderDto : AuditedEntityDto
     /// <summary>
     /// 创建日期文本: d-M-yyyy
     /// </summary>
-    public string CreatedOnStr =>
+    public string CreationTimeStr =>
         CreationTime.ToString("d-M-yyyy");
-
-    /// <summary>
-    /// 创建日期: FastReport 模板绑定用
-    /// </summary>
-    public DateTime CreatedOn => CreationTime;
-
-    /// <summary>
-    /// 打印人名称: FastReport 模板绑定用
-    /// </summary>
-    public string? PrinterIdName => Printer;
 }

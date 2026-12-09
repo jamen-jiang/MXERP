@@ -56,19 +56,19 @@ public sealed class DefaultEndProductParser
     /// <param name="sheets">所有可见工作表快照</param>
     /// <param name="filename">原始文件名(用于错误信息)</param>
     /// <returns>单条订单命令的列表</returns>
-    public List<AddBulkOrderCommand> Parse(List<IExcelSheetSnapshot> sheets, string filename)
+    public List<AddBulkOrderCommand> Parse(List<ExcelSheet> sheets, string filename)
     {
         List<Diameter> diameters = Await(_diameterRepository.GetListAsync(cancellationToken: CancellationToken.None));
-        IExcelSheetSnapshot first = sheets[0];
+        ExcelSheet first = sheets[0];
 
         // 订单主信息只取第一个可见 sheet
-        string customerCode = first.Cell(3, 3);
+        string customerCode = (first.GetCell(3, 3)?.Value ?? string.Empty);
         if (string.IsNullOrWhiteSpace(customerCode))
         {
             throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Customer不允许为空!");
         }
 
-        string innerOrderNo = first.Cell(2, 13);
+        string innerOrderNo = (first.GetCell(2, 13)?.Value ?? string.Empty);
         if (string.IsNullOrWhiteSpace(innerOrderNo))
         {
             throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Inner Order No不允许为空!");
@@ -81,7 +81,7 @@ public sealed class DefaultEndProductParser
         }
 
         var items = new List<BulkOrderItemPayload>();
-        foreach (IExcelSheetSnapshot sheet in sheets)
+        foreach (ExcelSheet sheet in sheets)
         {
             try
             {
@@ -102,12 +102,12 @@ public sealed class DefaultEndProductParser
         long companyId = store.CompanyId;
 
         string customerOrderNumber = customerCode + "-" + innerOrderNo;
-        string orderRef = first.Cell(3, 13);
-        string customerPONumber = first.Cell(1, 13);
-        string remark = string.IsNullOrWhiteSpace(first.Cell(8, 3)) ? first.Cell(8, 2) : first.Cell(8, 3);
+        string orderRef = (first.GetCell(3, 13)?.Value ?? string.Empty);
+        string customerPONumber = (first.GetCell(1, 13)?.Value ?? string.Empty);
+        string remark = string.IsNullOrWhiteSpace((first.GetCell(8, 3)?.Value ?? string.Empty)) ? (first.GetCell(8, 2)?.Value ?? string.Empty) : (first.GetCell(8, 3)?.Value ?? string.Empty);
 
         // 交付日期: ISO 优先, 退化到 yyyy-MM-dd, 再退化到"今天 + 7 天"
-        DateTime? deliveryOn = ParseDateTime(first.Cell(5, 3)) ?? DateTime.Now.AddDays(7);
+        DateTime? deliveryOn = ParseDateTime((first.GetCell(5, 3)?.Value ?? string.Empty)) ?? DateTime.Now.AddDays(7);
 
         return
         [
@@ -133,16 +133,16 @@ public sealed class DefaultEndProductParser
     /// <param name="companyId">公司Id</param>
     /// <param name="diameters">镜片尺寸字典(用于按颜色匹配)</param>
     /// <returns>明细 payload</returns>
-    private BulkOrderItemPayload ParseSheet(IExcelSheetSnapshot sheet, long companyId, List<Diameter> diameters)
+    private BulkOrderItemPayload ParseSheet(ExcelSheet sheet, long companyId, List<Diameter> diameters)
     {
-        string salesSpuCode = sheet.Cell(2, 18);
+        string salesSpuCode = (sheet.GetCell(2, 18)?.Value ?? string.Empty);
         if (string.IsNullOrWhiteSpace(salesSpuCode))
         {
             throw new UserFriendlyException("Sales Code不允许为空!");
         }
 
-        string packetInfo = sheet.Cell(4, 12);
-        string detailRemark = string.IsNullOrWhiteSpace(sheet.Cell(7, 3)) ? sheet.Cell(7, 2) : sheet.Cell(7, 3);
+        string packetInfo = (sheet.GetCell(4, 12)?.Value ?? string.Empty);
+        string detailRemark = string.IsNullOrWhiteSpace((sheet.GetCell(7, 3)?.Value ?? string.Empty)) ? (sheet.GetCell(7, 2)?.Value ?? string.Empty) : (sheet.GetCell(7, 3)?.Value ?? string.Empty);
 
         SalesSpu? salesSpu = Await(_salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode));
         if (salesSpu is null)
@@ -156,10 +156,10 @@ public sealed class DefaultEndProductParser
 
         for (int c = 2; c <= sheet.LastColumnNumber; c++)
         {
-            if (sheet.Cell(cylRow, c).Contains("TOTAL", StringComparison.OrdinalIgnoreCase))
+            if ((sheet.GetCell(cylRow, c)?.Value ?? string.Empty).Contains("TOTAL", StringComparison.OrdinalIgnoreCase))
             {
                 c += 2;
-                if (sheet.Cell(cylRow, c).Length == 0)
+                if ((sheet.GetCell(cylRow, c)?.Value ?? string.Empty).Length == 0)
                 {
                     break;
                 }
@@ -170,7 +170,7 @@ public sealed class DefaultEndProductParser
 
             for (int r = 11; r <= sheet.LastRowNumber; r++)
             {
-                string sphStr = sheet.Cell(r, sphColumn);
+                string sphStr = (sheet.GetCell(r, sphColumn)?.Value ?? string.Empty);
 
                 if (sphColumn == 1 && sphStr.Contains("PLANO", StringComparison.OrdinalIgnoreCase))
                 {
@@ -182,8 +182,8 @@ public sealed class DefaultEndProductParser
                     break;
                 }
 
-                string cylStr = sheet.Cell(cylRow, c);
-                string qtyStr = sheet.Cell(r, c);
+                string cylStr = (sheet.GetCell(cylRow, c)?.Value ?? string.Empty);
+                string qtyStr = (sheet.GetCell(r, c)?.Value ?? string.Empty);
 
                 if (qtyStr.Contains('.'))
                 {
@@ -206,7 +206,7 @@ public sealed class DefaultEndProductParser
                 skuAttrs["CYL"] = cyl;
 
                 // 填充色 → 镜片尺寸 → 非关键属性 Size
-                string? colorHex = sheet.FillColorHex(r, c);
+                string? colorHex = sheet.GetCell(r, c)?.Color;
                 Diameter? diameter = diameters.FirstOrDefault(x => string.Equals(x.Color, colorHex, StringComparison.Ordinal));
 
                 var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);

@@ -26,7 +26,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         _queryBus = queryBus;
     }
 
-    /// <summary>分页查询半成品备货申请</summary>
+    /// <summary>
+    /// 分页查询半成品备货申请
+    /// </summary>
     [EndpointSummary("分页查询半成品备货申请")]
     [Permission("System_SemiProductRequisition_View")]
     [HttpGet]
@@ -36,7 +38,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(query);
     }
 
-    /// <summary>查询半成品备货申请详情</summary>
+    /// <summary>
+    /// 查询半成品备货申请详情
+    /// </summary>
     [EndpointSummary("查询半成品备货申请详情")]
     [Permission("System_SemiProductRequisition_View")]
     [HttpGet]
@@ -46,7 +50,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(new GetSemiProductRequisitionByIdQuery(id));
     }
 
-    /// <summary>添加半成品备货申请</summary>
+    /// <summary>
+    /// 添加半成品备货申请
+    /// </summary>
     [EndpointSummary("添加半成品备货申请")]
     [Permission("System_SemiProductRequisition_Add")]
     [HttpPost]
@@ -56,7 +62,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>修改半成品备货申请</summary>
+    /// <summary>
+    /// 修改半成品备货申请
+    /// </summary>
     [EndpointSummary("修改半成品备货申请")]
     [Permission("System_SemiProductRequisition_Modify")]
     [HttpPut]
@@ -66,7 +74,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>提交半成品备货申请</summary>
+    /// <summary>
+    /// 提交半成品备货申请
+    /// </summary>
     [EndpointSummary("提交半成品备货申请")]
     [Permission("System_SemiProductRequisition_Submit")]
     [HttpPut]
@@ -84,7 +94,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>取消半成品备货申请</summary>
+    /// <summary>
+    /// 取消半成品备货申请
+    /// </summary>
     [EndpointSummary("取消半成品备货申请")]
     [Permission("System_SemiProductRequisition_Cancel")]
     [HttpPut]
@@ -102,7 +114,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>删除半成品备货申请</summary>
+    /// <summary>
+    /// 删除半成品备货申请
+    /// </summary>
     [EndpointSummary("删除半成品备货申请")]
     [Permission("System_SemiProductRequisition_Remove")]
     [HttpDelete]

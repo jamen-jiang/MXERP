@@ -52,5 +52,5 @@ public sealed class ExternalRetailOrderTrackingExportFormat
     /// 创建时间
     /// </summary>
     [ExcelProperty("创建时间")]
-    public DateTime CreatedOn { get; set; }
+    public DateTime CreationTime { get; set; }
 }

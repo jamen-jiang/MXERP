@@ -62,7 +62,7 @@ public sealed class PostQueryService : IPostQueryService
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        // Java 侧 getPage 是 ORDER BY p.CreatedOn DESC
+        // Java 侧 getPage 是 ORDER BY p.CreationTime DESC
         List<PostDto> list = await queryable
             .OrderByDescending(x => x.Post.CreationTime)
             .PageBy(query)

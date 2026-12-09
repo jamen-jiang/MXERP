@@ -40,12 +40,12 @@ public class PackingSlipQueryRequest : PagedResultRequestDto
     /// <summary>
     /// 创建开始时间
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
 
     /// <summary>
     /// 创建结束时间
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 
     /// <summary>
     /// 唯一值列表(导出用)

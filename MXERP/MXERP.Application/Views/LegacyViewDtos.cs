@@ -1,6 +1,8 @@
 namespace MXERP.Application.Views;
 
-/// <summary>旧项目批量订单项镜种范围的视图占位类型。</summary>
+/// <summary>
+/// 旧项目批量订单项镜种范围的视图占位类型。
+/// </summary>
 public class BulkOrderItemRange
 {
     public long Id { get; set; }
@@ -15,7 +17,9 @@ public class BulkOrderItemRange
     public IDictionary<string, object?>? OtherAttributes { get; set; }
 }
 
-/// <summary>旧项目错误事件视图的占位类型。</summary>
+/// <summary>
+/// 旧项目错误事件视图的占位类型。
+/// </summary>
 public class ErrorEvent
 {
     public ICollection<ErrorEvent_Department> ErrorEvent_Departments { get; set; } = new List<ErrorEvent_Department>();
@@ -27,7 +31,9 @@ public class ErrorEvent
     public string? Remark { get; set; }
 }
 
-/// <summary>旧项目通知事件视图的占位类型。</summary>
+/// <summary>
+/// 旧项目通知事件视图的占位类型。
+/// </summary>
 public class NotificationEvent
 {
     public ICollection<NotificationEvent_Department> NotificationEvent_Departments { get; set; } = new List<NotificationEvent_Department>();
@@ -37,14 +43,18 @@ public class NotificationEvent
     public string? Template { get; set; }
     public string? Remark { get; set; }
 }
-/// <summary>旧项目错误事件部门关联的占位类型。</summary>
+/// <summary>
+/// 旧项目错误事件部门关联的占位类型。
+/// </summary>
 public class ErrorEvent_Department
 {
     public long DepartmentId { get; set; }
     public bool IsDeleted { get; set; }
 }
 
-/// <summary>旧项目通知事件部门关联的占位类型。</summary>
+/// <summary>
+/// 旧项目通知事件部门关联的占位类型。
+/// </summary>
 public class NotificationEvent_Department
 {
     public long DepartmentId { get; set; }

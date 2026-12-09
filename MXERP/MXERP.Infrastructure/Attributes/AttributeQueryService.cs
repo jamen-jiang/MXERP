@@ -69,7 +69,7 @@ public class AttributeQueryService : IAttributeQueryService
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        // PageBy 接收分页请求(页码从 1 开始), 内部换算成 Skip/Take; 排序与 Java 的 ORDER BY a.CreatedOn DESC 一致
+        // PageBy 接收分页请求(页码从 1 开始), 内部换算成 Skip/Take; 排序与 Java 的 ORDER BY a.CreationTime DESC 一致
         List<AttributeDto> list = await queryable
             .OrderByDescending(x => x.CreationTime)
             .PageBy(query)

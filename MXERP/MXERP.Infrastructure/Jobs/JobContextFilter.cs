@@ -28,20 +28,28 @@ namespace MXERP.Infrastructure.Jobs;
 [SingletonService]
 public sealed class JobContextFilter : IClientFilter, IServerFilter
 {
-    /// <summary>作业参数名: 用户 Id</summary>
+    /// <summary>
+    /// 作业参数名: 用户 Id
+    /// </summary>
     private const string UserIdParameter = "mxerp.userId";
 
-    /// <summary>作业参数名: 用户名称(用户已被删时兜底展示用)</summary>
+    /// <summary>
+    /// 作业参数名: 用户名称(用户已被删时兜底展示用)
+    /// </summary>
     private const string UserNameParameter = "mxerp.userName";
 
-    /// <summary>作业上下文项名: 主体替换句柄</summary>
+    /// <summary>
+    /// 作业上下文项名: 主体替换句柄
+    /// </summary>
     private const string PrincipalItemKey = "mxerp.principal";
 
     private readonly IServiceScopeFactory _scopeFactory;
 
     private readonly ILogger<JobContextFilter> _logger;
 
-    /// <summary>构造器</summary>
+    /// <summary>
+    /// 构造器
+    /// </summary>
     /// <param name="scopeFactory">作用域工厂</param>
     /// <param name="logger">日志</param>
     public JobContextFilter(IServiceScopeFactory scopeFactory, ILogger<JobContextFilter> logger)

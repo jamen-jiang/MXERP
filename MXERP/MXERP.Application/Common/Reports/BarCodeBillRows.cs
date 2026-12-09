@@ -13,28 +13,44 @@ namespace MXERP.Application.Common.Reports;
 [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300", Justification = "模板列名")]
 public sealed class JinsBillRow
 {
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>条码</summary>
+    /// <summary>
+    /// 条码
+    /// </summary>
     public string? BarCode { get; set; }
 
-    /// <summary>CT</summary>
+    /// <summary>
+    /// CT
+    /// </summary>
     public string? CT { get; set; }
 
-    /// <summary>尺寸</summary>
+    /// <summary>
+    /// 尺寸
+    /// </summary>
     public string? Size { get; set; }
 
-    /// <summary>SPH1</summary>
+    /// <summary>
+    /// SPH1
+    /// </summary>
     public string? SPH1 { get; set; }
 
-    /// <summary>CYL1</summary>
+    /// <summary>
+    /// CYL1
+    /// </summary>
     public string? CYL1 { get; set; }
 
-    /// <summary>SPH2</summary>
+    /// <summary>
+    /// SPH2
+    /// </summary>
     public string? SPH2 { get; set; }
 
-    /// <summary>CYL2</summary>
+    /// <summary>
+    /// CYL2
+    /// </summary>
     public string? CYL2 { get; set; }
 }
 
@@ -43,22 +59,34 @@ public sealed class JinsBillRow
 /// </summary>
 public sealed class KtBillRow
 {
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>眼别</summary>
+    /// <summary>
+    /// 眼别
+    /// </summary>
     public string? EyeType { get; set; }
 
-    /// <summary>球镜</summary>
+    /// <summary>
+    /// 球镜
+    /// </summary>
     public int Sph { get; set; }
 
-    /// <summary>柱镜</summary>
+    /// <summary>
+    /// 柱镜
+    /// </summary>
     public int Cyl { get; set; }
 
-    /// <summary>轴位</summary>
+    /// <summary>
+    /// 轴位
+    /// </summary>
     public int Axis { get; set; }
 }
 
@@ -67,10 +95,14 @@ public sealed class KtBillRow
 /// </summary>
 public sealed class OdBillRow
 {
-    /// <summary>日期码</summary>
+    /// <summary>
+    /// 日期码
+    /// </summary>
     public string? DateCode { get; set; }
 
-    /// <summary>条码</summary>
+    /// <summary>
+    /// 条码
+    /// </summary>
     public string? BarCode { get; set; }
 }
 
@@ -79,34 +111,54 @@ public sealed class OdBillRow
 /// </summary>
 public sealed class RodenstockBillRow
 {
-    /// <summary>BT</summary>
+    /// <summary>
+    /// BT
+    /// </summary>
     public string? BT { get; set; }
 
-    /// <summary>BW</summary>
+    /// <summary>
+    /// BW
+    /// </summary>
     public string? BW { get; set; }
 
-    /// <summary>WZ</summary>
+    /// <summary>
+    /// WZ
+    /// </summary>
     public string? WZ { get; set; }
 
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>条码</summary>
+    /// <summary>
+    /// 条码
+    /// </summary>
     public string? BarCode { get; set; }
 
-    /// <summary>尺寸</summary>
+    /// <summary>
+    /// 尺寸
+    /// </summary>
     public string? Size { get; set; }
 
-    /// <summary>SPH1</summary>
+    /// <summary>
+    /// SPH1
+    /// </summary>
     public string? SPH1 { get; set; }
 
-    /// <summary>CYL1</summary>
+    /// <summary>
+    /// CYL1
+    /// </summary>
     public string? CYL1 { get; set; }
 
-    /// <summary>SPH</summary>
+    /// <summary>
+    /// SPH
+    /// </summary>
     public string? SPH { get; set; }
 
-    /// <summary>CYL</summary>
+    /// <summary>
+    /// CYL
+    /// </summary>
     public string? CYL { get; set; }
 }
 
@@ -115,28 +167,44 @@ public sealed class RodenstockBillRow
 /// </summary>
 public sealed class SmdBillRow
 {
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>眼别</summary>
+    /// <summary>
+    /// 眼别
+    /// </summary>
     public string? EyeType { get; set; }
 
-    /// <summary>尺寸</summary>
+    /// <summary>
+    /// 尺寸
+    /// </summary>
     public string? Size { get; set; }
 
-    /// <summary>CT</summary>
+    /// <summary>
+    /// CT
+    /// </summary>
     public string? CT { get; set; }
 
-    /// <summary>球镜</summary>
+    /// <summary>
+    /// 球镜
+    /// </summary>
     public int Sph { get; set; }
 
-    /// <summary>柱镜</summary>
+    /// <summary>
+    /// 柱镜
+    /// </summary>
     public int Cyl { get; set; }
 
-    /// <summary>Add</summary>
+    /// <summary>
+    /// Add
+    /// </summary>
     public int? Add { get; set; }
 }
 
@@ -145,22 +213,34 @@ public sealed class SmdBillRow
 /// </summary>
 public sealed class SeaBillRow
 {
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>眼别</summary>
+    /// <summary>
+    /// 眼别
+    /// </summary>
     public string? EyeType { get; set; }
 
-    /// <summary>球镜</summary>
+    /// <summary>
+    /// 球镜
+    /// </summary>
     public int Sph { get; set; }
 
-    /// <summary>柱镜</summary>
+    /// <summary>
+    /// 柱镜
+    /// </summary>
     public int Cyl { get; set; }
 
-    /// <summary>轴位</summary>
+    /// <summary>
+    /// 轴位
+    /// </summary>
     public int Axis { get; set; }
 }
 
@@ -169,25 +249,39 @@ public sealed class SeaBillRow
 /// </summary>
 public sealed class As704BillRow
 {
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>产品描述</summary>
+    /// <summary>
+    /// 产品描述
+    /// </summary>
     public string? Description { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>眼别</summary>
+    /// <summary>
+    /// 眼别
+    /// </summary>
     public string? EyeType { get; set; }
 
-    /// <summary>球镜</summary>
+    /// <summary>
+    /// 球镜
+    /// </summary>
     public int Sph { get; set; }
 
-    /// <summary>柱镜</summary>
+    /// <summary>
+    /// 柱镜
+    /// </summary>
     public int Cyl { get; set; }
 
-    /// <summary>轴位</summary>
+    /// <summary>
+    /// 轴位
+    /// </summary>
     public int Axis { get; set; }
 }
 
@@ -196,43 +290,69 @@ public sealed class As704BillRow
 /// </summary>
 public sealed class As214BillRow
 {
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>客户代码</summary>
+    /// <summary>
+    /// 客户代码
+    /// </summary>
     public string? CustomerCode { get; set; }
 
-    /// <summary>客户名称</summary>
+    /// <summary>
+    /// 客户名称
+    /// </summary>
     public string? CustomerName { get; set; }
 
-    /// <summary>销售产品编号</summary>
+    /// <summary>
+    /// 销售产品编号
+    /// </summary>
     public string? SalesLensCode { get; set; }
 
-    /// <summary>销售产品名称</summary>
+    /// <summary>
+    /// 销售产品名称
+    /// </summary>
     public string? SalesLensName { get; set; }
 
-    /// <summary>条码</summary>
+    /// <summary>
+    /// 条码
+    /// </summary>
     public string? BarCode { get; set; }
 
-    /// <summary>眼别</summary>
+    /// <summary>
+    /// 眼别
+    /// </summary>
     public string? EyeType { get; set; }
 
-    /// <summary>SPH2</summary>
+    /// <summary>
+    /// SPH2
+    /// </summary>
     public string? Sph2 { get; set; }
 
-    /// <summary>CYL2</summary>
+    /// <summary>
+    /// CYL2
+    /// </summary>
     public string? Cyl2 { get; set; }
 
-    /// <summary>SPH3</summary>
+    /// <summary>
+    /// SPH3
+    /// </summary>
     public string? Sph3 { get; set; }
 
-    /// <summary>CYL3</summary>
+    /// <summary>
+    /// CYL3
+    /// </summary>
     public string? Cyl3 { get; set; }
 
-    /// <summary>Add</summary>
+    /// <summary>
+    /// Add
+    /// </summary>
     public int? Add { get; set; }
 
-    /// <summary>轴位</summary>
+    /// <summary>
+    /// 轴位
+    /// </summary>
     public int? Axis { get; set; }
 }
 
@@ -241,30 +361,48 @@ public sealed class As214BillRow
 /// </summary>
 public sealed class KhBillRow
 {
-    /// <summary>镜种</summary>
+    /// <summary>
+    /// 镜种
+    /// </summary>
     public string? MirrorSpecies { get; set; }
 
-    /// <summary>产品描述</summary>
+    /// <summary>
+    /// 产品描述
+    /// </summary>
     public string? Description { get; set; }
 
-    /// <summary>客户单号</summary>
+    /// <summary>
+    /// 客户单号
+    /// </summary>
     public string? CustomerOrderNumber { get; set; }
 
-    /// <summary>眼别</summary>
+    /// <summary>
+    /// 眼别
+    /// </summary>
     public string? EyeType { get; set; }
 
-    /// <summary>球镜</summary>
+    /// <summary>
+    /// 球镜
+    /// </summary>
     public int Sph { get; set; }
 
-    /// <summary>柱镜</summary>
+    /// <summary>
+    /// 柱镜
+    /// </summary>
     public int Cyl { get; set; }
 
-    /// <summary>球镜文本</summary>
+    /// <summary>
+    /// 球镜文本
+    /// </summary>
     public string? SphText { get; set; }
 
-    /// <summary>柱镜文本</summary>
+    /// <summary>
+    /// 柱镜文本
+    /// </summary>
     public string? CylText { get; set; }
 
-    /// <summary>轴位</summary>
+    /// <summary>
+    /// 轴位
+    /// </summary>
     public int Axis { get; set; }
 }

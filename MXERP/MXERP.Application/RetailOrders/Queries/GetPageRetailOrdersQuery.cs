@@ -126,17 +126,17 @@ public sealed class GetPageRetailOrdersQuery : PagedResultRequestDto, IQuery<Pag
     /// <summary>
     /// 创建人(可空, 模糊)
     /// </summary>
-    public string? CreatedByName { get; set; }
+    public string? Creator { get; set; }
 
     /// <summary>
     /// 创建时间起(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
 
     /// <summary>
     /// 创建时间止(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 
     /// <summary>
     /// 状态(可空, 不传默认排除已取消)

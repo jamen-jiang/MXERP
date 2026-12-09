@@ -102,16 +102,16 @@ namespace MXERP.Application.Views
         /// <summary>
         /// 创建人Id
         /// </summary>
-        public long CreatedBy { get; set; }
+        public long CreatorId { get; set; }
 
         /// <summary>
         /// 创建人
         /// </summary>
-        public string CreatedByName { get; set; } = string.Empty;
+        public string Creator { get; set; } = string.Empty;
 
         /// <summary>
         /// 创建时间
         /// </summary>
-        public DateTime CreatedOn { get; set; } = DateTime.Now;
+        public DateTime CreationTime { get; set; } = DateTime.Now;
     }
 }

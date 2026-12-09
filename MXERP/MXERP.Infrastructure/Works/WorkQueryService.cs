@@ -61,8 +61,8 @@ public sealed class WorkQueryService : IWorkQueryService
         workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Name.Contains(query.Name!));
         workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType!);
         workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.BusinessNumber), x => x.BusinessNumber.Contains(query.BusinessNumber!));
-        workQueryable = workQueryable.WhereIf(query.CreatedOnStart.HasValue, x => x.CreationTime >= query.CreatedOnStart!.Value);
-        workQueryable = workQueryable.WhereIf(query.CreatedOnEnd.HasValue, x => x.CreationTime <= query.CreatedOnEnd!.Value);
+        workQueryable = workQueryable.WhereIf(query.CreationTimeStart.HasValue, x => x.CreationTime >= query.CreationTimeStart!.Value);
+        workQueryable = workQueryable.WhereIf(query.CreationTimeEnd.HasValue, x => x.CreationTime <= query.CreationTimeEnd!.Value);
 
         int totalCount = await workQueryable.CountAsync(cancellationToken);
 

@@ -51,8 +51,8 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
             .WhereIf(query.InDepartmentId.HasValue, x => x.ExternalRetailOrderTracking.InDepartmentId == query.InDepartmentId)
             .WhereIf(query.WorkStepId.HasValue, x => x.ExternalRetailOrderTracking.WorkStepId == query.WorkStepId)
             .WhereIf(!query.Reason.IsNullOrWhiteSpace(), x => x.ExternalRetailOrderTracking.Reason == query.Reason)
-            .WhereIf(query.CreatedOnStart.HasValue, x => x.ExternalRetailOrderTracking.CreationTime >= query.CreatedOnStart)
-            .WhereIf(query.CreatedOnEnd.HasValue, x => x.ExternalRetailOrderTracking.CreationTime <= query.CreatedOnEnd);
+            .WhereIf(query.CreationTimeStart.HasValue, x => x.ExternalRetailOrderTracking.CreationTime >= query.CreationTimeStart)
+            .WhereIf(query.CreationTimeEnd.HasValue, x => x.ExternalRetailOrderTracking.CreationTime <= query.CreationTimeEnd);
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
@@ -69,7 +69,7 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     public async Task<List<ExternalRetailOrderTrackingDto>> GetLastDateListAsync(CancellationToken cancellationToken = default)
     {
         // 每个订单号只取创建时间最新的一条: 排除"存在同订单号且创建时间更晚"的记录,
-        // 等价 Java 的 ROW_NUMBER() OVER (PARTITION BY ExternalRetailOrderNumber ORDER BY CreatedOn DESC) = 1
+        // 等价 Java 的 ROW_NUMBER() OVER (PARTITION BY ExternalRetailOrderNumber ORDER BY CreationTime DESC) = 1
         IQueryable<ExternalRetailOrderTrackingView> latest = _context.ExternalRetailOrderTrackingView.Where(x =>
             !_context.ExternalRetailOrderTracking.Any(y => y.ExternalRetailOrderNumber == x.ExternalRetailOrderTracking.ExternalRetailOrderNumber && y.CreationTime > x.ExternalRetailOrderTracking.CreationTime));
 

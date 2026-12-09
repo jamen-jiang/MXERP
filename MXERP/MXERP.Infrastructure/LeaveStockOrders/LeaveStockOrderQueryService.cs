@@ -211,11 +211,11 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.LeaveStockOrder.Number.Contains(query.Number!))
             .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.LeaveStockOrder.RelationType == query.RelationType)
             .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.LeaveStockOrder.BusinessType == query.BusinessType)
-            .WhereIf(query.CreatedOnStart is not null, x => x.LeaveStockOrder.CreationTime >= query.CreatedOnStart)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.LeaveStockOrder.CreationTime <= query.CreatedOnEnd)
+            .WhereIf(query.CreationTimeStart is not null, x => x.LeaveStockOrder.CreationTime >= query.CreationTimeStart)
+            .WhereIf(query.CreationTimeEnd is not null, x => x.LeaveStockOrder.CreationTime <= query.CreationTimeEnd)
             .WhereIf(query.FinishedTimeStart is not null, x => x.LeaveStockOrder.FinishedTime >= query.FinishedTimeStart)
             .WhereIf(query.FinishedTimeEnd is not null, x => x.LeaveStockOrder.FinishedTime <= query.FinishedTimeEnd)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.LeaveStockOrder.Creator.Contains(query.CreatedByName!));
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.LeaveStockOrder.Creator.Contains(query.Creator!));
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
         queryable = queryable

@@ -110,8 +110,8 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
                 config.SpuId,
                 config.DegreesType,
                 StockType,
-                query.CreatedOnStart,
-                query.CreatedOnEnd);
+                query.FinishedTimeStart,
+                query.FinishedTimeEnd);
 
             List<Common.Contracts.SkuInfoDto> skuInfos = await _queryService.GetSkuInfosAsync(skuQuery, cancellationToken);
             if (skuInfos.Count == 0)

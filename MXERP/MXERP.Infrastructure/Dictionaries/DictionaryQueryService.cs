@@ -62,7 +62,7 @@ public class DictionaryQueryService : IDictionaryQueryService
     /// <inheritdoc />
     public async Task<List<ComboBoxDto>> GetComboBoxsAsync(CancellationToken cancellationToken = default)
     {
-        // 与 Java 的 getComboBoxs 一致: 取全部字典(带字典项), 顺序同 getList 的 CreatedOn DESC,
+        // 与 Java 的 getComboBoxs 一致: 取全部字典(带字典项), 顺序同 getList 的 CreationTime DESC,
         // 没有字典项的类型不进下拉框(在 SQL 里用 Any 过滤, 不用加载到内存再判断)
         return await _context.Dictionary
             .Where(x => x.DictionaryItems.Any())

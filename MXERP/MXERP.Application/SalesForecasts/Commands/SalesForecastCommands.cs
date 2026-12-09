@@ -7,7 +7,9 @@ using Snow.Messaging;
 
 namespace MXERP.Application.SalesForecasts.Commands;
 
-/// <summary>销售预测产品行入参</summary>
+/// <summary>
+/// 销售预测产品行入参
+/// </summary>
 public sealed class SalesForecastItemPayload
 {
     public string SalesCode { get; set; } = string.Empty;
@@ -22,7 +24,9 @@ public sealed class SalesForecastItemPayload
     public double Month6Qty { get; set; }
 }
 
-/// <summary>添加销售预测</summary>
+/// <summary>
+/// 添加销售预测
+/// </summary>
 public class AddSalesForecastCommand : ICommand<long>
 {
     public DateTime LaunchDate { get; set; }
@@ -33,7 +37,9 @@ public class AddSalesForecastCommand : ICommand<long>
     public List<SalesForecastItemPayload> Items { get; set; } = [];
 }
 
-/// <summary>添加销售预测处理器</summary>
+/// <summary>
+/// 添加销售预测处理器
+/// </summary>
 public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesForecastCommand, long>
 {
     private readonly ISalesForecastRepository _repository;
@@ -81,13 +87,17 @@ public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesFor
     }
 }
 
-/// <summary>修改销售预测</summary>
+/// <summary>
+/// 修改销售预测
+/// </summary>
 public sealed class ModifySalesForecastCommand : AddSalesForecastCommand
 {
     public long Id { get; set; }
 }
 
-/// <summary>修改销售预测处理器</summary>
+/// <summary>
+/// 修改销售预测处理器
+/// </summary>
 public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySalesForecastCommand, long>
 {
     private readonly ISalesForecastRepository _repository;
@@ -112,13 +122,17 @@ public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySa
     }
 }
 
-/// <summary>提交销售预测</summary>
+/// <summary>
+/// 提交销售预测
+/// </summary>
 public sealed class CommitSalesForecastCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>提交销售预测处理器</summary>
+/// <summary>
+/// 提交销售预测处理器
+/// </summary>
 public sealed class CommitSalesForecastCommandHandler : ICommandHandler<CommitSalesForecastCommand>
 {
     private readonly ISalesForecastRepository _repository;
@@ -138,13 +152,17 @@ public sealed class CommitSalesForecastCommandHandler : ICommandHandler<CommitSa
     }
 }
 
-/// <summary>取消销售预测</summary>
+/// <summary>
+/// 取消销售预测
+/// </summary>
 public sealed class CancelSalesForecastCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>取消销售预测处理器</summary>
+/// <summary>
+/// 取消销售预测处理器
+/// </summary>
 public sealed class CancelSalesForecastCommandHandler : ICommandHandler<CancelSalesForecastCommand>
 {
     private readonly ISalesForecastRepository _repository;
@@ -164,13 +182,17 @@ public sealed class CancelSalesForecastCommandHandler : ICommandHandler<CancelSa
     }
 }
 
-/// <summary>删除销售预测</summary>
+/// <summary>
+/// 删除销售预测
+/// </summary>
 public sealed class RemoveSalesForecastCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>删除销售预测处理器</summary>
+/// <summary>
+/// 删除销售预测处理器
+/// </summary>
 public sealed class RemoveSalesForecastCommandHandler : ICommandHandler<RemoveSalesForecastCommand>
 {
     private readonly ISalesForecastRepository _repository;

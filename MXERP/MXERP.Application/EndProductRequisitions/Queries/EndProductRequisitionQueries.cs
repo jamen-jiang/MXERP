@@ -3,14 +3,18 @@ using Snow.Messaging;
 
 namespace MXERP.Application.EndProductRequisitions.Queries;
 
-/// <summary>成品备货申请查询服务</summary>
+/// <summary>
+/// 成品备货申请查询服务
+/// </summary>
 public interface IEndProductRequisitionQueryService
 {
     Task<EndProductRequisitionDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
     Task<PagedResultDto<EndProductRequisitionDto>> GetPageAsync(GetPageEndProductRequisitionsQuery query, CancellationToken cancellationToken = default);
 }
 
-/// <summary>分页查询成品备货申请</summary>
+/// <summary>
+/// 分页查询成品备货申请
+/// </summary>
 public sealed class GetPageEndProductRequisitionsQuery : PagedResultRequestDto, IQuery<PagedResultDto<EndProductRequisitionDto>>
 {
     public string? Number { get; set; }
@@ -21,11 +25,13 @@ public sealed class GetPageEndProductRequisitionsQuery : PagedResultRequestDto, 
     public string? Status { get; set; }
     public DateTime? RequestDeliveryDateStart { get; set; }
     public DateTime? RequestDeliveryDateEnd { get; set; }
-    public DateTime? CreatedOnStart { get; set; }
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 }
 
-/// <summary>分页查询成品备货申请处理器</summary>
+/// <summary>
+/// 分页查询成品备货申请处理器
+/// </summary>
 public sealed class GetPageEndProductRequisitionsQueryHandler : IQueryHandler<GetPageEndProductRequisitionsQuery, PagedResultDto<EndProductRequisitionDto>>
 {
     private readonly IEndProductRequisitionQueryService _queryService;
@@ -34,10 +40,14 @@ public sealed class GetPageEndProductRequisitionsQueryHandler : IQueryHandler<Ge
         => _queryService.GetPageAsync(query, cancellationToken);
 }
 
-/// <summary>按Id查询成品备货申请</summary>
+/// <summary>
+/// 按Id查询成品备货申请
+/// </summary>
 public sealed record GetEndProductRequisitionByIdQuery(long Id) : IQuery<EndProductRequisitionDto?>;
 
-/// <summary>按Id查询成品备货申请处理器</summary>
+/// <summary>
+/// 按Id查询成品备货申请处理器
+/// </summary>
 public sealed class GetEndProductRequisitionByIdQueryHandler : IQueryHandler<GetEndProductRequisitionByIdQuery, EndProductRequisitionDto?>
 {
     private readonly IEndProductRequisitionQueryService _queryService;

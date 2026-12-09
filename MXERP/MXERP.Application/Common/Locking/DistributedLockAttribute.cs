@@ -44,7 +44,9 @@ public sealed class DistributedLockAttribute : System.Attribute
     /// </summary>
     public string[] Keys { get; }
 
-    /// <summary>多个键值之间的分隔符, 默认 <c>_</c></summary>
+    /// <summary>
+    /// 多个键值之间的分隔符, 默认 <c>_</c>
+    /// </summary>
     public string Separator { get; set; } = "_";
 
     /// <summary>

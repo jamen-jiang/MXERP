@@ -48,7 +48,7 @@ public sealed class StatementBillDto
     /// <summary>
     /// 创建时间
     /// </summary>
-    public DateTime CreatedOn { get; set; }
+    public DateTime CreationTime { get; set; }
 
     /// <summary>
     /// 标题1(可空)
@@ -74,7 +74,7 @@ public sealed class StatementBillDto
     /// 对账单号: 公司代码-年月
     /// </summary>
     public string StatementNumber =>
-        CompanyCode + "-" + CreatedOn.ToString("yyMM");
+        CompanyCode + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 当前月时间区间文本
@@ -83,7 +83,7 @@ public sealed class StatementBillDto
     {
         get
         {
-            DateTime firstDayOfMonth = new(CreatedOn.Year, CreatedOn.Month, 1);
+            DateTime firstDayOfMonth = new(CreationTime.Year, CreationTime.Month, 1);
             DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             return firstDayOfMonth.ToString("d-M-yyyy") + " ~ " + lastDayOfMonth.ToString("d-M-yyyy");
         }

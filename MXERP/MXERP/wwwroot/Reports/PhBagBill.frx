@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="01/05/2026 11:40:36" ReportInfo.CreatorVersion="2024.1.3.0">
   <ScriptText>using System;
 using System.Collections;
@@ -124,8 +124,8 @@ namespace FastReport
       <Column Name="Special" DataType="System.String"/>
       <Column Name="SpecialCode" DataType="System.String"/>
       <Column Name="Remark" DataType="System.String"/>
-      <Column Name="CreatedByName" DataType="System.String"/>
-      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="Creator" DataType="System.String"/>
+      <Column Name="CreationTime" DataType="System.DateTime"/>
     </BusinessObjectDataSource>
   </Dictionary>
   <ReportPage Name="Page1" PaperWidth="241" PaperHeight="127" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="551.88" Watermark.Font="Microsoft Sans Serif, 60pt">

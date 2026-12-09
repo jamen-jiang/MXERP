@@ -69,7 +69,7 @@ public sealed class UserQueryService : IUserQueryService
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        // Java 侧 getPage 是 ORDER BY u.CreatedOn DESC
+        // Java 侧 getPage 是 ORDER BY u.CreationTime DESC
         List<UserDto> list = await queryable
             .OrderByDescending(x => x.User.CreationTime)
             .PageBy(query)

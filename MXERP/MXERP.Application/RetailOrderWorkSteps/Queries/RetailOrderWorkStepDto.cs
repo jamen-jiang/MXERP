@@ -6,9 +6,7 @@ namespace MXERP.Application.RetailOrderWorkSteps.Queries;
 /// 散镜订单工作步骤响应: 与 Java 侧 RetailOrderWorkStepResponse 字段一致
 /// </summary>
 /// <remarks>
-/// Java 的 createdOn 对应实体基类的 CreationTime; Java BaseResponse 的
-/// createdBy/createdByName/updatedBy/updatedByName/updatedOn 对应
-/// CreatorId/Creator/LastModifierId/LastModifier/LastModificationTime。
+/// 审计字段由实体基类提供: CreatorId/Creator/CreationTime/LastModifierId/LastModifier/LastModificationTime。
 /// </remarks>
 public sealed class RetailOrderWorkStepDto : AuditedEntityDto
 {

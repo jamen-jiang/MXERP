@@ -113,9 +113,9 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
         queryable = queryable.WhereIf(query.SupplierId is > 0, x => x.SupplierId == query.SupplierId!.Value);
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.PurchaseOrderItems.Any(item => item.SpuId == query.SpuId!.Value));
         queryable = queryable.WhereIf(query.WarehouseId is > 0, x => x.PurchaseOrderItems.Any(item => item.WarehouseId == query.WarehouseId!.Value));
-        queryable = queryable.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.CreatedByName!));
-        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart!.Value);
-        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd!.Value);
+        queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.Creator!));
+        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart!.Value);
+        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd!.Value);
         queryable = queryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status);
 
         if (!query.SerialNumber.IsNullOrWhiteSpace())

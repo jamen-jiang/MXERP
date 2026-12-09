@@ -9,7 +9,9 @@ using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.EndProductRequisitions;
 
-/// <summary>成品备货申请查询服务</summary>
+/// <summary>
+/// 成品备货申请查询服务
+/// </summary>
 [ScopedService]
 public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQueryService
 {
@@ -51,8 +53,8 @@ public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQu
             .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.Status != nameof(EndProductRequisitionStatusEnum.Canceled))
             .WhereIf(query.RequestDeliveryDateStart is not null, x => x.RequestDeliveryDate >= query.RequestDeliveryDateStart!.Value)
             .WhereIf(query.RequestDeliveryDateEnd is not null, x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd!.Value)
-            .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart!.Value)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd!.Value);
+            .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart!.Value)
+            .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd!.Value);
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<EndProductRequisition> models = await queryable

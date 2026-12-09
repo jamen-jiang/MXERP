@@ -67,7 +67,7 @@
       <Column Name="CompanyPayMode" DataType="System.String"/>
       <Column Name="Qty" DataType="System.Int32"/>
       <Column Name="Money" DataType="System.Decimal"/>
-      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="CreationTime" DataType="System.DateTime"/>
       <Column Name="CurrentDateOfMonth" DataType="System.String"/>
       <Column Name="Title1" DataType="System.String"/>
       <Column Name="Title2" DataType="System.String"/>

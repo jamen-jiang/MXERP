@@ -44,7 +44,7 @@ public class OrderEventQueryService : IOrderEventQueryService
     {
         IQueryable<OrderEventView> orderEvents = _context.OrderEventView;
 
-        // 与 Java 侧 getPage 一致: 无过滤条件, ORDER BY e.CreatedOn DESC
+        // 与 Java 侧 getPage 一致: 无过滤条件, ORDER BY e.CreationTime DESC
         int totalCount = await orderEvents.CountAsync(cancellationToken);
 
         List<OrderEventDto> items = await orderEvents

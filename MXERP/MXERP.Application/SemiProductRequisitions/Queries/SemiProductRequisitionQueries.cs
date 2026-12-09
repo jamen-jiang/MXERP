@@ -3,14 +3,18 @@ using Snow.Messaging;
 
 namespace MXERP.Application.SemiProductRequisitions.Queries;
 
-/// <summary>半成品备货申请查询服务</summary>
+/// <summary>
+/// 半成品备货申请查询服务
+/// </summary>
 public interface ISemiProductRequisitionQueryService
 {
     Task<SemiProductRequisitionDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
     Task<PagedResultDto<SemiProductRequisitionDto>> GetPageAsync(GetPageSemiProductRequisitionsQuery query, CancellationToken cancellationToken = default);
 }
 
-/// <summary>分页查询半成品备货申请</summary>
+/// <summary>
+/// 分页查询半成品备货申请
+/// </summary>
 public sealed class GetPageSemiProductRequisitionsQuery : PagedResultRequestDto, IQuery<PagedResultDto<SemiProductRequisitionDto>>
 {
     public string? Number { get; set; }
@@ -23,11 +27,13 @@ public sealed class GetPageSemiProductRequisitionsQuery : PagedResultRequestDto,
     public string? Status { get; set; }
     public DateTime? RequestDeliveryDateStart { get; set; }
     public DateTime? RequestDeliveryDateEnd { get; set; }
-    public DateTime? CreatedOnStart { get; set; }
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 }
 
-/// <summary>分页查询半成品备货申请处理器</summary>
+/// <summary>
+/// 分页查询半成品备货申请处理器
+/// </summary>
 public sealed class GetPageSemiProductRequisitionsQueryHandler : IQueryHandler<GetPageSemiProductRequisitionsQuery, PagedResultDto<SemiProductRequisitionDto>>
 {
     private readonly ISemiProductRequisitionQueryService _queryService;
@@ -36,10 +42,14 @@ public sealed class GetPageSemiProductRequisitionsQueryHandler : IQueryHandler<G
         => _queryService.GetPageAsync(query, cancellationToken);
 }
 
-/// <summary>按Id查询半成品备货申请</summary>
+/// <summary>
+/// 按Id查询半成品备货申请
+/// </summary>
 public sealed record GetSemiProductRequisitionByIdQuery(long Id) : IQuery<SemiProductRequisitionDto?>;
 
-/// <summary>按Id查询半成品备货申请处理器</summary>
+/// <summary>
+/// 按Id查询半成品备货申请处理器
+/// </summary>
 public sealed class GetSemiProductRequisitionByIdQueryHandler : IQueryHandler<GetSemiProductRequisitionByIdQuery, SemiProductRequisitionDto?>
 {
     private readonly ISemiProductRequisitionQueryService _queryService;

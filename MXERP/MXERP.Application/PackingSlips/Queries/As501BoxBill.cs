@@ -33,10 +33,10 @@ public sealed class As501BoxBill
     /// <summary>
     /// 创建时间
     /// </summary>
-    public DateTime? CreatedOn { get; set; }
+    public DateTime? CreationTime { get; set; }
 
     /// <summary>
-    /// 更新时间
+    /// 最后修改时间
     /// </summary>
-    public DateTime? UpdatedOn { get; set; }
+    public DateTime? LastModificationTime { get; set; }
 }

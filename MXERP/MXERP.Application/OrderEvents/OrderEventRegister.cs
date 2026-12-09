@@ -15,7 +15,7 @@ public sealed class OrderEventRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        // 事件项: 标量字段来自内嵌 OrderEventItem 实体; 公司按 Java 侧 ORDER BY c.CreatedOn DESC 再按 Id DESC 排序
+        // 事件项: 标量字段来自内嵌 OrderEventItem 实体; 公司按 Java 侧 ORDER BY c.CreationTime DESC 再按 Id DESC 排序
         config.ForType<OrderEventItemView, OrderEventItemDto>()
             .Map(dest => dest.Id, src => src.OrderEventItem.Id)
             .Map(dest => dest.OrderEventId, src => src.OrderEventItem.OrderEventId)

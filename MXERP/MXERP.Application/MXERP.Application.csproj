@@ -18,7 +18,7 @@
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="ClosedXML.Report" />
-    <PackageReference Include="NPOI" />
+    <PackageReference Include="System.Data.OleDb" />
     <PackageReference Include="FastReport.OpenSource" />
     <PackageReference Include="Scriban" />
   </ItemGroup>
@@ -36,8 +36,6 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- NPOI 2.8 起需要显式接受 OSMF EULA, 否则构建输出警告 -->
-    <AcceptNPOIOSMFLicense>true</AcceptNPOIOSMFLicense>
   </PropertyGroup>
 
 </Project>

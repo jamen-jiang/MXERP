@@ -34,12 +34,12 @@ public class SpuStockActionLogStatisticsRequest : PagedResultRequestDto
     /// <summary>
     /// 开始时间(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? FinishedTimeStart { get; set; }
 
     /// <summary>
     /// 结束时间(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? FinishedTimeEnd { get; set; }
 
     /// <summary>
     /// 唯一值过滤(可空), 元素形如 "spuId|warehouseId"

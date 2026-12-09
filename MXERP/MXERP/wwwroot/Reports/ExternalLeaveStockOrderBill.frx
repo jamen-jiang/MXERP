@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="10/23/2025 13:49:24" ReportInfo.CreatorVersion="2024.1.0.0">
   <ScriptText>using System;
 using System.Collections;
@@ -55,8 +55,8 @@ namespace FastReport
       <Column Name="ChuHuoJianCha" DataType="System.Boolean"/>
       <Column Name="FengXiang" DataType="System.Boolean"/>
       <Column Name="Remark" DataType="System.String"/>
-      <Column Name="CreatedByName" DataType="System.String"/>
-      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="Creator" DataType="System.String"/>
+      <Column Name="CreationTime" DataType="System.DateTime"/>
       <Column Name="Finisher" DataType="System.String"/>
       <Column Name="FinishedTime" DataType="System.DateTime"/>
     </BusinessObjectDataSource>

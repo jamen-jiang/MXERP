@@ -253,11 +253,11 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         queryable = queryable.WhereIf(query.WarehouseId != null, x => x.Item.WarehouseId == query.WarehouseId);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.CreatedByName!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.Creator!));
 
-        queryable = queryable.WhereIf(query.CreatedOnStart != null, x => x.BulkOrder.CreationTime >= query.CreatedOnStart);
+        queryable = queryable.WhereIf(query.CreationTimeStart != null, x => x.BulkOrder.CreationTime >= query.CreationTimeStart);
 
-        queryable = queryable.WhereIf(query.CreatedOnEnd != null, x => x.BulkOrder.CreationTime <= query.CreatedOnEnd);
+        queryable = queryable.WhereIf(query.CreationTimeEnd != null, x => x.BulkOrder.CreationTime <= query.CreationTimeEnd);
 
         queryable = queryable.WhereIf(query.DeliveryOnStart != null, x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn >= query.DeliveryOnStart);
 

@@ -155,6 +155,8 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
             CYLLDecimal = model.CylLDecimal,
             AXISLDecimal = Math.Round((model.AxisL ?? 0) / 100m, 2, MidpointRounding.AwayFromZero),
             ADDLDecimal = model.AddLDecimal,
+            Creator = model.Creator,
+            CreationTime = model.CreationTime,
         };
     }
 }

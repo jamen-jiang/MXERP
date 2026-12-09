@@ -59,17 +59,17 @@ public sealed class GetPageStockActionLogsQuery : PagedResultRequestDto, IQuery<
     /// <summary>
     /// 完成人名称(模糊)
     /// </summary>
-    public string? CreatedByName { get; set; }
+    public string? Creator { get; set; }
 
     /// <summary>
     /// 完成时间起
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? FinishedTimeStart { get; set; }
 
     /// <summary>
     /// 完成时间止
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? FinishedTimeEnd { get; set; }
 }
 
 /// <summary>

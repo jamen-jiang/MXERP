@@ -173,7 +173,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         // 分支: 库存 = 当前库存 + 某时间点之后的净变化
         if (string.Equals(query.Type, StatTypeStock, StringComparison.Ordinal))
         {
-            return await GetStockSkuInfosAsync(query.SpuId, query.DegreesType, query.CreatedOnEnd, cancellationToken);
+            return await GetStockSkuInfosAsync(query.SpuId, query.DegreesType, query.FinishedTimeEnd, cancellationToken);
         }
 
         // 分支: 按业务类型查明细
@@ -349,7 +349,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     {
         return new ExportSharedData(
             await GetCurrentStockMapAsync(query.SpuId, cancellationToken),
-            await GetChangeMapAsync(query.SpuId, query.CreatedOnEnd, cancellationToken),
+            await GetChangeMapAsync(query.SpuId, query.FinishedTimeEnd, cancellationToken),
             await GetGroupListAsync(query, cancellationToken),
             await LoadDictItemsAsync(DictEnterBusinessType, cancellationToken),
             await LoadDictItemsAsync(DictLeaveBusinessType, cancellationToken));
@@ -364,7 +364,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         CancellationToken cancellationToken)
     {
         Dictionary<string, double> currentStockMap = await GetCurrentStockMapAsync(query.SpuId, cancellationToken);
-        Dictionary<string, double> changeMap = await GetChangeMapAsync(query.SpuId, query.CreatedOnEnd, cancellationToken);
+        Dictionary<string, double> changeMap = await GetChangeMapAsync(query.SpuId, query.FinishedTimeEnd, cancellationToken);
         List<GroupRow> logs = await GetGroupListAsync(query, cancellationToken);
         List<DictItem> enterItems = await LoadDictItemsAsync(DictEnterBusinessType, cancellationToken);
         List<DictItem> leaveItems = await LoadDictItemsAsync(DictLeaveBusinessType, cancellationToken);
@@ -699,7 +699,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         CancellationToken cancellationToken)
     {
         // 与 Java 保持一致: 时间区间任一为空时 SQL 比较恒为假, 结果集为空
-        if (query.CreatedOnStart is null || query.CreatedOnEnd is null)
+        if (query.FinishedTimeStart is null || query.FinishedTimeEnd is null)
         {
             return [];
         }
@@ -708,8 +708,8 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
 
             .Where(x => x.ProductType == EndProductType
-                && x.FinishedTime >= query.CreatedOnStart.Value
-                && x.FinishedTime <= query.CreatedOnEnd.Value);
+                && x.FinishedTime >= query.FinishedTimeStart.Value
+                && x.FinishedTime <= query.FinishedTimeEnd.Value);
 
         logQueryable = logQueryable.WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId.GetValueOrDefault());
         logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
@@ -877,7 +877,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         CancellationToken cancellationToken)
     {
         // 与 Java 保持一致: 时间区间任一为空时 SQL 比较恒为假, 结果集为空
-        if (query.CreatedOnStart is null || query.CreatedOnEnd is null)
+        if (query.FinishedTimeStart is null || query.FinishedTimeEnd is null)
         {
             return [];
         }
@@ -886,8 +886,8 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
 
             .Where(x => x.ProductType == EndProductType
-                && x.FinishedTime >= query.CreatedOnStart.Value
-                && x.FinishedTime <= query.CreatedOnEnd.Value);
+                && x.FinishedTime >= query.FinishedTimeStart.Value
+                && x.FinishedTime <= query.FinishedTimeEnd.Value);
 
         logQueryable = logQueryable.WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId.GetValueOrDefault());
         logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.Type), x => x.BusinessType == query.Type!);

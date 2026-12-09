@@ -109,9 +109,9 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.RelationType == query.RelationType)
             .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.EnterStockOrderRelations.Any(relation => relation.RelationNumber == query.RelationNumber)))
             .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.BusinessType == query.BusinessType)
-            .WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Creator.Contains(query.CreatedByName!))
-            .WhereIf(query.CreatedOnStart is not null, x => x.EnterStockOrder.CreationTime >= query.CreatedOnStart!.Value)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.EnterStockOrder.CreationTime <= query.CreatedOnEnd!.Value)
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Creator.Contains(query.Creator!))
+            .WhereIf(query.CreationTimeStart is not null, x => x.EnterStockOrder.CreationTime >= query.CreationTimeStart!.Value)
+            .WhereIf(query.CreationTimeEnd is not null, x => x.EnterStockOrder.CreationTime <= query.CreationTimeEnd!.Value)
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Status == query.Status)
             // Java 用 choose: 传了 status 就等值, 没传就排除 Canceled
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Status != nameof(EnterStockOrderStatusEnum.Canceled))

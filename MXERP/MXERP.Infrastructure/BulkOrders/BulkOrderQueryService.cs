@@ -155,11 +155,11 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
 
         filtered = filtered.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSerialNumber), x => x.BulkOrder.CustomerSerialNumber != null && x.BulkOrder.CustomerSerialNumber.Contains(query.CustomerSerialNumber!));
 
-        filtered = filtered.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.CreatedByName!));
+        filtered = filtered.WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.Creator!));
 
-        filtered = filtered.WhereIf(query.CreatedOnStart.HasValue, x => x.BulkOrder.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
+        filtered = filtered.WhereIf(query.CreationTimeStart.HasValue, x => x.BulkOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
 
-        filtered = filtered.WhereIf(query.CreatedOnEnd.HasValue, x => x.BulkOrder.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        filtered = filtered.WhereIf(query.CreationTimeEnd.HasValue, x => x.BulkOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
 
         filtered = filtered.WhereIf(query.DeliveryOnStart.HasValue, x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn >= query.DeliveryOnStart.GetValueOrDefault());
 

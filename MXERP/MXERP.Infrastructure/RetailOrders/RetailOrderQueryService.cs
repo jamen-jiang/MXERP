@@ -137,9 +137,9 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         filtered = filtered.WhereIf(query.IsPrinted is not null, x => x.RetailOrder.IsPrinted == query.IsPrinted);
         filtered = filtered.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.RetailOrder.Status == query.Status);
         filtered = filtered.WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.RetailOrder.Status != nameof(RetailOrderStatusEnum.Canceled));
-        filtered = filtered.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.RetailOrder.Creator.Contains(query.CreatedByName!));
-        filtered = filtered.WhereIf(query.CreatedOnStart is not null, x => x.RetailOrder.CreationTime >= query.CreatedOnStart);
-        filtered = filtered.WhereIf(query.CreatedOnEnd is not null, x => x.RetailOrder.CreationTime <= query.CreatedOnEnd);
+        filtered = filtered.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.RetailOrder.Creator.Contains(query.Creator!));
+        filtered = filtered.WhereIf(query.CreationTimeStart is not null, x => x.RetailOrder.CreationTime >= query.CreationTimeStart);
+        filtered = filtered.WhereIf(query.CreationTimeEnd is not null, x => x.RetailOrder.CreationTime <= query.CreationTimeEnd);
         filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.RetailOrder.FinishedTime >= query.FinishedTimeStart);
         filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.RetailOrder.FinishedTime <= query.FinishedTimeEnd);
         filtered = filtered.WhereIf(query.NotInIds.Count > 0, x => !query.NotInIds.Contains(x.RetailOrder.Id));

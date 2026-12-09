@@ -214,9 +214,9 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         filtered = filtered.WhereIf(!query.CustomerSpuCode.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.Code.Contains(query.CustomerSpuCode!));
         filtered = filtered.WhereIf(query.SpuId is not null, x => x.Group.SpuId == query.SpuId);
         filtered = filtered.WhereIf(query.NotInKeys.Count > 0, x => !query.NotInKeys.Contains(x.Batch.Id + "|" + (x.Group.SalesSpuId ?? 0) + "|" + x.Group.SpuId));
-        filtered = filtered.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.CreatedByName!));
-        filtered = filtered.WhereIf(query.CreatedOnStart is not null, x => x.Batch.CreationTime >= query.CreatedOnStart);
-        filtered = filtered.WhereIf(query.CreatedOnEnd is not null, x => x.Batch.CreationTime <= query.CreatedOnEnd);
+        filtered = filtered.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.Creator!));
+        filtered = filtered.WhereIf(query.CreationTimeStart is not null, x => x.Batch.CreationTime >= query.CreationTimeStart);
+        filtered = filtered.WhereIf(query.CreationTimeEnd is not null, x => x.Batch.CreationTime <= query.CreationTimeEnd);
         filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.Batch.FinishedTime >= query.FinishedTimeStart);
         filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.Batch.FinishedTime <= query.FinishedTimeEnd);
 
@@ -243,9 +243,9 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         filtered = filtered.WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.Batch.RelationCustomerOrderNumber!.Contains(query.RelationCustomerOrderNumber!));
         filtered = filtered.WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.Batch.RelationCustomerPONumber!.Contains(query.RelationCustomerPONumber!));
         filtered = filtered.WhereIf(!query.RelationOrderRef.IsNullOrWhiteSpace(), x => x.Batch.RelationOrderRef!.Contains(query.RelationOrderRef!));
-        filtered = filtered.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.CreatedByName!));
-        filtered = filtered.WhereIf(query.CreatedOnStart is not null, x => x.Batch.CreationTime >= query.CreatedOnStart);
-        filtered = filtered.WhereIf(query.CreatedOnEnd is not null, x => x.Batch.CreationTime <= query.CreatedOnEnd);
+        filtered = filtered.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.Creator!));
+        filtered = filtered.WhereIf(query.CreationTimeStart is not null, x => x.Batch.CreationTime >= query.CreationTimeStart);
+        filtered = filtered.WhereIf(query.CreationTimeEnd is not null, x => x.Batch.CreationTime <= query.CreationTimeEnd);
         filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.Batch.FinishedTime >= query.FinishedTimeStart);
         filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.Batch.FinishedTime <= query.FinishedTimeEnd);
         filtered = filtered.WhereIf(query.IsPrinted is not null, x => x.Batch.IsPrinted == query.IsPrinted);

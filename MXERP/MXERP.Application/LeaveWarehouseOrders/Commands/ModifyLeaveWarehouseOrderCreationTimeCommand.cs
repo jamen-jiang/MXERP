@@ -10,17 +10,17 @@ namespace MXERP.Application.LeaveWarehouseOrders.Commands;
 /// <summary>
 /// 修改出仓单创建时间命令
 /// </summary>
-public sealed class ModifyLeaveWarehouseOrderCreatedOnCommand : ICommand
+public sealed class ModifyLeaveWarehouseOrderCreationTimeCommand : ICommand
 {
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">出仓单Id</param>
-    /// <param name="createdOn">创建时间(可空)</param>
-    public ModifyLeaveWarehouseOrderCreatedOnCommand(long id, DateTime? createdOn)
+    /// <param name="creationTime">创建时间(可空)</param>
+    public ModifyLeaveWarehouseOrderCreationTimeCommand(long id, DateTime? creationTime)
     {
         Id = id;
-        CreatedOn = createdOn;
+        CreationTime = creationTime;
     }
 
     /// <summary>
@@ -31,13 +31,13 @@ public sealed class ModifyLeaveWarehouseOrderCreatedOnCommand : ICommand
     /// <summary>
     /// 创建时间(可空)
     /// </summary>
-    public DateTime? CreatedOn { get; }
+    public DateTime? CreationTime { get; }
 }
 
 /// <summary>
 /// 修改出仓单创建时间命令处理器
 /// </summary>
-public sealed class ModifyLeaveWarehouseOrderCreatedOnCommandHandler : ICommandHandler<ModifyLeaveWarehouseOrderCreatedOnCommand>
+public sealed class ModifyLeaveWarehouseOrderCreationTimeCommandHandler : ICommandHandler<ModifyLeaveWarehouseOrderCreationTimeCommand>
 {
     private readonly ILeaveWarehouseOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
@@ -47,7 +47,7 @@ public sealed class ModifyLeaveWarehouseOrderCreatedOnCommandHandler : ICommandH
     /// </summary>
     /// <param name="repository">出仓单仓储</param>
     /// <param name="currentUser">当前用户</param>
-    public ModifyLeaveWarehouseOrderCreatedOnCommandHandler(ILeaveWarehouseOrderRepository repository, ICurrentUser currentUser)
+    public ModifyLeaveWarehouseOrderCreationTimeCommandHandler(ILeaveWarehouseOrderRepository repository, ICurrentUser currentUser)
     {
         _repository = repository;
         _currentUser = currentUser;
@@ -59,12 +59,12 @@ public sealed class ModifyLeaveWarehouseOrderCreatedOnCommandHandler : ICommandH
     /// <param name="command">命令</param>
     /// <param name="cancellationToken">取消令牌</param>
     [DistributedLock(EntityConst.LeaveWarehouseOrder, "command.Id")]
-    public async Task HandleAsync(ModifyLeaveWarehouseOrderCreatedOnCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(ModifyLeaveWarehouseOrderCreationTimeCommand command, CancellationToken cancellationToken = default)
     {
         LeaveWarehouseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
             ?? throw new UserFriendlyException($"出仓单:{command.Id}不存在!");
 
-        model.ModifyCreateInfo(_currentUser.GetId(), _currentUser.Name ?? string.Empty, command.CreatedOn);
+        model.ModifyCreateInfo(_currentUser.GetId(), _currentUser.Name ?? string.Empty, command.CreationTime);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
     }
 }

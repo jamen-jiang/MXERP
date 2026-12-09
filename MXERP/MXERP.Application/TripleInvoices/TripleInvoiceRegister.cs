@@ -18,7 +18,7 @@ public sealed class TripleInvoiceRegister : IRegister
             .Map(dest => dest.Id, src => src.TripleInvoice.Id)
             .Map(dest => dest.Number, src => src.TripleInvoice.Number)
             .Map(dest => dest.CustomerInvoiceTitleNumber, src => src.TripleInvoice.CustomerInvoiceTitleNumber)
-            .Map(dest => dest.CreatedOn, src => src.TripleInvoice.CreationTime)
+            .Map(dest => dest.CreationTime, src => src.TripleInvoice.CreationTime)
             .Map(dest => dest.RetailOrderId, src => src.TripleInvoice.RetailOrderId)
             .Map(dest => dest.RetailOrderNumber, src => src.TripleInvoice.RetailOrderNumber)
             .Map(dest => dest.RetailOrderCustomerOrderNumber, src => src.TripleInvoice.RetailOrderCustomerOrderNumber)

@@ -21,15 +21,15 @@ public sealed class GetEndProductStockActionLogStatisticsSkuInfosQuery : IQuery<
     /// <param name="spuId">成品Id(即 SpuId)</param>
     /// <param name="degreesType">度数类型</param>
     /// <param name="type">类型(Stock 表示库存口径)</param>
-    /// <param name="createdOnStart">创建开始时间</param>
-    /// <param name="createdOnEnd">创建结束时间</param>
-    public GetEndProductStockActionLogStatisticsSkuInfosQuery(long? spuId, string? degreesType, string? type, DateTime? createdOnStart, DateTime? createdOnEnd)
+    /// <param name="finishedTimeStart">创建开始时间</param>
+    /// <param name="finishedTimeEnd">创建结束时间</param>
+    public GetEndProductStockActionLogStatisticsSkuInfosQuery(long? spuId, string? degreesType, string? type, DateTime? finishedTimeStart, DateTime? finishedTimeEnd)
     {
         SpuId = spuId;
         DegreesType = degreesType;
         Type = type;
-        CreatedOnStart = createdOnStart;
-        CreatedOnEnd = createdOnEnd;
+        FinishedTimeStart = finishedTimeStart;
+        FinishedTimeEnd = finishedTimeEnd;
     }
 
     /// <summary>
@@ -40,12 +40,12 @@ public sealed class GetEndProductStockActionLogStatisticsSkuInfosQuery : IQuery<
     /// <summary>
     /// 创建开始时间(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? FinishedTimeStart { get; set; }
 
     /// <summary>
     /// 创建结束时间(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? FinishedTimeEnd { get; set; }
 
     /// <summary>
     /// 类型(可空, Stock 表示库存口径)

@@ -127,8 +127,8 @@ namespace FastReport
       <Column Name="Special" DataType="System.String"/>
       <Column Name="SpecialCode" DataType="System.String"/>
       <Column Name="Remark" DataType="System.String"/>
-      <Column Name="CreatedByName" DataType="System.String"/>
-      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="Creator" DataType="System.String"/>
+      <Column Name="CreationTime" DataType="System.DateTime"/>
       <Column Name="DocumentaryBarCodeNumber" DataType="System.String"/>
       <Column Name="MarkingAttachmentR" DataType="System.Byte[]"/>
       <Column Name="MarkingAttachmentL" DataType="System.Byte[]"/>
@@ -156,7 +156,7 @@ namespace FastReport
       <TextObject Name="Text117" Left="493.29" Top="206.01" Width="39.69" Height="13.23" Text="[Bills.KnifeSideL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
       <TextObject Name="Text118" Left="612.36" Top="206.01" Width="69.93" Height="13.23" Text="[Bills.PrismL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
       <TextObject Name="Text119" Left="697.41" Top="206.01" Width="69.93" Height="13.23" Text="[Bills.DecenterL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
-      <TextObject Name="Text120" Left="24.57" Top="317.52" Width="378" Height="22.68" Text="[Bills.CreatedOn]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
+      <TextObject Name="Text120" Left="24.57" Top="317.52" Width="378" Height="22.68" Text="[Bills.CreationTime]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
       <TextObject Name="Text121" Left="24.57" Top="340.2" Width="378" Height="22.68" Text="[Date]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
       <TextObject Name="Text153" Left="292.95" Top="236.25" Width="94.5" Height="22.68" Text="[IIf([Bills.Material]==&quot;G&quot;,[Bills.Coating],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
       <TextObject Name="Text186" Left="154.98" Top="206.01" Width="62.37" Height="13.23" Text="[Bills.BaseR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
@@ -181,7 +181,7 @@ namespace FastReport
       <TextObject Name="Text257" Left="292.95" Top="863.73" Width="94.5" Height="22.68" Text="[IIf([Bills.Material]==&quot;G&quot;,[Bills.Coating],&quot;&quot;)]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
       <TextObject Name="Text258" Left="154.98" Top="833.49" Width="62.37" Height="13.23" Text="[Bills.BaseR]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
       <TextObject Name="Text259" Left="549.99" Top="833.49" Width="62.37" Height="13.23" Text="[Bills.BaseL]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
-      <TextObject Name="Text266" Left="24.57" Top="946.89" Width="378.01" Height="22.68" Text="[Bills.CreatedOn]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
+      <TextObject Name="Text266" Left="24.57" Top="946.89" Width="378.01" Height="22.68" Text="[Bills.CreationTime]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
       <TextObject Name="Text267" Left="24.57" Top="969.57" Width="378" Height="22.68" Text="[Date]" Format="Custom" Format.Format="yyyy/MM/dd HH:mm:ss" VertAlign="Center" Font="Microsoft YaHei UI, 16pt, style=Bold"/>
       <ContainerObject Name="r1" Left="37.8" Top="103.95" Width="364.77" Height="90.72" VisibleExpression="[Bills.QtyR]&gt;0">
         <TextObject Name="Text71" Left="20.79" Top="71.82" Width="94.5" Height="18.9" Text="[IIf([Bills.SPHR]&gt;0,&quot;S+&quot;+Abs([Bills.SPHR]),&quot;S-&quot;+Abs([Bills.SPHR]))+&quot;C-&quot;+Abs([Bills.CYLR])]&#13;&#10;" VertAlign="Center" Font="Arial, 10pt, style=Bold, Italic"/>

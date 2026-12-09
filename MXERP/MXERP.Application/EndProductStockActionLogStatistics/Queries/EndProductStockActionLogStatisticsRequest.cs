@@ -28,12 +28,12 @@ public class EndProductStockActionLogStatisticsRequest : PagedResultRequestDto
     /// <summary>
     /// 创建开始时间(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? FinishedTimeStart { get; set; }
 
     /// <summary>
     /// 创建结束时间(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? FinishedTimeEnd { get; set; }
 
     /// <summary>
     /// 类型(可空, 钻取时取 Stock 表示库存口径)

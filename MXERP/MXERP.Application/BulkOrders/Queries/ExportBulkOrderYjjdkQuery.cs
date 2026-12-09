@@ -64,6 +64,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
     }
 
     /// <inheritdoc />
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public async Task<FileDto> HandleAsync(ExportBulkOrderYjjdkQuery query, CancellationToken cancellationToken = default)
     {
         var list = new List<BulkOrderDto>();

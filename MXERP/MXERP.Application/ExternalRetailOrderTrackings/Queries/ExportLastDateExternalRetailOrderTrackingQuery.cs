@@ -46,7 +46,7 @@ public sealed class ExportLastDateExternalRetailOrderTrackingQueryHandler : IQue
             WorkStepName = x.WorkStepName,
             Reason = x.Reason,
             EmployeeName = x.EmployeeName,
-            CreatedOn = x.CreationTime,
+            CreationTime = x.CreationTime,
         }).ToList();
 
         byte[] buffer = _excelAccessor.WriteExcel(rows);

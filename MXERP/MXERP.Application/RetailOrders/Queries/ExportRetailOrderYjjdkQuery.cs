@@ -12,7 +12,7 @@ namespace MXERP.Application.RetailOrders.Queries;
 /// <summary>
 /// 导出散镜订单 Yjjdk 格式: 对齐 Java 侧 ExportRetailOrderYjjdkQueryHandler
 /// <para>旧系统用 List&lt;YjjdkResponse&gt; + DataTable2MicrosoftExcel 输出 .xls(ACE.OLEDB),
-/// 这里保留同一套列模型与列类型规则, 由 <see cref="DataTableExcelExporter"/> 用 NPOI 写 BIFF8 .xls。</para>
+/// 这里保留同一套列模型与列类型规则, 由 <see cref="DataTableExcelExporter"/> 走 OleDb + ACE.OLEDB 写 BIFF8 .xls。</para>
 /// </summary>
 public sealed partial class ExportRetailOrderYjjdkQuery : IQuery<FileDto>
 {
@@ -53,6 +53,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
     }
 
     /// <inheritdoc />
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public async Task<FileDto> HandleAsync(
         ExportRetailOrderYjjdkQuery query,
         CancellationToken cancellationToken

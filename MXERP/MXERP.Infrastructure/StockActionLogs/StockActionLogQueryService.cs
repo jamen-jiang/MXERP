@@ -79,7 +79,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
         IQueryable<StockActionLogView> logQueryable = await BuildSkuAttributesQueryableAsync(dbContext, query.SkuAttributes, cancellationToken);
 
         string? stockActionOrderNumber = query.StockActionOrderNumber;
-        string? createdByName = query.CreatedByName;
+        string? creator = query.Creator;
 
         IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
 
@@ -91,9 +91,9 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
             .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
             .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
             .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-            .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.FinishedByName != null && x.FinishedByName.Contains(createdByName!))
-            .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedOn >= query.CreatedOnStart)
-            .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedOn <= query.CreatedOnEnd)
+            .WhereIf(!string.IsNullOrWhiteSpace(creator), x => x.FinishedByName != null && x.FinishedByName.Contains(creator!))
+            .WhereIf(query.FinishedTimeStart.HasValue, x => x.FinishedOn >= query.FinishedTimeStart)
+            .WhereIf(query.FinishedTimeEnd.HasValue, x => x.FinishedOn <= query.FinishedTimeEnd)
             .WhereIf(query.SupplierId.HasValue, x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == query.SupplierId.GetValueOrDefault()))
             .OrderByDescending(x => x.FinishedOn)
             .ProjectToType<StockActionLogDto>();

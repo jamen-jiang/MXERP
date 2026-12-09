@@ -1,5 +1,6 @@
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Services.Parsers;
+using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
@@ -21,7 +22,7 @@ namespace MXERP.Application.BulkOrders.Services;
 public sealed class BulkOrderService
 {
     private readonly ICommandBus _commandBus;
-    private readonly IExcelSheetReader _excelSheetReader;
+    private readonly ClosedXmlExcelSheetReader _excelSheetReader;
     private readonly IDiameterRepository _diameterRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly ICustomerSpuRepository _customerSpuRepository;
@@ -46,7 +47,7 @@ public sealed class BulkOrderService
     /// <param name="smdFormat1Parser">SMD格式1解析器</param>
     /// <param name="smdFormat2Parser">SMD格式2解析器</param>
     /// <param name="defaultSemiProductParser">半成品默认格式解析器</param>
-    public BulkOrderService(ICommandBus commandBus, IExcelSheetReader excelSheetReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, DefaultEndProductParser defaultEndProductParser, SmdFormat1Parser smdFormat1Parser, SmdFormat2Parser smdFormat2Parser, DefaultSemiProductParser defaultSemiProductParser)
+    public BulkOrderService(ICommandBus commandBus, ClosedXmlExcelSheetReader excelSheetReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, DefaultEndProductParser defaultEndProductParser, SmdFormat1Parser smdFormat1Parser, SmdFormat2Parser smdFormat2Parser, DefaultSemiProductParser defaultSemiProductParser)
     {
         _commandBus = commandBus;
         _excelSheetReader = excelSheetReader;
@@ -188,14 +189,14 @@ public sealed class BulkOrderService
     /// <returns>批量订单命令列表</returns>
     private List<AddBulkOrderCommand> AnalysisExcel(string productType, string filename, byte[] buffer)
     {
-        List<IExcelSheetSnapshot> sheets = _excelSheetReader.Read(buffer);
+        List<ExcelSheet> sheets = _excelSheetReader.Read(buffer);
 
         if (sheets.Count == 0)
         {
             throw new UserFriendlyException("文件:" + filename + "解析失败,请检查!");
         }
 
-        IExcelSheetSnapshot first = sheets[0];
+        ExcelSheet first = sheets[0];
 
         if (!Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum type) || !Enum.IsDefined(type))
         {
@@ -217,7 +218,7 @@ public sealed class BulkOrderService
     /// <param name="first">第一个工作表</param>
     /// <param name="filename">文件名</param>
     /// <returns>批量订单命令列表</returns>
-    private List<AddBulkOrderCommand> ParseEndProduct(List<IExcelSheetSnapshot> sheets, IExcelSheetSnapshot first, string filename)
+    private List<AddBulkOrderCommand> ParseEndProduct(List<ExcelSheet> sheets, ExcelSheet first, string filename)
     {
         if (MatchesDefaultEndProduct(first))
         {
@@ -244,7 +245,7 @@ public sealed class BulkOrderService
     /// <param name="first">第一个工作表</param>
     /// <param name="filename">文件名</param>
     /// <returns>批量订单命令列表</returns>
-    private List<AddBulkOrderCommand> ParseSemiProduct(List<IExcelSheetSnapshot> sheets, IExcelSheetSnapshot first, string filename)
+    private List<AddBulkOrderCommand> ParseSemiProduct(List<ExcelSheet> sheets, ExcelSheet first, string filename)
     {
         if (MatchesDefaultSemiProduct(first))
         {
@@ -259,11 +260,11 @@ public sealed class BulkOrderService
     /// </summary>
     /// <param name="sheet">工作表</param>
     /// <returns>匹配返回 true</returns>
-    private static bool MatchesDefaultEndProduct(IExcelSheetSnapshot sheet)
+    private static bool MatchesDefaultEndProduct(ExcelSheet sheet)
     {
-        return Contains(sheet.Cell(1, 1), "Lens Type")
-            && Contains(sheet.Cell(1, 11), "Customer PO")
-            && Contains(sheet.Cell(2, 11), "Inner Order No");
+        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "Lens Type")
+            && Contains((sheet.GetCell(1, 11)?.Value ?? string.Empty), "Customer PO")
+            && Contains((sheet.GetCell(2, 11)?.Value ?? string.Empty), "Inner Order No");
     }
 
     /// <summary>
@@ -271,11 +272,11 @@ public sealed class BulkOrderService
     /// </summary>
     /// <param name="sheet">工作表</param>
     /// <returns>匹配返回 true</returns>
-    private static bool MatchesSmdFormat1(IExcelSheetSnapshot sheet)
+    private static bool MatchesSmdFormat1(ExcelSheet sheet)
     {
-        return Contains(sheet.Cell(1, 1), "訂單號")
-            && Contains(sheet.Cell(2, 1), "鏡種")
-            && Contains(sheet.Cell(3, 1), "訂單日期");
+        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "訂單號")
+            && Contains((sheet.GetCell(2, 1)?.Value ?? string.Empty), "鏡種")
+            && Contains((sheet.GetCell(3, 1)?.Value ?? string.Empty), "訂單日期");
     }
 
     /// <summary>
@@ -283,11 +284,11 @@ public sealed class BulkOrderService
     /// </summary>
     /// <param name="sheet">工作表</param>
     /// <returns>匹配返回 true</returns>
-    private static bool MatchesSmdFormat2(IExcelSheetSnapshot sheet)
+    private static bool MatchesSmdFormat2(ExcelSheet sheet)
     {
-        return Contains(sheet.Cell(1, 1), "採購訂單")
-            && Contains(sheet.Cell(2, 1), "訂單號")
-            && Contains(sheet.Cell(3, 1), "部門");
+        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "採購訂單")
+            && Contains((sheet.GetCell(2, 1)?.Value ?? string.Empty), "訂單號")
+            && Contains((sheet.GetCell(3, 1)?.Value ?? string.Empty), "部門");
     }
 
     /// <summary>
@@ -295,11 +296,11 @@ public sealed class BulkOrderService
     /// </summary>
     /// <param name="sheet">工作表</param>
     /// <returns>匹配返回 true</returns>
-    private static bool MatchesDefaultSemiProduct(IExcelSheetSnapshot sheet)
+    private static bool MatchesDefaultSemiProduct(ExcelSheet sheet)
     {
-        return Contains(sheet.Cell(1, 1), "Customer")
-            && Contains(sheet.Cell(2, 1), "Order #")
-            && Contains(sheet.Cell(3, 1), "Order ref");
+        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "Customer")
+            && Contains((sheet.GetCell(2, 1)?.Value ?? string.Empty), "Order #")
+            && Contains((sheet.GetCell(3, 1)?.Value ?? string.Empty), "Order ref");
     }
 
     /// <summary>

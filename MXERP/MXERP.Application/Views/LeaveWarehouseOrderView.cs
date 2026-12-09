@@ -39,7 +39,7 @@ namespace MXERP.Application.Views
         //                    : "FL"
         //                )
         //                + "-CCD"
-        //                + LeaveWarehouseOrder.CreatedOn.ToString("yyMM")
+        //                + LeaveWarehouseOrder.CreationTime.ToString("yyMM")
         //                + CurrentSeq.ToString().PadLeft(4, '0')
         //            );
         //    }

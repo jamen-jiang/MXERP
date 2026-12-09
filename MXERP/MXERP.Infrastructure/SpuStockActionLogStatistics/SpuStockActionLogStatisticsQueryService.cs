@@ -146,7 +146,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         // 期初/期末: 当前库存 + 时间点之后的净变化
         if (isOpening || isEnding)
         {
-            DateTime? date = isOpening ? query.CreatedOnStart : query.CreatedOnEnd;
+            DateTime? date = isOpening ? query.FinishedTimeStart : query.FinishedTimeEnd;
             return await GetStockDetailTempAsync(query.ProductType, date, query.SpuId, query.WarehouseId, cancellationToken);
         }
 
@@ -159,8 +159,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             query.Type,
             isCustomerCode,
             customerCodes,
-            query.CreatedOnStart,
-            query.CreatedOnEnd,
+            query.FinishedTimeStart,
+            query.FinishedTimeEnd,
             query.SpuId,
             query.WarehouseId,
             cancellationToken);
@@ -203,8 +203,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         }
 
         // 4. 期初/期末
-        Dictionary<string, double> openingMap = await BuildOpeningEndingMapAsync(stocks, query.ProductType, query.CreatedOnStart, query.SpuId, query.WarehouseId, cancellationToken);
-        Dictionary<string, double> endingMap = await BuildOpeningEndingMapAsync(stocks, query.ProductType, query.CreatedOnEnd, query.SpuId, query.WarehouseId, cancellationToken);
+        Dictionary<string, double> openingMap = await BuildOpeningEndingMapAsync(stocks, query.ProductType, query.FinishedTimeStart, query.SpuId, query.WarehouseId, cancellationToken);
+        Dictionary<string, double> endingMap = await BuildOpeningEndingMapAsync(stocks, query.ProductType, query.FinishedTimeEnd, query.SpuId, query.WarehouseId, cancellationToken);
 
         bool isEndProduct = string.Equals(query.ProductType, EndProductType, StringComparison.Ordinal);
         List<string> headers = BuildHeaders(isEndProduct, enterItems, customerItems, leaveItems);
@@ -283,8 +283,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<SpuStockRow> views,
         CancellationToken cancellationToken)
     {
-        Dictionary<string, double> openingMap = await GetOpeningEndingMapAsync(query.ProductType, query.CreatedOnStart, query.SpuId, query.WarehouseId, cancellationToken);
-        Dictionary<string, double> endingMap = await GetOpeningEndingMapAsync(query.ProductType, query.CreatedOnEnd, query.SpuId, query.WarehouseId, cancellationToken);
+        Dictionary<string, double> openingMap = await GetOpeningEndingMapAsync(query.ProductType, query.FinishedTimeStart, query.SpuId, query.WarehouseId, cancellationToken);
+        Dictionary<string, double> endingMap = await GetOpeningEndingMapAsync(query.ProductType, query.FinishedTimeEnd, query.SpuId, query.WarehouseId, cancellationToken);
 
         List<GroupRow> logs = await GetGroupListAsync(query, cancellationToken);
 
@@ -404,13 +404,13 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         CancellationToken cancellationToken)
     {
         // 与 Java 一致: 时间区间任一为空, SQL 比较结果为未知, 结果集为空
-        if (query.CreatedOnStart is null || query.CreatedOnEnd is null)
+        if (query.FinishedTimeStart is null || query.FinishedTimeEnd is null)
         {
             return [];
         }
 
-        DateTime start = query.CreatedOnStart.Value;
-        DateTime end = query.CreatedOnEnd.Value;
+        DateTime start = query.FinishedTimeStart.Value;
+        DateTime end = query.FinishedTimeEnd.Value;
         long? spuId = query.SpuId;
         long? warehouseId = query.WarehouseId;
 
@@ -450,20 +450,20 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         string? type,
         bool isCustomerCode,
         List<string> customerCodes,
-        DateTime? createdOnStart,
-        DateTime? createdOnEnd,
+        DateTime? finishedTimeStart,
+        DateTime? finishedTimeEnd,
         long? spuId,
         long? warehouseId,
         CancellationToken cancellationToken)
     {
         // 与 Java 一致: 时间区间任一为空, 结果集为空
-        if (createdOnStart is null || createdOnEnd is null)
+        if (finishedTimeStart is null || finishedTimeEnd is null)
         {
             return [];
         }
 
-        DateTime start = createdOnStart.Value;
-        DateTime end = createdOnEnd.Value;
+        DateTime start = finishedTimeStart.Value;
+        DateTime end = finishedTimeEnd.Value;
         MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>();
         IQueryable<Company> companies = DbContext.Set<Company>();
@@ -758,8 +758,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             type,
             query.SpuId,
             query.WarehouseId,
-            query.CreatedOnStart,
-            query.CreatedOnEnd);
+            query.FinishedTimeStart,
+            query.FinishedTimeEnd);
 
         List<SkuInfoDto> skuInfos = await GetSkuInfosAsync(skuQuery, cancellationToken);
 

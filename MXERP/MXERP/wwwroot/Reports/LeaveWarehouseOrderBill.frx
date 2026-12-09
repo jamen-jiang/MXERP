@@ -81,10 +81,10 @@
             <Column Name="DeliveryArea" DataType="System.String"/>
             <Column Name="DeliveryAddress" DataType="System.String"/>
             <Column Name="Qty" DataType="System.Double"/>
-            <Column Name="PrinterIdName" DataType="System.String"/>
+            <Column Name="Printer" DataType="System.String"/>
             <Column Name="PrintedTime" DataType="System.DateTime"/>
-            <Column Name="CreatedByName" DataType="System.String"/>
-            <Column Name="CreatedOn" DataType="System.DateTime"/>
+            <Column Name="Creator" DataType="System.String"/>
+            <Column Name="CreationTime" DataType="System.DateTime"/>
             <BusinessObjectDataSource Name="LeaveWarehouseOrderItems" ReferenceName="LeaveWarehouseOrderItems"
                                       DataType="System.Int32" Enabled="true">
                 <Column Name="Id" DataType="System.Int64"/>
@@ -141,7 +141,7 @@
             <LineObject Name="Line4" Left="347.58" Top="177.66" Width="170.1"/>
             <TextObject Name="Text56" Left="518.42" Top="130.41" Width="75.6" Height="18.9" Text="时间:"
                         HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
-            <TextObject Name="Text57" Left="593.85" Top="130.41" Width="170.1" Height="18.9" Text="[Bills.CreatedOn]"
+            <TextObject Name="Text57" Left="593.85" Top="130.41" Width="170.1" Height="18.9" Text="[Bills.CreationTime]"
                         HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
             <LineObject Name="Line8" Left="593.85" Top="149.31" Width="170.1"/>
             <TextObject Name="Text58" Left="518.42" Top="158.76" Width="75.6" Height="18.9" Text="收货人:"
@@ -152,7 +152,7 @@
             <TextObject Name="Text61" Left="272.16" Top="130.41" Width="75.6" Height="18.9" Text="发货人:"
                         HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
             <TextObject Name="Text62" Left="347.76" Top="130.41" Width="170.1" Height="18.9"
-                        Text="[Bills.PrinterIdName]" HorzAlign="Center" VertAlign="Center"
+                        Text="[Bills.Printer]" HorzAlign="Center" VertAlign="Center"
                         Font="Microsoft JhengHei UI Light, 8pt, style=Bold"/>
             <LineObject Name="Line10" Left="347.77" Top="149.31" Width="170.1"/>
         </PageHeaderBand>

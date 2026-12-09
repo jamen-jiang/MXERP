@@ -55,13 +55,13 @@ public sealed class SmdFormat2Parser
     /// <param name="sheets">所有可见工作表快照</param>
     /// <param name="filename">原始文件名(用于错误信息)</param>
     /// <returns>订单命令列表</returns>
-    public List<AddBulkOrderCommand> Parse(List<IExcelSheetSnapshot> sheets, string filename)
+    public List<AddBulkOrderCommand> Parse(List<ExcelSheet> sheets, string filename)
     {
         List<Diameter> diameters = Await(_diameterRepository.GetListAsync(cancellationToken: CancellationToken.None));
         Diameter? defaultDiameter = diameters.FirstOrDefault(x => x.IsDefault);
 
         var orders = new List<AddBulkOrderCommand>();
-        foreach (IExcelSheetSnapshot sheet in sheets)
+        foreach (ExcelSheet sheet in sheets)
         {
             try
             {
@@ -86,21 +86,21 @@ public sealed class SmdFormat2Parser
     /// <param name="sheet">工作表快照</param>
     /// <param name="defaultDiameter">默认镜片尺寸</param>
     /// <returns>订单命令</returns>
-    private AddBulkOrderCommand ParseSheet(IExcelSheetSnapshot sheet, Diameter? defaultDiameter)
+    private AddBulkOrderCommand ParseSheet(ExcelSheet sheet, Diameter? defaultDiameter)
     {
         // ===== 表头信息(key:value 格式) =====
-        string customerCode = AfterColon(sheet.Cell(3, 1));
+        string customerCode = AfterColon((sheet.GetCell(3, 1)?.Value ?? string.Empty));
         if (string.IsNullOrWhiteSpace(customerCode))
         {
             throw new UserFriendlyException("部門不允许为空!");
         }
 
-        string customerOrderNumber = AfterColon(sheet.Cell(4, 1));
-        string customerPONumber = AfterColon(sheet.Cell(2, 1));
-        string customerSerialNumber = AfterColon(sheet.Cell(5, 1));
+        string customerOrderNumber = AfterColon((sheet.GetCell(4, 1)?.Value ?? string.Empty));
+        string customerPONumber = AfterColon((sheet.GetCell(2, 1)?.Value ?? string.Empty));
+        string customerSerialNumber = AfterColon((sheet.GetCell(5, 1)?.Value ?? string.Empty));
 
         // ===== SPU 编码: 区分是否"统一鏡種" =====
-        string unicode = sheet.Cell(9, 1);
+        string unicode = (sheet.GetCell(9, 1)?.Value ?? string.Empty);
         string salesSpuCode;
         string? customerSpuCode = null;
         string remark;
@@ -109,13 +109,13 @@ public sealed class SmdFormat2Parser
         {
             // 统一镜种: SPU 取 unicode 冒号后; 客户 SPU 取 cell(7,1) 冒号后分号前
             salesSpuCode = AfterColon(unicode);
-            customerSpuCode = BeforeSemicolon(AfterColon(sheet.Cell(7, 1)));
-            remark = sheet.Cell(8, 1);
+            customerSpuCode = BeforeSemicolon(AfterColon((sheet.GetCell(7, 1)?.Value ?? string.Empty)));
+            remark = (sheet.GetCell(8, 1)?.Value ?? string.Empty);
         }
         else
         {
             // 非统一镜种: SPU 取 cell(7,1) 冒号后分号前; 整段 unicode 当备注
-            salesSpuCode = BeforeSemicolon(AfterColon(sheet.Cell(7, 1)));
+            salesSpuCode = BeforeSemicolon(AfterColon((sheet.GetCell(7, 1)?.Value ?? string.Empty)));
             remark = unicode;
         }
 
@@ -150,7 +150,7 @@ public sealed class SmdFormat2Parser
         for (int c = 2; c <= sheet.LastColumnNumber; c++)
         {
             // 列方向碰到"合計"结束
-            if (sheet.Cell(cylRow, c).Contains("合計", StringComparison.OrdinalIgnoreCase))
+            if ((sheet.GetCell(cylRow, c)?.Value ?? string.Empty).Contains("合計", StringComparison.OrdinalIgnoreCase))
             {
                 break;
             }
@@ -158,14 +158,14 @@ public sealed class SmdFormat2Parser
             for (int r = 11; r <= sheet.LastRowNumber; r++)
             {
                 // 行方向碰到"合計"结束
-                if (sheet.Cell(r, sphColumn).Contains("合計", StringComparison.OrdinalIgnoreCase))
+                if ((sheet.GetCell(r, sphColumn)?.Value ?? string.Empty).Contains("合計", StringComparison.OrdinalIgnoreCase))
                 {
                     break;
                 }
 
-                string sphStr = sheet.Cell(r, sphColumn);
-                string cylStr = sheet.Cell(cylRow, c);
-                string qtyStr = sheet.Cell(r, c);
+                string sphStr = (sheet.GetCell(r, sphColumn)?.Value ?? string.Empty);
+                string cylStr = (sheet.GetCell(cylRow, c)?.Value ?? string.Empty);
+                string qtyStr = (sheet.GetCell(r, c)?.Value ?? string.Empty);
 
                 if (qtyStr.Contains('.'))
                 {

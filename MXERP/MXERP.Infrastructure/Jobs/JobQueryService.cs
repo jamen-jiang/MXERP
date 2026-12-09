@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// <para>Java 的 XML 里写死 <c>AND j.IsDeleted = 0</c>, C# 由全局软删过滤器负责。</para>
 /// <para>NextTime 不在 SQL 里算: Java 的 JobResponse 是在 getter 里用 Spring CronExpression 现算的,
 /// 这里同样在投影之后补算, 语义一致(未启用或表达式无效返回 null)。</para>
-/// <para>排序与 Java 一致: ORDER BY j.CreatedOn DESC。</para>
+/// <para>排序与 Java 一致: ORDER BY j.CreationTime DESC。</para>
 /// </remarks>
 [ScopedService]
 public class JobQueryService : IJobQueryService

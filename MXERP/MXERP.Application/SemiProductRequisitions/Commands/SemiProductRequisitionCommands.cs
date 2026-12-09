@@ -8,7 +8,9 @@ using Snow.Messaging;
 
 namespace MXERP.Application.SemiProductRequisitions.Commands;
 
-/// <summary>半成品备货申请明细入参</summary>
+/// <summary>
+/// 半成品备货申请明细入参
+/// </summary>
 public sealed class SemiProductRequisitionItemPayload
 {
     public string SpuCode { get; set; } = string.Empty;
@@ -20,7 +22,9 @@ public sealed class SemiProductRequisitionItemPayload
     public decimal Price { get; set; }
 }
 
-/// <summary>添加半成品备货申请</summary>
+/// <summary>
+/// 添加半成品备货申请
+/// </summary>
 public class AddSemiProductRequisitionCommand : ICommand<long>
 {
     public long SalesForecastId { get; set; }
@@ -33,7 +37,9 @@ public class AddSemiProductRequisitionCommand : ICommand<long>
     public List<SemiProductRequisitionItemPayload> Items { get; set; } = [];
 }
 
-/// <summary>添加半成品备货申请处理器</summary>
+/// <summary>
+/// 添加半成品备货申请处理器
+/// </summary>
 public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<AddSemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -89,13 +95,17 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
     }
 }
 
-/// <summary>修改半成品备货申请</summary>
+/// <summary>
+/// 修改半成品备货申请
+/// </summary>
 public sealed class ModifySemiProductRequisitionCommand : AddSemiProductRequisitionCommand
 {
     public long Id { get; set; }
 }
 
-/// <summary>修改半成品备货申请处理器</summary>
+/// <summary>
+/// 修改半成品备货申请处理器
+/// </summary>
 public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler<ModifySemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -135,13 +145,17 @@ public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler
     }
 }
 
-/// <summary>提交半成品备货申请</summary>
+/// <summary>
+/// 提交半成品备货申请
+/// </summary>
 public sealed class CommitSemiProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>提交半成品备货申请处理器</summary>
+/// <summary>
+/// 提交半成品备货申请处理器
+/// </summary>
 public sealed class CommitSemiProductRequisitionCommandHandler : ICommandHandler<CommitSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -161,13 +175,17 @@ public sealed class CommitSemiProductRequisitionCommandHandler : ICommandHandler
     }
 }
 
-/// <summary>取消半成品备货申请</summary>
+/// <summary>
+/// 取消半成品备货申请
+/// </summary>
 public sealed class CancelSemiProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>取消半成品备货申请处理器</summary>
+/// <summary>
+/// 取消半成品备货申请处理器
+/// </summary>
 public sealed class CancelSemiProductRequisitionCommandHandler : ICommandHandler<CancelSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -187,13 +205,17 @@ public sealed class CancelSemiProductRequisitionCommandHandler : ICommandHandler
     }
 }
 
-/// <summary>删除半成品备货申请</summary>
+/// <summary>
+/// 删除半成品备货申请
+/// </summary>
 public sealed class RemoveSemiProductRequisitionCommand(long id) : ICommand
 {
     public long Id { get; } = id;
 }
 
-/// <summary>删除半成品备货申请处理器</summary>
+/// <summary>
+/// 删除半成品备货申请处理器
+/// </summary>
 public sealed class RemoveSemiProductRequisitionCommandHandler : ICommandHandler<RemoveSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;

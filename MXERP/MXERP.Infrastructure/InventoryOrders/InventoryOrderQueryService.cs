@@ -59,9 +59,9 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
         queryable = queryable
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.InventoryOrder.ProductType == query.ProductType)
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.InventoryOrder.Number.Contains(query.Number!))
-            .WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.InventoryOrder.Creator.Contains(query.CreatedByName!))
-            .WhereIf(query.CreatedOnStart is not null, x => x.InventoryOrder.CreationTime >= query.CreatedOnStart!.Value)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.InventoryOrder.CreationTime <= query.CreatedOnEnd!.Value)
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.InventoryOrder.Creator.Contains(query.Creator!))
+            .WhereIf(query.CreationTimeStart is not null, x => x.InventoryOrder.CreationTime >= query.CreationTimeStart!.Value)
+            .WhereIf(query.CreationTimeEnd is not null, x => x.InventoryOrder.CreationTime <= query.CreationTimeEnd!.Value)
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.InventoryOrder.Status == query.Status)
             // Java 用 choose: 传了 status 就等值, 没传就排除 Canceled
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.InventoryOrder.Status != nameof(InventoryOrderStatusEnum.Canceled))

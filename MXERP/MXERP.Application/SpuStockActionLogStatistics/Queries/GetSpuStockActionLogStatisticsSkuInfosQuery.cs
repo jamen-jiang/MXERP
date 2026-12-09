@@ -25,22 +25,22 @@ public sealed class GetSpuStockActionLogStatisticsSkuInfosQuery : IQuery<List<Sk
     /// <param name="type">类型</param>
     /// <param name="spuId">产品Id</param>
     /// <param name="warehouseId">仓库Id</param>
-    /// <param name="createdOnStart">开始时间</param>
-    /// <param name="createdOnEnd">结束时间</param>
+    /// <param name="finishedTimeStart">开始时间</param>
+    /// <param name="finishedTimeEnd">结束时间</param>
     public GetSpuStockActionLogStatisticsSkuInfosQuery(
         string productType,
         string? type,
         long? spuId,
         long? warehouseId,
-        DateTime? createdOnStart,
-        DateTime? createdOnEnd)
+        DateTime? finishedTimeStart,
+        DateTime? finishedTimeEnd)
     {
         ProductType = productType;
         Type = type;
         SpuId = spuId;
         WarehouseId = warehouseId;
-        CreatedOnStart = createdOnStart;
-        CreatedOnEnd = createdOnEnd;
+        FinishedTimeStart = finishedTimeStart;
+        FinishedTimeEnd = finishedTimeEnd;
     }
 
     /// <summary>
@@ -66,12 +66,12 @@ public sealed class GetSpuStockActionLogStatisticsSkuInfosQuery : IQuery<List<Sk
     /// <summary>
     /// 开始时间(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? FinishedTimeStart { get; set; }
 
     /// <summary>
     /// 结束时间(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? FinishedTimeEnd { get; set; }
 }
 
 /// <summary>

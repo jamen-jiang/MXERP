@@ -137,12 +137,12 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     /// 批量修改创建时间
     /// </summary>
     /// <param name="ids">出仓单Id列表</param>
-    /// <param name="createdOn">创建时间</param>
+    /// <param name="creationTime">创建时间</param>
     [EndpointSummary("批量修改出仓单创建时间")]
-    [Permission("System_LeaveWarehouseOrder_BatchModifyCreatedOn")]
+    [Permission("System_LeaveWarehouseOrder_BatchModifyCreationTime")]
     [HttpPut]
     [OperationLog(false)]
-    public async Task BatchModifyCreatedOn([FromQuery(Name = "ids")] long[] ids, [FromQuery] DateTime? createdOn)
+    public async Task BatchModifyCreationTime([FromQuery(Name = "ids")] long[] ids, [FromQuery] DateTime? creationTime)
     {
         if (ids.Length == 0)
         {
@@ -150,7 +150,7 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
         }
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new ModifyLeaveWarehouseOrderCreatedOnCommand(id, createdOn));
+            await _commandBus.SendAsync(new ModifyLeaveWarehouseOrderCreationTimeCommand(id, creationTime));
         }
     }
 

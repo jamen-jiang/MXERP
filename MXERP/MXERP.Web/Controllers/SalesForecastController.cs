@@ -26,7 +26,9 @@ public sealed class SalesForecastController : ApiControllerBase
         _queryBus = queryBus;
     }
 
-    /// <summary>分页查询销售预测</summary>
+    /// <summary>
+    /// 分页查询销售预测
+    /// </summary>
     [EndpointSummary("分页查询销售预测")]
     [Permission("System_SalesForecast_View")]
     [HttpGet]
@@ -36,7 +38,9 @@ public sealed class SalesForecastController : ApiControllerBase
         return _queryBus.QueryAsync(query);
     }
 
-    /// <summary>查询销售预测详情</summary>
+    /// <summary>
+    /// 查询销售预测详情
+    /// </summary>
     [EndpointSummary("查询销售预测详情")]
     [Permission("System_SalesForecast_View")]
     [HttpGet]
@@ -46,7 +50,9 @@ public sealed class SalesForecastController : ApiControllerBase
         return _queryBus.QueryAsync(new GetSalesForecastByIdQuery(id));
     }
 
-    /// <summary>添加销售预测</summary>
+    /// <summary>
+    /// 添加销售预测
+    /// </summary>
     [EndpointSummary("添加销售预测")]
     [Permission("System_SalesForecast_Add")]
     [HttpPost]
@@ -56,7 +62,9 @@ public sealed class SalesForecastController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>修改销售预测</summary>
+    /// <summary>
+    /// 修改销售预测
+    /// </summary>
     [EndpointSummary("修改销售预测")]
     [Permission("System_SalesForecast_Modify")]
     [HttpPut]
@@ -66,7 +74,9 @@ public sealed class SalesForecastController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>提交销售预测</summary>
+    /// <summary>
+    /// 提交销售预测
+    /// </summary>
     [EndpointSummary("提交销售预测")]
     [Permission("System_SalesForecast_Submit")]
     [HttpPut]
@@ -84,7 +94,9 @@ public sealed class SalesForecastController : ApiControllerBase
         }
     }
 
-    /// <summary>取消销售预测</summary>
+    /// <summary>
+    /// 取消销售预测
+    /// </summary>
     [EndpointSummary("取消销售预测")]
     [Permission("System_SalesForecast_Cancel")]
     [HttpPut]
@@ -102,7 +114,9 @@ public sealed class SalesForecastController : ApiControllerBase
         }
     }
 
-    /// <summary>删除销售预测</summary>
+    /// <summary>
+    /// 删除销售预测
+    /// </summary>
     [EndpointSummary("删除销售预测")]
     [Permission("System_SalesForecast_Remove")]
     [HttpDelete]

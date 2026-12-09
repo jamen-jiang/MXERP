@@ -535,12 +535,12 @@ public sealed class RetailOrderBillRow
     /// <summary>
     /// 创建人
     /// </summary>
-    public string? CreatedByName { get; set; }
+    public string? Creator { get; set; }
 
     /// <summary>
     /// 创建时间
     /// </summary>
-    public DateTime CreatedOn { get; set; }
+    public DateTime CreationTime { get; set; }
 
     /// <summary>
     /// 跟单条码数字

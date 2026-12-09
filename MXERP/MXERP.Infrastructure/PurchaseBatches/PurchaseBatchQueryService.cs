@@ -165,9 +165,9 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
             .WhereIf(query.SpuId is not null, x => spuMatchedIdQueryable.Contains(x.Id))
             .WhereIf(query.SupplierId is not null, x => supplierMatchedIdQueryable.Contains(x.Id))
             .WhereIf(query.WarehouseId is not null, x => warehouseMatchedIdQueryable.Contains(x.Id))
-            .WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.CreatedByName!))
-            .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart!.Value)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd!.Value)
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.Creator!))
+            .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart!.Value)
+            .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd!.Value)
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status)
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(PurchaseBatchStatusEnum.Canceled));
 

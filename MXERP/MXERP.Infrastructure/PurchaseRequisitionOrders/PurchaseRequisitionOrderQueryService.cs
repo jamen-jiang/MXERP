@@ -105,9 +105,9 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         queryable = queryable.WhereIf(query.DepartmentId is > 0, x => x.DepartmentId == query.DepartmentId!.Value);
         queryable = queryable.WhereIf(query.CompanyId is > 0, x => x.CompanyId == query.CompanyId!.Value);
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.PurchaseRequisitionOrderItems.Any(item => item.SpuId == query.SpuId!.Value));
-        queryable = queryable.WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.CreatedByName!));
-        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart!.Value);
-        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd!.Value);
+        queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.Creator!));
+        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart!.Value);
+        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd!.Value);
 
         if (!query.Status.IsNullOrWhiteSpace())
         {

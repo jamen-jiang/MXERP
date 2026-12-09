@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Report ScriptLanguage="CSharp" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="12/11/2024 23:01:00" ReportInfo.CreatorVersion="2024.1.0.0">
   <ScriptText>using System;
 using System.Collections;
@@ -112,8 +112,8 @@ namespace FastReport
       <Column Name="Special" DataType="System.String"/>
       <Column Name="SpecialCode" DataType="System.String"/>
       <Column Name="Remark" DataType="System.String"/>
-      <Column Name="CreatedByName" DataType="System.String"/>
-      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="Creator" DataType="System.String"/>
+      <Column Name="CreationTime" DataType="System.DateTime"/>
     </BusinessObjectDataSource>
   </Dictionary>
   <ReportPage Name="Page1" RawPaperSize="9" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Guides="20.79,190.89,226.8,292.95,49.14,85.05,525.42,604.14,68.04,83.16,86.94,283.5,47.25,132.3,122.85,219.24,451.71,474.39,515.97,88.83,130.41,406.35,419.58,408.24,421.85,429.09,461.22,426.8,479.72,491.53,523.66,491.16,544.08,555.07,587.2,552.42,605.34,429.03,461.16,491.48,523.61,555.02,587.15,400.68,432.81,64.26,669.06,744.66,120.96,234.36,504.63,249.48,275.94,279.72,311.85,321.4,353.53,361.87,394,440.47,472.6,480.94,513.07,247.59,427.14,355.32,300.51,417.69,496.41,243.81,551.88" Watermark.Font="宋体, 60pt">

@@ -62,7 +62,7 @@ public class RoleQueryService : IRoleQueryService
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        // Java 侧 getPage 是 ORDER BY r.CreatedOn DESC
+        // Java 侧 getPage 是 ORDER BY r.CreationTime DESC
         List<RoleDto> list = await queryable
             .OrderByDescending(x => x.CreationTime)
             .PageBy(query)

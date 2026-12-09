@@ -92,17 +92,17 @@ public sealed class GetPageBulkOrderItemsQuery : PagedResultRequestDto, IQuery<P
     /// <summary>
     /// 创建人名称
     /// </summary>
-    public string? CreatedByName { get; set; }
+    public string? Creator { get; set; }
 
     /// <summary>
     /// 创建时间起(可空)
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
 
     /// <summary>
     /// 创建时间止(可空)
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 
     /// <summary>
     /// 预出货时间起(可空)

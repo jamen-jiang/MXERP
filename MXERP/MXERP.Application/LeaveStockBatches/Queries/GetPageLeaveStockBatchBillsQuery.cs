@@ -67,15 +67,15 @@ public sealed class GetPageLeaveStockBatchBillsQuery : PagedResultRequestDto, IQ
     /// <summary>
     /// 创建人
     /// </summary>
-    public string? CreatedByName { get; set; }
+    public string? Creator { get; set; }
     /// <summary>
     /// 创建开始时间
     /// </summary>
-    public DateTime? CreatedOnStart { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
     /// <summary>
     /// 创建结束时间
     /// </summary>
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
     /// <summary>
     /// 完成开始时间
     /// </summary>

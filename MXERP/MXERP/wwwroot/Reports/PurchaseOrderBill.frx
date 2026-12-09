@@ -112,8 +112,8 @@
       <Column Name="DeliveryAddress" DataType="System.String"/>
       <Column Name="Purpose" DataType="System.String"/>
       <Column Name="Remark" DataType="System.String"/>
-      <Column Name="CreatedByName" DataType="System.String"/>
-      <Column Name="CreatedOn" DataType="System.DateTime"/>
+      <Column Name="Creator" DataType="System.String"/>
+      <Column Name="CreationTime" DataType="System.DateTime"/>
       <BusinessObjectDataSource Name="SkuInfos" ReferenceName="SkuInfos" DataType="System.Int32" Enabled="true">
         <Column Name="SpuCode" DataType="System.String"/>
         <Column Name="SpuName" DataType="System.String"/>
@@ -141,7 +141,7 @@
       <TextObject Name="Text43" Left="18.9" Top="190.89" Width="45.36" Height="18.9" Text="地址:" HorzAlign="Right" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
       <TextObject Name="Text44" Left="64.26" Top="190.89" Width="396.9" Height="30.24" Text="[Bills.SupplierAddress]" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
       <TextObject Name="Text56" Left="461.16" Top="160.65" Width="54.81" Height="18.9" Text="下單日期:" HorzAlign="Right" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
-      <TextObject Name="Text57" Left="515.97" Top="160.65" Width="258.93" Height="18.9" Text="[Bills.CreatedOn]" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+      <TextObject Name="Text57" Left="515.97" Top="160.65" Width="258.93" Height="18.9" Text="[Bills.CreationTime]" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
       <TextObject Name="Text58" Left="461.16" Top="190.89" Width="54.81" Height="18.9" Text="訂單編號:" HorzAlign="Right" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
       <TextObject Name="Text59" Left="515.97" Top="190.89" Width="258.93" Height="18.9" Text="[Bills.SerialNumber]" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
       <TextObject Name="Text63" Left="151.2" Top="94.5" Width="491.4" Height="15.12" Text="電話:[Bills.CompanyTelephone]" HorzAlign="Center" Font="Microsoft YaHei UI, 8pt"/>
@@ -209,7 +209,7 @@
         <TextObject Name="Text60" Left="18.9" Top="11.34" Width="54.81" Height="18.9" Text="備註:" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text75" Left="73.71" Top="11.34" Width="701.19" Height="30.24" Text="[Bills.Remark]" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text76" Left="18.9" Top="41.58" Width="54.81" Height="18.9" Text="聯絡人:" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
-        <TextObject Name="Text81" Left="73.71" Top="41.58" Width="701.19" Height="18.9" Text="[Bills.CreatedByName]" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
+        <TextObject Name="Text81" Left="73.71" Top="41.58" Width="701.19" Height="18.9" Text="[Bills.Creator]" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text77" Left="18.9" Top="60.48" Width="54.81" Height="18.9" Text="送貨日期:" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text82" Left="73.71" Top="60.48" Width="701.19" Height="18.9" Text="[Bills.DeliveryOn]" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>
         <TextObject Name="Text78" Left="18.9" Top="79.38" Width="54.81" Height="18.9" Text="支付方式:" VertAlign="Center" Font="Microsoft YaHei UI, 8pt, style=Bold"/>

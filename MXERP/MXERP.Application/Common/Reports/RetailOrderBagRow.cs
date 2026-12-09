@@ -127,4 +127,14 @@ public sealed class RetailOrderBagRow
     /// ADD(左) 小数值
     /// </summary>
     public decimal ADDLDecimal { get; set; }
+
+    /// <summary>
+    /// 创建人
+    /// </summary>
+    public string? Creator { get; set; }
+
+    /// <summary>
+    /// 创建时间
+    /// </summary>
+    public DateTime? CreationTime { get; set; }
 }

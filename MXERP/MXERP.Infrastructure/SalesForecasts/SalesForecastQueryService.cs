@@ -9,7 +9,9 @@ using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SalesForecasts;
 
-/// <summary>销售预测查询服务</summary>
+/// <summary>
+/// 销售预测查询服务
+/// </summary>
 [ScopedService]
 public sealed class SalesForecastQueryService : ISalesForecastQueryService
 {
@@ -62,9 +64,9 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
 
         queryable = queryable.WhereIf(query.LaunchDateEnd is not null, x => x.LaunchDate <= query.LaunchDateEnd.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<SalesForecast> models = await queryable

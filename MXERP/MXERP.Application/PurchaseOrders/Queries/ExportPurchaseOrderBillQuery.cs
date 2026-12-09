@@ -150,8 +150,8 @@ public sealed class ExportPurchaseOrderBillQueryHandler : IQueryHandler<ExportPu
             DeliveryAddress = model.DeliveryAddress,
             Purpose = model.Purpose,
             Remark = model.Remark,
-            CreatedByName = model.Creator,
-            CreatedOn = model.CreationTime,
+            Creator = model.Creator,
+            CreationTime = model.CreationTime,
             SkuInfos = [.. model.SkuInfos.Select(x => new PurchaseOrderBillItemRow
             {
                 SpuCode = x.SpuCode ?? string.Empty,

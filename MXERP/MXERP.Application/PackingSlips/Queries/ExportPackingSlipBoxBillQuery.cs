@@ -60,14 +60,14 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
                     StoreCode = first.StoreCode,
                     StoreName = first.StoreName,
                     StoreAreaCode = first.StoreAreaCode,
-                    CreatedOn = group.Max(x => x.CreationTime),
-                    UpdatedOn = group.Max(x => x.LastModificationTime),
+                    CreationTime = group.Max(x => x.CreationTime),
+                    LastModificationTime = group.Max(x => x.LastModificationTime),
                 };
             })
-            .OrderByDescending(x => x.UpdatedOn.HasValue)
-            .ThenByDescending(x => x.UpdatedOn)
-            .ThenByDescending(x => x.CreatedOn.HasValue)
-            .ThenByDescending(x => x.CreatedOn)];
+            .OrderByDescending(x => x.LastModificationTime.HasValue)
+            .ThenByDescending(x => x.LastModificationTime)
+            .ThenByDescending(x => x.CreationTime.HasValue)
+            .ThenByDescending(x => x.CreationTime)];
 
         using MemoryStream stream = _renderer.Render(
             TemplateName,

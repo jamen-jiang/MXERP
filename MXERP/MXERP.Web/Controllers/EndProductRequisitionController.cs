@@ -26,7 +26,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         _queryBus = queryBus;
     }
 
-    /// <summary>分页查询成品备货申请</summary>
+    /// <summary>
+    /// 分页查询成品备货申请
+    /// </summary>
     [EndpointSummary("分页查询成品备货申请")]
     [Permission("System_EndProductRequisition_View")]
     [HttpGet]
@@ -36,7 +38,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(query);
     }
 
-    /// <summary>查询成品备货申请详情</summary>
+    /// <summary>
+    /// 查询成品备货申请详情
+    /// </summary>
     [EndpointSummary("查询成品备货申请详情")]
     [Permission("System_EndProductRequisition_View")]
     [HttpGet]
@@ -46,7 +50,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _queryBus.QueryAsync(new GetEndProductRequisitionByIdQuery(id));
     }
 
-    /// <summary>添加成品备货申请</summary>
+    /// <summary>
+    /// 添加成品备货申请
+    /// </summary>
     [EndpointSummary("添加成品备货申请")]
     [Permission("System_EndProductRequisition_Add")]
     [HttpPost]
@@ -56,7 +62,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>修改成品备货申请</summary>
+    /// <summary>
+    /// 修改成品备货申请
+    /// </summary>
     [EndpointSummary("修改成品备货申请")]
     [Permission("System_EndProductRequisition_Modify")]
     [HttpPut]
@@ -66,7 +74,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         return _commandBus.SendAsync(command);
     }
 
-    /// <summary>提交成品备货申请</summary>
+    /// <summary>
+    /// 提交成品备货申请
+    /// </summary>
     [EndpointSummary("提交成品备货申请")]
     [Permission("System_EndProductRequisition_Submit")]
     [HttpPut]
@@ -84,7 +94,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>取消成品备货申请</summary>
+    /// <summary>
+    /// 取消成品备货申请
+    /// </summary>
     [EndpointSummary("取消成品备货申请")]
     [Permission("System_EndProductRequisition_Cancel")]
     [HttpPut]
@@ -102,7 +114,9 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>删除成品备货申请</summary>
+    /// <summary>
+    /// 删除成品备货申请
+    /// </summary>
     [EndpointSummary("删除成品备货申请")]
     [Permission("System_EndProductRequisition_Remove")]
     [HttpDelete]

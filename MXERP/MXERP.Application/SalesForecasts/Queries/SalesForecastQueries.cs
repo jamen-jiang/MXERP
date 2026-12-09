@@ -3,14 +3,18 @@ using Snow.Messaging;
 
 namespace MXERP.Application.SalesForecasts.Queries;
 
-/// <summary>销售预测查询服务</summary>
+/// <summary>
+/// 销售预测查询服务
+/// </summary>
 public interface ISalesForecastQueryService
 {
     Task<SalesForecastDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
     Task<PagedResultDto<SalesForecastDto>> GetPageAsync(GetPageSalesForecastsQuery query, CancellationToken cancellationToken = default);
 }
 
-/// <summary>分页查询销售预测</summary>
+/// <summary>
+/// 分页查询销售预测
+/// </summary>
 public sealed class GetPageSalesForecastsQuery : PagedResultRequestDto, IQuery<PagedResultDto<SalesForecastDto>>
 {
     public string? Number { get; set; }
@@ -22,11 +26,13 @@ public sealed class GetPageSalesForecastsQuery : PagedResultRequestDto, IQuery<P
     public string? SalesCode { get; set; }
     public DateTime? LaunchDateStart { get; set; }
     public DateTime? LaunchDateEnd { get; set; }
-    public DateTime? CreatedOnStart { get; set; }
-    public DateTime? CreatedOnEnd { get; set; }
+    public DateTime? CreationTimeStart { get; set; }
+    public DateTime? CreationTimeEnd { get; set; }
 }
 
-/// <summary>分页查询销售预测处理器</summary>
+/// <summary>
+/// 分页查询销售预测处理器
+/// </summary>
 public sealed class GetPageSalesForecastsQueryHandler : IQueryHandler<GetPageSalesForecastsQuery, PagedResultDto<SalesForecastDto>>
 {
     private readonly ISalesForecastQueryService _queryService;
@@ -35,10 +41,14 @@ public sealed class GetPageSalesForecastsQueryHandler : IQueryHandler<GetPageSal
         => _queryService.GetPageAsync(query, cancellationToken);
 }
 
-/// <summary>按Id查询销售预测</summary>
+/// <summary>
+/// 按Id查询销售预测
+/// </summary>
 public sealed record GetSalesForecastByIdQuery(long Id) : IQuery<SalesForecastDto?>;
 
-/// <summary>按Id查询销售预测处理器</summary>
+/// <summary>
+/// 按Id查询销售预测处理器
+/// </summary>
 public sealed class GetSalesForecastByIdQueryHandler : IQueryHandler<GetSalesForecastByIdQuery, SalesForecastDto?>
 {
     private readonly ISalesForecastQueryService _queryService;

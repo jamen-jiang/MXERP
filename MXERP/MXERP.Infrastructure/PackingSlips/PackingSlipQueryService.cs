@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.PackingSlips;
 /// </summary>
 /// <remarks>
 /// <para>主表左连接门店取门店代码/名称/城市/地区, 由 PackingSlipView 封装, Java XML 里手写的 IsDeleted = 0 由全局软删过滤器负责。</para>
-/// <para>排序与 Java 一致: UpdatedOn DESC, CreatedOn DESC。</para>
+/// <para>排序与 Java 一致: LastModificationTime DESC, CreationTime DESC。</para>
 /// </remarks>
 [ScopedService]
 public sealed class PackingSlipQueryService : IPackingSlipQueryService
@@ -85,8 +85,8 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
             .WhereIf(!string.IsNullOrWhiteSpace(query.SalesLensCodeR), x => x.PackingSlip.SalesLensCodeR.Contains(query.SalesLensCodeR!))
             .WhereIf(!string.IsNullOrWhiteSpace(query.SalesLensCodeL), x => x.PackingSlip.SalesLensCodeL.Contains(query.SalesLensCodeL!))
             .WhereIf(query.StoreId.HasValue && query.StoreId.Value > 0, x => x.PackingSlip.StoreId == query.StoreId!.Value)
-            .WhereIf(query.CreatedOnStart.HasValue, x => x.PackingSlip.CreationTime >= query.CreatedOnStart!.Value)
-            .WhereIf(query.CreatedOnEnd.HasValue, x => x.PackingSlip.CreationTime <= query.CreatedOnEnd!.Value);
+            .WhereIf(query.CreationTimeStart.HasValue, x => x.PackingSlip.CreationTime >= query.CreationTimeStart!.Value)
+            .WhereIf(query.CreationTimeEnd.HasValue, x => x.PackingSlip.CreationTime <= query.CreationTimeEnd!.Value);
 
         return filtered;
     }

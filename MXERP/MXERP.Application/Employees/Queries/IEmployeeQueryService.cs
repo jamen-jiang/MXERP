@@ -16,7 +16,7 @@ public interface IEmployeeQueryService
     Task<EmployeeDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 员工全量列表(Java 侧按 CreatedOn 倒序)
+    /// 员工全量列表(Java 侧按 CreationTime 倒序)
     /// </summary>
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>

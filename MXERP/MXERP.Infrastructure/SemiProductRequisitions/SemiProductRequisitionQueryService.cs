@@ -11,7 +11,9 @@ using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.SemiProductRequisitions;
 
-/// <summary>半成品备货申请查询服务</summary>
+/// <summary>
+/// 半成品备货申请查询服务
+/// </summary>
 [ScopedService]
 public sealed class SemiProductRequisitionQueryService : ISemiProductRequisitionQueryService
 {
@@ -76,9 +78,9 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
 
         queryable = queryable.WhereIf(query.RequestDeliveryDateEnd is not null, x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<SemiProductRequisition> models = await queryable

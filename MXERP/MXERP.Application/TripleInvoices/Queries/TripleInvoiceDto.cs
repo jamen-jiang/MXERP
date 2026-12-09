@@ -24,7 +24,7 @@ public sealed class TripleInvoiceDto : EntityDto
     /// <summary>
     /// 开单时间
     /// </summary>
-    public DateTime CreatedOn { get; set; }
+    public DateTime CreationTime { get; set; }
 
     /// <summary>
     /// 零售单Id
