@@ -3,7 +3,7 @@ namespace MXERP.Application.Views
     public class OrderEventView
     {
         public OrderEvent OrderEvent { get; set; } = default!;
-        public IEnumerable<Department> Departments { get; set; } = [];
-        public IEnumerable<OrderEventItemView> OrderEventItemViews { get; set; } = [];
+        public List<DepartmentView> Departments { get; set; } = [];
+        public List<OrderEventItemView> OrderEventItemViews { get; set; } = [];
     }
 }

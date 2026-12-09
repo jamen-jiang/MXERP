@@ -42,7 +42,7 @@ internal static class AuditColumnsConfiguration
 
             if (typeof(ICreationAudited).IsAssignableFrom(entityType.ClrType))
             {
-                // 创建审计三列在库内非空(CreatedBy bigint / CreatedByName nvarchar / CreatedOn datetime2)
+                // 创建审计三列在库内非空(CreatorId bigint / Creator nvarchar / CreationTime datetime2)
                 builder.Property(nameof(ICreationAudited.CreatorId));
                 builder.Property(nameof(ICreationAudited.Creator)).HasMaxLength(NameMaxLength);
                 builder.Property(nameof(ICreationAudited.CreationTime));
@@ -52,7 +52,7 @@ internal static class AuditColumnsConfiguration
 
             if (typeof(IModificationAudited).IsAssignableFrom(entityType.ClrType))
             {
-                // 更新审计三列在库内可空(UpdatedBy / UpdatedByName / UpdatedOn)
+                // 更新审计三列在库内可空(LastModifierId / LastModifier / LastModificationTime)
                 builder.Property(nameof(IModificationAudited.LastModifierId)).IsRequired(false);
                 builder.Property(nameof(IModificationAudited.LastModifier)).IsRequired(false).HasMaxLength(NameMaxLength);
                 builder.Property(nameof(IModificationAudited.LastModificationTime)).IsRequired(false);

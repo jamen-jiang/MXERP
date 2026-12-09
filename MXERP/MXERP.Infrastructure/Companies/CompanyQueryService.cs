@@ -14,8 +14,8 @@ namespace MXERP.Infrastructure.Companies;
 /// 公司查询服务实现: 对应 Java 侧 CompanyQueryServiceImpl + CompanyQueryMapper.xml
 /// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
 /// <para>Java 用 LEFT JOIN Currency 取 CurrencyCode; 这里直接用 <c>MXERPReadOnlyDbContext.CompanyView</c>,
-/// 再由 CompanyMappingProfile 摊平成 <see cref="CompanyDto"/>(币种缺失时为空串)。</para>
-/// <para>联系人集合由 CompanyView 中 Company 的 AutoInclude 自动带出, 由 CompanyMappingProfile 直接投影。</para>
+/// 再由 CompanyRegister 摊平成 <see cref="CompanyDto"/>(币种缺失时为空串)。</para>
+/// <para>联系人集合由 CompanyView 中 Company 的 AutoInclude 自动带出, 由 CompanyRegister 直接投影。</para>
 /// </summary>
 [ScopedService]
 public class CompanyQueryService : ICompanyQueryService

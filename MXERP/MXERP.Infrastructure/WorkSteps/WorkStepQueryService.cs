@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.WorkSteps;
 /// 对应 Java 侧 WorkStepQueryMapper.xml: LEFT JOIN Department 取部门代码/名称, 再自连接 WorkStep 两次
 /// (Sequence - 1 与 Sequence + 1, 同 DepartmentId 内) 取上一个/下一个步骤。查询直接使用
 /// <see cref="MXERP.Application.Views.WorkStepView"/>, 关联摊平写在
-/// <see cref="MXERP.Application.WorkSteps.WorkStepMappingProfile"/> 里。
+/// <see cref="MXERP.Application.WorkSteps.WorkStepRegister"/> 里。
 /// </remarks>
 [ScopedService]
 public sealed class WorkStepQueryService : IWorkStepQueryService

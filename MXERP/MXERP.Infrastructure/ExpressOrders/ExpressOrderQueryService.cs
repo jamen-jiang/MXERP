@@ -33,21 +33,19 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     /// <inheritdoc />
     public async Task<ExpressOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        ExpressOrder? model = await _context.ExpressOrder
-            .Include(x => x.ExpressOrderItems)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        return model is null ? null : MapDetail(model);
+        return await _context.ExpressOrder
+            .Where(x => x.Id == id)
+            .ProjectToType<ExpressOrderDto>()
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<ExpressOrderDto?> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        ExpressOrder? model = await _context.ExpressOrder
-            .Include(x => x.ExpressOrderItems)
-            .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
-
-        return model is null ? null : MapDetail(model);
+        return await _context.ExpressOrder
+            .Where(x => x.Number == number)
+            .ProjectToType<ExpressOrderDto>()
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -74,23 +72,11 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     /// <inheritdoc />
     public async Task<List<string>> GetNumbersByCustomerPONumberAsync(string customerPONumber, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExpressOrder> orders = _context.ExpressOrder;
-        IQueryable<ExpressOrderItem> items = orders.SelectMany(x => x.ExpressOrderItems);
-
-        return await (from order in orders
-                      join item in items on order.Id equals item.ExpressOrderId
-                      where item.CustomerPONumber == customerPONumber
-                      select order.Number)
+        return await _context.ExpressOrder
+            .Where(order => order.ExpressOrderItems.Any(item => item.CustomerPONumber == customerPONumber))
+            .Select(order => order.Number)
             .Distinct()
-            .OrderBy(x => x)
+            .OrderBy(number => number)
             .ToListAsync(cancellationToken);
-    }
-
-    private static ExpressOrderDto MapDetail(ExpressOrder model)
-    {
-        ExpressOrderDto dto = model.Adapt<ExpressOrderDto>();
-        dto.ExpressOrderItems = [.. model.ExpressOrderItems.OrderBy(x => x.Id).Select(x => x.Adapt<ExpressOrderItemDto>())];
-
-        return dto;
     }
 }

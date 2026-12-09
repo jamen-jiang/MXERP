@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Emails;
 /// <summary>
 /// 邮件查询服务(对应 Java 的 EmailQueryServiceImpl)
 /// <para>投影统一走 <c>ProjectToType</c>: 附件的排序与 Exception 列名对齐在
-/// <c>EmailMappingProfile</c> 里声明, 由 Mapster 翻译成 SQL。</para>
+/// <c>EmailRegister</c> 里声明, 由 Mapster 翻译成 SQL。</para>
 /// </summary>
 [ScopedService]
 public class EmailQueryService : IEmailQueryService

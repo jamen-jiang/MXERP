@@ -2597,7 +2597,7 @@ public sealed partial class MXERPReadOnlyDbContext
                 select new OrderEventView
                 {
                     OrderEvent = a,
-                    Departments = Department.Where(x => a.OrderEventDepartments.Select(s => s.DepartmentId).Contains(x.Id))
+                    Departments = DepartmentView.Where(x => a.OrderEventDepartments.Select(s => s.DepartmentId).Contains(x.Department.Id))
                         .ToList(),
                     OrderEventItemViews = OrderEventItemView
                         .Where(x => x.OrderEventItem.OrderEventId == a.Id)
@@ -2621,7 +2621,7 @@ public sealed partial class MXERPReadOnlyDbContext
                 select new OrderEventItemView
                 {
                     OrderEventItem = a,
-                    Companies = Company.Where(x => a.OrderEventItemCompanys.Select(s => s.CompanyId).Contains(x.Id))
+                    Companies = CompanyView.Where(x => a.OrderEventItemCompanys.Select(s => s.CompanyId).Contains(x.Company.Id))
                         .ToList(),
                 };
             return query;

@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.PurchasePlans;
 /// <remarks>
 /// 对应 Java 侧 PurchasePlanQueryMapper + PurchasePlanItemQueryMapper。
 /// 采购计划主体和明细统一走 <see cref="MXERP.Application.Views.PurchasePlanView"/>，
-/// 关联摊平与空值兜底写在 <see cref="MXERP.Application.PurchasePlans.PurchasePlanMappingProfile"/> 里。
+/// 关联摊平与空值兜底写在 <see cref="MXERP.Application.PurchasePlans.PurchasePlanRegister"/> 里。
 /// </remarks>
 [ScopedService]
 public sealed class PurchasePlanQueryService : IPurchasePlanQueryService

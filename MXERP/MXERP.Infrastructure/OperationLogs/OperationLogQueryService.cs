@@ -14,7 +14,7 @@ namespace MXERP.Infrastructure.OperationLogs;
 /// <para>Java 的 XML 只有单表 OperationLog, 没有 JOIN; 软删条件 AND IsDeleted = 0 由全局过滤器负责, 这里不再重复。</para>
 /// <para>大字段(Request / Response / ErrorMessage / Exception)分页查询不返回内容, 只算 Has* 标记
 /// (对应 Java 的 <c>CASE WHEN ... IS NOT NULL AND LEN(...) &gt; 0 THEN 1 ELSE 0 END</c>); 详情查询才带原值。
-/// 详情映射写在 <see cref="MXERP.Application.OperationLogs.OperationLogMappingProfile"/> 的
+/// 详情映射写在 <see cref="MXERP.Application.OperationLogs.OperationLogRegister"/> 的
 /// <c>OperationLogDetailShape</c> 上; 分页由本服务基于 Fork 配置投影, 忽略大字段内容。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>

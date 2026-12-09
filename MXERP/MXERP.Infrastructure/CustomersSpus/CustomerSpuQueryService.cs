@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.CustomersSpus;
 /// <summary>
 /// 客人产品查询服务实现: 对应 Java 侧 CustomerSpuQueryServiceImpl + CustomerSpuQueryMapper.xml
 /// <para>Java XML 的 FROM 段是 CustomerSpu cs LEFT JOIN SalesSpu s LEFT JOIN Company c ON c.Id = s.CompanyId LEFT JOIN Brand b,
-/// 这里直接使用 <c>MXERPReadOnlyDbContext.CustomerSpuView</c>, 由 <see cref="MXERP.Application.CustomersSpus.CustomerSpuMappingProfile"/> 摊平成 DTO。</para>
+/// 这里直接使用 <c>MXERPReadOnlyDbContext.CustomerSpuView</c>, 由 <see cref="MXERP.Application.CustomersSpus.CustomerSpuRegister"/> 摊平成 DTO。</para>
 /// <para>Java 每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
 /// <para>attachmentIds 由 CustomerSpuView 内的相关子查询直接带出, 不再单独回填。</para>
 /// </summary>

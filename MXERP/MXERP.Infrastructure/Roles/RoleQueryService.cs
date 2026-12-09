@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.Roles;
 /// 只依赖只读仓储 <see cref="IReadOnlyRepository{TEntity}"/>, 拿不到写方法;
 /// 投影用 Mapster 的 ProjectToType 下推到 SQL, 不在内存里映射。
 /// <para>Java 侧 RoleQueryMapper.xml 的 From 只有 <c>FROM Role r</c>, 没有任何关联,
-/// 所以这里不需要 JoinShape; 成员名与聚合对齐, 映射规则见 <see cref="MXERP.Application.Roles.RoleMappingProfile"/>。</para>
+/// 所以这里不需要 JoinShape; 成员名与聚合对齐, 映射规则见 <see cref="MXERP.Application.Roles.RoleRegister"/>。</para>
 /// </remarks>
 [ScopedService]
 public class RoleQueryService : IRoleQueryService

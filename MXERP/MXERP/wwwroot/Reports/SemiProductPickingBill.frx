@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Report ScriptLanguage="CSharp" ConvertNulls="false" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="11/03/2026 15:18:49" ReportInfo.CreatorVersion="2024.1.0.0">
+<Report ScriptLanguage="CSharp" ConvertNulls="false" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="12/08/2026 10:27:10" ReportInfo.CreatorVersion="2024.1.0.0">
   <ScriptText>using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -243,10 +243,10 @@ namespace FastReport
       </BusinessObjectDataSource>
     </BusinessObjectDataSource>
   </Dictionary>
-  <ReportPage Name="Page1" LeftMargin="0" TopMargin="0" RightMargin="0" BottomMargin="0" Watermark.Font="宋体, 60pt" LastPageSource="1" FirstPageSource="1">
-    <GroupHeaderBand Name="GroupHeader1" Width="793.8" BeforePrintEvent="GroupHeader1_BeforePrint" StartNewPage="true" Condition="[Bills.Id]" SortOrder="None">
-      <DataBand Name="Data" Top="2.13" Width="793.8" Height="223.02" BeforePrintEvent="Data_BeforePrint" AfterDataEvent="Data_AfterLayout" StartNewPage="true" DataSource="Bills">
-        <TableObject Name="Table1" Left="18.9" Top="166.32" Width="604.8" Height="56.7" ManualBuildEvent="Table1_ManualBuild">
+  <ReportPage Name="Page1" LeftMargin="5" TopMargin="5" RightMargin="5" BottomMargin="5" Watermark.Font="宋体, 60pt" LastPageSource="1" FirstPageSource="1">
+    <GroupHeaderBand Name="GroupHeader1" Width="756" BeforePrintEvent="GroupHeader1_BeforePrint" StartNewPage="true" Condition="[Bills.Id]" SortOrder="None">
+      <DataBand Name="Data" Top="154.86" Width="756" Height="56.7" BeforePrintEvent="Data_BeforePrint" AfterDataEvent="Data_AfterLayout" StartNewPage="true" DataSource="Bills">
+        <TableObject Name="Table1" Width="604.8" Height="56.7" ManualBuildEvent="Table1_ManualBuild">
           <TableColumn Name="Column1"/>
           <TableColumn Name="Column2"/>
           <TableColumn Name="Column3"/>
@@ -255,91 +255,93 @@ namespace FastReport
           <TableColumn Name="Column7"/>
           <TableColumn Name="Column5"/>
           <TableRow Name="Row1">
-            <TableCell Name="Cell1" Border.Lines="All" Text="Diameter" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell2" Border.Lines="All" Text="Base" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell3" Border.Lines="All" Text="Add" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell4" Border.Lines="All" Text="Customer Order Code" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell26" Border.Lines="All" Text="RL" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell31" Border.Lines="All" Text="R" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell5" Border.Lines="All" Text="L" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
+            <TableCell Name="Cell1" Border.Lines="All" Text="Diameter" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell2" Border.Lines="All" Text="Base" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell3" Border.Lines="All" Text="Add" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell4" Border.Lines="All" Text="Customer Order Code" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell26" Border.Lines="All" Text="RL" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell31" Border.Lines="All" Text="R" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell5" Border.Lines="All" Text="L" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
           </TableRow>
           <TableRow Name="Row2">
-            <TableCell Name="Cell6" Border.Lines="All" Text="[Bills.Ranges.Diameter]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell7" Border.Lines="All" Text="[Bills.Ranges.Base]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell8" Border.Lines="All" Text="[Bills.Ranges.Add]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell9" Border.Lines="All" Text="[Bills.Ranges.CustomerOrderCode]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell27" Border.Lines="All" Text="[IIf([Bills.Ranges.RLQty]==null || [Bills.Ranges.RLQty]==0,null,[Bills.Ranges.RLQty])]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell32" Border.Lines="All" Text="[IIf([Bills.Ranges.RQty]==null || [Bills.Ranges.RQty]==0,null,[Bills.Ranges.RQty])]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell10" Border.Lines="All" Text="[IIf([Bills.Ranges.LQty]==null || [Bills.Ranges.LQty]==0,null,[Bills.Ranges.LQty])]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
+            <TableCell Name="Cell6" Border.Lines="All" Text="[Bills.Ranges.Diameter]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell7" Border.Lines="All" Text="[Bills.Ranges.Base]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell8" Border.Lines="All" Text="[Bills.Ranges.Add]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell9" Border.Lines="All" Text="[Bills.Ranges.CustomerOrderCode]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell27" Border.Lines="All" Text="[IIf([Bills.Ranges.RLQty]==null || [Bills.Ranges.RLQty]==0,null,[Bills.Ranges.RLQty])]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell32" Border.Lines="All" Text="[IIf([Bills.Ranges.RQty]==null || [Bills.Ranges.RQty]==0,null,[Bills.Ranges.RQty])]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell10" Border.Lines="All" Text="[IIf([Bills.Ranges.LQty]==null || [Bills.Ranges.LQty]==0,null,[Bills.Ranges.LQty])]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
           </TableRow>
           <TableRow Name="Row5">
-            <TableCell Name="Cell21" Border.Lines="All" Text="Total" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold" ColSpan="4"/>
-            <TableCell Name="Cell22" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell23" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell24" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell30" Border.Lines="All" Text="[Sum(Cell27)]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell35" Border.Lines="All" Text="[Sum(Cell32)]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-            <TableCell Name="Cell25" Border.Lines="All" Text="[Sum(Cell10)]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
+            <TableCell Name="Cell21" Border.Lines="All" Text="Total" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold" ColSpan="4"/>
+            <TableCell Name="Cell22" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell23" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell24" Border.Lines="All" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell30" Border.Lines="All" Text="[Sum(Cell27)]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell35" Border.Lines="All" Text="[Sum(Cell32)]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+            <TableCell Name="Cell25" Border.Lines="All" Text="[Sum(Cell10)]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
           </TableRow>
         </TableObject>
-        <TextObject Name="Text52" Left="17.01" Top="149.31" Width="34.02" Height="17.01" Text="PCS" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 10pt, style=Bold"/>
-        <TextObject Name="Text50" Left="689.85" Top="147.42" Width="47.25" Height="18.9" Text="订购数量:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text51" Left="737.1" Top="147.42" Width="37.8" Height="18.9" Text="[Bills.CustomizedQty]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text60" Left="604.8" Top="147.42" Width="47.25" Height="18.9" Text="抽仓数量:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text55" Left="652.05" Top="147.42" Width="37.8" Height="18.9" Text="[Bills.DeductQty]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text56" Left="510.3" Top="147.42" Width="56.7" Height="18.9" Text="原订单数量:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text57" Left="567" Top="147.42" Width="37.8" Height="18.9" Text="[Bills.Qty]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text62" Left="17.01" Top="132.3" Width="45.36" Height="15.12" Text="来单时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text61" Left="62.37" Top="132.3" Width="45.36" Height="15.12" Text="[Bills.OrderOn]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft JhengHei UI Light, 5pt, style=Bold"/>
-        <TextObject Name="Text45" Left="553.77" Top="124.74" Width="221.13" Height="22.68" Text="[Bills.DetailRemark]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text42" Left="489.51" Top="124.74" Width="64.26" Height="22.68" Text="产品备注:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text43" Left="207.9" Top="124.74" Width="54.81" Height="22.68" Text="订单备注:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text44" Left="262.71" Top="124.74" Width="226.8" Height="22.68" Text="[Bills.Remark]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text8" Left="17.01" Top="117.18" Width="45.36" Height="15.12" Text="打印时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text10" Left="109.62" Top="117.18" Width="52.92" Height="15.12" Text="预出货时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text30" Left="62.37" Top="117.18" Width="45.36" Height="15.12" Text="[Date]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft JhengHei UI Light, 5pt, style=Bold"/>
-        <TextObject Name="Text31" Left="162.54" Top="117.18" Width="45.36" Height="15.12" Text="[Bills.DeliveryOn]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft JhengHei UI Light, 5pt, style=Bold"/>
-        <TextObject Name="Text69" Left="489.51" Top="113.4" Width="64.26" Height="11.34" Text="包装袋:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text70" Left="553.77" Top="113.4" Width="221.13" Height="11.34" Text="[Bills.CustomerSpuBagNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text12" Left="489.51" Top="102.06" Width="64.26" Height="11.34" Text="客户PO号:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text14" Left="207.9" Top="102.06" Width="54.81" Height="22.68" Text="Packets:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text29" Left="262.71" Top="102.06" Width="226.8" Height="22.68" Text="[Bills.PacketInfo]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text35" Left="553.77" Top="102.06" Width="221.13" Height="11.34" Text="[Bills.CustomerPONumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text6" Left="489.51" Top="90.72" Width="64.26" Height="11.34" Text="产品:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text27" Left="553.77" Top="90.72" Width="221.13" Height="11.34" Text="[Bills.SpuCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text64" Left="262.71" Top="90.72" Width="226.8" Height="11.34" Text="[Bills.SalesSpuDescription]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text65" Left="207.9" Top="90.72" Width="54.81" Height="11.34" Text="销售产品描述:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text5" Left="207.9" Top="79.38" Width="54.81" Height="11.34" Text="销售产品:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text26" Left="262.71" Top="79.38" Width="226.8" Height="11.34" Text="[Bills.SalesSpuCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text67" Left="489.51" Top="79.38" Width="64.26" Height="11.34" Text="客人产品:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text68" Left="553.77" Top="79.38" Width="221.13" Height="11.34" Text="[Bills.CustomerSpuCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text7" Left="207.9" Top="56.7" Width="54.81" Height="22.68" Text="客户:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text9" Left="489.51" Top="56.7" Width="64.26" Height="22.68" Text="供应商:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text32" Left="262.71" Top="56.7" Width="226.8" Height="22.68" Text="[Bills.StoreCode]([Bills.StoreName])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text33" Left="553.77" Top="56.7" Width="221.13" Height="22.68" Text="[Bills.SupplierCode]([Bills.SupplierName])([Bills.SupplierNumber])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <BarcodeObject Name="Barcode1" Left="17.01" Top="37.8" Width="189.47" Height="79.38" AutoSize="false" Text="[Bills.BatchNumber]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
-        <TextObject Name="Text11" Left="489.51" Top="37.8" Width="64.26" Height="18.9" Text="Order:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text13" Left="207.9" Top="37.8" Width="54.81" Height="18.9" Text="客户单号:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text28" Left="262.71" Top="37.8" Width="226.8" Height="18.9" Text="[Bills.CustomerOrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text34" Left="553.77" Top="37.8" Width="221.13" Height="18.9" Text="[Bills.OrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-        <TextObject Name="Text72" Left="17.01" Top="18.9" Width="77.49" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold">
-          <Formats>
-            <GeneralFormat/>
-            <GeneralFormat/>
-          </Formats>
-        </TextObject>
-        <TextObject Name="Text66" Left="94.5" Top="18.9" Width="113.4" Height="18.9" Text="[Bills.TransportWay]" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-        <TextObject Name="Text54" Left="207.9" Top="18.9" Width="264.6" Height="18.9" Text="[Bills.Type]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-        <TextObject Name="Text71" Left="472.5" Top="18.9" Width="302.4" Height="18.9" Text="[Bills.CustomerOrderNumber]" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
-        <DataFooterBand Name="DataFooter1" Top="227.29" Width="793.8" Height="459.27" CanGrow="true" StartNewPage="true">
-          <SubreportObject Name="Subreport1" Left="18.9" Top="438.48" Width="756" Height="20.79" ReportPage="Page2"/>
-          <TextObject Name="Text73" Left="18.9" Top="9.45" Width="77.49" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold">
+        <DataHeaderBand Name="DataHeader1" Top="1.83" Width="756" Height="151.2">
+          <TextObject Name="Text72" Width="77.49" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold">
             <Formats>
               <GeneralFormat/>
               <GeneralFormat/>
             </Formats>
           </TextObject>
-          <TableObject Name="Table2" Left="85.05" Top="37.8" Width="642.6" Height="389.34" Border.Lines="All">
+          <TextObject Name="Text66" Left="77.49" Width="113.4" Height="18.9" Text="[Bills.TransportWay]" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
+          <TextObject Name="Text54" Left="190.89" Width="264.6" Height="18.9" Text="[Bills.Type]" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
+          <TextObject Name="Text71" Left="455.49" Width="302.4" Height="18.9" Text="[Bills.CustomerOrderNumber]" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 14pt, style=Bold"/>
+          <BarcodeObject Name="Barcode1" Top="18.9" Width="189.47" Height="79.38" AutoSize="false" Text="[Bills.BatchNumber]" AllowExpressions="true" Barcode="Code128" Barcode.AutoEncode="true"/>
+          <TextObject Name="Text11" Left="472.5" Top="18.9" Width="64.26" Height="18.9" Text="Order:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text13" Left="190.89" Top="18.9" Width="54.81" Height="18.9" Text="客户单号:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text28" Left="245.7" Top="18.9" Width="226.8" Height="18.9" Text="[Bills.CustomerOrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text34" Left="536.76" Top="18.9" Width="221.13" Height="18.9" Text="[Bills.OrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text7" Left="190.89" Top="37.8" Width="54.81" Height="22.68" Text="客户:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text9" Left="472.5" Top="37.8" Width="64.26" Height="22.68" Text="供应商:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text32" Left="245.7" Top="37.8" Width="226.8" Height="22.68" Text="[Bills.StoreCode]([Bills.StoreName])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text33" Left="536.76" Top="37.8" Width="221.13" Height="22.68" Text="[Bills.SupplierCode]([Bills.SupplierName])([Bills.SupplierNumber])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text5" Left="190.89" Top="60.48" Width="54.81" Height="11.34" Text="销售产品:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text26" Left="245.7" Top="60.48" Width="226.8" Height="11.34" Text="[Bills.SalesSpuCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text67" Left="472.5" Top="60.48" Width="64.26" Height="11.34" Text="客人产品:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text68" Left="536.76" Top="60.48" Width="221.13" Height="11.34" Text="[Bills.CustomerSpuCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text6" Left="472.5" Top="71.82" Width="64.26" Height="11.34" Text="产品:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text27" Left="536.76" Top="71.82" Width="221.13" Height="11.34" Text="[Bills.SpuCode]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text64" Left="245.7" Top="71.82" Width="226.8" Height="11.34" Text="[Bills.SalesSpuDescription]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text65" Left="190.89" Top="71.82" Width="54.81" Height="11.34" Text="销售产品描述:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text12" Left="472.5" Top="83.16" Width="64.26" Height="11.34" Text="客户PO号:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text14" Left="190.89" Top="83.16" Width="54.81" Height="22.68" Text="Packets:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text29" Left="245.7" Top="83.16" Width="226.8" Height="22.68" Text="[Bills.PacketInfo]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text35" Left="536.76" Top="83.16" Width="221.13" Height="11.34" Text="[Bills.CustomerPONumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text69" Left="472.5" Top="94.5" Width="64.26" Height="11.34" Text="包装袋:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text70" Left="536.76" Top="94.5" Width="221.13" Height="11.34" Text="[Bills.CustomerSpuBagNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text8" Top="98.28" Width="45.36" Height="15.12" Text="打印时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text10" Left="92.61" Top="98.28" Width="52.92" Height="15.12" Text="预出货时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text30" Left="45.36" Top="98.28" Width="45.36" Height="15.12" Text="[Date]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft JhengHei UI Light, 5pt, style=Bold"/>
+          <TextObject Name="Text31" Left="145.53" Top="98.28" Width="45.36" Height="15.12" Text="[Bills.DeliveryOn]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft JhengHei UI Light, 5pt, style=Bold"/>
+          <TextObject Name="Text45" Left="536.76" Top="105.84" Width="221.13" Height="22.68" Text="[Bills.DetailRemark]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text42" Left="472.5" Top="105.84" Width="64.26" Height="22.68" Text="产品备注:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text43" Left="190.89" Top="105.84" Width="54.81" Height="22.68" Text="订单备注:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text44" Left="245.7" Top="105.84" Width="226.8" Height="22.68" Text="[Bills.Remark]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text62" Top="113.4" Width="45.36" Height="15.12" Text="来单时间:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text61" Left="45.36" Top="113.4" Width="45.36" Height="15.12" Text="[Bills.OrderOn]" Padding="0, 0, 0, 0" Format="Custom" Format.Format="yyyy-MM-dd" VertAlign="Center" Font="Microsoft JhengHei UI Light, 5pt, style=Bold"/>
+          <TextObject Name="Text50" Left="672.84" Top="128.52" Width="47.25" Height="18.9" Text="订购数量:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text51" Left="720.09" Top="128.52" Width="37.8" Height="18.9" Text="[Bills.CustomizedQty]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text60" Left="587.79" Top="128.52" Width="47.25" Height="18.9" Text="抽仓数量:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text55" Left="635.04" Top="128.52" Width="37.8" Height="18.9" Text="[Bills.DeductQty]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text56" Left="493.29" Top="128.52" Width="56.7" Height="18.9" Text="原订单数量:" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text57" Left="549.99" Top="128.52" Width="37.8" Height="18.9" Text="[Bills.Qty]" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text52" Top="130.41" Width="34.02" Height="17.01" Text="PCS" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 10pt, style=Bold"/>
+        </DataHeaderBand>
+        <DataFooterBand Name="DataFooter1" Top="213.39" Width="756" Height="459.27" CanGrow="true" StartNewPage="true">
+          <SubreportObject Name="Subreport1" Top="438.48" Width="756" Height="20.79" ReportPage="Page2"/>
+          <TextObject Name="Text73" Width="77.49" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold">
+            <Formats>
+              <GeneralFormat/>
+              <GeneralFormat/>
+            </Formats>
+          </TextObject>
+          <TableObject Name="Table2" Left="66.15" Top="37.8" Width="642.6" Height="389.34" Border.Lines="All">
             <TableColumn Name="Column53" Width="37.8"/>
             <TableColumn Name="Column54" Width="37.8"/>
             <TableColumn Name="Column55" Width="37.8"/>
@@ -491,13 +493,13 @@ namespace FastReport
               <TableCell Name="Cell332" Border.Lines="All" Text="备注" HorzAlign="Center" VertAlign="Center" Angle="90" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
             </TableRow>
           </TableObject>
-          <TextObject Name="Text4" Left="66.15" Top="37.8" Width="18.9" Height="389.34" Text="敬请各位经手人完成各自工序后签名,下一工序需对上一工序进行确认!" VertAlign="Center" Angle="90" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
-          <TextObject Name="Text75" Left="47.25" Top="37.8" Width="18.9" Height="389.34" Text="在需要加工的工序后打&quot;√&quot;或注明" VertAlign="Center" Angle="90" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+          <TextObject Name="Text4" Left="47.25" Top="37.8" Width="18.9" Height="389.34" Text="敬请各位经手人完成各自工序后签名,下一工序需对上一工序进行确认!" VertAlign="Center" Angle="90" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
+          <TextObject Name="Text75" Left="28.35" Top="37.8" Width="18.9" Height="389.34" Text="在需要加工的工序后打&quot;√&quot;或注明" VertAlign="Center" Angle="90" Font="Microsoft YaHei UI, 9pt, style=Bold"/>
         </DataFooterBand>
       </DataBand>
-      <GroupFooterBand Name="GroupFooter1" Top="688.69" Width="793.8" BeforePrintEvent="GroupFooter1_BeforePrint">
-        <ChildBand Name="Child1" Top="690.82" Width="793.8" Height="1122.66" Visible="false">
-          <TextObject Name="Text76" Left="18.9" Top="17.01" Width="77.49" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold">
+      <GroupFooterBand Name="GroupFooter1" Top="674.48" Width="756" BeforePrintEvent="GroupFooter1_BeforePrint">
+        <ChildBand Name="Child1" Top="676.31" Width="756" Height="1122.66" Visible="false">
+          <TextObject Name="Text76" Width="77.49" Height="18.9" Text="第[Page#]页/共[TotalPages#]页" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold">
             <Formats>
               <GeneralFormat/>
               <GeneralFormat/>

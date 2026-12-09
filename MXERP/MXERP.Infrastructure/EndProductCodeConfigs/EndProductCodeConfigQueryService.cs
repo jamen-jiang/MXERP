@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.EndProductCodeConfigs;
 /// <summary>
 /// 成品代码配置查询服务实现: 对应 Java 侧 EndProductCodeConfigQueryServiceImpl + EndProductCodeConfigQueryMapper.xml
 /// <para>Java 的 XML 里每个查询都手写 AND c.IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>直接查询 <c>MXERPReadOnlyDbContext.EndProductCodeConfigView</c>, 由 <see cref="MXERP.Application.EndProductCodeConfigs.EndProductCodeConfigMappingProfile"/> 摊平成 DTO。</para>
+/// <para>直接查询 <c>MXERPReadOnlyDbContext.EndProductCodeConfigView</c>, 由 <see cref="MXERP.Application.EndProductCodeConfigs.EndProductCodeConfigRegister"/> 摊平成 DTO。</para>
 /// <para>排序与 Java 完全一致: ORDER BY c.Category ASC, c.Sort ASC, c.Id ASC。</para>
 /// </summary>
 [ScopedService]

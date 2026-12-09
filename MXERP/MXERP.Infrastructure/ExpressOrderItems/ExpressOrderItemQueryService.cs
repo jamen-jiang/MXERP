@@ -10,7 +10,7 @@ namespace MXERP.Infrastructure.ExpressOrderItems;
 
 /// <summary>
 /// 快递单项查询服务实现: 对应 Java 侧 ExpressOrderItemQueryServiceImpl + ExpressOrderItemViewQueryMapper.xml
-/// <para>直接查询 <c>MXERPReadOnlyDbContext.ExpressOrderItemView</c>, 由 <see cref="MXERP.Application.ExpressOrderItems.ExpressOrderItemMappingProfile"/> 摊平成 DTO。</para>
+/// <para>直接查询 <c>MXERPReadOnlyDbContext.ExpressOrderItemView</c>, 由 <see cref="MXERP.Application.ExpressOrderItems.ExpressOrderItemRegister"/> 摊平成 DTO。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
 [ScopedService]

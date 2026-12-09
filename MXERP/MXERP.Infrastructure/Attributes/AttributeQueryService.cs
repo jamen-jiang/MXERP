@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Attributes;
 
 /// <summary>
 /// 属性查询服务实现: 对应 Java 侧 AttributeQueryServiceImpl + AttributeQueryMapper.xml
-/// <para>投影走 Mapster 的 <c>ProjectToType</c> + <see cref="MXERP.Application.Attributes.AttributeMappingProfile"/>:
+/// <para>投影走 Mapster 的 <c>ProjectToType</c> + <see cref="MXERP.Application.Attributes.AttributeRegister"/>:
 /// 主表按成员名对齐, 两个子集合的 ORDER BY 写在 Profile 里, 与 Java 的嵌套 select(fetchType=eager) 等价。</para>
 /// <para>一次投影里带两个集合导航, 关系型提供程序默认会拼成一条带 JOIN 的大 SQL(items × rules 行数放大);
 /// Snow 的 UseSqlServer 扩展里全局配了 <c>UseQuerySplittingBehavior(SplitQuery)</c>, EF 会把集合投影拆成多条 SQL, 代价与

@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.SpuStocks;
 /// </summary>
 /// <remarks>
 /// <para>数据来自数据库视图 SpuStockView(db/migration/R__create_SpuStockView.sql)。
-/// 查询统一走只读上下文暴露的 SpuStockView, 字段映射由 SpuStockMappingProfile 负责。</para>
+/// 查询统一走只读上下文暴露的 SpuStockView, 字段映射由 SpuStockRegister 负责。</para>
 /// <para>group 过滤时与 Java 一致额外排除 16 号仓(A008)。</para>
 /// </remarks>
 [ScopedService]
