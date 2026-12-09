@@ -455,53 +455,18 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveStockBatchWorkStep> workStepQueryable = _context.LeaveStockBatchWorkStep;
-        IQueryable<WorkStep> masterWorkStepQueryable = _context.WorkStep;
-        List<LeaveStockBatchWorkStepDto> workSteps = await (from link in workStepQueryable
-                                                           where link.LeaveStockBatchId != null && ids.Contains(link.LeaveStockBatchId.Value)
-                                                           join master in masterWorkStepQueryable on link.WorkStepId equals master.Id into masterGroup
-                                                           from master in masterGroup.DefaultIfEmpty()
-                                                           orderby master == null ? 0 : master.Sequence
-                                                           select new LeaveStockBatchWorkStepDto
-                                                           {
-                                                               Id = link.Id,
-                                                               LeaveStockBatchId = link.LeaveStockBatchId ?? 0,
-                                                               WorkStepId = link.WorkStepId,
-                                                               Sequence = master == null ? 0 : master.Sequence,
-                                                               WorkStepCode = master == null ? string.Empty : master.Code,
-                                                               WorkStepName = master == null ? string.Empty : master.Name,
-                                                           }).ToListAsync(cancellationToken);
+        List<LeaveStockBatchWorkStepDto> workSteps = await _context.LeaveStockBatchWorkStepView
+            .Where(x => x.LeaveStockBatchWorkStep.LeaveStockBatchId.HasValue && ids.Contains(x.LeaveStockBatchWorkStep.LeaveStockBatchId.GetValueOrDefault()))
+            .OrderBy(x => x.WorkStep == null ? 0 : x.WorkStep.Sequence)
+            .ProjectToType<LeaveStockBatchWorkStepDto>()
+            .ToListAsync(cancellationToken);
         ILookup<long, LeaveStockBatchWorkStepDto> workStepLookup = workSteps.ToLookup(x => x.LeaveStockBatchId);
 
-        IQueryable<LeaveStockBatchTracking> trackingQueryable = _context.LeaveStockBatchTracking;
-        IQueryable<Department> departmentQueryable = _context.Department;
-        IQueryable<Employee> employeeQueryable = _context.Employee;
-        List<LeaveStockBatchTrackingDto> trackings = await (from tracking in trackingQueryable
-                                                            where tracking.LeaveStockBatchId != null && ids.Contains(tracking.LeaveStockBatchId.Value)
-                                                            join outDepartment in departmentQueryable on tracking.OutDepartmentId equals outDepartment.Id into outGroup
-                                                            from outDepartment in outGroup.DefaultIfEmpty()
-                                                            join inDepartment in departmentQueryable on tracking.InDepartmentId equals inDepartment.Id into inGroup
-                                                            from inDepartment in inGroup.DefaultIfEmpty()
-                                                            join master in masterWorkStepQueryable on (tracking.WorkStepId ?? 0L) equals master.Id into masterGroup
-                                                            from master in masterGroup.DefaultIfEmpty()
-                                                            join employee in employeeQueryable on tracking.EmployeeId equals employee.Id into employeeGroup
-                                                            from employee in employeeGroup.DefaultIfEmpty()
-                                                            orderby tracking.CreationTime
-                                                            select new LeaveStockBatchTrackingDto
-                                                            {
-                                                                Id = tracking.Id,
-                                                                LeaveStockBatchId = tracking.LeaveStockBatchId ?? 0,
-                                                                OutDepartmentId = tracking.OutDepartmentId,
-                                                                OutDepartmentName = outDepartment == null ? string.Empty : outDepartment.Name,
-                                                                InDepartmentId = tracking.InDepartmentId,
-                                                                InDepartmentName = inDepartment == null ? string.Empty : inDepartment.Name,
-                                                                WorkStepId = tracking.WorkStepId,
-                                                                WorkStepName = master == null ? null : master.Name,
-                                                                Reason = tracking.Reason,
-                                                                EmployeeId = tracking.EmployeeId,
-                                                                EmployeeName = employee == null ? string.Empty : employee.Name,
-                                                                CreationTime = tracking.CreationTime,
-                                                            }).ToListAsync(cancellationToken);
+        List<LeaveStockBatchTrackingDto> trackings = await _context.LeaveStockBatchTrackingView
+            .Where(x => x.LeaveStockBatchTracking.LeaveStockBatchId.HasValue && ids.Contains(x.LeaveStockBatchTracking.LeaveStockBatchId.GetValueOrDefault()))
+            .OrderBy(x => x.LeaveStockBatchTracking.CreationTime)
+            .ProjectToType<LeaveStockBatchTrackingDto>()
+            .ToListAsync(cancellationToken);
         ILookup<long, LeaveStockBatchTrackingDto> trackingLookup = trackings.ToLookup(x => x.LeaveStockBatchId);
 
         foreach (LeaveStockBatchDto dto in list)

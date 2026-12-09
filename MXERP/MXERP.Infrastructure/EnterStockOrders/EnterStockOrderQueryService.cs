@@ -1,11 +1,9 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.EnterStockOrders.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.Spus;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -17,47 +15,40 @@ namespace MXERP.Infrastructure.EnterStockOrders;
 /// 入库单查询服务实现: 对应 Java 侧 EnterStockOrderQueryServiceImpl + 两个 Mapper
 /// </summary>
 /// <remarks>
-/// 主体不摊平维表, 直接投影; 入库单项左连产品/供应商/仓库, 走
-/// <see cref="MXERP.Application.EnterStockOrders.EnterStockOrderMappingProfile"/>。
-/// <para>Java 的 SkuItems 是 STRING_AGG(CONCAT(spu.Code,'|',w.Code), ' , ') over DISTINCT(SpuId, WarehouseId),
-/// RelationNumber 是 STRING_AGG(DISTINCT 关联号, ' , '); 这里用同一次项查询的结果在内存里拼出同样的串。</para>
+/// 主体、产品项、审计日志和产品列表由 <see cref="EnterStockOrderView"/> 带出;
+/// 关联号(RelationNumber)仍由入库单项关联号查询后在内存中去重拼接。
 /// </remarks>
 [ScopedService]
 public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
-    private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="auditLogQueryService">审计日志查询服务</param>
     /// <param name="context">只读数据库上下文</param>
-    public EnterStockOrderQueryService(
-        MXERPReadOnlyDbContext context,
-        IAuditLogQueryService auditLogQueryService)
+    public EnterStockOrderQueryService(MXERPReadOnlyDbContext context)
     {
         _context = context;
-        _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
     public async Task<EnterStockOrderDto?> GetByIdOrNumberAsync(long? id, string? number, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrder> queryable = _context.EnterStockOrder;
+        IQueryable<EnterStockOrderView> queryable = _context.EnterStockOrderView;
 
         // 与 Java 的 choose 一致: 两个都传时命中任一即可, 都没传时返回空
         if (id is > 0 && !number.IsNullOrWhiteSpace())
         {
-            queryable = queryable.Where(x => x.Id == id!.Value || x.Number == number);
+            queryable = queryable.Where(x => x.EnterStockOrder.Id == id!.Value || x.EnterStockOrder.Number == number);
         }
         else if (id is > 0)
         {
-            queryable = queryable.Where(x => x.Id == id!.Value);
+            queryable = queryable.Where(x => x.EnterStockOrder.Id == id!.Value);
         }
         else if (!number.IsNullOrWhiteSpace())
         {
-            queryable = queryable.Where(x => x.Number == number);
+            queryable = queryable.Where(x => x.EnterStockOrder.Number == number);
         }
         else
         {
@@ -68,12 +59,10 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .ProjectToType<EnterStockOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (dto is null)
+        if (dto is not null)
         {
-            return null;
+            await FillRelationNumbersAsync([dto], cancellationToken);
         }
-
-        await FillDetailsAsync([dto], cancellationToken);
 
         return dto;
     }
@@ -87,13 +76,13 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             return [];
         }
 
-        List<EnterStockOrderDto> list = await _context.EnterStockOrder
-            .Where(x => idList.Contains(x.Id))
-            .OrderByDescending(x => x.CreationTime)
+        List<EnterStockOrderDto> list = await _context.EnterStockOrderView
+            .Where(x => idList.Contains(x.EnterStockOrder.Id))
+            .OrderByDescending(x => x.EnterStockOrder.CreationTime)
             .ProjectToType<EnterStockOrderDto>()
             .ToListAsync(cancellationToken);
 
-        await FillDetailsAsync(list, cancellationToken);
+        await FillRelationNumbersAsync(list, cancellationToken);
 
         return list;
     }
@@ -101,7 +90,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<EnterStockOrderDto>> GetPageAsync(GetPageEnterStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrder> queryable = _context.EnterStockOrder;
+        IQueryable<EnterStockOrderView> queryable = _context.EnterStockOrderView;
 
         // 供应商过滤要借产品表: 先把该供应商的产品Id捞出来, 再用 IN 过滤, 与 Java 的 EXISTS + JOIN 等价
         List<long> matchedSpuIds = [];
@@ -115,31 +104,31 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
         }
 
         queryable = queryable
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
-            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
-            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.RelationType == query.RelationType)
-            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.EnterStockOrderItems.Any(item => item.EnterStockOrderRelations.Any(relation => relation.RelationNumber == query.RelationNumber)))
-            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.BusinessType == query.BusinessType)
-            .WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.CreatedByName!))
-            .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart!.Value)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd!.Value)
-            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status)
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.ProductType == query.ProductType)
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Number.Contains(query.Number!))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.RelationType == query.RelationType)
+            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.EnterStockOrderRelations.Any(relation => relation.RelationNumber == query.RelationNumber)))
+            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.BusinessType == query.BusinessType)
+            .WhereIf(!query.CreatedByName.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Creator.Contains(query.CreatedByName!))
+            .WhereIf(query.CreatedOnStart is not null, x => x.EnterStockOrder.CreationTime >= query.CreatedOnStart!.Value)
+            .WhereIf(query.CreatedOnEnd is not null, x => x.EnterStockOrder.CreationTime <= query.CreatedOnEnd!.Value)
+            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Status == query.Status)
             // Java 用 choose: 传了 status 就等值, 没传就排除 Canceled
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(EnterStockOrderStatusEnum.Canceled))
-            .WhereIf(query.SpuId is > 0, x => x.EnterStockOrderItems.Any(item => item.SpuId == query.SpuId!.Value))
-            .WhereIf(query.WarehouseId is > 0, x => x.EnterStockOrderItems.Any(item => item.WarehouseId == query.WarehouseId!.Value))
-            .WhereIf(query.SupplierId is > 0, x => x.EnterStockOrderItems.Any(item => matchedSpuIds.Contains(item.SpuId)));
+            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Status != nameof(EnterStockOrderStatusEnum.Canceled))
+            .WhereIf(query.SpuId is > 0, x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.SpuId == query.SpuId!.Value))
+            .WhereIf(query.WarehouseId is > 0, x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.WarehouseId == query.WarehouseId!.Value))
+            .WhereIf(query.SupplierId is > 0, x => x.EnterStockOrderItemViews.Any(item => matchedSpuIds.Contains(item.EnterStockOrderItem.SpuId)));
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
         List<EnterStockOrderDto> list = await queryable
-            .OrderByDescending(x => x.CreationTime)
+            .OrderByDescending(x => x.EnterStockOrder.CreationTime)
             .PageBy(query)
             .ProjectToType<EnterStockOrderDto>()
             .ToListAsync(cancellationToken);
 
-        await FillDetailsAsync(list, cancellationToken);
+        await FillRelationNumbersAsync(list, cancellationToken);
 
         return new PagedResultDto<EnterStockOrderDto>(totalCount, list);
     }
@@ -147,19 +136,19 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<List<EnterStockOrderItemDto>> GetItemListAsync(long enterStockOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem;
-
-        return await (await BuildItemQueryAsync(items.Where(x => x.EnterStockOrderId == enterStockOrderId)))
+        return await _context.EnterStockOrderItemView
+            .Where(x => x.EnterStockOrderItem.EnterStockOrderId == enterStockOrderId)
+            .OrderBy(x => x.EnterStockOrderItem.Id)
             .ProjectToType<EnterStockOrderItemDto>()
             .ToListAsync(cancellationToken);
     }
 
     /// <summary>
-    /// 回填产品列表串、关联号串、产品明细与审计日志
+    /// 回填关联号串
     /// </summary>
     /// <param name="list">入库单列表</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillDetailsAsync(List<EnterStockOrderDto> list, CancellationToken cancellationToken)
+    private async Task FillRelationNumbersAsync(List<EnterStockOrderDto> list, CancellationToken cancellationToken)
     {
         if (list.Count == 0)
         {
@@ -167,44 +156,12 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-
-        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem
-            .Where(x => x.EnterStockOrderId.HasValue && ids.Contains(x.EnterStockOrderId.Value));
-
-        List<EnterStockOrderItemDto> itemList = await (await BuildItemQueryAsync(items))
-            .ProjectToType<EnterStockOrderItemDto>()
-            .ToListAsync(cancellationToken);
-
-        ILookup<long, EnterStockOrderItemDto> lookup = itemList.ToLookup(x => x.EnterStockOrderId);
-
-        // 关联号: 与 Java 的 STRING_AGG(DISTINCT RelationNumber) 一致, 逐单去重拼接
         ILookup<long, string> relationNumbers = await BuildRelationNumberLookupAsync(ids, cancellationToken);
 
         foreach (EnterStockOrderDto dto in list)
         {
-            List<EnterStockOrderItemDto> skuInfos = lookup[dto.Id].ToList();
-            dto.SkuInfos = skuInfos;
-
-            // 与 Java 的 STRING_AGG 一致: 先按 (产品, 仓库) 去重, 再用 " , " 连接, 任一代码为空的不参与
-            dto.SkuItems = string.Join(
-                " , ",
-                skuInfos
-                    .Where(x => x.SpuCode is not null && x.WarehouseCode is not null)
-                    .Select(x => new { x.SpuId, x.WarehouseId, x.SpuCode, x.WarehouseCode })
-                    .Distinct()
-                    .Select(x => x.SpuCode + "|" + x.WarehouseCode));
-
             List<string> numbers = relationNumbers[dto.Id].ToList();
             dto.RelationNumber = numbers.Count == 0 ? null : string.Join(" , ", numbers);
-        }
-
-        // 审计日志: 逐单查询, 与 Java 的嵌套 select 等价
-        foreach (EnterStockOrderDto dto in list)
-        {
-            dto.AuditLogs = await _auditLogQueryService.GetListByAggregateAsync(
-                nameof(EnterStockOrder),
-                dto.Id,
-                cancellationToken);
         }
     }
 
@@ -234,34 +191,6 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
         return rows
             .DistinctBy(x => (x.EnterStockOrderId, x.RelationNumber))
             .ToLookup(x => x.EnterStockOrderId, x => x.RelationNumber);
-    }
-
-    /// <summary>
-    /// 入库单项中间形状: 左连接产品/供应商/仓库, 与 Java 的 From 片段一致
-    /// </summary>
-    /// <param name="queryable">入库单项查询</param>
-    /// <returns>连接后的查询</returns>
-    private async Task<IQueryable<EnterStockOrderItemJoinShape>> BuildItemQueryAsync(IQueryable<EnterStockOrderItem> queryable)
-    {
-        IQueryable<Spu> spus = _context.Spu;
-        IQueryable<Supplier> suppliers = _context.Supplier;
-        IQueryable<Warehouse> warehouses = _context.Warehouse;
-
-        return from item in queryable
-               join spu in spus on item.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join supplier in suppliers on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierGroup
-               from supplier in supplierGroup.DefaultIfEmpty()
-               join warehouse in warehouses on item.WarehouseId equals warehouse.Id into warehouseGroup
-               from warehouse in warehouseGroup.DefaultIfEmpty()
-               orderby item.Id
-               select new EnterStockOrderItemJoinShape
-               {
-                   Item = item,
-                   Spu = spu,
-                   Supplier = supplier,
-                   Warehouse = warehouse,
-               };
     }
 
     /// <summary>

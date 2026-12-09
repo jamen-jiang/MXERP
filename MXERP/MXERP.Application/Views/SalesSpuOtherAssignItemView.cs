@@ -3,10 +3,10 @@ namespace MXERP.Application.Views
     public class SalesSpuOtherAssignItemView
     {
         public SalesSpuOtherAssignItem SalesSpuOtherAssignItem { get; set; } = default!;
-        public SalesSpu SalesSpu { get; set; } = default!;
-        public Company Company { get; set; } = default!;
-        public Spu Spu { get; set; } = default!;
-        public Supplier Supplier { get; set; } = default!;
-        public Warehouse Warehouse { get; set; } = default!;
+        public SalesSpu? SalesSpu { get; set; }
+        public Company? Company { get; set; }
+        public Spu? Spu { get; set; }
+        public Supplier? Supplier { get; set; }
+        public Warehouse? Warehouse { get; set; }
     }
 }

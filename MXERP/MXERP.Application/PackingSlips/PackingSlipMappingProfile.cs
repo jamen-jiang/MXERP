@@ -1,22 +1,23 @@
 using Mapster;
 using MXERP.Application.PackingSlips.Queries;
+using MXERP.Application.Views;
 using Snow.DependencyInjection;
 
-namespace MXERP.Infrastructure.PackingSlips;
+namespace MXERP.Application.PackingSlips;
 
 /// <summary>
-/// 装箱单映射配置: 连接形状 -> DTO
+/// 装箱单映射配置: 视图 -> DTO
 /// </summary>
 /// <remarks>
 /// 对应 Java PackingSlipQueryMapper.xml 的 ResultMap: 门店四列取左连接结果, 其余取装箱单本身。
-/// 逐字段显式映射(而不是依赖同名约定), 因为源类型是连接形状, 字段名与 DTO 不同名。
+/// 逐字段显式映射(而不是依赖同名约定), 因为源类型是视图, 字段名与 DTO 不同名。
 /// </remarks>
 public sealed class PackingSlipMappingProfile : IRegister
 {
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PackingSlipJoinShape, PackingSlipDto>()
+        config.ForType<PackingSlipView, PackingSlipDto>()
             .Map(dest => dest.Id, src => src.PackingSlip.Id)
             .Map(dest => dest.QrCode, src => src.PackingSlip.QrCode)
             .Map(dest => dest.CartonNo, src => src.PackingSlip.CartonNo)

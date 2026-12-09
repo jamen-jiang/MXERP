@@ -91,6 +91,25 @@ namespace MXERP.Infrastructure.EFCore;
 /// </summary>
 public sealed partial class MXERPReadOnlyDbContext
 {
+    #region 成品代码配置视图
+    /// <summary>
+    /// 成品代码配置视图
+    /// </summary>
+    public IQueryable<EndProductCodeConfigView> EndProductCodeConfigView
+    {
+        get
+        {
+            return from a in EndProductCodeConfig
+                from b in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                select new EndProductCodeConfigView
+                {
+                    EndProductCodeConfig = a,
+                    Spu = b,
+                };
+        }
+    }
+    #endregion
+
     #region 产品视图
     /// <summary>
     /// 产品视图
@@ -177,6 +196,8 @@ public sealed partial class MXERPReadOnlyDbContext
                     Stock = a,
                     SkuView = b,
                     Warehouse = c,
+                    SpuCode = b == null || b.Spu == null ? null : b.Spu.Code,
+                    WarehouseCode = c == null ? null : c.Code,
                     DegreesType =
                         Convert.ToInt32(
                             JsonFunctions.JsonValue(EF.Property<string>(a, nameof(a.SkuAttributes)), "$.SPH")
@@ -196,7 +217,7 @@ public sealed partial class MXERPReadOnlyDbContext
     {
         get
         {
-            return from a in Stock.Where(x => x.Qty > 0)
+            return from a in Stock
                     .GroupBy(s => new
                     {
                         s.ProductType,
@@ -211,9 +232,10 @@ public sealed partial class MXERPReadOnlyDbContext
                         Qty = s.Sum(sum => sum.Qty),
                         FreezeQty = s.Sum(sum => sum.FreezeQty),
                         UpperLimitQty = s.Sum(sum => sum.UpperLimitQty),
+                        LowerLimitQty = s.Sum(sum => sum.LowerLimitQty),
                     })
-                join b in SpuView on a.SpuId equals b.Spu.Id
-                join c in Warehouse on a.WarehouseId equals c.Id
+                from b in SpuView.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
+                from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new SpuStockView
                 {
                     ProductType = a.ProductType,
@@ -222,6 +244,7 @@ public sealed partial class MXERPReadOnlyDbContext
                     Qty = a.Qty,
                     FreezeQty = a.FreezeQty,
                     UpperLimitQty = a.UpperLimitQty,
+                    LowerLimitQty = a.LowerLimitQty,
                     SpuView = b,
                     Warehouse = c,
                 };
@@ -289,7 +312,7 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in SalesSpu
-                join b in CompanyView on a.CompanyId equals b.Company.Id
+                from b in CompanyView.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
                 select new SalesSpuView()
                 {
                     SalesSpu = a,
@@ -324,8 +347,8 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in SalesSpuAssignItem
-                join b in SpuView on a.SpuId equals b.Spu.Id
-                join c in Warehouse on a.WarehouseId equals c.Id
+                from b in SpuView.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
+                from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new SalesSpuAssignItemView
                 {
                     SalesSpuAssignItem = a,
@@ -351,6 +374,22 @@ public sealed partial class MXERPReadOnlyDbContext
     }
     #endregion
 
+    #region 销售产品路线视图
+    /// <summary>
+    /// 销售产品路线视图
+    /// </summary>
+    public IQueryable<SalesSpuRoutingView> SalesSpuRoutingView
+    {
+        get
+        {
+            return from a in SalesSpuRouting
+                from b in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from c in Routing.Where(x => x.Id == a.RoutingId).DefaultIfEmpty()
+                select new SalesSpuRoutingView { SalesSpuRouting = a, Spu = b, Routing = c };
+        }
+    }
+    #endregion
+
     #region 销售产品具体信息视图
     /// <summary>
     /// 销售产品具体视图
@@ -362,8 +401,8 @@ public sealed partial class MXERPReadOnlyDbContext
             return from a in SalesSpu
                 from b in a.SalesSpuAssignItems.DefaultIfEmpty()
                 from c in CompanyView.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
-                from d in SpuView.Where(x => x.Spu.Id == b.SpuId)
-                from e in Warehouse.Where(x => x.Id == b.WarehouseId)
+                from d in SpuView.Where(x => x.Spu.Id == b.SpuId).DefaultIfEmpty()
+                from e in Warehouse.Where(x => x.Id == b.WarehouseId).DefaultIfEmpty()
                 select new SalesSpuSpecificInfoView()
                 {
                     SalesSpu = a,
@@ -388,8 +427,18 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in SalesSku
-                join b in SalesSpuView on a.SalesSpuId equals b.SalesSpu.Id
-                select new SalesSkuView { SalesSku = a, SalesSpuView = b };
+                from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from c in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                select new SalesSkuView
+                {
+                    SalesSku = a,
+                    CompanyCode = b == null ? null : b.Code,
+                    CompanyName = b == null ? null : b.Name,
+                    SalesSpuCode = c == null ? null : c.Code,
+                    SalesSpuName = c == null ? null : c.Name,
+                    SalesSpuDescription = c == null ? null : c.Description,
+                    SalesSpuAttributes = c == null ? null : c.Attributes,
+                };
         }
     }
     #endregion
@@ -435,7 +484,8 @@ public sealed partial class MXERPReadOnlyDbContext
                     Roles = (
                         from c in UserRole
                         from d in Role.Where(x => x.Id == c.RoleId).DefaultIfEmpty()
-                        where c.UserId == a.Id
+                        where c.UserId == a.Id && d != null
+                        orderby d.CreationTime descending
                         select d
                     ).ToList(),
                     PostViews = (
@@ -457,7 +507,13 @@ public sealed partial class MXERPReadOnlyDbContext
             return from a in Department
                 from b in Department.Where(x => x.Id == a.ParentId).DefaultIfEmpty()
                 from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new DepartmentView { Department = a, Company = c };
+                select new DepartmentView
+                {
+                    Department = a,
+                    Company = c,
+                    ParentCode = b == null ? null : b.Code,
+                    ParentName = b == null ? null : b.Name,
+                };
         }
     }
     #endregion
@@ -471,8 +527,8 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in Post
-                join b in DepartmentView on a.DepartmentId equals b.Department.Id
-                join c in Rank on a.RankId equals c.Id
+                from b in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
+                from c in Rank.Where(x => x.Id == a.RankId).DefaultIfEmpty()
                 select new PostView
                 {
                     Post = a,
@@ -482,6 +538,7 @@ public sealed partial class MXERPReadOnlyDbContext
                         from d in PostRole
                         from e in Role.Where(x => x.Id == d.RoleId).DefaultIfEmpty()
                         where d.PostId == a.Id
+                        orderby e.CreationTime descending
                         select e
                     ).ToList(),
                 };
@@ -520,7 +577,6 @@ public sealed partial class MXERPReadOnlyDbContext
                 {
                     Store = a,
                     Company = b,
-                    StoreContactViews = StoreContactView.Where(x => x.StoreContact.StoreId == a.Id).ToList(),
                 };
         }
     }
@@ -565,9 +621,12 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in CustomerSpu
-                join b in SalesSpu on a.SalesSpuId equals b.Id
-                join c in Company on b.CompanyId equals c.Id
-                join d in Brand on a.BrandId equals d.Id
+                join b in SalesSpu on a.SalesSpuId equals b.Id into salesSpuJoin
+                from b in salesSpuJoin.DefaultIfEmpty()
+                join c in Company on (long?)b.CompanyId equals c.Id into companyJoin
+                from c in companyJoin.DefaultIfEmpty()
+                join d in Brand on a.BrandId equals d.Id into brandJoin
+                from d in brandJoin.DefaultIfEmpty()
                 select new CustomerSpuView
                 {
                     CustomerSpu = a,
@@ -593,7 +652,7 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in Employee
-                join b in DepartmentView on a.DepartmentId equals b.Department.Id
+                from b in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
                 select new EmployeeView { Employee = a, DepartmentView = b };
         }
     }
@@ -608,9 +667,9 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in WorkStep
-                from b in WorkStep.Where(x => x.Sequence == a.Sequence - 1).DefaultIfEmpty()
-                from c in WorkStep.Where(x => x.Sequence == a.Sequence + 1).DefaultIfEmpty()
-                join d in DepartmentView on a.DepartmentId equals d.Department.Id
+                from b in WorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence - 1).DefaultIfEmpty()
+                from c in WorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence + 1).DefaultIfEmpty()
+                from d in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
                 select new WorkStepView
                 {
                     WorkStep = a,
@@ -631,9 +690,9 @@ public sealed partial class MXERPReadOnlyDbContext
         get
         {
             return from a in RetailOrderWorkStep
-                from b in RetailOrderWorkStep.Where(x => x.Sequence == a.Sequence - 1).DefaultIfEmpty()
-                from c in RetailOrderWorkStep.Where(x => x.Sequence == a.Sequence + 1).DefaultIfEmpty()
-                join d in DepartmentView on a.DepartmentId equals d.Department.Id
+                from b in RetailOrderWorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence - 1).DefaultIfEmpty()
+                from c in RetailOrderWorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence + 1).DefaultIfEmpty()
+                from d in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
                 select new RetailOrderWorkStepView
                 {
                     WorkStep = a,
@@ -2041,24 +2100,73 @@ public sealed partial class MXERPReadOnlyDbContext
         {
             var query =
                 from a in ExternalLeaveStockOrder
-                join b in Store on a.StoreId equals b.Id
-                join c in Company on a.CompanyId equals c.Id
-                join d in SalesSpu on a.SalesSpuId equals d.Id
-                join e in SpuView on a.SpuId equals e.Spu.Id
+                from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
+                from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from d in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
                 select new ExternalLeaveStockOrderView
                 {
-                    ExternalLeaveStockOrder = a,
-                    Store = b,
-                    Company = c,
-                    SalesSpu = d,
-                    SpuView = e,
-                    ExternalLeaveStockOrderTrackingViews = ExternalLeaveStockOrderTrackingView
-                        .Where(x => x.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId == a.Id)
-                        .ToList(),
-                    AuditLogs = AuditLog.Where(x =>
-                            x.EntityType == nameof(ExternalLeaveStockOrder) && x.EntityId == a.Id
-                        )
-                        .ToList(),
+                    Id = a.Id,
+                    Number = a.Number,
+                    ProductType = a.ProductType,
+                    StoreId = a.StoreId,
+                    StoreCode = b == null ? null : b.Code,
+                    StoreName = b == null ? null : b.Name,
+                    CompanyId = a.CompanyId,
+                    CompanyCode = c == null ? null : c.Code,
+                    CompanyName = c == null ? null : c.Name,
+                    CustomerOrderNumber = a.CustomerOrderNumber,
+                    CustomerPONumber = a.CustomerPONumber,
+                    SalesSpuId = a.SalesSpuId,
+                    SalesSpuCode = d == null ? a.SalesSpuCode : d.Code,
+                    SalesSpuName = d == null ? null : d.Name,
+                    SalesSpuDescription = d == null ? null : d.Description,
+                    SalesSpuPacketInfo = d == null ? null : d.BulkOrderPacketInfo,
+                    SpuId = a.SpuId,
+                    SpuCode = e == null ? null : e.Code,
+                    SpuName = e == null ? null : e.Name,
+                    SpuDescription = e == null ? null : e.Description,
+                    SupplierId = f == null ? null : f.Id,
+                    SupplierCode = f == null ? null : f.Code,
+                    SupplierName = f == null ? null : f.Name,
+                    SupplierNumber = f == null ? null : f.Number,
+                    OrderOn = a.OrderOn,
+                    DeliveryOn = a.DeliveryOn,
+                    OrderQty = a.OrderQty,
+                    Qty = a.Qty,
+                    Status = a.Status,
+                    SongCangKu = a.SongCangKu,
+                    FaLiao = a.FaLiao,
+                    KouZhang = a.KouZhang,
+                    SongBaoZhuang = a.SongBaoZhuang,
+                    Etc = a.Etc,
+                    DaMai = a.DaMai,
+                    HuangYou = a.HuangYou,
+                    DaYinTiaoMa = a.DaYinTiaoMa,
+                    HuanJingDai = a.HuanJingDai,
+                    TieBeiTie = a.TieBeiTie,
+                    DaBao = a.DaBao,
+                    ZhuangXiangMingXi = a.ZhuangXiangMingXi,
+                    ChuHuoJianCha = a.ChuHuoJianCha,
+                    FengXiang = a.FengXiang,
+                    Remark = a.Remark,
+                    IsPrinted = a.IsPrinted,
+                    PrinterId = a.PrinterId,
+                    Printer = a.Printer,
+                    PrintedTime = a.PrintedTime,
+                    FinisherId = a.FinisherId,
+                    Finisher = a.Finisher,
+                    FinishedTime = a.FinishedTime,
+                    CancelerId = a.CancelerId,
+                    Canceler = a.Canceler,
+                    CanceledTime = a.CanceledTime,
+                    CreatorId = a.CreatorId,
+                    Creator = a.Creator,
+                    CreationTime = a.CreationTime,
+                    LastModifierId = a.LastModifierId,
+                    LastModifier = a.LastModifier,
+                    LastModificationTime = a.LastModificationTime,
                 };
             return query;
         }

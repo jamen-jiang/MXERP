@@ -37,7 +37,7 @@ public sealed class RoutingQueryService : IRoutingQueryService
     public async Task<RoutingDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
         Routing? model = await _context.Routing
-            .AsNoTracking()
+
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (model is null)
@@ -55,7 +55,7 @@ public sealed class RoutingQueryService : IRoutingQueryService
     public async Task<List<RoutingDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         List<RoutingDto> list = await _context.Routing
-            .AsNoTracking()
+
             .Where(x => !x.Disabled)
             .OrderBy(x => x.Code)
             .ProjectToType<RoutingDto>()

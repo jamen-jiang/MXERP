@@ -1,11 +1,12 @@
 using Mapster;
 using MXERP.Application.Spus.Queries;
+using MXERP.Application.Views;
 using Snow.ObjectMapping;
 
-namespace MXERP.Infrastructure.Spus;
+namespace MXERP.Application.Spus;
 
 /// <summary>
-/// 产品查询映射: 把「产品左连接供应商/品牌/币种/单位/税率」的中间形状摊平成 <see cref="SpuDto"/>
+/// 产品查询映射: 把 SpuView 摊平成 <see cref="SpuDto"/>
 /// <para>关联缺失时的空值处理与 Java 侧 SpuQueryMapper.xml 一致: 字符串给空串, 可空字段给 null。</para>
 /// <para>附件与公司集合不在这里映射: 查询服务取完主表后按产品Id批量回填。</para>
 /// </summary>
@@ -14,7 +15,7 @@ public sealed class SpuMappingProfile : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SpuJoinShape, SpuDto>()
+        config.ForType<SpuView, SpuDto>()
             .Map(dest => dest.Id, src => src.Spu.Id)
             .Map(dest => dest.ProductType, src => src.Spu.ProductType)
             .Map(dest => dest.Group, src => src.Spu.Group)
@@ -47,6 +48,8 @@ public sealed class SpuMappingProfile : IRegister
             .Map(dest => dest.CreationTime, src => src.Spu.CreationTime)
             .Map(dest => dest.LastModifierId, src => src.Spu.LastModifierId)
             .Map(dest => dest.LastModifier, src => src.Spu.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.Spu.LastModificationTime);
+            .Map(dest => dest.LastModificationTime, src => src.Spu.LastModificationTime)
+            .Ignore(dest => dest.AttachmentIds)
+            .Ignore(dest => dest.Companies);
     }
 }

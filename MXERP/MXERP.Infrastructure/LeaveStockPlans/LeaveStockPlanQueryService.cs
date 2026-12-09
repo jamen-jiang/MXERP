@@ -1,18 +1,8 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.LeaveStockPlans.Queries;
-using MXERP.Domain.Brands;
-using MXERP.Domain.Companies;
-using MXERP.Domain.CustomersSpus;
-using MXERP.Domain.Departments;
-using MXERP.Domain.LeaveStockPlans;
-using MXERP.Domain.SalesSpus;
-using MXERP.Domain.Spus;
-using MXERP.Domain.Stores;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Warehouses;
+using MXERP.Application.Views;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories;
 using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.LeaveStockPlans;
@@ -22,11 +12,8 @@ namespace MXERP.Infrastructure.LeaveStockPlans;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 LeaveStockPlanQueryMapper + LeaveStockPlanItemQueryMapper。
-/// 出库计划要摊平部门/门店/公司, 出库计划项要摊平客人产品/品牌/销售产品/产品/供应商/仓库;
-/// 关联摊平与空值兜底都写在 <see cref="MXERP.Application.LeaveStockPlans.LeaveStockPlanMappingProfile"/> 里,
-/// 这里只组合具名的 <see cref="LeaveStockPlanJoinShape"/> / <see cref="LeaveStockPlanItemJoinShape"/> 再 ProjectToType。
-/// <para>子集合(出库计划项)按 Java 的做法先查主表再批量查子表回填, 不放进同一条 SQL:
-/// 主表是"按关联项查一条/按关联Id查一批", 子表用 Id 集合过滤即可, 避免集合展开导致行数放大。</para>
+/// 出库计划主体、部门/门店/公司以及出库计划项(含客人产品/品牌/销售产品/产品/供应商/仓库)
+/// 均由 <see cref="LeaveStockPlanView"/> 带出, 不再手工左连或分批回填。
 /// </remarks>
 [ScopedService]
 public sealed class LeaveStockPlanQueryService : ILeaveStockPlanQueryService
@@ -36,6 +23,7 @@ public sealed class LeaveStockPlanQueryService : ILeaveStockPlanQueryService
     /// <summary>
     /// 构造器
     /// </summary>
+    /// <param name="context">只读数据库上下文</param>
     public LeaveStockPlanQueryService(MXERPReadOnlyDbContext context)
     {
         _context = context;
@@ -44,114 +32,20 @@ public sealed class LeaveStockPlanQueryService : ILeaveStockPlanQueryService
     /// <inheritdoc />
     public async Task<List<LeaveStockPlanDto>> GetByRelationItemIdAsync(string relationType, long relationItemId, CancellationToken cancellationToken = default)
     {
-        return await ProjectAsync(
-            _context.LeaveStockPlan.Where(x => x.RelationType == relationType && x.RelationItemId == relationItemId),
-            cancellationToken
-        );
+        return await _context.LeaveStockPlanView
+            .Where(x => x.LeaveStockPlan.RelationType == relationType && x.LeaveStockPlan.RelationItemId == relationItemId)
+            .OrderBy(x => x.LeaveStockPlan.Id)
+            .ProjectToType<LeaveStockPlanDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<List<LeaveStockPlanDto>> GetListByRelationIdAsync(string relationType, long relationId, CancellationToken cancellationToken = default)
     {
-        return await ProjectAsync(
-            _context.LeaveStockPlan.Where(x => x.RelationType == relationType && x.RelationId == relationId),
-            cancellationToken
-        );
-    }
-
-    /// <summary>
-    /// 出库计划主体(左连部门/门店/公司) + 出库计划项(左连客人产品/品牌/销售产品/产品/供应商/仓库)
-    /// </summary>
-    private async Task<List<LeaveStockPlanDto>> ProjectAsync(IQueryable<LeaveStockPlan> queryable, CancellationToken cancellationToken)
-    {
-        List<LeaveStockPlanDto> list = await (await BuildQueryAsync(queryable))
+        return await _context.LeaveStockPlanView
+            .Where(x => x.LeaveStockPlan.RelationType == relationType && x.LeaveStockPlan.RelationId == relationId)
+            .OrderBy(x => x.LeaveStockPlan.Id)
             .ProjectToType<LeaveStockPlanDto>()
             .ToListAsync(cancellationToken);
-
-        if (list.Count == 0)
-        {
-            return list;
-        }
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveStockPlanItem> items = _context.LeaveStockPlanItem
-            .Where(x => x.LeaveStockPlanId.HasValue && ids.Contains(x.LeaveStockPlanId.Value));
-
-        List<LeaveStockPlanItemDto> itemList = await (await BuildItemQueryAsync(items))
-            .ProjectToType<LeaveStockPlanItemDto>()
-            .ToListAsync(cancellationToken);
-
-        ILookup<long?, LeaveStockPlanItemDto> lookup = itemList.ToLookup(x => x.LeaveStockPlanId);
-
-        foreach (LeaveStockPlanDto plan in list)
-        {
-            plan.SkuInfos = lookup[plan.Id].ToList();
-        }
-
-        return list;
-    }
-
-    /// <summary>
-    /// 出库计划主体中间形状: 左连接部门/门店/公司, 与 Java 的 From 片段一致
-    /// </summary>
-    private async Task<IQueryable<LeaveStockPlanJoinShape>> BuildQueryAsync(IQueryable<LeaveStockPlan> queryable)
-    {
-        IQueryable<Department> departments = _context.Department;
-        IQueryable<Store> stores = _context.Store;
-        IQueryable<Company> companies = _context.Company;
-
-        return from plan in queryable
-               join department in departments on plan.DepartmentId equals (long?)department.Id into departmentGroup
-               from department in departmentGroup.DefaultIfEmpty()
-               join store in stores on plan.StoreId equals (long?)store.Id into storeGroup
-               from store in storeGroup.DefaultIfEmpty()
-               join company in companies on plan.CompanyId equals (long?)company.Id into companyGroup
-               from company in companyGroup.DefaultIfEmpty()
-               orderby plan.Id
-               select new LeaveStockPlanJoinShape
-               {
-                   Plan = plan,
-                   Department = department,
-                   Store = store,
-                   Company = company,
-               };
-    }
-
-    /// <summary>
-    /// 出库计划项中间形状: 左连接客人产品/品牌/销售产品/产品/供应商/仓库, 与 Java 的 From 片段一致
-    /// </summary>
-    private async Task<IQueryable<LeaveStockPlanItemJoinShape>> BuildItemQueryAsync(IQueryable<LeaveStockPlanItem> queryable)
-    {
-        IQueryable<CustomerSpu> customerSpus = _context.CustomerSpu;
-        IQueryable<Brand> brands = _context.Brand;
-        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
-        IQueryable<Spu> spus = _context.Spu;
-        IQueryable<Supplier> suppliers = _context.Supplier;
-        IQueryable<Warehouse> warehouses = _context.Warehouse;
-
-        return from item in queryable
-               join customerSpu in customerSpus on item.CustomerSpuId equals (long?)customerSpu.Id into customerSpuGroup
-               from customerSpu in customerSpuGroup.DefaultIfEmpty()
-               join brand in brands on (customerSpu == null ? null : (long?)customerSpu.BrandId) equals (long?)brand.Id into brandGroup
-               from brand in brandGroup.DefaultIfEmpty()
-               join salesSpu in salesSpus on item.SalesSpuId equals (long?)salesSpu.Id into salesSpuGroup
-               from salesSpu in salesSpuGroup.DefaultIfEmpty()
-               join spu in spus on item.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join supplier in suppliers on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierGroup
-               from supplier in supplierGroup.DefaultIfEmpty()
-               join warehouse in warehouses on item.WarehouseId equals warehouse.Id into warehouseGroup
-               from warehouse in warehouseGroup.DefaultIfEmpty()
-               orderby item.Id
-               select new LeaveStockPlanItemJoinShape
-               {
-                   Item = item,
-                   CustomerSpu = customerSpu,
-                   Brand = brand,
-                   SalesSpu = salesSpu,
-                   Spu = spu,
-                   Supplier = supplier,
-                   Warehouse = warehouse,
-               };
     }
 }

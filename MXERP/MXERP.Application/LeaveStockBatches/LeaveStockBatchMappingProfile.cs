@@ -1,5 +1,6 @@
 using Mapster;
 using MXERP.Application.LeaveStockBatches.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.LeaveStockBatches;
 using Snow.DependencyInjection;
 
@@ -42,5 +43,26 @@ public sealed class LeaveStockBatchMappingProfile : IRegister
             .Map(dest => dest.BrandId, src => src.CustomerSpu == null ? (long?)null : src.CustomerSpu.BrandId)
             .Map(dest => dest.BrandCode, src => src.Brand == null ? null : src.Brand.Code)
             .Map(dest => dest.BrandName, src => src.Brand == null ? null : src.Brand.Name);
+        config.ForType<LeaveStockBatchWorkStepView, LeaveStockBatchWorkStepDto>()
+            .Map(dest => dest.Id, src => src.LeaveStockBatchWorkStep.Id)
+            .Map(dest => dest.LeaveStockBatchId, src => src.LeaveStockBatchWorkStep.LeaveStockBatchId ?? 0)
+            .Map(dest => dest.WorkStepId, src => src.LeaveStockBatchWorkStep.WorkStepId)
+            .Map(dest => dest.Sequence, src => src.WorkStep == null ? 0 : src.WorkStep.Sequence)
+            .Map(dest => dest.WorkStepCode, src => src.WorkStep == null ? string.Empty : src.WorkStep.Code)
+            .Map(dest => dest.WorkStepName, src => src.WorkStep == null ? string.Empty : src.WorkStep.Name);
+
+        config.ForType<LeaveStockBatchTrackingView, LeaveStockBatchTrackingDto>()
+            .Map(dest => dest.Id, src => src.LeaveStockBatchTracking.Id)
+            .Map(dest => dest.LeaveStockBatchId, src => src.LeaveStockBatchTracking.LeaveStockBatchId ?? 0)
+            .Map(dest => dest.OutDepartmentId, src => src.LeaveStockBatchTracking.OutDepartmentId)
+            .Map(dest => dest.OutDepartmentName, src => src.OutDepartment == null ? string.Empty : src.OutDepartment.Name)
+            .Map(dest => dest.InDepartmentId, src => src.LeaveStockBatchTracking.InDepartmentId)
+            .Map(dest => dest.InDepartmentName, src => src.InDepartment == null ? string.Empty : src.InDepartment.Name)
+            .Map(dest => dest.WorkStepId, src => src.LeaveStockBatchTracking.WorkStepId)
+            .Map(dest => dest.WorkStepName, src => src.WorkStep == null ? null : src.WorkStep.Name)
+            .Map(dest => dest.Reason, src => src.LeaveStockBatchTracking.Reason)
+            .Map(dest => dest.EmployeeId, src => src.LeaveStockBatchTracking.EmployeeId)
+            .Map(dest => dest.EmployeeName, src => src.Employee == null ? string.Empty : src.Employee.Name)
+            .Map(dest => dest.CreationTime, src => src.LeaveStockBatchTracking.CreationTime);
     }
 }

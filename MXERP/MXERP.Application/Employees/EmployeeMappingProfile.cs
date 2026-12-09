@@ -1,11 +1,12 @@
 using Mapster;
 using MXERP.Application.Employees.Queries;
+using MXERP.Application.Views;
 using Snow.ObjectMapping;
 
 namespace MXERP.Application.Employees;
 
 /// <summary>
-/// 员工查询映射: 把「员工左连接部门」的中间形状摊平成 <see cref="EmployeeDto"/>
+/// 员工查询映射: 把「员工左连接部门」的视图摊平成 <see cref="EmployeeDto"/>
 /// <para>部门缺失时 DepartmentCode/DepartmentName 为 null, 与 Java 侧 EmployeeQueryMapper.xml 的表现一致。</para>
 /// </summary>
 public sealed class EmployeeMappingProfile : IRegister
@@ -13,14 +14,14 @@ public sealed class EmployeeMappingProfile : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<EmployeeJoinShape, EmployeeDto>()
+        config.ForType<EmployeeView, EmployeeDto>()
             .Map(dest => dest.Id, src => src.Employee.Id)
             .Map(dest => dest.Number, src => src.Employee.Number)
             .Map(dest => dest.BarCode, src => src.Employee.BarCode)
             .Map(dest => dest.Name, src => src.Employee.Name)
             .Map(dest => dest.DepartmentId, src => src.Employee.DepartmentId)
-            .Map(dest => dest.DepartmentCode, src => src.Department == null ? (string?)null : src.Department.Code)
-            .Map(dest => dest.DepartmentName, src => src.Department == null ? (string?)null : src.Department.Name)
+            .Map(dest => dest.DepartmentCode, src => src.DepartmentView == null ? (string?)null : src.DepartmentView.Department.Code)
+            .Map(dest => dest.DepartmentName, src => src.DepartmentView == null ? (string?)null : src.DepartmentView.Department.Name)
             .Map(dest => dest.Gender, src => src.Employee.Gender)
             .Map(dest => dest.IsEnable, src => src.Employee.IsEnable)
             .Map(dest => dest.Remark, src => src.Employee.Remark)

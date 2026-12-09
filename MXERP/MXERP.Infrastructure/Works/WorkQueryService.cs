@@ -43,7 +43,6 @@ public sealed class WorkQueryService : IWorkQueryService
         string userIdText = userId.ToString();
 
         IQueryable<Work> workQueryable = _context.Work;
-        IQueryable<WorkLog> workLogQueryable = _context.WorkLog;
 
         if (string.Equals(query.Type, "ToDo", StringComparison.Ordinal))
         {
@@ -51,7 +50,7 @@ public sealed class WorkQueryService : IWorkQueryService
         }
         else if (string.Equals(query.Type, "Done", StringComparison.Ordinal))
         {
-            workQueryable = workQueryable.Where(x => workLogQueryable.Any(log => log.WorkId == x.Id && log.HandlerId == userId));
+            workQueryable = workQueryable.Where(x => _context.WorkLog.Any(log => log.WorkId == x.Id && log.HandlerId == userId));
         }
         else
         {
@@ -94,7 +93,7 @@ public sealed class WorkQueryService : IWorkQueryService
         if (items.Count > 0)
         {
             List<long> workIds = [.. items.Select(x => x.Id)];
-            List<WorkLog> logs = await workLogQueryable
+            List<WorkLog> logs = await _context.WorkLog
                 .Where(x => x.WorkId != null && workIds.Contains(x.WorkId.Value))
                 .OrderByDescending(x => x.HandledTime)
                 .ToListAsync(cancellationToken);

@@ -1,3 +1,4 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.SpuBrands.Queries;
 using MXERP.Domain.SpuBrands;
@@ -28,21 +29,8 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     public async Task<SpuBrandDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
         return await _context.SpuBrand
-            .AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(x => new SpuBrandDto
-            {
-                Id = x.Id,
-                Code = x.Code,
-                Name = x.Name,
-                Remark = x.Remark,
-                CreatorId = x.CreatorId,
-                Creator = x.Creator,
-                CreationTime = x.CreationTime,
-                LastModifierId = x.LastModifierId,
-                LastModifier = x.LastModifier,
-                LastModificationTime = x.LastModificationTime
-            })
+            .ProjectToType<SpuBrandDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -50,22 +38,9 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     public async Task<List<SpuBrandDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         return await _context.SpuBrand
-            .AsNoTracking()
             .OrderByDescending(x => x.CreationTime)
             .ThenByDescending(x => x.Id)
-            .Select(x => new SpuBrandDto
-            {
-                Id = x.Id,
-                Code = x.Code,
-                Name = x.Name,
-                Remark = x.Remark,
-                CreatorId = x.CreatorId,
-                Creator = x.Creator,
-                CreationTime = x.CreationTime,
-                LastModifierId = x.LastModifierId,
-                LastModifier = x.LastModifier,
-                LastModificationTime = x.LastModificationTime
-            })
+            .ProjectToType<SpuBrandDto>()
             .ToListAsync(cancellationToken);
     }
 
@@ -73,38 +48,17 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     public async Task<PagedResultDto<SpuBrandDto>> GetPageAsync(GetPageSpuBrandsQuery query, CancellationToken cancellationToken = default)
     {
         IQueryable<SpuBrand> queryable = _context.SpuBrand;
-        queryable = queryable.AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(query.Code))
-        {
-            string code = query.Code;
-            queryable = queryable.Where(x => x.Code.Contains(code));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Code.Contains(query.Code!));
 
-        if (!string.IsNullOrWhiteSpace(query.Name))
-        {
-            string name = query.Name;
-            queryable = queryable.Where(x => x.Name.Contains(name));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Name.Contains(query.Name!));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<SpuBrandDto> items = await queryable
             .OrderByDescending(x => x.CreationTime)
             .ThenByDescending(x => x.Id)
             .PageBy(query)
-            .Select(x => new SpuBrandDto
-            {
-                Id = x.Id,
-                Code = x.Code,
-                Name = x.Name,
-                Remark = x.Remark,
-                CreatorId = x.CreatorId,
-                Creator = x.Creator,
-                CreationTime = x.CreationTime,
-                LastModifierId = x.LastModifierId,
-                LastModifier = x.LastModifier,
-                LastModificationTime = x.LastModificationTime
-            })
+            .ProjectToType<SpuBrandDto>()
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<SpuBrandDto>(totalCount, items);

@@ -1,5 +1,6 @@
 using Mapster;
 using MXERP.Application.Companies.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.Companies;
 using Snow.ObjectMapping;
 
@@ -8,14 +9,14 @@ namespace MXERP.Application.Companies;
 /// <summary>
 /// 公司查询映射: 把「公司左连接币种」的中间形状摊平成 <see cref="CompanyDto"/>
 /// <para>币种缺失时 CurrencyCode 为空串, 与 Java 侧 CompanyQueryMapper.xml 一致。</para>
-/// <para>联系人集合不在这里映射: 查询服务取完主表后按 CompanyId 批量回填。</para>
+/// <para>联系人集合由 CompanyView 中 Company 的 AutoInclude 自动带出, 这里直接投影并映射。</para>
 /// </summary>
 public sealed class CompanyMappingProfile : IRegister
 {
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<CompanyJoinShape, CompanyDto>()
+        config.ForType<CompanyView, CompanyDto>()
             .Map(dest => dest.Id, src => src.Company.Id)
             .Map(dest => dest.Region, src => src.Company.Region)
             .Map(dest => dest.Group, src => src.Company.Group)
@@ -39,7 +40,8 @@ public sealed class CompanyMappingProfile : IRegister
             .Map(dest => dest.CreationTime, src => src.Company.CreationTime)
             .Map(dest => dest.LastModifierId, src => src.Company.LastModifierId)
             .Map(dest => dest.LastModifier, src => src.Company.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.Company.LastModificationTime);
+            .Map(dest => dest.LastModificationTime, src => src.Company.LastModificationTime)
+            .Map(dest => dest.CompanyContacts, src => src.Company.CompanyContacts.OrderBy(x => x.Id));
 
         config.ForType<CompanyContact, CompanyContactDto>()
             .Map(dest => dest.Id, src => src.Id)

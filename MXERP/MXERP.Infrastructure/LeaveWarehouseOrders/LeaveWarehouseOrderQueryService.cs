@@ -2,18 +2,18 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.LeaveWarehouseOrders.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Currencies;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveWarehouseOrders;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Spus;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories;
 using Snow.Exceptions;
 using System.Globalization;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 
@@ -29,6 +29,16 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
 {
     private readonly MXERPReadOnlyDbContext _context;
     private readonly IAuditLogQueryService _auditLogQueryService;
+
+    /// <summary>
+    /// 分页查询不返回明细集合, 使用独立的 Mapster 配置忽略明细与审计日志。
+    /// </summary>
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
+    {
+        fork.ForType<LeaveWarehouseOrderView, LeaveWarehouseOrderDto>()
+            .Ignore(dest => dest.LeaveWarehouseOrderItems)
+            .Ignore(dest => dest.AuditLogs);
+    });
 
     /// <summary>
     /// 构造器
@@ -51,15 +61,15 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>出仓单</returns>
     public async Task<LeaveWarehouseOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        LeaveWarehouseOrderDto? dto = await _context.LeaveWarehouseOrder
-            .Where(x => x.Id == id)
+        LeaveWarehouseOrderDto? dto = await _context.LeaveWarehouseOrderView
+            .Where(x => x.LeaveWarehouseOrder.Id == id)
             .ProjectToType<LeaveWarehouseOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
         if (dto is null)
         {
             return null;
         }
-        await FillDetailsAsync([dto], cancellationToken);
+        await FillAuditLogsAsync([dto], cancellationToken);
         return dto;
     }
 
@@ -76,12 +86,12 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         {
             return [];
         }
-        List<LeaveWarehouseOrderDto> list = await _context.LeaveWarehouseOrder
-            .Where(x => idList.Contains(x.Id))
-            .OrderByDescending(x => x.CreationTime)
+        List<LeaveWarehouseOrderDto> list = await _context.LeaveWarehouseOrderView
+            .Where(x => idList.Contains(x.LeaveWarehouseOrder.Id))
+            .OrderByDescending(x => x.LeaveWarehouseOrder.CreationTime)
             .ProjectToType<LeaveWarehouseOrderDto>()
             .ToListAsync(cancellationToken);
-        await FillDetailsAsync(list, cancellationToken);
+        await FillAuditLogsAsync(list, cancellationToken);
         return list;
     }
 
@@ -93,8 +103,11 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>出仓单项列表</returns>
     public async Task<List<LeaveWarehouseOrderItemDto>> GetItemListAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrderItemJoinShape> itemQueryable = await BuildItemQueryableAsync([id]);
-        return await itemQueryable.ProjectToType<LeaveWarehouseOrderItemDto>().ToListAsync(cancellationToken);
+        return await _context.LeaveWarehouseOrderItemView
+            .Where(x => x.LeaveWarehouseOrderItem.LeaveWarehouseOrderId == id)
+            .OrderBy(x => x.LeaveWarehouseOrderItem.Id)
+            .ProjectToType<LeaveWarehouseOrderItemDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>
@@ -105,101 +118,40 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderDto>> GetPageAsync(GetPageLeaveWarehouseOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrder> queryable = _context.LeaveWarehouseOrder;
+        IQueryable<LeaveWarehouseOrderView> queryable = _context.LeaveWarehouseOrderView;
 
-        if (!string.IsNullOrWhiteSpace(query.ProductType))
-        {
-            queryable = queryable.Where(x => x.ProductType == query.ProductType);
-        }
-        if (!string.IsNullOrWhiteSpace(query.Type))
-        {
-            queryable = queryable.Where(x => x.Type == query.Type);
-        }
-        if (!string.IsNullOrWhiteSpace(query.Number))
-        {
-            queryable = queryable.Where(x => x.Number.Contains(query.Number));
-        }
-        if (query.CompanyId is not null)
-        {
-            queryable = queryable.Where(x => x.CompanyId == query.CompanyId.Value);
-        }
-        if (!string.IsNullOrWhiteSpace(query.CreatedByName))
-        {
-            queryable = queryable.Where(x => x.Creator.Contains(query.CreatedByName));
-        }
-        if (query.CreatedOnStart is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime >= query.CreatedOnStart.Value);
-        }
-        if (query.CreatedOnEnd is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime <= query.CreatedOnEnd.Value);
-        }
-        if (query.IsPrinted is not null)
-        {
-            queryable = queryable.Where(x => x.IsPrinted == query.IsPrinted.Value);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.LeaveWarehouseOrder.ProductType == query.ProductType);
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Type), x => x.LeaveWarehouseOrder.Type == query.Type);
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!));
+        queryable = queryable.WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault());
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.LeaveWarehouseOrder.Creator.Contains(query.CreatedByName!));
+        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
 
-        if (!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber)
-            || !string.IsNullOrWhiteSpace(query.RelationType)
-            || !string.IsNullOrWhiteSpace(query.RelationNumber)
-            || !string.IsNullOrWhiteSpace(query.RelationCustomerOrderNumber)
-            || !string.IsNullOrWhiteSpace(query.RelationCustomerPONumber))
-        {
-            IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
-            IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
-
-            if (!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber))
-            {
-                IQueryable<long?> matched = itemQueryable
-                    .Where(x => x.LeaveWarehouseOrderId != null && x.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber))
-                    .Select(x => x.LeaveWarehouseOrderId);
-                queryable = queryable.Where(x => matched.Contains(x.Id));
-            }
-
-            var relationMatched =
-                from item in itemQueryable
-                join batch in batchQueryable on item.LeaveStockBatchId equals batch.Id
-                where item.LeaveWarehouseOrderId != null
-                select new { item.LeaveWarehouseOrderId, batch.RelationType, batch.RelationNumber, batch.RelationCustomerOrderNumber, batch.RelationCustomerPONumber };
-
-            if (!string.IsNullOrWhiteSpace(query.RelationType))
-            {
-                IQueryable<long?> matched = relationMatched
-                    .Where(x => x.RelationType == query.RelationType)
-                    .Select(x => x.LeaveWarehouseOrderId);
-                queryable = queryable.Where(x => matched.Contains(x.Id));
-            }
-            if (!string.IsNullOrWhiteSpace(query.RelationNumber))
-            {
-                IQueryable<long?> matched = relationMatched
-                    .Where(x => x.RelationNumber != null && x.RelationNumber.Contains(query.RelationNumber))
-                    .Select(x => x.LeaveWarehouseOrderId);
-                queryable = queryable.Where(x => matched.Contains(x.Id));
-            }
-            if (!string.IsNullOrWhiteSpace(query.RelationCustomerOrderNumber))
-            {
-                IQueryable<long?> matched = relationMatched
-                    .Where(x => x.RelationCustomerOrderNumber != null && x.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber))
-                    .Select(x => x.LeaveWarehouseOrderId);
-                queryable = queryable.Where(x => matched.Contains(x.Id));
-            }
-            if (!string.IsNullOrWhiteSpace(query.RelationCustomerPONumber))
-            {
-                IQueryable<long?> matched = relationMatched
-                    .Where(x => x.RelationCustomerPONumber != null && x.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber))
-                    .Select(x => x.LeaveWarehouseOrderId);
-                queryable = queryable.Where(x => matched.Contains(x.Id));
-            }
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber), x => x.LeaveWarehouseOrderItemViews.Any(item =>
+item.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!)));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.LeaveWarehouseOrderItemViews.Any(item =>
+item.LeaveStockBatch != null && item.LeaveStockBatch.RelationType == query.RelationType!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationNumber), x => x.LeaveWarehouseOrderItemViews.Any(item =>
+item.LeaveStockBatch != null
+&& item.LeaveStockBatch.RelationNumber != null
+&& item.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!)));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationCustomerOrderNumber), x => x.LeaveWarehouseOrderItemViews.Any(item =>
+item.LeaveStockBatch != null
+&& item.LeaveStockBatch.RelationCustomerOrderNumber != null
+&& item.LeaveStockBatch.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber!)));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationCustomerPONumber), x => x.LeaveWarehouseOrderItemViews.Any(item =>
+item.LeaveStockBatch != null
+&& item.LeaveStockBatch.RelationCustomerPONumber != null
+&& item.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!)));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<LeaveWarehouseOrderDto> list = await queryable
-            .OrderByDescending(x => x.CreationTime)
+            .OrderByDescending(x => x.LeaveWarehouseOrder.CreationTime)
             .PageBy(query)
-            .ProjectToType<LeaveWarehouseOrderDto>()
+            .ProjectToType<LeaveWarehouseOrderDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
-        await FillSummariesAsync(list, cancellationToken);
         return new PagedResultDto<LeaveWarehouseOrderDto>(totalCount, list);
     }
 
@@ -245,55 +197,12 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         };
 
         List<long> orderIds = orders.Select(x => x.Id).ToList();
-        IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
-        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-        IQueryable<Currency> currencyQueryable = _context.Currency;
-
-        string currencyCode = string.Empty;
-        if (company is not null)
-        {
-            long currencyId = company.CurrencyId;
-            string? code = await currencyQueryable
-                .Where(x => x.Id == currencyId)
-                .Select(x => x.Code)
-                .FirstOrDefaultAsync(cancellationToken);
-            currencyCode = code ?? string.Empty;
-        }
-
-        List<StatementItemBillDto> statementItems = await (
-            from item in itemQueryable
-            join order in _context.LeaveWarehouseOrder on item.LeaveWarehouseOrderId equals order.Id
-            where orderIds.Contains(order.Id)
-            join batch in batchQueryable on item.LeaveStockBatchId equals batch.Id into batchGroup
-            from batch in batchGroup.DefaultIfEmpty()
-            join spu in spuQueryable on item.SpuId equals spu.Id into spuGroup
-            from spu in spuGroup.DefaultIfEmpty()
-            join salesSpu in salesSpuQueryable on item.SalesSpuId equals (long?)salesSpu.Id into salesSpuGroup
-            from salesSpu in salesSpuGroup.DefaultIfEmpty()
-            orderby order.Number, item.Id
-            select new StatementItemBillDto
-            {
-                LeaveWarehouseOrderId = order.Id,
-                Number = order.Number,
-                LeaveStockBatchId = item.LeaveStockBatchId,
-                LeaveStockBatchNumber = item.LeaveStockBatchNumber,
-                RelationType = batch == null ? null : batch.RelationType,
-                RelationId = batch == null ? (long?)null : batch.RelationId,
-                RelationNumber = batch == null ? null : batch.RelationNumber,
-                RelationCustomerOrderNumber = batch == null ? null : batch.RelationCustomerOrderNumber,
-                RelationCustomerPONumber = batch == null ? null : batch.RelationCustomerPONumber,
-                SalesSpuId = item.SalesSpuId,
-                SalesSpuCode = salesSpu == null ? item.SalesSpuCode : salesSpu.Code,
-                SalesSpuName = salesSpu == null ? null : salesSpu.Name,
-                SpuId = item.SpuId,
-                SpuCode = spu == null ? null : spu.Code,
-                SpuName = spu == null ? null : spu.Name,
-                Qty = item.Qty,
-                Price = item.Price,
-                CurrencyCode = currencyCode
-            }).ToListAsync(cancellationToken);
+        List<StatementItemBillDto> statementItems = await _context.LeaveWarehouseOrderItemQueryView
+            .Where(x => orderIds.Contains(x.LeaveWarehouseOrder.Id))
+            .OrderBy(x => x.LeaveWarehouseOrder.Number)
+            .ThenBy(x => x.LeaveWarehouseOrderItem.Id)
+            .ProjectToType<StatementItemBillDto>()
+            .ToListAsync(cancellationToken);
 
         bill.StatementItems = statementItems;
         return bill;
@@ -307,275 +216,53 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrderItemViewJoinShape> queryable = await BuildItemViewQueryableAsync();
+        IQueryable<LeaveWarehouseOrderItemQueryView> queryable = _context.LeaveWarehouseOrderItemQueryView;
 
-        if (!string.IsNullOrWhiteSpace(query.ProductType))
-        {
-            string productType = query.ProductType;
-            queryable = queryable.Where(x => x.Order != null && x.Order.ProductType == productType);
-        }
-        if (!string.IsNullOrWhiteSpace(query.Number))
-        {
-            string number = query.Number;
-            queryable = queryable.Where(x => x.Order != null && x.Order.Number.Contains(number));
-        }
-        if (!string.IsNullOrWhiteSpace(query.Type))
-        {
-            string type = query.Type;
-            queryable = queryable.Where(x => x.Order != null && x.Order.Type == type);
-        }
-        if (query.CompanyId is not null)
-        {
-            long companyId = query.CompanyId.Value;
-            queryable = queryable.Where(x => x.Order != null && x.Order.CompanyId == companyId);
-        }
-        if (!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber))
-        {
-            string leaveStockBatchNumber = query.LeaveStockBatchNumber;
-            queryable = queryable.Where(x => x.Item.LeaveStockBatchNumber.Contains(leaveStockBatchNumber));
-        }
-        if (!string.IsNullOrWhiteSpace(query.RelationType))
-        {
-            string relationType = query.RelationType;
-            queryable = queryable.Where(x => x.LeaveStockBatch != null && x.LeaveStockBatch.RelationType == relationType);
-        }
-        if (!string.IsNullOrWhiteSpace(query.RelationNumber))
-        {
-            string relationNumber = query.RelationNumber;
-            queryable = queryable.Where(x => x.LeaveStockBatch != null && x.LeaveStockBatch.RelationNumber.Contains(relationNumber));
-        }
-        if (!string.IsNullOrWhiteSpace(query.RelationCustomerOrderNumber))
-        {
-            string relationCustomerOrderNumber = query.RelationCustomerOrderNumber;
-            queryable = queryable.Where(x => x.LeaveStockBatch != null
-                && x.LeaveStockBatch.RelationCustomerOrderNumber != null
-                && x.LeaveStockBatch.RelationCustomerOrderNumber.Contains(relationCustomerOrderNumber));
-        }
-        if (!string.IsNullOrWhiteSpace(query.RelationCustomerPONumber))
-        {
-            string relationCustomerPONumber = query.RelationCustomerPONumber;
-            queryable = queryable.Where(x => x.LeaveStockBatch != null
-                && x.LeaveStockBatch.RelationCustomerPONumber != null
-                && x.LeaveStockBatch.RelationCustomerPONumber.Contains(relationCustomerPONumber));
-        }
-        if (!string.IsNullOrWhiteSpace(query.CreatedByName))
-        {
-            string createdByName = query.CreatedByName;
-            queryable = queryable.Where(x => x.Order != null && x.Order.Creator != null && x.Order.Creator.Contains(createdByName));
-        }
-        if (query.CreatedOnStart is not null)
-        {
-            DateTime createdOnStart = query.CreatedOnStart.Value;
-            queryable = queryable.Where(x => x.Order != null && x.Order.CreationTime >= createdOnStart);
-        }
-        if (query.CreatedOnEnd is not null)
-        {
-            DateTime createdOnEnd = query.CreatedOnEnd.Value;
-            queryable = queryable.Where(x => x.Order != null && x.Order.CreationTime <= createdOnEnd);
-        }
-        if (query.IsPrinted is not null)
-        {
-            bool isPrinted = query.IsPrinted.Value;
-            queryable = queryable.Where(x => x.Order != null && x.Order.IsPrinted == isPrinted);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.LeaveWarehouseOrder.ProductType == query.ProductType!);
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Type), x => x.LeaveWarehouseOrder.Type == query.Type!);
+        queryable = queryable.WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault());
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.LeaveStockBatchNumber), x => x.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.LeaveStockBatch != null && x.LeaveStockBatch.RelationType == query.RelationType!);
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationNumber), x => x.LeaveStockBatch != null
+&& x.LeaveStockBatch.RelationNumber != null
+&& x.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationCustomerOrderNumber), x => x.LeaveStockBatch != null
+&& x.LeaveStockBatch.RelationCustomerOrderNumber != null
+&& x.LeaveStockBatch.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.RelationCustomerPONumber), x => x.LeaveStockBatch != null
+&& x.LeaveStockBatch.RelationCustomerPONumber != null
+&& x.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!));
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.LeaveWarehouseOrder.Creator.Contains(query.CreatedByName!));
+        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<LeaveWarehouseOrderItemQueryDto> list = await queryable
-            .OrderByDescending(x => x.Order!.CreationTime)
-            .ThenBy(x => x.Item.Id)
-            .Select(x => new LeaveWarehouseOrderItemQueryDto
-            {
-                Id = x.Item.Id,
-                LeaveWarehouseOrderId = x.Order == null ? 0L : x.Order.Id,
-                ProductType = x.Order == null ? string.Empty : x.Order.ProductType,
-                Type = x.Order == null ? string.Empty : x.Order.Type,
-                Number = x.Order == null ? string.Empty : x.Order.Number,
-                LeaveStockBatchId = x.Item.LeaveStockBatchId,
-                LeaveStockBatchNumber = x.Item.LeaveStockBatchNumber,
-                RelationType = x.LeaveStockBatch == null ? null : x.LeaveStockBatch.RelationType,
-                RelationId = x.LeaveStockBatch == null ? (long?)null : x.LeaveStockBatch.RelationId,
-                RelationNumber = x.LeaveStockBatch == null ? null : x.LeaveStockBatch.RelationNumber,
-                RelationCustomerOrderNumber = x.LeaveStockBatch == null ? null : x.LeaveStockBatch.RelationCustomerOrderNumber,
-                RelationCustomerPONumber = x.LeaveStockBatch == null ? null : x.LeaveStockBatch.RelationCustomerPONumber,
-                CompanyId = x.Order == null ? 0L : x.Order.CompanyId,
-                CompanyCode = x.Company == null ? null : x.Company.Code,
-                CompanyName = x.Company == null ? null : x.Company.Name,
-                SendCompanyId = x.Order == null ? 0L : x.Order.SendCompanyId,
-                SendCompanyCode = x.SendCompany == null ? null : x.SendCompany.Code,
-                SendCompanyName = x.SendCompany == null ? null : x.SendCompany.Name,
-                Sender = x.Order == null ? null : x.Order.Sender,
-                SenderTelephone = x.Order == null ? null : x.Order.SenderTelephone,
-                SendArea = x.Order == null ? null : x.Order.SendArea,
-                SendAddress = x.Order == null ? null : x.Order.SendAddress,
-                DeliveryCompanyId = x.Order == null ? 0L : x.Order.DeliveryCompanyId,
-                DeliveryCompanyCode = x.DeliveryCompany == null ? null : x.DeliveryCompany.Code,
-                DeliveryCompanyName = x.DeliveryCompany == null ? null : x.DeliveryCompany.Name,
-                Deliveryer = x.Order == null ? null : x.Order.Deliveryer,
-                DeliveryerTelephone = x.Order == null ? null : x.Order.DeliveryerTelephone,
-                DeliveryArea = x.Order == null ? null : x.Order.DeliveryArea,
-                DeliveryAddress = x.Order == null ? null : x.Order.DeliveryAddress,
-                SalesSpuId = x.Item.SalesSpuId,
-                SalesSpuCode = x.SalesSpu == null ? x.Item.SalesSpuCode : x.SalesSpu.Code,
-                SalesSpuName = x.SalesSpu == null ? null : x.SalesSpu.Name,
-                SpuId = x.Item.SpuId,
-                SpuCode = x.Spu == null ? null : x.Spu.Code,
-                SpuName = x.Spu == null ? null : x.Spu.Name,
-                Qty = x.Item.Qty,
-                Price = x.Item.Price,
-                IsPrinted = x.Order != null && x.Order.IsPrinted,
-                Remark = x.Item.Remark,
-                PrinterId = x.Order == null ? null : x.Order.PrinterId,
-                Printer = x.Order == null ? null : x.Order.Printer,
-                PrintedTime = x.Order == null ? null : x.Order.PrintedTime,
-                CreationTime = x.Order == null ? default : x.Order.CreationTime,
-                Creator = x.Order == null ? string.Empty : x.Order.Creator
-            })
+            .OrderByDescending(x => x.LeaveWarehouseOrder.CreationTime)
+            .ThenBy(x => x.LeaveWarehouseOrderItem.Id)
             .PageBy(query)
+            .ProjectToType<LeaveWarehouseOrderItemQueryDto>()
             .ToListAsync(cancellationToken);
         return new PagedResultDto<LeaveWarehouseOrderItemQueryDto>(totalCount, list);
     }
 
     /// <summary>
-    /// 构建出仓单项视图查询(连接出仓单/出库批次/公司/发货公司/收货公司/销售产品/产品)
-    /// </summary>
-    /// <returns>查询对象</returns>
-    private async Task<IQueryable<LeaveWarehouseOrderItemViewJoinShape>> BuildItemViewQueryableAsync()
-    {
-        IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
-        IQueryable<LeaveWarehouseOrder> orderQueryable = _context.LeaveWarehouseOrder;
-        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
-        IQueryable<Company> companyQueryable = _context.Company;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-
-        return from item in itemQueryable
-               join order in orderQueryable on item.LeaveWarehouseOrderId equals (long?)order.Id into orderGroup
-               from order in orderGroup.DefaultIfEmpty()
-               join batch in batchQueryable on item.LeaveStockBatchId equals batch.Id into batchGroup
-               from batch in batchGroup.DefaultIfEmpty()
-               join company in companyQueryable on (order == null ? 0L : order.CompanyId) equals company.Id into companyGroup
-               from company in companyGroup.DefaultIfEmpty()
-               join sendCompany in companyQueryable on (order == null ? 0L : order.SendCompanyId) equals sendCompany.Id into sendCompanyGroup
-               from sendCompany in sendCompanyGroup.DefaultIfEmpty()
-               join deliveryCompany in companyQueryable on (order == null ? 0L : order.DeliveryCompanyId) equals deliveryCompany.Id into deliveryCompanyGroup
-               from deliveryCompany in deliveryCompanyGroup.DefaultIfEmpty()
-               join salesSpu in salesSpuQueryable on item.SalesSpuId equals (long?)salesSpu.Id into salesSpuGroup
-               from salesSpu in salesSpuGroup.DefaultIfEmpty()
-               join spu in spuQueryable on item.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               select new LeaveWarehouseOrderItemViewJoinShape
-               {
-                   Item = item,
-                   Order = order,
-                   LeaveStockBatch = batch,
-                   Company = company,
-                   SendCompany = sendCompany,
-                   DeliveryCompany = deliveryCompany,
-                   SalesSpu = salesSpu,
-                   Spu = spu
-               };
-    }
-
-    /// <summary>
-    /// 回填汇总字段(公司/发货公司/收货公司)
+    /// 回填审计日志
     /// </summary>
     /// <param name="list">出仓单列表</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillSummariesAsync(List<LeaveWarehouseOrderDto> list, CancellationToken cancellationToken)
+    private async Task FillAuditLogsAsync(List<LeaveWarehouseOrderDto> list, CancellationToken cancellationToken)
     {
         if (list.Count == 0)
         {
             return;
         }
-        List<long> companyIds = list
-            .SelectMany(x => new[] { x.CompanyId, x.SendCompanyId, x.DeliveryCompanyId })
-            .Distinct()
-            .ToList();
-        IQueryable<Company> companyQueryable = _context.Company;
-        Dictionary<long, Company> companies = await companyQueryable
-            .Where(x => companyIds.Contains(x.Id))
-            .ToDictionaryAsync(x => x.Id, cancellationToken);
 
         foreach (LeaveWarehouseOrderDto dto in list)
         {
-            if (companies.TryGetValue(dto.CompanyId, out Company? company))
-            {
-                dto.CompanyCode = company.Code;
-                dto.CompanyName = company.Name;
-                dto.CompanyBillingAddress = company.BillingAddress;
-            }
-            if (companies.TryGetValue(dto.SendCompanyId, out Company? sendCompany))
-            {
-                dto.SendCompanyCode = sendCompany.Code;
-                dto.SendCompanyName = sendCompany.Name;
-            }
-            if (companies.TryGetValue(dto.DeliveryCompanyId, out Company? deliveryCompany))
-            {
-                dto.DeliveryCompanyCode = deliveryCompany.Code;
-                dto.DeliveryCompanyName = deliveryCompany.Name;
-            }
-        }
-    }
-
-    /// <summary>
-    /// 回填明细与审计日志
-    /// </summary>
-    /// <param name="list">出仓单列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillDetailsAsync(List<LeaveWarehouseOrderDto> list, CancellationToken cancellationToken)
-    {
-        if (list.Count == 0)
-        {
-            return;
-        }
-        await FillSummariesAsync(list, cancellationToken);
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveWarehouseOrderItemJoinShape> itemQueryable = await BuildItemQueryableAsync(ids);
-        List<LeaveWarehouseOrderItemDto> items = await itemQueryable.ProjectToType<LeaveWarehouseOrderItemDto>().ToListAsync(cancellationToken);
-        ILookup<long, LeaveWarehouseOrderItemDto> lookup = items.ToLookup(x => x.LeaveWarehouseOrderId);
-
-        foreach (LeaveWarehouseOrderDto dto in list)
-        {
-            dto.LeaveWarehouseOrderItems = lookup[dto.Id].ToList();
             dto.AuditLogs = await _auditLogQueryService.GetListByAggregateAsync(nameof(LeaveWarehouseOrder), dto.Id, cancellationToken);
         }
-    }
-
-    /// <summary>
-    /// 构建出仓单项查询(连接出库批次/产品/销售产品/币种)
-    /// </summary>
-    /// <param name="orderIds">出仓单Id列表</param>
-    /// <returns>查询对象</returns>
-    private async Task<IQueryable<LeaveWarehouseOrderItemJoinShape>> BuildItemQueryableAsync(List<long> orderIds)
-    {
-        IQueryable<LeaveWarehouseOrderItem> itemQueryable = _context.LeaveWarehouseOrderItem;
-        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-        IQueryable<Company> companyQueryable = _context.Company;
-        IQueryable<Currency> currencyQueryable = _context.Currency;
-
-        return from item in itemQueryable
-               where item.LeaveWarehouseOrderId != null && orderIds.Contains(item.LeaveWarehouseOrderId.Value)
-               join batch in batchQueryable on item.LeaveStockBatchId equals batch.Id into batchGroup
-               from batch in batchGroup.DefaultIfEmpty()
-               join spu in spuQueryable on item.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join salesSpu in salesSpuQueryable on item.SalesSpuId equals (long?)salesSpu.Id into salesSpuGroup
-               from salesSpu in salesSpuGroup.DefaultIfEmpty()
-               join company in companyQueryable on (batch == null ? 0L : batch.CompanyId) equals company.Id into companyGroup
-               from company in companyGroup.DefaultIfEmpty()
-               join currency in currencyQueryable on (company == null ? 0L : company.CurrencyId) equals currency.Id into currencyGroup
-               from currency in currencyGroup.DefaultIfEmpty()
-               orderby item.Id
-               select new LeaveWarehouseOrderItemJoinShape
-               {
-                   Item = item,
-                   LeaveStockBatch = batch,
-                   Spu = spu,
-                   SalesSpu = salesSpu,
-                   Currency = currency
-               };
     }
 }

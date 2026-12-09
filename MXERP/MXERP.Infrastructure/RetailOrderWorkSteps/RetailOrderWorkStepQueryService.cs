@@ -1,11 +1,9 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.RetailOrderWorkSteps.Queries;
-using MXERP.Domain.Departments;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using RetailOrderWorkStepEntity = MXERP.Domain.RetailOrderWorkSteps.RetailOrderWorkStep;
 using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.RetailOrderWorkSteps;
@@ -15,9 +13,9 @@ namespace MXERP.Infrastructure.RetailOrderWorkSteps;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 RetailOrderWorkStepQueryMapper.xml: LEFT JOIN Department 取部门代码/名称, 再自连接 RetailOrderWorkStep 两次
-/// (Sequence - 1 与 Sequence + 1, 同 DepartmentId 内) 取上一个/下一个步骤。关联摊平写在
-/// <see cref="MXERP.Application.RetailOrderWorkSteps.RetailOrderWorkStepMappingProfile"/> 里, 这里只组合具名的
-/// <see cref="RetailOrderWorkStepJoinShape"/> 再 ProjectToType。
+/// (Sequence - 1 与 Sequence + 1, 同 DepartmentId 内) 取上一个/下一个步骤。查询直接使用
+/// <see cref="MXERP.Application.Views.RetailOrderWorkStepView"/>, 关联摊平写在
+/// <see cref="MXERP.Application.RetailOrderWorkSteps.RetailOrderWorkStepMappingProfile"/> 里。
 /// </remarks>
 [ScopedService]
 public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryService
@@ -27,6 +25,7 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <summary>
     /// 构造器
     /// </summary>
+    /// <param name="context">只读数据库上下文</param>
     public RetailOrderWorkStepQueryService(MXERPReadOnlyDbContext context)
     {
         _context = context;
@@ -35,9 +34,8 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <inheritdoc />
     public async Task<RetailOrderWorkStepDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<RetailOrderWorkStepJoinShape> projected = await ProjectAsync(_context.RetailOrderWorkStep.Where(x => x.Id == id));
-
-        return await projected
+        return await _context.RetailOrderWorkStepView
+            .Where(x => x.WorkStep.Id == id)
             .ProjectToType<RetailOrderWorkStepDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -45,10 +43,8 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <inheritdoc />
     public async Task<List<RetailOrderWorkStepDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        IQueryable<RetailOrderWorkStepJoinShape> projected = await ProjectAsync(_context.RetailOrderWorkStep);
-
-        return await projected
-            .OrderBy(x => x.RetailOrderWorkStep.Sequence)
+        return await _context.RetailOrderWorkStepView
+            .OrderBy(x => x.WorkStep.Sequence)
             .ProjectToType<RetailOrderWorkStepDto>()
             .ToListAsync(cancellationToken);
     }
@@ -56,52 +52,19 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <inheritdoc />
     public async Task<PagedResultDto<RetailOrderWorkStepDto>> GetPageAsync(GetPageRetailOrderWorkStepsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<RetailOrderWorkStepEntity> queryable = _context.RetailOrderWorkStep;
-
-        queryable = queryable
-            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
-            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+        var queryable = _context.RetailOrderWorkStepView
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.WorkStep.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.WorkStep.Name.Contains(query.Name!));
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        IQueryable<RetailOrderWorkStepJoinShape> projected = await ProjectAsync(queryable);
-        List<RetailOrderWorkStepDto> list = await projected
-            .OrderBy(x => x.RetailOrderWorkStep.Sequence)
+        List<RetailOrderWorkStepDto> list = await queryable
+            .OrderBy(x => x.WorkStep.Sequence)
             .PageBy(query)
             .ProjectToType<RetailOrderWorkStepDto>()
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<RetailOrderWorkStepDto>(totalCount, list);
-    }
-
-    /// <summary>
-    /// 中间形状: 工作步骤左连接部门, 再自连接同部门内的上一个/下一个步骤
-    /// </summary>
-    /// <param name="queryable">工作步骤查询</param>
-    /// <returns>中间形状查询</returns>
-    private async Task<IQueryable<RetailOrderWorkStepJoinShape>> ProjectAsync(IQueryable<RetailOrderWorkStepEntity> queryable)
-    {
-        IQueryable<Department> departments = _context.Department;
-        IQueryable<RetailOrderWorkStepEntity> workSteps = _context.RetailOrderWorkStep;
-
-        return from workStep in queryable
-               join department in departments on workStep.DepartmentId equals department.Id into departmentJoined
-               from department in departmentJoined.DefaultIfEmpty()
-               join prev in workSteps
-                   on new { workStep.DepartmentId, Sequence = workStep.Sequence - 1 }
-                   equals new { prev.DepartmentId, Sequence = prev.Sequence } into prevJoined
-               from prev in prevJoined.DefaultIfEmpty()
-               join next in workSteps
-                   on new { workStep.DepartmentId, Sequence = workStep.Sequence + 1 }
-                   equals new { next.DepartmentId, Sequence = next.Sequence } into nextJoined
-               from next in nextJoined.DefaultIfEmpty()
-               select new RetailOrderWorkStepJoinShape
-               {
-                   RetailOrderWorkStep = workStep,
-                   Department = department,
-                   PrevWorkStep = prev,
-                   NextWorkStep = next,
-               };
     }
 }

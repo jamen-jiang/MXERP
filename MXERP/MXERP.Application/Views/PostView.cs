@@ -10,12 +10,12 @@ namespace MXERP.Application.Views
         /// <summary>
         /// 部门视图
         /// </summary>
-        public DepartmentView DepartmentView { get; set; } = default!;
+        public DepartmentView? DepartmentView { get; set; }
 
         /// <summary>
         /// 职级
         /// </summary>
-        public Rank Rank { get; set; } = default!;
+        public Rank? Rank { get; set; }
 
         /// <summary>
         /// 角色列表

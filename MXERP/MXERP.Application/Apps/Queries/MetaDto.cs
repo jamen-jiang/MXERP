@@ -7,7 +7,7 @@ namespace MXERP.Application.Apps.Queries;
 /// </summary>
 /// <remarks>
 /// Java 侧除了 isKeepAlive/isMultiTab/isHide/sort 之外, 还用 @JsonProperty 输出了 keepAlive/multiTab/hideInMenu/order
-/// 四个旧字段名。这里用只读属性加 <see cref="JsonPropertyNameAttribute"/> 复刻, 前端两套字段名都能读到。
+/// 四个旧字段名。keepAlive 由 camelCase 命名策略天然输出, 其余三个用只读属性加 <see cref="JsonPropertyNameAttribute"/> 复刻, 前端两套字段名都能读到。
 /// </remarks>
 public sealed class MetaDto
 {
@@ -54,7 +54,6 @@ public sealed class MetaDto
     /// <summary>
     /// 是否缓存(Java 侧 keepAlive 别名)
     /// </summary>
-    [JsonPropertyName("keepAlive")]
     public bool KeepAlive => IsKeepAlive;
 
     /// <summary>

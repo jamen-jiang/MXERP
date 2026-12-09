@@ -1,9 +1,8 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Suppliers.Queries;
+using MXERP.Application.Views;
 using MXERP.Common.Responses;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.TaxRates;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -14,8 +13,7 @@ namespace MXERP.Infrastructure.Suppliers;
 /// <summary>
 /// 供应商查询服务实现: 对应 Java 侧 SupplierQueryServiceImpl + SupplierQueryMapper.xml
 /// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>Java 用 LEFT JOIN TaxRate 取 TaxRateCode/TaxRateName; 这里同样左连接, 先把连接结果投影成
-/// <see cref="SupplierJoinShape"/>, 再由 SupplierMappingProfile 摊平成 <see cref="SupplierDto"/>(税率缺失时为空串)。</para>
+/// <para>供应商与税率从 <see cref="SupplierView"/> 直接投影(税率缺失时为空串)。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
 [ScopedService]
@@ -34,9 +32,8 @@ public class SupplierQueryService : ISupplierQueryService
     /// <inheritdoc />
     public async Task<SupplierDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<TaxRate> taxRates = _context.TaxRate;
-
-        return await BuildQuery(_context.Supplier.Where(x => x.Id == id), taxRates)
+        return await _context.SupplierView
+            .Where(x => x.Supplier.Id == id)
             .ProjectToType<SupplierDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -47,9 +44,7 @@ public class SupplierQueryService : ISupplierQueryService
     /// </remarks>
     public async Task<List<SupplierDto>> GetListAsync(GetSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<TaxRate> taxRates = _context.TaxRate;
-
-        return await BuildQuery(_context.Supplier, taxRates)
+        return await _context.SupplierView
             .ProjectToType<SupplierDto>()
             .ToListAsync(cancellationToken);
     }
@@ -57,41 +52,22 @@ public class SupplierQueryService : ISupplierQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SupplierDto>> GetPageAsync(GetPageSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Supplier> queryable = _context.Supplier;
-        IQueryable<TaxRate> taxRates = _context.TaxRate;
+        IQueryable<SupplierView> queryable = _context.SupplierView;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
-            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
-            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Supplier.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Supplier.Name.Contains(query.Name!));
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        List<SupplierDto> list = await BuildQuery(queryable, taxRates)
+        List<SupplierDto> list = await queryable
             .OrderByDescending(x => x.Supplier.CreationTime)
             .PageBy(query)
             .ProjectToType<SupplierDto>()
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<SupplierDto>(totalCount, list);
-    }
-
-    /// <summary>
-    /// 组装「供应商左连接税率」的中间投影
-    /// </summary>
-    /// <param name="queryable">供应商查询</param>
-    /// <param name="taxRates">税率查询</param>
-    /// <returns>带税率实体的中间形状</returns>
-    private static IQueryable<SupplierJoinShape> BuildQuery(IQueryable<Supplier> queryable, IQueryable<TaxRate> taxRates)
-    {
-        return from supplier in queryable
-               join taxRate in taxRates on supplier.TaxRateId equals taxRate.Id into taxRateJoin
-               from taxRate in taxRateJoin.DefaultIfEmpty()
-               select new SupplierJoinShape
-               {
-                   Supplier = supplier,
-                   TaxRate = taxRate,
-               };
     }
 }

@@ -1,13 +1,11 @@
 using System.Text.RegularExpressions;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.StockActionLogs.Queries;
 using MXERP.Application.SpuStockActionLogs.Queries;
-using MXERP.Domain.Companies;
+using MXERP.Application.Views;
+using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
-using MXERP.Domain.StockActionLogs;
-using MXERP.Domain.Stores;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
 
 using Snow.Application.Dtos;
@@ -22,8 +20,7 @@ namespace MXERP.Infrastructure.StockActionLogs;
 /// </summary>
 /// <remarks>
 /// 数据来自数据库视图 StockActionLogView(db/migration/R__create_StockActionLogView.sql)。
-/// 视图没有 Id 列, 不能当实体登记仓储, 所以直接拿 DbContext 用 Set&lt;StockActionLogView&gt;() 查,
-/// 再左连接产品/供应商/仓库/门店/公司补齐代码与名称(对应 Java StockActionLogQueryMapper 的五个 LEFT JOIN)。
+/// 视图没有 Id 列, 不能当实体登记仓储; 查询走只读上下文的 StockActionLogView 组合视图, 由 Mapster 投影成 DTO。
 /// </remarks>
 [ScopedService]
 public sealed class StockActionLogQueryService : IStockActionLogQueryService
@@ -56,21 +53,19 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         MXERPReadOnlyDbContext dbContext = DbContext;
 
-        IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>().AsNoTracking();
+        IQueryable<StockActionLogView> logQueryable = dbContext.StockActionLogView;
 
-        IQueryable<StockActionLogDto> projected = await ProjectAsync(
-            logQueryable.Where(x => x.ProductType == query.ProductType
+        return await logQueryable
+            .Where(x => x.ProductType == query.ProductType
                 && x.StockActionOrderType == query.StockActionOrderType
                 && x.StockActionOrderId == query.StockActionOrderId
                 && x.SpuId == query.SpuId
                 && x.WarehouseId == query.WarehouseId
                 && x.RelationType == query.RelationType
                 && x.StoreId == query.StoreId
-                && x.CompanyId == query.CompanyId),
-            cancellationToken);
-
-        return await projected
-            .OrderByDescending(x => x.FinishedTime)
+                && x.CompanyId == query.CompanyId)
+            .OrderByDescending(x => x.FinishedOn)
+            .ProjectToType<StockActionLogDto>()
             .ToListAsync(cancellationToken);
     }
 
@@ -81,35 +76,31 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         MXERPReadOnlyDbContext dbContext = DbContext;
 
-        IQueryable<StockActionLogView> logQueryable = BuildSkuAttributesQueryable(dbContext, query.SkuAttributes);
+        IQueryable<StockActionLogView> logQueryable = await BuildSkuAttributesQueryableAsync(dbContext, query.SkuAttributes, cancellationToken);
 
         string? stockActionOrderNumber = query.StockActionOrderNumber;
         string? createdByName = query.CreatedByName;
 
-        IQueryable<StockActionLogDto> projected = await ProjectAsync(
-            logQueryable
-                .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
-                .WhereIf(!string.IsNullOrWhiteSpace(query.StockActionOrderType), x => x.StockActionOrderType == query.StockActionOrderType)
-                .WhereIf(!string.IsNullOrWhiteSpace(stockActionOrderNumber), x => x.StockActionOrderNumber.Contains(stockActionOrderNumber!))
-                .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.RelationType == query.RelationType)
-                .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
-                .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
-                .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-                .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.Finisher != null && x.Finisher.Contains(createdByName!))
-                .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedTime >= query.CreatedOnStart)
-                .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedTime <= query.CreatedOnEnd),
-            cancellationToken);
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
 
-        if (query.SupplierId.HasValue)
-        {
-            IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
-            projected = projected.Where(x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == query.SupplierId));
-        }
+        IQueryable<StockActionLogDto> projected = logQueryable
+            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.StockActionOrderType), x => x.StockActionOrderType == query.StockActionOrderType)
+            .WhereIf(!string.IsNullOrWhiteSpace(stockActionOrderNumber), x => x.StockActionOrderNumber.Contains(stockActionOrderNumber!))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.RelationType == query.RelationType)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
+            .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
+            .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
+            .WhereIf(!string.IsNullOrWhiteSpace(createdByName), x => x.FinishedByName != null && x.FinishedByName.Contains(createdByName!))
+            .WhereIf(query.CreatedOnStart.HasValue, x => x.FinishedOn >= query.CreatedOnStart)
+            .WhereIf(query.CreatedOnEnd.HasValue, x => x.FinishedOn <= query.CreatedOnEnd)
+            .WhereIf(query.SupplierId.HasValue, x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == query.SupplierId.GetValueOrDefault()))
+            .OrderByDescending(x => x.FinishedOn)
+            .ProjectToType<StockActionLogDto>();
 
         int totalCount = await projected.CountAsync(cancellationToken);
 
         List<StockActionLogDto> items = await projected
-            .OrderByDescending(x => x.FinishedTime)
             .PageBy(query)
             .ToListAsync(cancellationToken);
 
@@ -117,22 +108,22 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     }
 
     /// <summary>
-    /// 构造视图查询; 带 Sku 属性过滤时走原生 SQL, 用 JSON_VALUE 逐键精确匹配
+    /// 构造视图查询; 带 Sku 属性过滤时用 JSON_VALUE 逐键精确匹配
     /// </summary>
     /// <param name="dbContext">数据库上下文</param>
     /// <param name="skuAttributes">Sku 属性过滤条件</param>
+    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>视图查询</returns>
-    private static IQueryable<StockActionLogView> BuildSkuAttributesQueryable(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes)
+    private static async Task<IQueryable<StockActionLogView>> BuildSkuAttributesQueryableAsync(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes, CancellationToken cancellationToken)
     {
-        IQueryable<StockActionLogView> queryable = dbContext.Set<StockActionLogView>().AsNoTracking();
+        IQueryable<StockActionLogView> queryable = dbContext.StockActionLogView;
 
         if (skuAttributes is null || skuAttributes.Count == 0)
         {
             return queryable;
         }
 
-        List<object> parameters = new();
-        List<string> conditions = new();
+        IQueryable<Sku> skuQueryable = dbContext.Set<Sku>();
 
         foreach (KeyValuePair<string, string?> pair in skuAttributes)
         {
@@ -141,82 +132,15 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
                 continue;
             }
 
-            parameters.Add(pair.Value ?? string.Empty);
-            conditions.Add("JSON_VALUE(SkuAttributes, '$." + pair.Key + "') = {" + (parameters.Count - 1) + "}");
+            string key = pair.Key;
+            string value = pair.Value ?? string.Empty;
+            skuQueryable = skuQueryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x, nameof(Sku.KeyAttributes)), key) == value);
         }
 
-        if (conditions.Count == 0)
-        {
-            return queryable;
-        }
+        List<long> skuIds = await skuQueryable.Select(x => x.Id).Distinct().ToListAsync(cancellationToken);
 
-        string sql = "SELECT * FROM [StockActionLogView] AS [s] WHERE " + string.Join(" AND ", conditions);
-
-        return dbContext.Set<StockActionLogView>()
-            .FromSqlRaw(sql, parameters.ToArray())
-            .AsNoTracking();
-    }
-
-    /// <summary>
-    /// 把视图左连接产品/供应商/仓库/门店/公司后投影成 DTO
-    /// </summary>
-    /// <param name="logQueryable">视图查询</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>投影后的查询</returns>
-    private async Task<IQueryable<StockActionLogDto>> ProjectAsync(IQueryable<StockActionLogView> logQueryable, CancellationToken cancellationToken)
-    {
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
-        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
-        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
-        IQueryable<Store> storeQueryable = DbContext.Set<Store>().AsNoTracking();
-        IQueryable<Company> companyQueryable = DbContext.Set<Company>().AsNoTracking();
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        return from log in logQueryable
-               join spu in spuQueryable on log.SpuId equals (long?)spu.Id into spuJoin
-               from spu in spuJoin.DefaultIfEmpty()
-               join supplier in supplierQueryable on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierJoin
-               from supplier in supplierJoin.DefaultIfEmpty()
-               join warehouse in warehouseQueryable on log.WarehouseId equals (long?)warehouse.Id into warehouseJoin
-               from warehouse in warehouseJoin.DefaultIfEmpty()
-               join store in storeQueryable on log.StoreId equals (long?)store.Id into storeJoin
-               from store in storeJoin.DefaultIfEmpty()
-               join company in companyQueryable on log.CompanyId equals (long?)company.Id into companyJoin
-               from company in companyJoin.DefaultIfEmpty()
-               select new StockActionLogDto
-               {
-                   ProductType = log.ProductType,
-                   StockActionOrderType = log.StockActionOrderType,
-                   StockActionOrderId = log.StockActionOrderId,
-                   StockActionOrderNumber = log.StockActionOrderNumber,
-                   RelationType = log.RelationType,
-                   BusinessType = log.BusinessType,
-                   StoreId = log.StoreId,
-                   StoreCode = store == null ? string.Empty : store.Code,
-                   StoreName = store == null ? string.Empty : store.Name,
-                   CompanyId = log.CompanyId,
-                   CompanyCode = company == null ? string.Empty : company.Code,
-                   CompanyName = company == null ? string.Empty : company.Name,
-                   SpuId = log.SpuId,
-                   SpuCode = spu == null ? null : spu.Code,
-                   SpuName = spu == null ? null : spu.Name,
-                   SpuDescription = spu == null ? null : spu.Description,
-                   SupplierId = spu == null ? null : spu.SupplierId,
-                   SupplierCode = supplier == null ? null : supplier.Code,
-                   SupplierName = supplier == null ? null : supplier.Name,
-                   SkuId = log.SkuId,
-                   WarehouseId = log.WarehouseId,
-                   WarehouseCode = warehouse == null ? null : warehouse.Code,
-                   WarehouseName = warehouse == null ? null : warehouse.Name,
-                   Qty = log.Qty ?? 0d,
-                   SkuAttributes = log.SkuAttributes,
-                   SpuAttributes = spu == null ? null : spu.Attributes,
-                   Remark = log.Remark,
-                   FinisherId = log.FinisherId,
-                   Finisher = log.Finisher,
-                   FinishedTime = log.FinishedTime,
-                   DegreesType = log.DegreesType,
-               };
+        return skuIds.Count == 0
+            ? queryable.Where(x => false)
+            : queryable.Where(x => skuIds.Contains(x.SkuId));
     }
 }

@@ -1,77 +1,76 @@
 using Mapster;
 using MXERP.Application.PurchasePlans.Queries;
+using MXERP.Application.Views;
 using Snow.ObjectMapping;
 
 namespace MXERP.Application.PurchasePlans;
 
 /// <summary>
-/// 采购计划查询映射: 把两个中间形状摊平成采购计划与采购计划项 DTO
-/// <para>关联摊平后不能直接对实体用 ProjectToType(EF 翻译不了二次投影), 但换成具名的
-/// <see cref="PurchasePlanJoinShape"/> / <see cref="PurchasePlanItemJoinShape"/> 再
-/// ProjectToType 就可以完整翻译成单条 SQL, 与 Java 侧 Mapper 的 LEFT JOIN 语义一致。</para>
-/// <para>关联缺失时对应字段为 null(与 Java 侧 Mapper 一致, 没有 IFNULL 兜底)。</para>
+/// 采购计划查询映射: 把采购计划视图摊平成采购计划与采购计划项 DTO
+/// <para>采购计划主体和采购计划项都由 <see cref="PurchasePlanView"/> / <see cref="PurchasePlanItemView"/> 直接投影,
+/// 关联缺失时对应字段为 null(与 Java 侧 Mapper 一致, 没有 IFNULL 兜底)。</para>
 /// </summary>
 public sealed class PurchasePlanMappingProfile : IRegister
 {
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PurchasePlanJoinShape, PurchasePlanDto>()
-            .Map(dest => dest.Id, src => src.Plan.Id)
-            .Map(dest => dest.ProductType, src => src.Plan.ProductType)
-            .Map(dest => dest.RelationType, src => src.Plan.RelationType)
-            .Map(dest => dest.RelationId, src => src.Plan.RelationId)
-            .Map(dest => dest.RelationItemId, src => src.Plan.RelationItemId)
-            .Map(dest => dest.RelationNumber, src => src.Plan.RelationNumber)
-            .Map(dest => dest.RelationCustomerOrderNumber, src => src.Plan.RelationCustomerOrderNumber)
-            .Map(dest => dest.RelationCustomerPONumber, src => src.Plan.RelationCustomerPONumber)
-            .Map(dest => dest.RelationOrderRef, src => src.Plan.RelationOrderRef)
-            .Map(dest => dest.DepartmentId, src => src.Plan.DepartmentId)
+        config.ForType<PurchasePlanView, PurchasePlanDto>()
+            .Map(dest => dest.Id, src => src.PurchasePlan.Id)
+            .Map(dest => dest.ProductType, src => src.PurchasePlan.ProductType)
+            .Map(dest => dest.RelationType, src => src.PurchasePlan.RelationType)
+            .Map(dest => dest.RelationId, src => src.PurchasePlan.RelationId)
+            .Map(dest => dest.RelationItemId, src => src.PurchasePlan.RelationItemId)
+            .Map(dest => dest.RelationNumber, src => src.PurchasePlan.RelationNumber)
+            .Map(dest => dest.RelationCustomerOrderNumber, src => src.PurchasePlan.RelationCustomerOrderNumber)
+            .Map(dest => dest.RelationCustomerPONumber, src => src.PurchasePlan.RelationCustomerPONumber)
+            .Map(dest => dest.RelationOrderRef, src => src.PurchasePlan.RelationOrderRef)
+            .Map(dest => dest.DepartmentId, src => src.PurchasePlan.DepartmentId)
             .Map(dest => dest.DepartmentCode, src => src.Department == null ? null : src.Department.Code)
             .Map(dest => dest.DepartmentName, src => src.Department == null ? null : src.Department.Name)
             .Map(dest => dest.StoreCode, src => src.Store == null ? null : src.Store.Code)
             .Map(dest => dest.StoreName, src => src.Store == null ? null : src.Store.Name)
-            .Map(dest => dest.CompanyId, src => src.Plan.CompanyId)
+            .Map(dest => dest.CompanyId, src => src.PurchasePlan.CompanyId)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? null : src.Company.Code)
             .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
-            .Map(dest => dest.Qty, src => src.Plan.Qty)
-            .Map(dest => dest.Remark, src => src.Plan.Remark)
-            .Map(dest => dest.CreatorId, src => src.Plan.CreatorId)
-            .Map(dest => dest.Creator, src => src.Plan.Creator)
-            .Map(dest => dest.CreationTime, src => src.Plan.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.Plan.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.Plan.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.Plan.LastModificationTime);
+            .Map(dest => dest.Qty, src => src.PurchasePlan.Qty)
+            .Map(dest => dest.Remark, src => src.PurchasePlan.Remark)
+            .Map(dest => dest.CreatorId, src => src.PurchasePlan.CreatorId)
+            .Map(dest => dest.Creator, src => src.PurchasePlan.Creator)
+            .Map(dest => dest.CreationTime, src => src.PurchasePlan.CreationTime)
+            .Map(dest => dest.LastModifierId, src => src.PurchasePlan.LastModifierId)
+            .Map(dest => dest.LastModifier, src => src.PurchasePlan.LastModifier)
+            .Map(dest => dest.LastModificationTime, src => src.PurchasePlan.LastModificationTime)
+            .Map(dest => dest.SkuInfos, src => src.PurchasePlanItemViews.OrderBy(x => x.PurchasePlanItem.Id));
 
-        config.ForType<PurchasePlanItemJoinShape, PurchasePlanItemDto>()
-            .Map(dest => dest.Id, src => src.Item.Id)
-            .Map(dest => dest.PurchasePlanId, src => src.Item.PurchasePlanId)
-            .Map(dest => dest.RelationItemId, src => src.Item.RelationItemId)
-            .Map(dest => dest.CustomerSpuId, src => src.Item.CustomerSpuId)
+        config.ForType<PurchasePlanItemView, PurchasePlanItemDto>()
+            .Map(dest => dest.Id, src => src.PurchasePlanItem.Id)
+            .Map(dest => dest.PurchasePlanId, src => src.PurchasePlanItem.PurchasePlanId)
+            .Map(dest => dest.RelationItemId, src => src.PurchasePlanItem.RelationItemId)
+            .Map(dest => dest.CustomerSpuId, src => src.PurchasePlanItem.CustomerSpuId)
             .Map(dest => dest.CustomerSpuCode, src => src.CustomerSpu == null ? null : src.CustomerSpu.Code)
             .Map(dest => dest.CustomerSpuBagNumber, src => src.CustomerSpu == null ? null : src.CustomerSpu.BagNumber)
             .Map(dest => dest.BrandId, src => src.CustomerSpu == null ? null : (long?)src.CustomerSpu.BrandId)
             .Map(dest => dest.BrandCode, src => src.Brand == null ? null : src.Brand.Code)
             .Map(dest => dest.BrandName, src => src.Brand == null ? null : src.Brand.Name)
-            .Map(dest => dest.SalesSpuId, src => src.Item.SalesSpuId)
+            .Map(dest => dest.SalesSpuId, src => src.PurchasePlanItem.SalesSpuId)
             .Map(dest => dest.SalesSpuCode, src => src.SalesSpu == null ? null : src.SalesSpu.Code)
             .Map(dest => dest.SalesSpuName, src => src.SalesSpu == null ? null : src.SalesSpu.Name)
             .Map(dest => dest.SalesSpuDescription, src => src.SalesSpu == null ? null : src.SalesSpu.Description)
-            .Map(dest => dest.SkuId, src => src.Item.SkuId)
-            .Map(dest => dest.SpuId, src => src.Item.SpuId)
-            .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.Spu == null ? null : src.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.Spu == null ? null : (long?)src.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.Supplier == null ? null : src.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.Supplier == null ? null : src.Supplier.Name)
-            .Map(dest => dest.WarehouseId, src => src.Item.WarehouseId)
+            .Map(dest => dest.SkuId, src => src.PurchasePlanItem.SkuId)
+            .Map(dest => dest.SpuId, src => src.PurchasePlanItem.SpuId)
+            .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Description)
+            .Map(dest => dest.SupplierId, src => src.SkuView == null || src.SkuView.Spu == null ? null : (long?)src.SkuView.Spu.SupplierId)
+            .Map(dest => dest.SupplierCode, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Name)
+            .Map(dest => dest.WarehouseId, src => src.PurchasePlanItem.WarehouseId)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
-            .Map(dest => dest.Qty, src => src.Item.Qty)
-            .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes)
-            .Map(dest => dest.SkuAttributes, src => src.Item.SkuAttributes)
-            .Map(dest => dest.OtherAttributes, src => src.Item.OtherAttributes);
+            .Map(dest => dest.Qty, src => src.PurchasePlanItem.Qty)
+            .Map(dest => dest.SpuAttributes, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Attributes)
+            .Map(dest => dest.SkuAttributes, src => src.PurchasePlanItem.SkuAttributes)
+            .Map(dest => dest.OtherAttributes, src => src.PurchasePlanItem.OtherAttributes);
     }
 }
-

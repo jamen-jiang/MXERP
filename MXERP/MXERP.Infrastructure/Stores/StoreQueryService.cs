@@ -1,9 +1,8 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Stores.Queries;
+using MXERP.Application.Views;
 using MXERP.Common.Responses;
-using MXERP.Domain.Companies;
-using MXERP.Domain.Stores;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -13,10 +12,7 @@ namespace MXERP.Infrastructure.Stores;
 
 /// <summary>
 /// 门店查询服务实现: 对应 Java 侧 StoreQueryServiceImpl + StoreQueryMapper.xml
-/// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>Java 用 LEFT JOIN Company 取 CompanyCode/CompanyName; 这里同样左连接, 先把连接结果投影成
-/// <see cref="StoreJoinShape"/>, 再由 StoreMappingProfile 摊平成 <see cref="StoreDto"/>。</para>
-/// <para>Java 用 MyBatis 嵌套 select 拉联系人; 这里在分页取出主表后一次性按 StoreId 批量取联系人再回填, 避免 N+1。</para>
+/// <para>门店与公司从 <see cref="StoreView"/> 直接投影; 联系人从 <see cref="StoreContactView"/> 批量回填, 避免 N+1。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
 [ScopedService]
@@ -35,9 +31,8 @@ public class StoreQueryService : IStoreQueryService
     /// <inheritdoc />
     public async Task<StoreDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Company> companies = _context.Company;
-
-        StoreDto? dto = await BuildQuery(_context.Store.Where(x => x.Id == id), companies)
+        StoreDto? dto = await _context.StoreView
+            .Where(x => x.Store.Id == id)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -46,7 +41,7 @@ public class StoreQueryService : IStoreQueryService
             return null;
         }
 
-        dto.StoreContacts = await GetContactsAsync(new List<long> { dto.Id }, cancellationToken);
+        dto.StoreContacts = await GetContactsAsync([dto.Id], cancellationToken);
         return dto;
     }
 
@@ -58,11 +53,10 @@ public class StoreQueryService : IStoreQueryService
             return null;
         }
 
-        IQueryable<Company> companies = _context.Company;
-
         string trimmedCode = code.Trim();
 
-        StoreDto? dto = await BuildQuery(_context.Store.Where(x => x.Code == trimmedCode), companies)
+        StoreDto? dto = await _context.StoreView
+            .Where(x => x.Store.Code == trimmedCode)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -71,7 +65,7 @@ public class StoreQueryService : IStoreQueryService
             return null;
         }
 
-        dto.StoreContacts = await GetContactsAsync(new List<long> { dto.Id }, cancellationToken);
+        dto.StoreContacts = await GetContactsAsync([dto.Id], cancellationToken);
         return dto;
     }
 
@@ -82,22 +76,21 @@ public class StoreQueryService : IStoreQueryService
     /// </remarks>
     public async Task<List<StoreDto>> GetListAsync(GetStoresQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Store> queryable = _context.Store;
-        IQueryable<Company> companies = _context.Company;
-
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
+
+        IQueryable<StoreView> queryable = _context.StoreView;
 
         // Java: AND (s.Code LIKE '%'+code+'%' OR s.Id IN (ids) OR s.Code IN (codes))
         if (!query.Code.IsNullOrWhiteSpace())
         {
             string code = query.Code!.Trim();
-            queryable = queryable.Where(x => x.Code.Contains(code) || ids.Contains(x.Id) || codes.Contains(x.Code));
+            queryable = queryable.Where(x => x.Store.Code.Contains(code) || ids.Contains(x.Store.Id) || codes.Contains(x.Store.Code));
         }
 
         // Java: ORDER BY CASE WHEN s.Id IN (ids) THEN 0 ELSE 1 END, CASE WHEN s.Code IN (codes) THEN 0 ELSE 1 END, s.Code
         // 空集合时 Contains 恒假, 退化成纯按 Code 排序, 与 Java 的 choose 分支等价
-        List<StoreDto> list = await BuildQuery(queryable, companies)
+        List<StoreDto> list = await queryable
             .OrderByDescending(x => ids.Contains(x.Store.Id))
             .ThenByDescending(x => codes.Contains(x.Store.Code))
             .ThenBy(x => x.Store.Code)
@@ -111,19 +104,18 @@ public class StoreQueryService : IStoreQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<StoreDto>> GetPageAsync(GetPageStoresQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Store> queryable = _context.Store;
-        IQueryable<Company> companies = _context.Company;
+        IQueryable<StoreView> queryable = _context.StoreView;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
-            .WhereIf(query.CompanyId.HasValue && query.CompanyId!.Value > 0, x => x.CompanyId == query.CompanyId!.Value)
-            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
-            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+            .WhereIf(query.CompanyId.HasValue && query.CompanyId!.Value > 0, x => x.Store.CompanyId == query.CompanyId!.Value)
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Store.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Store.Name.Contains(query.Name!));
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        List<StoreDto> list = await BuildQuery(queryable, companies)
+        List<StoreDto> list = await queryable
             .OrderByDescending(x => x.Store.CreationTime)
             .PageBy(query)
             .ProjectToType<StoreDto>()
@@ -131,24 +123,6 @@ public class StoreQueryService : IStoreQueryService
 
         await FillContactsAsync(list, cancellationToken);
         return new PagedResultDto<StoreDto>(totalCount, list);
-    }
-
-    /// <summary>
-    /// 组装「门店左连接公司」的中间投影
-    /// </summary>
-    /// <param name="queryable">门店查询</param>
-    /// <param name="companies">公司查询</param>
-    /// <returns>带公司实体的中间形状</returns>
-    private static IQueryable<StoreJoinShape> BuildQuery(IQueryable<Store> queryable, IQueryable<Company> companies)
-    {
-        return from store in queryable
-               join company in companies on store.CompanyId equals company.Id into companyJoin
-               from company in companyJoin.DefaultIfEmpty()
-               select new StoreJoinShape
-               {
-                   Store = store,
-                   Company = company,
-               };
     }
 
     /// <summary>
@@ -186,20 +160,12 @@ public class StoreQueryService : IStoreQueryService
     {
         if (storeIds.Count == 0)
         {
-            return new List<StoreContactDto>();
+            return [];
         }
 
-        IQueryable<Company> companies = _context.Company;
-
-        return await (from contact in _context.StoreContact.Where(x => x.StoreId.HasValue && storeIds.Contains(x.StoreId!.Value))
-                      join company in companies on contact.CompanyId equals company.Id into companyJoin
-                      from company in companyJoin.DefaultIfEmpty()
-                      select new StoreContactJoinShape
-                      {
-                          Contact = contact,
-                          Company = company,
-                      })
-            .OrderBy(x => x.Contact.Id)
+        return await _context.StoreContactView
+            .Where(x => x.StoreContact.StoreId.HasValue && storeIds.Contains(x.StoreContact.StoreId!.Value))
+            .OrderBy(x => x.StoreContact.Id)
             .ProjectToType<StoreContactDto>()
             .ToListAsync(cancellationToken);
     }

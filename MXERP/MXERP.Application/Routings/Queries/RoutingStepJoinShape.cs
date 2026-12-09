@@ -2,7 +2,7 @@ using MXERP.Domain.Departments;
 using RoutingStepEntity = MXERP.Domain.Routings.RoutingStep;
 using WorkStepEntity = MXERP.Domain.WorkSteps.WorkStep;
 
-namespace MXERP.Infrastructure.Routings;
+namespace MXERP.Application.Routings.Queries;
 
 /// <summary>
 /// 路线工序行查询的中间形状: 工序行左连接工序, 再左连接工序所属部门

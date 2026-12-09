@@ -1,8 +1,9 @@
 using Mapster;
 using MXERP.Application.SalesSpuOtherAssignItems.Queries;
+using MXERP.Application.Views;
 using Snow.DependencyInjection;
 
-namespace MXERP.Infrastructure.SalesSpuOtherAssignItems;
+namespace MXERP.Application.SalesSpuOtherAssignItems;
 
 /// <summary>
 /// 销售产品其他分配项映射配置
@@ -12,7 +13,7 @@ public sealed class SalesSpuOtherAssignItemMappingProfile : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SalesSpuOtherAssignItemJoinShape, SalesSpuOtherAssignItemDto>()
+        config.ForType<SalesSpuOtherAssignItemView, SalesSpuOtherAssignItemDto>()
             .Map(dest => dest.Id, src => src.SalesSpuOtherAssignItem.Id)
             .Map(dest => dest.CompanyId, src => src.Company == null ? 0L : src.Company.Id)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)

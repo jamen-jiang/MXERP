@@ -1,11 +1,11 @@
 using System.Text.RegularExpressions;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Stocks.Queries;
-using MXERP.Domain.Spus;
+using MXERP.Application.Views;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Spus;
 using MXERP.Domain.Stocks;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Units;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
 
@@ -46,7 +46,7 @@ public sealed class StockQueryService : IStockQueryService
     public async Task<StockDto?> GetByProductTypeAndSkuIdAndWarehouseIdAsync(string productType, long skuId, long warehouseId, CancellationToken cancellationToken = default)
     {
         List<StockDto> list = await ProjectAsync(
-            _context.Stock.Where(x => x.ProductType == productType && x.SkuId == skuId && x.WarehouseId == warehouseId),
+            _context.StockView.Where(x => x.Stock.ProductType == productType && x.Stock.SkuId == skuId && x.Stock.WarehouseId == warehouseId),
             cancellationToken);
         return list.FirstOrDefault();
     }
@@ -81,12 +81,12 @@ public sealed class StockQueryService : IStockQueryService
             return [];
         }
 
-        List<Stock> candidates = await _context.Stock
-            .Where(x => x.ProductType == productType && spuIds.Contains(x.SpuId) && warehouseIds.Contains(x.WarehouseId))
+        List<StockView> candidates = await _context.StockView
+            .Where(x => x.Stock.ProductType == productType && spuIds.Contains(x.Stock.SpuId) && warehouseIds.Contains(x.Stock.WarehouseId))
             .ToListAsync(cancellationToken);
 
         HashSet<string> keySet = [.. keys];
-        List<StockDto> projected = await ProjectAsync(candidates.AsQueryable(), cancellationToken);
+        List<StockDto> projected = candidates.Adapt<List<StockDto>>();
         return [.. projected.Where(x => keySet.Contains(x.SpuId + "|" + x.WarehouseId))];
     }
 
@@ -94,23 +94,22 @@ public sealed class StockQueryService : IStockQueryService
     public async Task<List<StockDto>> GetListByProductTypeAndSpuIdAndWarehouseIdAsync(string productType, long spuId, long warehouseId, CancellationToken cancellationToken = default)
     {
         return await ProjectAsync(
-            _context.Stock.Where(x => x.ProductType == productType && x.SpuId == spuId && x.WarehouseId == warehouseId),
+            _context.StockView.Where(x => x.Stock.ProductType == productType && x.Stock.SpuId == spuId && x.Stock.WarehouseId == warehouseId),
             cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<StockDto>> GetPageAsync(GetPageStocksQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Stock> queryable = await BuildFilteredQueryableAsync(query, cancellationToken);
+        IQueryable<StockView> queryable = await BuildFilteredQueryable(query);
 
-        IQueryable<StockDto> projected = await BuildProjectionAsync(queryable);
-
-        int totalCount = await projected.CountAsync(cancellationToken);
+        int totalCount = await queryable.CountAsync(cancellationToken);
         // 对齐 Java StockQueryMapper: ORDER BY sp.Code, w.Code
-        List<StockDto> items = await projected
-            .OrderBy(x => x.SpuCode)
-            .ThenBy(x => x.WarehouseCode)
+        List<StockDto> items = await queryable
+            .OrderBy(x => x.Stock.SpuId)
+            .ThenBy(x => x.Stock.WarehouseId)
             .PageBy(query)
+            .ProjectToType<StockDto>()
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<StockDto>(totalCount, items);
@@ -145,22 +144,20 @@ public sealed class StockQueryService : IStockQueryService
         return list;
     }
 
-    private async Task<IQueryable<Stock>> BuildFilteredQueryableAsync(GetPageStocksQuery query, CancellationToken cancellationToken)
+    private async Task<IQueryable<StockView>> BuildFilteredQueryable(GetPageStocksQuery query)
     {
-        IQueryable<Stock> queryable = await BuildSkuAttributesQueryableAsync(query.SkuAttributes, cancellationToken);
+        IQueryable<StockView> queryable = BuildSkuAttributesQueryable(query.SkuAttributes);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType!);
-        queryable = queryable.WhereIf(query.SpuId is > 0, x => x.SpuId == query.SpuId!.Value);
-        queryable = queryable.WhereIf(query.WarehouseId is > 0, x => x.WarehouseId == query.WarehouseId!.Value);
-        queryable = queryable.WhereIf(query.IsGreaterThanZero == true, x => x.Qty > 0d);
-        queryable = queryable.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.FreezeQty > 0d);
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.Stock.ProductType == query.ProductType!);
+        queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Stock.SpuId == query.SpuId!.Value);
+        queryable = queryable.WhereIf(query.WarehouseId is > 0, x => x.Stock.WarehouseId == query.WarehouseId!.Value);
+        queryable = queryable.WhereIf(query.IsGreaterThanZero == true, x => x.Stock.Qty > 0d);
+        queryable = queryable.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.Stock.FreezeQty > 0d);
 
-        if (query.SupplierId is > 0)
-        {
-            long supplierId = query.SupplierId.Value;
-            IQueryable<Spu> spuQueryable = _context.Spu;
-            queryable = queryable.Where(x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == supplierId));
-        }
+        List<long> supplierSpuIds = query.SupplierId is > 0
+            ? await _context.Spu.Where(x => x.SupplierId == query.SupplierId.GetValueOrDefault()).Select(x => x.Id).ToListAsync()
+            : new List<long>();
+        queryable = queryable.WhereIf(query.SupplierId is > 0, x => supplierSpuIds.Contains(x.Stock.SpuId));
 
         return queryable;
     }
@@ -170,18 +167,18 @@ public sealed class StockQueryService : IStockQueryService
     /// </summary>
     /// <remarks>
     /// <para>EF Core 的 SqlServerDbFunctionsExtensions 没有 JsonValue, 与 Java 的
-    /// JSON_VALUE(st.SkuAttributes, CONCAT('$.', key)) = value 等价只能走原生 SQL。</para>
-    /// <para>键名先过白名单正则, 值一律作为参数传入, 避免拼接注入。</para>
+    /// JSON_VALUE(st.SkuAttributes, CONCAT('$.', key)) = value 等价只能走 JsonFunctions.JsonValue 翻译。</para>
+    /// <para>键名先过白名单正则, 值作为参数传入。</para>
     /// </remarks>
-    private async Task<IQueryable<Stock>> BuildSkuAttributesQueryableAsync(Dictionary<string, string?>? skuAttributes, CancellationToken cancellationToken)
+    private IQueryable<StockView> BuildSkuAttributesQueryable(Dictionary<string, string?>? skuAttributes)
     {
+        IQueryable<StockView> queryable = _context.StockView;
+
         if (skuAttributes == null || skuAttributes.Count == 0)
         {
-            return _context.Stock;
+            return queryable;
         }
 
-        List<string> conditions = [];
-        List<object> parameters = [];
         foreach (KeyValuePair<string, string?> pair in skuAttributes)
         {
             if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
@@ -189,94 +186,36 @@ public sealed class StockQueryService : IStockQueryService
                 continue;
             }
 
-            conditions.Add("JSON_VALUE(SkuAttributes, '$." + pair.Key + "') = {" + parameters.Count + "}");
-            parameters.Add(pair.Value);
+            string path = "$." + pair.Key;
+            string value = pair.Value!;
+            queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Stock, nameof(Stock.SkuAttributes)), path) == value);
         }
 
-        if (conditions.Count == 0)
-        {
-            return _context.Stock;
-        }
-
-        string sql = "SELECT * FROM Stock WHERE " + string.Join(" AND ", conditions);
-        MXERPReadOnlyDbContext dbContext = _context;
-        return dbContext.Set<Stock>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();
+        return queryable;
     }
 
     private async Task<double> SumQtyByGroupExcludeWarehouseAsync(string productType, string groupName, long excludeWarehouseId, CancellationToken cancellationToken)
     {
-        IQueryable<Stock> stockQueryable = _context.Stock;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-
-        double? sum = await (from stock in stockQueryable
-                             join spu in spuQueryable on stock.SpuId equals spu.Id
-                             where stock.ProductType == productType && spu.Group == groupName && stock.WarehouseId != excludeWarehouseId
-                             select (double?)stock.Qty).SumAsync(cancellationToken);
+        double? sum = await (from view in _context.StockView
+                             join spu in _context.Spu on view.Stock.SpuId equals spu.Id
+                             where view.Stock.ProductType == productType
+                                 && view.Stock.WarehouseId != excludeWarehouseId
+                                 && spu.Group == groupName
+                             select (double?)view.Stock.Qty).SumAsync(cancellationToken);
         return sum ?? 0d;
     }
 
     private async Task<double> SumQtyByWarehouseIdAsync(string productType, long warehouseId, CancellationToken cancellationToken)
     {
-        IQueryable<Stock> stockQueryable = _context.Stock;
-        double? sum = await stockQueryable
-            .Where(x => x.ProductType == productType && x.WarehouseId == warehouseId)
-            .Select(x => (double?)x.Qty)
+        double? sum = await _context.StockView
+            .Where(x => x.Stock.ProductType == productType && x.Stock.WarehouseId == warehouseId)
+            .Select(x => (double?)x.Stock.Qty)
             .SumAsync(cancellationToken);
         return sum ?? 0d;
     }
 
-    private async Task<List<StockDto>> ProjectAsync(IQueryable<Stock> source, CancellationToken cancellationToken)
+    private async Task<List<StockDto>> ProjectAsync(IQueryable<StockView> source, CancellationToken cancellationToken)
     {
-        IQueryable<StockDto> projectedAll = await BuildProjectionAsync(source);
-        return await projectedAll.ToListAsync(cancellationToken);
-    }
-
-    private async Task<IQueryable<StockDto>> BuildProjectionAsync(IQueryable<Stock> source)
-    {
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<Supplier> supplierQueryable = _context.Supplier;
-        IQueryable<Unit> unitQueryable = _context.Unit;
-        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
-
-        IQueryable<StockDto> projected = from stock in source
-                                         join spu in spuQueryable on stock.SpuId equals spu.Id into spuGroup
-                                         from spu in spuGroup.DefaultIfEmpty()
-                                         join supplier in supplierQueryable on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierGroup
-                                         from supplier in supplierGroup.DefaultIfEmpty()
-                                         join unit in unitQueryable on (spu == null ? 0L : spu.UnitId) equals unit.Id into unitGroup
-                                         from unit in unitGroup.DefaultIfEmpty()
-                                         join warehouse in warehouseQueryable on stock.WarehouseId equals warehouse.Id into warehouseGroup
-                                         from warehouse in warehouseGroup.DefaultIfEmpty()
-                                         select new StockDto
-                                         {
-                                             Id = stock.Id,
-                                             ProductType = stock.ProductType,
-                                             SpuId = stock.SpuId,
-                                             SkuId = stock.SkuId,
-                                             WarehouseId = stock.WarehouseId,
-                                             Qty = stock.Qty,
-                                             FreezeQty = stock.FreezeQty,
-                                             UpperLimitQty = stock.UpperLimitQty,
-                                             LowerLimitQty = stock.LowerLimitQty,
-                                             SkuAttributes = stock.SkuAttributes,
-                                             SpuCode = spu == null ? null : spu.Code,
-                                             SpuName = spu == null ? null : spu.Name,
-                                             SpuDescription = spu == null ? null : spu.Description,
-                                             SpuAttributes = spu == null ? null : spu.Attributes,
-                                             SupplierId = spu == null ? null : spu.SupplierId,
-                                             SupplierCode = supplier == null ? null : supplier.Code,
-                                             SupplierName = supplier == null ? null : supplier.Name,
-                                             UnitCode = unit == null ? null : unit.Code,
-                                             WarehouseCode = warehouse == null ? null : warehouse.Code,
-                                             WarehouseName = warehouse == null ? null : warehouse.Name,
-                                             CreatorId = stock.CreatorId ?? 0L,
-                                             Creator = stock.Creator,
-                                             CreationTime = stock.CreationTime,
-                                             LastModifierId = stock.LastModifierId,
-                                             LastModifier = stock.LastModifier,
-                                             LastModificationTime = stock.LastModificationTime,
-                                         };
-
-        return projected;
+        return await source.ProjectToType<StockDto>().ToListAsync(cancellationToken);
     }
 }

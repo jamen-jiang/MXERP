@@ -1,5 +1,6 @@
 using Mapster;
 using MXERP.Application.EnterStockOrders.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.EnterStockOrders;
 
 namespace MXERP.Application.EnterStockOrders;
@@ -8,9 +9,8 @@ namespace MXERP.Application.EnterStockOrders;
 /// 入库单映射配置
 /// </summary>
 /// <remarks>
-/// 入库单主体不摊平任何维表, 成员名与实体一一对应;
-/// 入库单项要摊平产品/供应商/仓库, 用 <see cref="EnterStockOrderItemJoinShape"/> 承载连接结果。
-/// <para>产品列表(SkuItems)与关联号(RelationNumber)是由入库单项汇总出来的拼接串, 由查询服务回填, 不走投影。</para>
+/// 入库单主体、产品项、审计日志和产品列表由 <see cref="EnterStockOrderView"/> 摊平;
+/// 关联号(RelationNumber)由查询服务在内存中回填。
 /// </remarks>
 public sealed class EnterStockOrderMappingProfile : IRegister
 {
@@ -19,23 +19,49 @@ public sealed class EnterStockOrderMappingProfile : IRegister
     {
         config.ForType<EnterStockOrder, EnterStockOrderDto>();
 
-        config.ForType<EnterStockOrderItemJoinShape, EnterStockOrderItemDto>()
-            .Map(dest => dest.Id, src => src.Item.Id)
-            .Map(dest => dest.EnterStockOrderId, src => src.Item.EnterStockOrderId ?? 0)
-            .Map(dest => dest.SpuId, src => src.Item.SpuId)
-            .Map(dest => dest.SkuId, src => src.Item.SkuId)
-            .Map(dest => dest.WarehouseId, src => src.Item.WarehouseId)
-            .Map(dest => dest.Qty, src => src.Item.Qty)
-            .Map(dest => dest.ReversalQty, src => src.Item.ReversalQty)
-            .Map(dest => dest.Price, src => src.Item.Price)
-            .Map(dest => dest.SkuAttributes, src => src.Item.SkuAttributes)
-            .Map(dest => dest.OtherAttributes, src => src.Item.OtherAttributes)
-            .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.Spu == null ? null : src.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.Spu == null ? (long?)null : src.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.Supplier == null ? null : src.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.Supplier == null ? null : src.Supplier.Name)
+        config.ForType<EnterStockOrderView, EnterStockOrderDto>()
+            .Map(dest => dest.Id, src => src.EnterStockOrder.Id)
+            .Map(dest => dest.ProductType, src => src.EnterStockOrder.ProductType)
+            .Map(dest => dest.Number, src => src.EnterStockOrder.Number)
+            .Map(dest => dest.BusinessType, src => src.EnterStockOrder.BusinessType)
+            .Map(dest => dest.RelationType, src => src.EnterStockOrder.RelationType)
+            .Map(dest => dest.SkuItems, src => src.SkuItems)
+            .Map(dest => dest.Qty, src => src.EnterStockOrder.Qty)
+            .Map(dest => dest.ReversalQty, src => src.EnterStockOrder.ReversalQty)
+            .Map(dest => dest.Status, src => src.EnterStockOrder.Status)
+            .Map(dest => dest.FinisherId, src => src.EnterStockOrder.FinisherId)
+            .Map(dest => dest.Finisher, src => src.EnterStockOrder.Finisher)
+            .Map(dest => dest.FinishedTime, src => src.EnterStockOrder.FinishedTime)
+            .Map(dest => dest.CancelerId, src => src.EnterStockOrder.CancelerId)
+            .Map(dest => dest.Canceler, src => src.EnterStockOrder.Canceler)
+            .Map(dest => dest.CanceledTime, src => src.EnterStockOrder.CanceledTime)
+            .Map(dest => dest.Remark, src => src.EnterStockOrder.Remark)
+            .Map(dest => dest.SkuInfos, src => src.EnterStockOrderItemViews)
+            .Map(dest => dest.AuditLogs, src => src.AuditLogs.OrderByDescending(x => x.CreationTime))
+            .Map(dest => dest.CreatorId, src => src.EnterStockOrder.CreatorId)
+            .Map(dest => dest.Creator, src => src.EnterStockOrder.Creator)
+            .Map(dest => dest.CreationTime, src => src.EnterStockOrder.CreationTime)
+            .Map(dest => dest.LastModifierId, src => src.EnterStockOrder.LastModifierId)
+            .Map(dest => dest.LastModifier, src => src.EnterStockOrder.LastModifier)
+            .Map(dest => dest.LastModificationTime, src => src.EnterStockOrder.LastModificationTime);
+
+        config.ForType<EnterStockOrderItemView, EnterStockOrderItemDto>()
+            .Map(dest => dest.Id, src => src.EnterStockOrderItem.Id)
+            .Map(dest => dest.EnterStockOrderId, src => src.EnterStockOrderItem.EnterStockOrderId ?? 0)
+            .Map(dest => dest.SpuId, src => src.EnterStockOrderItem.SpuId)
+            .Map(dest => dest.SkuId, src => src.EnterStockOrderItem.SkuId)
+            .Map(dest => dest.WarehouseId, src => src.EnterStockOrderItem.WarehouseId)
+            .Map(dest => dest.Qty, src => src.EnterStockOrderItem.Qty)
+            .Map(dest => dest.ReversalQty, src => src.EnterStockOrderItem.ReversalQty)
+            .Map(dest => dest.Price, src => src.EnterStockOrderItem.Price)
+            .Map(dest => dest.SkuAttributes, src => src.EnterStockOrderItem.SkuAttributes)
+            .Map(dest => dest.OtherAttributes, src => src.EnterStockOrderItem.OtherAttributes)
+            .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Description)
+            .Map(dest => dest.SupplierId, src => src.SkuView == null || src.SkuView.Spu == null ? (long?)null : src.SkuView.Spu.SupplierId)
+            .Map(dest => dest.SupplierCode, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Name)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name);
     }

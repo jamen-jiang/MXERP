@@ -185,12 +185,9 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private async Task<List<EndProductRow>> LoadEndProductRowsAsync(long? spuId, CancellationToken cancellationToken)
     {
-        IQueryable<Stock> stockQueryable = DbContext.Set<Stock>().AsNoTracking();
+        IQueryable<Stock> stockQueryable = DbContext.Set<Stock>();
         IQueryable<Stock> filtered = stockQueryable.Where(x => x.ProductType == EndProductType);
-        if (spuId is not null)
-        {
-            filtered = filtered.Where(x => x.SpuId == spuId.Value);
-        }
+        filtered = filtered.WhereIf(spuId is not null, x => x.SpuId == spuId.GetValueOrDefault());
 
         List<StockKey> stockKeys = await filtered
             .Select(x => new StockKey(x.SpuId, x.SkuAttributes, x.Qty))
@@ -202,7 +199,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         List<long> spuIds = [.. stockKeys.Select(x => x.SpuId).Distinct()];
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
         List<Spu> spus = await spuQueryable.Where(x => spuIds.Contains(x.Id)).ToListAsync(cancellationToken);
         Dictionary<long, Spu> spuById = spus.ToDictionary(x => x.Id);
 
@@ -210,7 +207,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         Dictionary<long, Supplier> supplierById = [];
         if (supplierIds.Count > 0)
         {
-            IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
+            IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>();
             List<Supplier> suppliers = await supplierQueryable.Where(x => supplierIds.Contains(x.Id)).ToListAsync(cancellationToken);
             supplierById = suppliers.ToDictionary(x => x.Id);
         }
@@ -257,7 +254,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             return rows;
         }
 
-        IQueryable<EndProductCodeConfig> configQueryable = DbContext.Set<EndProductCodeConfig>().AsNoTracking();
+        IQueryable<EndProductCodeConfig> configQueryable = DbContext.Set<EndProductCodeConfig>();
         List<EndProductCodeConfig> configs = await configQueryable
             .OrderBy(x => x.Sort)
             .ThenBy(x => x.Id)
@@ -635,12 +632,9 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private async Task<Dictionary<string, double>> GetCurrentStockMapAsync(long? spuId, CancellationToken cancellationToken)
     {
-        IQueryable<Stock> queryable = DbContext.Set<Stock>().AsNoTracking();
+        IQueryable<Stock> queryable = DbContext.Set<Stock>();
         queryable = queryable.Where(x => x.ProductType == EndProductType);
-        if (spuId is not null)
-        {
-            queryable = queryable.Where(x => x.SpuId == spuId.Value);
-        }
+        queryable = queryable.WhereIf(spuId is not null, x => x.SpuId == spuId.GetValueOrDefault());
 
         List<StockKey> stockRows = await queryable
             .Select(x => new StockKey(x.SpuId, x.SkuAttributes, x.Qty))
@@ -669,12 +663,12 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
         MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
-            .AsNoTracking()
+
             .Where(x => x.ProductType == EndProductType && x.FinishedTime >= date.Value);
 
         if (spuId is not null)
         {
-            logQueryable = logQueryable.Where(x => x.SpuId == spuId.Value);
+            logQueryable = logQueryable.Where(x => x.SpuId == spuId.GetValueOrDefault());
         }
 
         List<LogRow> logs = await logQueryable
@@ -712,20 +706,13 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
         MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
-            .AsNoTracking()
+
             .Where(x => x.ProductType == EndProductType
                 && x.FinishedTime >= query.CreatedOnStart.Value
                 && x.FinishedTime <= query.CreatedOnEnd.Value);
 
-        if (query.SpuId is not null)
-        {
-            logQueryable = logQueryable.Where(x => x.SpuId == query.SpuId.Value);
-        }
-
-        if (!string.IsNullOrEmpty(query.DegreesType))
-        {
-            logQueryable = logQueryable.Where(x => x.DegreesType == query.DegreesType);
-        }
+        logQueryable = logQueryable.WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId.GetValueOrDefault());
+        logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
 
         List<LogRow> logs = await logQueryable
             .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SkuAttributes, x.Qty))
@@ -738,7 +725,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
         // INNER JOIN Spu: 取产品代码, 产品已删除或不存在则整行丢弃
         List<long> spuIds = [.. logs.Where(x => x.SpuId is not null).Select(x => x.SpuId!.Value).Distinct()];
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
         List<Spu> spus = await spuQueryable.Where(x => spuIds.Contains(x.Id)).ToListAsync(cancellationToken);
         Dictionary<long, string> codeBySpuId = spus.ToDictionary(x => x.Id, x => x.Code);
 
@@ -773,7 +760,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     {
         MXERPReadOnlyDbContext dbContext = DbContext;
         Dictionary? dictionary = await dbContext.Dictionary
-            .AsNoTracking()
+
             .FirstOrDefaultAsync(x => x.Category == category, cancellationToken);
 
         if (dictionary is null)
@@ -782,7 +769,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         List<DictionaryItem> items = await dbContext.DictionaryItem
-            .AsNoTracking()
+
             .Where(x => x.DictionaryId == dictionary.Id)
             .OrderBy(x => x.Sort)
             .ThenBy(x => x.Id)
@@ -805,7 +792,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             return [];
         }
 
-        long targetSpuId = spuId.Value;
+        long targetSpuId = spuId.GetValueOrDefault();
         MXERPReadOnlyDbContext dbContext = DbContext;
 
         // 1. SKU 级净变化
@@ -813,7 +800,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         if (date is not null)
         {
             IQueryable<StockActionLogView> changeQueryable = dbContext.Set<StockActionLogView>()
-                .AsNoTracking()
+
                 .Where(x => x.ProductType == EndProductType
                     && x.SpuId == targetSpuId
                     && x.FinishedTime >= date.Value);
@@ -845,7 +832,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         // 2. SKU 当前库存
-        IQueryable<Stock> stockQueryable = DbContext.Set<Stock>().AsNoTracking();
+        IQueryable<Stock> stockQueryable = DbContext.Set<Stock>();
         List<StockKey> stockRows = await stockQueryable
             .Where(x => x.ProductType == EndProductType && x.SpuId == targetSpuId)
             .Select(x => new StockKey(x.SpuId, x.SkuAttributes, x.Qty, x.SkuId, x.WarehouseId))
@@ -897,25 +884,14 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
         MXERPReadOnlyDbContext dbContext = DbContext;
         IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
-            .AsNoTracking()
+
             .Where(x => x.ProductType == EndProductType
                 && x.FinishedTime >= query.CreatedOnStart.Value
                 && x.FinishedTime <= query.CreatedOnEnd.Value);
 
-        if (query.SpuId is not null)
-        {
-            logQueryable = logQueryable.Where(x => x.SpuId == query.SpuId.Value);
-        }
-
-        if (!string.IsNullOrEmpty(query.Type))
-        {
-            logQueryable = logQueryable.Where(x => x.BusinessType == query.Type);
-        }
-
-        if (!string.IsNullOrEmpty(query.DegreesType))
-        {
-            logQueryable = logQueryable.Where(x => x.DegreesType == query.DegreesType);
-        }
+        logQueryable = logQueryable.WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId.GetValueOrDefault());
+        logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.Type), x => x.BusinessType == query.Type!);
+        logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
 
         List<LogRow> logs = await logQueryable
             .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SkuAttributes, x.Qty))
@@ -961,12 +937,12 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         List<long> spuIds = [.. aggregates.Select(x => x.SpuId).Distinct()];
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
         List<Spu> spus = await spuQueryable.Where(x => spuIds.Contains(x.Id)).ToListAsync(cancellationToken);
         Dictionary<long, Spu> spuById = spus.ToDictionary(x => x.Id);
 
         List<long> warehouseIds = [.. aggregates.Select(x => x.WarehouseId).Distinct()];
-        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
+        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>();
         List<Warehouse> warehouses = await warehouseQueryable.Where(x => warehouseIds.Contains(x.Id)).ToListAsync(cancellationToken);
         Dictionary<long, Warehouse> warehouseById = warehouses.ToDictionary(x => x.Id);
 

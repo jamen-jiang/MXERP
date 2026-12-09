@@ -1,11 +1,12 @@
 using Mapster;
 using MXERP.Application.Suppliers.Queries;
+using MXERP.Application.Views;
 using Snow.ObjectMapping;
 
 namespace MXERP.Application.Suppliers;
 
 /// <summary>
-/// 供应商查询映射: 把「供应商左连接税率」的中间形状摊平成 <see cref="SupplierDto"/>
+/// 供应商查询映射: 把供应商视图摊平成 <see cref="SupplierDto"/>
 /// <para>税率缺失时 TaxRateCode/TaxRateName 为空串, 与 Java 侧 SupplierQueryMapper.xml 的表现一致。</para>
 /// </summary>
 public sealed class SupplierMappingProfile : IRegister
@@ -13,7 +14,7 @@ public sealed class SupplierMappingProfile : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SupplierJoinShape, SupplierDto>()
+        config.ForType<SupplierView, SupplierDto>()
             .Map(dest => dest.Id, src => src.Supplier.Id)
             .Map(dest => dest.Code, src => src.Supplier.Code)
             .Map(dest => dest.OldCode, src => src.Supplier.OldCode)

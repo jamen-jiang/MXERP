@@ -1,21 +1,16 @@
 using System.Text.RegularExpressions;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Skus.Queries;
-using MXERP.Domain.Currencies;
-using MXERP.Domain.SalesSkus;
+using MXERP.Application.Views;
 using MXERP.Domain.SalesSpus;
-using MXERP.Domain.SpuBrands;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.TaxRates;
-using MXERP.Domain.Units;
 using MXERP.Infrastructure.EFCore;
 
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories;
 using Snow.EntityFrameworkCore;
 using Snow.Exceptions;
 
@@ -52,46 +47,19 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default)
     {
-        IQueryable<Sku> skus = _context.Sku;
-        IQueryable<Spu> spus = _context.Spu;
-
-        // 与 Java 一致: LEFT JOIN, 产品缺失时只留 Sku 侧字段
-        return await (from sku in skus
-                      join spu in spus on sku.SpuId equals spu.Id into spuGroup
-                      from spu in spuGroup.DefaultIfEmpty()
-                      where sku.SpuId == spuId
-                      select new SkuRangeDto
-                      {
-                          SkuId = sku.Id,
-                          SpuId = sku.SpuId,
-                          SpuCode = spu == null ? null : spu.Code,
-                          SpuName = spu == null ? null : spu.Name,
-                          KeyAttributes = sku.KeyAttributes,
-                          OtherAttributes = sku.OtherAttributes,
-                          SpuAttributes = spu == null ? null : spu.Attributes,
-                      }).ToListAsync(cancellationToken);
+        return await _context.SkuView
+            .Where(x => x.Sku.SpuId == spuId)
+            .ProjectToType<SkuRangeDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default)
     {
-        IQueryable<SalesSku> salesSkus = _context.SalesSku;
-        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
-
-        return await (from salesSku in salesSkus
-                      join salesSpu in salesSpus on salesSku.SalesSpuId equals salesSpu.Id into salesSpuGroup
-                      from salesSpu in salesSpuGroup.DefaultIfEmpty()
-                      where salesSku.SalesSpuId == salesSpuId
-                      select new SkuRangeDto
-                      {
-                          SalesSkuId = salesSku.Id,
-                          SalesSpuId = salesSku.SalesSpuId,
-                          SalesSpuCode = salesSpu == null ? null : salesSpu.Code,
-                          SalesSpuName = salesSpu == null ? null : salesSpu.Name,
-                          KeyAttributes = salesSku.KeyAttributes,
-                          OtherAttributes = salesSku.OtherAttributes,
-                          SpuAttributes = salesSpu == null ? null : salesSpu.Attributes,
-                      }).ToListAsync(cancellationToken);
+        return await _context.SalesSkuView
+            .Where(x => x.SalesSku.SalesSpuId == salesSpuId)
+            .ProjectToType<SkuRangeDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -102,23 +70,10 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        IQueryable<Sku> skus = _context.Sku;
-        IQueryable<Spu> spus = _context.Spu;
-
-        return await (from sku in skus
-                      join spu in spus on sku.SpuId equals spu.Id into spuGroup
-                      from spu in spuGroup.DefaultIfEmpty()
-                      where spuIds.Contains(sku.SpuId)
-                      select new SkuRangeDto
-                      {
-                          SkuId = sku.Id,
-                          SpuId = sku.SpuId,
-                          SpuCode = spu == null ? null : spu.Code,
-                          SpuName = spu == null ? null : spu.Name,
-                          KeyAttributes = sku.KeyAttributes,
-                          OtherAttributes = sku.OtherAttributes,
-                          SpuAttributes = spu == null ? null : spu.Attributes,
-                      }).ToListAsync(cancellationToken);
+        return await _context.SkuView
+            .Where(x => spuIds.Contains(x.Sku.SpuId))
+            .ProjectToType<SkuRangeDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -129,23 +84,10 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        IQueryable<SalesSku> salesSkus = _context.SalesSku;
-        IQueryable<SalesSpu> salesSpus = _context.SalesSpu;
-
-        return await (from salesSku in salesSkus
-                      join salesSpu in salesSpus on salesSku.SalesSpuId equals salesSpu.Id into salesSpuGroup
-                      from salesSpu in salesSpuGroup.DefaultIfEmpty()
-                      where salesSpuIds.Contains(salesSku.SalesSpuId)
-                      select new SkuRangeDto
-                      {
-                          SalesSkuId = salesSku.Id,
-                          SalesSpuId = salesSku.SalesSpuId,
-                          SalesSpuCode = salesSpu == null ? null : salesSpu.Code,
-                          SalesSpuName = salesSpu == null ? null : salesSpu.Name,
-                          KeyAttributes = salesSku.KeyAttributes,
-                          OtherAttributes = salesSku.OtherAttributes,
-                          SpuAttributes = salesSpu == null ? null : salesSpu.Attributes,
-                      }).ToListAsync(cancellationToken);
+        return await _context.SalesSkuView
+            .Where(x => salesSpuIds.Contains(x.SalesSku.SalesSpuId))
+            .ProjectToType<SkuRangeDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -189,18 +131,20 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SkuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<SkuDto> queryable = await BuildDtoQueryableAsync(null, cancellationToken);
-
-        return await queryable.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        return await _context.SkuView
+            .Where(x => x.Sku.Id == id)
+            .ProjectToType<SkuDto>()
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<List<SkuDto>> GetListBySpuIdAsync(long spuId, CancellationToken cancellationToken = default)
     {
-        IQueryable<SkuDto> queryable = await BuildDtoQueryableAsync(null, cancellationToken);
-
         // 与 Java 一致: 无排序
-        return await queryable.Where(x => x.SpuId == spuId).ToListAsync(cancellationToken);
+        return await _context.SkuView
+            .Where(x => x.Sku.SpuId == spuId)
+            .ProjectToType<SkuDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -208,155 +152,40 @@ public sealed class SkuQueryService : ISkuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SkuDto> queryable = await BuildDtoQueryableAsync(query.KeyAttributes, cancellationToken);
+        IQueryable<SkuView> queryable = _context.SkuView;
 
-        if (!string.IsNullOrWhiteSpace(query.ProductType))
-        {
-            string productType = query.ProductType;
-            queryable = queryable.Where(x => x.ProductType == productType);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.Sku.ProductType == query.ProductType!);
 
-        if (query.SpuId is > 0)
-        {
-            long spuId = query.SpuId.Value;
-            queryable = queryable.Where(x => x.SpuId == spuId);
-        }
+        queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Sku.SpuId == query.SpuId.GetValueOrDefault());
 
-        if (!string.IsNullOrWhiteSpace(query.Opc))
-        {
-            string opc = query.Opc!;
-            queryable = queryable.Where(x => x.Opc != null && x.Opc.Contains(opc));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Opc), x => x.Sku.Opc != null && x.Sku.Opc.Contains(query.Opc!));
 
-        if (query.SupplierId is > 0)
+        queryable = queryable.WhereIf(query.SupplierId is > 0, x => x.Spu != null && x.Spu.SupplierId == query.SupplierId.GetValueOrDefault());
+
+        if (query.KeyAttributes is { Count: > 0 })
         {
-            long supplierId = query.SupplierId.Value;
-            queryable = queryable.Where(x => x.SupplierId == supplierId);
+            foreach (KeyValuePair<string, string?> pair in query.KeyAttributes)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+                {
+                    continue;
+                }
+
+                string path = "$." + pair.Key;
+                string value = pair.Value!;
+                queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Sku, "KeyAttributes"), path) == value);
+            }
         }
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
         List<SkuDto> items = await queryable
-            .OrderByDescending(x => x.CreationTime)
-            .ThenByDescending(x => x.Id)
+            .OrderByDescending(x => x.Sku.CreationTime)
+            .ThenByDescending(x => x.Sku.Id)
             .PageBy(query)
+            .ProjectToType<SkuDto>()
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<SkuDto>(totalCount, items);
-    }
-
-    /// <summary>
-    /// 构造 Sku 模块查询: Sku + Spu + Supplier + SpuBrand + Currency + Unit + TaxRate
-    /// </summary>
-    /// <param name="keyAttributes">关键属性过滤条件</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>SKU 传输对象查询</returns>
-    /// <remarks>
-    /// 币种/单位/税率与 Java 一致取 COALESCE(Sku 侧, Spu 侧), 因为 Sku 侧允许为空;
-    /// 采购价格按 Java 的 CASE WHEN 语义: Sku 侧有值优先, 否则回落到 Spu。
-    /// </remarks>
-    private async Task<IQueryable<SkuDto>> BuildDtoQueryableAsync(Dictionary<string, string?>? keyAttributes, CancellationToken cancellationToken)
-    {
-        IQueryable<Sku> skus = await BuildSkuQueryableAsync(keyAttributes, cancellationToken);
-        IQueryable<Spu> spus = _context.Spu;
-        IQueryable<Supplier> suppliers = _context.Supplier;
-        IQueryable<SpuBrand> brands = _context.SpuBrand;
-        IQueryable<Currency> currencies = _context.Currency;
-        IQueryable<Unit> units = _context.Unit;
-        IQueryable<TaxRate> taxRates = _context.TaxRate;
-
-        return from sku in skus
-               join spu in spus on sku.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join supplier in suppliers on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierGroup
-               from supplier in supplierGroup.DefaultIfEmpty()
-               join brand in brands on (spu == null ? (long?)null : spu.BrandId) equals (long?)brand.Id into brandGroup
-               from brand in brandGroup.DefaultIfEmpty()
-               join currency in currencies on (sku.CurrencyId ?? (spu == null ? (long?)null : spu.CurrencyId)) equals (long?)currency.Id into currencyGroup
-               from currency in currencyGroup.DefaultIfEmpty()
-               join unit in units on (sku.UnitId ?? (spu == null ? (long?)null : spu.UnitId)) equals (long?)unit.Id into unitGroup
-               from unit in unitGroup.DefaultIfEmpty()
-               join taxRate in taxRates on (sku.TaxRateId ?? (spu == null ? (long?)null : spu.TaxRateId)) equals (long?)taxRate.Id into taxRateGroup
-               from taxRate in taxRateGroup.DefaultIfEmpty()
-               select new SkuDto
-               {
-                   Id = sku.Id,
-                   ProductType = sku.ProductType,
-                   SupplierId = spu == null ? 0L : spu.SupplierId,
-                   SupplierCode = supplier == null ? string.Empty : supplier.Code,
-                   SupplierName = supplier == null ? string.Empty : supplier.Name,
-                   BrandId = spu == null ? null : spu.BrandId,
-                   BrandCode = brand == null ? null : brand.Code,
-                   BrandName = brand == null ? null : brand.Name,
-                   SpuId = sku.SpuId,
-                   SpuCode = spu == null ? string.Empty : spu.Code,
-                   SpuName = spu == null ? string.Empty : spu.Name,
-                   SpuDescription = spu == null ? null : spu.Description,
-                   Opc = sku.Opc,
-                   PurchasePrice = sku.PurchasePrice ?? (spu == null ? null : spu.PurchasePrice),
-                   CurrencyId = sku.CurrencyId ?? (spu == null ? null : spu.CurrencyId),
-                   CurrencyCode = currency == null ? null : currency.Code,
-                   CurrencyName = currency == null ? null : currency.Name,
-                   UnitId = sku.UnitId ?? (spu == null ? null : spu.UnitId),
-                   UnitCode = unit == null ? null : unit.Code,
-                   UnitName = unit == null ? null : unit.Name,
-                   TaxRateId = sku.TaxRateId ?? (spu == null ? null : spu.TaxRateId),
-                   TaxRateCode = taxRate == null ? null : taxRate.Code,
-                   TaxRateName = taxRate == null ? null : taxRate.Name,
-                   Moq = sku.Moq,
-                   Disabled = sku.Disabled,
-                   SpuAttributes = spu == null ? null : spu.Attributes,
-                   KeyAttributes = sku.KeyAttributes,
-                   OtherAttributes = sku.OtherAttributes,
-                   CreatorId = sku.CreatorId,
-                   Creator = sku.Creator,
-                   CreationTime = sku.CreationTime,
-                   LastModifierId = sku.LastModifierId,
-                   LastModifier = sku.LastModifier,
-                   LastModificationTime = sku.LastModificationTime,
-               };
-    }
-
-    /// <summary>
-    /// 构造 Sku 侧查询, 需要按关键属性过滤时走原生 SQL
-    /// </summary>
-    /// <param name="keyAttributes">关键属性过滤条件</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>Sku 查询</returns>
-    /// <remarks>
-    /// EF Core 没有 JsonValue 函数, JSON_VALUE 逐键精确匹配只能走原生 SQL,
-    /// 与 Java 侧 JSON_VALUE(s.KeyAttributes, CONCAT('$.', key)) = value 等价。
-    /// 键名先过白名单正则, 值一律参数化。
-    /// </remarks>
-    private async Task<IQueryable<Sku>> BuildSkuQueryableAsync(Dictionary<string, string?>? keyAttributes, CancellationToken cancellationToken)
-    {
-        if (keyAttributes is null || keyAttributes.Count == 0)
-        {
-            return _context.Sku;
-        }
-
-        List<string> conditions = ["IsDeleted = 0"];
-        List<object> parameters = [];
-        foreach (KeyValuePair<string, string?> pair in keyAttributes)
-        {
-            if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
-            {
-                continue;
-            }
-
-            conditions.Add("JSON_VALUE(KeyAttributes, '$." + pair.Key + "') = {" + parameters.Count + "}");
-            parameters.Add(pair.Value!);
-        }
-
-        if (parameters.Count == 0)
-        {
-            return _context.Sku;
-        }
-
-        string sql = "SELECT * FROM Sku WHERE " + string.Join(" AND ", conditions);
-        MXERPReadOnlyDbContext dbContext = _context;
-        cancellationToken.ThrowIfCancellationRequested();
-
-        return dbContext.Set<Sku>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();
     }
 }

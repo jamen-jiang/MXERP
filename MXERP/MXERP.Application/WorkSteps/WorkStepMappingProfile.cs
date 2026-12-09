@@ -1,11 +1,12 @@
 using Mapster;
+using MXERP.Application.Views;
 using MXERP.Application.WorkSteps.Queries;
 using Snow.ObjectMapping;
 
 namespace MXERP.Application.WorkSteps;
 
 /// <summary>
-/// 工作步骤查询映射: 把「工作步骤左连接部门 + 自连接上一个/下一个步骤」的中间形状摊平成 <see cref="WorkStepDto"/>
+/// 工作步骤查询映射: 把「工作步骤左连接部门 + 自连接上一个/下一个步骤」的视图摊平成 <see cref="WorkStepDto"/>
 /// <para>部门缺失时部门代码/名称为空串(与 Java 侧 Mapper 的 IFNULL 语义一致); 上一个/下一个步骤缺失时为 null。</para>
 /// </summary>
 public sealed class WorkStepMappingProfile : IRegister
@@ -13,12 +14,12 @@ public sealed class WorkStepMappingProfile : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<WorkStepJoinShape, WorkStepDto>()
+        config.ForType<WorkStepView, WorkStepDto>()
             .Map(dest => dest.Id, src => src.WorkStep.Id)
             .Map(dest => dest.Sequence, src => src.WorkStep.Sequence)
             .Map(dest => dest.DepartmentId, src => src.WorkStep.DepartmentId)
-            .Map(dest => dest.DepartmentCode, src => src.Department == null ? string.Empty : src.Department.Code)
-            .Map(dest => dest.DepartmentName, src => src.Department == null ? string.Empty : src.Department.Name)
+            .Map(dest => dest.DepartmentCode, src => src.DepartmentView == null ? string.Empty : src.DepartmentView.Department.Code)
+            .Map(dest => dest.DepartmentName, src => src.DepartmentView == null ? string.Empty : src.DepartmentView.Department.Name)
             .Map(dest => dest.Code, src => src.WorkStep.Code)
             .Map(dest => dest.Name, src => src.WorkStep.Name)
             .Map(dest => dest.IsMust, src => src.WorkStep.IsMust)

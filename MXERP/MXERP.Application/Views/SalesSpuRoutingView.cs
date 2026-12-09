@@ -1,0 +1,13 @@
+using MXERP.Domain.Routings;
+using MXERP.Domain.SalesSpus;
+using MXERP.Domain.Spus;
+
+namespace MXERP.Application.Views
+{
+    public class SalesSpuRoutingView
+    {
+        public SalesSpuRouting SalesSpuRouting { get; set; } = default!;
+        public Spu? Spu { get; set; }
+        public Routing? Routing { get; set; }
+    }
+}

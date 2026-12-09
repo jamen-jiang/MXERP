@@ -9,7 +9,6 @@ using MXERP.Domain.OrderEvents;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using CurrencyEntity = MXERP.Domain.Currencies.Currency;
 using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.OrderEvents;
@@ -20,7 +19,7 @@ namespace MXERP.Infrastructure.OrderEvents;
 /// C# 侧先取主表(分页/单条), 再按外键批量回填三层集合, 避免 N+1。</para>
 /// <para>Java XML 里每处 AND IsDeleted = 0 由 Snow 的全局软删过滤器负责, 这里不重复。</para>
 /// <para>部门用 DepartmentJoinShape + DepartmentMappingProfile 摊平(与 DepartmentQueryService 同一套映射),
-/// 公司用 CompanyJoinShape + CompanyMappingProfile 摊平(与 CompanyQueryService 同一套映射)。</para>
+/// 公司直接用 <c>MXERPReadOnlyDbContext.CompanyView</c> + CompanyMappingProfile 摊平(与 CompanyQueryService 同一套映射)。</para>
 /// </summary>
 [ScopedService]
 public class OrderEventQueryService : IOrderEventQueryService
@@ -38,18 +37,17 @@ public class OrderEventQueryService : IOrderEventQueryService
     /// <inheritdoc />
     public async Task<OrderEventDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<OrderEvent> orderEvents = _context.OrderEvent;
+        OrderEventDto? dto = await _context.OrderEvent
 
-        OrderEvent? model = await orderEvents
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            .Where(x => x.Id == id)
+            .ProjectToType<OrderEventDto>()
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (model is null)
+        if (dto is null)
         {
             return null;
         }
 
-        OrderEventDto dto = MapBasic(model);
         await FillCollectionsAsync([dto], cancellationToken);
         return dto;
     }
@@ -64,43 +62,17 @@ public class OrderEventQueryService : IOrderEventQueryService
         // 与 Java 侧 getPage 一致: 无过滤条件, ORDER BY e.CreatedOn DESC
         int totalCount = await orderEvents.CountAsync(cancellationToken);
 
-        List<OrderEvent> models = await orderEvents
-            .AsNoTracking()
+        List<OrderEventDto> items = await orderEvents
+
             .OrderByDescending(x => x.CreationTime)
             .ThenByDescending(x => x.Id)
             .PageBy(query)
+            .ProjectToType<OrderEventDto>()
             .ToListAsync(cancellationToken);
 
-        List<OrderEventDto> items = models.Select(MapBasic).ToList();
         await FillCollectionsAsync(items, cancellationToken);
 
         return new PagedResultDto<OrderEventDto>(totalCount, items);
-    }
-
-    /// <summary>
-    /// 主表实体摊平成响应(审计字段一并带出)
-    /// </summary>
-    /// <param name="model">订单事件实体</param>
-    /// <returns>订单事件响应</returns>
-    private static OrderEventDto MapBasic(OrderEvent model)
-    {
-        return new OrderEventDto
-        {
-            Id = model.Id,
-            OrderType = model.OrderType,
-            OrderStatus = model.OrderStatus,
-            To = model.To,
-            Cc = model.Cc,
-            Subject = model.Subject,
-            Template = model.Template,
-            Remark = model.Remark,
-            CreatorId = model.CreatorId,
-            Creator = model.Creator,
-            CreationTime = model.CreationTime,
-            LastModifierId = model.LastModifierId,
-            LastModifier = model.LastModifier,
-            LastModificationTime = model.LastModificationTime,
-        };
     }
 
     /// <summary>
@@ -132,7 +104,7 @@ public class OrderEventQueryService : IOrderEventQueryService
         IQueryable<OrderEventDepartment> orderEventDepartments = _context.OrderEventDepartment;
 
         List<OrderEventDepartment> relations = await orderEventDepartments
-            .AsNoTracking()
+
             .Where(x => x.OrderEventId != null && orderEventIds.Contains(x.OrderEventId!.Value))
             .ToListAsync(cancellationToken);
 
@@ -176,7 +148,7 @@ public class OrderEventQueryService : IOrderEventQueryService
         IQueryable<OrderEventItem> orderEventItems = _context.OrderEventItem;
 
         List<OrderEventItem> items = await orderEventItems
-            .AsNoTracking()
+
             .Where(x => x.OrderEventId != null && orderEventIds.Contains(x.OrderEventId!.Value))
             .OrderBy(x => x.Id)
             .ToListAsync(cancellationToken);
@@ -191,7 +163,7 @@ public class OrderEventQueryService : IOrderEventQueryService
         IQueryable<OrderEventItemCompany> orderEventItemCompanies = _context.OrderEventItemCompany;
 
         List<OrderEventItemCompany> itemCompanies = await orderEventItemCompanies
-            .AsNoTracking()
+
             .Where(x => x.OrderEventItemId != null && itemIds.Contains(x.OrderEventItemId!.Value))
             .ToListAsync(cancellationToken);
 
@@ -199,18 +171,15 @@ public class OrderEventQueryService : IOrderEventQueryService
 
         ILookup<long, long> companyLookup = itemCompanies.ToLookup(x => x.OrderEventItemId!.Value, x => x.CompanyId);
 
-        List<OrderEventItemDto> itemDtos = items.Select(x => new OrderEventItemDto
+        List<OrderEventItemDto> itemDtos = items.Adapt<List<OrderEventItemDto>>();
+
+        foreach (OrderEventItemDto item in itemDtos)
         {
-            Id = x.Id,
-            OrderEventId = x.OrderEventId ?? 0L,
-            To = x.To,
-            Cc = x.Cc,
-            Remark = x.Remark,
-            Companies = companyLookup[x.Id]
+            item.Companies = companyLookup[item.Id]
                 .Where(companyMap.ContainsKey)
                 .Select(y => companyMap[y])
-                .ToList(),
-        }).ToList();
+                .ToList();
+        }
 
         ILookup<long, OrderEventItemDto> itemLookup = itemDtos.ToLookup(x => x.OrderEventId);
 
@@ -235,10 +204,7 @@ public class OrderEventQueryService : IOrderEventQueryService
 
         List<long> companyIds = itemCompanies.Select(x => x.CompanyId).Distinct().ToList();
 
-        IQueryable<Company> companies = _context.Company;
-        IQueryable<CurrencyEntity> currencies = _context.Currency;
-
-        List<CompanyDto> companyDtos = await BuildCompanyQuery(companies, currencies)
+        List<CompanyDto> companyDtos = await _context.CompanyView
             .Where(x => companyIds.Contains(x.Company.Id))
             .OrderByDescending(x => x.Company.CreationTime)
             .ThenByDescending(x => x.Company.Id)
@@ -269,21 +235,4 @@ public class OrderEventQueryService : IOrderEventQueryService
                };
     }
 
-    /// <summary>
-    /// 组装「公司左连接币种」的中间投影(与 CompanyQueryService 同一套形状)
-    /// </summary>
-    /// <param name="companies">公司查询</param>
-    /// <param name="currencies">币种查询</param>
-    /// <returns>带币种实体的中间形状</returns>
-    private static IQueryable<CompanyJoinShape> BuildCompanyQuery(IQueryable<Company> companies, IQueryable<CurrencyEntity> currencies)
-    {
-        return from company in companies
-               join currency in currencies on company.CurrencyId equals currency.Id into currencyJoin
-               from currency in currencyJoin.DefaultIfEmpty()
-               select new CompanyJoinShape
-               {
-                   Company = company,
-                   Currency = currency,
-               };
-    }
 }

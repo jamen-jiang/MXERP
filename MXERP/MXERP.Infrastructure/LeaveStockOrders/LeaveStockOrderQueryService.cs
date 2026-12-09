@@ -2,6 +2,7 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.Common.Contracts;
+using MXERP.Application.Views;
 using MXERP.Application.LeaveStockOrders.Queries;
 using MXERP.Application.Stores.Queries;
 using MXERP.Domain.Common.Enums;
@@ -34,19 +35,14 @@ namespace MXERP.Infrastructure.LeaveStockOrders;
 public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
-    private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="auditLogQueryService">审计日志查询服务</param>
     /// <param name="context">只读数据库上下文</param>
-    public LeaveStockOrderQueryService(
-        MXERPReadOnlyDbContext context,
-        IAuditLogQueryService auditLogQueryService)
+    public LeaveStockOrderQueryService(MXERPReadOnlyDbContext context)
     {
         _context = context;
-        _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
@@ -57,18 +53,18 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return null;
         }
 
-        IQueryable<LeaveStockOrder> queryable = _context.LeaveStockOrder;
+        IQueryable<LeaveStockOrderView> queryable = _context.LeaveStockOrderView;
         if (id is not null && !string.IsNullOrWhiteSpace(number))
         {
-            queryable = queryable.Where(x => x.Id == id.Value || x.Number == number);
+            queryable = queryable.Where(x => x.LeaveStockOrder.Id == id.Value || x.LeaveStockOrder.Number == number);
         }
         else if (id is not null)
         {
-            queryable = queryable.Where(x => x.Id == id.Value);
+            queryable = queryable.Where(x => x.LeaveStockOrder.Id == id.Value);
         }
         else
         {
-            queryable = queryable.Where(x => x.Number == number);
+            queryable = queryable.Where(x => x.LeaveStockOrder.Number == number);
         }
 
         LeaveStockOrderDto? dto = await queryable.ProjectToType<LeaveStockOrderDto>().FirstOrDefaultAsync(cancellationToken);
@@ -77,7 +73,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return null;
         }
 
-        await FillDetailsAsync([dto], cancellationToken);
+        await FillRelationNumbersAsync([dto], cancellationToken);
 
         return dto;
     }
@@ -91,13 +87,13 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return [];
         }
 
-        List<LeaveStockOrderDto> list = await _context.LeaveStockOrder
-            .Where(x => idList.Contains(x.Id))
-            .OrderByDescending(x => x.CreationTime)
+        List<LeaveStockOrderDto> list = await _context.LeaveStockOrderView
+            .Where(x => idList.Contains(x.LeaveStockOrder.Id))
+            .OrderByDescending(x => x.LeaveStockOrder.CreationTime)
             .ProjectToType<LeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
 
-        await FillDetailsAsync(list, cancellationToken);
+        await FillRelationNumbersAsync(list, cancellationToken);
 
         return list;
     }
@@ -105,9 +101,11 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<List<LeaveStockOrderItemDto>> GetItemListAsync(long leaveStockOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockOrderItemJoinShape> queryable = await BuildItemQueryAsync([leaveStockOrderId]);
-
-        return await queryable.ProjectToType<LeaveStockOrderItemDto>().ToListAsync(cancellationToken);
+        return await _context.LeaveStockOrderItemView
+            .Where(x => x.LeaveStockOrderItem.LeaveStockOrderId == leaveStockOrderId)
+            .OrderBy(x => x.LeaveStockOrderItem.Id)
+            .ProjectToType<LeaveStockOrderItemDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -206,72 +204,36 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<LeaveStockOrderDto>> GetPageAsync(GetPageLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockOrder> queryable = _context.LeaveStockOrder;
-        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
-        IQueryable<LeaveStockOrderRelation> relationQueryable = _context.LeaveStockOrderRelation;
+        IQueryable<LeaveStockOrderView> queryable = _context.LeaveStockOrderView;
 
         queryable = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.RelationType == query.RelationType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
-            .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart)
-            .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd)
-            .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
-            .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.Creator.Contains(query.CreatedByName!));
+            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.LeaveStockOrder.ProductType == query.ProductType)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.LeaveStockOrder.Number.Contains(query.Number!))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.LeaveStockOrder.RelationType == query.RelationType)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.LeaveStockOrder.BusinessType == query.BusinessType)
+            .WhereIf(query.CreatedOnStart is not null, x => x.LeaveStockOrder.CreationTime >= query.CreatedOnStart)
+            .WhereIf(query.CreatedOnEnd is not null, x => x.LeaveStockOrder.CreationTime <= query.CreatedOnEnd)
+            .WhereIf(query.FinishedTimeStart is not null, x => x.LeaveStockOrder.FinishedTime >= query.FinishedTimeStart)
+            .WhereIf(query.FinishedTimeEnd is not null, x => x.LeaveStockOrder.FinishedTime <= query.FinishedTimeEnd)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.LeaveStockOrder.Creator.Contains(query.CreatedByName!));
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
         queryable = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.Status == query.Status)
-            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.Status != nameof(LeaveStockOrderStatusEnum.Canceled));
-
-        // 关联号: 出库单项 -> 出库单关联 存在匹配
-        if (!string.IsNullOrWhiteSpace(query.RelationNumber))
-        {
-            IQueryable<long?> matchedItemIds =
-                from relation in relationQueryable
-                where relation.RelationNumber.Contains(query.RelationNumber!)
-                select relation.LeaveStockOrderItemId;
-
-            IQueryable<long?> matchedOrderIds =
-                from item in itemQueryable
-                where matchedItemIds.Contains(item.Id)
-                select item.LeaveStockOrderId;
-
-            queryable = queryable.Where(x => matchedOrderIds.Contains(x.Id));
-        }
-
-        // 产品 / 仓库: 出库单项存在匹配
-        if (query.SpuId is not null)
-        {
-            IQueryable<long?> matchedOrderIds =
-                from item in itemQueryable
-                where item.SpuId == query.SpuId.Value
-                select item.LeaveStockOrderId;
-
-            queryable = queryable.Where(x => matchedOrderIds.Contains(x.Id));
-        }
-
-        if (query.WarehouseId is not null)
-        {
-            IQueryable<long?> matchedOrderIds =
-                from item in itemQueryable
-                where item.WarehouseId == query.WarehouseId.Value
-                select item.LeaveStockOrderId;
-
-            queryable = queryable.Where(x => matchedOrderIds.Contains(x.Id));
-        }
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.LeaveStockOrder.Status == query.Status)
+            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.LeaveStockOrder.Status != nameof(LeaveStockOrderStatusEnum.Canceled))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationNumber), x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.LeaveStockOrderRelations.Any(relation => relation.RelationNumber.Contains(query.RelationNumber!))))
+            .WhereIf(query.SpuId is not null, x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.SpuId == query.SpuId.GetValueOrDefault()))
+            .WhereIf(query.WarehouseId is not null, x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.WarehouseId == query.WarehouseId.GetValueOrDefault()));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
         List<LeaveStockOrderDto> list = await queryable
-            .OrderByDescending(x => x.CreationTime)
+            .OrderByDescending(x => x.LeaveStockOrder.CreationTime)
             .PageBy(query)
             .ProjectToType<LeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
 
-        await FillDetailsAsync(list, cancellationToken);
+        await FillRelationNumbersAsync(list, cancellationToken);
 
         return new PagedResultDto<LeaveStockOrderDto>(totalCount, list);
     }
@@ -312,11 +274,11 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     }
 
     /// <summary>
-    /// 回填出库单的明细: 产品列表、关联号、审计日志
+    /// 回填出库单的关联号
     /// </summary>
     /// <param name="list">出库单列表</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillDetailsAsync(List<LeaveStockOrderDto> list, CancellationToken cancellationToken)
+    private async Task FillRelationNumbersAsync(List<LeaveStockOrderDto> list, CancellationToken cancellationToken)
     {
         if (list.Count == 0)
         {
@@ -324,30 +286,12 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-
-        IQueryable<LeaveStockOrderItemJoinShape> itemQueryable = await BuildItemQueryAsync(ids);
-
-        ILookup<long, LeaveStockOrderItemDto> itemLookup = (await itemQueryable
-            .ProjectToType<LeaveStockOrderItemDto>()
-            .ToListAsync(cancellationToken))
-            .ToLookup(x => x.LeaveStockOrderId);
-
         ILookup<long, string> relationNumberLookup = await BuildRelationNumberLookupAsync(ids, cancellationToken);
 
         foreach (LeaveStockOrderDto dto in list)
         {
-            List<LeaveStockOrderItemDto> skuInfos = itemLookup[dto.Id].ToList();
-            dto.SkuInfos = skuInfos;
-
-            dto.SkuItems = string.Join(" , ", skuInfos
-                .Where(x => x.SpuCode is not null && x.WarehouseCode is not null)
-                .Select(x => new { x.SpuId, x.WarehouseId, x.SpuCode, x.WarehouseCode })
-                .Distinct()
-                .Select(x => x.SpuCode + "|" + x.WarehouseCode));
-
-            dto.RelationNumber = string.Join(" , ", relationNumberLookup[dto.Id]);
-
-            dto.AuditLogs = await _auditLogQueryService.GetListByAggregateAsync(nameof(LeaveStockOrder), dto.Id, cancellationToken);
+            List<string> numbers = relationNumberLookup[dto.Id].ToList();
+            dto.RelationNumber = numbers.Count == 0 ? null : string.Join(" , ", numbers);
         }
     }
 
@@ -377,37 +321,6 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         return rows
             .DistinctBy(x => (x.LeaveStockOrderId, x.RelationNumber))
             .ToLookup(x => x.LeaveStockOrderId, x => x.RelationNumber);
-    }
-
-    /// <summary>
-    /// 构建出库单项查询(左连接产品/供应商/仓库)
-    /// </summary>
-    /// <param name="leaveStockOrderIds">出库单Id列表</param>
-    /// <returns>出库单项查询</returns>
-    private async Task<IQueryable<LeaveStockOrderItemJoinShape>> BuildItemQueryAsync(List<long> leaveStockOrderIds)
-    {
-        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<Supplier> supplierQueryable = _context.Supplier;
-        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
-
-        return
-            from item in itemQueryable
-            where item.LeaveStockOrderId != null && leaveStockOrderIds.Contains(item.LeaveStockOrderId.Value)
-            join spu in spuQueryable on item.SpuId equals spu.Id into spuJoin
-            from spu in spuJoin.DefaultIfEmpty()
-            join supplier in supplierQueryable on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierJoin
-            from supplier in supplierJoin.DefaultIfEmpty()
-            join warehouse in warehouseQueryable on item.WarehouseId equals warehouse.Id into warehouseJoin
-            from warehouse in warehouseJoin.DefaultIfEmpty()
-            orderby item.Id
-            select new LeaveStockOrderItemJoinShape
-            {
-                Item = item,
-                Spu = spu,
-                Supplier = supplier,
-                Warehouse = warehouse,
-            };
     }
 
     /// <summary>

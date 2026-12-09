@@ -3,7 +3,7 @@ using MXERP.Application.Routings.Queries;
 using MXERP.Domain.Routings;
 using Snow.ObjectMapping;
 
-namespace MXERP.Infrastructure.Routings;
+namespace MXERP.Application.Routings;
 
 /// <summary>
 /// 工艺路线查询映射

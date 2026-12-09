@@ -191,30 +191,19 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             filtered = filtered.Where(x => reasonMatched.Contains(x.Order.Id));
         }
 
-        if (query.NoInputWorkStepId is not null)
-        {
-            long workStepId = query.NoInputWorkStepId.Value;
-            filtered = filtered.Where(x => !trackingQueryable.Any(t => t.RetailOrderId == x.Order.Id && t.WorkStepId == workStepId));
-        }
+        filtered = filtered.WhereIf(query.NoInputWorkStepId is not null, x => !trackingQueryable.Any(t => t.RetailOrderId == x.Order.Id && t.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()));
 
-        if (query.InputWorkStepId is not null)
-        {
-            long workStepId = query.InputWorkStepId.Value;
-            filtered = filtered.Where(x => trackingQueryable.Any(t => t.RetailOrderId == x.Order.Id && t.WorkStepId == workStepId));
-        }
+        filtered = filtered.WhereIf(query.InputWorkStepId is not null, x => trackingQueryable.Any(t => t.RetailOrderId == x.Order.Id && t.WorkStepId == query.InputWorkStepId.GetValueOrDefault()));
 
-        if (query.IsBilling is not null)
-        {
-            IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
-            string relationType = nameof(BusinessOrderTypeEnum.RetailOrder);
-            filtered = query.IsBilling.Value
-                ? filtered.Where(x => batchQueryable.Any(b => b.RelationId == x.Order.Id
-                    && b.RelationType == relationType
-                    && b.Status == nameof(LeaveStockBatchStatusEnum.BillIssued)))
-                : filtered.Where(x => batchQueryable.Any(b => b.RelationId == x.Order.Id
-                    && b.RelationType == relationType
-                    && (b.Status == nameof(LeaveStockBatchStatusEnum.Pending) || b.Status == nameof(LeaveStockBatchStatusEnum.Finished))));
-        }
+        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
+        string relationType = nameof(BusinessOrderTypeEnum.RetailOrder);
+        filtered = filtered
+            .WhereIf(query.IsBilling == true, x => batchQueryable.Any(b => b.RelationId == x.Order.Id
+                && b.RelationType == relationType
+                && b.Status == nameof(LeaveStockBatchStatusEnum.BillIssued)))
+            .WhereIf(query.IsBilling == false, x => batchQueryable.Any(b => b.RelationId == x.Order.Id
+                && b.RelationType == relationType
+                && (b.Status == nameof(LeaveStockBatchStatusEnum.Pending) || b.Status == nameof(LeaveStockBatchStatusEnum.Finished))));
 
         int totalCount = await filtered.CountAsync(cancellationToken);
         List<RetailOrderRow> rows = await filtered

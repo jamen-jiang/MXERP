@@ -10,6 +10,6 @@ namespace MXERP.Application.Views
         /// <summary>
         /// 工序
         /// </summary>
-        public WorkStep WorkStep { get; set; } = default!;
+        public WorkStep? WorkStep { get; set; }
     }
 }

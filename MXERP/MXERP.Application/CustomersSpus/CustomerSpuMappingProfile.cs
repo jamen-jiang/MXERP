@@ -1,19 +1,21 @@
 using Mapster;
 using MXERP.Application.CustomersSpus.Queries;
+using MXERP.Application.Views;
 using Snow.ObjectMapping;
 
-namespace MXERP.Infrastructure.CustomersSpus;
+namespace MXERP.Application.CustomersSpus;
 
 /// <summary>
-/// 客人产品查询映射: 把「客人产品左连接销售产品/公司/品牌」的中间形状摊平成 <see cref="CustomerSpuDto"/>
-/// <para>左连接缺失时按 Java 侧投影到 String 的默认值取空串; AttachmentIds 由查询服务回填。</para>
+/// 客人产品查询映射: 把 <see cref="CustomerSpuView"/> 摊平成 <see cref="CustomerSpuDto"/>
+/// <para>对应 Java 侧 CustomerSpuQueryMapper.xml 的列投影; 左连接缺失时按 Java 侧投影到 String 的默认值取空串。</para>
+/// <para>AttachmentIds 由视图内的相关子查询直接带出。</para>
 /// </summary>
 public sealed class CustomerSpuMappingProfile : IRegister
 {
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<CustomerSpuJoinShape, CustomerSpuDto>()
+        config.ForType<CustomerSpuView, CustomerSpuDto>()
             .Map(dest => dest.Id, src => src.CustomerSpu.Id)
             .Map(dest => dest.ProductType, src => src.CustomerSpu.ProductType)
             .Map(dest => dest.Code, src => src.CustomerSpu.Code)
@@ -28,7 +30,7 @@ public sealed class CustomerSpuMappingProfile : IRegister
             .Map(dest => dest.BrandId, src => src.CustomerSpu.BrandId)
             .Map(dest => dest.BrandCode, src => src.Brand == null ? null : src.Brand.Code)
             .Map(dest => dest.BrandName, src => src.Brand == null ? null : src.Brand.Name)
-            .Map(dest => dest.AttachmentIds, src => (List<long>?)null)
+            .Map(dest => dest.AttachmentIds, src => src.AttachmentIds == null ? null : src.AttachmentIds.ToList())
             .Map(dest => dest.CreatorId, src => src.CustomerSpu.CreatorId)
             .Map(dest => dest.Creator, src => src.CustomerSpu.Creator)
             .Map(dest => dest.CreationTime, src => src.CustomerSpu.CreationTime)

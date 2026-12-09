@@ -35,7 +35,7 @@ public class JobQueryService : IJobQueryService
     public async Task<JobDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
         IQueryable<Job> jobs = _context.Job;
-        JobDto? dto = await jobs.AsNoTracking()
+        JobDto? dto = await jobs
             .Where(x => x.Id == id)
             .Select(x => new JobDto
             {
@@ -69,7 +69,7 @@ public class JobQueryService : IJobQueryService
         ArgumentNullException.ThrowIfNull(query);
 
         IQueryable<Job> jobs = _context.Job;
-        jobs = jobs.AsNoTracking()
+        jobs = jobs
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 
         long totalCount = await jobs.LongCountAsync(cancellationToken);

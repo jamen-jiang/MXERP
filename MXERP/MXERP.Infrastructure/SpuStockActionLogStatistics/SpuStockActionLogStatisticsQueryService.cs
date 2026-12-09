@@ -247,10 +247,10 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         CancellationToken cancellationToken)
     {
         MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<SpuStockView> stockQueryable = dbContext.Set<SpuStockView>().AsNoTracking();
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>().AsNoTracking();
-        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>().AsNoTracking();
-        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>().AsNoTracking();
+        IQueryable<SpuStockView> stockQueryable = dbContext.Set<SpuStockView>();
+        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
+        IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>();
+        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>();
 
         return await (
             from stock in stockQueryable
@@ -367,7 +367,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
 
         DateTime target = date.Value;
         MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
+        IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>();
 
         var rows = await (
             from a in logs
@@ -415,8 +415,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         long? warehouseId = query.WarehouseId;
 
         MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>().AsNoTracking();
-        IQueryable<Company> companies = DbContext.Set<Company>().AsNoTracking();
+        IQueryable<SpuStockActionLogView> logs = dbContext.Set<SpuStockActionLogView>();
+        IQueryable<Company> companies = DbContext.Set<Company>();
 
         var rows = await (
             from a in logs
@@ -465,10 +465,10 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         DateTime start = createdOnStart.Value;
         DateTime end = createdOnEnd.Value;
         MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>().AsNoTracking();
-        IQueryable<Company> companies = DbContext.Set<Company>().AsNoTracking();
-        IQueryable<Spu> spus = DbContext.Set<Spu>().AsNoTracking();
-        IQueryable<Warehouse> warehouses = DbContext.Set<Warehouse>().AsNoTracking();
+        IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>();
+        IQueryable<Company> companies = DbContext.Set<Company>();
+        IQueryable<Spu> spus = DbContext.Set<Spu>();
+        IQueryable<Warehouse> warehouses = DbContext.Set<Warehouse>();
 
         IQueryable<LogSkuProjection> baseQuery =
             from a in logs
@@ -560,7 +560,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
 
         DateTime target = date.Value;
         MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>().AsNoTracking();
+        IQueryable<StockActionLogView> logs = dbContext.Set<StockActionLogView>();
 
         var rows = await (
             from a in logs
@@ -594,12 +594,12 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         CancellationToken cancellationToken)
     {
         MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<Sku> skus = DbContext.Set<Sku>().AsNoTracking();
-        IQueryable<Spu> spus = DbContext.Set<Spu>().AsNoTracking();
-        IQueryable<Supplier> suppliers = DbContext.Set<Supplier>().AsNoTracking();
-        IQueryable<Warehouse> warehouses = DbContext.Set<Warehouse>().AsNoTracking();
-        IQueryable<SpuStockView> spuStocks = dbContext.Set<SpuStockView>().AsNoTracking();
-        IQueryable<Stock> stocks = DbContext.Set<Stock>().AsNoTracking();
+        IQueryable<Sku> skus = DbContext.Set<Sku>();
+        IQueryable<Spu> spus = DbContext.Set<Spu>();
+        IQueryable<Supplier> suppliers = DbContext.Set<Supplier>();
+        IQueryable<Warehouse> warehouses = DbContext.Set<Warehouse>();
+        IQueryable<SpuStockView> spuStocks = dbContext.Set<SpuStockView>();
+        IQueryable<Stock> stocks = DbContext.Set<Stock>();
 
         var rows = await (
             from sku in skus
@@ -649,7 +649,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<long> skuIds = [.. rows.Select(x => x.SkuId).Distinct()];
         Dictionary<long, SortedDictionary<string, object?>?> attributes = skuIds.Count == 0
             ? []
-            : await DbContext.Set<Sku>().AsNoTracking()
+            : await DbContext.Set<Sku>()
                 .Where(x => skuIds.Contains(x.Id))
                 .Select(x => new { x.Id, x.KeyAttributes })
                 .ToDictionaryAsync(x => x.Id, x => x.KeyAttributes, cancellationToken);
@@ -779,7 +779,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     {
         MXERPReadOnlyDbContext dbContext = DbContext;
         Dictionary? dictionary = await dbContext.Dictionary
-            .AsNoTracking()
+
             .FirstOrDefaultAsync(x => x.Category == category, cancellationToken);
 
         if (dictionary is null)
@@ -788,7 +788,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         }
 
         List<DictionaryItem> items = await dbContext.DictionaryItem
-            .AsNoTracking()
+
             .Where(x => x.DictionaryId == dictionary.Id)
             .OrderBy(x => x.Sort)
             .ThenBy(x => x.Id)

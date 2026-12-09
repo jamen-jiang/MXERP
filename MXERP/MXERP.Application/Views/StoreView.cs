@@ -1,9 +1,21 @@
+using MXERP.Domain.Companies;
+using MXERP.Domain.Stores;
+
 namespace MXERP.Application.Views
 {
+    /// <summary>
+    /// 门店视图: 门店 + 公司
+    /// </summary>
     public class StoreView
     {
+        /// <summary>
+        /// 门店
+        /// </summary>
         public Store Store { get; set; } = default!;
-        public Company Company { get; set; } = default!;
-        public IEnumerable<StoreContactView> StoreContactViews { get; set; } = [];
+
+        /// <summary>
+        /// 公司
+        /// </summary>
+        public Company? Company { get; set; }
     }
 }

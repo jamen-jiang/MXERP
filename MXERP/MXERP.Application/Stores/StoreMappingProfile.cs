@@ -1,11 +1,12 @@
 using Mapster;
 using MXERP.Application.Stores.Queries;
+using MXERP.Application.Views;
 using Snow.ObjectMapping;
 
 namespace MXERP.Application.Stores;
 
 /// <summary>
-/// 门店查询映射: 把「门店左连接公司」与「联系人左连接公司」的中间形状摊平成 <see cref="StoreDto"/> / <see cref="StoreContactDto"/>
+/// 门店查询映射: 把门店视图与联系人视图摊平成 <see cref="StoreDto"/> / <see cref="StoreContactDto"/>
 /// <para>公司缺失时 CompanyCode/CompanyName 为空串, 与 Java 侧 StoreQueryMapper.xml 一致。</para>
 /// </summary>
 public sealed class StoreMappingProfile : IRegister
@@ -13,7 +14,7 @@ public sealed class StoreMappingProfile : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<StoreJoinShape, StoreDto>()
+        config.ForType<StoreView, StoreDto>()
             .Map(dest => dest.Id, src => src.Store.Id)
             .Map(dest => dest.CompanyId, src => src.Store.CompanyId)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
@@ -41,17 +42,18 @@ public sealed class StoreMappingProfile : IRegister
             .Map(dest => dest.CreationTime, src => src.Store.CreationTime)
             .Map(dest => dest.LastModifierId, src => src.Store.LastModifierId)
             .Map(dest => dest.LastModifier, src => src.Store.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.Store.LastModificationTime);
+            .Map(dest => dest.LastModificationTime, src => src.Store.LastModificationTime)
+            .Ignore(dest => dest.StoreContacts);
 
-        config.ForType<StoreContactJoinShape, StoreContactDto>()
-            .Map(dest => dest.Id, src => src.Contact.Id)
-            .Map(dest => dest.StoreId, src => src.Contact.StoreId)
-            .Map(dest => dest.Name, src => src.Contact.Name)
-            .Map(dest => dest.CompanyId, src => src.Contact.CompanyId)
+        config.ForType<StoreContactView, StoreContactDto>()
+            .Map(dest => dest.Id, src => src.StoreContact.Id)
+            .Map(dest => dest.StoreId, src => src.StoreContact.StoreId)
+            .Map(dest => dest.Name, src => src.StoreContact.Name)
+            .Map(dest => dest.CompanyId, src => src.StoreContact.CompanyId)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
             .Map(dest => dest.CompanyName, src => src.Company == null ? string.Empty : src.Company.Name)
-            .Map(dest => dest.Telephone, src => src.Contact.Telephone)
-            .Map(dest => dest.Area, src => src.Contact.Area)
-            .Map(dest => dest.Address, src => src.Contact.Address);
+            .Map(dest => dest.Telephone, src => src.StoreContact.Telephone)
+            .Map(dest => dest.Area, src => src.StoreContact.Area)
+            .Map(dest => dest.Address, src => src.StoreContact.Address);
     }
 }

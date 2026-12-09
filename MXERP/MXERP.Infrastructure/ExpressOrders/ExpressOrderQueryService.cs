@@ -35,7 +35,6 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     {
         ExpressOrder? model = await _context.ExpressOrder
             .Include(x => x.ExpressOrderItems)
-            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         return model is null ? null : MapDetail(model);
@@ -46,7 +45,6 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
     {
         ExpressOrder? model = await _context.ExpressOrder
             .Include(x => x.ExpressOrderItems)
-            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
 
         return model is null ? null : MapDetail(model);

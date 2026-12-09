@@ -41,61 +41,18 @@ public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQu
         GetPageEndProductRequisitionsQuery query,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<EndProductRequisition> queryable = _context.EndProductRequisition;
-
-        if (!string.IsNullOrWhiteSpace(query.Number))
-        {
-            queryable = queryable.Where(x => x.Number.Contains(query.Number));
-        }
-
-        if (query.CustomerId is > 0)
-        {
-            queryable = queryable.Where(x => x.CustomerId == query.CustomerId.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Applicant))
-        {
-            queryable = queryable.Where(x => x.Applicant.Contains(query.Applicant));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.ApplicationDepartment))
-        {
-            queryable = queryable.Where(x => x.ApplicationDepartment.Contains(query.ApplicationDepartment));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.StorageRegion))
-        {
-            queryable = queryable.Where(x => x.StorageRegion.Contains(query.StorageRegion));
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Status))
-        {
-            queryable = queryable.Where(x => x.Status == query.Status);
-        }
-        else
-        {
-            queryable = queryable.Where(x => x.Status != nameof(EndProductRequisitionStatusEnum.Canceled));
-        }
-
-        if (query.RequestDeliveryDateStart is not null)
-        {
-            queryable = queryable.Where(x => x.RequestDeliveryDate >= query.RequestDeliveryDateStart.Value);
-        }
-
-        if (query.RequestDeliveryDateEnd is not null)
-        {
-            queryable = queryable.Where(x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd.Value);
-        }
-
-        if (query.CreatedOnStart is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime >= query.CreatedOnStart.Value);
-        }
-
-        if (query.CreatedOnEnd is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime <= query.CreatedOnEnd.Value);
-        }
+        IQueryable<EndProductRequisition> queryable = _context.EndProductRequisition
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!))
+            .WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId!.Value)
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Applicant), x => x.Applicant.Contains(query.Applicant!))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.ApplicationDepartment), x => x.ApplicationDepartment.Contains(query.ApplicationDepartment!))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.StorageRegion), x => x.StorageRegion.Contains(query.StorageRegion!))
+            .WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.Status == query.Status)
+            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.Status != nameof(EndProductRequisitionStatusEnum.Canceled))
+            .WhereIf(query.RequestDeliveryDateStart is not null, x => x.RequestDeliveryDate >= query.RequestDeliveryDateStart!.Value)
+            .WhereIf(query.RequestDeliveryDateEnd is not null, x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd!.Value)
+            .WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart!.Value)
+            .WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd!.Value);
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<EndProductRequisition> models = await queryable

@@ -49,7 +49,7 @@ public sealed class RoutingSalesSpuQueryService : IRoutingSalesSpuQueryService
     public async Task<long?> GetRoutingIdBySalesSpuIdAndSpuIdAsync(long salesSpuId, long spuId, CancellationToken cancellationToken = default)
     {
         return await _context.SalesSpuRouting
-            .AsNoTracking()
+
             .Where(x => x.SalesSpuId == salesSpuId && x.SpuId == spuId)
             .OrderByDescending(x => x.Id)
             .Select(x => (long?)x.RoutingId)

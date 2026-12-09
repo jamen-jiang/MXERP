@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Companies.Queries;
 using MXERP.Application.Spus.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Spus;
@@ -14,19 +15,13 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.EntityFrameworkCore;
-using CurrencyEntity = MXERP.Domain.Currencies.Currency;
-using SpuBrandEntity = MXERP.Domain.SpuBrands.SpuBrand;
-using SupplierEntity = MXERP.Domain.Suppliers.Supplier;
-using TaxRateEntity = MXERP.Domain.TaxRates.TaxRate;
-using UnitEntity = MXERP.Domain.Units.Unit;
 
 namespace MXERP.Infrastructure.Spus;
 
 /// <summary>
 /// 产品查询服务实现: 对应 Java 侧 SpuQueryServiceImpl + SpuQueryMapper.xml
-/// <para>Java 用 LEFT JOIN 取供应商/品牌/币种/单位/税率的代码与名称, 这里同样左连接后投影成
-/// <see cref="SpuJoinShape"/>, 再由 <see cref="SpuMappingProfile"/> 摊平成 <see cref="SpuDto"/>。</para>
-/// <para>Java 用 MyBatis 嵌套 select 拉附件Id与公司列表; 这里在取完主表后按产品Id批量回填, 避免 N+1。</para>
+/// <para>供应商/品牌/币种/单位/税率从 <see cref="SpuView"/> 直接投影。</para>
+/// <para>附件Id与公司列表由查询服务按产品Id批量回填, 对应 Java MyBatis 的嵌套 select。</para>
 /// <para>属性过滤沿用 Java 的 JSON_VALUE 动态拼接: 键名先过白名单正则, 值走参数化。</para>
 /// </summary>
 [ScopedService]
@@ -60,9 +55,7 @@ public sealed class SpuQueryService : ISpuQueryService
     /// <inheritdoc />
     public async Task<SpuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<SpuJoinShape> queryable = await BuildJoinQueryAsync(null, cancellationToken);
-
-        SpuDto? dto = await queryable
+        SpuDto? dto = await _context.SpuView
             .Where(x => x.Spu.Id == id)
             .ProjectToType<SpuDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -82,25 +75,18 @@ public sealed class SpuQueryService : ISpuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SpuJoinShape> queryable = await BuildJoinQueryAsync(null, cancellationToken);
-
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
 
-        IQueryable<SpuJoinShape> filtered = queryable.Where(x => x.Spu.ProductType == query.ProductType);
+        IQueryable<SpuView> queryable = _context.SpuView.Where(x => x.Spu.ProductType == query.ProductType);
 
-        if (!string.IsNullOrWhiteSpace(query.Code))
-        {
-            // 与 Java SpuQueryMapper.getList 一致: 模糊匹配代码, 或命中 uniqueValues 解析出的 Id / 代码
-            string code = query.Code!;
-            bool hasIds = ids.Count > 0;
-            bool hasCodes = codes.Count > 0;
-            filtered = filtered.Where(x => x.Spu.Code.Contains(code)
-                || (hasIds && ids.Contains(x.Spu.Id))
-                || (hasCodes && codes.Contains(x.Spu.Code)));
-        }
+        bool hasIds = ids.Count > 0;
+        bool hasCodes = codes.Count > 0;
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Spu.Code.Contains(query.Code!)
+            || (hasIds && ids.Contains(x.Spu.Id))
+            || (hasCodes && codes.Contains(x.Spu.Code)));
 
-        List<SpuDto> dtos = await filtered
+        List<SpuDto> dtos = await queryable
             .OrderByDescending(x => ids.Contains(x.Spu.Id))
             .ThenByDescending(x => codes.Contains(x.Spu.Code))
             .ThenBy(x => x.Spu.Code)
@@ -117,7 +103,7 @@ public sealed class SpuQueryService : ISpuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SpuJoinShape> queryable = await BuildJoinQueryAsync(query.Attributes, cancellationToken);
+        IQueryable<SpuView> queryable = BuildQueryAsync(query.Attributes);
 
         queryable = queryable
             .Where(x => x.Spu.ProductType == query.ProductType)
@@ -142,61 +128,19 @@ public sealed class SpuQueryService : ISpuQueryService
     }
 
     /// <summary>
-    /// 构造「产品左连接供应商/品牌/币种/单位/税率」的查询
+    /// 构造产品视图查询: 有属性过滤时追加 JSON_VALUE 条件
     /// </summary>
     /// <param name="attributes">属性过滤条件, 为空表示不过滤</param>
-    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>可继续拼接的查询</returns>
-    private async Task<IQueryable<SpuJoinShape>> BuildJoinQueryAsync(
-        Dictionary<string, string?>? attributes,
-        CancellationToken cancellationToken)
+    private IQueryable<SpuView> BuildQueryAsync(Dictionary<string, string?>? attributes)
     {
-        IQueryable<Spu> spus = await BuildSpuQueryableAsync(attributes, cancellationToken);
-        IQueryable<SupplierEntity> suppliers = _context.Supplier;
-        IQueryable<SpuBrandEntity> brands = _context.SpuBrand;
-        IQueryable<CurrencyEntity> currencies = _context.Currency;
-        IQueryable<UnitEntity> units = _context.Unit;
-        IQueryable<TaxRateEntity> taxRates = _context.TaxRate;
+        IQueryable<SpuView> queryable = _context.SpuView;
 
-        return from spu in spus
-               join supplier in suppliers on spu.SupplierId equals supplier.Id into supplierJoin
-               from supplier in supplierJoin.DefaultIfEmpty()
-               join brand in brands on spu.BrandId equals brand.Id into brandJoin
-               from brand in brandJoin.DefaultIfEmpty()
-               join currency in currencies on spu.CurrencyId equals currency.Id into currencyJoin
-               from currency in currencyJoin.DefaultIfEmpty()
-               join unit in units on spu.UnitId equals unit.Id into unitJoin
-               from unit in unitJoin.DefaultIfEmpty()
-               join taxRate in taxRates on spu.TaxRateId equals taxRate.Id into taxRateJoin
-               from taxRate in taxRateJoin.DefaultIfEmpty()
-               select new SpuJoinShape
-               {
-                   Spu = spu,
-                   Supplier = supplier,
-                   SpuBrand = brand,
-                   Currency = currency,
-                   Unit = unit,
-                   TaxRate = taxRate,
-               };
-    }
-
-    /// <summary>
-    /// 构造产品主表查询: 有属性过滤时走 JSON_VALUE 原生 SQL, 否则走普通查询
-    /// </summary>
-    /// <param name="attributes">属性过滤条件</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>产品查询</returns>
-    private async Task<IQueryable<Spu>> BuildSpuQueryableAsync(
-        Dictionary<string, string?>? attributes,
-        CancellationToken cancellationToken)
-    {
         if (attributes is null || attributes.Count == 0)
         {
-            return _context.Spu;
+            return queryable;
         }
 
-        List<string> conditions = ["IsDeleted = 0"];
-        List<object> parameters = [];
         foreach (KeyValuePair<string, string?> pair in attributes)
         {
             if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
@@ -204,20 +148,12 @@ public sealed class SpuQueryService : ISpuQueryService
                 continue;
             }
 
-            conditions.Add("JSON_VALUE(Attributes, '$." + pair.Key + "') = {" + parameters.Count + "}");
-            parameters.Add(pair.Value!);
+            string path = "$." + pair.Key;
+            string value = pair.Value!;
+            queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Spu, "Attributes"), path) == value);
         }
 
-        if (parameters.Count == 0)
-        {
-            return _context.Spu;
-        }
-
-        string sql = "SELECT * FROM Spu WHERE " + string.Join(" AND ", conditions);
-        MXERPReadOnlyDbContext dbContext = _context;
-        cancellationToken.ThrowIfCancellationRequested();
-
-        return dbContext.Set<Spu>().FromSqlRaw(sql, parameters.ToArray()).AsNoTracking();
+        return queryable;
     }
 
     /// <summary>

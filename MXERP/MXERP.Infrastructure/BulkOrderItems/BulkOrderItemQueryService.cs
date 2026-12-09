@@ -221,125 +221,51 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// <returns>过滤后的查询</returns>
     private static IQueryable<BulkOrderItemViewShape> ApplyFilter(IQueryable<BulkOrderItemViewShape> queryable, GetPageBulkOrderItemsQuery query)
     {
-        if (query.Id != null)
-        {
-            queryable = queryable.Where(x => x.Item.Id == query.Id);
-        }
+        queryable = queryable.WhereIf(query.Id != null, x => x.Item.Id == query.Id);
 
-        if (query.IsConfirm != null)
-        {
-            queryable = queryable.Where(x => x.Item.IsConfirm == query.IsConfirm);
-        }
+        queryable = queryable.WhereIf(query.IsConfirm != null, x => x.Item.IsConfirm == query.IsConfirm);
 
-        if (!string.IsNullOrWhiteSpace(query.ProductType))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.ProductType == query.ProductType);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.BulkOrder.ProductType == query.ProductType);
 
-        if (!string.IsNullOrWhiteSpace(query.Number))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.Number.Contains(query.Number));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.BulkOrder.Number.Contains(query.Number!));
 
-        if (!string.IsNullOrWhiteSpace(query.CustomerOrderNumber))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.CustomerOrderNumber.Contains(query.CustomerOrderNumber));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerOrderNumber), x => x.BulkOrder.CustomerOrderNumber.Contains(query.CustomerOrderNumber!));
 
-        if (!string.IsNullOrWhiteSpace(query.CustomerPONumber))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.CustomerPONumber != null && x.BulkOrder.CustomerPONumber.Contains(query.CustomerPONumber));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerPONumber), x => x.BulkOrder.CustomerPONumber != null && x.BulkOrder.CustomerPONumber.Contains(query.CustomerPONumber!));
 
-        if (!string.IsNullOrWhiteSpace(query.OrderRef))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.OrderRef != null && x.BulkOrder.OrderRef.Contains(query.OrderRef));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.OrderRef), x => x.BulkOrder.OrderRef != null && x.BulkOrder.OrderRef.Contains(query.OrderRef!));
 
-        if (!string.IsNullOrWhiteSpace(query.CustomerSerialNumber))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.CustomerSerialNumber != null && x.BulkOrder.CustomerSerialNumber.Contains(query.CustomerSerialNumber));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSerialNumber), x => x.BulkOrder.CustomerSerialNumber != null && x.BulkOrder.CustomerSerialNumber.Contains(query.CustomerSerialNumber!));
 
-        if (query.StoreId != null)
-        {
-            queryable = queryable.Where(x => x.BulkOrder.StoreId == query.StoreId);
-        }
+        queryable = queryable.WhereIf(query.StoreId != null, x => x.BulkOrder.StoreId == query.StoreId);
 
-        if (query.CompanyId != null)
-        {
-            queryable = queryable.Where(x => x.BulkOrder.CompanyId == query.CompanyId);
-        }
+        queryable = queryable.WhereIf(query.CompanyId != null, x => x.BulkOrder.CompanyId == query.CompanyId);
 
-        if (!string.IsNullOrWhiteSpace(query.SalesSpuCode))
-        {
-            queryable = queryable.Where(x => x.Item.SalesSpuCode == query.SalesSpuCode);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.SalesSpuCode), x => x.Item.SalesSpuCode == query.SalesSpuCode);
 
-        if (!string.IsNullOrWhiteSpace(query.CustomerSpuCode))
-        {
-            queryable = queryable.Where(x => x.Item.CustomerSpuCode != null && x.Item.CustomerSpuCode.Contains(query.CustomerSpuCode));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSpuCode), x => x.Item.CustomerSpuCode != null && x.Item.CustomerSpuCode.Contains(query.CustomerSpuCode!));
 
-        if (!string.IsNullOrWhiteSpace(query.CustomerSpuBagNumber))
-        {
-            queryable = queryable.Where(x => x.CustomerSpu != null && x.CustomerSpu.BagNumber != null && x.CustomerSpu.BagNumber.Contains(query.CustomerSpuBagNumber));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSpuBagNumber), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber != null && x.CustomerSpu.BagNumber.Contains(query.CustomerSpuBagNumber!));
 
-        if (query.SpuId != null)
-        {
-            queryable = queryable.Where(x => x.Item.SpuId == query.SpuId);
-        }
+        queryable = queryable.WhereIf(query.SpuId != null, x => x.Item.SpuId == query.SpuId);
 
-        if (query.SupplierId != null)
-        {
-            queryable = queryable.Where(x => x.Supplier != null && x.Supplier.Id == query.SupplierId);
-        }
+        queryable = queryable.WhereIf(query.SupplierId != null, x => x.Supplier != null && x.Supplier.Id == query.SupplierId);
 
-        if (query.WarehouseId != null)
-        {
-            queryable = queryable.Where(x => x.Item.WarehouseId == query.WarehouseId);
-        }
+        queryable = queryable.WhereIf(query.WarehouseId != null, x => x.Item.WarehouseId == query.WarehouseId);
 
-        if (!string.IsNullOrWhiteSpace(query.CreatedByName))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.CreatedByName));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CreatedByName), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.CreatedByName!));
 
-        if (query.CreatedOnStart != null)
-        {
-            queryable = queryable.Where(x => x.BulkOrder.CreationTime >= query.CreatedOnStart);
-        }
+        queryable = queryable.WhereIf(query.CreatedOnStart != null, x => x.BulkOrder.CreationTime >= query.CreatedOnStart);
 
-        if (query.CreatedOnEnd != null)
-        {
-            queryable = queryable.Where(x => x.BulkOrder.CreationTime <= query.CreatedOnEnd);
-        }
+        queryable = queryable.WhereIf(query.CreatedOnEnd != null, x => x.BulkOrder.CreationTime <= query.CreatedOnEnd);
 
-        if (query.DeliveryOnStart != null)
-        {
-            queryable = queryable.Where(x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn >= query.DeliveryOnStart);
-        }
+        queryable = queryable.WhereIf(query.DeliveryOnStart != null, x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn >= query.DeliveryOnStart);
 
-        if (query.DeliveryOnEnd != null)
-        {
-            queryable = queryable.Where(x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn <= query.DeliveryOnEnd);
-        }
+        queryable = queryable.WhereIf(query.DeliveryOnEnd != null, x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn <= query.DeliveryOnEnd);
 
-        if (query.BulkOrderId != null)
-        {
-            queryable = queryable.Where(x => x.Item.BulkOrderId == query.BulkOrderId);
-        }
+        queryable = queryable.WhereIf(query.BulkOrderId != null, x => x.Item.BulkOrderId == query.BulkOrderId);
 
-        string canceledStatus = nameof(BulkOrderStatusEnum.Canceled);
-        if (!string.IsNullOrWhiteSpace(query.Status))
-        {
-            queryable = queryable.Where(x => x.BulkOrder.Status == query.Status);
-        }
-        else
-        {
-            queryable = queryable.Where(x => x.BulkOrder.Status != canceledStatus);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.BulkOrder.Status == query.Status!);
 
         return queryable;
     }

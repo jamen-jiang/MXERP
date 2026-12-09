@@ -43,64 +43,28 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
     {
         IQueryable<SalesForecast> queryable = _context.SalesForecast;
 
-        if (!string.IsNullOrWhiteSpace(query.Number))
-        {
-            queryable = queryable.Where(x => x.Number.Contains(query.Number));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!));
 
-        if (query.CustomerId is > 0)
-        {
-            queryable = queryable.Where(x => x.CustomerId == query.CustomerId.Value);
-        }
+        queryable = queryable.WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault());
 
-        if (!string.IsNullOrWhiteSpace(query.ProjectName))
-        {
-            queryable = queryable.Where(x => x.ProjectName != null && x.ProjectName.Contains(query.ProjectName));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProjectName), x => x.ProjectName != null && x.ProjectName.Contains(query.ProjectName!));
 
-        if (!string.IsNullOrWhiteSpace(query.SalesRegion))
-        {
-            queryable = queryable.Where(x => x.SalesRegion.Contains(query.SalesRegion));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.SalesRegion), x => x.SalesRegion.Contains(query.SalesRegion!));
 
-        if (!string.IsNullOrWhiteSpace(query.Salesperson))
-        {
-            queryable = queryable.Where(x => x.Salesperson.Contains(query.Salesperson));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Salesperson), x => x.Salesperson.Contains(query.Salesperson!));
 
-        if (!string.IsNullOrWhiteSpace(query.Status))
-        {
-            queryable = queryable.Where(x => x.Status == query.Status);
-        }
-        else
-        {
-            queryable = queryable.Where(x => x.Status != nameof(SalesForecastStatusEnum.Canceled));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.Status == query.Status!)
+            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.Status != nameof(SalesForecastStatusEnum.Canceled));
 
-        if (!string.IsNullOrWhiteSpace(query.SalesCode))
-        {
-            queryable = queryable.Where(x => x.SalesForecastItems.Any(item => item.SalesCode.Contains(query.SalesCode)));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.SalesCode), x => x.SalesForecastItems.Any(item => item.SalesCode.Contains(query.SalesCode!)));
 
-        if (query.LaunchDateStart is not null)
-        {
-            queryable = queryable.Where(x => x.LaunchDate >= query.LaunchDateStart.Value);
-        }
+        queryable = queryable.WhereIf(query.LaunchDateStart is not null, x => x.LaunchDate >= query.LaunchDateStart.GetValueOrDefault());
 
-        if (query.LaunchDateEnd is not null)
-        {
-            queryable = queryable.Where(x => x.LaunchDate <= query.LaunchDateEnd.Value);
-        }
+        queryable = queryable.WhereIf(query.LaunchDateEnd is not null, x => x.LaunchDate <= query.LaunchDateEnd.GetValueOrDefault());
 
-        if (query.CreatedOnStart is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime >= query.CreatedOnStart.Value);
-        }
+        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
 
-        if (query.CreatedOnEnd is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime <= query.CreatedOnEnd.Value);
-        }
+        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<SalesForecast> models = await queryable

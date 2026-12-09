@@ -48,74 +48,37 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
     {
         IQueryable<SemiProductRequisition> queryable = _context.SemiProductRequisition;
 
-        if (!string.IsNullOrWhiteSpace(query.Number))
-        {
-            queryable = queryable.Where(x => x.Number.Contains(query.Number));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!));
 
-        if (query.SalesForecastId is > 0)
-        {
-            queryable = queryable.Where(x => x.SalesForecastId == query.SalesForecastId.Value);
-        }
+        queryable = queryable.WhereIf(query.SalesForecastId is > 0, x => x.SalesForecastId == query.SalesForecastId.GetValueOrDefault());
 
-        if (query.CustomerId is > 0)
-        {
-            queryable = queryable.Where(x => x.CustomerId == query.CustomerId.Value);
-        }
+        queryable = queryable.WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault());
 
-        if (!string.IsNullOrWhiteSpace(query.Applicant))
-        {
-            queryable = queryable.Where(x => x.Applicant.Contains(query.Applicant));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Applicant), x => x.Applicant.Contains(query.Applicant!));
 
-        if (!string.IsNullOrWhiteSpace(query.ApplicationRegion))
-        {
-            queryable = queryable.Where(x => x.ApplicationRegion.Contains(query.ApplicationRegion));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ApplicationRegion), x => x.ApplicationRegion.Contains(query.ApplicationRegion!));
 
-        if (!string.IsNullOrWhiteSpace(query.StorageRegion))
-        {
-            queryable = queryable.Where(x => x.StorageRegion.Contains(query.StorageRegion));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.StorageRegion), x => x.StorageRegion.Contains(query.StorageRegion!));
 
-        if (!string.IsNullOrWhiteSpace(query.Status))
-        {
-            queryable = queryable.Where(x => x.Status == query.Status);
-        }
-        else
-        {
-            queryable = queryable.Where(x => x.Status != nameof(SemiProductRequisitionStatusEnum.Canceled));
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.Status == query.Status!)
+            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.Status != nameof(SemiProductRequisitionStatusEnum.Canceled));
 
-        if (!string.IsNullOrWhiteSpace(query.SalesForecastNumber))
-        {
-            IQueryable<SalesForecast> forecasts = _context.SalesForecast;
-            List<long> forecastIds = await forecasts
-                .Where(x => x.Number.Contains(query.SalesForecastNumber))
+        List<long> forecastIds = string.IsNullOrWhiteSpace(query.SalesForecastNumber)
+            ? new List<long>()
+            : await _context.SalesForecast
+                .Where(x => x.Number.Contains(query.SalesForecastNumber!))
                 .Select(x => x.Id)
                 .ToListAsync(cancellationToken);
-            queryable = queryable.Where(x => forecastIds.Contains(x.SalesForecastId));
-        }
 
-        if (query.RequestDeliveryDateStart is not null)
-        {
-            queryable = queryable.Where(x => x.RequestDeliveryDate >= query.RequestDeliveryDateStart.Value);
-        }
+        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.SalesForecastNumber), x => forecastIds.Contains(x.SalesForecastId));
 
-        if (query.RequestDeliveryDateEnd is not null)
-        {
-            queryable = queryable.Where(x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd.Value);
-        }
+        queryable = queryable.WhereIf(query.RequestDeliveryDateStart is not null, x => x.RequestDeliveryDate >= query.RequestDeliveryDateStart.GetValueOrDefault());
 
-        if (query.CreatedOnStart is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime >= query.CreatedOnStart.Value);
-        }
+        queryable = queryable.WhereIf(query.RequestDeliveryDateEnd is not null, x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd.GetValueOrDefault());
 
-        if (query.CreatedOnEnd is not null)
-        {
-            queryable = queryable.Where(x => x.CreationTime <= query.CreatedOnEnd.Value);
-        }
+        queryable = queryable.WhereIf(query.CreatedOnStart is not null, x => x.CreationTime >= query.CreatedOnStart.GetValueOrDefault());
+
+        queryable = queryable.WhereIf(query.CreatedOnEnd is not null, x => x.CreationTime <= query.CreatedOnEnd.GetValueOrDefault());
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<SemiProductRequisition> models = await queryable
