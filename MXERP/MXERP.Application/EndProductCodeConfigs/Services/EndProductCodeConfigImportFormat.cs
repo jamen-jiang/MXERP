@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.EndProductCodeConfigs.Services;
 
@@ -11,27 +10,24 @@ public sealed class EndProductCodeConfigImportFormat
     /// <summary>
     /// 分类(Total / Inactive)
     /// </summary>
-    [ExcelProperty("分类")]
-    [Required]
+    [ExcelColumn("分类", Required = true)]
     public string Category { get; set; } = string.Empty;
 
     /// <summary>
     /// 成品代码
     /// </summary>
-    [ExcelProperty("成品代码")]
-    [Required]
+    [ExcelColumn("成品代码", Required = true)]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 度数类型(+/- 或 -/-)
     /// </summary>
-    [ExcelProperty("度数类型")]
-    [Required]
+    [ExcelColumn("度数类型", Required = true)]
     public string DegreesType { get; set; } = string.Empty;
 
     /// <summary>
     /// 排序(可空)
     /// </summary>
-    [ExcelProperty("排序")]
+    [ExcelColumn("排序")]
     public int? Sort { get; set; }
 }

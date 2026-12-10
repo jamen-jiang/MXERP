@@ -1,6 +1,5 @@
-using System.Globalization;
 using MXERP.Application.BulkOrders.Commands;
-using MXERP.Common.Excel;
+using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.Diameters;
@@ -15,21 +14,11 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 /// <summary>
 /// 默认格式解析器(成品)。
 /// <para>特征: 第一行 Lens Type / Customer PO, 第二行 Inner Order No。支持多 sheet: 每个可见 sheet 生成一条订单明细, 最后合成一条订单。SPH 为行、CYL 为列, 单元格填充色映射到镜片尺寸。</para>
-/// <para>仓储方法为异步, 解析入口沿用 Java 侧同步签名, 内部用 Await 阻塞等待。</para>
+/// <para>实现 <see cref="IBulkOrderFormatParser"/>: 表头特征为 Lens Type + Customer PO + Inner Order No。</para>
 /// </summary>
 [ScopedService]
-public sealed class DefaultEndProductParser
+public sealed class DefaultEndProductParser : IBulkOrderFormatParser
 {
-    /// <summary>
-    /// ISO 日期时间候选格式(依次尝试)
-    /// </summary>
-    private static readonly string[] IsoDateTimeFormats =
-    [
-        "yyyy-MM-dd'T'HH:mm:ss",
-        "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF",
-        "yyyy-MM-dd'T'HH:mm",
-    ];
-
     private readonly IDiameterRepository _diameterRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
@@ -50,31 +39,47 @@ public sealed class DefaultEndProductParser
         _salesSkuRepository = salesSkuRepository;
     }
 
+    /// <inheritdoc />
+    public ProductTypeEnum ProductType => ProductTypeEnum.EndProduct;
+
+    /// <summary>
+    /// 默认格式(成品): Lens Type + Customer PO + Inner Order No
+    /// </summary>
+    /// <param name="firstSheet">第一个可见工作表快照</param>
+    /// <returns>匹配返回 true</returns>
+    public bool CanParse(ExcelSheet firstSheet)
+    {
+        return Contains(firstSheet.Cell(1, 1).GetString().Trim(), "Lens Type")
+            && Contains(firstSheet.Cell(1, 11).GetString().Trim(), "Customer PO")
+            && Contains(firstSheet.Cell(2, 11).GetString().Trim(), "Inner Order No");
+    }
+
     /// <summary>
     /// 解析: 每个可见 sheet 产出一条明细, 最后合成一条订单
     /// </summary>
     /// <param name="sheets">所有可见工作表快照</param>
     /// <param name="filename">原始文件名(用于错误信息)</param>
+    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>单条订单命令的列表</returns>
-    public List<AddBulkOrderCommand> Parse(List<ExcelSheet> sheets, string filename)
+    public async Task<List<AddBulkOrderCommand>> ParseAsync(List<ExcelSheet> sheets, string filename, CancellationToken cancellationToken = default)
     {
-        List<Diameter> diameters = Await(_diameterRepository.GetListAsync(cancellationToken: CancellationToken.None));
+        List<Diameter> diameters = await _diameterRepository.GetListAsync(cancellationToken: cancellationToken);
         ExcelSheet first = sheets[0];
 
         // 订单主信息只取第一个可见 sheet
-        string customerCode = (first.GetCell(3, 3)?.Value ?? string.Empty);
+        string customerCode = first.Cell(3, 3).GetString().Trim();
         if (string.IsNullOrWhiteSpace(customerCode))
         {
             throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Customer不允许为空!");
         }
 
-        string innerOrderNo = (first.GetCell(2, 13)?.Value ?? string.Empty);
+        string innerOrderNo = first.Cell(2, 13).GetString().Trim();
         if (string.IsNullOrWhiteSpace(innerOrderNo))
         {
             throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Inner Order No不允许为空!");
         }
 
-        Store? store = Await(_storeRepository.GetByCodeAsync(customerCode));
+        Store? store = await _storeRepository.GetByCodeAsync(customerCode, cancellationToken);
         if (store is null)
         {
             throw new UserFriendlyException("门店" + customerCode + "不存在!");
@@ -85,7 +90,7 @@ public sealed class DefaultEndProductParser
         {
             try
             {
-                items.Add(ParseSheet(sheet, store.CompanyId, diameters));
+                items.Add(await ParseSheetAsync(sheet, store.CompanyId, diameters, cancellationToken));
             }
             catch (BusinessException)
             {
@@ -102,12 +107,13 @@ public sealed class DefaultEndProductParser
         long companyId = store.CompanyId;
 
         string customerOrderNumber = customerCode + "-" + innerOrderNo;
-        string orderRef = (first.GetCell(3, 13)?.Value ?? string.Empty);
-        string customerPONumber = (first.GetCell(1, 13)?.Value ?? string.Empty);
-        string remark = string.IsNullOrWhiteSpace((first.GetCell(8, 3)?.Value ?? string.Empty)) ? (first.GetCell(8, 2)?.Value ?? string.Empty) : (first.GetCell(8, 3)?.Value ?? string.Empty);
+        string orderRef = first.Cell(3, 13).GetString().Trim();
+        string customerPONumber = first.Cell(1, 13).GetString().Trim();
+        string remarkCell = first.Cell(8, 3).GetString().Trim();
+        string remark = remarkCell.Length == 0 ? first.Cell(8, 2).GetString().Trim() : remarkCell;
 
-        // 交付日期: ISO 优先, 退化到 yyyy-MM-dd, 再退化到"今天 + 7 天"
-        DateTime? deliveryOn = ParseDateTime((first.GetCell(5, 3)?.Value ?? string.Empty)) ?? DateTime.Now.AddDays(7);
+        // 交付日期: 日期单元格直接取值, 文本单元格按 ISO / yyyy-MM-dd 解析, 都拿不到就用"今天 + 7 天"
+        DateTime? deliveryOn = first.Cell(5, 3).ToDateTime() ?? DateTime.Now.AddDays(7);
 
         return
         [
@@ -132,19 +138,21 @@ public sealed class DefaultEndProductParser
     /// <param name="sheet">工作表快照</param>
     /// <param name="companyId">公司Id</param>
     /// <param name="diameters">镜片尺寸字典(用于按颜色匹配)</param>
+    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>明细 payload</returns>
-    private BulkOrderItemPayload ParseSheet(ExcelSheet sheet, long companyId, List<Diameter> diameters)
+    private async Task<BulkOrderItemPayload> ParseSheetAsync(ExcelSheet sheet, long companyId, List<Diameter> diameters, CancellationToken cancellationToken)
     {
-        string salesSpuCode = (sheet.GetCell(2, 18)?.Value ?? string.Empty);
+        string salesSpuCode = sheet.Cell(2, 18).GetString().Trim();
         if (string.IsNullOrWhiteSpace(salesSpuCode))
         {
             throw new UserFriendlyException("Sales Code不允许为空!");
         }
 
-        string packetInfo = (sheet.GetCell(4, 12)?.Value ?? string.Empty);
-        string detailRemark = string.IsNullOrWhiteSpace((sheet.GetCell(7, 3)?.Value ?? string.Empty)) ? (sheet.GetCell(7, 2)?.Value ?? string.Empty) : (sheet.GetCell(7, 3)?.Value ?? string.Empty);
+        string packetInfo = sheet.Cell(4, 12).GetString().Trim();
+        string detailRemarkCell = sheet.Cell(7, 3).GetString().Trim();
+        string detailRemark = detailRemarkCell.Length == 0 ? sheet.Cell(7, 2).GetString().Trim() : detailRemarkCell;
 
-        SalesSpu? salesSpu = Await(_salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode));
+        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
@@ -156,10 +164,10 @@ public sealed class DefaultEndProductParser
 
         for (int c = 2; c <= sheet.LastColumnNumber; c++)
         {
-            if ((sheet.GetCell(cylRow, c)?.Value ?? string.Empty).Contains("TOTAL", StringComparison.OrdinalIgnoreCase))
+            if (sheet.Cell(cylRow, c).GetString().Trim().Contains("TOTAL", StringComparison.OrdinalIgnoreCase))
             {
                 c += 2;
-                if ((sheet.GetCell(cylRow, c)?.Value ?? string.Empty).Length == 0)
+                if (sheet.Cell(cylRow, c).GetString().Trim().Length == 0)
                 {
                     break;
                 }
@@ -170,7 +178,8 @@ public sealed class DefaultEndProductParser
 
             for (int r = 11; r <= sheet.LastRowNumber; r++)
             {
-                string sphStr = (sheet.GetCell(r, sphColumn)?.Value ?? string.Empty);
+                ExcelCell sphCell = sheet.Cell(r, sphColumn);
+                string sphStr = sphCell.GetString().Trim();
 
                 if (sphColumn == 1 && sphStr.Contains("PLANO", StringComparison.OrdinalIgnoreCase))
                 {
@@ -182,18 +191,17 @@ public sealed class DefaultEndProductParser
                     break;
                 }
 
-                string cylStr = (sheet.GetCell(cylRow, c)?.Value ?? string.Empty);
-                string qtyStr = (sheet.GetCell(r, c)?.Value ?? string.Empty);
+                string cylStr = sheet.Cell(cylRow, c).GetString().Trim();
+                double qty = sheet.Cell(r, c).ToDouble();
 
-                if (qtyStr.Contains('.'))
+                if (qty != Math.Truncate(qty))
                 {
                     throw new UserFriendlyException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
                 }
 
                 // SPH / CYL 以"度"为单位 ×100 存整数; PLANO 视为 0
-                int sph = sphStr.Contains("PLANO", StringComparison.OrdinalIgnoreCase) ? 0 : RoundHundredths(ToDouble(sphStr));
-                int cyl = RoundHundredths(ToDouble(cylStr));
-                double qty = ToDouble(qtyStr);
+                int sph = sphStr.Contains("PLANO", StringComparison.OrdinalIgnoreCase) ? 0 : RoundHundredths(sphCell.ToDouble());
+                int cyl = RoundHundredths(sheet.Cell(cylRow, c).ToDouble());
 
                 if (qty <= 0)
                 {
@@ -206,14 +214,14 @@ public sealed class DefaultEndProductParser
                 skuAttrs["CYL"] = cyl;
 
                 // 填充色 → 镜片尺寸 → 非关键属性 Size
-                string? colorHex = sheet.GetCell(r, c)?.Color;
+                string? colorHex = sheet.Cell(r, c).Style.BackgroundColor;
                 Diameter? diameter = diameters.FirstOrDefault(x => string.Equals(x.Color, colorHex, StringComparison.Ordinal));
 
                 var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
                 otherAttrs["Size"] = diameter?.Size;
 
                 string signature = SalesSku.CalculateSignature(salesSpu.Id, skuAttrs);
-                SalesSku? salesSku = Await(_salesSkuRepository.GetByAttributesSignatureAsync(signature));
+                SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (salesSku is null)
                 {
                     throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
@@ -236,41 +244,6 @@ public sealed class DefaultEndProductParser
     }
 
     /// <summary>
-    /// 解析日期文本: 先按 ISO LocalDateTime, 再退化到 ISO LocalDate(取当天 0 点)
-    /// </summary>
-    /// <param name="s">日期文本</param>
-    /// <returns>解析结果; 空或无法识别返回 null</returns>
-    private static DateTime? ParseDateTime(string s)
-    {
-        if (string.IsNullOrWhiteSpace(s))
-        {
-            return null;
-        }
-
-        if (DateTime.TryParseExact(s, IsoDateTimeFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTime))
-        {
-            return dateTime;
-        }
-
-        if (DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
-        {
-            return date;
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// 文本转 double, 失败返回 0
-    /// </summary>
-    /// <param name="s">文本</param>
-    /// <returns>数值</returns>
-    private static double ToDouble(string s)
-    {
-        return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : 0d;
-    }
-
-    /// <summary>
     /// 度数 ×100 后取整(等价 Java Math.round: floor(x + 0.5))
     /// </summary>
     /// <param name="value">度数</param>
@@ -281,13 +254,13 @@ public sealed class DefaultEndProductParser
     }
 
     /// <summary>
-    /// 同步等待异步任务(解析入口保持同步签名)
+    /// 忽略大小写包含
     /// </summary>
-    /// <typeparam name="T">结果类型</typeparam>
-    /// <param name="task">任务</param>
-    /// <returns>任务结果</returns>
-    private static T Await<T>(Task<T> task)
+    /// <param name="source">源文本</param>
+    /// <param name="value">目标文本</param>
+    /// <returns>包含返回 true</returns>
+    private static bool Contains(string source, string value)
     {
-        return task.GetAwaiter().GetResult();
+        return source.Contains(value, StringComparison.OrdinalIgnoreCase);
     }
 }

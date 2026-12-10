@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.Employees.Services;
 
@@ -11,46 +10,42 @@ public sealed class EmployeeImportFormat
     /// <summary>
     /// 员工号
     /// </summary>
-    [ExcelProperty("员工号")]
-    [Required]
+    [ExcelColumn("员工号", Required = true)]
     public string Number { get; set; } = string.Empty;
 
     /// <summary>
     /// 员工条码
     /// </summary>
-    [ExcelProperty("员工条码")]
-    [Required]
+    [ExcelColumn("员工条码", Required = true)]
     public string BarCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 员工姓名
     /// </summary>
-    [ExcelProperty("员工姓名")]
-    [Required]
+    [ExcelColumn("员工姓名", Required = true)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 所属部门
     /// </summary>
-    [ExcelProperty("所属部门")]
-    [Required]
+    [ExcelColumn("所属部门", Required = true)]
     public string DepartmentCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 性别(男,女)
     /// </summary>
-    [ExcelProperty("性别")]
+    [ExcelColumn("性别")]
     public string? Gender { get; set; }
 
     /// <summary>
     /// 是否启用
     /// </summary>
-    [ExcelProperty("是否启用")]
+    [ExcelColumn("是否启用")]
     public bool? IsEnable { get; set; }
 
     /// <summary>
     /// 备注
     /// </summary>
-    [ExcelProperty("备注")]
+    [ExcelColumn("备注")]
     public string? Remark { get; set; }
 }

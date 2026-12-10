@@ -1,6 +1,5 @@
-using System.Globalization;
 using MXERP.Application.BulkOrders.Commands;
-using MXERP.Common.Excel;
+using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
@@ -16,10 +15,10 @@ namespace MXERP.Application.BulkOrders.Services.Parsers;
 /// <summary>
 /// SMD 格式 1 解析器(成品)。
 /// <para>特征: 第 1 行含"訂單號", 第 2 行含"鏡種", 第 3 行含"訂單日期"。每个可见 sheet 生成一条独立订单。SPH/CYL 已是整数, 不再 ×100。镜片尺寸取默认直径。</para>
-/// <para>仓储方法为异步, 解析入口沿用 Java 侧同步签名, 内部用 Await 阻塞等待。</para>
+/// <para>实现 <see cref="IBulkOrderFormatParser"/>: 表头特征为 訂單號 + 鏡種 + 訂單日期。</para>
 /// </summary>
 [ScopedService]
-public sealed class SmdFormat1Parser
+public sealed class SmdFormat1Parser : IBulkOrderFormatParser
 {
     private readonly IDiameterRepository _diameterRepository;
     private readonly IStoreRepository _storeRepository;
@@ -44,15 +43,31 @@ public sealed class SmdFormat1Parser
         _customerSpuRepository = customerSpuRepository;
     }
 
+    /// <inheritdoc />
+    public ProductTypeEnum ProductType => ProductTypeEnum.EndProduct;
+
+    /// <summary>
+    /// SMD 格式 1: 訂單號 + 鏡種 + 訂單日期
+    /// </summary>
+    /// <param name="firstSheet">第一个可见工作表快照</param>
+    /// <returns>匹配返回 true</returns>
+    public bool CanParse(ExcelSheet firstSheet)
+    {
+        return Contains(firstSheet.Cell(1, 1).GetString().Trim(), "訂單號")
+            && Contains(firstSheet.Cell(2, 1).GetString().Trim(), "鏡種")
+            && Contains(firstSheet.Cell(3, 1).GetString().Trim(), "訂單日期");
+    }
+
     /// <summary>
     /// 解析: 每个可见 sheet 生成一条独立订单
     /// </summary>
     /// <param name="sheets">所有可见工作表快照</param>
     /// <param name="filename">原始文件名(用于错误信息)</param>
+    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>订单命令列表</returns>
-    public List<AddBulkOrderCommand> Parse(List<ExcelSheet> sheets, string filename)
+    public async Task<List<AddBulkOrderCommand>> ParseAsync(List<ExcelSheet> sheets, string filename, CancellationToken cancellationToken = default)
     {
-        List<Diameter> diameters = Await(_diameterRepository.GetListAsync(cancellationToken: CancellationToken.None));
+        List<Diameter> diameters = await _diameterRepository.GetListAsync(cancellationToken: cancellationToken);
         Diameter? defaultDiameter = diameters.FirstOrDefault(x => x.IsDefault);
 
         var orders = new List<AddBulkOrderCommand>();
@@ -60,7 +75,7 @@ public sealed class SmdFormat1Parser
         {
             try
             {
-                orders.Add(ParseSheet(sheet, defaultDiameter));
+                orders.Add(await ParseSheetAsync(sheet, defaultDiameter, cancellationToken));
             }
             catch (BusinessException)
             {
@@ -80,38 +95,40 @@ public sealed class SmdFormat1Parser
     /// </summary>
     /// <param name="sheet">工作表快照</param>
     /// <param name="defaultDiameter">默认镜片尺寸</param>
+    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>订单命令</returns>
-    private AddBulkOrderCommand ParseSheet(ExcelSheet sheet, Diameter? defaultDiameter)
+    private async Task<AddBulkOrderCommand> ParseSheetAsync(ExcelSheet sheet, Diameter? defaultDiameter, CancellationToken cancellationToken)
     {
         // ===== 表头信息(key:value 格式) =====
-        string customerCode = AfterColon((sheet.GetCell(5, 1)?.Value ?? string.Empty));
+        string customerCode = AfterColon(sheet.Cell(5, 1).GetString().Trim());
         if (string.IsNullOrWhiteSpace(customerCode))
         {
             throw new UserFriendlyException("客戶代碼不允许为空!");
         }
 
-        string customerOrderNumber = AfterColon((sheet.GetCell(4, 1)?.Value ?? string.Empty));
-        string customerPONumber = AfterColon((sheet.GetCell(1, 1)?.Value ?? string.Empty));
-        string customerSerialNumber = AfterColon((sheet.GetCell(6, 1)?.Value ?? string.Empty));
+        string customerOrderNumber = AfterColon(sheet.Cell(4, 1).GetString().Trim());
+        string customerPONumber = AfterColon(sheet.Cell(1, 1).GetString().Trim());
+        string customerSerialNumber = AfterColon(sheet.Cell(6, 1).GetString().Trim());
 
         // ===== SPU 编码: unicode 优先级高于 cell(2,1) =====
-        string unicode = (sheet.GetCell(9, 1)?.Value ?? string.Empty);
+        string unicode = sheet.Cell(9, 1).GetString().Trim();
+        string spuCell = AfterColon(sheet.Cell(2, 1).GetString().Trim());
         string salesSpuCode;
         string? customerSpuCode = null;
         if (!string.IsNullOrWhiteSpace(unicode))
         {
             salesSpuCode = AfterColon(unicode);
-            customerSpuCode = AfterColon((sheet.GetCell(2, 1)?.Value ?? string.Empty));
+            customerSpuCode = spuCell;
         }
         else
         {
-            salesSpuCode = AfterColon((sheet.GetCell(2, 1)?.Value ?? string.Empty));
+            salesSpuCode = spuCell;
         }
 
-        string remark = (sheet.GetCell(8, 1)?.Value ?? string.Empty);
+        string remark = sheet.Cell(8, 1).GetString().Trim();
 
         // ===== 客户 → store =====
-        Store? store = Await(_storeRepository.GetByCodeAsync(customerCode));
+        Store? store = await _storeRepository.GetByCodeAsync(customerCode, cancellationToken);
         if (store is null)
         {
             throw new UserFriendlyException("门店" + customerCode + "不存在!");
@@ -121,7 +138,7 @@ public sealed class SmdFormat1Parser
         long companyId = store.CompanyId;
 
         // ===== SPU 解析 =====
-        SalesSpu? salesSpu = Await(_salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode));
+        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
@@ -130,7 +147,7 @@ public sealed class SmdFormat1Parser
         CustomerSpu? customerSpu = null;
         if (!string.IsNullOrWhiteSpace(customerSpuCode))
         {
-            customerSpu = Await(_customerSpuRepository.GetByProductTypeAndCodeAsync(nameof(ProductTypeEnum.EndProduct), customerSpuCode));
+            customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(nameof(ProductTypeEnum.EndProduct), customerSpuCode, cancellationToken);
         }
 
         // ===== 遍历交叉表 =====
@@ -140,33 +157,38 @@ public sealed class SmdFormat1Parser
 
         for (int c = 2; c <= sheet.LastColumnNumber; c++)
         {
+            // 每列只取一次表头格, 供"合計"判断与 CYL 取值复用
+            ExcelCell cylCell = sheet.Cell(cylRow, c);
+            string cylStr = cylCell.GetString().Trim();
+
             // 列方向碰到"合計"结束
-            if ((sheet.GetCell(cylRow, c)?.Value ?? string.Empty).Contains("合計", StringComparison.OrdinalIgnoreCase))
+            if (cylStr.Contains("合計", StringComparison.OrdinalIgnoreCase))
             {
                 break;
             }
 
             for (int r = 11; r <= sheet.LastRowNumber; r++)
             {
+                // 每行只取一次 SPH 格, 供"合計"判断与 SPH 取值复用
+                ExcelCell sphCell = sheet.Cell(r, sphColumn);
+                string sphStr = sphCell.GetString().Trim();
+
                 // 行方向碰到"合計"结束
-                if ((sheet.GetCell(r, sphColumn)?.Value ?? string.Empty).Contains("合計", StringComparison.OrdinalIgnoreCase))
+                if (sphStr.Contains("合計", StringComparison.OrdinalIgnoreCase))
                 {
                     break;
                 }
 
-                string sphStr = (sheet.GetCell(r, sphColumn)?.Value ?? string.Empty);
-                string cylStr = (sheet.GetCell(cylRow, c)?.Value ?? string.Empty);
-                string qtyStr = (sheet.GetCell(r, c)?.Value ?? string.Empty);
+                double qty = sheet.Cell(r, c).ToDouble();
 
-                if (qtyStr.Contains('.'))
+                if (qty != Math.Truncate(qty))
                 {
                     throw new UserFriendlyException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
                 }
 
                 // SMD 格式 SPH/CYL 已是整数(单位: 度 ×100)
-                int sph = ToInt(sphStr);
-                int cyl = ToInt(cylStr);
-                double qty = ToDouble(qtyStr);
+                int sph = sphCell.ToInt();
+                int cyl = cylCell.ToInt();
 
                 if (qty <= 0)
                 {
@@ -182,7 +204,7 @@ public sealed class SmdFormat1Parser
 
                 // salesSkuId = 通过签名查
                 string signature = SalesSku.CalculateSignature(salesSpu.Id, skuAttrs);
-                SalesSku? salesSku = Await(_salesSkuRepository.GetByAttributesSignatureAsync(signature));
+                SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (salesSku is null)
                 {
                     throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
@@ -236,33 +258,13 @@ public sealed class SmdFormat1Parser
     }
 
     /// <summary>
-    /// 文本转 int, 失败返回 0
+    /// 忽略大小写包含
     /// </summary>
-    /// <param name="s">文本</param>
-    /// <returns>数值</returns>
-    private static int ToInt(string s)
+    /// <param name="source">源文本</param>
+    /// <param name="value">目标文本</param>
+    /// <returns>包含返回 true</returns>
+    private static bool Contains(string source, string value)
     {
-        return int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int value) ? value : 0;
-    }
-
-    /// <summary>
-    /// 文本转 double, 失败返回 0
-    /// </summary>
-    /// <param name="s">文本</param>
-    /// <returns>数值</returns>
-    private static double ToDouble(string s)
-    {
-        return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : 0d;
-    }
-
-    /// <summary>
-    /// 同步等待异步任务(解析入口保持同步签名)
-    /// </summary>
-    /// <typeparam name="T">结果类型</typeparam>
-    /// <param name="task">任务</param>
-    /// <returns>任务结果</returns>
-    private static T Await<T>(Task<T> task)
-    {
-        return task.GetAwaiter().GetResult();
+        return source.Contains(value, StringComparison.OrdinalIgnoreCase);
     }
 }

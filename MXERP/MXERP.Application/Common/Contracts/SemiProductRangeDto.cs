@@ -1,4 +1,4 @@
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.Common.Contracts;
 
@@ -14,48 +14,48 @@ public sealed class SemiProductRangeDto
     /// <summary>
     /// 产品代码
     /// </summary>
-    [ExcelProperty("SpuCode")]
+    [ExcelColumn("SpuCode")]
     public string? SpuCode { get; set; }
 
     /// <summary>
     /// 直径
     /// </summary>
-    [ExcelProperty("Diameter")]
+    [ExcelColumn("Diameter")]
     public int? Diameter { get; set; }
 
     /// <summary>
     /// 面弯
     /// </summary>
-    [ExcelProperty("Base")]
+    [ExcelColumn("Base")]
     public int? Base { get; set; }
 
     /// <summary>
     /// ADD
     /// </summary>
-    [ExcelProperty("Add")]
+    [ExcelColumn("Add")]
     public int? Add { get; set; }
 
     /// <summary>
     /// 客户订单号
     /// </summary>
-    [ExcelProperty("CustomerOrderCode")]
+    [ExcelColumn("CustomerOrderCode")]
     public string? CustomerOrderCode { get; set; }
 
     /// <summary>
     /// 数量 RL
     /// </summary>
-    [ExcelProperty("RLQty")]
+    [ExcelColumn("RLQty")]
     public double? RlQty { get; set; }
 
     /// <summary>
     /// 数量 R
     /// </summary>
-    [ExcelProperty("RQty")]
+    [ExcelColumn("RQty")]
     public double? RQty { get; set; }
 
     /// <summary>
     /// 数量 L
     /// </summary>
-    [ExcelProperty("LQty")]
+    [ExcelColumn("LQty")]
     public double? LQty { get; set; }
 }

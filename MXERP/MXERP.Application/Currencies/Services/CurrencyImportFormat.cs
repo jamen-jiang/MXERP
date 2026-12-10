@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.Currencies.Services;
 
@@ -11,47 +10,42 @@ public sealed class CurrencyImportFormat
     /// <summary>
     /// 币种代码
     /// </summary>
-    [ExcelProperty("币种代码")]
-    [Required]
+    [ExcelColumn("币种代码", Required = true)]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 币种名称
     /// </summary>
-    [ExcelProperty("币种名称")]
-    [Required]
+    [ExcelColumn("币种名称", Required = true)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 币种符号
     /// </summary>
-    [ExcelProperty("币种符号")]
-    [Required]
+    [ExcelColumn("币种符号", Required = true)]
     public string Symbol { get; set; } = string.Empty;
 
     /// <summary>
     /// 汇率
     /// </summary>
-    [ExcelProperty("汇率")]
-    [Required]
+    [ExcelColumn("汇率", Required = true)]
     public decimal AcceptRate { get; set; }
 
     /// <summary>
     /// 调整率
     /// </summary>
-    [ExcelProperty("调整率")]
-    [Required]
+    [ExcelColumn("调整率", Required = true)]
     public decimal AdjustRate { get; set; }
 
     /// <summary>
     /// 是否本位币
     /// </summary>
-    [ExcelProperty("是否本位币")]
+    [ExcelColumn("是否本位币")]
     public bool? IsStandard { get; set; }
 
     /// <summary>
     /// 是否启用
     /// </summary>
-    [ExcelProperty("是否启用")]
+    [ExcelColumn("是否启用")]
     public bool? IsEnable { get; set; }
 }

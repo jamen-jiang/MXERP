@@ -9,6 +9,7 @@ using MXERP.Application.Common.Locking;
 using MXERP.Application.Config;
 using MXERP.Domain;
 using Snow.EventBus;
+using Snow.Excel;
 using Snow.Messaging;
 using Snow.Modules;
 
@@ -23,6 +24,7 @@ namespace MXERP.Application;
 [DependsOn(typeof(DomainModule))]
 [DependsOn(typeof(SnowMessagingModule))]
 [DependsOn(typeof(SnowEventBusModule))]
+[DependsOn(typeof(SnowExcelModule))]
 public sealed class ApplicationModule : SnowModule
 {
     /// <inheritdoc />

@@ -1,4 +1,4 @@
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.Diameters.Services;
 
@@ -13,18 +13,18 @@ public sealed class DiameterImportFormat
     /// <summary>
     /// 直径大小
     /// </summary>
-    [ExcelProperty("直径")]
+    [ExcelColumn("直径")]
     public int Size { get; set; }
 
     /// <summary>
     /// 颜色
     /// </summary>
-    [ExcelProperty("颜色")]
+    [ExcelColumn("颜色")]
     public string Color { get; set; } = string.Empty;
 
     /// <summary>
     /// 备注
     /// </summary>
-    [ExcelProperty("备注")]
+    [ExcelColumn("备注")]
     public string? Remark { get; set; }
 }

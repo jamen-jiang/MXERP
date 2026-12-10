@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.SpuBrands.Services;
 
@@ -11,20 +10,18 @@ public sealed class SpuBrandImportFormat
     /// <summary>
     /// 品牌代码
     /// </summary>
-    [ExcelProperty("品牌代码")]
-    [Required]
+    [ExcelColumn("品牌代码", Required = true)]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 品牌名称
     /// </summary>
-    [ExcelProperty("品牌名称")]
-    [Required]
+    [ExcelColumn("品牌名称", Required = true)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 备注(可空)
     /// </summary>
-    [ExcelProperty("备注")]
+    [ExcelColumn("备注")]
     public string? Remark { get; set; }
 }

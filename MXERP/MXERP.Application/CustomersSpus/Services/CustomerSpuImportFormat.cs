@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.CustomersSpus.Services;
 
@@ -12,41 +11,36 @@ public sealed class CustomerSpuImportFormat
     /// <summary>
     /// 代码
     /// </summary>
-    [ExcelProperty("代码")]
-    [Required]
+    [ExcelColumn("代码", Required = true)]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 名称
     /// </summary>
-    [ExcelProperty("名称")]
-    [Required]
+    [ExcelColumn("名称", Required = true)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 镜袋编号
     /// </summary>
-    [ExcelProperty("镜袋编号")]
+    [ExcelColumn("镜袋编号")]
     public string? BagNumber { get; set; }
 
     /// <summary>
     /// 公司代码
     /// </summary>
-    [ExcelProperty("公司代码")]
-    [Required]
+    [ExcelColumn("公司代码", Required = true)]
     public string CompanyCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    [ExcelProperty("销售产品代码")]
-    [Required]
+    [ExcelColumn("销售产品代码", Required = true)]
     public string SalesSpuCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 品牌代码
     /// </summary>
-    [ExcelProperty("品牌代码")]
-    [Required]
+    [ExcelColumn("品牌代码", Required = true)]
     public string BrandCode { get; set; } = string.Empty;
 }

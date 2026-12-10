@@ -1,12 +1,11 @@
-using System.ComponentModel.DataAnnotations;
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.SalesSpus.Services;
 
 /// <summary>
 /// 销售产品导入格式(对应 Java 侧 SalesSpuImportFormat)
-/// <para>固定列按 ExcelProperty 绑定; 属性列(列名 = 属性 Code)由 IExcelAccessor 按对应范围展开进 <see cref="Attributes"/>。
+/// <para>固定列按 ExcelColumn 绑定; 属性列(列名 = 属性 Code)由 IExcelAccessor 按对应范围展开进 <see cref="Attributes"/>。
 /// 属性声明顺序即模板列顺序, <see cref="Attributes"/> 的位置就是属性列的插入点。</para>
 /// </summary>
 public sealed class SalesSpuImportFormat : IExcelAttributeRow
@@ -14,40 +13,37 @@ public sealed class SalesSpuImportFormat : IExcelAttributeRow
     /// <summary>
     /// 客户代码
     /// </summary>
-    [ExcelProperty("客户代码")]
-    [Required]
+    [ExcelColumn("客户代码", Required = true)]
     public string? CustomerCode { get; set; }
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    [ExcelProperty("销售产品代码")]
-    [Required]
+    [ExcelColumn("销售产品代码", Required = true)]
     public string? Code { get; set; }
 
     /// <summary>
     /// 销售产品名称
     /// </summary>
-    [ExcelProperty("销售产品名称")]
-    [Required]
+    [ExcelColumn("销售产品名称", Required = true)]
     public string? Name { get; set; }
 
     /// <summary>
     /// 销售产品描述
     /// </summary>
-    [ExcelProperty("销售产品描述")]
+    [ExcelColumn("销售产品描述")]
     public string? Description { get; set; }
 
     /// <summary>
     /// 批量订单包装信息
     /// </summary>
-    [ExcelProperty("批量订单包装信息")]
+    [ExcelColumn("批量订单包装信息")]
     public string? BulkOrderPacketInfo { get; set; }
 
     /// <summary>
     /// 散镜订单包装信息
     /// </summary>
-    [ExcelProperty("散镜订单包装信息")]
+    [ExcelColumn("散镜订单包装信息")]
     public string? RetailOrderPacketInfo { get; set; }
 
 
@@ -55,37 +51,34 @@ public sealed class SalesSpuImportFormat : IExcelAttributeRow
     /// <summary>
     /// 序列(保留原文, 由调用方按整数解析)
     /// </summary>
-    [ExcelProperty("序列")]
-    [Required]
+    [ExcelColumn("序列", Required = true)]
     public string? Sequence { get; set; }
 
     /// <summary>
     /// 产品代码
     /// </summary>
-    [ExcelProperty("产品代码")]
-    [Required]
+    [ExcelColumn("产品代码", Required = true)]
     public string? SpuCode { get; set; }
 
     /// <summary>
     /// 仓库代码
     /// </summary>
-    [ExcelProperty("仓库代码")]
-    [Required]
+    [ExcelColumn("仓库代码", Required = true)]
     public string? WarehouseCode { get; set; }
 
     /// <summary>
     /// 是否优先订购(保留原文, 兼容 是/否/Y/N)
     /// </summary>
-    [ExcelProperty("是否优先订购")]
-    [Required]
+    [ExcelColumn("是否优先订购", Required = true)]
     public string? IsPriorityCustomized { get; set; }
 
     /// <summary>
     /// 工序代码(多个则以逗号隔开)
     /// </summary>
-    [ExcelProperty("工序(多个则以逗号隔开)")]
+    [ExcelColumn("工序(多个则以逗号隔开)")]
     public string? WorkStepCodes { get; set; }
 
     /// <inheritdoc />
+    [DynamicColumn]
     public Dictionary<string, object?> Attributes { get; } = [];
 }

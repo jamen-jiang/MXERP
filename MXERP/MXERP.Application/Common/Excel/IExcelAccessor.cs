@@ -4,7 +4,7 @@ namespace MXERP.Application.Common.Excel;
 
 /// <summary>
 /// Excel 读写端口: 与 Java 侧 ExcelAccessor 对应, 实现放在基础设施层, 其他层只依赖本接口
-/// <para>模板与导入文件都是单行表头: 表头取 <see cref="MXERP.Common.Excel.ExcelPropertyAttribute.Name"/>(为空回退属性名),
+/// <para>模板与导入文件都是单行表头: 表头取 <see cref="Snow.Excel.ExcelColumnAttribute.Name"/>(为空回退属性名),
 /// 导入按表头名称绑定到属性。</para>
 /// </summary>
 public interface IExcelAccessor
@@ -20,7 +20,7 @@ public interface IExcelAccessor
 
     /// <summary>
     /// 读取 Excel 并展开 EAV 属性列
-    /// <para>固定列按 ExcelPropertyAttribute 的表头名称绑定; 属性列(表头 = 属性表的 Name, 为空回退 Code)按
+    /// <para>固定列按 ExcelColumnAttribute 的表头名称绑定; 属性列(表头 = 属性表的 Name, 为空回退 Code)按
     /// 「产品类型 + 属性范围」查属性表后写进 <see cref="IExcelAttributeRow.Attributes"/>。</para>
     /// </summary>
     /// <param name="stream">Excel 内容</param>
@@ -56,7 +56,7 @@ public interface IExcelAccessor
 
     /// <summary>
     /// 写出导入模板并按产品类型展开 EAV 属性列(单行表头, 必填列标红)
-    /// <para>固定列按 ExcelPropertyAttribute 的声明顺序收集; 实现 <see cref="IExcelAttributeRow"/> 的行类型会在
+    /// <para>固定列按 ExcelColumnAttribute 的声明顺序收集; 实现 <see cref="IExcelAttributeRow"/> 的行类型会在
     /// <see cref="IExcelAttributeRow.Attributes"/> 属性的位置插入属性列(按属性表 Sort, Code 排序)。</para>
     /// </summary>
     /// <param name="productType">产品类型(对应属性表的 ProductType), 为空或无法识别时只输出固定列</param>

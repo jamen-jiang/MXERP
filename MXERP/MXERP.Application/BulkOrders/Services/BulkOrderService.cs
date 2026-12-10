@@ -1,7 +1,6 @@
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Services.Parsers;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
@@ -22,44 +21,35 @@ namespace MXERP.Application.BulkOrders.Services;
 public sealed class BulkOrderService
 {
     private readonly ICommandBus _commandBus;
-    private readonly ClosedXmlExcelSheetReader _excelSheetReader;
+    private readonly IExcelReader _excelReader;
     private readonly IDiameterRepository _diameterRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly ICustomerSpuRepository _customerSpuRepository;
     private readonly ISalesSkuRepository _salesSkuRepository;
     private readonly IStoreRepository _storeRepository;
-    private readonly DefaultEndProductParser _defaultEndProductParser;
-    private readonly SmdFormat1Parser _smdFormat1Parser;
-    private readonly SmdFormat2Parser _smdFormat2Parser;
-    private readonly DefaultSemiProductParser _defaultSemiProductParser;
+    private readonly IReadOnlyList<IBulkOrderFormatParser> _formatParsers;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelSheetReader">工作表快照读取器</param>
+    /// <param name="excelReader">工作表快照读取器</param>
     /// <param name="diameterRepository">直径仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="customerSpuRepository">客人产品仓储</param>
     /// <param name="salesSkuRepository">销售SKU仓储</param>
     /// <param name="storeRepository">门店仓储</param>
-    /// <param name="defaultEndProductParser">成品默认格式解析器</param>
-    /// <param name="smdFormat1Parser">SMD格式1解析器</param>
-    /// <param name="smdFormat2Parser">SMD格式2解析器</param>
-    /// <param name="defaultSemiProductParser">半成品默认格式解析器</param>
-    public BulkOrderService(ICommandBus commandBus, ClosedXmlExcelSheetReader excelSheetReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, DefaultEndProductParser defaultEndProductParser, SmdFormat1Parser smdFormat1Parser, SmdFormat2Parser smdFormat2Parser, DefaultSemiProductParser defaultSemiProductParser)
+    /// <param name="formatParsers">订单格式解析器集合(按注册顺序试探)</param>
+    public BulkOrderService(ICommandBus commandBus, IExcelReader excelReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, IReadOnlyList<IBulkOrderFormatParser> formatParsers)
     {
         _commandBus = commandBus;
-        _excelSheetReader = excelSheetReader;
+        _excelReader = excelReader;
         _diameterRepository = diameterRepository;
         _salesSpuRepository = salesSpuRepository;
         _customerSpuRepository = customerSpuRepository;
         _salesSkuRepository = salesSkuRepository;
         _storeRepository = storeRepository;
-        _defaultEndProductParser = defaultEndProductParser;
-        _smdFormat1Parser = smdFormat1Parser;
-        _smdFormat2Parser = smdFormat2Parser;
-        _defaultSemiProductParser = defaultSemiProductParser;
+        _formatParsers = formatParsers;
     }
 
     /// <summary>
@@ -71,7 +61,7 @@ public sealed class BulkOrderService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task ImportFromExcelAsync(string productType, string fileName, byte[] buffer, CancellationToken cancellationToken = default)
     {
-        List<AddBulkOrderCommand> commands = AnalysisExcel(productType, fileName, buffer);
+        List<AddBulkOrderCommand> commands = await AnalysisExcelAsync(productType, fileName, buffer, cancellationToken);
 
         foreach (AddBulkOrderCommand command in commands)
         {
@@ -186,132 +176,33 @@ public sealed class BulkOrderService
     /// <param name="productType">产品类型</param>
     /// <param name="filename">文件名</param>
     /// <param name="buffer">Excel 字节内容</param>
+    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>批量订单命令列表</returns>
-    private List<AddBulkOrderCommand> AnalysisExcel(string productType, string filename, byte[] buffer)
+    private async Task<List<AddBulkOrderCommand>> AnalysisExcelAsync(string productType, string filename, byte[] buffer, CancellationToken cancellationToken)
     {
-        List<ExcelSheet> sheets = _excelSheetReader.Read(buffer);
+        List<ExcelSheet> sheets = _excelReader.Read(new MemoryStream(buffer)).Sheets;
 
         if (sheets.Count == 0)
         {
             throw new UserFriendlyException("文件:" + filename + "解析失败,请检查!");
         }
 
-        ExcelSheet first = sheets[0];
-
         if (!Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum type) || !Enum.IsDefined(type))
         {
             throw new UserFriendlyException("产品类型错误: " + productType);
         }
 
-        return type switch
-        {
-            ProductTypeEnum.EndProduct => ParseEndProduct(sheets, first, filename),
-            ProductTypeEnum.SemiProduct => ParseSemiProduct(sheets, first, filename),
-            _ => throw new UserFriendlyException("暂不支持的订单产品类型: " + type),
-        };
-    }
+        ExcelSheet first = sheets[0];
 
-    /// <summary>
-    /// 成品: 4 种格式, 按表头特征路由
-    /// </summary>
-    /// <param name="sheets">工作表快照列表</param>
-    /// <param name="first">第一个工作表</param>
-    /// <param name="filename">文件名</param>
-    /// <returns>批量订单命令列表</returns>
-    private List<AddBulkOrderCommand> ParseEndProduct(List<ExcelSheet> sheets, ExcelSheet first, string filename)
-    {
-        if (MatchesDefaultEndProduct(first))
+        // 解析器按实现类全名字母序注册, 取第一个「产品类型匹配且表头命中」的处理整份文件
+        IBulkOrderFormatParser? parser = _formatParsers.FirstOrDefault(candidate => candidate.ProductType == type && candidate.CanParse(first));
+
+        if (parser is null)
         {
-            return _defaultEndProductParser.Parse(sheets, filename);
+            throw new UserFriendlyException("订单格式错误,请检查!");
         }
 
-        if (MatchesSmdFormat1(first))
-        {
-            return _smdFormat1Parser.Parse(sheets, filename);
-        }
-
-        if (MatchesSmdFormat2(first))
-        {
-            return _smdFormat2Parser.Parse(sheets, filename);
-        }
-
-        throw new UserFriendlyException("订单格式错误,请检查!");
-    }
-
-    /// <summary>
-    /// 半成品: 1 种格式
-    /// </summary>
-    /// <param name="sheets">工作表快照列表</param>
-    /// <param name="first">第一个工作表</param>
-    /// <param name="filename">文件名</param>
-    /// <returns>批量订单命令列表</returns>
-    private List<AddBulkOrderCommand> ParseSemiProduct(List<ExcelSheet> sheets, ExcelSheet first, string filename)
-    {
-        if (MatchesDefaultSemiProduct(first))
-        {
-            return _defaultSemiProductParser.Parse(sheets, filename);
-        }
-
-        throw new UserFriendlyException("订单格式错误,请检查!");
-    }
-
-    /// <summary>
-    /// 默认格式(成品): Lens Type + Customer PO + Inner Order No
-    /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <returns>匹配返回 true</returns>
-    private static bool MatchesDefaultEndProduct(ExcelSheet sheet)
-    {
-        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "Lens Type")
-            && Contains((sheet.GetCell(1, 11)?.Value ?? string.Empty), "Customer PO")
-            && Contains((sheet.GetCell(2, 11)?.Value ?? string.Empty), "Inner Order No");
-    }
-
-    /// <summary>
-    /// SMD 格式 1: 訂單號 + 鏡種 + 訂單日期
-    /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <returns>匹配返回 true</returns>
-    private static bool MatchesSmdFormat1(ExcelSheet sheet)
-    {
-        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "訂單號")
-            && Contains((sheet.GetCell(2, 1)?.Value ?? string.Empty), "鏡種")
-            && Contains((sheet.GetCell(3, 1)?.Value ?? string.Empty), "訂單日期");
-    }
-
-    /// <summary>
-    /// SMD 格式 2: 採購訂單 + 訂單號 + 部門
-    /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <returns>匹配返回 true</returns>
-    private static bool MatchesSmdFormat2(ExcelSheet sheet)
-    {
-        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "採購訂單")
-            && Contains((sheet.GetCell(2, 1)?.Value ?? string.Empty), "訂單號")
-            && Contains((sheet.GetCell(3, 1)?.Value ?? string.Empty), "部門");
-    }
-
-    /// <summary>
-    /// 默认格式(半成品): Customer + Order # + Order ref
-    /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <returns>匹配返回 true</returns>
-    private static bool MatchesDefaultSemiProduct(ExcelSheet sheet)
-    {
-        return Contains((sheet.GetCell(1, 1)?.Value ?? string.Empty), "Customer")
-            && Contains((sheet.GetCell(2, 1)?.Value ?? string.Empty), "Order #")
-            && Contains((sheet.GetCell(3, 1)?.Value ?? string.Empty), "Order ref");
-    }
-
-    /// <summary>
-    /// 忽略大小写包含
-    /// </summary>
-    /// <param name="source">源文本</param>
-    /// <param name="value">目标文本</param>
-    /// <returns>包含返回 true</returns>
-    private static bool Contains(string source, string value)
-    {
-        return source.Contains(value, StringComparison.OrdinalIgnoreCase);
+        return await parser.ParseAsync(sheets, filename, cancellationToken);
     }
 
     /// <summary>

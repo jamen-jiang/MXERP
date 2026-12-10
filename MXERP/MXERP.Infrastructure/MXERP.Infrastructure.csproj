@@ -6,6 +6,7 @@
     <PackageReference Include="Snow.AspNetCore.Authentication" />
     <PackageReference Include="Snow.DistributedLocking" />
     <PackageReference Include="Snow.EntityFrameworkCore" />
+    <PackageReference Include="Snow.Excel" />
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="Snow.ObjectMapping" />
   </ItemGroup>

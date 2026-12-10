@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.TaxRates.Services;
 
@@ -11,33 +10,30 @@ public sealed class TaxRateImportFormat
     /// <summary>
     /// 代码
     /// </summary>
-    [ExcelProperty("代码")]
-    [Required]
+    [ExcelColumn("代码", Required = true)]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 名称
     /// </summary>
-    [ExcelProperty("名称")]
-    [Required]
+    [ExcelColumn("名称", Required = true)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 税率值
     /// </summary>
-    [ExcelProperty("税率值")]
-    [Required]
+    [ExcelColumn("税率值", Required = true)]
     public decimal Rate { get; set; }
 
     /// <summary>
     /// 排序
     /// </summary>
-    [ExcelProperty("排序")]
+    [ExcelColumn("排序")]
     public int? Sort { get; set; }
 
     /// <summary>
     /// 备注
     /// </summary>
-    [ExcelProperty("备注")]
+    [ExcelColumn("备注")]
     public string? Remark { get; set; }
 }

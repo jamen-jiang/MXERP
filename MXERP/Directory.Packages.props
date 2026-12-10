@@ -34,6 +34,7 @@
     <PackageVersion Include="Snow.Security" Version="0.1.0" />
     <PackageVersion Include="Snow.Timing" Version="0.1.0" />
     <PackageVersion Include="Snow.Uow" Version="0.1.0" />
+    <PackageVersion Include="Snow.Excel" Version="0.1.0" />
   </ItemGroup>
   <ItemGroup Label="第三方依赖">
     <!-- Excel 读写: 选 ClosedXML(无需 Excel 环境, 与 Java 侧 POI 的列模型规则对齐) -->

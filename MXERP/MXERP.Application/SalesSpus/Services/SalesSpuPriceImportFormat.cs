@@ -1,5 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using MXERP.Common.Excel;
+using Snow.Excel;
 
 namespace MXERP.Application.SalesSpus.Services;
 
@@ -11,21 +10,18 @@ public sealed class SalesSpuPriceImportFormat
     /// <summary>
     /// 客户代码
     /// </summary>
-    [ExcelProperty("客户代码")]
-    [Required]
+    [ExcelColumn("客户代码", Required = true)]
     public string CustomerCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    [ExcelProperty("销售产品代码")]
-    [Required]
+    [ExcelColumn("销售产品代码", Required = true)]
     public string Code { get; set; } = string.Empty;
 
     /// <summary>
     /// 价格
     /// </summary>
-    [ExcelProperty("价格")]
-    [Required]
+    [ExcelColumn("价格", Required = true)]
     public decimal Price { get; set; }
 }
