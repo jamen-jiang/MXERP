@@ -1,6 +1,8 @@
 using MXERP.Domain.Common.Enums;
 using Snow.Domain.Entities;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.LeaveStockOrders;
 
 /// <summary>
@@ -51,7 +53,7 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// <summary>
     /// Sku 属性值（可空）
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SkuAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性值（可空）
@@ -89,7 +91,7 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal LeaveStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal LeaveStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
         : this()
     {
         OriginalId = originalId;

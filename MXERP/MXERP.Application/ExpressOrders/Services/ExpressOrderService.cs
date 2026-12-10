@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.ExpressOrders.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using MXERP.Domain.ExpressOrders;
@@ -22,19 +22,19 @@ namespace MXERP.Application.ExpressOrders.Services;
 public sealed class ExpressOrderService
 {
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
     private readonly IExpressOrderRepository _expressOrderRepository;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
+    /// <param name="excelReader">Excel 读写端口</param>
     /// <param name="expressOrderRepository">快递单仓储</param>
-    public ExpressOrderService(ICommandBus commandBus, IExcelAccessor excelAccessor, IExpressOrderRepository expressOrderRepository)
+    public ExpressOrderService(ICommandBus commandBus, IExcelReader excelReader, IExpressOrderRepository expressOrderRepository)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
         _expressOrderRepository = expressOrderRepository;
     }
 
@@ -45,11 +45,11 @@ public sealed class ExpressOrderService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<Dictionary<string, object?>> rows = _excelAccessor.ReadRawExcel(stream);
+        List<IDictionary<string, object?>> rows = _excelReader.ReadRows(stream);
 
         List<OperationResultDto> results = [];
         int rowNumber = 1;
-        foreach (Dictionary<string, object?> row in rows)
+        foreach (IDictionary<string, object?> row in rows)
         {
             rowNumber++;
 
@@ -57,12 +57,12 @@ public sealed class ExpressOrderService
             string customerCode = ReadText(row, "客户订单号");
 
             List<string> errors = [];
-            if (string.IsNullOrWhiteSpace(number))
+            if (number.IsNullOrWhiteSpace())
             {
                 errors.Add("运单号不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(customerCode))
+            if (customerCode.IsNullOrWhiteSpace())
             {
                 errors.Add("客户订单号不能为空");
             }
@@ -103,12 +103,12 @@ public sealed class ExpressOrderService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportItemAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<Dictionary<string, object?>> rows = _excelAccessor.ReadRawExcel(stream);
+        List<IDictionary<string, object?>> rows = _excelReader.ReadRows(stream);
 
         List<OperationResultDto> results = [];
         List<ExpressOrderItemPayload> items = [];
         int rowNumber = 1;
-        foreach (Dictionary<string, object?> row in rows)
+        foreach (IDictionary<string, object?> row in rows)
         {
             rowNumber++;
 
@@ -121,37 +121,37 @@ public sealed class ExpressOrderService
             string customerPONumber = ReadText(row, "客人订单号");
 
             List<string> errors = [];
-            if (string.IsNullOrWhiteSpace(grid))
+            if (grid.IsNullOrWhiteSpace())
             {
                 errors.Add("格口编号不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(orderNumber))
+            if (orderNumber.IsNullOrWhiteSpace())
             {
                 errors.Add("订单编号不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(lensName))
+            if (lensName.IsNullOrWhiteSpace())
             {
                 errors.Add("商品名称不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(customerCode))
+            if (customerCode.IsNullOrWhiteSpace())
             {
                 errors.Add("客户编号不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(qtyText))
+            if (qtyText.IsNullOrWhiteSpace())
             {
                 errors.Add("商品数量不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(expressOrderNumber))
+            if (expressOrderNumber.IsNullOrWhiteSpace())
             {
                 errors.Add("顺丰单号不能为空");
             }
 
-            if (string.IsNullOrWhiteSpace(customerPONumber))
+            if (customerPONumber.IsNullOrWhiteSpace())
             {
                 errors.Add("客人订单号不能为空");
             }
@@ -197,7 +197,7 @@ public sealed class ExpressOrderService
         return results;
     }
 
-    private static string ReadText(Dictionary<string, object?> row, string column)
+    private static string ReadText(IDictionary<string, object?> row, string column)
     {
         if (!row.TryGetValue(column, out object? value) || value is null)
         {
@@ -209,7 +209,7 @@ public sealed class ExpressOrderService
 
     private static int ParseQty(string? qtyText)
     {
-        if (string.IsNullOrWhiteSpace(qtyText))
+        if (qtyText.IsNullOrWhiteSpace())
         {
             return 0;
         }

@@ -208,7 +208,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     {
         string? value = ResolveWaveCode(code);
 
-        if (string.IsNullOrWhiteSpace(value))
+        if (value.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException($"没拿到数据: queryStr={Request.QueryString.Value}");
         }
@@ -223,7 +223,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>波次号</returns>
     private string? ResolveWaveCode(string? code)
     {
-        if (!string.IsNullOrWhiteSpace(code))
+        if (!code.IsNullOrWhiteSpace())
         {
             return code;
         }
@@ -237,8 +237,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
                 continue;
             }
 
-            string? candidate = pair.Value.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
-            if (!string.IsNullOrWhiteSpace(candidate))
+            string? candidate = pair.Value.FirstOrDefault(x => !x.IsNullOrWhiteSpace());
+            if (!candidate.IsNullOrWhiteSpace())
             {
                 return candidate;
             }
@@ -249,6 +249,6 @@ public sealed class LeaveStockOrderController : ApiControllerBase
             return null;
         }
 
-        return Request.Query.First().Value.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+        return Request.Query.First().Value.FirstOrDefault(x => !x.IsNullOrWhiteSpace());
     }
 }

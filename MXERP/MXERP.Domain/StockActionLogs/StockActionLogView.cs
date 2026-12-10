@@ -1,3 +1,5 @@
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.StockActionLogs;
 
 /// <summary>
@@ -74,7 +76,7 @@ public class StockActionLogView
     /// <summary>
     /// Sku 属性值(JSON, 可空)
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; set; }
+    public SpecAttributeVO? SkuAttributes { get; set; }
 
     /// <summary>
     /// 备注(可空)

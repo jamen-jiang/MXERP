@@ -66,7 +66,7 @@ public class SignEntryTokenIssuer : ISignEntryTokenIssuer
     public Task SignOutAsync(string token, CancellationToken cancellationToken = default)
     {
         // 空令牌直接返回: 登出要幂等, 前端重复点也不该报错
-        if (string.IsNullOrWhiteSpace(token))
+        if (token.IsNullOrWhiteSpace())
         {
             return Task.CompletedTask;
         }
@@ -109,7 +109,7 @@ public class SignEntryTokenIssuer : ISignEntryTokenIssuer
 
         foreach (string license in permission.Licenses)
         {
-            if (!string.IsNullOrWhiteSpace(license))
+            if (!license.IsNullOrWhiteSpace())
             {
                 claims.Add(new KeyValuePair<string, string>(PermissionClaimType, license));
             }

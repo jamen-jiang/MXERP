@@ -3,6 +3,7 @@ using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Employees;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchaseBatches;
@@ -82,7 +83,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             throw new UserFriendlyException("出库批次" + number + "员工不存在!");
         }
 
-        if (workStepId is not null && string.IsNullOrWhiteSpace(reason))
+        if (workStepId is not null && reason.IsNullOrWhiteSpace())
         {
             List<long> workStepIds = leaveStockBatch.LeaveStockBatchWorkSteps.Select(x => x.WorkStepId).ToList();
             List<WorkStep> workSteps = await _workStepRepository.GetListByIdsAsync(workStepIds, cancellationToken);
@@ -115,7 +116,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
             leaveStockBatch.AddTracking(workStep.Id, employeeId, employee.DepartmentId, inDepartmentId);
         }
-        else if (workStepId is null && !string.IsNullOrWhiteSpace(reason))
+        else if (workStepId is null && !reason.IsNullOrWhiteSpace())
         {
             leaveStockBatch.AddTracking(reason, employeeId, employee.DepartmentId, inDepartmentId);
         }
@@ -274,19 +275,19 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                         throw new UserFriendlyException("产品Sku:" + item.SkuId + "不存在!");
                     }
 
-                    PurchaseBatchItem? purchaseBatchItem = purchaseBatch.PurchaseBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, sku.KeyAttributes));
+                    PurchaseBatchItem? purchaseBatchItem = purchaseBatch.PurchaseBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes));
                     if (purchaseBatchItem is null)
                     {
-                        throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
+                        throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.SpecAttributes) + "不存在!");
                     }
 
                     long? relationItemSkuId;
                     if (relationType == nameof(BusinessOrderTypeEnum.LeaveStockBatch))
                     {
-                        LeaveStockBatchItem? leaveStockBatchItem = sourceLeaveStockBatch!.LeaveStockBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, sku.KeyAttributes));
+                        LeaveStockBatchItem? leaveStockBatchItem = sourceLeaveStockBatch!.LeaveStockBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes));
                         if (leaveStockBatchItem is null)
                         {
-                            throw new UserFriendlyException("出库批次" + sourceLeaveStockBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
+                            throw new UserFriendlyException("出库批次" + sourceLeaveStockBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.SpecAttributes) + "不存在!");
                         }
 
                         relationItemSkuId = leaveStockBatchItem.RelationItemId;
@@ -298,19 +299,19 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
                     double otherQty = list
                         .SelectMany(x => x.LeaveStockBatchItems)
-                        .Where(x => IsSameAttributes(x.SkuAttributes, sku.KeyAttributes) && (x.SkuId != sku.Id || x.WarehouseId != warehouseId))
+                        .Where(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes) && (x.SkuId != sku.Id || x.WarehouseId != warehouseId))
                         .Sum(x => x.Qty);
 
                     double alreadyQty = alreadyGeneratedLeaveStockBatches
                         .Where(x => x.Status == nameof(LeaveStockBatchStatusEnum.Pending))
                         .SelectMany(x => x.LeaveStockBatchItems)
-                        .Where(x => IsSameAttributes(x.SkuAttributes, sku.KeyAttributes) && x.RelationItemId == relationItemSkuId)
+                        .Where(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes) && x.RelationItemId == relationItemSkuId)
                         .Sum(x => x.Qty);
 
                     double oweQty = purchaseBatchItem.Qty - purchaseBatchItem.LeaveStockQty;
                     if (oweQty - alreadyQty - otherQty < item.Qty)
                     {
-                        throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
+                        throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.SpecAttributes) + "超出可生成数量!");
                     }
 
                     model.AddItem(
@@ -324,7 +325,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                         item.SkuId,
                         item.WarehouseId,
                         item.Qty,
-                        sku.KeyAttributes,
+                        sku.SpecAttributes,
                         purchaseBatchItem.OtherAttributes);
                 }
 
@@ -641,31 +642,13 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
     /// <param name="right">属性值2（可空）</param>
     /// <returns>相同返回 true</returns>
     /// <inheritdoc />
-    private static bool IsSameAttributes(SortedDictionary<string, object?>? left, SortedDictionary<string, object?>? right)
+    private static bool IsSameAttributes(SpecAttributeVO? left, SpecAttributeVO? right)
     {
         if (left is null || right is null)
         {
             return left is null && right is null;
         }
 
-        if (left.Count != right.Count)
-        {
-            return false;
-        }
-
-        foreach (KeyValuePair<string, object?> pair in left)
-        {
-            if (!right.TryGetValue(pair.Key, out object? value))
-            {
-                return false;
-            }
-
-            if (!string.Equals(pair.Value?.ToString(), value?.ToString(), StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return left.Equals(right);
     }
 }

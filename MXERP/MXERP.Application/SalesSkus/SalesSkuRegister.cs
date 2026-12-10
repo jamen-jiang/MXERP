@@ -1,4 +1,5 @@
 using Mapster;
+using MXERP.Application.Common.Contracts;
 using MXERP.Application.SalesSkus.Queries;
 using MXERP.Application.Views;
 using Snow.DependencyInjection;
@@ -25,7 +26,7 @@ public sealed class SalesSkuRegister : IRegister
             .Map(dest => dest.SalesSpuDescription, src => src.SalesSpuDescription)
             .Map(dest => dest.Opc, src => src.SalesSku.Opc)
             .Map(dest => dest.SalesSpuAttributes, src => src.SalesSpuAttributes)
-            .Map(dest => dest.KeyAttributes, src => src.SalesSku.KeyAttributes)
+            .Map(dest => dest.SpecAttributes, src => SpecAttributesDto.From(src.SalesSku.SpecAttributes))
             .Map(dest => dest.OtherAttributes, src => src.SalesSku.OtherAttributes)
             .Map(dest => dest.CreatorId, src => src.SalesSku.CreatorId)
             .Map(dest => dest.Creator, src => src.SalesSku.Creator)

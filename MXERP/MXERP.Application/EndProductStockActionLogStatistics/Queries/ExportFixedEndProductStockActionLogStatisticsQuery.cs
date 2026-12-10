@@ -1,5 +1,5 @@
+using Snow.Excel;
 using System.Globalization;
-using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.EndProductCodeConfigs.Queries;
 using MXERP.Common.Excel;
@@ -46,6 +46,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
     private readonly IEndProductStockActionLogStatisticsQueryService _queryService;
     private readonly ISkuInfoService _skuInfoService;
     private readonly IEndProductCodeConfigQueryService _endProductCodeConfigQueryService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
@@ -53,14 +54,17 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
     /// <param name="queryService">统计查询服务</param>
     /// <param name="skuInfoService">SKU 信息 Excel 服务</param>
     /// <param name="endProductCodeConfigQueryService">成品代码配置查询服务</param>
+    /// <param name="excelWriter">Excel 写端口</param>
     public ExportFixedEndProductStockActionLogStatisticsQueryHandler(
         IEndProductStockActionLogStatisticsQueryService queryService,
         ISkuInfoService skuInfoService,
-        IEndProductCodeConfigQueryService endProductCodeConfigQueryService)
+        IEndProductCodeConfigQueryService endProductCodeConfigQueryService,
+        IExcelWriter excelWriter)
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
         _endProductCodeConfigQueryService = endProductCodeConfigQueryService;
+        _excelWriter = excelWriter;
     }
 
     /// <summary>
@@ -75,7 +79,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
             List<EndProductStockActionLogStatisticsExportSheet> sheets =
                 await _queryService.GetExportSheetsAsync(query, cancellationToken);
 
-            using XLWorkbook workbook = new();
+            ExcelWorkbook workbook = new();
 
             foreach (EndProductStockActionLogStatisticsExportSheet sheet in sheets)
             {
@@ -84,7 +88,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
 
             await AppendSkuSheetsAsync(workbook, query, cancellationToken);
 
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
+            byte[] buffer = _excelWriter.Write(workbook);
             string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
@@ -98,7 +102,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
     /// 按成品代码配置逐条钻取库存明细并追加成品矩阵 sheet
     /// </summary>
     private async Task AppendSkuSheetsAsync(
-        XLWorkbook workbook,
+        ExcelWorkbook workbook,
         ExportFixedEndProductStockActionLogStatisticsQuery query,
         CancellationToken cancellationToken)
     {
@@ -119,7 +123,12 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
                 continue;
             }
 
-            await _skuInfoService.GenerateEndProductSheetAsync(workbook, skuInfos, config.DegreesType, QtyTypeEnum.Qty, cancellationToken);
+            ExcelSheet? sheet = await _skuInfoService.WriteEndProductSheetAsync(skuInfos, config.DegreesType, QtyTypeEnum.Qty, cancellationToken);
+
+            if (sheet is not null)
+            {
+                workbook.AddSheet(sheet);
+            }
         }
     }
 }

@@ -4,6 +4,8 @@ using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.LeaveStockBatches;
 
 /// <summary>
@@ -303,7 +305,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    public void AddItem(long? purchaseBatchItemId, long relationItemId, long spuId, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public void AddItem(long? purchaseBatchItemId, long relationItemId, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty <= 0)
         {
@@ -334,7 +336,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    public void AddItem(long? purchaseBatchItemId, long relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public void AddItem(long? purchaseBatchItemId, long relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty <= 0)
         {

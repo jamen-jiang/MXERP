@@ -60,7 +60,7 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
             throw new UserFriendlyException("外部散镜订单" + number + "当前用户关联的部门不存在!");
         }
 
-        if (workStepId is not null && string.IsNullOrWhiteSpace(reason))
+        if (workStepId is not null && reason.IsNullOrWhiteSpace())
         {
             RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.FindAsync(workStepId.Value, cancellationToken);
             if (workStep is null)
@@ -94,7 +94,7 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
             return new ExternalRetailOrderTracking(number, workStep.Id, employeeId, outDepartment.Id, inDepartment.Id);
         }
 
-        if (workStepId is null && !string.IsNullOrWhiteSpace(reason))
+        if (workStepId is null && !reason.IsNullOrWhiteSpace())
         {
             return new ExternalRetailOrderTracking(number, reason, employeeId, outDepartment.Id, inDepartment.Id);
         }

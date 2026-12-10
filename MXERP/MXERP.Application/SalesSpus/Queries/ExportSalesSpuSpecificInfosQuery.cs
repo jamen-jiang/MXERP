@@ -1,5 +1,5 @@
 using System.Globalization;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -41,17 +41,17 @@ public sealed class ExportSalesSpuSpecificInfosQueryHandler : IQueryHandler<Expo
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
     private readonly ISalesSpuQueryService _queryService;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">销售产品查询服务</param>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
-    public ExportSalesSpuSpecificInfosQueryHandler(ISalesSpuQueryService queryService, IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写访问器</param>
+    public ExportSalesSpuSpecificInfosQueryHandler(ISalesSpuQueryService queryService, IExcelWriter excelWriter)
     {
         _queryService = queryService;
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -60,7 +60,7 @@ public sealed class ExportSalesSpuSpecificInfosQueryHandler : IQueryHandler<Expo
         ArgumentNullException.ThrowIfNull(query);
 
         List<SalesSpuSpecificInfoDto> items = await _queryService.GetSpecificInfosAsync(query.Ids ?? [], cancellationToken);
-        byte[] buffer = _excelAccessor.WriteExcel(items);
+        byte[] buffer = _excelWriter.Write(items);
         string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
         return new FileDto($"销售产品具体信息{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
     }

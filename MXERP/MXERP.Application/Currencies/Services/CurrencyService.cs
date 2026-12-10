@@ -1,6 +1,6 @@
 using System.Text;
 using MXERP.Application.Currencies.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
@@ -26,17 +26,17 @@ public sealed class CurrencyService
     public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
-    public CurrencyService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 读写端口</param>
+    public CurrencyService(ICommandBus commandBus, IExcelReader excelReader)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
     }
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class CurrencyService
     /// <returns>表示导入过程的任务</returns>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<CurrencyImportFormat> rows = _excelAccessor.ReadExcel<CurrencyImportFormat>(stream);
+        List<CurrencyImportFormat> rows = _excelReader.Read<CurrencyImportFormat>(stream);
 
         List<OperationResultDto> results = [];
 

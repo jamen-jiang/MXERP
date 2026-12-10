@@ -18,7 +18,7 @@ public sealed class FetchApproversActivity : Activity
     protected override async ValueTask ExecuteAsync(ActivityExecutionContext context)
     {
         string actualReviewerIdText = context.GetVariable<string>("actualReviewerId") ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(actualReviewerIdText))
+        if (actualReviewerIdText.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("实际审核人为空，无法计算批准人!");
         }

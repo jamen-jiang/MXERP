@@ -1,5 +1,7 @@
 using Snow.Application.Dtos;
 
+using MXERP.Application.Common.Contracts;
+
 namespace MXERP.Application.SalesSkus.Queries;
 
 /// <summary>
@@ -60,7 +62,7 @@ public sealed class SalesSkuDto : AuditedEntityDto
     /// <summary>
     /// 关键属性值
     /// </summary>
-    public SortedDictionary<string, object?>? KeyAttributes { get; set; }
+    public SpecAttributesDto? SpecAttributes { get; set; }
 
     /// <summary>
     /// 非关键属性值
@@ -75,13 +77,7 @@ public sealed class SalesSkuDto : AuditedEntityDto
         get
         {
             SortedDictionary<string, object?> merged = new(StringComparer.Ordinal);
-            if (KeyAttributes is not null)
-            {
-                foreach (KeyValuePair<string, object?> pair in KeyAttributes)
-                {
-                    merged[pair.Key] = pair.Value;
-                }
-            }
+            SpecAttributes?.AppendTo(merged);
 
             if (OtherAttributes is not null)
             {

@@ -1,5 +1,7 @@
 using MXERP.Domain.Common.Contracts;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.PurchasePlans;
 
 /// <summary>
@@ -35,7 +37,7 @@ public class PurchasePlanItemData : SkuInfoData
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; }
+    public SpecAttributeVO? SkuAttributes { get; }
 
     /// <summary>
     /// 非关键属性值（可空）
@@ -54,7 +56,7 @@ public class PurchasePlanItemData : SkuInfoData
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    public PurchasePlanItemData(long relationItemId, long? salesSpuId, string? salesSpuCode, long? customerSpuId, string? customerSpuCode, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public PurchasePlanItemData(long relationItemId, long? salesSpuId, string? salesSpuCode, long? customerSpuId, string? customerSpuCode, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
         : base(skuId, warehouseId, qty)
     {
         RelationItemId = relationItemId;

@@ -145,11 +145,11 @@ public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLe
     /// <returns>出仓单Id</returns>
     public async Task<long> HandleAsync(AddLeaveWarehouseOrderCommand command, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(command.ProductType))
+        if (command.ProductType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不允许为空!");
         }
-        if (string.IsNullOrWhiteSpace(command.Type))
+        if (command.Type.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("类型不允许为空!");
         }

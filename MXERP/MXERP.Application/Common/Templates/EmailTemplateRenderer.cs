@@ -35,7 +35,7 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
     /// <inheritdoc />
     public string Render(string? template, IReadOnlyDictionary<string, object?> variables)
     {
-        if (string.IsNullOrWhiteSpace(template))
+        if (template.IsNullOrWhiteSpace())
         {
             return string.Empty;
         }

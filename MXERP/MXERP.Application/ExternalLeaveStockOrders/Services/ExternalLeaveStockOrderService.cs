@@ -1,6 +1,6 @@
 using System.Text;
 using MXERP.Application.ExternalLeaveStockOrders.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
@@ -25,17 +25,17 @@ public sealed class ExternalLeaveStockOrderService
     public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 访问器</param>
-    public ExternalLeaveStockOrderService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 访问器</param>
+    public ExternalLeaveStockOrderService(ICommandBus commandBus, IExcelReader excelReader)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
     }
 
     /// <summary>
@@ -46,12 +46,12 @@ public sealed class ExternalLeaveStockOrderService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(string? productType, Stream stream, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(productType))
+        if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<ExternalLeaveStockOrderImportFormat> rows = _excelAccessor.ReadExcel<ExternalLeaveStockOrderImportFormat>(stream);
+        List<ExternalLeaveStockOrderImportFormat> rows = _excelReader.Read<ExternalLeaveStockOrderImportFormat>(stream);
 
         List<OperationResultDto> results = [];
         int rowNumber = FirstDataRowNumber;
@@ -108,6 +108,6 @@ public sealed class ExternalLeaveStockOrderService
     /// <returns>是否勾选</returns>
     private static bool IsYes(string? value)
     {
-        return !string.IsNullOrWhiteSpace(value) && string.Equals(value.Trim(), "Y", StringComparison.OrdinalIgnoreCase);
+        return !value.IsNullOrWhiteSpace() && string.Equals(value.Trim(), "Y", StringComparison.OrdinalIgnoreCase);
     }
 }

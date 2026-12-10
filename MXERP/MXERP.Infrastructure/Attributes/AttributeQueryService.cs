@@ -2,6 +2,7 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Attributes.Queries;
 using MXERP.Domain.Attributes;
+using MXERP.Domain.Common.Enums;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -51,6 +52,33 @@ public class AttributeQueryService : IAttributeQueryService
             .OrderBy(x => x.Sort)
             .ThenBy(x => x.Id)
             .ProjectToType<AttributeDto>()
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<List<AttributeDto>> GetListByProductTypeAndScopeAsync(string productType, AttributeScopeEnum scope, CancellationToken cancellationToken = default)
+    {
+        if (productType.IsNullOrWhiteSpace()
+            || !Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum parsedType))
+        {
+            return [];
+        }
+
+        string productTypeName = parsedType.ToString();
+        string scopeName = scope.ToString();
+        return await _context.Attribute
+            .Where(x => x.ProductType == productTypeName && x.Scope == scopeName)
+            .OrderBy(x => x.Sort ?? 0)
+            .ThenBy(x => x.Code)
+            .Select(x => new AttributeDto
+            {
+                ProductType = x.ProductType,
+                Scope = x.Scope,
+                Code = x.Code,
+                Name = x.Name,
+                IsRequired = x.IsRequired,
+                Sort = x.Sort,
+            })
             .ToListAsync(cancellationToken);
     }
 

@@ -76,8 +76,8 @@ public sealed class LogCleanupJob
         int total = 0;
         foreach (LogCleanupTableOptions table in options.Tables)
         {
-            if (string.IsNullOrWhiteSpace(table.Name)
-                || string.IsNullOrWhiteSpace(table.TimeColumn)
+            if (table.Name.IsNullOrWhiteSpace()
+                || table.TimeColumn.IsNullOrWhiteSpace()
                 || !IdentifierRegex.IsMatch(table.Name)
                 || !IdentifierRegex.IsMatch(table.TimeColumn))
             {

@@ -36,7 +36,7 @@ public class AddSerialNumberCommand : ICommand<long>
     {
         Type = type.Trim();
         Prefix = prefix.Trim();
-        DateFormat = string.IsNullOrWhiteSpace(dateFormat) ? null : dateFormat.Trim();
+        DateFormat = dateFormat.IsNullOrWhiteSpace() ? null : dateFormat.Trim();
         Pad = pad;
         PadSymbol = padSymbol;
         IsSplit = isSplit ?? false;

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.EndProductStockActionLogStatistics.Queries;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Dictionaries;
 using MXERP.Domain.EndProductCodeConfigs;
 using MXERP.Domain.Spus;
@@ -313,7 +314,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// <summary>
     /// 库存聚合键(用于在内存里算度数类型)
     /// </summary>
-    private sealed record StockKey(long SpuId, SortedDictionary<string, object?>? SkuAttributes, double Qty, long? SkuId = null, long? WarehouseId = null);
+    private sealed record StockKey(long SpuId, SpecAttributeVO? SkuAttributes, double Qty, long? SkuId = null, long? WarehouseId = null);
 
     /// <summary>
     /// 分组汇总行
@@ -332,7 +333,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         long SpuId,
         long SkuId,
         long WarehouseId,
-        SortedDictionary<string, object?>? SkuAttributes,
+        SpecAttributeVO? SkuAttributes,
         double Qty);
 
     /// <summary>
@@ -512,7 +513,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// <summary>
     /// 解析度数类型: SPH > 0 为正散(+/-), 否则负散(-/-)
     /// </summary>
-    private static string ResolveDegreesType(SortedDictionary<string, object?>? skuAttributes)
+    private static string ResolveDegreesType(SpecAttributeVO? skuAttributes)
     {
         return ReadSph(skuAttributes) > 0 ? ZhengSanDegreesType : FuSanDegreesType;
     }
@@ -520,22 +521,9 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// <summary>
     /// 读取 Sku 属性里的 SPH(球镜度数)
     /// </summary>
-    private static int ReadSph(SortedDictionary<string, object?>? skuAttributes)
+    private static int ReadSph(SpecAttributeVO? skuAttributes)
     {
-        if (skuAttributes is null || skuAttributes.Count == 0)
-        {
-            return 0;
-        }
-
-        foreach (KeyValuePair<string, object?> pair in skuAttributes)
-        {
-            if (string.Equals(pair.Key, "SPH", StringComparison.OrdinalIgnoreCase))
-            {
-                return ToInt32(pair.Value);
-            }
-        }
-
-        return 0;
+        return skuAttributes?.Sph ?? 0;
     }
 
     /// <summary>
@@ -603,14 +591,16 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// <summary>
     /// Sku 属性转成稳定的字符串键(用于内存分组, 对应 SQL 里按 SkuAttributes 列分组)
     /// </summary>
-    private static string AttributesKey(SortedDictionary<string, object?>? skuAttributes)
+    private static string AttributesKey(SpecAttributeVO? skuAttributes)
     {
-        if (skuAttributes is null || skuAttributes.Count == 0)
+        if (skuAttributes is null)
         {
             return string.Empty;
         }
 
-        return string.Join(",", skuAttributes.Select(x => x.Key + "=" + x.Value));
+        SortedDictionary<string, object?> dictionary = new(StringComparer.Ordinal);
+        skuAttributes.AppendTo(dictionary);
+        return string.Join(",", dictionary.Select(x => x.Key + "=" + x.Value));
     }
 
     /// <summary>
@@ -965,7 +955,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                 WarehouseId = aggregate.WarehouseId,
                 WarehouseCode = warehouse?.Code,
                 WarehouseName = warehouse?.Name,
-                SkuAttributes = aggregate.SkuAttributes,
+                SkuAttributes = SpecAttributesDto.From(aggregate.SkuAttributes),
                 Qty = aggregate.Qty,
             });
         }
@@ -983,7 +973,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         string? StockActionOrderType,
         string? BusinessType,
         string? DegreesType,
-        SortedDictionary<string, object?>? SkuAttributes,
+        SpecAttributeVO? SkuAttributes,
         double? Qty);
 }
 

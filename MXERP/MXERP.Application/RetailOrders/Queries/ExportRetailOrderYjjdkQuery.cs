@@ -80,7 +80,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
 
             return new FileDto(
                 fileName,
-                DataTableExcelExporter.ToXlsBytes(table),
+                DataTableExcelExporter.WriteMicrosoftExcel(table),
                 ExcelContentType.Xls
             );
         }
@@ -108,10 +108,10 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
         return new YjjdkResponse
         {
             流水號 = number,
-            傳出區 = string.IsNullOrWhiteSpace(model.OutArea) ? "AS" : model.OutArea,
-            流水號HK = string.IsNullOrWhiteSpace(model.HkNumber) ? model.StoreCode : model.HkNumber,
+            傳出區 = model.OutArea.IsNullOrWhiteSpace() ? "AS" : model.OutArea,
+            流水號HK = model.HkNumber.IsNullOrWhiteSpace() ? model.StoreCode : model.HkNumber,
             擬出貨 = model.OutGood.ToString(CultureInfo.InvariantCulture),
-            擬出時段 = string.IsNullOrWhiteSpace(model.OutGoodTime) ? "AM" : model.OutGoodTime,
+            擬出時段 = model.OutGoodTime.IsNullOrWhiteSpace() ? "AM" : model.OutGoodTime,
             客戶單號 = model.CustomerOrderNumber,
             PD = BuildPd(model.PdR, model.PdL),
             鏡種類R = model.SalesSpuCodeR,
@@ -159,7 +159,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
             車房 = false,
             客戶名稱 = customerName,
             客戶代號 = customerCode,
-            玻璃膠片 = string.IsNullOrWhiteSpace(model.Material) ? "P" : model.Material,
+            玻璃膠片 = model.Material.IsNullOrWhiteSpace() ? "P" : model.Material,
             跟單條碼 = barCode,
             特別注明 = model.Remark,
             已列印 = true,
@@ -193,7 +193,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
     /// </summary>
     private static string ResolveDocumentaryBarCode(string? documentaryBarCode, string number)
     {
-        if (string.IsNullOrWhiteSpace(documentaryBarCode))
+        if (documentaryBarCode.IsNullOrWhiteSpace())
         {
             return number;
         }

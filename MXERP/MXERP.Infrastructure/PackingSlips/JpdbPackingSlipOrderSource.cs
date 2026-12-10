@@ -152,7 +152,7 @@ public sealed class JpdbPackingSlipOrderSource : IPackingSlipOrderSource
             return;
         }
 
-        string message = response is null || string.IsNullOrWhiteSpace(response.Message) ? fallbackMessage : response.Message;
+        string message = response is null || response.Message.IsNullOrWhiteSpace() ? fallbackMessage : response.Message;
 
         throw new UserFriendlyException(message);
     }

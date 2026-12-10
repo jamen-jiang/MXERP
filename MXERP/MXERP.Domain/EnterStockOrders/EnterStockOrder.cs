@@ -5,6 +5,8 @@ using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 using Snow.Domain.Entities;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.EnterStockOrders;
 
 /// <summary>
@@ -215,7 +217,7 @@ public class EnterStockOrder : OrderAggregateRoot
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
     /// <exception cref="BusinessException">红冲/正常入库单数量方向错误时抛出</exception>
-    internal void AddItem(long? originalId, string relationType, long relationId, long relationItemId, string relationNumber, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal void AddItem(long? originalId, string relationType, long relationId, long relationItemId, string relationNumber, long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty == 0)
         {
@@ -250,7 +252,7 @@ public class EnterStockOrder : OrderAggregateRoot
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal void AddItem(string relationType, long relationId, long relationItemId, string relationNumber, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal void AddItem(string relationType, long relationId, long relationItemId, string relationNumber, long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         AddItem(null, relationType, relationId, relationItemId, relationNumber, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
     }
@@ -267,7 +269,7 @@ public class EnterStockOrder : OrderAggregateRoot
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
     /// <exception cref="BusinessException">红冲/正常入库单数量方向错误 / 系统生成单不允许添加 / 项已存在时抛出</exception>
-    public void AddItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public void AddItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty == 0)
         {
@@ -297,7 +299,7 @@ public class EnterStockOrder : OrderAggregateRoot
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    public void AddItem(long spuId, long skuId, long warehouseId, double qty, decimal price, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public void AddItem(long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         AddItem(null, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
     }

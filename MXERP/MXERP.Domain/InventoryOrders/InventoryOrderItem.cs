@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Snow.Domain.Entities;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.InventoryOrders;
 
 /// <summary>
@@ -40,7 +42,7 @@ public class InventoryOrderItem : DeletionAuditedEntity
     /// <summary>
     /// Sku属性值(可空)
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SkuAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -67,7 +69,7 @@ public class InventoryOrderItem : DeletionAuditedEntity
         long skuId,
         long warehouseId,
         double qty,
-        SortedDictionary<string, object?>? skuAttributes,
+        SpecAttributeVO? skuAttributes,
         SortedDictionary<string, object?>? otherAttributes)
     {
         SpuId = spuId;

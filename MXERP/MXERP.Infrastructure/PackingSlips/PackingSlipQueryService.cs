@@ -79,11 +79,11 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
         filtered = filtered.WhereIf(query.UniqueValues is { Count: > 0 }, x => query.UniqueValues!.Contains(x.PackingSlip.Id));
 
         filtered = filtered
-            .WhereIf(!string.IsNullOrWhiteSpace(query.OrderNumber), x => x.PackingSlip.OrderNumber.Contains(query.OrderNumber!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CustomerOrderNumber), x => x.PackingSlip.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.StoreCityCode), x => x.Store != null && x.Store.CityCode != null && x.Store.CityCode.Contains(query.StoreCityCode!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.SalesLensCodeR), x => x.PackingSlip.SalesLensCodeR.Contains(query.SalesLensCodeR!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.SalesLensCodeL), x => x.PackingSlip.SalesLensCodeL.Contains(query.SalesLensCodeL!))
+            .WhereIf(!query.OrderNumber.IsNullOrWhiteSpace(), x => x.PackingSlip.OrderNumber.Contains(query.OrderNumber!))
+            .WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.PackingSlip.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
+            .WhereIf(!query.StoreCityCode.IsNullOrWhiteSpace(), x => x.Store != null && x.Store.CityCode != null && x.Store.CityCode.Contains(query.StoreCityCode!))
+            .WhereIf(!query.SalesLensCodeR.IsNullOrWhiteSpace(), x => x.PackingSlip.SalesLensCodeR.Contains(query.SalesLensCodeR!))
+            .WhereIf(!query.SalesLensCodeL.IsNullOrWhiteSpace(), x => x.PackingSlip.SalesLensCodeL.Contains(query.SalesLensCodeL!))
             .WhereIf(query.StoreId.HasValue && query.StoreId.Value > 0, x => x.PackingSlip.StoreId == query.StoreId!.Value)
             .WhereIf(query.CreationTimeStart.HasValue, x => x.PackingSlip.CreationTime >= query.CreationTimeStart!.Value)
             .WhereIf(query.CreationTimeEnd.HasValue, x => x.PackingSlip.CreationTime <= query.CreationTimeEnd!.Value);

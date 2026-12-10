@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MXERP.Application.Common.Contracts;
 using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Domain.Attachments;
@@ -225,27 +226,27 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         queryable = queryable.WhereIf(query.IsConfirm != null, x => x.Item.IsConfirm == query.IsConfirm);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.BulkOrder.ProductType == query.ProductType);
+        queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.BulkOrder.ProductType == query.ProductType);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.BulkOrder.Number.Contains(query.Number!));
+        queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.BulkOrder.Number.Contains(query.Number!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerOrderNumber), x => x.BulkOrder.CustomerOrderNumber.Contains(query.CustomerOrderNumber!));
+        queryable = queryable.WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.BulkOrder.CustomerOrderNumber.Contains(query.CustomerOrderNumber!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerPONumber), x => x.BulkOrder.CustomerPONumber != null && x.BulkOrder.CustomerPONumber.Contains(query.CustomerPONumber!));
+        queryable = queryable.WhereIf(!query.CustomerPONumber.IsNullOrWhiteSpace(), x => x.BulkOrder.CustomerPONumber != null && x.BulkOrder.CustomerPONumber.Contains(query.CustomerPONumber!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.OrderRef), x => x.BulkOrder.OrderRef != null && x.BulkOrder.OrderRef.Contains(query.OrderRef!));
+        queryable = queryable.WhereIf(!query.OrderRef.IsNullOrWhiteSpace(), x => x.BulkOrder.OrderRef != null && x.BulkOrder.OrderRef.Contains(query.OrderRef!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSerialNumber), x => x.BulkOrder.CustomerSerialNumber != null && x.BulkOrder.CustomerSerialNumber.Contains(query.CustomerSerialNumber!));
+        queryable = queryable.WhereIf(!query.CustomerSerialNumber.IsNullOrWhiteSpace(), x => x.BulkOrder.CustomerSerialNumber != null && x.BulkOrder.CustomerSerialNumber.Contains(query.CustomerSerialNumber!));
 
         queryable = queryable.WhereIf(query.StoreId != null, x => x.BulkOrder.StoreId == query.StoreId);
 
         queryable = queryable.WhereIf(query.CompanyId != null, x => x.BulkOrder.CompanyId == query.CompanyId);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.SalesSpuCode), x => x.Item.SalesSpuCode == query.SalesSpuCode);
+        queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.Item.SalesSpuCode == query.SalesSpuCode);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSpuCode), x => x.Item.CustomerSpuCode != null && x.Item.CustomerSpuCode.Contains(query.CustomerSpuCode!));
+        queryable = queryable.WhereIf(!query.CustomerSpuCode.IsNullOrWhiteSpace(), x => x.Item.CustomerSpuCode != null && x.Item.CustomerSpuCode.Contains(query.CustomerSpuCode!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.CustomerSpuBagNumber), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber != null && x.CustomerSpu.BagNumber.Contains(query.CustomerSpuBagNumber!));
+        queryable = queryable.WhereIf(!query.CustomerSpuBagNumber.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber != null && x.CustomerSpu.BagNumber.Contains(query.CustomerSpuBagNumber!));
 
         queryable = queryable.WhereIf(query.SpuId != null, x => x.Item.SpuId == query.SpuId);
 
@@ -253,7 +254,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         queryable = queryable.WhereIf(query.WarehouseId != null, x => x.Item.WarehouseId == query.WarehouseId);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.Creator!));
+        queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.Creator!));
 
         queryable = queryable.WhereIf(query.CreationTimeStart != null, x => x.BulkOrder.CreationTime >= query.CreationTimeStart);
 
@@ -265,7 +266,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         queryable = queryable.WhereIf(query.BulkOrderId != null, x => x.Item.BulkOrderId == query.BulkOrderId);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.BulkOrder.Status == query.Status!);
+        queryable = queryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.BulkOrder.Status == query.Status!);
 
         return queryable;
     }
@@ -412,7 +413,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     {
         BulkOrderItem item = shape.Item;
         BulkOrder bulkOrder = shape.BulkOrder;
-        string? packetInfo = string.IsNullOrWhiteSpace(item.PacketInfo) ? shape.SalesSpu?.BulkOrderPacketInfo : item.PacketInfo;
+        string? packetInfo = item.PacketInfo.IsNullOrWhiteSpace() ? shape.SalesSpu?.BulkOrderPacketInfo : item.PacketInfo;
 
         return new BulkOrderItemViewResponse
         {
@@ -489,7 +490,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             LeaveStockQty = salesSku.LeaveStockQty,
             OweQty = salesSku.Qty - salesSku.LeaveStockQty,
             PendingLeaveStockQty = pendingLeaveStockQty,
-            SkuAttributes = salesSku.SkuAttributes,
+            SkuAttributes = SpecAttributesDto.From(salesSku.SkuAttributes),
             OtherAttributes = salesSku.OtherAttributes,
         };
     }

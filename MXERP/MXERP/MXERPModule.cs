@@ -228,10 +228,7 @@ public sealed class MXERPModule : SnowModule
             //    审批由业务侧 ApprovalWorkflowService 驱动, 不需要外部触发流程, 也不需要第二套登录入口。
         });
 
-        // 数据库结构迁移: FluentMigrator 只扫本程序集(MXERP/Migrations), 连接串取 SQL Server 业务库。
-        // 这里不往应用容器里注册: ① Elsa 也给自己的 SQLite 迁移注册了一套 FluentMigrator, 共用一个容器
-        // 会报 'More than one processor registered'; ② IMigrationRunner 是 scoped, 从根容器解析会被作用域
-        // 校验拒绝。因此在 OnApplicationInitialization 里单独建容器执行迁移。
+        // 业务库结构变更见 Migrations/Sql(01..05), 由人工按编号执行, 应用启动不再自动迁移。
 
         // OpenAPI 文档: Snow 0.1.0 由宿主的 AddSnowOpenApi 注册, 标题/版本取 OpenApi 节。
         context.Services.AddSnowOpenApi(
@@ -251,23 +248,7 @@ public sealed class MXERPModule : SnowModule
     {
         // Snow 约定: 模块不铺管道, 整条管道由宿主模块在这里按行序手写(对齐 ABP 模板)。
         // 下面把框架各能力包提供的 UseSnowXxx 逐一接上, 书写顺序即中间件的嵌套顺序(先挂的在最外层)。
-        // 数据库结构先对齐再铺管道: 已执行过的迁移会跳过, 所以每次启动都是幂等的;
-        // 迁移失败直接抛出, 让应用启动失败, 避免表结构没对齐还带着跑。
-        string migrationConnectionString = context.ServiceProvider
-            .GetRequiredService<IConfiguration>()
-            .GetConnectionString("Default")
-            ?? throw new InvalidOperationException("缺少配置 ConnectionStrings:Default。");
-        using (ServiceProvider migrationProvider = new ServiceCollection()
-            .AddFluentMigratorCore()
-            .ConfigureRunner(runner => runner
-                .AddSqlServer()
-                .WithGlobalConnectionString(migrationConnectionString)
-                .ScanIn(typeof(MXERPModule).Assembly).For.All())
-            .BuildServiceProvider())
-        using (IServiceScope migrationScope = migrationProvider.CreateScope())
-        {
-            migrationScope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
-        }
+        // 业务库表结构不再由应用自动迁移: 按 Migrations/Sql/01..05 的顺序人工执行。
 
         // 流程定义导入: 代码方式定义的流程要先写进 Elsa 的存储才能按标识启动(已导入的版本会跳过)。
         using (IServiceScope workflowScope = context.ServiceProvider.CreateScope())

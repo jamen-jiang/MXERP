@@ -34,6 +34,6 @@ public sealed class StockActionLogViewConfiguration : IEntityTypeConfiguration<S
         builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.FinishedTime).IsRequired(false);
         builder.Property(x => x.DegreesType).HasMaxLength(10).IsRequired(false);
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.SkuAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
     }
 }

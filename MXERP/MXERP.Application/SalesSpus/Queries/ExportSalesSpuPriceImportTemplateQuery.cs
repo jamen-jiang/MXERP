@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.SalesSpus.Services;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -21,21 +21,21 @@ public sealed class ExportSalesSpuPriceImportTemplateQueryHandler : IQueryHandle
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
-    public ExportSalesSpuPriceImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写访问器</param>
+    public ExportSalesSpuPriceImportTemplateQueryHandler(IExcelWriter excelWriter)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public Task<FileDto> HandleAsync(ExportSalesSpuPriceImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
-        byte[] buffer = _excelAccessor.WriteTemplateExcel<SalesSpuPriceImportFormat>();
+        byte[] buffer = _excelWriter.Write<SalesSpuPriceImportFormat>();
         string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
         return Task.FromResult(new FileDto($"销售产品价格导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx));
     }

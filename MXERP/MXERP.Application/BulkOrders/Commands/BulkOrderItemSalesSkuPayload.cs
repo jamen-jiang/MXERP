@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Domain.BulkOrderItems;
 
 namespace MXERP.Application.BulkOrders.Commands;
@@ -21,7 +22,7 @@ public sealed class BulkOrderItemSalesSkuPayload
     /// <param name="skuAttributes">SKU属性(可空)</param>
     /// <param name="otherAttributes">其他属性(可空)</param>
     /// <param name="qty">数量</param>
-    public BulkOrderItemSalesSkuPayload(long salesSkuId, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    public BulkOrderItemSalesSkuPayload(long salesSkuId, SpecAttributesPayload? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
     {
         SalesSkuId = salesSkuId;
         SkuAttributes = skuAttributes;
@@ -37,7 +38,7 @@ public sealed class BulkOrderItemSalesSkuPayload
     /// <summary>
     /// SKU属性(可空)
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; set; }
+    public SpecAttributesPayload? SkuAttributes { get; set; }
 
     /// <summary>
     /// 其他属性(可空)
@@ -55,6 +56,6 @@ public sealed class BulkOrderItemSalesSkuPayload
     /// <returns>销售SKU行数据</returns>
     public BulkOrderItemSalesSkuData ToData()
     {
-        return new BulkOrderItemSalesSkuData(SalesSkuId, SkuAttributes, OtherAttributes, Qty);
+        return new BulkOrderItemSalesSkuData(SalesSkuId, SkuAttributes?.ToValueObject(), OtherAttributes, Qty);
     }
 }

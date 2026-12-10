@@ -128,7 +128,7 @@ public class Company : AuditedAggregateRoot
 
 
         Region = region.ToEnumName<CompanyRegionEnum>("区域");
-        Group = string.IsNullOrWhiteSpace(group) ? null : group.ToEnumName<CompanyGroupEnum>("组别");
+        Group = group.IsNullOrWhiteSpace() ? null : group.ToEnumName<CompanyGroupEnum>("组别");
         Code = code.Trim();
         Name = name.Trim();
         ShortName = shortName?.Trim();
@@ -173,7 +173,7 @@ public class Company : AuditedAggregateRoot
 
 
         Region = region.ToEnumName<CompanyRegionEnum>("区域");
-        Group = string.IsNullOrWhiteSpace(group) ? null : group.ToEnumName<CompanyGroupEnum>("组别");
+        Group = group.IsNullOrWhiteSpace() ? null : group.ToEnumName<CompanyGroupEnum>("组别");
         Code = code.Trim();
         Name = name.Trim();
         ShortName = shortName?.Trim();

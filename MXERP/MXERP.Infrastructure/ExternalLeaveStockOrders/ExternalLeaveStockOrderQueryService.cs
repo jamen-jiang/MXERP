@@ -89,19 +89,19 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
         IQueryable<ExternalLeaveStockOrderView> queryable = _context.ExternalLeaveStockOrderView;
 
         queryable = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CustomerOrderNumber), x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CustomerPONumber), x => x.CustomerPONumber != null && x.CustomerPONumber.Contains(query.CustomerPONumber!))
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
+            .WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
+            .WhereIf(!query.CustomerPONumber.IsNullOrWhiteSpace(), x => x.CustomerPONumber != null && x.CustomerPONumber.Contains(query.CustomerPONumber!))
             .WhereIf(query.StoreId is not null, x => x.StoreId == query.StoreId!.Value)
             .WhereIf(query.CompanyId is not null, x => x.CompanyId == query.CompanyId!.Value)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.SalesSpuCode), x => x.SalesSpuCode == query.SalesSpuCode)
+            .WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpuCode == query.SalesSpuCode)
             .WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId!.Value)
             .WhereIf(query.OrderOnStart is not null, x => x.OrderOn >= query.OrderOnStart)
             .WhereIf(query.OrderOnEnd is not null, x => x.OrderOn <= query.OrderOnEnd)
             .WhereIf(query.DeliveryOnStart is not null, x => x.DeliveryOn >= query.DeliveryOnStart)
             .WhereIf(query.DeliveryOnEnd is not null, x => x.DeliveryOn <= query.DeliveryOnEnd)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.Creator.Contains(query.Creator!))
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.Creator!))
             .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart)
             .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd)
             .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
@@ -109,8 +109,8 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
         queryable = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.Status == query.Status)
-            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled));
+            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status)
+            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled));
 
         // 未录入工序: 跟踪里不存在该工序
         queryable = queryable.WhereIf(query.NoInputWorkStepId is not null, order => !_context.ExternalLeaveStockOrderTracking.Any(tracking =>

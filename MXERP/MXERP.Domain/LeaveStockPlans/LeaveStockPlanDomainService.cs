@@ -62,13 +62,13 @@ public class LeaveStockPlanDomainService : ILeaveStockPlanDomainService
                 leaveStockPlan.DeleteItem(existingId);
             }
 
-            if (item.SalesSpuId is not null && !string.IsNullOrWhiteSpace(item.SalesSpuCode))
+            if (item.SalesSpuId is not null && !item.SalesSpuCode.IsNullOrWhiteSpace())
             {
-                leaveStockPlan.AddItem(item.RelationItemId, item.SalesSpuId.Value, item.SalesSpuCode, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.KeyAttributes, item.OtherAttributes);
+                leaveStockPlan.AddItem(item.RelationItemId, item.SalesSpuId.Value, item.SalesSpuCode, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.SpecAttributes, item.OtherAttributes);
             }
             else
             {
-                leaveStockPlan.AddItem(item.RelationItemId, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.KeyAttributes, item.OtherAttributes);
+                leaveStockPlan.AddItem(item.RelationItemId, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.SpecAttributes, item.OtherAttributes);
             }
         }
     }

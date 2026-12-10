@@ -2,12 +2,14 @@ using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.Utils;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchaseBatches;
 using MXERP.Domain.PurchasePlans;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Skus;
+using MXERP.Domain.Spus;
 using MXERP.Domain.Stocks;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
@@ -69,6 +71,10 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// </summary>
     private readonly ISkuRepository _skuRepository;
     /// <summary>
+    /// 产品仓储
+    /// </summary>
+    private readonly ISpuRepository _spuRepository;
+    /// <summary>
     /// 库存仓储
     /// </summary>
     private readonly IStockRepository _stockRepository;
@@ -88,8 +94,9 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <param name="purchaseBatchRepository">采购批次仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="skuRepository">SKU仓储</param>
+    /// <param name="spuRepository">产品仓储</param>
     /// <param name="stockRepository">库存仓储</param>
-    public BulkOrderItemDomainService(IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IPurchasePlanRepository purchasePlanRepository, ILeaveStockPlanFactory leaveStockPlanFactory, IPurchasePlanFactory purchasePlanFactory, ILeaveStockPlanDomainService leaveStockPlanDomainService, IPurchasePlanDomainService purchasePlanDomainService, ILeaveStockBatchRepository leaveStockBatchRepository, IPurchaseBatchRepository purchaseBatchRepository, ISalesSpuRepository salesSpuRepository, ISkuRepository skuRepository, IStockRepository stockRepository)
+    public BulkOrderItemDomainService(IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IPurchasePlanRepository purchasePlanRepository, ILeaveStockPlanFactory leaveStockPlanFactory, IPurchasePlanFactory purchasePlanFactory, ILeaveStockPlanDomainService leaveStockPlanDomainService, IPurchasePlanDomainService purchasePlanDomainService, ILeaveStockBatchRepository leaveStockBatchRepository, IPurchaseBatchRepository purchaseBatchRepository, ISalesSpuRepository salesSpuRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, IStockRepository stockRepository)
     {
         _bulkOrderRepository = bulkOrderRepository;
         _bulkOrderItemRepository = bulkOrderItemRepository;
@@ -103,6 +110,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         _purchaseBatchRepository = purchaseBatchRepository;
         _salesSpuRepository = salesSpuRepository;
         _skuRepository = skuRepository;
+        _spuRepository = spuRepository;
         _stockRepository = stockRepository;
     }
 
@@ -280,18 +288,18 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 }
 
                 BulkOrderItemSalesSku? salesSku = bulkOrderItem.BulkOrderItemSalesSkus
-                    .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
+                    .FirstOrDefault(x => AreEqual(sku.SpecAttributes, x.SkuAttributes));
                 if (salesSku is null)
                 {
-                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.SpecAttributes) + "不存在!");
                 }
 
                 double otherQty = leaveStockPlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
                 if (salesSku.Qty - otherQty < skuInfo.Qty)
                 {
-                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.SpecAttributes) + "超出可生成数量!");
                 }
 
                 leaveStockPlanItems.Add(new LeaveStockPlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, skuInfo.SkuId, skuInfo.WarehouseId, skuInfo.Qty, salesSku.SkuAttributes, salesSku.OtherAttributes));
@@ -316,21 +324,21 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 }
 
                 BulkOrderItemSalesSku? salesSku = bulkOrderItem.BulkOrderItemSalesSkus
-                    .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
+                    .FirstOrDefault(x => AreEqual(sku.SpecAttributes, x.SkuAttributes));
                 if (salesSku is null)
                 {
-                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "不存在!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + "产品Sku:" + SkuAttributeUtils.ToText(sku.SpecAttributes) + "不存在!");
                 }
 
                 double otherQty = purchasePlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
                 otherQty = otherQty + leaveStockPlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
                 if (salesSku.Qty - otherQty < skuInfo.Qty)
                 {
-                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + ":产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "超出可生成数量!");
+                    throw new UserFriendlyException("批量订单:" + bulkOrder.Number + "销售产品:" + bulkOrderItem.SalesSpuCode + ":产品Sku:" + SkuAttributeUtils.ToText(sku.SpecAttributes) + "超出可生成数量!");
                 }
 
                 purchasePlanItems.Add(new PurchasePlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, skuInfo.SkuId, skuInfo.WarehouseId, skuInfo.Qty, salesSku.SkuAttributes, salesSku.OtherAttributes));
@@ -447,11 +455,18 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             .OrderBy(x => x.Sequence)
             .ToList();
 
+        Dictionary<long, string> spuCodes = await GetSpuCodesAsync(sortedBySequence.Select(x => x.SpuId), cancellationToken);
+
         foreach (SalesSpuAssignItem assignItem in sortedBySequence)
         {
             foreach (BulkOrderItemSalesSku salesSku in bulkOrderItem.BulkOrderItemSalesSkus)
             {
-                string signature = Sku.CalculateSignature(assignItem.SpuId, salesSku.SkuAttributes);
+                if (!spuCodes.TryGetValue(assignItem.SpuId, out string? spuCode))
+                {
+                    continue;
+                }
+
+                string signature = Sku.CalculateSignature(spuCode, salesSku.SkuAttributes);
                 Sku? sku = await _skuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (sku is null)
                 {
@@ -461,7 +476,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 Stock? stock = await _stockRepository.GetBySkuIdAndWarehouseIdAsync(sku.Id, assignItem.WarehouseId, cancellationToken);
 
                 double otherQty = leaveStockPlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
 
                 double alreadyQty = leaveStockPlan.LeaveStockPlanItems
@@ -496,7 +511,12 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
         {
             foreach (BulkOrderItemSalesSku salesSku in bulkOrderItem.BulkOrderItemSalesSkus)
             {
-                string signature = Sku.CalculateSignature(assignItem.SpuId, salesSku.SkuAttributes);
+                if (!spuCodes.TryGetValue(assignItem.SpuId, out string? spuCode))
+                {
+                    continue;
+                }
+
+                string signature = Sku.CalculateSignature(spuCode, salesSku.SkuAttributes);
                 Sku? sku = await _skuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (sku is null)
                 {
@@ -504,10 +524,10 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 }
 
                 double otherQty = leaveStockPlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
                 otherQty = otherQty + purchasePlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
 
                 double noAssignQty = salesSku.Qty - otherQty;
@@ -560,11 +580,18 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             .ThenBy(x => x.Sequence)
             .ToList();
 
+        Dictionary<long, string> spuCodes = await GetSpuCodesAsync(sortedAssignItems.Select(x => x.SpuId), cancellationToken);
+
         foreach (SalesSpuAssignItem assignItem in sortedAssignItems)
         {
             foreach (BulkOrderItemSalesSku salesSku in bulkOrderItem.BulkOrderItemSalesSkus)
             {
-                string signature = Sku.CalculateSignature(assignItem.SpuId, salesSku.SkuAttributes);
+                if (!spuCodes.TryGetValue(assignItem.SpuId, out string? spuCode))
+                {
+                    continue;
+                }
+
+                string signature = Sku.CalculateSignature(spuCode, salesSku.SkuAttributes);
                 Sku? sku = await _skuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (sku is null)
                 {
@@ -572,7 +599,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 }
 
                 double otherQty = purchasePlanItems
-                    .Where(x => AreEqual(sku.KeyAttributes, x.SkuAttributes))
+                    .Where(x => AreEqual(sku.SpecAttributes, x.SkuAttributes))
                     .Sum(x => x.Qty);
                 double noAssignQty = salesSku.Qty - otherQty;
                 if (noAssignQty > 0)
@@ -599,13 +626,13 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     private static LeaveStockPlanItemData GetLeaveStockPlanItem(BulkOrderItem bulkOrderItem, Sku sku, long warehouseId, double qty)
     {
         BulkOrderItemSalesSku? salesSku = bulkOrderItem.BulkOrderItemSalesSkus
-            .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
+            .FirstOrDefault(x => AreEqual(sku.SpecAttributes, x.SkuAttributes));
         if (salesSku is null || salesSku.Qty == 0)
         {
-            throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "出库不允许超出下单范围!");
+            throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(sku.SpecAttributes) + "出库不允许超出下单范围!");
         }
 
-        return new LeaveStockPlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, sku.Id, warehouseId, qty, sku.KeyAttributes, salesSku.OtherAttributes);
+        return new LeaveStockPlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, sku.Id, warehouseId, qty, sku.SpecAttributes, salesSku.OtherAttributes);
     }
 
     /// <summary>
@@ -619,13 +646,13 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     private static PurchasePlanItemData GetPurchasePlanItem(BulkOrderItem bulkOrderItem, Sku sku, long warehouseId, double qty)
     {
         BulkOrderItemSalesSku? salesSku = bulkOrderItem.BulkOrderItemSalesSkus
-            .FirstOrDefault(x => AreEqual(sku.KeyAttributes, x.SkuAttributes));
+            .FirstOrDefault(x => AreEqual(sku.SpecAttributes, x.SkuAttributes));
         if (salesSku is null || salesSku.Qty == 0)
         {
-            throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(sku.KeyAttributes) + "订购不允许超出下单范围!");
+            throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(sku.SpecAttributes) + "订购不允许超出下单范围!");
         }
 
-        return new PurchasePlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, sku.Id, warehouseId, qty, sku.KeyAttributes, salesSku.OtherAttributes);
+        return new PurchasePlanItemData(salesSku.Id, bulkOrderItem.SalesSpuId, bulkOrderItem.SalesSpuCode, bulkOrderItem.CustomerSpuId, bulkOrderItem.CustomerSpuCode, sku.Id, warehouseId, qty, sku.SpecAttributes, salesSku.OtherAttributes);
     }
 
     /// <summary>
@@ -634,39 +661,31 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <param name="left">左侧属性字典(可空)</param>
     /// <param name="right">右侧属性字典(可空)</param>
     /// <returns>相等返回 true</returns>
-    private static bool AreEqual(SortedDictionary<string, object?>? left, SortedDictionary<string, object?>? right)
+    private static bool AreEqual(SpecAttributeVO? left, SpecAttributeVO? right)
     {
-        if (ReferenceEquals(left, right))
-        {
-            return true;
-        }
-
         if (left is null || right is null)
         {
-            return false;
+            return left is null && right is null;
         }
 
-        if (left.Count != right.Count)
+        return left.Equals(right);
+    }
+
+    /// <summary>
+    /// 批量读取产品代码
+    /// </summary>
+    /// <param name="spuIds">产品Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>产品Id → 产品代码</returns>
+    private async Task<Dictionary<long, string>> GetSpuCodesAsync(IEnumerable<long> spuIds, CancellationToken cancellationToken)
+    {
+        long[] ids = spuIds.Distinct().ToArray();
+        if (ids.Length == 0)
         {
-            return false;
+            return new Dictionary<long, string>();
         }
 
-        foreach (KeyValuePair<string, object?> pair in left)
-        {
-            object? rightValue;
-            if (!right.TryGetValue(pair.Key, out rightValue))
-            {
-                return false;
-            }
-
-            string leftText = pair.Value?.ToString() ?? "null";
-            string rightText = rightValue?.ToString() ?? "null";
-            if (!string.Equals(leftText, rightText, StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        List<Spu> spus = await _spuRepository.GetByIdsAsync(ids, cancellationToken);
+        return spus.ToDictionary(x => x.Id, x => x.Code);
     }
 }

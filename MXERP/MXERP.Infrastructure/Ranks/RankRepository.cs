@@ -84,7 +84,7 @@ public class RankRepository : EfRepository<MXERPDbContext, Rank>, IRankRepositor
             return true;
         }
 
-        if (string.IsNullOrWhiteSpace(rank.Level))
+        if (rank.Level.IsNullOrWhiteSpace())
         {
             return false;
         }

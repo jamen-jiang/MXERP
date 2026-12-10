@@ -21,7 +21,7 @@ public class AddInventoryOrderCommand : ICommand<long>
     /// <param name="skuInfos">项列表</param>
     public AddInventoryOrderCommand(string? productType, string? remark, List<SkuInfoPayload> skuInfos)
     {
-        ProductType = string.IsNullOrWhiteSpace(productType) ? null : productType.Trim();
+        ProductType = productType.IsNullOrWhiteSpace() ? null : productType.Trim();
         Remark = remark;
         SkuInfos = skuInfos;
     }

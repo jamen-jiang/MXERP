@@ -177,7 +177,7 @@ public class SerialNumber : AuditedAggregateRoot
         }
 
         string datePart = string.Empty;
-        if (!string.IsNullOrWhiteSpace(DateFormat))
+        if (!DateFormat.IsNullOrWhiteSpace())
         {
             datePart = now.ToString(DateFormat) + split;
         }

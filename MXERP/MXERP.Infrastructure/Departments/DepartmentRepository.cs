@@ -100,7 +100,7 @@ public class DepartmentRepository : EfRepository<MXERPDbContext, Department>, ID
             return true;
         }
 
-        if (string.IsNullOrWhiteSpace(department.Level))
+        if (department.Level.IsNullOrWhiteSpace())
         {
             return false;
         }

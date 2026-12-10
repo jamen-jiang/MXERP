@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.SalesSpuOtherAssignItems.Services;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -19,21 +19,21 @@ public sealed class ExportSalesSpuOtherAssignItemImportTemplateQuery : IQuery<Fi
 /// </summary>
 public sealed class ExportSalesSpuOtherAssignItemImportTemplateQueryHandler : IQueryHandler<ExportSalesSpuOtherAssignItemImportTemplateQuery, FileDto>
 {
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
-    public ExportSalesSpuOtherAssignItemImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写访问器</param>
+    public ExportSalesSpuOtherAssignItemImportTemplateQueryHandler(IExcelWriter excelWriter)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public Task<FileDto> HandleAsync(ExportSalesSpuOtherAssignItemImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
-        byte[] buffer = _excelAccessor.WriteTemplateExcel<SalesSpuOtherAssignItemImportFormat>();
+        byte[] buffer = _excelWriter.Write<SalesSpuOtherAssignItemImportFormat>();
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
         string fileName = "销售产品其他分配项导入模版" + stamp + ".xlsx";
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

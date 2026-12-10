@@ -77,9 +77,9 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
 
         IQueryable<SalesSpuView> queryable = _context.SalesSpuView;
         IQueryable<SalesSpuView> filtered = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.SalesSpu.ProductType == query.ProductType!)
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.SalesSpu.ProductType == query.ProductType!)
             .WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu.CompanyId == query.CompanyId!.Value)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.SalesSpu.Code.Contains(query.Code!));
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.SalesSpu.Code.Contains(query.Code!));
 
         IQueryable<SalesSpuAssignItem> assignItems = _context.SalesSpuAssignItem;
         filtered = filtered
@@ -110,11 +110,11 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
 
         IQueryable<SalesSpuView> queryable = _context.SalesSpuView;
         IQueryable<SalesSpuView> filtered = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.SalesSpu.ProductType == query.ProductType!)
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.SalesSpu.ProductType == query.ProductType!)
             .WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu.CompanyId == query.CompanyId!.Value);
 
         bool hasIds = ids.Count > 0;
-        filtered = filtered.WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.SalesSpu.Code.Contains(query.Code!) || (hasIds && ids.Contains(x.SalesSpu.Id)));
+        filtered = filtered.WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.SalesSpu.Code.Contains(query.Code!) || (hasIds && ids.Contains(x.SalesSpu.Id)));
 
         List<SalesSpuDto> dtos = await filtered
             .OrderByDescending(x => ids.Contains(x.SalesSpu.Id))

@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.Processes.Services;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -19,21 +19,21 @@ public sealed class ExportProcessImportTemplateQuery : IQuery<FileDto>
 /// </summary>
 public sealed class ExportProcessImportTemplateQueryHandler : IQueryHandler<ExportProcessImportTemplateQuery, FileDto>
 {
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 读写端口</param>
-    public ExportProcessImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写端口</param>
+    public ExportProcessImportTemplateQueryHandler(IExcelWriter excelWriter)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public Task<FileDto> HandleAsync(ExportProcessImportTemplateQuery query, CancellationToken cancellationToken)
     {
-        byte[] buffer = _excelAccessor.WriteTemplateExcel<ProcessImportFormat>();
+        byte[] buffer = _excelWriter.Write<ProcessImportFormat>();
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
         string fileName = $"工序导入模版{stamp}.xlsx";
 

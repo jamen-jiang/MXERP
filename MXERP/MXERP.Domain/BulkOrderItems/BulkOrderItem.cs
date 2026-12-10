@@ -1,6 +1,8 @@
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.BulkOrderItems;
 
 /// <summary>
@@ -267,7 +269,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    public void AddLine(long salesSkuId, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    public void AddLine(long salesSkuId, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
     {
         if (qty <= 0)
         {

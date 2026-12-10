@@ -49,7 +49,7 @@ public class StockDomainService : IStockDomainService
                 throw new UserFriendlyException("Sku不存在!");
             }
 
-            model = new Stock(sku.ProductType, sku.SpuId, skuId, warehouseId, sku.KeyAttributes);
+            model = new Stock(sku.ProductType, sku.SpuId, skuId, warehouseId, sku.SpecAttributes);
         }
 
         string spuCode = await FindSpuCodeAsync(model.SpuId, cancellationToken);

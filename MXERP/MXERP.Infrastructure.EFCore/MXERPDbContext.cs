@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using MXERP.Domain.Apps;
 using MXERP.Domain.Attachments;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Attributes;
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Brands;
@@ -658,7 +659,7 @@ public class MXERPDbContext : SnowDbContext
     {
         // 注册 JsonFunctions.JsonValue -> SQL Server JSON_VALUE。
         modelBuilder
-            .HasDbFunction(() => JsonFunctions.JsonValue(default!, default!))
+            .HasDbFunction(() => JsonFunctions.JsonValue(default(string)!, default(string)!))
             .HasTranslation(args => new SqlFunctionExpression(
                 "JSON_VALUE",
                 [args[0], args[1]],
@@ -668,8 +669,10 @@ public class MXERPDbContext : SnowDbContext
                 null
             ));
 
-        // 属性字典统一按 JSON 列映射(见 SortedDictionaryJsonExtensions), 不应作为实体参与约定发现。
+        // 属性字典/关键属性统一按 JSON 列映射(见 SortedDictionaryJsonExtensions/SpecAttributeVOJsonExtensions),
+        // 不应作为实体或复杂类型参与约定发现。
         modelBuilder.Ignore(typeof(SortedDictionary<string, object>));
+        modelBuilder.Ignore(typeof(SpecAttributeVO));
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MXERPDbContext).Assembly);
 
         // 实体配置已按模块拆到 MXERP.Infrastructure 的对应目录(与查询服务同址)。本项目被

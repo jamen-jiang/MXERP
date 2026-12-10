@@ -1,7 +1,7 @@
 using System.Text;
 using MXERP.Application.Diameters.Commands;
 using MXERP.Common.Consts;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
@@ -21,17 +21,17 @@ public sealed class DiameterService
 {
     private const int FirstDataRowNumber = 2;
 
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
     private readonly ICommandBus _commandBus;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 访问器</param>
+    /// <param name="excelReader">Excel 访问器</param>
     /// <param name="commandBus">命令总线</param>
-    public DiameterService(IExcelAccessor excelAccessor, ICommandBus commandBus)
+    public DiameterService(IExcelReader excelReader, ICommandBus commandBus)
     {
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
         _commandBus = commandBus;
     }
 
@@ -43,7 +43,7 @@ public sealed class DiameterService
     /// <returns>表示导入过程的任务</returns>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<DiameterImportFormat> rows = _excelAccessor.ReadExcel<DiameterImportFormat>(stream);
+        List<DiameterImportFormat> rows = _excelReader.Read<DiameterImportFormat>(stream);
 
         List<OperationResultDto> results = [];
         int rowNumber = FirstDataRowNumber;

@@ -1,5 +1,5 @@
 using System.Globalization;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -19,17 +19,17 @@ public sealed class ExportLastDateExternalRetailOrderTrackingQuery : IQuery<File
 public sealed class ExportLastDateExternalRetailOrderTrackingQueryHandler : IQueryHandler<ExportLastDateExternalRetailOrderTrackingQuery, FileDto>
 {
     private readonly IExternalRetailOrderTrackingQueryService _queryService;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">查询服务</param>
-    /// <param name="excelAccessor">Excel 读写器</param>
-    public ExportLastDateExternalRetailOrderTrackingQueryHandler(IExternalRetailOrderTrackingQueryService queryService, IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写器</param>
+    public ExportLastDateExternalRetailOrderTrackingQueryHandler(IExternalRetailOrderTrackingQueryService queryService, IExcelWriter excelWriter)
     {
         _queryService = queryService;
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -49,7 +49,7 @@ public sealed class ExportLastDateExternalRetailOrderTrackingQueryHandler : IQue
             CreationTime = x.CreationTime,
         }).ToList();
 
-        byte[] buffer = _excelAccessor.WriteExcel(rows);
+        byte[] buffer = _excelWriter.Write(rows);
         string fileName = $"最新时间外部散镜订单跟踪列表{DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture)}.xlsx";
 
         return new FileDto(fileName, buffer, ExcelContentType.Xlsx);

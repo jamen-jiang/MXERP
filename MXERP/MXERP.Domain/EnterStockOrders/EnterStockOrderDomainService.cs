@@ -93,7 +93,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
             else
             {
                 // 5. 添加：不存在的
-                enterStockOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, sku.KeyAttributes, null);
+                enterStockOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, sku.SpecAttributes, null);
             }
         }
     }
@@ -280,7 +280,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
         {
             throw new UserFriendlyException($"出库批次{leaveStockBatch.Number}当前状态不允许生成入库单!");
         }
-        if (string.IsNullOrWhiteSpace(remark))
+        if (remark.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("备注为空不允许生成入库单!");
         }
@@ -304,7 +304,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
             }
 
             // 3.2 添加入库单明细
-            model.AddItem(sku.SpuId, sku.Id, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, sku.KeyAttributes, null);
+            model.AddItem(sku.SpuId, sku.Id, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, sku.SpecAttributes, null);
         }
 
         // 4. 完成入库单

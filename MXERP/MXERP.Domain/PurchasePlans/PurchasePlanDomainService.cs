@@ -73,13 +73,13 @@ public class PurchasePlanDomainService : IPurchasePlanDomainService
                 purchasePlan.DeleteItem(existingId);
             }
 
-            if (item.SalesSpuId is not null && !string.IsNullOrWhiteSpace(item.SalesSpuCode))
+            if (item.SalesSpuId is not null && !item.SalesSpuCode.IsNullOrWhiteSpace())
             {
-                purchasePlan.AddItem(item.RelationItemId, item.SalesSpuId.Value, item.SalesSpuCode, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.KeyAttributes, item.OtherAttributes);
+                purchasePlan.AddItem(item.RelationItemId, item.SalesSpuId.Value, item.SalesSpuCode, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.SpecAttributes, item.OtherAttributes);
             }
             else
             {
-                purchasePlan.AddItem(item.RelationItemId, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.KeyAttributes, item.OtherAttributes);
+                purchasePlan.AddItem(item.RelationItemId, sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.SpecAttributes, item.OtherAttributes);
             }
         }
     }

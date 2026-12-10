@@ -48,16 +48,16 @@ public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryServi
         string? creator = query.Creator;
 
         IQueryable<SpuStockActionLogDto> projected = dbContext.SpuStockActionLogView
-            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.StockActionOrderType), x => x.StockActionOrderType == query.StockActionOrderType)
-            .WhereIf(!string.IsNullOrWhiteSpace(stockActionOrderNumber), x => x.StockActionOrderNumber.Contains(stockActionOrderNumber!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.RelationType == query.RelationType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType)
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
+            .WhereIf(!query.StockActionOrderType.IsNullOrWhiteSpace(), x => x.StockActionOrderType == query.StockActionOrderType)
+            .WhereIf(!stockActionOrderNumber.IsNullOrWhiteSpace(), x => x.StockActionOrderNumber.Contains(stockActionOrderNumber!))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.RelationType == query.RelationType)
+            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.BusinessType == query.BusinessType)
             .WhereIf(query.StoreId.HasValue, x => x.StoreId == query.StoreId)
             .WhereIf(query.CompanyId.HasValue, x => x.CompanyId == query.CompanyId)
             .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
             .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-            .WhereIf(!string.IsNullOrWhiteSpace(creator), x => x.FinishedByName != null && x.FinishedByName.Contains(creator!))
+            .WhereIf(!creator.IsNullOrWhiteSpace(), x => x.FinishedByName != null && x.FinishedByName.Contains(creator!))
             .WhereIf(query.FinishedTimeStart.HasValue, x => x.FinishedOn >= query.FinishedTimeStart)
             .WhereIf(query.FinishedTimeEnd.HasValue, x => x.FinishedOn <= query.FinishedTimeEnd)
             .WhereIf(query.SupplierId.HasValue, x => x.Spu != null && x.Spu.SupplierId == query.SupplierId.GetValueOrDefault())

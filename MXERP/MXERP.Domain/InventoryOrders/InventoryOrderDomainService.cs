@@ -81,7 +81,7 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
             }
             else
             {
-                inventoryOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.KeyAttributes, null);
+                inventoryOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.SpecAttributes, null);
             }
         }
     }

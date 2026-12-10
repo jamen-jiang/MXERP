@@ -196,7 +196,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
                     throw new UserFriendlyException("出库批次" + leaveStockBatch.Number + "已超出可采购数量,请取消对应采购批次!");
                 }
 
-                model.AddItem(item.Id, sku.SpuId, item.SkuId, item.WarehouseId, qty, sku.KeyAttributes, item.OtherAttributes);
+                model.AddItem(item.Id, sku.SpuId, item.SkuId, item.WarehouseId, qty, sku.SpecAttributes, item.OtherAttributes);
             }
 
             if (model.Qty > 0)
@@ -239,7 +239,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
                     throw new UserFriendlyException("出库批次" + leaveStockBatch.Number + "已超出可采购数量,请取消对应采购批次!");
                 }
 
-                model.AddItem(item.Id, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, qty, sku.KeyAttributes, item.OtherAttributes);
+                model.AddItem(item.Id, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, qty, sku.SpecAttributes, item.OtherAttributes);
             }
 
             if (model.Qty > 0)

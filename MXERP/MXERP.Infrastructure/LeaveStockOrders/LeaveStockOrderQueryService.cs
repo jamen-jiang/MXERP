@@ -48,13 +48,13 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<LeaveStockOrderDto?> GetByIdOrNumberAsync(long? id, string? number, CancellationToken cancellationToken = default)
     {
-        if (id is null && string.IsNullOrWhiteSpace(number))
+        if (id is null && number.IsNullOrWhiteSpace())
         {
             return null;
         }
 
         IQueryable<LeaveStockOrderView> queryable = _context.LeaveStockOrderView;
-        if (id is not null && !string.IsNullOrWhiteSpace(number))
+        if (id is not null && !number.IsNullOrWhiteSpace())
         {
             queryable = queryable.Where(x => x.LeaveStockOrder.Id == id.Value || x.LeaveStockOrder.Number == number);
         }
@@ -171,7 +171,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         IQueryable<Sku> skuQueryable = _context.Sku;
         IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
-        IQueryable<SpuUsageMonthItemDto> resultQuery =
+        var resultQuery =
             from row in aggregated
             join spu in spuQueryable on row.SpuId equals spu.Id into spuJoin
             from spu in spuJoin.DefaultIfEmpty()
@@ -180,25 +180,39 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             join warehouse in warehouseQueryable on row.WarehouseId equals warehouse.Id into warehouseJoin
             from warehouse in warehouseJoin.DefaultIfEmpty()
             orderby row.Month, spu.Code, warehouse.Code
-            select new SpuUsageMonthItemDto
+            select new
             {
                 Month = row.Month,
-                SkuInfo = new SkuInfoDto
-                {
-                    SpuId = row.SpuId,
-                    SkuId = row.SkuId,
-                    WarehouseId = row.WarehouseId,
-                    SpuCode = spu == null ? null : spu.Code,
-                    SpuName = spu == null ? null : spu.Name,
-                    SpuAttributes = spu == null ? null : spu.Attributes,
-                    SkuAttributes = sku == null ? null : sku.KeyAttributes,
-                    WarehouseCode = warehouse == null ? null : warehouse.Code,
-                    WarehouseName = warehouse == null ? null : warehouse.Name,
-                    Qty = row.Qty,
-                },
+                SpuId = row.SpuId,
+                SkuId = row.SkuId,
+                WarehouseId = row.WarehouseId,
+                SpuCode = spu == null ? null : spu.Code,
+                SpuName = spu == null ? null : spu.Name,
+                SpuAttributes = spu == null ? null : spu.Attributes,
+                SkuSpecAttributes = sku == null ? null : sku.SpecAttributes,
+                WarehouseCode = warehouse == null ? null : warehouse.Code,
+                WarehouseName = warehouse == null ? null : warehouse.Name,
+                Qty = row.Qty,
             };
 
-        return await resultQuery.ToListAsync(cancellationToken);
+        var rows = await resultQuery.ToListAsync(cancellationToken);
+        return [.. rows.Select(row => new SpuUsageMonthItemDto
+        {
+            Month = row.Month,
+            SkuInfo = new SkuInfoDto
+            {
+                SpuId = row.SpuId,
+                SkuId = row.SkuId,
+                WarehouseId = row.WarehouseId,
+                SpuCode = row.SpuCode,
+                SpuName = row.SpuName,
+                SpuAttributes = row.SpuAttributes,
+                SkuAttributes = SpecAttributesDto.From(row.SkuSpecAttributes),
+                WarehouseCode = row.WarehouseCode,
+                WarehouseName = row.WarehouseName,
+                Qty = row.Qty,
+            },
+        })];
     }
 
     /// <inheritdoc />
@@ -207,21 +221,21 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         IQueryable<LeaveStockOrderView> queryable = _context.LeaveStockOrderView;
 
         queryable = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.LeaveStockOrder.ProductType == query.ProductType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.LeaveStockOrder.Number.Contains(query.Number!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationType), x => x.LeaveStockOrder.RelationType == query.RelationType)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.LeaveStockOrder.BusinessType == query.BusinessType)
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.ProductType == query.ProductType)
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.Number.Contains(query.Number!))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.RelationType == query.RelationType)
+            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.BusinessType == query.BusinessType)
             .WhereIf(query.CreationTimeStart is not null, x => x.LeaveStockOrder.CreationTime >= query.CreationTimeStart)
             .WhereIf(query.CreationTimeEnd is not null, x => x.LeaveStockOrder.CreationTime <= query.CreationTimeEnd)
             .WhereIf(query.FinishedTimeStart is not null, x => x.LeaveStockOrder.FinishedTime >= query.FinishedTimeStart)
             .WhereIf(query.FinishedTimeEnd is not null, x => x.LeaveStockOrder.FinishedTime <= query.FinishedTimeEnd)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Creator), x => x.LeaveStockOrder.Creator.Contains(query.Creator!));
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.Creator.Contains(query.Creator!));
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
         queryable = queryable
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.LeaveStockOrder.Status == query.Status)
-            .WhereIf(string.IsNullOrWhiteSpace(query.Status), x => x.LeaveStockOrder.Status != nameof(LeaveStockOrderStatusEnum.Canceled))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.RelationNumber), x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.LeaveStockOrderRelations.Any(relation => relation.RelationNumber.Contains(query.RelationNumber!))))
+            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.Status == query.Status)
+            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.Status != nameof(LeaveStockOrderStatusEnum.Canceled))
+            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.LeaveStockOrderRelations.Any(relation => relation.RelationNumber.Contains(query.RelationNumber!))))
             .WhereIf(query.SpuId is not null, x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.SpuId == query.SpuId.GetValueOrDefault()))
             .WhereIf(query.WarehouseId is not null, x => x.LeaveStockOrderItemViews.Any(item => item.LeaveStockOrderItem.WarehouseId == query.WarehouseId.GetValueOrDefault()));
 
@@ -241,7 +255,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<List<SortingDataDto>> GetSortingDataAsync(string waveCode, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(waveCode))
+        if (waveCode.IsNullOrWhiteSpace())
         {
             return [];
         }

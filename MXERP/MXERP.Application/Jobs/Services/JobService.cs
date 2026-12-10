@@ -344,7 +344,7 @@ public sealed class JobService
 
         // 其他
         request.Gorp = order.Material ?? string.Empty;
-        request.BarCode = string.IsNullOrWhiteSpace(order.DocumentaryBarCode) ? number : order.DocumentaryBarCode;
+        request.BarCode = order.DocumentaryBarCode.IsNullOrWhiteSpace() ? number : order.DocumentaryBarCode;
         request.Remark = order.Remark;
         request.RefOrderNumber = order.CustomerPONumber;
 
@@ -383,7 +383,7 @@ public sealed class JobService
         if (tracking.RetailOrderId.HasValue && orderMap.TryGetValue(tracking.RetailOrderId.Value, out RetailOrder? order))
         {
             request.SequenceNumber = order.Number;
-            request.BarCode = string.IsNullOrWhiteSpace(order.DocumentaryBarCode) ? order.Number : order.DocumentaryBarCode;
+            request.BarCode = order.DocumentaryBarCode.IsNullOrWhiteSpace() ? order.Number : order.DocumentaryBarCode;
         }
 
         request.LastUpdateDate = tracking.CreationTime;
@@ -444,7 +444,7 @@ public sealed class JobService
 
     private static List<string> SplitAddresses(string? addresses)
     {
-        return string.IsNullOrWhiteSpace(addresses)
+        return addresses.IsNullOrWhiteSpace()
             ? []
             : addresses.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
     }

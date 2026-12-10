@@ -10,7 +10,7 @@ namespace MXERP.Application.Common.Excel;
 /// <para>Java 侧是 POI 静态工具类; 这里改成 ClosedXML 版本, 只保留导出链路真正用到的方法。</para>
 /// <para>字体统一 Calibri: ClosedXML 新建工作簿的默认字体不是 Calibri, 且中文字符会回落到等线, 所以必须显式设置。</para>
 /// </remarks>
-public static class ExcelUtils
+public static partial class ExcelUtils
 {
     /// <summary>
     /// 列宽余量: 与 Java 侧 COLUMN_PADDING 一致
@@ -126,7 +126,7 @@ public static class ExcelUtils
     {
         string sanitized = new((name ?? string.Empty).Where(x => x is not ('\\' or '/' or '?' or '*' or '[' or ']' or ':')).ToArray());
 
-        if (string.IsNullOrWhiteSpace(sanitized))
+        if (sanitized.IsNullOrWhiteSpace())
         {
             sanitized = "Sheet";
         }

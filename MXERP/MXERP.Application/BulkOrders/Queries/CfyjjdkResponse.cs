@@ -4,7 +4,7 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// 车房眼镜袋(SJDLDC 报表)列模型
 /// </summary>
 /// <remarks>
-/// 对应 Java 侧 CfyjjdkResponse。属性顺序即导出列顺序, 属性类型决定 DataTable2MicrosoftExcel 的列类型
+/// 对应 Java 侧 CfyjjdkResponse。属性顺序即导出列顺序, 属性类型决定 WriteMicrosoftExcel 的列类型
 /// (整数列写数值、日期列写日期、其余写文本), 不要随意调整顺序或改类型。
 /// </remarks>
 public sealed class CfyjjdkResponse

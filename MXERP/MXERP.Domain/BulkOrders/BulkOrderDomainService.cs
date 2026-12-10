@@ -57,7 +57,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
         if (isExist)
         {
             string message = "客户单号" + customerOrderNumber;
-            if (!string.IsNullOrWhiteSpace(customerPONumber))
+            if (!customerPONumber.IsNullOrWhiteSpace())
             {
                 message = message + "客户PO号" + customerPONumber;
             }
@@ -98,7 +98,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
         if (isExist)
         {
             string message = "客户单号" + customerOrderNumber;
-            if (!string.IsNullOrWhiteSpace(customerPONumber))
+            if (!customerPONumber.IsNullOrWhiteSpace())
             {
                 message = message + "客户PO号" + customerPONumber;
             }
@@ -153,7 +153,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(customerPONumber))
+        if (customerPONumber.IsNullOrWhiteSpace())
         {
             return;
         }

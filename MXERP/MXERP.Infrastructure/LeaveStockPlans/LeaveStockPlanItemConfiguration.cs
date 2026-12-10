@@ -26,7 +26,7 @@ public sealed class LeaveStockPlanItemConfiguration : IEntityTypeConfiguration<L
         builder.Property(x => x.SkuId);
         builder.Property(x => x.WarehouseId);
         builder.Property(x => x.Qty);
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.SkuAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
         builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.LeaveStockPlanId).HasDatabaseName("IX_LeaveStockPlanItem_LeaveStockPlanId");

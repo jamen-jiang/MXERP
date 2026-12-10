@@ -1,8 +1,7 @@
 using System.Globalization;
-using System.Text.Json;
-using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
@@ -47,7 +46,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
 
     private readonly ISkuInfoService _skuInfoService;
     private readonly ISkuQueryService _skuQueryService;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
     private readonly ISalesSpuQueryService _salesSpuQueryService;
     private readonly ISpuQueryService _spuQueryService;
 
@@ -56,19 +55,19 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     /// </summary>
     /// <param name="skuInfoService">Sku 明细服务</param>
     /// <param name="skuQueryService">Sku 区间查询服务</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
+    /// <param name="excelWriter">Excel 读写端口</param>
     /// <param name="salesSpuQueryService">销售产品查询服务</param>
     /// <param name="spuQueryService">产品查询服务</param>
     public ExportRangeTemplateQueryHandler(
         ISkuInfoService skuInfoService,
         ISkuQueryService skuQueryService,
-        IExcelAccessor excelAccessor,
+        IExcelWriter excelWriter,
         ISalesSpuQueryService salesSpuQueryService,
         ISpuQueryService spuQueryService)
     {
         _skuInfoService = skuInfoService;
         _skuQueryService = skuQueryService;
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
         _salesSpuQueryService = salesSpuQueryService;
         _spuQueryService = spuQueryService;
     }
@@ -103,19 +102,28 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     {
         try
         {
-            using XLWorkbook workbook = new();
+            // 空明细无法推导产品归属, 用只带产品 Id 的占位行让服务解析
+            List<SkuInfoDto> product = [];
 
-            await _skuInfoService.GenerateEndProductSheetsAsync(
-                workbook,
-                [],
-                salesSpuId,
-                spuId,
+            if (spuId is not null)
+            {
+                product.Add(new SkuInfoDto { SpuId = spuId });
+            }
+            else if (salesSpuId is not null)
+            {
+                product.Add(new SkuInfoDto { SalesSpuId = salesSpuId });
+            }
+
+            List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+                product,
                 null,
                 isZeroGenerate: true,
                 QtyTypeEnum.Qty,
                 cancellationToken);
+            ExcelWorkbook workbook = new();
+            ExcelUtils.AddSheets(workbook, sheets);
 
-            return ExcelUtils.ToBytes(workbook);
+            return _excelWriter.Write(workbook);
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -138,9 +146,9 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
 
         List<(int Diameter, int Base, int Add)> keys = [.. skus
             .Select(x => (
-                Diameter: ToInt(GetAttribute(x.KeyAttributes, "Diameter")),
-                Base: ToInt(GetAttribute(x.KeyAttributes, "Base")),
-                Add: ToInt(GetAttribute(x.KeyAttributes, "Add"))))
+                Diameter: x.SpecAttributes?.Diameter ?? 0,
+                Base: x.SpecAttributes?.Base ?? 0,
+                Add: x.SpecAttributes?.Add ?? 0))
             .Distinct()
             .OrderBy(x => x.Diameter)
             .ThenBy(x => x.Base)
@@ -157,7 +165,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
             LQty = null,
         })];
 
-        return _excelAccessor.WriteExcel(ranges);
+        return _excelWriter.Write(ranges);
     }
 
     /// <summary>
@@ -192,70 +200,4 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
         return string.Empty;
     }
 
-    /// <summary>
-    /// 取属性值
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="name">属性名</param>
-    /// <returns>属性值, 不存在返回 null</returns>
-    private static object? GetAttribute(SortedDictionary<string, object?>? attributes, string name)
-    {
-        if (attributes is null)
-        {
-            return null;
-        }
-
-        if (attributes.TryGetValue(name, out object? value))
-        {
-            return value;
-        }
-
-        // JSON 落库时键名可能被转成 camelCase(SPH -> sph), 这里按忽略大小写再兜一次
-        foreach (KeyValuePair<string, object?> pair in attributes)
-        {
-            if (string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase))
-            {
-                return pair.Value;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// 转 int: 解析失败返回 0
-    /// </summary>
-    /// <param name="value">值</param>
-    /// <returns>整数</returns>
-    private static int ToInt(object? value)
-    {
-        if (value is null)
-        {
-            return 0;
-        }
-
-        if (value is JsonElement element)
-        {
-            return element.ValueKind switch
-            {
-                JsonValueKind.Number => element.TryGetInt32(out int number) ? number : 0,
-                JsonValueKind.String => int.TryParse(element.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) ? parsed : 0,
-                _ => 0,
-            };
-        }
-
-        if (value is IConvertible convertible and not string)
-        {
-            try
-            {
-                return convertible.ToInt32(CultureInfo.InvariantCulture);
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
-
-        return int.TryParse(value.ToString()?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : 0;
-    }
 }

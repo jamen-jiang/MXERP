@@ -55,9 +55,9 @@ public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignIt
 
         queryable = queryable.WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu != null && x.SalesSpu.CompanyId == query.CompanyId.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.SalesSpuCode), x => x.SalesSpu != null && x.SalesSpu.Code.Contains(query.SalesSpuCode!));
+        queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code.Contains(query.SalesSpuCode!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Coating), x => x.SalesSpuOtherAssignItem.Coating == query.Coating!);
+        queryable = queryable.WhereIf(!query.Coating.IsNullOrWhiteSpace(), x => x.SalesSpuOtherAssignItem.Coating == query.Coating!);
 
         queryable = queryable.WhereIf(query.SpuId.HasValue && query.SpuId.Value > 0, x => x.SalesSpuOtherAssignItem.SpuId == query.SpuId.GetValueOrDefault());
 

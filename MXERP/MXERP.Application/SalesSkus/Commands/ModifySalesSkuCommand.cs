@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesSkus;
@@ -24,9 +25,10 @@ public sealed class ModifySalesSkuCommand : AddSalesSkuCommand
     /// <param name="productType">产品类型</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
-    public ModifySalesSkuCommand(long id, string productType, long salesSpuId, string? opc, Dictionary<string, object?>? attributes)
-        : base(productType, salesSpuId, opc, attributes)
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    public ModifySalesSkuCommand(long id, string productType, long salesSpuId, string? opc, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
+        : base(productType, salesSpuId, opc, specAttributes, otherAttributes)
     {
         Id = id;
     }
@@ -65,7 +67,7 @@ public sealed class ModifySalesSkuCommandHandler : ICommandHandler<ModifySalesSk
         SalesSku model = await _domainService.ModifyAsync(
             command.Id,
             command.Opc,
-            AttributeValueNormalizer.Normalize(command.Attributes),
+            AttributeValueNormalizer.Normalize(command.OtherAttributes),
             cancellationToken);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

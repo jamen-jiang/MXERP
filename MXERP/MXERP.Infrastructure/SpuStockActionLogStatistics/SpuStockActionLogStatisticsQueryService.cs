@@ -5,6 +5,7 @@ using MXERP.Application.SpuStockActionLogStatistics.Queries;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Dictionaries;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
 using MXERP.Domain.SpuStockActionLogs;
@@ -537,7 +538,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 SpuName = g.Key.SpuName,
                 WarehouseCode = g.Key.WarehouseCode,
                 WarehouseName = g.Key.WarehouseName,
-                SkuAttributes = g.First().SkuAttributes,
+                SkuAttributes = SpecAttributesDto.From(g.First().SkuAttributes),
                 Qty = g.Sum(x => x.Qty ?? 0d),
             })];
     }
@@ -645,14 +646,14 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             })
             .ToListAsync(cancellationToken);
 
-        // KeyAttributes 是 JSON 列, 不能进 GROUP BY, 单独按 SkuId 回填
+        // SpecAttributes 是 JSON 列, 不能进 GROUP BY, 单独按 SkuId 回填
         List<long> skuIds = [.. rows.Select(x => x.SkuId).Distinct()];
-        Dictionary<long, SortedDictionary<string, object?>?> attributes = skuIds.Count == 0
+        Dictionary<long, SpecAttributeVO?> attributes = skuIds.Count == 0
             ? []
             : await DbContext.Set<Sku>()
                 .Where(x => skuIds.Contains(x.Id))
-                .Select(x => new { x.Id, x.KeyAttributes })
-                .ToDictionaryAsync(x => x.Id, x => x.KeyAttributes, cancellationToken);
+                .Select(x => new { x.Id, x.SpecAttributes })
+                .ToDictionaryAsync(x => x.Id, x => x.SpecAttributes, cancellationToken);
 
         HashSet<string>? uniqueSet = uniqueValues is { Count: > 0 }
             ? [.. uniqueValues]
@@ -681,7 +682,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 WarehouseId = row.WarehouseId,
                 WarehouseCode = row.WarehouseCode,
                 WarehouseName = row.WarehouseName,
-                SkuAttributes = attributes.GetValueOrDefault(row.SkuId),
+                SkuAttributes = SpecAttributesDto.From(attributes.GetValueOrDefault(row.SkuId)),
                 Qty = row.Qty,
             });
         }
@@ -824,8 +825,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             row["供应商代码"] = stock.SupplierCode ?? string.Empty;
             row["产品代码"] = stock.SpuCode ?? string.Empty;
             row["产品名称"] = stock.SpuName ?? string.Empty;
-            row["SPH"] = GetSkuAttr(stock, "SPH");
-            row["CYL"] = GetSkuAttr(stock, "CYL");
+            row["SPH"] = stock.SkuAttributes?.Sph?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+            row["CYL"] = stock.SkuAttributes?.Cyl?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
             row["期初库存"] = (int)openingMap.GetValueOrDefault(skuKey, 0d);
             row["期末库存"] = (int)endingMap.GetValueOrDefault(skuKey, 0d);
 
@@ -872,9 +873,9 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 x.SpuId,
                 x.SpuCode ?? string.Empty,
                 x.SpuName ?? string.Empty,
-                GetIntSkuAttr(x, "Diameter"),
-                GetIntSkuAttr(x, "Base"),
-                GetIntSkuAttr(x, "Add")))
+                x.SkuAttributes?.Diameter ?? 0,
+                x.SkuAttributes?.Base ?? 0,
+                x.SkuAttributes?.Add ?? 0))
             .Distinct()
             .OrderBy(x => x.SpuCode, StringComparer.Ordinal)
             .ThenBy(x => x.Base)
@@ -899,10 +900,10 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 // 找该 (SpuId, Diameter, Base, Add, EyeType) 对应的 SKU
                 long? skuId = warehouseStocks
                     .Where(x => Nullable.Equals(x.SpuId, key.SpuId)
-                        && string.Equals(GetSkuAttr(x, "EyeType"), eyeType, StringComparison.Ordinal)
-                        && GetIntSkuAttr(x, "Diameter") == key.Diameter
-                        && GetIntSkuAttr(x, "Base") == key.Base
-                        && GetIntSkuAttr(x, "Add") == key.Add)
+                        && string.Equals(x.SkuAttributes?.EyeType, eyeType, StringComparison.Ordinal)
+                        && (x.SkuAttributes?.Diameter ?? 0) == key.Diameter
+                        && (x.SkuAttributes?.Base ?? 0) == key.Base
+                        && (x.SkuAttributes?.Add ?? 0) == key.Add)
                     .Select(x => x.SkuId)
                     .FirstOrDefault();
 
@@ -1058,46 +1059,18 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     }
 
     /// <summary>
-    /// 取 SKU 属性(大小写不敏感, 对齐 SQL JSON_VALUE 行为)
-    /// </summary>
-    private static string GetSkuAttr(SkuInfoDto sku, string key)
-    {
-        if (sku.SkuAttributes is null)
-        {
-            return string.Empty;
-        }
-
-        foreach (KeyValuePair<string, object?> pair in sku.SkuAttributes)
-        {
-            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
-            {
-                return pair.Value?.ToString() ?? string.Empty;
-            }
-        }
-
-        return string.Empty;
-    }
-
-    /// <summary>
-    /// 取 SKU 整型属性, 转换失败按 0
-    /// </summary>
-    private static int GetIntSkuAttr(SkuInfoDto sku, string key)
-    {
-        string text = GetSkuAttr(sku, key).Trim();
-        return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : 0;
-    }
-
-    /// <summary>
     /// 属性字典的稳定字符串(用于内存分组)
     /// </summary>
-    private static string AttributesKey(SortedDictionary<string, object?>? attributes)
+    private static string AttributesKey(SpecAttributeVO? attributes)
     {
-        if (attributes is null || attributes.Count == 0)
+        if (attributes is null)
         {
             return string.Empty;
         }
 
-        return string.Join(",", attributes.Select(x => x.Key + "=" + (x.Value?.ToString() ?? string.Empty)));
+        SortedDictionary<string, object?> dictionary = new(StringComparer.Ordinal);
+        attributes.AppendTo(dictionary);
+        return string.Join(",", dictionary.Select(x => x.Key + "=" + (x.Value?.ToString() ?? string.Empty)));
     }
 
     // ==================== 内部类型 ====================
@@ -1198,7 +1171,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         /// <summary>
         /// Sku属性
         /// </summary>
-        public SortedDictionary<string, object?>? SkuAttributes { get; set; }
+        public SpecAttributeVO? SkuAttributes { get; set; }
 
         /// <summary>
         /// 出入库类型

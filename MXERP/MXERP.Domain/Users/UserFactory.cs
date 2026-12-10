@@ -28,7 +28,7 @@ public class UserFactory : IUserFactory
         {
             throw new UserFriendlyException($"用户账号{userName}已存在!");
         }
-        if (!string.IsNullOrWhiteSpace(email) && await _repository.IsExistByEmailExcludeIdAsync(email, null, cancellationToken))
+        if (!email.IsNullOrWhiteSpace() && await _repository.IsExistByEmailExcludeIdAsync(email, null, cancellationToken))
         {
             throw new UserFriendlyException($"用户邮箱{email}已存在!");
         }

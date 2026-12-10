@@ -55,7 +55,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
                 {
                     PackingSlipDto first = group.First();
 
-                    if (string.IsNullOrWhiteSpace(first.StoreCityCode))
+                    if (first.StoreCityCode.IsNullOrWhiteSpace())
                     {
                         throw new UserFriendlyException("门店区号为空!");
                     }

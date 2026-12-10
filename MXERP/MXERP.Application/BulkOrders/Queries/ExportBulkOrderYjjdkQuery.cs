@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using System.IO.Compression;
+using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
@@ -13,7 +14,7 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// </summary>
 /// <remarks>
 /// Java 侧走 ReportGateway.exportMicrosoftExcel(SJDLDC / VTable 模板) 输出 xls 再打 zip;
-/// .NET 侧没有报表网关, 改为"列模型 -> DataTable -> DataTable2MicrosoftExcel"的旧系统写法,
+/// .NET 侧没有报表网关, 改为"列模型 -> DataTable -> WriteMicrosoftExcel"的旧系统写法,
 /// 直接产出 BIFF8 .xls 再打 zip, 文件名、列顺序与异常文案保持一致。
 /// </remarks>
 public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
@@ -93,7 +94,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                         ? BuildCfyjjdkList(item).ToDataTable("SJDLDC")
                         : BuildPoiList(item).ToDataTable("VTable");
 
-                    byte[] content = DataTableExcelExporter.ToXlsBytes(table);
+                    byte[] content = DataTableExcelExporter.WriteMicrosoftExcel(table);
                     ZipArchiveEntry entry = archive.CreateEntry(
                         item.Number + "-" + item.Qty.ToString(CultureInfo.InvariantCulture) + ".xls",
                         CompressionLevel.Optimal);
@@ -135,8 +136,8 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                 }
 
                 var count = (int)Math.Ceiling(qty / 2.0);
-                int sph = GetInt(skuInfo.SkuAttributes, "SPH");
-                int cyl = GetInt(skuInfo.SkuAttributes, "CYL");
+                int sph = skuInfo.SkuAttributes?.Sph ?? 0;
+                int cyl = skuInfo.SkuAttributes?.Cyl ?? 0;
                 int size = GetInt(skuInfo.OtherAttributes, "Size");
 
                 for (var index = 0; index < count; index++)
@@ -203,8 +204,8 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                 }
 
                 var count = (int)Math.Ceiling(qty / 2.0);
-                int sph = GetInt(skuInfo.SkuAttributes, "SPH");
-                int cyl = GetInt(skuInfo.SkuAttributes, "CYL");
+                int sph = skuInfo.SkuAttributes?.Sph ?? 0;
+                int cyl = skuInfo.SkuAttributes?.Cyl ?? 0;
                 int size = GetInt(skuInfo.OtherAttributes, "Size");
 
                 for (var index = 0; index < count; index++)
@@ -255,9 +256,10 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
     /// <param name="attributes">属性表</param>
     /// <param name="key">键</param>
     /// <returns>整数值</returns>
-    private static int GetInt(IDictionary<string, object?>? attributes, string key)
+    private static int GetInt(IReadOnlyDictionary<string, object?>? attributes, string key)
     {
-        if (attributes is null || !attributes.TryGetValue(key, out object? value) || value is null)
+        object? value = AttributeValueReader.Get(attributes, key);
+        if (value is null)
         {
             return 0;
         }

@@ -668,7 +668,7 @@ public sealed class RetailOrderDto : AuditedEntityDto
     /// 跟单条码纯数字(可空)
     /// </summary>
     public string? DocumentaryBarCodeNumber =>
-        string.IsNullOrWhiteSpace(DocumentaryBarCode)
+        DocumentaryBarCode.IsNullOrWhiteSpace()
             ? null
             : long.TryParse(DocumentaryBarCode, out _) ? DocumentaryBarCode : null;
 

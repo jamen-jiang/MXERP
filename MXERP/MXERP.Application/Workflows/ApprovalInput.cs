@@ -36,7 +36,7 @@ internal static class ApprovalInput
         }
 
         string text = value is JsonElement json ? json.ToString() : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
-        return string.IsNullOrWhiteSpace(text) ? null : text;
+        return text.IsNullOrWhiteSpace() ? null : text;
     }
 
     /// <summary>

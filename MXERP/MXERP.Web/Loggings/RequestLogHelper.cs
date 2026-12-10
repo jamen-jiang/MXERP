@@ -133,7 +133,7 @@ internal static class RequestLogHelper
     public static string GetClientIp(HttpContext httpContext)
     {
         string result = httpContext.Request.Headers["X-Forwarded-For"].ToString();
-        if (!string.IsNullOrWhiteSpace(result))
+        if (!result.IsNullOrWhiteSpace())
         {
             int index = result.IndexOf(',', StringComparison.Ordinal);
             if (index >= 0)
@@ -144,12 +144,12 @@ internal static class RequestLogHelper
             result = result.Trim();
         }
 
-        if (string.IsNullOrWhiteSpace(result))
+        if (result.IsNullOrWhiteSpace())
         {
             result = httpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
         }
 
-        if (string.IsNullOrWhiteSpace(result) || result.Contains("::1", StringComparison.Ordinal))
+        if (result.IsNullOrWhiteSpace() || result.Contains("::1", StringComparison.Ordinal))
         {
             result = "127.0.0.1";
         }
@@ -331,7 +331,7 @@ internal static class RequestLogHelper
         }
 
         ExternalRetailOrderRequest? retailOrder = FindArgument<ExternalRetailOrderRequest>(arguments);
-        if (retailOrder is not null && !string.IsNullOrWhiteSpace(retailOrder.ORDER_NO))
+        if (retailOrder is not null && !retailOrder.ORDER_NO.IsNullOrWhiteSpace())
         {
             return new ExternalOrderFields(
                 retailOrder.HK_NUMBER,

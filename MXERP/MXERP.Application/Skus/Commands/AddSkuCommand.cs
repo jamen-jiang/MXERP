@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Domain.Skus;
 using Snow.Messaging;
 
@@ -26,8 +27,9 @@ public class AddSkuCommand : ICommand
     /// <param name="unitId">单位Id</param>
     /// <param name="taxRateId">税率Id</param>
     /// <param name="moq">起订量</param>
-    /// <param name="attributes">属性值</param>
-    public AddSkuCommand(string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, Dictionary<string, object?>? attributes)
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    public AddSkuCommand(string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
     {
         ProductType = productType;
         SpuId = spuId;
@@ -37,7 +39,8 @@ public class AddSkuCommand : ICommand
         UnitId = unitId;
         TaxRateId = taxRateId;
         Moq = moq;
-        Attributes = attributes;
+        SpecAttributes = specAttributes;
+        OtherAttributes = otherAttributes;
     }
 
     /// <summary>
@@ -81,9 +84,14 @@ public class AddSkuCommand : ICommand
     public decimal? Moq { get; set; }
 
     /// <summary>
-    /// 属性值
+    /// 关键属性
     /// </summary>
-    public Dictionary<string, object?>? Attributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; set; }
+
+    /// <summary>
+    /// 非关键属性
+    /// </summary>
+    public Dictionary<string, object?>? OtherAttributes { get; set; }
 }
 
 /// <summary>
@@ -119,7 +127,8 @@ public sealed class AddSkuCommandHandler : ICommandHandler<AddSkuCommand>
             command.UnitId,
             command.TaxRateId,
             command.Moq,
-            AttributeValueNormalizer.Normalize(command.Attributes),
+            command.SpecAttributes?.ToValueObject(),
+            AttributeValueNormalizer.Normalize(command.OtherAttributes),
             cancellationToken);
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

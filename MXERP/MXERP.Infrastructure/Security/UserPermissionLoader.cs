@@ -99,7 +99,7 @@ public class UserPermissionLoader : IUserPermissionLoader
                 PostIds: allPostIds,
                 RankIds: allRankIds,
                 AppIds: accessibleApps.Select(x => x.Id).ToArray(),
-                Licenses: allApps.Where(x => !string.IsNullOrWhiteSpace(x.License)).Select(x => x.License!).Distinct().ToArray());
+                Licenses: allApps.Where(x => !x.License.IsNullOrWhiteSpace()).Select(x => x.License!).Distinct().ToArray());
         }
 
         long[] allPostRoleIds = allPosts.SelectMany(x => x.PostRoles).Select(x => x.RoleId).Distinct().ToArray();
@@ -120,7 +120,7 @@ public class UserPermissionLoader : IUserPermissionLoader
             PostIds: allPostIds,
             RankIds: allRankIds,
             AppIds: permittedApps.Select(x => x.Id).ToArray(),
-            Licenses: apps.Where(x => !string.IsNullOrWhiteSpace(x.License)).Select(x => x.License!).Distinct().ToArray());
+            Licenses: apps.Where(x => !x.License.IsNullOrWhiteSpace()).Select(x => x.License!).Distinct().ToArray());
     }
 
     /// <summary>

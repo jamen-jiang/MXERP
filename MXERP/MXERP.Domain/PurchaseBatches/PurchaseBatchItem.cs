@@ -1,6 +1,8 @@
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.PurchaseBatches;
 
 /// <summary>
@@ -59,7 +61,7 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SkuAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值（可空）
     /// </summary>
@@ -82,7 +84,7 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal PurchaseBatchItem(long? relationItemId, long spuId, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal PurchaseBatchItem(long? relationItemId, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         RelationItemId = relationItemId;
         SpuId = spuId;
@@ -107,7 +109,7 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal PurchaseBatchItem(long? relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal PurchaseBatchItem(long? relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
         : this(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes)
     {
         SalesSpuId = salesSpuId;

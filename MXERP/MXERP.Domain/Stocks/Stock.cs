@@ -3,6 +3,8 @@ using MXERP.Domain.Common.Utils;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.Stocks;
 
 /// <summary>
@@ -45,7 +47,7 @@ public class Stock : AuditedAggregateRoot
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SkuAttributes { get; private set; }
 
     /// <summary>
     /// 构造器（供 EF 使用）
@@ -62,7 +64,7 @@ public class Stock : AuditedAggregateRoot
     /// <param name="skuId">SkuId</param>
     /// <param name="warehouseId">仓库Id</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
-    public Stock(string productType, long spuId, long skuId, long warehouseId, SortedDictionary<string, object?>? skuAttributes)
+    public Stock(string productType, long spuId, long skuId, long warehouseId, SpecAttributeVO? skuAttributes)
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         SpuId = spuId;
@@ -74,7 +76,7 @@ public class Stock : AuditedAggregateRoot
         }
         else
         {
-            SkuAttributes = new SortedDictionary<string, object?>(skuAttributes);
+            SkuAttributes = skuAttributes;
         }
     }
 

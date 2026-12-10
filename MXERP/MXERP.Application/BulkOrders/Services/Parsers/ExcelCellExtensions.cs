@@ -51,7 +51,7 @@ public static class ExcelCellExtensions
         }
 
         string text = cell.GetString();
-        if (string.IsNullOrWhiteSpace(text))
+        if (text.IsNullOrWhiteSpace())
         {
             return null;
         }

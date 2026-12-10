@@ -1,6 +1,8 @@
 using MXERP.Application.BulkOrders.Commands;
+using MXERP.Application.Common.Commands;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
@@ -95,7 +97,7 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
             }
 
             string salesSpuCode = sheet.Cell(r, 3).GetString().Trim();
-            if (string.IsNullOrWhiteSpace(salesSpuCode))
+            if (salesSpuCode.IsNullOrWhiteSpace())
             {
                 continue;
             }
@@ -123,13 +125,13 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
 
         // ===== 表头信息 =====
         string customerCode = sheet.Cell(1, 2).GetString().Trim();
-        if (string.IsNullOrWhiteSpace(customerCode))
+        if (customerCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("Customer不允许为空!");
         }
 
         string innerOrderNumber = sheet.Cell(2, 2).GetString().Trim();
-        if (string.IsNullOrWhiteSpace(innerOrderNumber))
+        if (innerOrderNumber.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("Order #不允许为空!");
         }
@@ -165,17 +167,17 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
             {
                 if (item.RlQty > 0)
                 {
-                    skus.Add(await BuildSkuAsync(salesSpu.Id, item, nameof(EyeTypeEnum.RL), item.RlQty, cancellationToken));
+                    skus.Add(await BuildSkuAsync(salesSpu.Code, item, nameof(EyeTypeEnum.RL), item.RlQty, cancellationToken));
                 }
 
                 if (item.RQty > 0)
                 {
-                    skus.Add(await BuildSkuAsync(salesSpu.Id, item, nameof(EyeTypeEnum.R), item.RQty, cancellationToken));
+                    skus.Add(await BuildSkuAsync(salesSpu.Code, item, nameof(EyeTypeEnum.R), item.RQty, cancellationToken));
                 }
 
                 if (item.LQty > 0)
                 {
-                    skus.Add(await BuildSkuAsync(salesSpu.Id, item, nameof(EyeTypeEnum.L), item.LQty, cancellationToken));
+                    skus.Add(await BuildSkuAsync(salesSpu.Code, item, nameof(EyeTypeEnum.L), item.LQty, cancellationToken));
                 }
             }
 
@@ -215,28 +217,30 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
     /// <summary>
     /// 按眼睛类型构造一个 SKU 载荷
     /// </summary>
-    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="item">范围行</param>
     /// <param name="eyeType">眼睛类型编码</param>
     /// <param name="qty">数量</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>SKU 载荷</returns>
-    private async Task<BulkOrderItemSalesSkuPayload> BuildSkuAsync(long salesSpuId, RangeItem item, string eyeType, int qty, CancellationToken cancellationToken)
+    private async Task<BulkOrderItemSalesSkuPayload> BuildSkuAsync(string salesSpuCode, RangeItem item, string eyeType, int qty, CancellationToken cancellationToken)
     {
-        var skuAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-        skuAttrs["Diameter"] = item.Diameter;
-        skuAttrs["Base"] = item.Base;
-        skuAttrs["Add"] = item.Add;
-        skuAttrs["EyeType"] = eyeType;
+        SpecAttributesPayload skuAttrs = new SpecAttributesPayload
+        {
+            Diameter = item.Diameter,
+            Base = item.Base,
+            Add = item.Add,
+            EyeType = eyeType,
+        };
 
         var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
         otherAttrs["CustomerOrderCode"] = item.CustomerOrderCode;
 
-        string signature = SalesSku.CalculateSignature(salesSpuId, skuAttrs);
+        string signature = SalesSku.CalculateSignature(salesSpuCode, skuAttrs.ToValueObject());
         SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
         if (salesSku is null)
         {
-            throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
+            throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs.ToValueObject()) + "不存在");
         }
 
         return new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty);

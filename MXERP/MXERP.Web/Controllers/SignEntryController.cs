@@ -59,7 +59,7 @@ public sealed class SignEntryController : ApiControllerBase
     private string GetAccessToken()
     {
         string? header = Request.Headers.Authorization;
-        if (string.IsNullOrWhiteSpace(header))
+        if (header.IsNullOrWhiteSpace())
         {
             return string.Empty;
         }

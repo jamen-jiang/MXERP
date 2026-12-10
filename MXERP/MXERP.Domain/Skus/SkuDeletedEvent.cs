@@ -1,3 +1,4 @@
+using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Events;
 
 namespace MXERP.Domain.Skus;
@@ -15,7 +16,7 @@ public class SkuDeletedEvent : DomainEvent
     /// <summary>
     /// 关键属性值
     /// </summary>
-    public SortedDictionary<string, object?>? KeyAttributes { get; }
+    public SpecAttributeVO? SpecAttributes { get; }
 
     /// <summary>
     /// 构造器
@@ -25,6 +26,6 @@ public class SkuDeletedEvent : DomainEvent
         : base(sku)
     {
         SpuId = sku.SpuId;
-        KeyAttributes = sku.KeyAttributes;
+        SpecAttributes = sku.SpecAttributes;
     }
 }

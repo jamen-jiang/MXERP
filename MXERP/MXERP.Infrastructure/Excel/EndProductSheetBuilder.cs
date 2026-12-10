@@ -1,5 +1,5 @@
+using Snow.Excel;
 using System.Globalization;
-using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Warehouses.Queries;
@@ -23,16 +23,22 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
 
     private readonly ISkuInfoService _skuInfoService;
     private readonly IWarehouseQueryService _warehouseQueryService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="skuInfoService">Sku 明细 Excel 服务</param>
     /// <param name="warehouseQueryService">仓库查询服务</param>
-    public EndProductSheetBuilder(ISkuInfoService skuInfoService, IWarehouseQueryService warehouseQueryService)
+    /// <param name="excelWriter">Excel 写端口</param>
+    public EndProductSheetBuilder(
+        ISkuInfoService skuInfoService,
+        IWarehouseQueryService warehouseQueryService,
+        IExcelWriter excelWriter)
     {
         _skuInfoService = skuInfoService;
         _warehouseQueryService = warehouseQueryService;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -71,25 +77,42 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
             return null;
         }
 
-        using var workbook = new XLWorkbook();
+        ExcelWorkbook workbook = new();
 
         // 非成品不出 sheet: 服务内部判定产品类型后返回空列表
-        List<IXLWorksheet> sheets = await _skuInfoService.GenerateEndProductSheetsAsync(
-            workbook,
-            request.SkuInfos,
-            request.SalesSpuId,
-            spuId,
+        List<SkuInfoDto> endProductSkuInfos = [.. request.SkuInfos];
+
+        if (request.SalesSpuId is not null && endProductSkuInfos.Count == 0)
+        {
+            endProductSkuInfos.Add(new SkuInfoDto { SalesSpuId = request.SalesSpuId });
+        }
+
+        if (request.SalesSpuId is null && spuId is not null)
+        {
+            if (endProductSkuInfos.Count == 0)
+            {
+                endProductSkuInfos.Add(new SkuInfoDto { SpuId = spuId });
+            }
+            else
+            {
+                endProductSkuInfos[0] = endProductSkuInfos[0].WithProduct(null, spuId);
+            }
+        }
+
+        List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+            endProductSkuInfos,
             request.SheetName,
             isZeroGenerate: false,
             qtyType: null,
             cancellationToken);
+        ExcelUtils.AddSheets(workbook, sheets);
 
         if (sheets.Count == 0)
         {
             return null;
         }
 
-        foreach (IXLWorksheet sheet in workbook.Worksheets)
+        foreach (ExcelSheet sheet in workbook.Sheets)
         {
             WriteHeadRow(sheet, request.Number, request.SkuInfos[0].SpuCode, request.SkuInfos[0].SpuName);
             ExcelUtils.AutoSetBorder(sheet);
@@ -100,7 +123,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
             }
         }
 
-        return ExcelUtils.ToBytes(workbook);
+        return _excelWriter.Write(workbook);
     }
 
     /// <summary>
@@ -136,7 +159,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
     /// <param name="number">单据号</param>
     /// <param name="spuCode">产品代码</param>
     /// <param name="spuName">产品名称</param>
-    private static void WriteHeadRow(IXLWorksheet sheet, string number, string? spuCode, string? spuName)
+    private static void WriteHeadRow(ExcelSheet sheet, string number, string? spuCode, string? spuName)
     {
         sheet.Cell(1, 1).Value = number ?? string.Empty;
         sheet.Cell(1, 13).Value = spuCode ?? string.Empty;

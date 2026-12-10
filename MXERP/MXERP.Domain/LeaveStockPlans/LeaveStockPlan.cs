@@ -2,6 +2,8 @@ using MXERP.Domain.Common.Enums;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.LeaveStockPlans;
 
 /// <summary>
@@ -145,7 +147,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    public void AddItem(long relationItemId, long spuId, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public void AddItem(long relationItemId, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty <= 0)
         {
@@ -177,7 +179,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    public void AddItem(long relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    public void AddItem(long relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty <= 0)
         {

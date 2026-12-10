@@ -105,14 +105,14 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
     {
         IQueryable<SpuStockView> stocks = _context.SpuStockView;
 
-        stocks = stocks.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.ProductType == query.ProductType!);
+        stocks = stocks.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType!);
         stocks = stocks.WhereIf(query.SpuId != null, x => x.SpuId == query.SpuId.GetValueOrDefault());
         stocks = stocks.WhereIf(query.WarehouseId != null, x => x.WarehouseId == query.WarehouseId.GetValueOrDefault());
         stocks = stocks.WhereIf(query.IsGreaterThanZero == true, x => x.Qty > 0d);
         stocks = stocks.WhereIf(query.IsGreaterThanZero == false, x => x.Qty == 0d);
         stocks = stocks.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.FreezeQty > 0d);
         stocks = stocks.WhereIf(query.IsFreezeQtyGreaterThanZero == false, x => x.FreezeQty == 0d);
-        stocks = stocks.WhereIf(!string.IsNullOrWhiteSpace(query.Group), x => x.WarehouseId != A008WarehouseId && _context.Spu.Any(spu => spu.Id == x.SpuId && spu.Group == query.Group!));
+        stocks = stocks.WhereIf(!query.Group.IsNullOrWhiteSpace(), x => x.WarehouseId != A008WarehouseId && _context.Spu.Any(spu => spu.Id == x.SpuId && spu.Group == query.Group!));
         stocks = stocks.WhereIf(query.SupplierId != null, x => _context.Spu.Any(spu => spu.Id == x.SpuId && spu.SupplierId == query.SupplierId.GetValueOrDefault()));
 
         int totalCount = await stocks.CountAsync(cancellationToken);

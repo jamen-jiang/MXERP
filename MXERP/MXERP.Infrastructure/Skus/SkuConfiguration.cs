@@ -18,7 +18,7 @@ public sealed class SkuConfiguration : IEntityTypeConfiguration<Sku>
 
         builder.Property(x => x.ProductType).HasMaxLength(50);
         builder.Property(x => x.SpuId);
-        builder.Property(x => x.AttributesSignature).HasMaxLength(100);
+        builder.Property(x => x.AttributesSignature).HasMaxLength(500);
         builder.Property(x => x.Opc).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.PurchasePrice).HasPrecision(18, 2).IsRequired(false);
         builder.Property(x => x.CurrencyId).IsRequired(false);
@@ -26,7 +26,7 @@ public sealed class SkuConfiguration : IEntityTypeConfiguration<Sku>
         builder.Property(x => x.TaxRateId).IsRequired(false);
         builder.Property(x => x.Disabled);
         builder.Property(x => x.Moq).HasPrecision(18, 2).IsRequired(false);
-        builder.Property(x => x.KeyAttributes).HasSortedDictionaryJsonConversion().HasColumnName("KeyAttributes").IsRequired(false);
+        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_Sku_ProductType");

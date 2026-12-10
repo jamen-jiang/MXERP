@@ -42,7 +42,7 @@ internal sealed record RequestLogContext(
         string apiModule = tags is not null && tags.Tags.Count > 0
             ? tags.Tags[0] ?? string.Empty
             : action?.ControllerName ?? string.Empty;
-        string apiName = string.IsNullOrWhiteSpace(summary?.Summary)
+        string apiName = (summary?.Summary).IsNullOrWhiteSpace()
             ? action?.ActionName ?? string.Empty
             : summary!.Summary;
 
@@ -56,7 +56,7 @@ internal sealed record RequestLogContext(
             httpContext.Request.Path.Value ?? string.Empty,
             httpContext.Request.Method.ToLowerInvariant(),
             RequestLogHelper.GetClientIp(httpContext),
-            string.IsNullOrWhiteSpace(userAgent) ? null : userAgent,
+            userAgent.IsNullOrWhiteSpace() ? null : userAgent,
             browser,
             os);
     }

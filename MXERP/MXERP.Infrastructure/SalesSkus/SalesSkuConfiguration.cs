@@ -19,9 +19,9 @@ public sealed class SalesSkuConfiguration : IEntityTypeConfiguration<SalesSku>
         builder.Property(x => x.ProductType).HasMaxLength(50);
         builder.Property(x => x.CompanyId);
         builder.Property(x => x.SalesSpuId);
-        builder.Property(x => x.AttributesSignature).HasMaxLength(100);
+        builder.Property(x => x.AttributesSignature).HasMaxLength(500);
         builder.Property(x => x.Opc).HasMaxLength(100).IsRequired(false);
-        builder.Property(x => x.KeyAttributes).HasSortedDictionaryJsonConversion().HasColumnName("KeyAttributes").IsRequired(false);
+        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_SalesSku_ProductType");

@@ -1,6 +1,6 @@
 using System.Text;
 using MXERP.Application.CustomersSpus.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
@@ -27,17 +27,17 @@ public sealed class CustomerSpuService
     public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
-    public CustomerSpuService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 读写端口</param>
+    public CustomerSpuService(ICommandBus commandBus, IExcelReader excelReader)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
     }
 
     /// <summary>
@@ -49,12 +49,12 @@ public sealed class CustomerSpuService
     /// <returns>表示导入过程的任务</returns>
     public async Task<List<OperationResultDto>> ImportFileAsync(string productType, Stream stream, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(productType))
+        if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<CustomerSpuImportFormat> rows = _excelAccessor.ReadExcel<CustomerSpuImportFormat>(stream);
+        List<CustomerSpuImportFormat> rows = _excelReader.Read<CustomerSpuImportFormat>(stream);
 
         List<OperationResultDto> results = [];
 

@@ -31,7 +31,7 @@ public sealed class GetPageSkusQuery : PagedResultRequestDto, IQuery<PagedResult
     /// <summary>
     /// 关键属性过滤条件(键为属性代码, 值为精确匹配值)
     /// </summary>
-    public Dictionary<string, string?>? KeyAttributes { get; set; }
+    public Dictionary<string, string?>? SpecAttributes { get; set; }
 }
 
 /// <summary>

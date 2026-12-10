@@ -1,5 +1,6 @@
+using Snow.Excel;
 using System.Globalization;
-using ClosedXML.Excel;
+using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SpuStocks.Queries;
@@ -83,6 +84,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     private readonly ISpuStockQueryService _spuStockQueryService;
     private readonly ILeaveStockOrderQueryService _queryService;
     private readonly ISkuInfoService _skuInfoService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
@@ -90,14 +92,17 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <param name="spuStockQueryService">产品库存查询服务</param>
     /// <param name="queryService">出库单查询服务</param>
     /// <param name="skuInfoService">Sku 明细 Excel 服务</param>
+    /// <param name="excelWriter">Excel 写端口</param>
     public ExportSpuUsageDetailsQueryHandler(
         ISpuStockQueryService spuStockQueryService,
         ILeaveStockOrderQueryService queryService,
-        ISkuInfoService skuInfoService)
+        ISkuInfoService skuInfoService,
+        IExcelWriter excelWriter)
     {
         _spuStockQueryService = spuStockQueryService;
         _queryService = queryService;
         _skuInfoService = skuInfoService;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -154,7 +159,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <param name="startMonth">开始月份</param>
     /// <param name="endMonth">结束月份</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private static Task WriteEndProductEntriesAsync(
+    private Task WriteEndProductEntriesAsync(
         ZipPackage zipPackage,
         List<SpuStockDto> stocks,
         List<SpuUsageMonthItemDto> items,
@@ -198,7 +203,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
 
         for (int month = startMonth; month <= endMonth; month++)
         {
-            using var workbook = new XLWorkbook();
+            ExcelWorkbook workbook = new();
 
             foreach (string warehouseCode in warehouseCodes)
             {
@@ -216,11 +221,9 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         continue;
                     }
 
-                    IXLWorksheet? sheet = await _skuInfoService.GenerateSemiProductSheetAsync(
+                    ExcelSheet? sheet = await _skuInfoService.GenerateSemiProductSheetAsync(
                         workbook,
                         monthItems,
-                        null,
-                        null,
                         warehouseCode,
                         null,
                         isShowEmpty: false,
@@ -236,7 +239,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                 }
             }
 
-            byte[] content = ExcelUtils.ToBytes(workbook);
+            byte[] content = _excelWriter.Write(workbook);
             await zipPackage.AddEntryAsync(month.ToString(CultureInfo.InvariantCulture) + ".xlsx", content, cancellationToken);
         }
     }
@@ -250,7 +253,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <param name="startMonth">开始月份</param>
     /// <param name="endMonth">结束月份</param>
     /// <returns>xlsx 字节流</returns>
-    private static byte[] BuildEndProductWorkbook(SpuStockDto stock, List<SpuUsageMonthItemDto> items, int year, int startMonth, int endMonth)
+    private byte[] BuildEndProductWorkbook(SpuStockDto stock, List<SpuUsageMonthItemDto> items, int year, int startMonth, int endMonth)
     {
         int minSph = ToInt(stock.SpuAttributes, "MinSPH");
         int maxSph = ToInt(stock.SpuAttributes, "MaxSPH");
@@ -266,12 +269,12 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             }
         }
 
-        using var workbook = new XLWorkbook();
+        ExcelWorkbook workbook = new();
 
         foreach (string degreesType in degrees.Select(x => x.DegreesType).Distinct().ToList())
         {
             string degreesSuffix = degreesType[..1];
-            IXLWorksheet sheet = workbook.Worksheets.Add(ExcelUtils.SafeSheetName(workbook, stock.SpuCode + degreesSuffix));
+            ExcelSheet sheet = workbook.AddSheet(ExcelUtils.SafeSheetName(workbook, stock.SpuCode + degreesSuffix));
 
             // 表头: 第 2 列 SPH(行), 第 3 列 CYL(列), 第 4 列起逐月
             sheet.Cell(1, 2).Value = "SPH(行)";
@@ -301,13 +304,13 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         x.Month == month
                         && x.SkuInfo.SpuId == stock.SpuId
                         && x.SkuInfo.WarehouseId == stock.WarehouseId
-                        && GetAttributeInt(x.SkuInfo.SkuAttributes, "SPH") == cell.Sph
-                        && GetAttributeInt(x.SkuInfo.SkuAttributes, "CYL") == cell.Cyl);
+                        && (x.SkuInfo.SkuAttributes?.Sph ?? 0) == cell.Sph
+                        && (x.SkuInfo.SkuAttributes?.Cyl ?? 0) == cell.Cyl);
 
                     // 首个月份才写行首的 度数公式与文本, 与 Java 的 currentMonth == startMonth 一致
                     if (month == startMonth)
                     {
-                        sheet.Cell(rowLine, 1).FormulaA1 = "B" + rowLine.ToString(CultureInfo.InvariantCulture) + "&C" + rowLine.ToString(CultureInfo.InvariantCulture);
+                        sheet.Cell(rowLine, 1).Formula = "=B" + rowLine.ToString(CultureInfo.InvariantCulture) + "&C" + rowLine.ToString(CultureInfo.InvariantCulture);
                         sheet.Cell(rowLine, 2).Value = FormatDegrees(cell.Sph);
                         sheet.Cell(rowLine, 3).Value = FormatDegrees(cell.Cyl);
                     }
@@ -323,7 +326,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             ExcelUtils.AutoSetWidth(sheet);
         }
 
-        return ExcelUtils.ToBytes(workbook);
+        return _excelWriter.Write(workbook);
     }
 
     /// <summary>
@@ -345,7 +348,8 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <returns>整数, 缺失为 0</returns>
     private static int ToInt(SortedDictionary<string, object?>? attributes, string key)
     {
-        if (attributes is null || !attributes.TryGetValue(key, out object? value) || value is null)
+        object? value = AttributeValueReader.Get(attributes, key);
+        if (value is null)
         {
             return 0;
         }
@@ -353,17 +357,6 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
         return value is IConvertible convertible
             ? (int)Convert.ToDouble(convertible, CultureInfo.InvariantCulture)
             : 0;
-    }
-
-    /// <summary>
-    /// 从 Sku 属性里取整数
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="key">键</param>
-    /// <returns>整数, 缺失为 0</returns>
-    private static int GetAttributeInt(SortedDictionary<string, object?>? attributes, string key)
-    {
-        return ToInt(attributes, key);
     }
 
     /// <summary>

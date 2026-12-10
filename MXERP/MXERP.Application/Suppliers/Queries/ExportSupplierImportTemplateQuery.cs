@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.Suppliers.Services;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -19,21 +19,21 @@ public sealed class ExportSupplierImportTemplateQuery : IQuery<FileDto>
 /// </summary>
 public sealed class ExportSupplierImportTemplateQueryHandler : IQueryHandler<ExportSupplierImportTemplateQuery, FileDto>
 {
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 读写端口</param>
-    public ExportSupplierImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写端口</param>
+    public ExportSupplierImportTemplateQueryHandler(IExcelWriter excelWriter)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public Task<FileDto> HandleAsync(ExportSupplierImportTemplateQuery query, CancellationToken cancellationToken)
     {
-        byte[] buffer = _excelAccessor.WriteTemplateExcel<SupplierImportFormat>();
+        byte[] buffer = _excelWriter.Write<SupplierImportFormat>();
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
         string fileName = $"供应商导入模版{stamp}.xlsx";
 

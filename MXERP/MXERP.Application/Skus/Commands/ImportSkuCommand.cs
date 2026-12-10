@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Domain.Currencies;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
@@ -32,8 +33,9 @@ public sealed class ImportSkuCommand : ICommand
     /// <param name="unitCode">单位代码</param>
     /// <param name="taxRateCode">税率代码</param>
     /// <param name="moq">起订量</param>
-    /// <param name="attributes">属性值</param>
-    public ImportSkuCommand(string productType, string spuCode, string? opc, decimal? purchasePrice, string? currencyCode, string? unitCode, string? taxRateCode, decimal? moq, Dictionary<string, object?>? attributes)
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    public ImportSkuCommand(string productType, string spuCode, string? opc, decimal? purchasePrice, string? currencyCode, string? unitCode, string? taxRateCode, decimal? moq, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
     {
         ProductType = productType;
         SpuCode = spuCode;
@@ -43,7 +45,8 @@ public sealed class ImportSkuCommand : ICommand
         UnitCode = unitCode;
         TaxRateCode = taxRateCode;
         Moq = moq;
-        Attributes = attributes;
+        SpecAttributes = specAttributes;
+        OtherAttributes = otherAttributes;
     }
 
     /// <summary>
@@ -87,9 +90,14 @@ public sealed class ImportSkuCommand : ICommand
     public decimal? Moq { get; set; }
 
     /// <summary>
-    /// 属性值
+    /// 关键属性
     /// </summary>
-    public Dictionary<string, object?>? Attributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; set; }
+
+    /// <summary>
+    /// 非关键属性
+    /// </summary>
+    public Dictionary<string, object?>? OtherAttributes { get; set; }
 }
 
 /// <summary>
@@ -160,7 +168,8 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
             unitId,
             taxRateId,
             command.Moq,
-            AttributeValueNormalizer.Normalize(command.Attributes),
+            command.SpecAttributes?.ToValueObject(),
+            AttributeValueNormalizer.Normalize(command.OtherAttributes),
             cancellationToken);
 
         if (model.Id == 0)
@@ -182,7 +191,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
     /// <returns>币种Id(可空)</returns>
     private async Task<long?> ResolveCurrencyIdAsync(string? code, System.Text.StringBuilder errors, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(code))
+        if (code.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -206,7 +215,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
     /// <returns>单位Id(可空)</returns>
     private async Task<long?> ResolveUnitIdAsync(string? code, System.Text.StringBuilder errors, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(code))
+        if (code.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -230,7 +239,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
     /// <returns>税率Id(可空)</returns>
     private async Task<long?> ResolveTaxRateIdAsync(string? code, System.Text.StringBuilder errors, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(code))
+        if (code.IsNullOrWhiteSpace())
         {
             return null;
         }

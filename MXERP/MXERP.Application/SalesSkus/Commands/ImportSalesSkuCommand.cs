@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
@@ -25,14 +26,16 @@ public sealed class ImportSalesSkuCommand : ICommand
     /// <param name="companyCode">公司代码</param>
     /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
-    public ImportSalesSkuCommand(string productType, string companyCode, string salesSpuCode, string? opc, Dictionary<string, object?>? attributes)
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    public ImportSalesSkuCommand(string productType, string companyCode, string salesSpuCode, string? opc, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
     {
         ProductType = productType;
         CompanyCode = companyCode;
         SalesSpuCode = salesSpuCode;
         Opc = opc;
-        Attributes = attributes;
+        SpecAttributes = specAttributes;
+        OtherAttributes = otherAttributes;
     }
 
     /// <summary>
@@ -56,9 +59,14 @@ public sealed class ImportSalesSkuCommand : ICommand
     public string? Opc { get; set; }
 
     /// <summary>
-    /// 属性值
+    /// 关键属性
     /// </summary>
-    public Dictionary<string, object?>? Attributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; set; }
+
+    /// <summary>
+    /// 非关键属性
+    /// </summary>
+    public Dictionary<string, object?>? OtherAttributes { get; set; }
 }
 
 /// <summary>
@@ -127,7 +135,8 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
             command.ProductType,
             salesSpu!.Id,
             command.Opc,
-            AttributeValueNormalizer.Normalize(command.Attributes),
+            command.SpecAttributes?.ToValueObject(),
+            AttributeValueNormalizer.Normalize(command.OtherAttributes),
             cancellationToken);
 
         if (model.Id == 0)

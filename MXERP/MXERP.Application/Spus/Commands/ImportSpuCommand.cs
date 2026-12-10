@@ -211,7 +211,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
         }
 
         SpuBrand? brand = null;
-        if (!string.IsNullOrWhiteSpace(command.BrandCode))
+        if (!command.BrandCode.IsNullOrWhiteSpace())
         {
             brand = await _spuBrandRepository.GetByCodeAsync(command.BrandCode!, cancellationToken);
             if (brand is null)
@@ -233,7 +233,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
         }
 
         TaxRate? taxRate = null;
-        if (!string.IsNullOrWhiteSpace(command.TaxRateCode))
+        if (!command.TaxRateCode.IsNullOrWhiteSpace())
         {
             taxRate = await _taxRateRepository.GetByCodeAsync(command.TaxRateCode!, cancellationToken);
             if (taxRate is null)

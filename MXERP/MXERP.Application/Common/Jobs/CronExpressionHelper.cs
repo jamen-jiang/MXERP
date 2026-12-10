@@ -33,7 +33,7 @@ public static class CronExpressionHelper
     /// <param name="cron">cron 表达式</param>
     public static void Validate(string? cron)
     {
-        if (string.IsNullOrWhiteSpace(cron))
+        if (cron.IsNullOrWhiteSpace())
         {
             return;
         }
@@ -53,7 +53,7 @@ public static class CronExpressionHelper
     /// <returns>下次执行时间, 未启用或表达式无效时返回 null</returns>
     public static DateTime? GetNextTime(string? cron, bool isEnable, DateTime? now = null)
     {
-        if (!isEnable || string.IsNullOrWhiteSpace(cron))
+        if (!isEnable || cron.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -70,7 +70,7 @@ public static class CronExpressionHelper
     public static bool TryParse(string? cron, out CronSchedule? schedule)
     {
         schedule = null;
-        if (string.IsNullOrWhiteSpace(cron))
+        if (cron.IsNullOrWhiteSpace())
         {
             return false;
         }

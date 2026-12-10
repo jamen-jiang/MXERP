@@ -43,7 +43,7 @@ public abstract class OrderAggregateRoot : AuditedAggregateRoot
     /// <param name="number">单号</param>
     public virtual void AssignNumber(string number)
     {
-        if (!string.IsNullOrWhiteSpace(Number))
+        if (!Number.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("已分配单号，不能重复分配!");
         }

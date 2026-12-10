@@ -1,5 +1,5 @@
+using Snow.Excel;
 using System.Globalization;
-using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Responses;
@@ -45,16 +45,22 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
 
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
     private readonly ISkuInfoService _skuInfoService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="bulkOrderItemQueryService">批量订单项查询服务</param>
     /// <param name="skuInfoService">Sku信息服务</param>
-    public ExportBulkOrderItemDetailsQueryHandler(IBulkOrderItemQueryService bulkOrderItemQueryService, ISkuInfoService skuInfoService)
+    /// <param name="excelWriter">Excel 写端口</param>
+    public ExportBulkOrderItemDetailsQueryHandler(
+        IBulkOrderItemQueryService bulkOrderItemQueryService,
+        ISkuInfoService skuInfoService,
+        IExcelWriter excelWriter)
     {
         _bulkOrderItemQueryService = bulkOrderItemQueryService;
         _skuInfoService = skuInfoService;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -64,14 +70,19 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
 
         try
         {
-            using XLWorkbook workbook = new();
+            ExcelWorkbook workbook = new();
             WriteSummarySheet(workbook, list);
 
-            List<SkuInfoDto> allSkuInfos = list.SelectMany(x => x.SkuInfos).Cast<SkuInfoDto>().ToList();
-            long[] salesSpuIds = list.Select(x => x.SalesSpuId).Distinct().ToArray();
-            if (salesSpuIds.Length > 0)
+            // 1. 明细总数: 批量订单项按销售产品汇总, 清空 SpuId 以走 SalesSpuId
+            List<SkuInfoDto> allSkuInfos = [.. list
+                .SelectMany(x => x.SkuInfos)
+                .Cast<SkuInfoDto>()
+                .Select(x => x.WithProduct(x.SalesSpuId, null))];
+
+            if (allSkuInfos.Count > 0)
             {
-                await _skuInfoService.GenerateSalesSpuEndProductSheetsAsync(workbook, allSkuInfos, "明细总数", salesSpuIds, false, QtyTypeEnum.Qty, cancellationToken);
+                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isZeroGenerate: false, QtyTypeEnum.Qty, cancellationToken);
+                ExcelUtils.AddSheets(workbook, totalSheets);
             }
 
             foreach (BulkOrderItemViewResponse item in list)
@@ -80,8 +91,9 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
                 string sheetName = rawName.Length > 30 ? rawName[..30] : rawName;
 
                 List<SkuInfoDto> skuInfos = item.SkuInfos.Cast<SkuInfoDto>().ToList();
-                List<IXLWorksheet> sheets = await _skuInfoService.GenerateEndProductSheetsAsync(workbook, skuInfos, item.SalesSpuId, null, sheetName, false, QtyTypeEnum.Qty, cancellationToken);
-                foreach (IXLWorksheet sheet in sheets)
+                List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(skuInfos, sheetName, false, QtyTypeEnum.Qty, cancellationToken);
+                ExcelUtils.AddSheets(workbook, sheets);
+                foreach (ExcelSheet sheet in sheets)
                 {
                     sheet.Cell(1, 2).Value = "客人单号:";
                     sheet.Cell(1, 3).Value = item.CustomerOrderNumber ?? string.Empty;
@@ -96,7 +108,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
                 }
             }
 
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
+            byte[] buffer = _excelWriter.Write(workbook);
             string fileName = "批量订单项明细列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
             return new FileDto(fileName, buffer);
         }
@@ -111,16 +123,16 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// </summary>
     /// <param name="workbook">工作簿</param>
     /// <param name="list">订单项列表</param>
-    private static void WriteSummarySheet(XLWorkbook workbook, IReadOnlyList<BulkOrderItemViewResponse> list)
+    private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItemViewResponse> list)
     {
-        IXLWorksheet sheet = workbook.Worksheets.Add(ExcelUtils.SafeSheetName(workbook, "总表"));
+        ExcelSheet sheet = workbook.AddSheet(ExcelUtils.SafeSheetName(workbook, "总表"));
         string[] headers = ["客人单号", "门店", "公司", "销售镜种", "客人镜种", "来单时间", "近视", "老花", "总数"];
 
         for (int i = 0; i < headers.Length; i++)
         {
-            IXLCell cell = sheet.Cell(1, i + 1);
+            ExcelCell cell = sheet.Cell(1, i + 1);
             cell.Value = headers[i];
-            cell.Style.Font.Bold = true;
+            cell.Style.FontBold = true;
         }
 
         int rowIndex = 2;
@@ -154,7 +166,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// <returns>SPH 原始值(可空)</returns>
     private static object? GetSph(SkuInfoDto skuInfo)
     {
-        return skuInfo.SkuAttributes != null && skuInfo.SkuAttributes.TryGetValue("SPH", out object? sph) ? sph : null;
+        return skuInfo.SkuAttributes?.Sph;
     }
 
     /// <summary>

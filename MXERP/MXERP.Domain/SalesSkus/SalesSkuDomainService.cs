@@ -1,8 +1,7 @@
 using Snow.DependencyInjection;
 using Snow.Exceptions;
-using MXERP.Domain.Attributes;
-using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.SalesSpus;
 
 namespace MXERP.Domain.SalesSkus;
@@ -15,48 +14,49 @@ public class SalesSkuDomainService : ISalesSkuDomainService
 {
     private readonly ISalesSkuRepository _salesSkuRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
-    private readonly IAttributeRepository _attributeRepository;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="salesSkuRepository">销售SKU仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="attributeRepository">属性仓储</param>
-    public SalesSkuDomainService(ISalesSkuRepository salesSkuRepository, ISalesSpuRepository salesSpuRepository, IAttributeRepository attributeRepository)
+    public SalesSkuDomainService(ISalesSkuRepository salesSkuRepository, ISalesSpuRepository salesSpuRepository)
     {
         _salesSkuRepository = salesSkuRepository;
         _salesSpuRepository = salesSpuRepository;
-        _attributeRepository = attributeRepository;
     }
 
     /// <inheritdoc />
-    public async Task<SalesSku> CreateAsync(string productType, long salesSpuId, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default)
+    public async Task<SalesSku> CreateAsync(string productType, long salesSpuId, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default)
     {
-        SplitAttributes split = await SplitAttributesAsync(productType, attributes, cancellationToken);
-        return await BuildSalesSkuAsync(productType, salesSpuId, opc, split.Key, split.Other, cancellationToken);
+        return await BuildSalesSkuAsync(productType, salesSpuId, opc, specAttributes, otherAttributes, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<SalesSku> ImportGenerateAsync(string productType, long salesSpuId, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default)
+    public async Task<SalesSku> ImportGenerateAsync(string productType, long salesSpuId, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default)
     {
-        SplitAttributes split = await SplitAttributesAsync(productType, attributes, cancellationToken);
-        string signature = SalesSku.CalculateSignature(salesSpuId, split.Key);
+        SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
+        if (salesSpu == null)
+        {
+            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+        }
+
+        string signature = SalesSku.CalculateSignature(salesSpu.Code, specAttributes);
         SalesSku? model = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
         if (model == null)
         {
-            model = await BuildSalesSkuAsync(productType, salesSpuId, opc, split.Key, split.Other, cancellationToken);
+            model = await BuildSalesSkuAsync(productType, salesSpuId, opc, specAttributes, otherAttributes, cancellationToken);
         }
         else
         {
-            await ModifyAsync(model, opc, attributes, cancellationToken);
+            await ModifyAsync(model, opc, otherAttributes, cancellationToken);
         }
 
         return model;
     }
 
     /// <inheritdoc />
-    public async Task<SalesSku> ModifyAsync(long id, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default)
+    public async Task<SalesSku> ModifyAsync(long id, string? opc, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default)
     {
         SalesSku? model = await _salesSkuRepository.FindAsync(id, cancellationToken);
         if (model == null)
@@ -64,7 +64,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             throw new UserFriendlyException("产品Sku不存在!");
         }
 
-        await ModifyAsync(model, opc, attributes, cancellationToken);
+        await ModifyAsync(model, opc, otherAttributes, cancellationToken);
         return model;
     }
 
@@ -98,11 +98,11 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// <param name="productType">产品类型</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="opc">Opc</param>
-    /// <param name="keyAttributes">关键属性(已拆分)</param>
+    /// <param name="specAttributes">关键属性(已拆分)</param>
     /// <param name="otherAttributes">非关键属性(已拆分)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售SKU</returns>
-    private async Task<SalesSku> BuildSalesSkuAsync(string productType, long salesSpuId, string? opc, SortedDictionary<string, object?>? keyAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken)
+    private async Task<SalesSku> BuildSalesSkuAsync(string productType, long salesSpuId, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken)
     {
         SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
         if (salesSpu == null)
@@ -110,12 +110,12 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
         }
 
-        if (!string.IsNullOrWhiteSpace(opc) && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CompanyId, opc, null, cancellationToken))
+        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CompanyId, opc, null, cancellationToken))
         {
             throw new UserFriendlyException("OPC:" + opc + "已存在!");
         }
 
-        SalesSku model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, opc, keyAttributes, otherAttributes);
+        SalesSku model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, salesSpu.Code, opc, specAttributes, otherAttributes);
 
         if (await _salesSkuRepository.IsExistByAttributesSignatureAsync(model.AttributesSignature, cancellationToken))
         {
@@ -130,90 +130,16 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// </summary>
     /// <param name="model">销售SKU聚合</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task ModifyAsync(SalesSku model, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken)
+    private async Task ModifyAsync(SalesSku model, string? opc, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken)
     {
-        if (!string.IsNullOrWhiteSpace(opc) && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(model.CompanyId, opc, model.Id, cancellationToken))
+        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(model.CompanyId, opc, model.Id, cancellationToken))
         {
             throw new UserFriendlyException("OPC:" + opc + "已存在!");
         }
 
-        SortedDictionary<string, object?> otherAttributes = await FilterOtherAttributesAsync(model.ProductType, attributes, cancellationToken);
         model.Modify(opc, otherAttributes);
-    }
-
-    /// <summary>
-    /// 拆分属性为关键/非关键
-    /// </summary>
-    /// <param name="productType">产品类型</param>
-    /// <param name="attributes">属性值</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>拆分结果</returns>
-    private async Task<SplitAttributes> SplitAttributesAsync(string productType, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken)
-    {
-        SortedDictionary<string, object?> key = new SortedDictionary<string, object?>();
-        SortedDictionary<string, object?> other = new SortedDictionary<string, object?>();
-        if (attributes != null)
-        {
-            foreach (KeyValuePair<string, object?> entry in attributes)
-            {
-                AttributeEntity attr = await GetAttributeAsync(productType, entry.Key, cancellationToken);
-                if (attr.IsKey)
-                {
-                    key[entry.Key] = entry.Value;
-                }
-                else
-                {
-                    other[entry.Key] = entry.Value;
-                }
-            }
-        }
-
-        return new SplitAttributes(key, other);
-    }
-
-    /// <summary>
-    /// 只保留非关键属性(关键属性改了会变签名)
-    /// </summary>
-    /// <param name="productType">产品类型</param>
-    /// <param name="attributes">属性值</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>非关键属性字典</returns>
-    private async Task<SortedDictionary<string, object?>> FilterOtherAttributesAsync(string productType, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken)
-    {
-        SortedDictionary<string, object?> other = new SortedDictionary<string, object?>();
-        if (attributes != null)
-        {
-            foreach (KeyValuePair<string, object?> entry in attributes)
-            {
-                AttributeEntity attr = await GetAttributeAsync(productType, entry.Key, cancellationToken);
-                if (!attr.IsKey)
-                {
-                    other[entry.Key] = entry.Value;
-                }
-            }
-        }
-
-        return other;
-    }
-
-    /// <summary>
-    /// 获取属性(按产品类型 + 销售SKU范围 + 属性代码)
-    /// </summary>
-    /// <param name="productType">产品类型</param>
-    /// <param name="attributeCode">属性代码</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>属性</returns>
-    private async Task<AttributeEntity> GetAttributeAsync(string productType, string attributeCode, CancellationToken cancellationToken)
-    {
-        AttributeEntity? attribute = await _attributeRepository.GetByProductTypeAndScopeAndCodeAsync(productType, nameof(AttributeScopeEnum.SalesSku), attributeCode, cancellationToken);
-        if (attribute == null)
-        {
-            throw new UserFriendlyException("属性" + attributeCode + ":不存在!");
-        }
-
-        return attribute;
     }
 
     /// <summary>
@@ -225,7 +151,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// <param name="cancellationToken">取消令牌</param>
     private async Task CreateForAccessoryAsync(SalesSpu salesSpu, List<SalesSku> existing, List<SalesSku> toSave, CancellationToken cancellationToken)
     {
-        string signature = SalesSku.CalculateSignature(salesSpu.Id, null);
+        string signature = SalesSku.CalculateSignature(salesSpu.Code, null);
         bool exists = existing.Any(x => signature == x.AttributesSignature);
         if (!exists)
         {
@@ -252,23 +178,21 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         {
             for (int cyl = minCyl; cyl <= maxCyl; cyl += 25)
             {
-                SortedDictionary<string, object?> dict = new SortedDictionary<string, object?>();
-                dict["SPH"] = sph;
-                dict["CYL"] = cyl;
-                string signature = SalesSku.CalculateSignature(salesSpu.Id, dict);
+                SpecAttributeVO specAttributes = SpecAttributeVO.CreateEndProduct(sph, cyl);
+                string signature = SalesSku.CalculateSignature(salesSpu.Code, specAttributes);
                 bool exists = existing.Any(x => signature == x.AttributesSignature);
                 if (!exists)
                 {
-                    SalesSku model = await BuildSalesSkuAsync(salesSpu.ProductType, salesSpu.Id, null, dict, null, cancellationToken);
+                    SalesSku model = await BuildSalesSkuAsync(salesSpu.ProductType, salesSpu.Id, null, specAttributes, null, cancellationToken);
                     toSave.Add(model);
                 }
             }
         }
 
-        int skuMinSph = existing.Count == 0 ? 0 : MinKeyAttr(existing, "SPH");
-        int skuMaxSph = existing.Count == 0 ? 0 : MaxKeyAttr(existing, "SPH");
-        int skuMinCyl = existing.Count == 0 ? 0 : MinKeyAttr(existing, "CYL");
-        int skuMaxCyl = existing.Count == 0 ? 0 : MaxKeyAttr(existing, "CYL");
+        int skuMinSph = existing.Count == 0 ? 0 : existing.Min(x => x.SpecAttributes?.Sph ?? 0);
+        int skuMaxSph = existing.Count == 0 ? 0 : existing.Max(x => x.SpecAttributes?.Sph ?? 0);
+        int skuMinCyl = existing.Count == 0 ? 0 : existing.Min(x => x.SpecAttributes?.Cyl ?? 0);
+        int skuMaxCyl = existing.Count == 0 ? 0 : existing.Max(x => x.SpecAttributes?.Cyl ?? 0);
 
         if (minSph > skuMinSph)
         {
@@ -276,7 +200,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             {
                 for (int cyl = skuMinCyl; cyl <= skuMaxCyl; cyl += 25)
                 {
-                    RemoveByKey(existing, salesSpu.Id, sph, cyl, toSave);
+                    RemoveByKey(existing, salesSpu.Code, sph, cyl, toSave);
                 }
             }
         }
@@ -287,7 +211,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             {
                 for (int cyl = skuMinCyl; cyl <= skuMaxCyl; cyl += 25)
                 {
-                    RemoveByKey(existing, salesSpu.Id, sph, cyl, toSave);
+                    RemoveByKey(existing, salesSpu.Code, sph, cyl, toSave);
                 }
             }
         }
@@ -298,7 +222,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             {
                 for (int cyl = skuMinCyl; cyl < minCyl; cyl += 25)
                 {
-                    RemoveByKey(existing, salesSpu.Id, sph, cyl, toSave);
+                    RemoveByKey(existing, salesSpu.Code, sph, cyl, toSave);
                 }
             }
         }
@@ -309,7 +233,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             {
                 for (int cyl = skuMaxCyl; cyl > maxCyl; cyl -= 25)
                 {
-                    RemoveByKey(existing, salesSpu.Id, sph, cyl, toSave);
+                    RemoveByKey(existing, salesSpu.Code, sph, cyl, toSave);
                 }
             }
         }
@@ -319,16 +243,14 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     /// 按SPH/CYL找到对应销售SKU, 标记删除并加入待持久化列表
     /// </summary>
     /// <param name="existing">已有销售SKU列表</param>
-    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="sph">球镜度</param>
     /// <param name="cyl">柱镜度</param>
     /// <param name="toSave">待持久化列表</param>
-    private static void RemoveByKey(List<SalesSku> existing, long salesSpuId, int sph, int cyl, List<SalesSku> toSave)
+    private static void RemoveByKey(List<SalesSku> existing, string salesSpuCode, int sph, int cyl, List<SalesSku> toSave)
     {
-        SortedDictionary<string, object?> dict = new SortedDictionary<string, object?>();
-        dict["SPH"] = sph;
-        dict["CYL"] = cyl;
-        string signature = SalesSku.CalculateSignature(salesSpuId, dict);
+        SpecAttributeVO specAttributes = SpecAttributeVO.CreateEndProduct(sph, cyl);
+        string signature = SalesSku.CalculateSignature(salesSpuCode, specAttributes);
         SalesSku? model = existing.FirstOrDefault(x => signature == x.AttributesSignature);
         if (model != null)
         {
@@ -354,44 +276,4 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         return int.Parse(value.ToString()!);
     }
 
-    /// <summary>
-    /// 读取销售SKU关键属性里的整数最小值
-    /// </summary>
-    /// <param name="salesSkus">销售SKU列表</param>
-    /// <param name="key">属性键</param>
-    /// <returns>最小值, 列表为空时返回0</returns>
-    private static int MinKeyAttr(List<SalesSku> salesSkus, string key)
-    {
-        return salesSkus.Select(s => GetKeyAttrInt(s, key)).DefaultIfEmpty(0).Min();
-    }
-
-    /// <summary>
-    /// 读取销售SKU关键属性里的整数最大值
-    /// </summary>
-    /// <param name="salesSkus">销售SKU列表</param>
-    /// <param name="key">属性键</param>
-    /// <returns>最大值, 列表为空时返回0</returns>
-    private static int MaxKeyAttr(List<SalesSku> salesSkus, string key)
-    {
-        return salesSkus.Select(s => GetKeyAttrInt(s, key)).DefaultIfEmpty(0).Max();
-    }
-
-    /// <summary>
-    /// 读取销售SKU关键属性里的整数值, 缺失返回0
-    /// </summary>
-    /// <param name="salesSku">销售SKU</param>
-    /// <param name="key">属性键</param>
-    /// <returns>属性整数值, 缺失或格式错误时返回0</returns>
-    private static int GetKeyAttrInt(SalesSku salesSku, string key)
-    {
-        object? value = salesSku.KeyAttributes == null ? null : salesSku.KeyAttributes.TryGetValue(key, out object? v) ? v : null;
-        return value == null ? 0 : int.Parse(value.ToString()!);
-    }
-
-    /// <summary>
-    /// 属性拆分结果
-    /// </summary>
-    /// <param name="Key">关键属性</param>
-    /// <param name="Other">非关键属性</param>
-    private sealed record SplitAttributes(SortedDictionary<string, object?> Key, SortedDictionary<string, object?> Other);
 }

@@ -290,7 +290,7 @@ public sealed class BulkOrderController : ApiControllerBase
             throw new UserFriendlyException("文件不能为空!");
         }
 
-        if (string.IsNullOrWhiteSpace(productType))
+        if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }

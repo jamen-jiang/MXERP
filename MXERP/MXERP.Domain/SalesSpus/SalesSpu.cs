@@ -134,8 +134,8 @@ public class SalesSpu : AuditedAggregateRoot
         Code = code.Trim();
         Name = name.Trim();
         Description = description;
-        BulkOrderPacketInfo = !string.IsNullOrWhiteSpace(bulkOrderPacketInfo) ? bulkOrderPacketInfo : retailOrderPacketInfo;
-        RetailOrderPacketInfo = !string.IsNullOrWhiteSpace(retailOrderPacketInfo) ? retailOrderPacketInfo : bulkOrderPacketInfo;
+        BulkOrderPacketInfo = !bulkOrderPacketInfo.IsNullOrWhiteSpace() ? bulkOrderPacketInfo : retailOrderPacketInfo;
+        RetailOrderPacketInfo = !retailOrderPacketInfo.IsNullOrWhiteSpace() ? retailOrderPacketInfo : bulkOrderPacketInfo;
         ChangeAttributes(attributes);
         AddDomainEvent(new SalesSpuSavedEvent(this, attachmentIds, markingAttachmentIds));
     }
@@ -164,8 +164,8 @@ public class SalesSpu : AuditedAggregateRoot
         Code = code.Trim();
         Name = name.Trim();
         Description = description;
-        BulkOrderPacketInfo = !string.IsNullOrWhiteSpace(bulkOrderPacketInfo) ? bulkOrderPacketInfo : retailOrderPacketInfo;
-        RetailOrderPacketInfo = !string.IsNullOrWhiteSpace(retailOrderPacketInfo) ? retailOrderPacketInfo : bulkOrderPacketInfo;
+        BulkOrderPacketInfo = !bulkOrderPacketInfo.IsNullOrWhiteSpace() ? bulkOrderPacketInfo : retailOrderPacketInfo;
+        RetailOrderPacketInfo = !retailOrderPacketInfo.IsNullOrWhiteSpace() ? retailOrderPacketInfo : bulkOrderPacketInfo;
         ChangeAttributes(attributes);
         AddDomainEvent(new SalesSpuSavedEvent(this, attachmentIds, markingAttachmentIds));
     }

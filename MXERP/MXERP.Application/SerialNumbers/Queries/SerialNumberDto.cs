@@ -100,7 +100,7 @@ public sealed class SerialNumberDto : AuditedEntityDto
 
             string split = IsSplit ? "-" : string.Empty;
 
-            string datePart = string.IsNullOrWhiteSpace(DateFormat)
+            string datePart = DateFormat.IsNullOrWhiteSpace()
                 ? string.Empty
                 : now.ToString(DateFormat) + split;
 

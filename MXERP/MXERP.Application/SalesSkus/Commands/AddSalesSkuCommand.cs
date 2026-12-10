@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Domain.SalesSkus;
 using Snow.Messaging;
 
@@ -21,13 +22,15 @@ public class AddSalesSkuCommand : ICommand
     /// <param name="productType">产品类型</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
-    public AddSalesSkuCommand(string productType, long salesSpuId, string? opc, Dictionary<string, object?>? attributes)
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    public AddSalesSkuCommand(string productType, long salesSpuId, string? opc, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
     {
         ProductType = productType;
         SalesSpuId = salesSpuId;
         Opc = opc;
-        Attributes = attributes;
+        SpecAttributes = specAttributes;
+        OtherAttributes = otherAttributes;
     }
 
     /// <summary>
@@ -46,9 +49,14 @@ public class AddSalesSkuCommand : ICommand
     public string? Opc { get; set; }
 
     /// <summary>
-    /// 属性值
+    /// 关键属性
     /// </summary>
-    public Dictionary<string, object?>? Attributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; set; }
+
+    /// <summary>
+    /// 非关键属性
+    /// </summary>
+    public Dictionary<string, object?>? OtherAttributes { get; set; }
 }
 
 /// <summary>
@@ -79,7 +87,8 @@ public sealed class AddSalesSkuCommandHandler : ICommandHandler<AddSalesSkuComma
             command.ProductType,
             command.SalesSpuId,
             command.Opc,
-            AttributeValueNormalizer.Normalize(command.Attributes),
+            command.SpecAttributes?.ToValueObject(),
+            AttributeValueNormalizer.Normalize(command.OtherAttributes),
             cancellationToken);
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

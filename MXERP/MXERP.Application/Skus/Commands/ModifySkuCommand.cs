@@ -1,3 +1,4 @@
+using MXERP.Application.Common.Commands;
 using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Skus;
@@ -29,9 +30,10 @@ public sealed class ModifySkuCommand : AddSkuCommand
     /// <param name="unitId">单位Id</param>
     /// <param name="taxRateId">税率Id</param>
     /// <param name="moq">起订量</param>
-    /// <param name="attributes">属性值</param>
-    public ModifySkuCommand(long id, string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, Dictionary<string, object?>? attributes)
-        : base(productType, spuId, opc, purchasePrice, currencyId, unitId, taxRateId, moq, attributes)
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    public ModifySkuCommand(long id, string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
+        : base(productType, spuId, opc, purchasePrice, currencyId, unitId, taxRateId, moq, specAttributes, otherAttributes)
     {
         Id = id;
     }
@@ -75,7 +77,7 @@ public sealed class ModifySkuCommandHandler : ICommandHandler<ModifySkuCommand>
             command.UnitId,
             command.TaxRateId,
             command.Moq,
-            AttributeValueNormalizer.Normalize(command.Attributes),
+            AttributeValueNormalizer.Normalize(command.OtherAttributes),
             cancellationToken);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

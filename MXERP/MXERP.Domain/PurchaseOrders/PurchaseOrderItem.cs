@@ -4,6 +4,8 @@ using System.Linq;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.PurchaseOrders;
 
 /// <summary>
@@ -54,7 +56,7 @@ public class PurchaseOrderItem : DeletionAuditedEntity
     /// <summary>
     /// Sku属性值(可空)
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SkuAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -100,7 +102,7 @@ public class PurchaseOrderItem : DeletionAuditedEntity
         decimal? price,
         decimal? taxRate,
         double? discount,
-        SortedDictionary<string, object?>? skuAttributes,
+        SpecAttributeVO? skuAttributes,
         SortedDictionary<string, object?>? otherAttributes)
         : this()
     {

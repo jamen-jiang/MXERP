@@ -208,7 +208,7 @@ public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCom
 
             if (!hasSize)
             {
-                throw new UserFriendlyException("销售产品" + salesSpu.Code + ":" + SkuAttributeUtils.ToText(skuInfo.SkuAttributes) + " 镜大不存在!");
+                throw new UserFriendlyException("销售产品" + salesSpu.Code + ":" + SkuAttributeUtils.ToText(skuInfo.SkuAttributes?.ToValueObject()) + " 镜大不存在!");
             }
         }
     }

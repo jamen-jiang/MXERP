@@ -7,7 +7,7 @@ namespace MXERP.Application.ExternalRetailOrderTrackings.Queries;
 /// 最新时间外部散镜订单跟踪导出列模型
 /// </summary>
 /// <remarks>
-/// C# 的 IExcelAccessor 只导出带 [ExcelColumn] 的属性(Java 侧是全部字段),
+/// C# 的 IExcelWriter 只导出带 [ExcelColumn] 的属性(Java 侧是全部字段),
 /// 所以这里每个要导出的列都必须标注。
 /// </remarks>
 public sealed class ExternalRetailOrderTrackingExportFormat

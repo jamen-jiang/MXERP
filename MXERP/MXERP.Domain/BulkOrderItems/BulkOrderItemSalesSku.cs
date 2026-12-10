@@ -1,5 +1,7 @@
 using Snow.Domain.Entities;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.BulkOrderItems;
 
 /// <summary>
@@ -38,7 +40,7 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// <summary>
     /// Sku关键属性值(可空)
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SkuAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -59,7 +61,7 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    internal BulkOrderItemSalesSku(long salesSpuId, long salesSkuId, SortedDictionary<string, object?>? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    internal BulkOrderItemSalesSku(long salesSpuId, long salesSkuId, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
     {
         SalesSpuId = salesSpuId;
         SalesSkuId = salesSkuId;

@@ -1,20 +1,19 @@
-using MXERP.Application.Common.Excel;
 using Snow.Excel;
 
 namespace MXERP.Application.Skus.Services;
 
 /// <summary>
 /// SKU 导入格式(对应 Java 侧 SkuImportFormat)
-/// <para>固定列按 ExcelColumn 绑定; 属性列(列名 = 属性 Code)由 IExcelAccessor 按对应范围展开进 <see cref="Attributes"/>。
+/// <para>固定列按 ExcelColumn 绑定; 属性列(列名 = 属性 Code)由 ExcelAttributeColumns 按对应范围展开进 <see cref="Attributes"/>。
 /// 属性声明顺序即模板列顺序, <see cref="Attributes"/> 的位置就是属性列的插入点。</para>
 /// </summary>
-public sealed class SkuImportFormat : IExcelAttributeRow
+public sealed class SkuImportFormat
 {
     /// <summary>
     /// 产品代码
     /// </summary>
     [ExcelColumn("产品代码", Required = true)]
-    public string? SpuCode { get; set; }
+    public string SpuCode { get; set; } = string.Empty;
 
     /// <summary>
     /// OPC
@@ -53,7 +52,6 @@ public sealed class SkuImportFormat : IExcelAttributeRow
     public decimal? Moq { get; set; }
 
 
-    /// <inheritdoc />
     [DynamicColumn]
     public Dictionary<string, object?> Attributes { get; } = [];
 }

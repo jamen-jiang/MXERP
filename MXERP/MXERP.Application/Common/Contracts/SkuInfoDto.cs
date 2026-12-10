@@ -192,10 +192,24 @@ public class SkuInfoDto
     /// <summary>
     /// Sku属性值
     /// </summary>
-    public SortedDictionary<string, object?>? SkuAttributes { get; set; }
+    public SpecAttributesDto? SkuAttributes { get; set; }
 
     /// <summary>
     /// 非关键属性值
     /// </summary>
     public SortedDictionary<string, object?>? OtherAttributes { get; set; }
+
+    /// <summary>
+    /// 复制当前明细并改写产品归属
+    /// </summary>
+    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="spuId">产品Id</param>
+    /// <returns>改写后的明细</returns>
+    public SkuInfoDto WithProduct(long? salesSpuId, long? spuId)
+    {
+        SkuInfoDto clone = (SkuInfoDto)MemberwiseClone();
+        clone.SalesSpuId = salesSpuId;
+        clone.SpuId = spuId;
+        return clone;
+    }
 }

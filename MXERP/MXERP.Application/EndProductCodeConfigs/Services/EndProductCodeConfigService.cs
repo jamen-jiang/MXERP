@@ -1,6 +1,6 @@
 using System.Text;
 using MXERP.Application.EndProductCodeConfigs.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
@@ -25,19 +25,19 @@ public sealed class EndProductCodeConfigService
     public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
     private readonly ISpuRepository _spuRepository;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
+    /// <param name="excelReader">Excel 读写端口</param>
     /// <param name="spuRepository">产品仓储: 按产品类型 + 产品代码找 SpuId</param>
-    public EndProductCodeConfigService(ICommandBus commandBus, IExcelAccessor excelAccessor, ISpuRepository spuRepository)
+    public EndProductCodeConfigService(ICommandBus commandBus, IExcelReader excelReader, ISpuRepository spuRepository)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
         _spuRepository = spuRepository;
     }
 
@@ -49,7 +49,7 @@ public sealed class EndProductCodeConfigService
     /// <returns>表示导入过程的任务</returns>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<EndProductCodeConfigImportFormat> rows = _excelAccessor.ReadExcel<EndProductCodeConfigImportFormat>(stream);
+        List<EndProductCodeConfigImportFormat> rows = _excelReader.Read<EndProductCodeConfigImportFormat>(stream);
 
         List<OperationResultDto> results = [];
 

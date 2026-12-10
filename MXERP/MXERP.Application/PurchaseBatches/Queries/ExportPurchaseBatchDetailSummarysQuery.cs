@@ -1,5 +1,5 @@
+using Snow.Excel;
 using System.Globalization;
-using ClosedXML.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
@@ -51,16 +51,22 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
 
     private readonly IPurchaseBatchQueryService _queryService;
     private readonly ISkuInfoService _skuInfoService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">采购批次查询服务</param>
     /// <param name="skuInfoService">Sku 明细 Excel 服务</param>
-    public ExportPurchaseBatchDetailSummarysQueryHandler(IPurchaseBatchQueryService queryService, ISkuInfoService skuInfoService)
+    /// <param name="excelWriter">Excel 写端口</param>
+    public ExportPurchaseBatchDetailSummarysQueryHandler(
+        IPurchaseBatchQueryService queryService,
+        ISkuInfoService skuInfoService,
+        IExcelWriter excelWriter)
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -101,8 +107,8 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
 
                 List<PurchaseBatchItemDto> skuInfos = matchedBatches.SelectMany(x => x.SkuInfos).ToList();
 
-                using XLWorkbook workbook = new();
-                List<IXLWorksheet> sheets = await BuildSheetsAsync(
+                ExcelWorkbook workbook = new();
+                List<ExcelSheet> sheets = await BuildSheetsAsync(
                     workbook, skuInfos, spu.SpuId, isEndProduct, qtyType, cancellationToken);
 
                 if (sheets.Count == 0)
@@ -110,13 +116,13 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                     continue;
                 }
 
-                foreach (IXLWorksheet sheet in sheets)
+                foreach (ExcelSheet sheet in sheets)
                 {
                     WriteHeadRow(sheet, matchedBatches, spu, isEndProduct);
                     ExcelUtils.AutoSetBorder(sheet);
                 }
 
-                byte[] content = ExcelUtils.ToBytes(workbook);
+                byte[] content = _excelWriter.Write(workbook);
                 double qty = PickSummaryQty(skuInfos, qtyType);
                 string entryName = (spu.SpuCode ?? string.Empty) + "-" + (spu.SpuName ?? string.Empty)
                     + "-(" + qty.ToString(CultureInfo.InvariantCulture) + ").xlsx";
@@ -142,8 +148,8 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <param name="qtyType">数量口径</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>工作表列表</returns>
-    private async Task<List<IXLWorksheet>> BuildSheetsAsync(
-        XLWorkbook workbook,
+    private async Task<List<ExcelSheet>> BuildSheetsAsync(
+        ExcelWorkbook workbook,
         List<PurchaseBatchItemDto> skuInfos,
         long? spuId,
         bool isEndProduct,
@@ -152,11 +158,27 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     {
         if (isEndProduct)
         {
-            return await _skuInfoService.GenerateEndProductSheetsAsync(
-                workbook, skuInfos, null, spuId, null, isZeroGenerate: false, qtyType, cancellationToken);
+            List<SkuInfoDto> endProductSkuInfos = [.. skuInfos];
+
+            if (spuId is not null)
+            {
+                if (endProductSkuInfos.Count == 0)
+                {
+                    endProductSkuInfos.Add(new SkuInfoDto { SpuId = spuId });
+                }
+                else
+                {
+                    endProductSkuInfos[0] = endProductSkuInfos[0].WithProduct(null, spuId);
+                }
+            }
+
+            List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+                endProductSkuInfos, null, isZeroGenerate: false, qtyType, cancellationToken);
+            ExcelUtils.AddSheets(workbook, sheets);
+            return sheets;
         }
 
-        IXLWorksheet sheet = await _skuInfoService.GenerateSemiProductSheetAsync(
+        ExcelSheet sheet = await _skuInfoService.GenerateSemiProductSheetAsync(
             workbook, skuInfos, null, spuId, null, qtyType, isShowEmpty: false, beginRow: 2, cancellationToken);
 
         return sheet is null ? [] : [sheet];
@@ -169,7 +191,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <param name="batches">参与合并的采购批次</param>
     /// <param name="spu">产品键</param>
     /// <param name="isEndProduct">是否成品</param>
-    private static void WriteHeadRow(IXLWorksheet sheet, List<PurchaseBatchDto> batches, SpuKey spu, bool isEndProduct)
+    private static void WriteHeadRow(ExcelSheet sheet, List<PurchaseBatchDto> batches, SpuKey spu, bool isEndProduct)
     {
         IEnumerable<PurchaseBatchDto> source = batches;
 
@@ -205,7 +227,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <returns>正散返回 true</returns>
     private static bool IsZhengSan(PurchaseBatchItemDto skuInfo)
     {
-        return ToInt(skuInfo.SkuAttributes, "SPH") > 0;
+        return (skuInfo.SkuAttributes?.Sph ?? 0) > 0;
     }
 
     /// <summary>
@@ -231,7 +253,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <returns>数量口径</returns>
     private static QtyTypeEnum ResolveQtyType(string? qtyType)
     {
-        if (string.IsNullOrWhiteSpace(qtyType))
+        if (qtyType.IsNullOrWhiteSpace())
         {
             return QtyTypeEnum.Qty;
         }

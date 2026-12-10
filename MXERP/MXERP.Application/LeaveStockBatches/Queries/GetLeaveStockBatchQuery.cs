@@ -78,7 +78,7 @@ public sealed class GetLeaveStockBatchQueryHandler : IQueryHandler<GetLeaveStock
             return await _queryService.GetByIdAsync(query.Id.Value, cancellationToken);
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Number))
+        if (!query.Number.IsNullOrWhiteSpace())
         {
             return await _queryService.GetByNumberAsync(query.Number, cancellationToken);
         }

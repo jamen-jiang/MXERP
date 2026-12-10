@@ -28,7 +28,7 @@ public sealed class FileDto
     {
         FileName = fileName;
         Buffer = buffer;
-        ContentType = string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType;
+        ContentType = contentType.IsNullOrWhiteSpace() ? "application/octet-stream" : contentType;
 
         // 一次编码用于 filename, 两次编码用于 filename*(RFC 5987): 浏览器按后者取真实名字
         string once = Uri.EscapeDataString(fileName);

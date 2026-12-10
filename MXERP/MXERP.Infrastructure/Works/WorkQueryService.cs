@@ -57,10 +57,10 @@ public sealed class WorkQueryService : IWorkQueryService
             workQueryable = workQueryable.Where(x => x.CreatorId == userId);
         }
 
-        workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.Status), x => x.Status == query.Status!);
-        workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Name.Contains(query.Name!));
-        workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.BusinessType), x => x.BusinessType == query.BusinessType!);
-        workQueryable = workQueryable.WhereIf(!string.IsNullOrWhiteSpace(query.BusinessNumber), x => x.BusinessNumber.Contains(query.BusinessNumber!));
+        workQueryable = workQueryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!);
+        workQueryable = workQueryable.WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+        workQueryable = workQueryable.WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.BusinessType == query.BusinessType!);
+        workQueryable = workQueryable.WhereIf(!query.BusinessNumber.IsNullOrWhiteSpace(), x => x.BusinessNumber.Contains(query.BusinessNumber!));
         workQueryable = workQueryable.WhereIf(query.CreationTimeStart.HasValue, x => x.CreationTime >= query.CreationTimeStart!.Value);
         workQueryable = workQueryable.WhereIf(query.CreationTimeEnd.HasValue, x => x.CreationTime <= query.CreationTimeEnd!.Value);
 

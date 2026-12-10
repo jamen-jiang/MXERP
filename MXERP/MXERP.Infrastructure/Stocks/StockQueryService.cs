@@ -148,7 +148,7 @@ public sealed class StockQueryService : IStockQueryService
     {
         IQueryable<StockView> queryable = BuildSkuAttributesQueryable(query.SkuAttributes);
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.Stock.ProductType == query.ProductType!);
+        queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Stock.ProductType == query.ProductType!);
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Stock.SpuId == query.SpuId!.Value);
         queryable = queryable.WhereIf(query.WarehouseId is > 0, x => x.Stock.WarehouseId == query.WarehouseId!.Value);
         queryable = queryable.WhereIf(query.IsGreaterThanZero == true, x => x.Stock.Qty > 0d);
@@ -181,7 +181,7 @@ public sealed class StockQueryService : IStockQueryService
 
         foreach (KeyValuePair<string, string?> pair in skuAttributes)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+            if (pair.Key.IsNullOrWhiteSpace() || !AttributeKeyPattern.IsMatch(pair.Key) || pair.Value.IsNullOrWhiteSpace())
             {
                 continue;
             }

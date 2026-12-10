@@ -1,6 +1,8 @@
 using MXERP.Application.BulkOrders.Commands;
+using MXERP.Application.Common.Commands;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.Diameters;
 using MXERP.Domain.SalesSkus;
@@ -68,13 +70,13 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
 
         // 订单主信息只取第一个可见 sheet
         string customerCode = first.Cell(3, 3).GetString().Trim();
-        if (string.IsNullOrWhiteSpace(customerCode))
+        if (customerCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Customer不允许为空!");
         }
 
         string innerOrderNo = first.Cell(2, 13).GetString().Trim();
-        if (string.IsNullOrWhiteSpace(innerOrderNo))
+        if (innerOrderNo.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Inner Order No不允许为空!");
         }
@@ -143,7 +145,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
     private async Task<BulkOrderItemPayload> ParseSheetAsync(ExcelSheet sheet, long companyId, List<Diameter> diameters, CancellationToken cancellationToken)
     {
         string salesSpuCode = sheet.Cell(2, 18).GetString().Trim();
-        if (string.IsNullOrWhiteSpace(salesSpuCode))
+        if (salesSpuCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("Sales Code不允许为空!");
         }
@@ -209,9 +211,11 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
                 }
 
                 // 关键属性: SPH / CYL
-                var skuAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-                skuAttrs["SPH"] = sph;
-                skuAttrs["CYL"] = cyl;
+                SpecAttributesPayload skuAttrs = new SpecAttributesPayload
+                {
+                    Sph = sph,
+                    Cyl = cyl,
+                };
 
                 // 填充色 → 镜片尺寸 → 非关键属性 Size
                 string? colorHex = sheet.Cell(r, c).Style.BackgroundColor;
@@ -220,11 +224,11 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
                 var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
                 otherAttrs["Size"] = diameter?.Size;
 
-                string signature = SalesSku.CalculateSignature(salesSpu.Id, skuAttrs);
+                string signature = SalesSku.CalculateSignature(salesSpu.Code, skuAttrs.ToValueObject());
                 SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (salesSku is null)
                 {
-                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
+                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs.ToValueObject()) + "不存在");
                 }
 
                 skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));

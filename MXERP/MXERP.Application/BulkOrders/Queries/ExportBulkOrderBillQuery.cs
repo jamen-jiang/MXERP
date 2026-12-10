@@ -1,6 +1,7 @@
 using System.Globalization;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.BulkOrders.Queries;
+using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Diameters.Queries;
@@ -226,9 +227,9 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                     continue;
                 }
 
-                int sph = ToInt(GetAttribute(sku.KeyAttributes, "SPH"));
-                int cyl = ToInt(GetAttribute(sku.KeyAttributes, "CYL"));
-                int? size = ToNullableInt(GetAttribute(planItem.OtherAttributes, "Size"));
+                int sph = (sku.SpecAttributes?.Sph ?? 0);
+                int cyl = (sku.SpecAttributes?.Cyl ?? 0);
+                int? size = ToNullableInt(AttributeValueReader.Get(planItem.OtherAttributes, "Size"));
                 endProducts.Add(new EndProductCell(
                     sph > 0 ? DegreesZhengSan : DegreesFuSan,
                     sph,
@@ -439,13 +440,13 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                     continue;
                 }
 
-                string? eyeType = Str(GetAttribute(planItem.OtherAttributes, "EyeType")) ?? Str(GetAttribute(sku.KeyAttributes, "EyeType"));
+                string? eyeType = Str(AttributeValueReader.Get(planItem.OtherAttributes, "EyeType")) ?? sku.SpecAttributes?.EyeType;
                 semiProducts.Add(new SemiProductCell(
-                    ToInt(GetAttribute(sku.KeyAttributes, "Diameter")),
-                    ToInt(GetAttribute(sku.KeyAttributes, "Base")),
-                    ToInt(GetAttribute(sku.KeyAttributes, "Add")),
+                    (sku.SpecAttributes?.Diameter ?? 0),
+                    (sku.SpecAttributes?.Base ?? 0),
+                    (sku.SpecAttributes?.Add ?? 0),
                     eyeType,
-                    Str(GetAttribute(planItem.OtherAttributes, "CustomerOrderCode")),
+                    Str(AttributeValueReader.Get(planItem.OtherAttributes, "CustomerOrderCode")),
                     planItem.Qty));
             }
 
@@ -574,32 +575,6 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         }
 
         return diameters.FirstOrDefault(x => x.Size == size.Value)?.Color;
-    }
-
-    /// <summary>
-    /// 读取属性
-    /// </summary>
-    private static object? GetAttribute(SortedDictionary<string, object?>? attributes, string key)
-    {
-        if (attributes is null)
-        {
-            return null;
-        }
-
-        if (attributes.TryGetValue(key, out object? value))
-        {
-            return value;
-        }
-
-        foreach (KeyValuePair<string, object?> pair in attributes)
-        {
-            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
-            {
-                return pair.Value;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>

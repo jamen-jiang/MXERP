@@ -86,7 +86,7 @@ public sealed class StockEventHandler :
         Spu? spu = await _spuRepository.FindAsync(@event.SpuId, cancellationToken);
         if (spu != null)
         {
-            throw new UserFriendlyException("产品:" + spu.Code + " Sku:" + SkuAttributeUtils.ToText(@event.KeyAttributes) + "库存已存在,不允许删除!");
+            throw new UserFriendlyException("产品:" + spu.Code + " Sku:" + SkuAttributeUtils.ToText(@event.SpecAttributes) + "库存已存在,不允许删除!");
         }
     }
 

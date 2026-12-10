@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
@@ -34,7 +34,7 @@ public sealed class PackingSlipService
     public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
     private readonly IPackingSlipOrderSource _orderSource;
     private readonly IPackingSlipQueryService _packingSlipQueryService;
     private readonly IPackingSlipRepository _packingSlipRepository;
@@ -47,7 +47,7 @@ public sealed class PackingSlipService
     /// </summary>
     public PackingSlipService(
         ICommandBus commandBus,
-        IExcelAccessor excelAccessor,
+        IExcelReader excelReader,
         IPackingSlipOrderSource orderSource,
         IPackingSlipQueryService packingSlipQueryService,
         IPackingSlipRepository packingSlipRepository,
@@ -56,7 +56,7 @@ public sealed class PackingSlipService
         IFastReportRenderer renderer)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
         _orderSource = orderSource;
         _packingSlipQueryService = packingSlipQueryService;
         _packingSlipRepository = packingSlipRepository;
@@ -156,7 +156,7 @@ public sealed class PackingSlipService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<PackingSlipImportFormat> rows = _excelAccessor.ReadExcel<PackingSlipImportFormat>(stream);
+        List<PackingSlipImportFormat> rows = _excelReader.Read<PackingSlipImportFormat>(stream);
 
         List<OperationResultDto> results = [];
 
@@ -165,7 +165,7 @@ public sealed class PackingSlipService
         {
             string orderNumber = group.Key;
 
-            if (string.IsNullOrWhiteSpace(orderNumber))
+            if (orderNumber.IsNullOrWhiteSpace())
             {
                 results.Add(OperationResultDto.Failure("客户单号不能为空!"));
                 continue;

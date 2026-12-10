@@ -49,9 +49,9 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     {
         IQueryable<SpuBrand> queryable = _context.SpuBrand;
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Code.Contains(query.Code!));
+        queryable = queryable.WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!));
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Name.Contains(query.Name!));
+        queryable = queryable.WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<SpuBrandDto> items = await queryable

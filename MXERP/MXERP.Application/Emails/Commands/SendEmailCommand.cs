@@ -1,4 +1,4 @@
-using ClosedXML.Excel;
+using Snow.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Common.Templates;
@@ -65,6 +65,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IEmailRepository _emailRepository;
     private readonly ISkuInfoService _skuInfoService;
+    private readonly IExcelWriter _excelWriter;
     private readonly IEmailSender _emailSender;
     private readonly IOptions<EmailOptions> _emailOptions;
     private readonly IEmailTemplateRenderer _emailTemplateRenderer;
@@ -81,6 +82,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// <param name="departmentRepository">部门仓储</param>
     /// <param name="emailRepository">邮件仓储</param>
     /// <param name="skuInfoService">Sku明细服务</param>
+    /// <param name="excelWriter">Excel 写端口</param>
     /// <param name="emailSender">邮件发送器</param>
     /// <param name="emailOptions">Snow 邮件选项（发件人地址取 UserName）</param>
     /// <param name="emailTemplateRenderer">邮件模板渲染器</param>
@@ -94,6 +96,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         IDepartmentRepository departmentRepository,
         IEmailRepository emailRepository,
         ISkuInfoService skuInfoService,
+        IExcelWriter excelWriter,
         IEmailSender emailSender,
         IOptions<EmailOptions> emailOptions,
         IEmailTemplateRenderer emailTemplateRenderer,
@@ -107,6 +110,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         _departmentRepository = departmentRepository;
         _emailRepository = emailRepository;
         _skuInfoService = skuInfoService;
+        _excelWriter = excelWriter;
         _emailSender = emailSender;
         _emailOptions = emailOptions;
         _emailTemplateRenderer = emailTemplateRenderer;
@@ -137,7 +141,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         List<string> ccs = BuildCcs(orderEvent, bulkOrder.CompanyId);
 
         string strTos = string.Join(AddressSeparator, tos);
-        if (string.IsNullOrWhiteSpace(strTos))
+        if (strTos.IsNullOrWhiteSpace())
         {
             return;
         }
@@ -232,7 +236,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         List<User> users = await _userRepository.GetListByPostIdsAsync(postIds, cancellationToken);
         foreach (User user in users)
         {
-            if (string.IsNullOrWhiteSpace(user.Email))
+            if (user.Email.IsNullOrWhiteSpace())
             {
                 continue;
             }
@@ -367,7 +371,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         {
             bool isEndProduct = bulkOrder.ProductType == nameof(ProductTypeEnum.EndProduct);
 
-            using XLWorkbook workbook = new();
+            ExcelWorkbook workbook = new();
             bool hasSheet = false;
 
             foreach (BulkOrderItem item in bulkOrderItems)
@@ -379,7 +383,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                         SalesSkuId = x.SalesSkuId,
                         SalesSpuId = x.SalesSpuId,
                         Qty = x.Qty,
-                        SkuAttributes = x.SkuAttributes,
+                        SkuAttributes = SpecAttributesDto.From(x.SkuAttributes),
                         OtherAttributes = x.OtherAttributes,
                     })
                     .ToList();
@@ -388,18 +392,19 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                     continue;
                 }
 
-                List<IXLWorksheet> sheets;
+                List<ExcelSheet> sheets;
                 if (isEndProduct)
                 {
-                    sheets = await _skuInfoService.GenerateEndProductSheetsAsync(workbook, skuInfos, item.SalesSpuId, null, null, false, QtyTypeEnum.Qty, cancellationToken);
+                    sheets = await _skuInfoService.WriteEndProductSheetsAsync(skuInfos, null, false, QtyTypeEnum.Qty, cancellationToken);
+                    ExcelUtils.AddSheets(workbook, sheets);
                 }
                 else
                 {
-                    IXLWorksheet sheet = await _skuInfoService.GenerateSemiProductSheetAsync(workbook, skuInfos, item.SalesSpuId, null, null, QtyTypeEnum.Qty, false, 2, cancellationToken);
+                    ExcelSheet sheet = await _skuInfoService.GenerateSemiProductSheetAsync(workbook, skuInfos, null, QtyTypeEnum.Qty, false, 2, cancellationToken);
                     sheets = [sheet];
                 }
 
-                foreach (IXLWorksheet sheet in sheets)
+                foreach (ExcelSheet sheet in sheets)
                 {
                     WriteSheetHeader(sheet, bulkOrder);
                     ExcelUtils.AutoSetWidth(sheet);
@@ -415,7 +420,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
 
             WriteSummarySheet(workbook, bulkOrderItems);
 
-            byte[] data = ExcelUtils.ToBytes(workbook);
+            byte[] data = _excelWriter.Write(workbook);
             string fileName = bulkOrder.Number + "-" + bulkOrder.CustomerOrderNumber + ".xlsx";
 
             return (fileName, data);
@@ -431,9 +436,9 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// </summary>
     /// <param name="sheet">工作表</param>
     /// <param name="bulkOrder">批量订单</param>
-    private static void WriteSheetHeader(IXLWorksheet sheet, BulkOrder bulkOrder)
+    private static void WriteSheetHeader(ExcelSheet sheet, BulkOrder bulkOrder)
     {
-        IXLRow row = sheet.Row(1);
+        ExcelRow row = sheet.Row(1);
         row.Cell(1).Value = "批量订单号:";
         row.Cell(2).Value = bulkOrder.Number;
         row.Cell(4).Value = "客户单号:";
@@ -455,14 +460,15 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// </summary>
     /// <param name="workbook">工作簿</param>
     /// <param name="bulkOrderItems">批量订单项列表</param>
-    private static void WriteSummarySheet(XLWorkbook workbook, IReadOnlyList<BulkOrderItem> bulkOrderItems)
+    private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItem> bulkOrderItems)
     {
         string sheetName = ExcelUtils.SafeSheetName(workbook, "Summary");
-        IXLWorksheet sheet = workbook.Worksheets.Add(sheetName);
+        ExcelSheet sheet = workbook.AddSheet(sheetName);
 
         sheet.Cell(1, 1).Value = "Lens Code";
         sheet.Cell(1, 2).Value = "Qty";
-        sheet.Row(1).Style.Font.Bold = true;
+        sheet.Cell(1, 1).Style.FontBold = true;
+        sheet.Cell(1, 2).Style.FontBold = true;
 
         int rowIndex = 2;
         foreach (BulkOrderItem item in bulkOrderItems)
@@ -483,7 +489,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// <returns>地址列表</returns>
     private static List<string> SplitAddresses(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (value.IsNullOrWhiteSpace())
         {
             return [];
         }

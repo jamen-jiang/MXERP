@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using MXERP.Application.Common.Integration.Jpdb;
 using MXERP.Application.RetailOrders.Commands;
 using MXERP.Application.RetailOrders.Queries;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
@@ -77,7 +77,7 @@ public sealed class RetailOrderService
     private static readonly Regex PoNumberPattern = new(@"\[(.*?)\]", RegexOptions.Compiled);
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
     private readonly IStoreRepository _storeRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly ICustomerSpuRepository _customerSpuRepository;
@@ -88,7 +88,7 @@ public sealed class RetailOrderService
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
+    /// <param name="excelReader">Excel 读写访问器</param>
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="customerSpuRepository">客人产品仓储</param>
@@ -96,7 +96,7 @@ public sealed class RetailOrderService
     /// <param name="jpdbClient">JPDB(AS501) 客户端</param>
     public RetailOrderService(
         ICommandBus commandBus,
-        IExcelAccessor excelAccessor,
+        IExcelReader excelReader,
         IStoreRepository storeRepository,
         ISalesSpuRepository salesSpuRepository,
         ICustomerSpuRepository customerSpuRepository,
@@ -104,7 +104,7 @@ public sealed class RetailOrderService
         IJpdbClient jpdbClient)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
         _storeRepository = storeRepository;
         _salesSpuRepository = salesSpuRepository;
         _customerSpuRepository = customerSpuRepository;
@@ -126,10 +126,10 @@ public sealed class RetailOrderService
             throw new UserFriendlyException("文件不能为空!");
         }
 
-        List<Dictionary<string, object?>> rows;
+        List<IDictionary<string, object?>> rows;
         try
         {
-            rows = _excelAccessor.ReadRawExcel(stream);
+            rows = _excelReader.ReadRows(stream);
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -150,7 +150,7 @@ public sealed class RetailOrderService
 
         List<OperationResultDto> results = [];
         int rowNumber = 1;
-        foreach (Dictionary<string, object?> row in rows)
+        foreach (IDictionary<string, object?> row in rows)
         {
             rowNumber++;
             try
@@ -183,7 +183,7 @@ public sealed class RetailOrderService
     /// <returns>散镜订单号</returns>
     public async Task<string> AddExternalRetailOrderAsync(ExternalRetailOrderRequest request, CancellationToken cancellationToken = default)
     {
-        string customerCode = string.IsNullOrWhiteSpace(request.CUSTOMER_CODE)
+        string customerCode = request.CUSTOMER_CODE.IsNullOrWhiteSpace()
             ? GetCustomerCode(request.ORDER_NO, request.SEQUENCE_NUM)
             : request.CUSTOMER_CODE;
         string customerOrderNumber = GetCustomerOrderNumber(request.ORDER_NO);
@@ -195,13 +195,13 @@ public sealed class RetailOrderService
         Store store = await RequireStoreAsync(customerCode, customerOrderNumber, cancellationToken);
         ItemIds idsR = await ResolveItemIdsAsync(
             store.CompanyId,
-            string.IsNullOrWhiteSpace(request.RLENS_TYPE) ? request.LLENS_TYPE : request.RLENS_TYPE,
+            request.RLENS_TYPE.IsNullOrWhiteSpace() ? request.LLENS_TYPE : request.RLENS_TYPE,
             request.COATING,
             request.RHKO_UNICODE,
             cancellationToken);
         ItemIds idsL = await ResolveItemIdsAsync(
             store.CompanyId,
-            string.IsNullOrWhiteSpace(request.LLENS_TYPE) ? request.RLENS_TYPE : request.LLENS_TYPE,
+            request.LLENS_TYPE.IsNullOrWhiteSpace() ? request.RLENS_TYPE : request.LLENS_TYPE,
             request.COATING,
             request.LHKO_UNICODE,
             cancellationToken);
@@ -291,13 +291,13 @@ public sealed class RetailOrderService
         Store store = await RequireStoreAsync(customerCode, customerOrderNumber, cancellationToken);
         ItemIds idsR = await ResolveItemIdsAsync(
             store.CompanyId,
-            string.IsNullOrWhiteSpace(request.鏡種類R) ? request.鏡種類L : request.鏡種類R,
+            request.鏡種類R.IsNullOrWhiteSpace() ? request.鏡種類L : request.鏡種類R,
             request.焗色,
             request.客人鏡種R,
             cancellationToken);
         ItemIds idsL = await ResolveItemIdsAsync(
             store.CompanyId,
-            string.IsNullOrWhiteSpace(request.鏡種類L) ? request.鏡種類R : request.鏡種類L,
+            request.鏡種類L.IsNullOrWhiteSpace() ? request.鏡種類R : request.鏡種類L,
             request.焗色,
             request.客人鏡種L,
             cancellationToken);
@@ -373,7 +373,7 @@ public sealed class RetailOrderService
     /// </summary>
     /// <param name="row">行数据</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task ImportSmdRowAsync(IReadOnlyDictionary<string, object?> row, CancellationToken cancellationToken)
+    private async Task ImportSmdRowAsync(IDictionary<string, object?> row, CancellationToken cancellationToken)
     {
         string orderNumber = Requirement(row, "ORDER_NO");
         string sequenceNumber = Requirement(row, "SEQUENCE_NUM");
@@ -467,7 +467,7 @@ public sealed class RetailOrderService
     /// </summary>
     /// <param name="row">行数据</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task ImportYjjdkRowAsync(IReadOnlyDictionary<string, object?> row, CancellationToken cancellationToken)
+    private async Task ImportYjjdkRowAsync(IDictionary<string, object?> row, CancellationToken cancellationToken)
     {
         string customerCode = Requirement(row, "客戶代號");
         string customerOrderNumber = GetCustomerOrderNumber(Requirement(row, "客戶單號"));
@@ -604,7 +604,7 @@ public sealed class RetailOrderService
         string? customerSpuCode,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(salesSpuCode))
+        if (salesSpuCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("镜种不允许为空!");
         }
@@ -618,7 +618,7 @@ public sealed class RetailOrderService
         long spuId;
         long warehouseId;
         SalesSpuOtherAssignItem? otherAssignItem = null;
-        if (!string.IsNullOrWhiteSpace(coating))
+        if (!coating.IsNullOrWhiteSpace())
         {
             otherAssignItem = await _salesSpuOtherAssignItemRepository.GetBySalesSpuIdAndCoatingAsync(salesSpu.Id, coating, cancellationToken);
         }
@@ -636,7 +636,7 @@ public sealed class RetailOrderService
         }
 
         long? customerSpuId = null;
-        if (!string.IsNullOrWhiteSpace(customerSpuCode))
+        if (!customerSpuCode.IsNullOrWhiteSpace())
         {
             CustomerSpu? customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(EndProduct, customerSpuCode, cancellationToken);
             if (customerSpu is null)
@@ -774,7 +774,7 @@ public sealed class RetailOrderService
     /// <returns>长度 2 的数组; 空输入返回 null</returns>
     private static double?[]? ParsePD(string? pdStr)
     {
-        if (string.IsNullOrWhiteSpace(pdStr))
+        if (pdStr.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -791,7 +791,7 @@ public sealed class RetailOrderService
         for (int index = 0; index < 2; index++)
         {
             string part = index < parts.Length ? parts[index] : string.Empty;
-            if (string.IsNullOrWhiteSpace(part))
+            if (part.IsNullOrWhiteSpace())
             {
                 result[index] = null;
                 continue;
@@ -867,7 +867,7 @@ public sealed class RetailOrderService
         foreach (Match match in PoNumberPattern.Matches(input))
         {
             string value = match.Groups[1].Value;
-            if (!string.IsNullOrWhiteSpace(value))
+            if (!value.IsNullOrWhiteSpace())
             {
                 return value;
             }
@@ -883,7 +883,7 @@ public sealed class RetailOrderService
     /// <returns>抛光标记</returns>
     private static bool ToPolishFlag(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (value.IsNullOrWhiteSpace())
         {
             return false;
         }
@@ -898,7 +898,7 @@ public sealed class RetailOrderService
     /// <returns>整数或 null</returns>
     private static int? ToIntegerOrNull(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (value.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -913,7 +913,7 @@ public sealed class RetailOrderService
     /// <returns>浮点或 null</returns>
     private static double? ToDoubleOrNull(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (value.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -927,7 +927,7 @@ public sealed class RetailOrderService
     /// <param name="row">行数据</param>
     /// <param name="column">列名</param>
     /// <returns>存在返回 true</returns>
-    private static bool HasColumn(IReadOnlyDictionary<string, object?> row, string column)
+    private static bool HasColumn(IDictionary<string, object?> row, string column)
     {
         return row.Keys.Any(key => string.Equals(key, column, StringComparison.OrdinalIgnoreCase));
     }
@@ -938,7 +938,7 @@ public sealed class RetailOrderService
     /// <param name="row">行数据</param>
     /// <param name="column">列名</param>
     /// <returns>原始值</returns>
-    private static object? Cell(IReadOnlyDictionary<string, object?> row, string column)
+    private static object? Cell(IDictionary<string, object?> row, string column)
     {
         if (row.TryGetValue(column, out object? exact))
         {
@@ -962,7 +962,7 @@ public sealed class RetailOrderService
     /// <param name="row">行数据</param>
     /// <param name="column">列名</param>
     /// <returns>文本; 空单元格返回 null</returns>
-    private static string? ToText(IReadOnlyDictionary<string, object?> row, string column)
+    private static string? ToText(IDictionary<string, object?> row, string column)
     {
         object? value = Cell(row, column);
         if (value is null)
@@ -988,7 +988,7 @@ public sealed class RetailOrderService
     /// <param name="row">行数据</param>
     /// <param name="column">列名</param>
     /// <returns>文本</returns>
-    private static string Requirement(IReadOnlyDictionary<string, object?> row, string column)
+    private static string Requirement(IDictionary<string, object?> row, string column)
     {
         return ToText(row, column) ?? string.Empty;
     }
@@ -999,7 +999,7 @@ public sealed class RetailOrderService
     /// <param name="row">行数据</param>
     /// <param name="column">列名</param>
     /// <returns>布尔或 null</returns>
-    private static bool? ToBooleanOrNull(IReadOnlyDictionary<string, object?> row, string column)
+    private static bool? ToBooleanOrNull(IDictionary<string, object?> row, string column)
     {
         return ToBooleanOrNull(Cell(row, column));
     }

@@ -36,7 +36,7 @@ public sealed class ApprovalTaskActivity : Activity
         string variableName = context.Get(CandidateUsersVariable) ?? throw new UserFriendlyException("候选人变量名不能为空!");
         string candidates = context.GetVariable<string>(variableName) ?? string.Empty;
 
-        if (string.IsNullOrWhiteSpace(candidates))
+        if (candidates.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("审批任务" + taskName + "没有候选人!");
         }
@@ -127,7 +127,7 @@ public sealed class ApprovalTaskActivity : Activity
     /// <returns>true 表示是候选人</returns>
     private static bool IsCandidate(string candidates, long userId)
     {
-        if (string.IsNullOrWhiteSpace(candidates))
+        if (candidates.IsNullOrWhiteSpace())
         {
             return false;
         }

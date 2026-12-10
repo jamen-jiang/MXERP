@@ -1,7 +1,9 @@
 using MXERP.Application.BulkOrders.Commands;
+using MXERP.Application.Common.Commands;
 using MXERP.Application.BulkOrders.Services.Parsers;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Diameters;
@@ -90,14 +92,14 @@ public sealed class BulkOrderService
             SalesSpu? salesSpu = null;
             CustomerSpu? customerSpu = null;
 
-            if (!string.IsNullOrWhiteSpace(detail.CustomerLensCode))
+            if (!detail.CustomerLensCode.IsNullOrWhiteSpace())
             {
                 customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(productType, detail.CustomerLensCode, cancellationToken)
                     ?? throw new UserFriendlyException("客人产品" + detail.CustomerLensCode + "不存在!");
 
                 salesSpu = await _salesSpuRepository.FindAsync(customerSpu.SalesSpuId, cancellationToken: cancellationToken);
             }
-            else if (!string.IsNullOrWhiteSpace(detail.SalesLensCode))
+            else if (!detail.SalesLensCode.IsNullOrWhiteSpace())
             {
                 salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(productType, store.CompanyId, detail.SalesLensCode, cancellationToken)
                     ?? throw new UserFriendlyException("销售产品" + detail.SalesLensCode + "不存在!");
@@ -116,30 +118,30 @@ public sealed class BulkOrderService
 
             foreach (ExternalProductDetailRequest range in detail.ProductDetails)
             {
-                var skuAttributes = new SortedDictionary<string, object?>(StringComparer.Ordinal);
+                SpecAttributesPayload specAttributes = new SpecAttributesPayload();
                 var otherAttributes = new SortedDictionary<string, object?>(StringComparer.Ordinal);
 
                 if (isEndProduct)
                 {
-                    skuAttributes["SPH"] = range.Sph;
-                    skuAttributes["CYL"] = range.Cyl;
+                    specAttributes.Sph = range.Sph;
+                    specAttributes.Cyl = range.Cyl;
 
                     int? size = await FindDiameterSizeAsync(range.Diameter, cancellationToken);
                     otherAttributes["Size"] = size;
                 }
                 else
                 {
-                    skuAttributes["Diameter"] = range.Diameter;
-                    skuAttributes["Base"] = range.Base;
-                    skuAttributes["Add"] = range.Add;
-                    skuAttributes["EyeType"] = range.EyeType;
+                    specAttributes.Diameter = range.Diameter;
+                    specAttributes.Base = range.Base;
+                    specAttributes.Add = range.Add;
+                    specAttributes.EyeType = range.EyeType;
                 }
 
-                string signature = SalesSku.CalculateSignature(salesSpu.Id, skuAttributes);
+                string signature = SalesSku.CalculateSignature(salesSpu.Code, specAttributes.ToValueObject());
                 SalesSku salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken)
-                    ?? throw new UserFriendlyException("销售产品:" + detail.SalesLensCode + "销售Sku:" + SkuAttributeUtils.ToText(skuAttributes) + "不存在!");
+                    ?? throw new UserFriendlyException("销售产品:" + detail.SalesLensCode + "销售Sku:" + SkuAttributeUtils.ToText(specAttributes.ToValueObject()) + "不存在!");
 
-                salesSkus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttributes, otherAttributes, range.Qty));
+                salesSkus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, specAttributes, otherAttributes, range.Qty));
             }
 
             bulkOrderItems.Add(new BulkOrderItemPayload(

@@ -43,13 +43,13 @@ public sealed class FetchReviewersActivity : Activity
         }
 
         string businessType = ApprovalInput.GetString(context, "businessType");
-        if (string.IsNullOrWhiteSpace(businessType))
+        if (businessType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("业务类型不能为空!");
         }
 
         string workName = ApprovalInput.GetString(context, "workName");
-        if (string.IsNullOrWhiteSpace(workName))
+        if (workName.IsNullOrWhiteSpace())
         {
             workName = businessType + "审批";
         }

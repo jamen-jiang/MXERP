@@ -5,7 +5,7 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 PoiResponse 中当前实际导出的列。属性顺序即导出列顺序,
-/// 属性类型决定 DataTable2MicrosoftExcel 的列类型(整数列写数值、日期列写日期、其余写文本)。
+/// 属性类型决定 WriteMicrosoftExcel 的列类型(整数列写数值、日期列写日期、其余写文本)。
 /// </remarks>
 public sealed class PoiResponse
 {

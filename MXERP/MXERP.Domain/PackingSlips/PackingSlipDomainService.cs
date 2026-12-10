@@ -64,7 +64,7 @@ public class PackingSlipDomainService : IPackingSlipDomainService
         {
             throw new UserFriendlyException("门店" + data.StoreCode + "不存在!");
         }
-        if (string.IsNullOrWhiteSpace(store.CityCode))
+        if (store.CityCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("门店" + data.StoreCode + "区号为空!");
         }

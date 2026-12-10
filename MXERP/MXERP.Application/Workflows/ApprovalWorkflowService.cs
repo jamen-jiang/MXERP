@@ -122,7 +122,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
         string? remark = null,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(workflowId))
+        if (workflowId.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("工作流Id不能为空!");
         }
@@ -131,7 +131,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
             ?? throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
 
         // 对齐 Java: 按当前任务名定位书签; 任务名为空说明当前没有待办
-        if (string.IsNullOrWhiteSpace(work.CurrentTask))
+        if (work.CurrentTask.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("未找到待办任务，workflowId=" + workflowId);
         }

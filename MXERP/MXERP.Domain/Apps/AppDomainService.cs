@@ -72,7 +72,7 @@ public class AppDomainService : IAppDomainService
             throw new UserFriendlyException($"父应用不存在: {parentId}");
         }
 
-        if (string.IsNullOrWhiteSpace(parent.Level))
+        if (parent.Level.IsNullOrWhiteSpace())
         {
             return parent.Id.ToString();
         }
@@ -101,7 +101,7 @@ public class AppDomainService : IAppDomainService
 
         foreach (App child in children)
         {
-            if (string.IsNullOrWhiteSpace(app.Level))
+            if (app.Level.IsNullOrWhiteSpace())
             {
                 child.ChangeLevel(app.Id.ToString());
             }

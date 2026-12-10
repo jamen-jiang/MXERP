@@ -82,7 +82,7 @@ public sealed class SpuQueryService : ISpuQueryService
 
         bool hasIds = ids.Count > 0;
         bool hasCodes = codes.Count > 0;
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Spu.Code.Contains(query.Code!)
+        queryable = queryable.WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Spu.Code.Contains(query.Code!)
             || (hasIds && ids.Contains(x.Spu.Id))
             || (hasCodes && codes.Contains(x.Spu.Code)));
 
@@ -109,8 +109,8 @@ public sealed class SpuQueryService : ISpuQueryService
             .Where(x => x.Spu.ProductType == query.ProductType)
             .WhereIf(query.SupplierId.HasValue && query.SupplierId.Value > 0, x => x.Spu.SupplierId == query.SupplierId!.Value)
             .WhereIf(query.BrandId.HasValue && query.BrandId.Value > 0, x => x.Spu.BrandId == query.BrandId!.Value)
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Spu.Code.Contains(query.Code!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Spu.Name.Contains(query.Name!));
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Spu.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Spu.Name.Contains(query.Name!));
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
 
@@ -143,7 +143,7 @@ public sealed class SpuQueryService : ISpuQueryService
 
         foreach (KeyValuePair<string, string?> pair in attributes)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+            if (pair.Key.IsNullOrWhiteSpace() || !AttributeKeyPattern.IsMatch(pair.Key) || pair.Value.IsNullOrWhiteSpace())
             {
                 continue;
             }

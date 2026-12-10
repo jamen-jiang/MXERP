@@ -16,7 +16,7 @@ internal static class UserAgentHelper
     /// <returns>浏览器名称与操作系统名称, 解析不出返回 null</returns>
     public static (string? Browser, string? Os) Parse(string? userAgent)
     {
-        if (string.IsNullOrWhiteSpace(userAgent))
+        if (userAgent.IsNullOrWhiteSpace())
         {
             return (null, null);
         }
@@ -27,7 +27,7 @@ internal static class UserAgentHelper
 
     private static string? Normalize(string? value)
     {
-        return string.IsNullOrWhiteSpace(value) || string.Equals(value, "Other", StringComparison.OrdinalIgnoreCase)
+        return value.IsNullOrWhiteSpace() || string.Equals(value, "Other", StringComparison.OrdinalIgnoreCase)
             ? null
             : value;
     }

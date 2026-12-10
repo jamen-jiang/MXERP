@@ -7,6 +7,8 @@ using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.PurchaseOrders;
 
 /// <summary>
@@ -260,7 +262,7 @@ public class PurchaseOrder : OrderAggregateRoot
         decimal? price,
         decimal? taxRate,
         double? discount,
-        SortedDictionary<string, object?>? skuAttributes,
+        SpecAttributeVO? skuAttributes,
         SortedDictionary<string, object?>? otherAttributes)
     {
         if (qty <= 0)

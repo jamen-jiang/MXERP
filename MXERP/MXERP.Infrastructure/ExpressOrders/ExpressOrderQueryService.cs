@@ -54,8 +54,8 @@ public sealed class ExpressOrderQueryService : IExpressOrderQueryService
         ArgumentNullException.ThrowIfNull(query);
 
         IQueryable<ExpressOrder> queryable = _context.ExpressOrder
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Number), x => x.Number.Contains(query.Number!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.CustomerCode), x => x.CustomerCode.Contains(query.CustomerCode!));
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
+            .WhereIf(!query.CustomerCode.IsNullOrWhiteSpace(), x => x.CustomerCode.Contains(query.CustomerCode!));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 

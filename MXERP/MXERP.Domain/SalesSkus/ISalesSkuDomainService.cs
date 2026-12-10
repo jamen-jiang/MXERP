@@ -1,4 +1,5 @@
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.SalesSkus;
 
@@ -13,10 +14,11 @@ public interface ISalesSkuDomainService
     /// <param name="productType">产品类型</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售SKU聚合</returns>
-    Task<SalesSku> CreateAsync(string productType, long salesSpuId, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default);
+    Task<SalesSku> CreateAsync(string productType, long salesSpuId, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 导入生成(存在则修改, 不存在则新建)
@@ -24,20 +26,21 @@ public interface ISalesSkuDomainService
     /// <param name="productType">产品类型</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售SKU聚合</returns>
-    Task<SalesSku> ImportGenerateAsync(string productType, long salesSpuId, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default);
+    Task<SalesSku> ImportGenerateAsync(string productType, long salesSpuId, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 修改(按Id查询后修改)
     /// </summary>
     /// <param name="id">销售SKU Id</param>
     /// <param name="opc">Opc</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售SKU聚合</returns>
-    Task<SalesSku> ModifyAsync(long id, string? opc, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default);
+    Task<SalesSku> ModifyAsync(long id, string? opc, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 从销售产品生成销售SKU(按产品类型分流)

@@ -1,6 +1,6 @@
 using System.Text;
 using MXERP.Application.Employees.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
@@ -25,17 +25,17 @@ public sealed class EmployeeService
     public const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
-    public EmployeeService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 读写端口</param>
+    public EmployeeService(ICommandBus commandBus, IExcelReader excelReader)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
     }
 
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class EmployeeService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<EmployeeImportFormat> formats = _excelAccessor.ReadExcel<EmployeeImportFormat>(stream);
+        List<EmployeeImportFormat> formats = _excelReader.Read<EmployeeImportFormat>(stream);
         List<OperationResultDto> results = [];
 
         for (int index = 0; index < formats.Count; index++)

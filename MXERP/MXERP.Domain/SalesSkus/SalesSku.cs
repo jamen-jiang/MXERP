@@ -1,6 +1,7 @@
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.SalesSkus;
 
@@ -37,7 +38,7 @@ public class SalesSku : AuditedAggregateRoot
     /// <summary>
     /// 关键属性值(参与唯一性判断)
     /// </summary>
-    public SortedDictionary<string, object?>? KeyAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性值(不参与唯一性判断)
@@ -57,18 +58,19 @@ public class SalesSku : AuditedAggregateRoot
     /// <param name="productType">产品类型</param>
     /// <param name="companyId">公司Id</param>
     /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="opc">Opc</param>
-    /// <param name="keyAttributes">关键属性值</param>
+    /// <param name="specAttributes">关键属性值</param>
     /// <param name="otherAttributes">非关键属性值</param>
-    internal SalesSku(string productType, long companyId, long salesSpuId, string? opc, SortedDictionary<string, object?>? keyAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal SalesSku(string productType, long companyId, long salesSpuId, string salesSpuCode, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         CompanyId = companyId;
         SalesSpuId = salesSpuId;
         Opc = opc;
-        ChangeKeyAttributes(keyAttributes);
+        ChangeSpecAttributes(specAttributes);
         ChangeOtherAttributes(otherAttributes);
-        AttributesSignature = CalculateSignature();
+        AttributesSignature = CalculateSignature(salesSpuCode);
     }
 
     /// <summary>
@@ -86,9 +88,9 @@ public class SalesSku : AuditedAggregateRoot
     /// 是否有关键属性
     /// </summary>
     /// <returns>true 表示有关键属性</returns>
-    public bool HasKeyAttributes()
+    public bool HasSpecAttributes()
     {
-        return !string.IsNullOrWhiteSpace(AttributesSignature) && Id > 0;
+        return !AttributesSignature.IsNullOrWhiteSpace() && Id > 0;
     }
 
     /// <summary>
@@ -98,13 +100,7 @@ public class SalesSku : AuditedAggregateRoot
     public SortedDictionary<string, object?> Attributes()
     {
         SortedDictionary<string, object?> all = new SortedDictionary<string, object?>();
-        if (KeyAttributes != null)
-        {
-            foreach (KeyValuePair<string, object?> pair in KeyAttributes)
-            {
-                all[pair.Key] = pair.Value;
-            }
-        }
+        SpecAttributes?.AppendTo(all);
 
         if (OtherAttributes != null)
         {
@@ -120,29 +116,28 @@ public class SalesSku : AuditedAggregateRoot
     /// <summary>
     /// 静态工具方法: 在不创建实例的情况下计算特征值
     /// </summary>
-    /// <param name="salesSpuId">销售产品Id</param>
-    /// <param name="keyAttributes">关键属性值</param>
-    /// <returns>MD5特征值</returns>
-    public static string CalculateSignature(long salesSpuId, SortedDictionary<string, object?>? keyAttributes)
+    /// <param name="salesSpuCode">销售产品代码</param>
+    /// <param name="specAttributes">关键属性值</param>
+    /// <returns>特征值</returns>
+    public static string CalculateSignature(string salesSpuCode, SpecAttributeVO? specAttributes)
     {
-        System.Text.StringBuilder builder = new System.Text.StringBuilder(salesSpuId.ToString());
-        if (keyAttributes != null && keyAttributes.Count > 0)
+        string prefix = salesSpuCode.Trim();
+        string suffix = specAttributes?.ToSignature() ?? string.Empty;
+        if (prefix.Length == 0)
         {
-            SortedDictionary<string, object?> ordered = new SortedDictionary<string, object?>(keyAttributes);
-            string joined = string.Join("|", ordered.Values.Select(v => v == null ? "null" : v.ToString()));
-            builder.Append('|').Append(joined);
+            return suffix;
         }
 
-        return builder.ToString().ToMd5().ToLowerInvariant();
+        return suffix.Length == 0 ? prefix : prefix + "|" + suffix;
     }
 
     /// <summary>
     /// 计算特征值
     /// </summary>
-    /// <returns>MD5特征值</returns>
-    private string CalculateSignature()
+    /// <returns>特征值</returns>
+    private string CalculateSignature(string salesSpuCode)
     {
-        return CalculateSignature(SalesSpuId, KeyAttributes);
+        return CalculateSignature(salesSpuCode, SpecAttributes);
     }
 
 
@@ -150,9 +145,9 @@ public class SalesSku : AuditedAggregateRoot
     /// 变更关键属性值(自动包装为有序字典)
     /// </summary>
     /// <param name="attributes">关键属性值</param>
-    private void ChangeKeyAttributes(SortedDictionary<string, object?>? attributes)
+    private void ChangeSpecAttributes(SpecAttributeVO? attributes)
     {
-        KeyAttributes = attributes == null ? null : new SortedDictionary<string, object?>(attributes);
+        SpecAttributes = attributes;
     }
 
     /// <summary>

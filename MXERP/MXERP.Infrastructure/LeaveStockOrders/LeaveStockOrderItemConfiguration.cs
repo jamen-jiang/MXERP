@@ -24,7 +24,7 @@ public class LeaveStockOrderItemConfiguration : IEntityTypeConfiguration<LeaveSt
         builder.Property(x => x.Qty);
         builder.Property(x => x.ReversalQty);
         builder.Property(x => x.Price).HasPrecision(18, 2);
-        builder.Property(x => x.SkuAttributes).HasSortedDictionaryJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.SkuAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
         builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasMany(x => x.LeaveStockOrderRelations)

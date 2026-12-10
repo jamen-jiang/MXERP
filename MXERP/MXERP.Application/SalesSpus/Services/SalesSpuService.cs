@@ -1,9 +1,11 @@
 using System.Globalization;
+using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SalesSpus.Commands;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attributes;
 using Snow.DependencyInjection;
+using Snow.Excel;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Application.Dtos;
@@ -13,7 +15,7 @@ namespace MXERP.Application.SalesSpus.Services;
 /// <summary>
 /// 销售产品导入服务(对应 Java SalesSpuService)
 /// <para>导入销售产品按 (客户代码, 销售产品代码) 分组: 每组首行取主信息, 组内所有行作为分配项。
-/// EAV 属性列由 IExcelAccessor 按属性表 SalesSpu 范围展开。</para>
+/// EAV 属性列由 ExcelAttributeColumns 按属性表 SalesSpu 范围展开。</para>
 /// </summary>
 [ScopedService]
 public sealed class SalesSpuService
@@ -24,17 +26,20 @@ public sealed class SalesSpuService
     private const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
+    private readonly IAttributeQueryService _attributeQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
-    public SalesSpuService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 读写访问器</param>
+    /// <param name="attributeQueryService">属性查询服务</param>
+    public SalesSpuService(ICommandBus commandBus, IExcelReader excelReader, IAttributeQueryService attributeQueryService)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
+        _attributeQueryService = attributeQueryService;
     }
 
     /// <summary>
@@ -45,16 +50,16 @@ public sealed class SalesSpuService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(string productType, Stream stream, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(productType))
+        if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<SalesSpuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SalesSpuImportFormat>(
-            stream,
+        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndScopeAsync(
             productType,
             AttributeScopeEnum.SalesSpu,
             cancellationToken);
+        List<SalesSpuImportFormat> rows = _excelReader.Read<SalesSpuImportFormat>(stream, attributes.ToExcelColumns());
 
         // 按 (客户代码, 销售产品代码) 分组, 保留首次出现顺序
         List<ImportGroup> groups = [];
@@ -63,8 +68,8 @@ public sealed class SalesSpuService
         {
             SalesSpuImportFormat row = rows[index];
             int rowNumber = FirstDataRowNumber + index;
-            string customerCode = row.CustomerCode ?? string.Empty;
-            string code = row.Code ?? string.Empty;
+            string customerCode = row.CustomerCode;
+            string code = row.Code;
             string key = customerCode + "\u0001" + code;
 
             if (!lookup.TryGetValue(key, out ImportGroup? group))
@@ -78,8 +83,8 @@ public sealed class SalesSpuService
             group.AssignItems.Add(new ImportSalesSpuAssignItemPayload
             {
                 Sequence = ReadInt(row.Sequence),
-                SpuCode = row.SpuCode ?? string.Empty,
-                WarehouseCode = row.WarehouseCode ?? string.Empty,
+                SpuCode = row.SpuCode,
+                WarehouseCode = row.WarehouseCode,
                 IsPriorityCustomized = ReadBool(row.IsPriorityCustomized),
             });
         }
@@ -123,12 +128,12 @@ public sealed class SalesSpuService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportSalesSpuPriceAsync(string productType, Stream stream, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(productType))
+        if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<SalesSpuPriceImportFormat> formats = _excelAccessor.ReadExcel<SalesSpuPriceImportFormat>(stream);
+        List<SalesSpuPriceImportFormat> formats = _excelReader.Read<SalesSpuPriceImportFormat>(stream);
 
         List<OperationResultDto> results = [];
         int rowNumber = FirstDataRowNumber;
@@ -158,7 +163,7 @@ public sealed class SalesSpuService
 
     private static List<string>? SplitCodes(string? codes)
     {
-        if (string.IsNullOrWhiteSpace(codes))
+        if (codes.IsNullOrWhiteSpace())
         {
             return null;
         }
@@ -169,7 +174,7 @@ public sealed class SalesSpuService
 
     private static string? Text(string? value)
     {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        return value.IsNullOrWhiteSpace() ? null : value.Trim();
     }
 
     private static int? ReadInt(string? value)

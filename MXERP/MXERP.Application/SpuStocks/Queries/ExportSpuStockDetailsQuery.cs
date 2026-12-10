@@ -1,4 +1,5 @@
-using ClosedXML.Excel;
+using Snow.Excel;
+using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Stocks.Queries;
 using MXERP.Common.Compression;
@@ -73,6 +74,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
     private readonly ISpuStockQueryService _spuStockQueryService;
     private readonly IStockQueryService _stockQueryService;
     private readonly ISkuInfoService _skuInfoService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
@@ -80,14 +82,17 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
     /// <param name="spuStockQueryService">产品库存查询服务</param>
     /// <param name="stockQueryService">库存查询服务</param>
     /// <param name="skuInfoService">Sku 明细 Excel 服务</param>
+    /// <param name="excelWriter">Excel 写端口</param>
     public ExportSpuStockDetailsQueryHandler(
         ISpuStockQueryService spuStockQueryService,
         IStockQueryService stockQueryService,
-        ISkuInfoService skuInfoService)
+        ISkuInfoService skuInfoService,
+        IExcelWriter excelWriter)
     {
         _spuStockQueryService = spuStockQueryService;
         _stockQueryService = stockQueryService;
         _skuInfoService = skuInfoService;
+        _excelWriter = excelWriter;
     }
 
     /// <summary>
@@ -120,16 +125,27 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                 {
                     List<StockDto> items = [.. skuInfos.Where(x => x.SpuId == item.SpuId && x.WarehouseId == item.WarehouseId)];
 
-                    using XLWorkbook workbook = new();
-                    await _skuInfoService.GenerateEndProductSheetsAsync(workbook, items, null, item.SpuId, null, false, qtyType, cancellationToken);
-                    await package.AddEntryAsync(item.WarehouseCode + "/" + item.SpuCode + ".xlsx", ToBytes(workbook), cancellationToken);
+                    List<SkuInfoDto> endProductItems = [.. items];
+
+                    if (endProductItems.Count == 0)
+                    {
+                        endProductItems.Add(new SkuInfoDto { SpuId = item.SpuId });
+                    }
+                    else
+                    {
+                        endProductItems[0] = endProductItems[0].WithProduct(null, item.SpuId);
+                    }
+
+                    ExcelWorkbook itemWorkbook = new();
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(endProductItems, null, false, qtyType, cancellationToken);
+                    ExcelUtils.AddSheets(itemWorkbook, sheets);
+                    await package.AddEntryAsync(item.WarehouseCode + "/" + item.SpuCode + ".xlsx", _excelWriter.Write(itemWorkbook), cancellationToken);
                 }
 
                 return new FileDto("库存明细列表" + stamp + ".zip", package.ToArray(), ExcelContentType.Zip);
             }
 
-            using (XLWorkbook workbook = new())
-            {
+            ExcelWorkbook workbook = new();
                 List<WarehouseKey> warehouses = [.. skuInfos
                     .Select(x => new WarehouseKey(x.WarehouseId ?? 0L, x.WarehouseCode))
                     .Distinct()
@@ -149,8 +165,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                         cancellationToken);
                 }
 
-                return new FileDto("库存明细列表" + stamp + ".xlsx", ToBytes(workbook), ExcelContentType.Xlsx);
-            }
+                return new FileDto("库存明细列表" + stamp + ".xlsx", _excelWriter.Write(workbook), ExcelContentType.Xlsx);
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -165,24 +180,12 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
     /// <returns>数量类型枚举</returns>
     private static QtyTypeEnum ResolveQtyType(string? qtyType)
     {
-        if (string.IsNullOrWhiteSpace(qtyType))
+        if (qtyType.IsNullOrWhiteSpace())
         {
             return QtyTypeEnum.Qty;
         }
 
         return Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum resolved) && Enum.IsDefined(resolved) ? resolved : QtyTypeEnum.Qty;
-    }
-
-    /// <summary>
-    /// 工作簿转字节
-    /// </summary>
-    /// <param name="workbook">工作簿</param>
-    /// <returns>xlsx 字节内容</returns>
-    private static byte[] ToBytes(XLWorkbook workbook)
-    {
-        using MemoryStream stream = new();
-        workbook.SaveAs(stream);
-        return stream.ToArray();
     }
 
     /// <summary>

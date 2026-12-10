@@ -1,8 +1,10 @@
+using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Spus.Commands;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attributes;
 using Snow.DependencyInjection;
+using Snow.Excel;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Application.Dtos;
@@ -13,7 +15,7 @@ namespace MXERP.Application.Spus.Services;
 /// 产品服务: 导入
 /// </summary>
 /// <remarks>
-/// 对应 Java 侧 SpuService.importFile。EAV 属性列由 IExcelAccessor 按属性表 Spu 范围展开,
+/// 对应 Java 侧 SpuService.importFile。EAV 属性列由 ExcelAttributeColumns 按属性表 Spu 范围展开,
 /// 服务只负责把行对象转成命令。
 /// </remarks>
 [ScopedService]
@@ -22,17 +24,20 @@ public sealed class SpuService
     private const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
+    private readonly IAttributeQueryService _attributeQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写端口</param>
-    public SpuService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 读写端口</param>
+    /// <param name="attributeQueryService">属性查询服务</param>
+    public SpuService(ICommandBus commandBus, IExcelReader excelReader, IAttributeQueryService attributeQueryService)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
+        _attributeQueryService = attributeQueryService;
     }
 
     /// <summary>
@@ -43,16 +48,16 @@ public sealed class SpuService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(string productType, Stream stream, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(productType))
+        if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<SpuImportFormat> rows = await _excelAccessor.ReadExcelAsync<SpuImportFormat>(
-            stream,
+        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndScopeAsync(
             productType,
             AttributeScopeEnum.Spu,
             cancellationToken);
+        List<SpuImportFormat> rows = _excelReader.Read<SpuImportFormat>(stream, attributes.ToExcelColumns());
 
         List<OperationResultDto> results = [];
         for (int index = 0; index < rows.Count; index++)
@@ -66,14 +71,14 @@ public sealed class SpuService
                     new ImportSpuCommand(
                         productType,
                         row.Group,
-                        row.SupplierCode ?? string.Empty,
+                        row.SupplierCode,
                         row.BrandCode,
-                        row.Code ?? string.Empty,
-                        row.Name ?? string.Empty,
+                        row.Code,
+                        row.Name,
                         row.Description,
-                        row.PurchasePrice ?? 0m,
-                        row.CurrencyCode ?? string.Empty,
-                        row.UnitCode ?? string.Empty,
+                        row.PurchasePrice,
+                        row.CurrencyCode,
+                        row.UnitCode,
                         row.TaxRateCode,
                         row.Moq,
                         row.Remark,
@@ -94,7 +99,7 @@ public sealed class SpuService
 
     private static List<string>? SplitCompanyCodes(string? companyCodes)
     {
-        if (string.IsNullOrWhiteSpace(companyCodes))
+        if (companyCodes.IsNullOrWhiteSpace())
         {
             return null;
         }

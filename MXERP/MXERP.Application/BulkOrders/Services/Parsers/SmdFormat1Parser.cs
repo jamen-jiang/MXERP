@@ -1,6 +1,8 @@
 using MXERP.Application.BulkOrders.Commands;
+using MXERP.Application.Common.Commands;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Diameters;
@@ -101,7 +103,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
     {
         // ===== 表头信息(key:value 格式) =====
         string customerCode = AfterColon(sheet.Cell(5, 1).GetString().Trim());
-        if (string.IsNullOrWhiteSpace(customerCode))
+        if (customerCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("客戶代碼不允许为空!");
         }
@@ -115,7 +117,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
         string spuCell = AfterColon(sheet.Cell(2, 1).GetString().Trim());
         string salesSpuCode;
         string? customerSpuCode = null;
-        if (!string.IsNullOrWhiteSpace(unicode))
+        if (!unicode.IsNullOrWhiteSpace())
         {
             salesSpuCode = AfterColon(unicode);
             customerSpuCode = spuCell;
@@ -145,7 +147,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
         }
 
         CustomerSpu? customerSpu = null;
-        if (!string.IsNullOrWhiteSpace(customerSpuCode))
+        if (!customerSpuCode.IsNullOrWhiteSpace())
         {
             customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(nameof(ProductTypeEnum.EndProduct), customerSpuCode, cancellationToken);
         }
@@ -195,19 +197,21 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
                     continue;
                 }
 
-                var skuAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-                skuAttrs["SPH"] = sph;
-                skuAttrs["CYL"] = cyl;
+                SpecAttributesPayload skuAttrs = new SpecAttributesPayload
+                {
+                    Sph = sph,
+                    Cyl = cyl,
+                };
 
                 var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
                 otherAttrs["Size"] = defaultDiameter?.Size;
 
                 // salesSkuId = 通过签名查
-                string signature = SalesSku.CalculateSignature(salesSpu.Id, skuAttrs);
+                string signature = SalesSku.CalculateSignature(salesSpu.Code, skuAttrs.ToValueObject());
                 SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (salesSku is null)
                 {
-                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs) + "不存在");
+                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs.ToValueObject()) + "不存在");
                 }
 
                 skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));
@@ -248,7 +252,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
     /// <returns>冒号后的值(已 trim); 空返回 ""</returns>
     private static string AfterColon(string s)
     {
-        if (string.IsNullOrWhiteSpace(s))
+        if (s.IsNullOrWhiteSpace())
         {
             return string.Empty;
         }

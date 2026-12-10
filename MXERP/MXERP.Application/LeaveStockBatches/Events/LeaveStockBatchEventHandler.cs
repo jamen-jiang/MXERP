@@ -2,6 +2,7 @@ using MXERP.Application.Common.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
@@ -9,6 +10,7 @@ using MXERP.Domain.LeaveWarehouseOrders;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Skus;
+using MXERP.Domain.Spus;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Users;
@@ -31,6 +33,7 @@ public sealed class LeaveStockBatchEventHandler :
     private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly ISkuRepository _skuRepository;
+    private readonly ISpuRepository _spuRepository;
     private readonly ICurrentUser _currentUser;
     private readonly DistributedLockManager _distributedLockManager;
 
@@ -42,6 +45,7 @@ public sealed class LeaveStockBatchEventHandler :
     /// <param name="leaveStockBatchDomainService">出库批次领域服务</param>
     /// <param name="leaveStockOrderRepository">出库单仓储</param>
     /// <param name="skuRepository">Sku仓储</param>
+    /// <param name="spuRepository">产品仓储</param>
     /// <param name="currentUser">当前用户</param>
     /// <param name="distributedLockManager">分布式锁管理器</param>
     public LeaveStockBatchEventHandler(
@@ -50,6 +54,7 @@ public sealed class LeaveStockBatchEventHandler :
         ILeaveStockBatchDomainService leaveStockBatchDomainService,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ISkuRepository skuRepository,
+        ISpuRepository spuRepository,
         ICurrentUser currentUser,
         DistributedLockManager distributedLockManager)
     {
@@ -58,6 +63,7 @@ public sealed class LeaveStockBatchEventHandler :
         _leaveStockBatchDomainService = leaveStockBatchDomainService;
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _skuRepository = skuRepository;
+        _spuRepository = spuRepository;
         _currentUser = currentUser;
         _distributedLockManager = distributedLockManager;
     }
@@ -82,16 +88,18 @@ public sealed class LeaveStockBatchEventHandler :
                 continue;
             }
 
-            SortedDictionary<string, object?> keyAttributes = new()
+            SpecAttributeVO specAttributes = SpecAttributeVO.CreateEndProduct(retailOrderItem.Sph, retailOrderItem.Cyl);
+            Spu? spu = await _spuRepository.FindAsync(retailOrderItem.SpuId, cancellationToken);
+            if (spu is null)
             {
-                ["SPH"] = retailOrderItem.Sph,
-                ["CYL"] = retailOrderItem.Cyl,
-            };
-            string signature = Sku.CalculateSignature(retailOrderItem.SpuId, keyAttributes);
+                throw new UserFriendlyException("产品" + retailOrderItem.SpuId + "不存在!");
+            }
+
+            string signature = Sku.CalculateSignature(spu.Code, specAttributes);
             Sku? sku = await _skuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
             if (sku is null)
             {
-                throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(keyAttributes) + "不存在!");
+                throw new UserFriendlyException("产品Sku:" + SkuAttributeUtils.ToText(specAttributes) + "不存在!");
             }
 
             LeaveStockBatch model = await _leaveStockBatchFactory.CreateAsync(
@@ -121,7 +129,7 @@ public sealed class LeaveStockBatchEventHandler :
                 sku.Id,
                 retailOrderItem.WarehouseId,
                 retailOrderItem.Qty,
-                sku.KeyAttributes,
+                sku.SpecAttributes,
                 otherAttributes);
             await _leaveStockBatchRepository.InsertAsync(model, autoSave: true, cancellationToken);
         }

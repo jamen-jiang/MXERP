@@ -1,4 +1,5 @@
 using System.Globalization;
+using MXERP.Application.Common.Attributes;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
@@ -75,17 +76,17 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
 
                 // 近视(SPH <= 0): CYL 降序、SPH 降序
                 List<LeaveStockBatchItemDto> near = batch.SkuInfos
-                    .Where(x => ToInt(GetAttribute(x.SkuAttributes, "SPH")) <= 0)
-                    .OrderByDescending(x => ToInt(GetAttribute(x.SkuAttributes, "CYL")))
-                    .ThenByDescending(x => ToInt(GetAttribute(x.SkuAttributes, "SPH")))
+                    .Where(x => (x.SkuAttributes?.Sph ?? 0) <= 0)
+                    .OrderByDescending(x => (x.SkuAttributes?.Cyl ?? 0))
+                    .ThenByDescending(x => (x.SkuAttributes?.Sph ?? 0))
                     .ToList();
                 rowIndex = WriteRows(sheet, rowIndex, near, batch, number);
 
                 // 老花(SPH > 0): CYL 降序、SPH 升序
                 List<LeaveStockBatchItemDto> presbyopia = batch.SkuInfos
-                    .Where(x => ToInt(GetAttribute(x.SkuAttributes, "SPH")) > 0)
-                    .OrderByDescending(x => ToInt(GetAttribute(x.SkuAttributes, "CYL")))
-                    .ThenBy(x => ToInt(GetAttribute(x.SkuAttributes, "SPH")))
+                    .Where(x => (x.SkuAttributes?.Sph ?? 0) > 0)
+                    .OrderByDescending(x => (x.SkuAttributes?.Cyl ?? 0))
+                    .ThenBy(x => (x.SkuAttributes?.Sph ?? 0))
                     .ToList();
                 rowIndex = WriteRows(sheet, rowIndex, presbyopia, batch, number);
             }
@@ -121,9 +122,9 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
                 continue;
             }
 
-            int sph = ToInt(GetAttribute(item.SkuAttributes, "SPH"));
-            int cyl = ToInt(GetAttribute(item.SkuAttributes, "CYL"));
-            object? size = GetAttribute(item.OtherAttributes, "Size");
+            int sph = (item.SkuAttributes?.Sph ?? 0);
+            int cyl = (item.SkuAttributes?.Cyl ?? 0);
+            object? size = AttributeValueReader.Get(item.OtherAttributes, "Size");
 
             sheet.Cell(rowIndex, 1).Value = number ?? string.Empty;
             sheet.Cell(rowIndex, 2).Value = (size is null ? string.Empty : size.ToString()) + "mm";
@@ -171,53 +172,4 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
         return sphText + ";" + cylText;
     }
 
-    /// <summary>
-    /// 读取属性
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="key">键</param>
-    /// <returns>属性值</returns>
-    private static object? GetAttribute(SortedDictionary<string, object?>? attributes, string key)
-    {
-        if (attributes is null)
-        {
-            return null;
-        }
-
-        if (attributes.TryGetValue(key, out object? value))
-        {
-            return value;
-        }
-
-        // JSON 落库时键名可能被转成 camelCase(SPH -> sph), 这里按忽略大小写再兜一次
-        foreach (KeyValuePair<string, object?> pair in attributes)
-        {
-            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
-            {
-                return pair.Value;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// 转整数
-    /// </summary>
-    /// <param name="value">值</param>
-    /// <returns>整数</returns>
-    private static int ToInt(object? value)
-    {
-        if (value is null)
-        {
-            return 0;
-        }
-
-        if (value is int intValue)
-        {
-            return intValue;
-        }
-
-        return int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) ? parsed : 0;
-    }
 }

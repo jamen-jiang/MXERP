@@ -72,8 +72,8 @@ public sealed class RoutingQueryService : IRoutingQueryService
         ArgumentNullException.ThrowIfNull(query);
 
         IQueryable<Routing> queryable = _context.Routing
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Code), x => x.Code.Contains(query.Code!))
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Name), x => x.Name.Contains(query.Name!))
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!))
             .WhereIf(query.Disabled.HasValue, x => x.Disabled == query.Disabled!.Value);
 
         int totalCount = await queryable.CountAsync(cancellationToken);

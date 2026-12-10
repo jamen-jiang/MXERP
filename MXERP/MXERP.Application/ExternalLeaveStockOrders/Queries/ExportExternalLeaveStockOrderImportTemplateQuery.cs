@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.ExternalLeaveStockOrders.Services;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -21,21 +21,21 @@ public sealed class ExportExternalLeaveStockOrderImportTemplateQueryHandler : IQ
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 访问器</param>
-    public ExportExternalLeaveStockOrderImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 访问器</param>
+    public ExportExternalLeaveStockOrderImportTemplateQueryHandler(IExcelWriter excelWriter)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public Task<FileDto> HandleAsync(ExportExternalLeaveStockOrderImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
-        byte[] buffer = _excelAccessor.WriteTemplateExcel<ExternalLeaveStockOrderImportFormat>();
+        byte[] buffer = _excelWriter.Write<ExternalLeaveStockOrderImportFormat>();
         string fileName = "外部出库单导入模版" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

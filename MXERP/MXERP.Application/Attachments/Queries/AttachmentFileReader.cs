@@ -49,7 +49,7 @@ public sealed class AttachmentFileReader : IAttachmentFileReader
     {
         List<byte[]> contents = [];
 
-        if (ownerId is null || ownerId.Value <= 0 || string.IsNullOrWhiteSpace(ownerType))
+        if (ownerId is null || ownerId.Value <= 0 || ownerType.IsNullOrWhiteSpace())
         {
             return contents;
         }
@@ -75,7 +75,7 @@ public sealed class AttachmentFileReader : IAttachmentFileReader
     /// <returns>文件内容, 读取失败返回 null</returns>
     private async Task<byte[]?> ReadAllBytesAsync(string savePath, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(savePath))
+        if (savePath.IsNullOrWhiteSpace())
         {
             return null;
         }

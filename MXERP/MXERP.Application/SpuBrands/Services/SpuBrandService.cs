@@ -1,6 +1,6 @@
 using System.Text;
 using MXERP.Application.SpuBrands.Commands;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.DependencyInjection;
@@ -18,17 +18,17 @@ public sealed class SpuBrandService
     private const int FirstDataRowNumber = 2;
 
     private readonly ICommandBus _commandBus;
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelReader _excelReader;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="commandBus">命令总线</param>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
-    public SpuBrandService(ICommandBus commandBus, IExcelAccessor excelAccessor)
+    /// <param name="excelReader">Excel 读写访问器</param>
+    public SpuBrandService(ICommandBus commandBus, IExcelReader excelReader)
     {
         _commandBus = commandBus;
-        _excelAccessor = excelAccessor;
+        _excelReader = excelReader;
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public sealed class SpuBrandService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task<List<OperationResultDto>> ImportFileAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        List<SpuBrandImportFormat> formats = _excelAccessor.ReadExcel<SpuBrandImportFormat>(stream);
+        List<SpuBrandImportFormat> formats = _excelReader.Read<SpuBrandImportFormat>(stream);
 
         List<OperationResultDto> results = [];
         for (int index = 0; index < formats.Count; index++)

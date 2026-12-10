@@ -1,3 +1,5 @@
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.BulkOrderItems;
 
 /// <summary>
@@ -7,4 +9,4 @@ namespace MXERP.Domain.BulkOrderItems;
 /// <param name="SkuAttributes">Sku关键属性值(可空)</param>
 /// <param name="OtherAttributes">非关键属性值(可空)</param>
 /// <param name="Qty">数量</param>
-public sealed record BulkOrderItemSalesSkuData(long SalesSkuId, SortedDictionary<string, object?>? SkuAttributes, SortedDictionary<string, object?>? OtherAttributes, double Qty);
+public sealed record BulkOrderItemSalesSkuData(long SalesSkuId, SpecAttributeVO? SkuAttributes, SortedDictionary<string, object?>? OtherAttributes, double Qty);

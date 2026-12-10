@@ -47,19 +47,19 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default)
     {
-        return await _context.SkuView
+        List<SkuView> rows = await _context.SkuView.AsNoTracking()
             .Where(x => x.Sku.SpuId == spuId)
-            .ProjectToType<SkuRangeDto>()
             .ToListAsync(cancellationToken);
+        return rows.Adapt<List<SkuRangeDto>>();
     }
 
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default)
     {
-        return await _context.SalesSkuView
+        List<SalesSkuView> rows = await _context.SalesSkuView.AsNoTracking()
             .Where(x => x.SalesSku.SalesSpuId == salesSpuId)
-            .ProjectToType<SkuRangeDto>()
             .ToListAsync(cancellationToken);
+        return rows.Adapt<List<SkuRangeDto>>();
     }
 
     /// <inheritdoc />
@@ -70,10 +70,10 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        return await _context.SkuView
+        List<SkuView> rows = await _context.SkuView.AsNoTracking()
             .Where(x => spuIds.Contains(x.Sku.SpuId))
-            .ProjectToType<SkuRangeDto>()
             .ToListAsync(cancellationToken);
+        return rows.Adapt<List<SkuRangeDto>>();
     }
 
     /// <inheritdoc />
@@ -84,10 +84,10 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        return await _context.SalesSkuView
+        List<SalesSkuView> rows = await _context.SalesSkuView.AsNoTracking()
             .Where(x => salesSpuIds.Contains(x.SalesSku.SalesSpuId))
-            .ProjectToType<SkuRangeDto>()
             .ToListAsync(cancellationToken);
+        return rows.Adapt<List<SkuRangeDto>>();
     }
 
     /// <inheritdoc />
@@ -131,20 +131,20 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SkuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.SkuView
+        SkuView? view = await _context.SkuView.AsNoTracking()
             .Where(x => x.Sku.Id == id)
-            .ProjectToType<SkuDto>()
             .FirstOrDefaultAsync(cancellationToken);
+        return view?.Adapt<SkuDto>();
     }
 
     /// <inheritdoc />
     public async Task<List<SkuDto>> GetListBySpuIdAsync(long spuId, CancellationToken cancellationToken = default)
     {
         // 与 Java 一致: 无排序
-        return await _context.SkuView
+        List<SkuView> rows = await _context.SkuView.AsNoTracking()
             .Where(x => x.Sku.SpuId == spuId)
-            .ProjectToType<SkuDto>()
             .ToListAsync(cancellationToken);
+        return rows.Adapt<List<SkuDto>>();
     }
 
     /// <inheritdoc />
@@ -152,39 +152,39 @@ public sealed class SkuQueryService : ISkuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SkuView> queryable = _context.SkuView;
+        IQueryable<SkuView> queryable = _context.SkuView.AsNoTracking();
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.ProductType), x => x.Sku.ProductType == query.ProductType!);
+        queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Sku.ProductType == query.ProductType!);
 
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Sku.SpuId == query.SpuId.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(!string.IsNullOrWhiteSpace(query.Opc), x => x.Sku.Opc != null && x.Sku.Opc.Contains(query.Opc!));
+        queryable = queryable.WhereIf(!query.Opc.IsNullOrWhiteSpace(), x => x.Sku.Opc != null && x.Sku.Opc.Contains(query.Opc!));
 
         queryable = queryable.WhereIf(query.SupplierId is > 0, x => x.Spu != null && x.Spu.SupplierId == query.SupplierId.GetValueOrDefault());
 
-        if (query.KeyAttributes is { Count: > 0 })
+        if (query.SpecAttributes is { Count: > 0 })
         {
-            foreach (KeyValuePair<string, string?> pair in query.KeyAttributes)
+            foreach (KeyValuePair<string, string?> pair in query.SpecAttributes)
             {
-                if (string.IsNullOrWhiteSpace(pair.Key) || !AttributeKeyPattern.IsMatch(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+                if (pair.Key.IsNullOrWhiteSpace() || !AttributeKeyPattern.IsMatch(pair.Key) || pair.Value.IsNullOrWhiteSpace())
                 {
                     continue;
                 }
 
                 string path = "$." + pair.Key;
                 string value = pair.Value!;
-                queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Sku, "KeyAttributes"), path) == value);
+                queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Sku, "SpecAttributes"), path) == value);
             }
         }
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        List<SkuDto> items = await queryable
+        List<SkuView> rows = await queryable
             .OrderByDescending(x => x.Sku.CreationTime)
             .ThenByDescending(x => x.Sku.Id)
             .PageBy(query)
-            .ProjectToType<SkuDto>()
             .ToListAsync(cancellationToken);
+        List<SkuDto> items = rows.Adapt<List<SkuDto>>();
 
         return new PagedResultDto<SkuDto>(totalCount, items);
     }

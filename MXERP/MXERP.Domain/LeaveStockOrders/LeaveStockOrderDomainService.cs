@@ -1,5 +1,6 @@
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Common.Utils;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockBatches;
@@ -100,7 +101,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 {
                     price = sku.PurchasePrice.Value;
                 }
-                leaveStockOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, price, sku.KeyAttributes, null);
+                leaveStockOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, price, sku.SpecAttributes, null);
             }
         }
     }
@@ -426,10 +427,8 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             // 5.3 添加右眼明细
             if (leaveStockBatchItemR != null)
             {
-                SortedDictionary<string, object?> skuAttributesR = new SortedDictionary<string, object?>();
-                skuAttributesR["SPH"] = itemR.Sph;
-                skuAttributesR["CYL"] = itemR.Cyl;
-                string signatureR = Sku.CalculateSignature(spuIdR, skuAttributesR);
+                SpecAttributeVO skuAttributesR = SpecAttributeVO.CreateEndProduct(itemR.Sph, itemR.Cyl);
+                string signatureR = Sku.CalculateSignature(spuR.Code, skuAttributesR);
                 Sku? skuR = await _skuRepository.GetByAttributesSignatureAsync(signatureR, cancellationToken);
                 if (skuR == null)
                 {
@@ -446,10 +445,8 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             // 5.4 添加左眼明细
             if (leaveStockBatchItemL != null)
             {
-                SortedDictionary<string, object?> skuAttributesL = new SortedDictionary<string, object?>();
-                skuAttributesL["SPH"] = itemL.Sph;
-                skuAttributesL["CYL"] = itemL.Cyl;
-                string signatureL = Sku.CalculateSignature(spuIdL, skuAttributesL);
+                SpecAttributeVO skuAttributesL = SpecAttributeVO.CreateEndProduct(itemL.Sph, itemL.Cyl);
+                string signatureL = Sku.CalculateSignature(spuL.Code, skuAttributesL);
                 Sku? skuL = await _skuRepository.GetByAttributesSignatureAsync(signatureL, cancellationToken);
                 if (skuL == null)
                 {

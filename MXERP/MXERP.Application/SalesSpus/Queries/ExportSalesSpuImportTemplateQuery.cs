@@ -1,9 +1,11 @@
 using System.Globalization;
+using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SalesSpus.Services;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attributes;
+using Snow.Excel;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpus.Queries;
@@ -24,21 +26,24 @@ public sealed class ExportSalesSpuImportTemplateQuery : IQuery<FileDto>
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 writeTemplateExcel(SalesSpuImportFormat.class, productType): 固定列由 <see cref="SalesSpuImportFormat"/>
-/// 的 ExcelProperty 声明, 属性列由 IExcelAccessor 按「产品类型 + SalesSpu 范围」展开, 列顺序与导入侧单行表头对齐。
+/// 的 ExcelProperty 声明, 属性列由 ExcelAttributeColumns 按「产品类型 + SalesSpu 范围」展开, 列顺序与导入侧单行表头对齐。
 /// </remarks>
 public sealed class ExportSalesSpuImportTemplateQueryHandler : IQueryHandler<ExportSalesSpuImportTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
+    private readonly IAttributeQueryService _attributeQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 访问器</param>
-    public ExportSalesSpuImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 访问器</param>
+    /// <param name="attributeQueryService">属性查询服务</param>
+    public ExportSalesSpuImportTemplateQueryHandler(IExcelWriter excelWriter, IAttributeQueryService attributeQueryService)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
+        _attributeQueryService = attributeQueryService;
     }
 
     /// <inheritdoc />
@@ -46,7 +51,11 @@ public sealed class ExportSalesSpuImportTemplateQueryHandler : IQueryHandler<Exp
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        byte[] buffer = await _excelAccessor.WriteTemplateExcelAsync<SalesSpuImportFormat>(query.ProductType, AttributeScopeEnum.SalesSpu, cancellationToken);
+        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndScopeAsync(
+            query.ProductType,
+            AttributeScopeEnum.SalesSpu,
+            cancellationToken);
+        byte[] buffer = _excelWriter.Write<SalesSpuImportFormat>(attributes.ToExcelColumns());
         string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
         return new FileDto($"销售产品导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
     }

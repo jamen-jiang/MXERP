@@ -18,7 +18,7 @@ public static class DataTableExtensions
     /// <returns>DataTable</returns>
     public static DataTable ToDataTable<T>(this IEnumerable<T>? source, string? tableName = null)
     {
-        DataTable table = new(string.IsNullOrWhiteSpace(tableName) ? typeof(T).Name : tableName);
+        DataTable table = new(tableName.IsNullOrWhiteSpace() ? typeof(T).Name : tableName);
         PropertyInfo[] properties = typeof(T)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.CanRead && property.GetIndexParameters().Length == 0)

@@ -1,6 +1,6 @@
 using System.Globalization;
 using MXERP.Application.SpuBrands.Services;
-using MXERP.Application.Common.Excel;
+using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -19,21 +19,21 @@ public sealed class ExportSpuBrandImportTemplateQuery : IQuery<FileDto>
 /// </summary>
 public sealed class ExportSpuBrandImportTemplateQueryHandler : IQueryHandler<ExportSpuBrandImportTemplateQuery, FileDto>
 {
-    private readonly IExcelAccessor _excelAccessor;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="excelAccessor">Excel 读写访问器</param>
-    public ExportSpuBrandImportTemplateQueryHandler(IExcelAccessor excelAccessor)
+    /// <param name="excelWriter">Excel 读写访问器</param>
+    public ExportSpuBrandImportTemplateQueryHandler(IExcelWriter excelWriter)
     {
-        _excelAccessor = excelAccessor;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public Task<FileDto> HandleAsync(ExportSpuBrandImportTemplateQuery query, CancellationToken cancellationToken)
     {
-        byte[] buffer = _excelAccessor.WriteTemplateExcel<SpuBrandImportFormat>();
+        byte[] buffer = _excelWriter.Write<SpuBrandImportFormat>();
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
         string fileName = $"产品品牌导入模版{stamp}.xlsx";
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

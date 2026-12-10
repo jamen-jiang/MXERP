@@ -7,6 +7,8 @@ using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 
+using MXERP.Domain.Common.ValueObjects;
+
 namespace MXERP.Domain.InventoryOrders;
 
 /// <summary>
@@ -166,7 +168,7 @@ public class InventoryOrder : OrderAggregateRoot
         long skuId,
         long warehouseId,
         double qty,
-        SortedDictionary<string, object?>? skuAttributes,
+        SpecAttributeVO? skuAttributes,
         SortedDictionary<string, object?>? otherAttributes)
     {
         if (IsExistItem(skuId, warehouseId))

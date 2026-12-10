@@ -15,30 +15,11 @@ namespace MXERP.Application.Common.Excel;
 public static class DataTableExcelExporter
 {
     /// <summary>
-    /// DataTable2MicrosoftExcel 文件
-    /// </summary>
-    /// <param name="table">DataTable 对象</param>
-    /// <param name="excelFilePath">Excel 文件路径</param>
-    public static void DataTable2MicrosoftExcel(DataTable table, string excelFilePath)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentException.ThrowIfNullOrWhiteSpace(excelFilePath);
-
-        if (File.Exists(excelFilePath))
-        {
-            File.Delete(excelFilePath);
-            //throw new Exception("该文件已经存在！");
-        }
-
-        WriteExcel(table, excelFilePath);
-    }
-
-    /// <summary>
-    /// DataTable2MicrosoftExcel 内存流
+    /// 写出 Microsoft Excel(.xls) 字节
     /// </summary>
     /// <param name="table">DataTable 对象</param>
     /// <returns>xls 文件字节</returns>
-    public static byte[] ToXlsBytes(DataTable table)
+    public static byte[] WriteMicrosoftExcel(DataTable table)
     {
         ArgumentNullException.ThrowIfNull(table);
 

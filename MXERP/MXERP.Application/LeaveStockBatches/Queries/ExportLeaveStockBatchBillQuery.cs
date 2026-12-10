@@ -1,5 +1,6 @@
 using System.Globalization;
 using MXERP.Application.Attachments.Queries;
+using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Diameters.Queries;
@@ -183,9 +184,9 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
                         continue;
                     }
 
-                    int sph = ToInt(GetAttribute(sku.KeyAttributes, "SPH"));
-                    int cyl = ToInt(GetAttribute(sku.KeyAttributes, "CYL"));
-                    int? size = ToNullableInt(GetAttribute(item.OtherAttributes, "Size"));
+                    int sph = (sku.SpecAttributes?.Sph ?? 0);
+                    int cyl = (sku.SpecAttributes?.Cyl ?? 0);
+                    int? size = ToNullableInt(AttributeValueReader.Get(item.OtherAttributes, "Size"));
                     endProducts.Add(new EndProductCell(
                         sph > 0 ? DegreesZhengSan : DegreesFuSan,
                         sph,
@@ -283,7 +284,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             WarehouseCode = warehouse.Code,
             WarehouseName = warehouse.Name,
             DegreesType = degreesType,
-            PacketInfo = string.IsNullOrWhiteSpace(bulkOrderItem.PacketInfo) ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
+            PacketInfo = bulkOrderItem.PacketInfo.IsNullOrWhiteSpace() ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
             Remark = bulkOrder?.Remark,
             DetailRemark = bulkOrderItem.Remark,
             DeliveryOn = bulkOrder?.DeliveryOn,
@@ -294,8 +295,8 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             LeaveStockQty = ToIntRound(bulkOrderItem.LeaveStockQty ?? 0),
             OweQty = ToIntRound(bulkOrderItem.OweQty ?? 0),
             Shelf = string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal)
-                ? Str(GetAttribute(spu.Attributes, "Shelf1"))
-                : Str(GetAttribute(spu.Attributes, "Shelf2")),
+                ? Str(AttributeValueReader.Get(spu.Attributes, "Shelf1"))
+                : Str(AttributeValueReader.Get(spu.Attributes, "Shelf2")),
         };
 
         bill.WorkSteps = batch.LeaveStockBatchWorkSteps
@@ -398,11 +399,11 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
                     }
 
                     semiProducts.Add(new SemiProductCell(
-                        ToInt(GetAttribute(sku.KeyAttributes, "Diameter")),
-                        ToInt(GetAttribute(sku.KeyAttributes, "Base")),
-                        ToInt(GetAttribute(sku.KeyAttributes, "Add")),
-                        Str(GetAttribute(sku.KeyAttributes, "EyeType")),
-                        Str(GetAttribute(item.OtherAttributes, "CustomerOrderCode")),
+                        (sku.SpecAttributes?.Diameter ?? 0),
+                        (sku.SpecAttributes?.Base ?? 0),
+                        (sku.SpecAttributes?.Add ?? 0),
+                        sku.SpecAttributes?.EyeType,
+                        Str(AttributeValueReader.Get(item.OtherAttributes, "CustomerOrderCode")),
                         item.Qty));
                 }
 
@@ -434,7 +435,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
                     SpuName = spu.Name,
                     WarehouseCode = warehouse.Code,
                     WarehouseName = warehouse.Name,
-                    PacketInfo = string.IsNullOrWhiteSpace(bulkOrderItem.PacketInfo) ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
+                    PacketInfo = bulkOrderItem.PacketInfo.IsNullOrWhiteSpace() ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
                     Remark = bulkOrder?.Remark,
                     DetailRemark = bulkOrderItem.Remark,
                     DeliveryOn = bulkOrder?.DeliveryOn,
@@ -585,32 +586,6 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
         }
 
         return diameters.FirstOrDefault(x => x.Size == size.Value)?.Color;
-    }
-
-    /// <summary>
-    /// 读取属性
-    /// </summary>
-    private static object? GetAttribute(SortedDictionary<string, object?>? attributes, string key)
-    {
-        if (attributes is null)
-        {
-            return null;
-        }
-
-        if (attributes.TryGetValue(key, out object? value))
-        {
-            return value;
-        }
-
-        foreach (KeyValuePair<string, object?> pair in attributes)
-        {
-            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
-            {
-                return pair.Value;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>

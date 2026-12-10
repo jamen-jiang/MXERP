@@ -1,4 +1,5 @@
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.Skus;
 
@@ -18,10 +19,11 @@ public interface ISkuDomainService
     /// <param name="unitId">单位Id</param>
     /// <param name="taxRateId">税率Id</param>
     /// <param name="moq">起订量</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>SKU聚合</returns>
-    Task<Sku> CreateAsync(string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default);
+    Task<Sku> CreateAsync(string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 导入生成(存在则修改, 不存在则新建)
@@ -34,10 +36,11 @@ public interface ISkuDomainService
     /// <param name="unitId">单位Id</param>
     /// <param name="taxRateId">税率Id</param>
     /// <param name="moq">起订量</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="specAttributes">关键属性</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>SKU聚合</returns>
-    Task<Sku> ImportGenerateAsync(string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default);
+    Task<Sku> ImportGenerateAsync(string productType, long spuId, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 修改(按Id查询后修改)
@@ -49,10 +52,10 @@ public interface ISkuDomainService
     /// <param name="unitId">单位Id</param>
     /// <param name="taxRateId">税率Id</param>
     /// <param name="moq">起订量</param>
-    /// <param name="attributes">属性值</param>
+    /// <param name="otherAttributes">非关键属性</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>SKU聚合</returns>
-    Task<Sku> ModifyAsync(long id, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SortedDictionary<string, object?>? attributes, CancellationToken cancellationToken = default);
+    Task<Sku> ModifyAsync(long id, string? opc, decimal? purchasePrice, long? currencyId, long? unitId, long? taxRateId, decimal? moq, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 从Spu生成SKU(按产品类型分流)
