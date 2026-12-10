@@ -78,7 +78,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(purchaseRequisitionOrderId, cancellationToken);
         if (purchaseRequisitionOrder is null)
         {
-            throw new UserFriendlyException("申购单" + purchaseRequisitionOrderId + "不存在!");
+            throw new UserFriendlyException($"申购单{purchaseRequisitionOrderId}不存在!");
         }
 
         PurchasePlan? plan = await _purchasePlanRepository.GetByRelationAsync(nameof(BusinessOrderTypeEnum.PurchaseRequisitionOrder), purchaseRequisitionOrderId, null, cancellationToken);
@@ -91,7 +91,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
 
         foreach (PurchasePlanItem item in plan.PurchasePlanItems)
         {
-            model.AddItem(item.RelationItemId, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SkuAttributes, item.OtherAttributes);
+            model.AddItem(item.RelationItemId, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SpecAttributes, item.OtherAttributes);
         }
 
         return model;
@@ -103,24 +103,24 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.FindAsync(bulkOrderItemId, cancellationToken);
         if (bulkOrderItem is null)
         {
-            throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "不存在!");
+            throw new UserFriendlyException($"批量订单项{bulkOrderItemId}不存在!");
         }
 
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new UserFriendlyException("批量订单" + bulkOrderItem.BulkOrderId + "不存在!");
+            throw new UserFriendlyException($"批量订单{bulkOrderItem.BulkOrderId}不存在!");
         }
 
         if (bulkOrder.Status == nameof(BulkOrderStatusEnum.Canceled))
         {
-            throw new UserFriendlyException("批量订单" + bulkOrder.Number + "已取消不允许生成采购批次!");
+            throw new UserFriendlyException($"批量订单{bulkOrder.Number}已取消不允许生成采购批次!");
         }
 
         bool isExist = await _purchaseBatchRepository.IsExistByRelationAsync(nameof(BusinessOrderTypeEnum.BulkOrder), bulkOrderItem.BulkOrderId, bulkOrderItem.Id, cancellationToken);
         if (isExist)
         {
-            throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "已生成采购批次!");
+            throw new UserFriendlyException($"批量订单项{bulkOrderItemId}已生成采购批次!");
         }
 
         List<PurchaseBatch> list = new List<PurchaseBatch>();
@@ -146,7 +146,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
 
             foreach (PurchasePlanItem item in purchasePlanItems)
             {
-                model.AddItem(item.RelationItemId, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SkuAttributes, item.OtherAttributes);
+                model.AddItem(item.RelationItemId, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SpecAttributes, item.OtherAttributes);
             }
 
             list.Add(model);
@@ -182,7 +182,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
                 Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
                 if (sku is null)
                 {
-                    throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
+                    throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
                 }
 
                 double alreadyQty = alreadyGeneratePurchaseBatches
@@ -193,7 +193,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
                 double qty = item.Qty - item.LeaveStockQty - alreadyQty;
                 if (qty < 0)
                 {
-                    throw new UserFriendlyException("出库批次" + leaveStockBatch.Number + "已超出可采购数量,请取消对应采购批次!");
+                    throw new UserFriendlyException($"出库批次{leaveStockBatch.Number}已超出可采购数量,请取消对应采购批次!");
                 }
 
                 model.AddItem(item.Id, sku.SpuId, item.SkuId, item.WarehouseId, qty, sku.SpecAttributes, item.OtherAttributes);
@@ -225,7 +225,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
                 Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
                 if (sku is null)
                 {
-                    throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
+                    throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
                 }
 
                 double alreadyQty = alreadyGeneratePurchaseBatches
@@ -236,7 +236,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
                 double qty = item.Qty - item.LeaveStockQty - alreadyQty;
                 if (qty < 0)
                 {
-                    throw new UserFriendlyException("出库批次" + leaveStockBatch.Number + "已超出可采购数量,请取消对应采购批次!");
+                    throw new UserFriendlyException($"出库批次{leaveStockBatch.Number}已超出可采购数量,请取消对应采购批次!");
                 }
 
                 model.AddItem(item.Id, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, sku.SpuId, item.SkuId, item.WarehouseId, qty, sku.SpecAttributes, item.OtherAttributes);
@@ -263,7 +263,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
         bool hasLeaveStockBatch = await _leaveStockBatchRepository.IsExistByPurchaseBatchIdAsync(model.Id, cancellationToken);
         if (hasLeaveStockBatch)
         {
-            throw new UserFriendlyException("采购批次" + model.Number + "已生成出库批次,不允许弃审!");
+            throw new UserFriendlyException($"采购批次{model.Number}已生成出库批次,不允许弃审!");
         }
 
         model.UnCheck(remark);

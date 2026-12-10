@@ -146,7 +146,7 @@ public sealed class StockQueryService : IStockQueryService
 
     private async Task<IQueryable<StockView>> BuildFilteredQueryable(GetPageStocksQuery query)
     {
-        IQueryable<StockView> queryable = BuildSkuAttributesQueryable(query.SkuAttributes);
+        IQueryable<StockView> queryable = BuildSpecAttributesQueryable(query.SpecAttributes);
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Stock.ProductType == query.ProductType!);
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Stock.SpuId == query.SpuId!.Value);
@@ -167,10 +167,10 @@ public sealed class StockQueryService : IStockQueryService
     /// </summary>
     /// <remarks>
     /// <para>EF Core 的 SqlServerDbFunctionsExtensions 没有 JsonValue, 与 Java 的
-    /// JSON_VALUE(st.SkuAttributes, CONCAT('$.', key)) = value 等价只能走 JsonFunctions.JsonValue 翻译。</para>
+    /// JSON_VALUE(st.SpecAttributes, CONCAT('$.', key)) = value 等价只能走 JsonFunctions.JsonValue 翻译。</para>
     /// <para>键名先过白名单正则, 值作为参数传入。</para>
     /// </remarks>
-    private IQueryable<StockView> BuildSkuAttributesQueryable(Dictionary<string, string?>? skuAttributes)
+    private IQueryable<StockView> BuildSpecAttributesQueryable(Dictionary<string, string?>? skuAttributes)
     {
         IQueryable<StockView> queryable = _context.StockView;
 
@@ -186,9 +186,9 @@ public sealed class StockQueryService : IStockQueryService
                 continue;
             }
 
-            string path = "$." + pair.Key;
+            string path = SpecAttributeJsonPath.Current(pair.Key);
             string value = pair.Value!;
-            queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Stock, nameof(Stock.SkuAttributes)), path) == value);
+            queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Stock, nameof(Stock.SpecAttributes)), path) == value);
         }
 
         return queryable;

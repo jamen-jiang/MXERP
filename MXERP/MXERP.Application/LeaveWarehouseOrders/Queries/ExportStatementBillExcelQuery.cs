@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
@@ -96,7 +95,7 @@ public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportS
         }
 
         byte[] buffer = _excelReportRenderer.Render(TemplateName, bill, RangeName, bill.StatementItems);
-        string fileName = "对账单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+        string fileName = "对账单" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
         return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
     }
 }

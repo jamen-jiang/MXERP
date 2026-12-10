@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SalesSkus.Services;
@@ -56,7 +55,7 @@ public sealed class ExportSalesSkuImportTemplateQueryHandler : IQueryHandler<Exp
             AttributeScopeEnum.SalesSku,
             cancellationToken);
         byte[] buffer = _excelWriter.Write<SalesSkuImportFormat>(attributes.ToExcelColumns());
-        string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString(FileTimeFormat);
         return new FileDto($"销售Sku导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
     }
 }

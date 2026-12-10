@@ -65,13 +65,13 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
             Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
             if (sku is null)
             {
-                throw new UserFriendlyException("产品Sku " + item.SkuId + "不存在!");
+                throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
             }
 
             Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
             if (spu is null)
             {
-                throw new UserFriendlyException("产品 " + sku.SpuId + "不存在!");
+                throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
             }
 
             SkuWarehouse key = new SkuWarehouse(item.SkuId, item.WarehouseId);
@@ -92,7 +92,7 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
         InventoryOrder? model = await _inventoryOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("盘点单:" + id + "不存在!");
+            throw new UserFriendlyException($"盘点单:{id}不存在!");
         }
 
         model.Check(userId, name);

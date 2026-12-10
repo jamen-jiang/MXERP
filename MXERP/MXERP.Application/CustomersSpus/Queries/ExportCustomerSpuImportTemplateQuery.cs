@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.CustomersSpus.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -34,7 +33,7 @@ public sealed class ExportCustomerSpuImportTemplateQueryHandler : IQueryHandler<
     public Task<FileDto> HandleAsync(ExportCustomerSpuImportTemplateQuery query, CancellationToken cancellationToken)
     {
         byte[] buffer = _excelWriter.Write<CustomerSpuImportFormat>();
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"客人产品导入模版{stamp}.xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

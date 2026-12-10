@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
@@ -26,7 +25,7 @@ namespace MXERP.Infrastructure.EndProductStockActionLogStatistics;
 /// </summary>
 /// <remarks>
 /// <para>对应 Java 侧 EndProductStockActionLogStatisticsQueryServiceImpl。</para>
-/// <para>Java 侧的 EndProductUnion 用 JSON_VALUE(SkuAttributes,'$.SPH') 判定度数类型; EF 没有对应的 SQL 翻译,
+/// <para>Java 侧的 EndProductUnion 用 JSON_VALUE(SpecAttributes,'$.SPH') 判定度数类型; EF 没有对应的 SQL 翻译,
 /// 所以这里把 Stock 行取到内存后再算 DegreesType, 再按 (SpuId, DegreesType) 去重。</para>
 /// <para>出入库明细统一走 StockActionLogView(keyless 视图实体), 净变化口径与 Java 一致: 入库为负、出库为正。</para>
 /// </remarks>
@@ -191,7 +190,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         filtered = filtered.WhereIf(spuId is not null, x => x.SpuId == spuId.GetValueOrDefault());
 
         List<StockKey> stockKeys = await filtered
-            .Select(x => new StockKey(x.SpuId, x.SkuAttributes, x.Qty))
+            .Select(x => new StockKey(x.SpuId, x.SpecAttributes, x.Qty))
             .ToListAsync(cancellationToken);
 
         if (stockKeys.Count == 0)
@@ -217,7 +216,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         List<EndProductRow> rows = [];
         foreach (StockKey stockKey in stockKeys)
         {
-            string degreesType = ResolveDegreesType(stockKey.SkuAttributes);
+            string degreesType = ResolveDegreesType(stockKey.SpecAttributes);
             if (!seen.Add(stockKey.SpuId + "_" + degreesType))
             {
                 continue;
@@ -314,7 +313,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// <summary>
     /// 库存聚合键(用于在内存里算度数类型)
     /// </summary>
-    private sealed record StockKey(long SpuId, SpecAttributeVO? SkuAttributes, double Qty, long? SkuId = null, long? WarehouseId = null);
+    private sealed record StockKey(long SpuId, SpecAttributeVO? SpecAttributes, double Qty, long? SkuId = null, long? WarehouseId = null);
 
     /// <summary>
     /// 分组汇总行
@@ -333,7 +332,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         long SpuId,
         long SkuId,
         long WarehouseId,
-        SpecAttributeVO? SkuAttributes,
+        SpecAttributeVO? SpecAttributes,
         double Qty);
 
     /// <summary>
@@ -541,7 +540,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                     JsonValueKind.Number => element.TryGetInt32(out int number)
                         ? number
                         : (element.TryGetDouble(out double real) ? (int)real : 0),
-                    JsonValueKind.String => int.TryParse(element.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
+                    JsonValueKind.String => int.TryParse(element.GetString(), out int parsed)
                         ? parsed
                         : 0,
                     _ => 0,
@@ -549,14 +548,14 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             case IConvertible convertible and not string:
                 try
                 {
-                    return convertible.ToInt32(CultureInfo.InvariantCulture);
+                    return convertible.ToInt32(null);
                 }
                 catch (Exception)
                 {
                     return 0;
                 }
             default:
-                return int.TryParse(value.ToString()?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int result)
+                return int.TryParse(value.ToString()?.Trim(), out int result)
                     ? result
                     : 0;
         }
@@ -575,7 +574,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private static string SpuKey(long spuId, string? degreesType)
     {
-        return spuId.ToString(CultureInfo.InvariantCulture) + ":" + degreesType;
+        return spuId.ToString() + ":" + degreesType;
     }
 
     /// <summary>
@@ -583,13 +582,13 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private static string SkuKey(long spuId, long skuId, long warehouseId)
     {
-        return spuId.ToString(CultureInfo.InvariantCulture)
-            + ":" + skuId.ToString(CultureInfo.InvariantCulture)
-            + ":" + warehouseId.ToString(CultureInfo.InvariantCulture);
+        return spuId.ToString()
+            + ":" + skuId.ToString()
+            + ":" + warehouseId.ToString();
     }
 
     /// <summary>
-    /// Sku 属性转成稳定的字符串键(用于内存分组, 对应 SQL 里按 SkuAttributes 列分组)
+    /// Sku 属性转成稳定的字符串键(用于内存分组, 对应 SQL 里按 SpecAttributes 列分组)
     /// </summary>
     private static string AttributesKey(SpecAttributeVO? skuAttributes)
     {
@@ -598,9 +597,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             return string.Empty;
         }
 
-        SortedDictionary<string, object?> dictionary = new(StringComparer.Ordinal);
-        skuAttributes.AppendTo(dictionary);
-        return string.Join(",", dictionary.Select(x => x.Key + "=" + x.Value));
+        return skuAttributes.ToSignature();
     }
 
     /// <summary>
@@ -627,13 +624,13 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         queryable = queryable.WhereIf(spuId is not null, x => x.SpuId == spuId.GetValueOrDefault());
 
         List<StockKey> stockRows = await queryable
-            .Select(x => new StockKey(x.SpuId, x.SkuAttributes, x.Qty))
+            .Select(x => new StockKey(x.SpuId, x.SpecAttributes, x.Qty))
             .ToListAsync(cancellationToken);
 
         Dictionary<string, double> result = [];
         foreach (StockKey row in stockRows)
         {
-            string key = SpuKey(row.SpuId, ResolveDegreesType(row.SkuAttributes));
+            string key = SpuKey(row.SpuId, ResolveDegreesType(row.SpecAttributes));
             result[key] = result.TryGetValue(key, out double sum) ? sum + row.Qty : row.Qty;
         }
 
@@ -662,7 +659,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         List<LogRow> logs = await logQueryable
-            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SkuAttributes, x.Qty))
+            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
             .ToListAsync(cancellationToken);
 
         Dictionary<string, double> result = [];
@@ -705,7 +702,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
 
         List<LogRow> logs = await logQueryable
-            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SkuAttributes, x.Qty))
+            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
             .ToListAsync(cancellationToken);
 
         if (logs.Count == 0)
@@ -801,7 +798,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             }
 
             List<LogRow> changeRows = await changeQueryable
-                .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SkuAttributes, x.Qty))
+                .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
                 .ToListAsync(cancellationToken);
 
             foreach (LogRow row in changeRows)
@@ -825,14 +822,14 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         IQueryable<Stock> stockQueryable = DbContext.Set<Stock>();
         List<StockKey> stockRows = await stockQueryable
             .Where(x => x.ProductType == EndProductType && x.SpuId == targetSpuId)
-            .Select(x => new StockKey(x.SpuId, x.SkuAttributes, x.Qty, x.SkuId, x.WarehouseId))
+            .Select(x => new StockKey(x.SpuId, x.SpecAttributes, x.Qty, x.SkuId, x.WarehouseId))
             .ToListAsync(cancellationToken);
 
-        // 3. 按 (SpuId, SkuId, WarehouseId, SkuAttributes) 聚合后叠加净变化
+        // 3. 按 (SpuId, SkuId, WarehouseId, SpecAttributes) 聚合后叠加净变化
         Dictionary<string, SkuAggregateRow> aggregateByKey = [];
         foreach (StockKey row in stockRows)
         {
-            if (!string.IsNullOrEmpty(degreesType) && !string.Equals(ResolveDegreesType(row.SkuAttributes), degreesType, StringComparison.Ordinal))
+            if (!string.IsNullOrEmpty(degreesType) && !string.Equals(ResolveDegreesType(row.SpecAttributes), degreesType, StringComparison.Ordinal))
             {
                 continue;
             }
@@ -843,7 +840,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                 continue;
             }
 
-            string key = SkuKey(aggregate.SpuId, aggregate.SkuId, aggregate.WarehouseId) + "|" + AttributesKey(aggregate.SkuAttributes);
+            string key = SkuKey(aggregate.SpuId, aggregate.SkuId, aggregate.WarehouseId) + "|" + AttributesKey(aggregate.SpecAttributes);
             aggregateByKey[key] = aggregateByKey.TryGetValue(key, out SkuAggregateRow? exists)
                 ? exists with { Qty = exists.Qty + aggregate.Qty }
                 : aggregate;
@@ -884,7 +881,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
 
         List<LogRow> logs = await logQueryable
-            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SkuAttributes, x.Qty))
+            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
             .ToListAsync(cancellationToken);
 
         Dictionary<string, SkuAggregateRow> aggregateByKey = [];
@@ -895,11 +892,11 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                 continue;
             }
 
-            string key = SkuKey(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value) + "|" + AttributesKey(log.SkuAttributes);
+            string key = SkuKey(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value) + "|" + AttributesKey(log.SpecAttributes);
             double qty = log.Qty ?? 0d;
             aggregateByKey[key] = aggregateByKey.TryGetValue(key, out SkuAggregateRow? exists)
                 ? exists with { Qty = exists.Qty + qty }
-                : new SkuAggregateRow(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value, log.SkuAttributes, qty);
+                : new SkuAggregateRow(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value, log.SpecAttributes, qty);
         }
 
         return await BuildSkuInfosAsync([.. aggregateByKey.Values], cancellationToken);
@@ -913,7 +910,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         // 库存行里没有 SkuId / WarehouseId 以外的键, 这里只做形状转换
         return row.SkuId is null || row.WarehouseId is null
             ? null
-            : new SkuAggregateRow(row.SpuId, row.SkuId.Value, row.WarehouseId.Value, row.SkuAttributes, row.Qty);
+            : new SkuAggregateRow(row.SpuId, row.SkuId.Value, row.WarehouseId.Value, row.SpecAttributes, row.Qty);
     }
 
     /// <summary>
@@ -955,7 +952,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                 WarehouseId = aggregate.WarehouseId,
                 WarehouseCode = warehouse?.Code,
                 WarehouseName = warehouse?.Name,
-                SkuAttributes = SpecAttributesDto.From(aggregate.SkuAttributes),
+                SpecAttributes = SpecAttributesDto.From(aggregate.SpecAttributes),
                 Qty = aggregate.Qty,
             });
         }
@@ -973,7 +970,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         string? StockActionOrderType,
         string? BusinessType,
         string? DegreesType,
-        SpecAttributeVO? SkuAttributes,
+        SpecAttributeVO? SpecAttributes,
         double? Qty);
 }
 

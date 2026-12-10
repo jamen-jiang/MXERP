@@ -61,7 +61,7 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值（可空）
     /// </summary>
@@ -91,7 +91,7 @@ public class PurchaseBatchItem : DeletionAuditedEntity
         SkuId = skuId;
         WarehouseId = warehouseId;
         Qty = qty;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
     }
 

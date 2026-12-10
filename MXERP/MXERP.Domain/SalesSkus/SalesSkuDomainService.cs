@@ -38,7 +38,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
         if (salesSpu == null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
         string signature = SalesSku.CalculateSignature(salesSpu.Code, specAttributes);
@@ -74,7 +74,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
         if (salesSpu == null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
         List<SalesSku> existing = await _salesSkuRepository.GetBySalesSpuIdAsync(salesSpu.Id, cancellationToken);
@@ -107,12 +107,12 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId, cancellationToken);
         if (salesSpu == null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
         if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CompanyId, opc, null, cancellationToken))
         {
-            throw new UserFriendlyException("OPC:" + opc + "已存在!");
+            throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
         SalesSku model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, salesSpu.Code, opc, specAttributes, otherAttributes);
@@ -136,7 +136,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
     {
         if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(model.CompanyId, opc, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException("OPC:" + opc + "已存在!");
+            throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
         model.Modify(opc, otherAttributes);
@@ -270,7 +270,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         object? value = salesSpu.Attributes == null ? null : salesSpu.Attributes.TryGetValue(key, out object? v) ? v : null;
         if (value == null)
         {
-            throw new UserFriendlyException("销售产品属性[" + key + "]不存在!");
+            throw new UserFriendlyException($"销售产品属性[{key}]不存在!");
         }
 
         return int.Parse(value.ToString()!);

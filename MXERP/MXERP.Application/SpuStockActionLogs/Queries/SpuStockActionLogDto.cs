@@ -7,7 +7,7 @@ namespace MXERP.Application.SpuStockActionLogs.Queries;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 SpuStockActionLogResponse。与出入库记录的区别: 没有 Sku 维度,
-/// 数量按产品+仓库汇总, 因此不带 SkuId / SkuAttributes / DegreesType。
+/// 数量按产品+仓库汇总, 因此不带 SkuId / SpecAttributes / DegreesType。
 /// </remarks>
 public sealed class SpuStockActionLogDto : EntityDto
 {

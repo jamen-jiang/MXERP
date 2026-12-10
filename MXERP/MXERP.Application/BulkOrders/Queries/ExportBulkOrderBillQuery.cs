@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.Common.Attributes;
@@ -136,7 +135,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             throw new UserFriendlyException("捡料单生成失败!");
         }
 
-        string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
         return new FileDto(fileName, stream.ToArray(), ContentType);
     }
 
@@ -606,12 +605,12 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         }
 
         string text = value.ToString() ?? string.Empty;
-        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+        if (int.TryParse(text, out int parsed))
         {
             return parsed;
         }
 
-        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDouble))
+        if (double.TryParse(text, out double parsedDouble))
         {
             return (int)Math.Round(parsedDouble, MidpointRounding.AwayFromZero);
         }

@@ -53,7 +53,7 @@ public sealed class InventoryOrderRegister : IRegister
             .Map(dest => dest.Qty, src => src.InventoryOrderItem.Qty)
             .Map(dest => dest.ProfitQty, src => src.InventoryOrderItem.ProfitQty)
             .Map(dest => dest.LossQty, src => src.InventoryOrderItem.LossQty)
-            .Map(dest => dest.SkuAttributes, src => src.InventoryOrderItem.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.InventoryOrderItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.InventoryOrderItem.OtherAttributes)
             .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
             .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)

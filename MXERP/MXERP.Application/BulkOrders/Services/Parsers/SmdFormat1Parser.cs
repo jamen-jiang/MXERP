@@ -3,7 +3,6 @@ using MXERP.Application.Common.Commands;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Diameters;
 using MXERP.Domain.SalesSkus;
@@ -85,7 +84,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
             }
             catch (Exception ex)
             {
-                throw new UserFriendlyException("文件名" + filename + "工作表" + sheet.Name + ":" + ex.Message);
+                throw new UserFriendlyException($"文件名{filename}工作表{sheet.Name}:{ex.Message}");
             }
         }
 
@@ -133,7 +132,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
         Store? store = await _storeRepository.GetByCodeAsync(customerCode, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException("门店" + customerCode + "不存在!");
+            throw new UserFriendlyException($"门店{customerCode}不存在!");
         }
 
         long storeId = store.Id;
@@ -143,7 +142,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
         SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");
         }
 
         CustomerSpu? customerSpu = null;
@@ -185,7 +184,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
 
                 if (qty != Math.Truncate(qty))
                 {
-                    throw new UserFriendlyException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
+                    throw new UserFriendlyException($"SPH:{sphStr},CYL:{cylStr}数量只能是整数!");
                 }
 
                 // SMD 格式 SPH/CYL 已是整数(单位: 度 ×100)
@@ -211,7 +210,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
                 SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (salesSku is null)
                 {
-                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs.ToValueObject()) + "不存在");
+                    throw new UserFriendlyException($"销售Sku {skuAttrs.ToValueObject()?.ToSignature()}不存在");
                 }
 
                 skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));

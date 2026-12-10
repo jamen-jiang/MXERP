@@ -56,7 +56,7 @@ public class PurchaseOrderItem : DeletionAuditedEntity
     /// <summary>
     /// Sku属性值(可空)
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -113,7 +113,7 @@ public class PurchaseOrderItem : DeletionAuditedEntity
         Price = price;
         TaxRate = taxRate;
         Discount = discount;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
         UpdateMoney();
     }

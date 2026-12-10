@@ -52,7 +52,7 @@ public static class DataTableExcelExporter
     {
         if (
             (table.TableName.Trim().Length == 0)
-            || (table.TableName.Equals("table", StringComparison.CurrentCultureIgnoreCase))
+            || (table.TableName.Equals("table", StringComparison.OrdinalIgnoreCase))
         )
         {
             table.TableName = "DLDC";

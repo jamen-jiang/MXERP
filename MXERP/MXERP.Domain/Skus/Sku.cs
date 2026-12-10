@@ -180,26 +180,6 @@ public class Sku : AuditedAggregateRoot
     }
 
     /// <summary>
-    /// 合并所有属性
-    /// </summary>
-    /// <returns>合并后的属性</returns>
-    public SortedDictionary<string, object?> Attributes()
-    {
-        SortedDictionary<string, object?> all = new SortedDictionary<string, object?>();
-        SpecAttributes?.AppendTo(all);
-
-        if (OtherAttributes != null)
-        {
-            foreach (KeyValuePair<string, object?> pair in OtherAttributes)
-            {
-                all[pair.Key] = pair.Value;
-            }
-        }
-
-        return all;
-    }
-
-    /// <summary>
     /// 静态工具方法: 在不创建实例的情况下计算特征值
     /// </summary>
     /// <param name="spuCode">产品代码</param>

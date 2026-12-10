@@ -211,7 +211,7 @@ public class PurchaseBatch : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseBatchStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购批次" + Number + "当前状态不允许审核!");
+            throw new UserFriendlyException($"采购批次{Number}当前状态不允许审核!");
         }
 
         FinisherId = userId;
@@ -230,7 +230,7 @@ public class PurchaseBatch : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseBatchStatusEnum.Finished))
         {
-            throw new UserFriendlyException("采购批次" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"采购批次{Number}当前状态不允许取消!");
         }
 
         FinisherId = null;
@@ -250,7 +250,7 @@ public class PurchaseBatch : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseBatchStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购批次" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"采购批次{Number}当前状态不允许取消!");
         }
 
         CancelerId = userId;

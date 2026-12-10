@@ -1,4 +1,3 @@
-using System.Globalization;
 using Snow.Excel;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
@@ -50,7 +49,7 @@ public sealed class ExportLastDateExternalRetailOrderTrackingQueryHandler : IQue
         }).ToList();
 
         byte[] buffer = _excelWriter.Write(rows);
-        string fileName = $"最新时间外部散镜订单跟踪列表{DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture)}.xlsx";
+        string fileName = $"最新时间外部散镜订单跟踪列表{DateTime.Now.ToString("yyyyMMddHHmmssfff")}.xlsx";
 
         return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
     }

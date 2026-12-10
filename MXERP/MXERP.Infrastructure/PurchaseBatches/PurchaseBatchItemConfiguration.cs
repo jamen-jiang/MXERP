@@ -30,7 +30,7 @@ public sealed class PurchaseBatchItemConfiguration : IEntityTypeConfiguration<Pu
         builder.Property(x => x.Qty);
         builder.Property(x => x.PurchaseQty);
         builder.Property(x => x.LeaveStockQty);
-        builder.Property(x => x.SkuAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").IsRequired(false);
         builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.PurchaseBatchId).HasDatabaseName("IX_PurchaseBatchItem_PurchaseBatchId");

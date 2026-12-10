@@ -3,7 +3,6 @@ using MXERP.Application.Common.Commands;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.Diameters;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
@@ -72,19 +71,19 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
         string customerCode = first.Cell(3, 3).GetString().Trim();
         if (customerCode.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Customer不允许为空!");
+            throw new UserFriendlyException($"文件{filename}工作表{first.Name}:Customer不允许为空!");
         }
 
         string innerOrderNo = first.Cell(2, 13).GetString().Trim();
         if (innerOrderNo.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("文件" + filename + "工作表" + first.Name + ":Inner Order No不允许为空!");
+            throw new UserFriendlyException($"文件{filename}工作表{first.Name}:Inner Order No不允许为空!");
         }
 
         Store? store = await _storeRepository.GetByCodeAsync(customerCode, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException("门店" + customerCode + "不存在!");
+            throw new UserFriendlyException($"门店{customerCode}不存在!");
         }
 
         var items = new List<BulkOrderItemPayload>();
@@ -100,7 +99,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
             }
             catch (Exception ex)
             {
-                throw new UserFriendlyException("文件" + filename + "工作表" + sheet.Name + ":" + ex.Message);
+                throw new UserFriendlyException($"文件{filename}工作表{sheet.Name}:{ex.Message}");
             }
         }
 
@@ -157,7 +156,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
         SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");
         }
 
         var skus = new List<BulkOrderItemSalesSkuPayload>();
@@ -198,7 +197,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
 
                 if (qty != Math.Truncate(qty))
                 {
-                    throw new UserFriendlyException("SPH:" + sphStr + ",CYL:" + cylStr + "数量只能是整数!");
+                    throw new UserFriendlyException($"SPH:{sphStr},CYL:{cylStr}数量只能是整数!");
                 }
 
                 // SPH / CYL 以"度"为单位 ×100 存整数; PLANO 视为 0
@@ -228,7 +227,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
                 SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
                 if (salesSku is null)
                 {
-                    throw new UserFriendlyException("销售Sku " + SkuAttributeUtils.ToText(skuAttrs.ToValueObject()) + "不存在");
+                    throw new UserFriendlyException($"销售Sku {skuAttrs.ToValueObject()?.ToSignature()}不存在");
                 }
 
                 skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));

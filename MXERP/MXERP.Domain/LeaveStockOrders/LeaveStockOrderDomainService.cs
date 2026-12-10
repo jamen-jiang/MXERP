@@ -1,7 +1,6 @@
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.RetailOrders;
@@ -166,7 +165,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                     double reverseQty = Math.Min(remainingToReverse, relation.Qty);
                     if (reverseQty > 0)
                     {
-                        model.AddItem(leaveStockOrderItem.Id, relation.RelationType, relation.RelationId, relation.RelationItemId, relation.RelationNumber, sku.SpuId, sku.Id, item.WarehouseId, -reverseQty, price, leaveStockOrderItem.SkuAttributes, leaveStockOrderItem.OtherAttributes);
+                        model.AddItem(leaveStockOrderItem.Id, relation.RelationType, relation.RelationId, relation.RelationItemId, relation.RelationNumber, sku.SpuId, sku.Id, item.WarehouseId, -reverseQty, price, leaveStockOrderItem.SpecAttributes, leaveStockOrderItem.OtherAttributes);
                     }
                     remainingToReverse -= reverseQty;
                     if (remainingToReverse == 0)
@@ -182,7 +181,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             else
             {
                 // 3.2 无关联：直接添加
-                model.AddItem(leaveStockOrderItem.Id, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, price, leaveStockOrderItem.SkuAttributes, leaveStockOrderItem.OtherAttributes);
+                model.AddItem(leaveStockOrderItem.Id, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, price, leaveStockOrderItem.SpecAttributes, leaveStockOrderItem.OtherAttributes);
             }
         }
 
@@ -263,7 +262,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 }
 
                 // 3.3.3 添加出库单明细
-                model.AddItem(relationType, batch.Id, batchItem.Id, batch.Number, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, price, batchItem.SkuAttributes, batchItem.OtherAttributes);
+                model.AddItem(relationType, batch.Id, batchItem.Id, batch.Number, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, price, batchItem.SpecAttributes, batchItem.OtherAttributes);
             }
         }
 
@@ -316,7 +315,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             }
 
             // 3.2 添加出库单明细
-            model.AddItem(relationType, batch.Id, item.Id, batch.Number, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, price, item.SkuAttributes, item.OtherAttributes);
+            model.AddItem(relationType, batch.Id, item.Id, batch.Number, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, price, item.SpecAttributes, item.OtherAttributes);
         }
 
         model.Finish(userId, userName);
@@ -364,7 +363,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             }
 
             // 2.2 添加出库单明细
-            model.AddItem(relationType, inventoryOrder.Id, item.Id, inventoryOrder.Number, item.SpuId, item.SkuId, item.WarehouseId, item.LossQty, price, item.SkuAttributes, item.OtherAttributes);
+            model.AddItem(relationType, inventoryOrder.Id, item.Id, inventoryOrder.Number, item.SpuId, item.SkuId, item.WarehouseId, item.LossQty, price, item.SpecAttributes, item.OtherAttributes);
         }
 
         model.Finish(userId, userName);
@@ -432,14 +431,14 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 Sku? skuR = await _skuRepository.GetByAttributesSignatureAsync(signatureR, cancellationToken);
                 if (skuR == null)
                 {
-                    throw new UserFriendlyException($"产品{spuR.Code}产品Sku {SkuAttributeUtils.ToText(skuAttributesR)} 不存在!");
+                    throw new UserFriendlyException($"产品{spuR.Code}产品Sku {skuAttributesR.ToSignature()} 不存在!");
                 }
                 decimal priceR = spuR.PurchasePrice;
                 if (skuR.PurchasePrice != null)
                 {
                     priceR = skuR.PurchasePrice.Value;
                 }
-                model.AddItem(nameof(BusinessOrderTypeEnum.LeaveStockBatch), leaveStockBatch.Id, leaveStockBatchItemR.Id, leaveStockBatch.Number, spuIdR, skuR.Id, warehouseIdR, leaveStockBatchItemR.Qty, priceR, leaveStockBatchItemR.SkuAttributes, leaveStockBatchItemR.OtherAttributes);
+                model.AddItem(nameof(BusinessOrderTypeEnum.LeaveStockBatch), leaveStockBatch.Id, leaveStockBatchItemR.Id, leaveStockBatch.Number, spuIdR, skuR.Id, warehouseIdR, leaveStockBatchItemR.Qty, priceR, leaveStockBatchItemR.SpecAttributes, leaveStockBatchItemR.OtherAttributes);
             }
 
             // 5.4 添加左眼明细
@@ -450,14 +449,14 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
                 Sku? skuL = await _skuRepository.GetByAttributesSignatureAsync(signatureL, cancellationToken);
                 if (skuL == null)
                 {
-                    throw new UserFriendlyException($"产品{spuL.Code}产品Sku {SkuAttributeUtils.ToText(skuAttributesL)} 不存在!");
+                    throw new UserFriendlyException($"产品{spuL.Code}产品Sku {skuAttributesL.ToSignature()} 不存在!");
                 }
                 decimal priceL = spuL.PurchasePrice;
                 if (skuL.PurchasePrice != null)
                 {
                     priceL = skuL.PurchasePrice.Value;
                 }
-                model.AddItem(nameof(BusinessOrderTypeEnum.LeaveStockBatch), leaveStockBatch.Id, leaveStockBatchItemL.Id, leaveStockBatch.Number, spuIdL, skuL.Id, warehouseIdL, leaveStockBatchItemL.Qty, priceL, leaveStockBatchItemL.SkuAttributes, leaveStockBatchItemL.OtherAttributes);
+                model.AddItem(nameof(BusinessOrderTypeEnum.LeaveStockBatch), leaveStockBatch.Id, leaveStockBatchItemL.Id, leaveStockBatch.Number, spuIdL, skuL.Id, warehouseIdL, leaveStockBatchItemL.Qty, priceL, leaveStockBatchItemL.SpecAttributes, leaveStockBatchItemL.OtherAttributes);
             }
 
             // 5.5 完成并收集出库单

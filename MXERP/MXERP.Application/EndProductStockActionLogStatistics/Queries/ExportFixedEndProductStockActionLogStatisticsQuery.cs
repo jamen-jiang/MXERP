@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.EndProductCodeConfigs.Queries;
 using MXERP.Common.Excel;
@@ -89,12 +88,12 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
             await AppendSkuSheetsAsync(workbook, query, cancellationToken);
 
             byte[] buffer = _excelWriter.Write(workbook);
-            string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+            string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException($"Excel 生成失败: {exception.Message}");
         }
     }
 

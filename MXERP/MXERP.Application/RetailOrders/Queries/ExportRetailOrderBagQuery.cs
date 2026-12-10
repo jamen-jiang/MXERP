@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using MXERP.Domain.SalesSpus;
@@ -98,7 +97,7 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
             throw new UserFriendlyException("镜袋生成失败!");
         }
 
-        string fileName = "镜袋" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "镜袋" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 
         return new FileDto(fileName, stream.ToArray(), ContentType);
     }

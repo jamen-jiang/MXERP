@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Employees.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -34,7 +33,7 @@ public sealed class ExportEmployeeImportTemplateQueryHandler : IQueryHandler<Exp
     public Task<FileDto> HandleAsync(ExportEmployeeImportTemplateQuery query, CancellationToken cancellationToken)
     {
         byte[] buffer = _excelWriter.Write<EmployeeImportFormat>();
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"员工导入模版{stamp}.xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

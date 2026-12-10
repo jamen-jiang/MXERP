@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Integration.Mddb;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
@@ -103,7 +102,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             throw new UserFriendlyException("条码贴纸生成失败!");
         }
 
-        string fileName = "条码贴纸" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "条码贴纸" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 
         return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }
@@ -128,13 +127,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             ApiResult<BaseJinsLensTwResult>? lensR = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
             if (lensR?.Data is null)
             {
-                throw new UserFriendlyException("R" + NoBaseDataMessage);
+                throw new UserFriendlyException($"R{NoBaseDataMessage}");
             }
 
             ApiResult<BaseJinsLensTwResult>? lensL = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
             if (lensL?.Data is null)
             {
-                throw new UserFriendlyException("L" + NoBaseDataMessage);
+                throw new UserFriendlyException($"L{NoBaseDataMessage}");
             }
         }
         else
@@ -142,13 +141,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             ApiResult<BaseJinsLensResult>? lensR = await _mddbClient.GetBaseJinsLensAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
             if (lensR?.Data is null)
             {
-                throw new UserFriendlyException("R" + NoBaseDataMessage);
+                throw new UserFriendlyException($"R{NoBaseDataMessage}");
             }
 
             ApiResult<BaseJinsLensResult>? lensL = await _mddbClient.GetBaseJinsLensAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
             if (lensL?.Data is null)
             {
-                throw new UserFriendlyException("L" + NoBaseDataMessage);
+                throw new UserFriendlyException($"L{NoBaseDataMessage}");
             }
         }
 
@@ -183,13 +182,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseKtLensResult>? lensR = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new UserFriendlyException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
         ApiResult<BaseKtLensResult>? lensL = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new UserFriendlyException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
         List<KtBillRow> rows = [];
@@ -260,16 +259,16 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseTwOdLensResult>? lensR = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new UserFriendlyException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
         ApiResult<BaseTwOdLensResult>? lensL = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new UserFriendlyException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
-        string dateCode = model.CreationTime.ToString("yyMMdd", CultureInfo.InvariantCulture) + " " + BuildDateCode(model.CreationTime);
+        string dateCode = model.CreationTime.ToString("yyMMdd") + " " + BuildDateCode(model.CreationTime);
 
         List<OdBillRow> rows = [];
 
@@ -302,13 +301,13 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseRodenstockLensResult>? lensR = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new UserFriendlyException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
         ApiResult<BaseRodenstockLensResult>? lensL = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new UserFriendlyException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
         List<RodenstockBillRow> rows = [];
@@ -334,25 +333,25 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         ApiResult<BaseSumindaLens2Result>? sumindaR = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeR, cancellationToken);
         if (sumindaR?.Data is null)
         {
-            throw new UserFriendlyException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
         ApiResult<BaseSumindaLens2Result>? sumindaL = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeL, cancellationToken);
         if (sumindaL?.Data is null)
         {
-            throw new UserFriendlyException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
         ApiResult<BaseSumindaLens1Result>? lensR = await _mddbClient.GetBaseSumindaLens1Async(model.SphR, model.CylR, cancellationToken);
         if (lensR?.Data is null)
         {
-            throw new UserFriendlyException("R" + NoBaseDataMessage);
+            throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
         ApiResult<BaseSumindaLens1Result>? lensL = await _mddbClient.GetBaseSumindaLens1Async(model.SphL, model.CylL, cancellationToken);
         if (lensL?.Data is null)
         {
-            throw new UserFriendlyException("L" + NoBaseDataMessage);
+            throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
         bool same = lensR.Data.No is not null && lensR.Data.No == lensL.Data.No && model.SphR == model.SphL;
@@ -647,6 +646,6 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     private static string FormatDegrees(int sph, int cyl)
     {
         string sphSign = sph > 0 ? "+" : "-";
-        return sphSign + Math.Abs(sph).ToString("000", CultureInfo.InvariantCulture) + "-" + Math.Abs(cyl).ToString("000", CultureInfo.InvariantCulture);
+        return sphSign + Math.Abs(sph).ToString("000") + "-" + Math.Abs(cyl).ToString("000");
     }
 }

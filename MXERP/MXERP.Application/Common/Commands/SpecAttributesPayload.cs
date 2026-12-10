@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using MXERP.Domain.Common.ValueObjects;
 using Snow.Exceptions;
@@ -100,7 +99,7 @@ public sealed class SpecAttributesPayload
                     hasValue |= payload.Add.HasValue;
                     break;
                 default:
-                    throw new UserFriendlyException("不支持的关键属性: " + pair.Key);
+                    throw new UserFriendlyException($"不支持的关键属性: {pair.Key}");
             }
         }
 
@@ -115,7 +114,7 @@ public sealed class SpecAttributesPayload
             return null;
         }
 
-        return Convert.ToInt32(normalized, CultureInfo.InvariantCulture);
+        return Convert.ToInt32(normalized);
     }
 
     private static string? ToText(object? value)

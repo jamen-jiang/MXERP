@@ -72,7 +72,7 @@ public sealed class LeaveStockPlanRegister : IRegister
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Qty, src => src.LeaveStockPlanItem.Qty)
             .Map(dest => dest.SpuAttributes, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Attributes)
-            .Map(dest => dest.SkuAttributes, src => src.LeaveStockPlanItem.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.LeaveStockPlanItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.LeaveStockPlanItem.OtherAttributes);
     }
 }

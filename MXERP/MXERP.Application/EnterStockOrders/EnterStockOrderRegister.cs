@@ -54,7 +54,7 @@ public sealed class EnterStockOrderRegister : IRegister
             .Map(dest => dest.Qty, src => src.EnterStockOrderItem.Qty)
             .Map(dest => dest.ReversalQty, src => src.EnterStockOrderItem.ReversalQty)
             .Map(dest => dest.Price, src => src.EnterStockOrderItem.Price)
-            .Map(dest => dest.SkuAttributes, src => src.EnterStockOrderItem.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.EnterStockOrderItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.EnterStockOrderItem.OtherAttributes)
             .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
             .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)

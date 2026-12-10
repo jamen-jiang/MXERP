@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Text.Json;
 using Elsa.Workflows;
 
@@ -20,7 +19,7 @@ internal static class ApprovalInput
         {
             null => string.Empty,
             JsonElement element => element.ValueKind == JsonValueKind.Null ? string.Empty : element.ToString(),
-            _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
+            _ => Convert.ToString(value) ?? string.Empty,
         };
     }
 
@@ -35,7 +34,7 @@ internal static class ApprovalInput
             return null;
         }
 
-        string text = value is JsonElement json ? json.ToString() : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+        string text = value is JsonElement json ? json.ToString() : Convert.ToString(value) ?? string.Empty;
         return text.IsNullOrWhiteSpace() ? null : text;
     }
 
@@ -59,7 +58,7 @@ internal static class ApprovalInput
 
         try
         {
-            return Convert.ToInt64(value, CultureInfo.InvariantCulture);
+            return Convert.ToInt64(value);
         }
         catch (Exception) when (value is string)
         {

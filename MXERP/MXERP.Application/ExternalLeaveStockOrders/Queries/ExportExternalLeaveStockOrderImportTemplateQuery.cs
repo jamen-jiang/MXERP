@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.ExternalLeaveStockOrders.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -36,7 +35,7 @@ public sealed class ExportExternalLeaveStockOrderImportTemplateQueryHandler : IQ
     public Task<FileDto> HandleAsync(ExportExternalLeaveStockOrderImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
         byte[] buffer = _excelWriter.Write<ExternalLeaveStockOrderImportFormat>();
-        string fileName = "外部出库单导入模版" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+        string fileName = "外部出库单导入模版" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));
     }

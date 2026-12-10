@@ -47,7 +47,7 @@ public sealed class PurchaseBatchRegister : IRegister
             .Map(dest => dest.LeaveStockQty, src => src.Item.LeaveStockQty)
             .Map(dest => dest.OweQty, src => src.Item.Qty - src.Item.LeaveStockQty)
             .Map(dest => dest.Price, src => src.Spu == null ? 0m : src.Spu.PurchasePrice)
-            .Map(dest => dest.SkuAttributes, src => src.Item.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.Item.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.Item.OtherAttributes);
     }
 }

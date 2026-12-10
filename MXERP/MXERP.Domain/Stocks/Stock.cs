@@ -1,5 +1,4 @@
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
 
@@ -47,7 +46,7 @@ public class Stock : AuditedAggregateRoot
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 构造器（供 EF 使用）
@@ -72,11 +71,11 @@ public class Stock : AuditedAggregateRoot
         WarehouseId = warehouseId;
         if (skuAttributes is null)
         {
-            SkuAttributes = null;
+            SpecAttributes = null;
         }
         else
         {
-            SkuAttributes = skuAttributes;
+            SpecAttributes = skuAttributes;
         }
     }
 
@@ -105,7 +104,7 @@ public class Stock : AuditedAggregateRoot
         Qty += qty;
         if (Qty < 0)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "入库后库存不允许小于0!");
+            throw new UserFriendlyException($"产品{spuCode}仓库{warehouseCode}:{SpecAttributes?.ToSignature()}入库后库存不允许小于0!");
         }
     }
 
@@ -125,7 +124,7 @@ public class Stock : AuditedAggregateRoot
         Qty -= qty;
         if (Qty < 0)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "扣库后库存不允许小于0!");
+            throw new UserFriendlyException($"产品{spuCode}仓库{warehouseCode}:{SpecAttributes?.ToSignature()}扣库后库存不允许小于0!");
         }
     }
 
@@ -144,7 +143,7 @@ public class Stock : AuditedAggregateRoot
 
         if (GetActualQty() < qty)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "库存不足冻结!");
+            throw new UserFriendlyException($"产品{spuCode}仓库{warehouseCode}:{SpecAttributes?.ToSignature()}库存不足冻结!");
         }
 
         FreezeQty += qty;
@@ -179,19 +178,10 @@ public class Stock : AuditedAggregateRoot
 
         if (FreezeQty < qty)
         {
-            throw new UserFriendlyException("产品" + spuCode + "仓库" + warehouseCode + ":" + SkuDisplay() + "冻结库存不足扣除!");
+            throw new UserFriendlyException($"产品{spuCode}仓库{warehouseCode}:{SpecAttributes?.ToSignature()}冻结库存不足扣除!");
         }
 
         FreezeQty -= qty;
     }
 
-
-    /// <summary>
-    /// Sku属性展示串, 供错误提示使用
-    /// </summary>
-    /// <returns>Sku属性展示串</returns>
-    private string SkuDisplay()
-    {
-        return SkuAttributeUtils.ToText(SkuAttributes);
-    }
 }

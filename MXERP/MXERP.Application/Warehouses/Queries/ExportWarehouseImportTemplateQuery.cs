@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Warehouses.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -34,7 +33,7 @@ public sealed class ExportWarehouseImportTemplateQueryHandler : IQueryHandler<Ex
     public Task<FileDto> HandleAsync(ExportWarehouseImportTemplateQuery query, CancellationToken cancellationToken)
     {
         byte[] buffer = _excelWriter.Write<WarehouseImportFormat>();
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"仓库导入模版{stamp}.xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

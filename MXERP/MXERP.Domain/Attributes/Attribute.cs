@@ -188,7 +188,7 @@ public class Attribute : AuditedAggregateRoot
     {
         if (IsExistItem(value))
         {
-            throw new UserFriendlyException("属性" + Name + ":属性项" + value + " 已存在!");
+            throw new UserFriendlyException($"属性{Name}:属性项{value} 已存在!");
         }
 
         _attributeItems.Add(new AttributeItem(value, name, isDefault, sort));
@@ -206,7 +206,7 @@ public class Attribute : AuditedAggregateRoot
         AttributeItem? item = _attributeItems.FirstOrDefault(i => i.Id == itemId);
         if (item == null)
         {
-            throw new UserFriendlyException("属性" + Name + ":属性项不存在!");
+            throw new UserFriendlyException($"属性{Name}:属性项不存在!");
         }
 
         item.Modify(name, isDefault, sort);
@@ -237,7 +237,7 @@ public class Attribute : AuditedAggregateRoot
     {
         if (IsExistValidateRule(expression))
         {
-            throw new UserFriendlyException("属性" + Name + ":校验规则已存在!");
+            throw new UserFriendlyException($"属性{Name}:校验规则已存在!");
         }
 
         _attributeValidateRules.Add(new AttributeValidateRule(expression, errorMessage, sort));
@@ -255,7 +255,7 @@ public class Attribute : AuditedAggregateRoot
         AttributeValidateRule? validateRule = _attributeValidateRules.FirstOrDefault(r => r.Id == validateRuleId);
         if (validateRule == null)
         {
-            throw new UserFriendlyException("属性" + Name + ":校验规则不存在!");
+            throw new UserFriendlyException($"属性{Name}:校验规则不存在!");
         }
 
         validateRule.Modify(expression, errorMessage, sort);

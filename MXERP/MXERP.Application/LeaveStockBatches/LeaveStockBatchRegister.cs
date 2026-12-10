@@ -31,7 +31,7 @@ public sealed class LeaveStockBatchRegister : IRegister
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Qty, src => src.Item.Qty)
             .Map(dest => dest.LeaveStockQty, src => src.Item.LeaveStockQty)
-            .Map(dest => dest.SkuAttributes, src => src.Item.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.Item.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.Item.OtherAttributes)
             .Map(dest => dest.SalesSpuId, src => src.Item.SalesSpuId)
             .Map(dest => dest.SalesSpuCode, src => src.Item.SalesSpuCode)

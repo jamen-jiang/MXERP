@@ -34,7 +34,7 @@ public class SpuDomainService : ISpuDomainService
     {
         if (await _spuRepository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
-            throw new UserFriendlyException("产品代码" + code + "已存在!");
+            throw new UserFriendlyException($"产品代码{code}已存在!");
         }
 
         await ValidateAttributesAsync(productType, attributes, cancellationToken);
@@ -76,7 +76,7 @@ public class SpuDomainService : ISpuDomainService
     {
         if (await _spuRepository.IsExistByCodeExcludeIdAsync(code, spu.Id, cancellationToken))
         {
-            throw new UserFriendlyException("产品代码" + code + "已存在!");
+            throw new UserFriendlyException($"产品代码{code}已存在!");
         }
 
         await ValidateAttributesAsync(spu.ProductType, attributes, cancellationToken);
@@ -100,7 +100,7 @@ public class SpuDomainService : ISpuDomainService
         {
             if (!await _attributeRepository.IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(productType, nameof(AttributeScopeEnum.Spu), attributeCode, null, cancellationToken))
             {
-                throw new UserFriendlyException("属性" + attributeCode + "不存在!");
+                throw new UserFriendlyException($"属性{attributeCode}不存在!");
             }
         }
     }

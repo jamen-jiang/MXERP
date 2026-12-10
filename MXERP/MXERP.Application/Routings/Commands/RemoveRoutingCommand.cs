@@ -58,7 +58,7 @@ public sealed class RemoveRoutingCommandHandler : ICommandHandler<RemoveRoutingC
         Routing? model = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("路线" + command.Id + "不存在!");
+            throw new UserFriendlyException($"路线{command.Id}不存在!");
         }
 
         model.Delete();

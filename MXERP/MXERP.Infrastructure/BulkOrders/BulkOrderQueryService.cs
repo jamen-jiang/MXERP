@@ -648,7 +648,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
             LeaveStockQty = salesSku.LeaveStockQty,
             OweQty = salesSku.Qty - salesSku.LeaveStockQty,
             PendingLeaveStockQty = pendingLeaveStockQty,
-            SkuAttributes = SpecAttributesDto.From(salesSku.SkuAttributes),
+            SpecAttributes = SpecAttributesDto.From(salesSku.SpecAttributes),
             OtherAttributes = salesSku.OtherAttributes,
         };
     }

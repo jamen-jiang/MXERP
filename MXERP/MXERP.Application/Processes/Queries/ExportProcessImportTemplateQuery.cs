@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Processes.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -34,7 +33,7 @@ public sealed class ExportProcessImportTemplateQueryHandler : IQueryHandler<Expo
     public Task<FileDto> HandleAsync(ExportProcessImportTemplateQuery query, CancellationToken cancellationToken)
     {
         byte[] buffer = _excelWriter.Write<ProcessImportFormat>();
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"工序导入模版{stamp}.xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

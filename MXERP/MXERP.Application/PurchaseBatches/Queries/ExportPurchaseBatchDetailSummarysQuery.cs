@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
@@ -74,7 +73,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     {
         QtyTypeEnum qtyType = ResolveQtyType(query.QtyType);
         List<PurchaseBatchDto> batches = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
-        string fileName = "采购批次明细汇总列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";
+        string fileName = "采购批次明细汇总列表" + DateTime.Now.ToString(FileTimeFormat) + ".zip";
 
         if (batches.Count == 0)
         {
@@ -125,7 +124,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                 byte[] content = _excelWriter.Write(workbook);
                 double qty = PickSummaryQty(skuInfos, qtyType);
                 string entryName = (spu.SpuCode ?? string.Empty) + "-" + (spu.SpuName ?? string.Empty)
-                    + "-(" + qty.ToString(CultureInfo.InvariantCulture) + ").xlsx";
+                    + "-(" + qty.ToString() + ").xlsx";
 
                 await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
             }
@@ -227,7 +226,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <returns>正散返回 true</returns>
     private static bool IsZhengSan(PurchaseBatchItemDto skuInfo)
     {
-        return (skuInfo.SkuAttributes?.Sph ?? 0) > 0;
+        return (skuInfo.SpecAttributes?.Sph ?? 0) > 0;
     }
 
     /// <summary>
@@ -243,7 +242,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
             return 0;
         }
 
-        return value is IConvertible convertible ? convertible.ToInt32(CultureInfo.InvariantCulture) : 0;
+        return value is IConvertible convertible ? convertible.ToInt32(null) : 0;
     }
 
     /// <summary>

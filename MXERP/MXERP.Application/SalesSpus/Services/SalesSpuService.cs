@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SalesSpus.Commands;
@@ -92,7 +91,7 @@ public sealed class SalesSpuService
         List<OperationResultDto> results = [];
         foreach (ImportGroup group in groups)
         {
-            string rowNumbers = string.Join(",", group.RowNumbers.Select(x => x.ToString(CultureInfo.InvariantCulture)));
+            string rowNumbers = string.Join(",", group.RowNumbers.Select(x => x.ToString()));
 
             ImportSalesSpuCommand command = new(
                 productType,
@@ -179,7 +178,7 @@ public sealed class SalesSpuService
 
     private static int? ReadInt(string? value)
     {
-        return int.TryParse(Text(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : null;
+        return int.TryParse(Text(value), out int result) ? result : null;
     }
 
     private static bool? ReadBool(string? value)

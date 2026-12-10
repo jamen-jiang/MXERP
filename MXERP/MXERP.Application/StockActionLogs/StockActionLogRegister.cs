@@ -41,7 +41,7 @@ public sealed class StockActionLogRegister : IRegister
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Qty, src => src.Qty)
             .Map(dest => dest.SpuAttributes, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Attributes)
-            .Map(dest => dest.SkuAttributes, src => src.SkuView == null || src.SkuView.Sku == null ? null : SpecAttributesDto.From(src.SkuView.Sku.SpecAttributes))
+            .Map(dest => dest.SpecAttributes, src => src.SkuView == null || src.SkuView.Sku == null ? null : SpecAttributesDto.From(src.SkuView.Sku.SpecAttributes))
             .Map(dest => dest.OtherAttributes, src => src.SkuView == null || src.SkuView.Sku == null ? null : src.SkuView.Sku.OtherAttributes)
             .Map(dest => dest.Remark, src => src.Remark)
             .Map(dest => dest.FinisherId, src => src.FinishedBy)

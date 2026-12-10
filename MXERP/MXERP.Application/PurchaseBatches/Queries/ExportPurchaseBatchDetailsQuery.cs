@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
@@ -109,12 +108,12 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
 
                 byte[] content = _excelWriter.Write(workbook);
                 string entryName = batch.Number + "-" + (spuCode ?? string.Empty) + "-" + (spuName ?? string.Empty)
-                    + "-(" + PickBatchQty(batch, qtyType).ToString(CultureInfo.InvariantCulture) + ").xlsx";
+                    + "-(" + PickBatchQty(batch, qtyType).ToString() + ").xlsx";
 
                 await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
             }
 
-            string fileName = "采购批次明细列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";
+            string fileName = "采购批次明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".zip";
 
             return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
@@ -205,7 +204,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
             .Where(x => IsZhengSan(x) == isZhengSan)
             .Select(GetSize)
             .Where(x => x is not null && x != 99)
-            .Select(x => x!.Value.ToString(CultureInfo.InvariantCulture))
+            .Select(x => x!.Value.ToString())
             .Distinct()
             .ToList();
 
@@ -219,7 +218,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
     /// <returns>正散返回 true</returns>
     private static bool IsZhengSan(PurchaseBatchItemDto skuInfo)
     {
-        return (skuInfo.SkuAttributes?.Sph ?? 0) > 0;
+        return (skuInfo.SpecAttributes?.Sph ?? 0) > 0;
     }
 
     /// <summary>
@@ -258,7 +257,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
 
         if (value is IConvertible convertible)
         {
-            return convertible.ToInt32(CultureInfo.InvariantCulture);
+            return convertible.ToInt32(null);
         }
 
         return null;

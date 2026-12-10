@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.EndProductCodeConfigs.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -34,7 +33,7 @@ public sealed class ExportEndProductCodeConfigImportTemplateQueryHandler : IQuer
     public Task<FileDto> HandleAsync(ExportEndProductCodeConfigImportTemplateQuery query, CancellationToken cancellationToken)
     {
         byte[] buffer = _excelWriter.Write<EndProductCodeConfigImportFormat>();
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"成品代码配置导入模版{stamp}.xlsx";
 
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));

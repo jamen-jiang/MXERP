@@ -8,7 +8,7 @@ namespace MXERP.Domain.StockActionLogs;
 /// <remarks>
 /// 对应数据库视图 StockActionLogView(db/migration/R__create_StockActionLogView.sql)。
 /// 出库分支取 LeaveStockOrder/LeaveStockOrderItem/LeaveStockOrderRelation/LeaveStockBatch, 入库分支取 EnterStockOrder/EnterStockOrderItem;
-/// 两个分支按 Status = 'Finished' 过滤, Qty 在出库分支优先取批次关联数量, DegreesType 由 SkuAttributes 的 SPH 推导。
+/// 两个分支按 Status = 'Finished' 过滤, Qty 在出库分支优先取批次关联数量, DegreesType 由 SpecAttributes 的 SPH 推导。
 /// 视图没有唯一键(同一单据下可能出现完全相同的行), 所以按 keyless 实体映射, 只读不写。
 /// </remarks>
 public class StockActionLogView
@@ -76,7 +76,7 @@ public class StockActionLogView
     /// <summary>
     /// Sku 属性值(JSON, 可空)
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; set; }
+    public SpecAttributeVO? SpecAttributes { get; set; }
 
     /// <summary>
     /// 备注(可空)

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -175,13 +174,13 @@ internal static class RequestLogHelper
         User? user = await userRepository.GetByUserNameAsync(UserConst.ZidongjiedanUsername, CancellationToken.None);
         if (user is null)
         {
-            throw new UserFriendlyException("自动接单用户不存在: " + UserConst.ZidongjiedanUsername);
+            throw new UserFriendlyException($"自动接单用户不存在: {UserConst.ZidongjiedanUsername}");
         }
 
         ICurrentPrincipalAccessor principalAccessor = httpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>();
         List<Claim> claims =
         [
-            new Claim(SnowClaimTypes.UserId, user.Id.ToString(CultureInfo.InvariantCulture)),
+            new Claim(SnowClaimTypes.UserId, user.Id.ToString()),
             new Claim(SnowClaimTypes.UserName, user.UserName),
             new Claim(SnowClaimTypes.Name, user.Name),
         ];

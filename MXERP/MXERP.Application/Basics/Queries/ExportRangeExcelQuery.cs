@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using Snow.Excel;
@@ -85,7 +84,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
             : await _skuInfoService.WriteEndProductExcelAsync(query.SkuInfos, null, QtyTypeEnum.Qty, cancellationToken);
 
         string code = await ResolveCodeAsync(query.SkuInfos[0], cancellationToken);
-        string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+        string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
         return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
     }
@@ -119,10 +118,10 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
             int add = sku.SpecAttributes?.Add ?? 0;
 
             SkuInfoDto? detail = skuInfos.FirstOrDefault(x =>
-                string.Equals(x.SkuAttributes?.EyeType, eyeType, StringComparison.Ordinal)
-                && (x.SkuAttributes?.Diameter ?? 0) == diameter
-                && (x.SkuAttributes?.Base ?? 0) == baseValue
-                && (x.SkuAttributes?.Add ?? 0) == add);
+                string.Equals(x.SpecAttributes?.EyeType, eyeType, StringComparison.Ordinal)
+                && (x.SpecAttributes?.Diameter ?? 0) == diameter
+                && (x.SpecAttributes?.Base ?? 0) == baseValue
+                && (x.SpecAttributes?.Add ?? 0) == add);
 
             if (detail is null)
             {

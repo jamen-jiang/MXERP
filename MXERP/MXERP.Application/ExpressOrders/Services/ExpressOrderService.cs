@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.ExpressOrders.Commands;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -214,6 +213,6 @@ public sealed class ExpressOrderService
             return 0;
         }
 
-        return int.TryParse(qtyText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int qty) ? qty : 0;
+        return int.TryParse(qtyText.Trim(), out int qty) ? qty : 0;
     }
 }

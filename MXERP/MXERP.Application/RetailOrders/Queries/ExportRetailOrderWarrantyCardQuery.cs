@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
@@ -91,7 +90,7 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
             throw new UserFriendlyException("质保卡生成失败!");
         }
 
-        string fileName = "质保卡" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "质保卡" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 
         return new FileDto(fileName, stream.ToArray(), ContentType);
     }

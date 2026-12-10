@@ -163,12 +163,12 @@ public class BulkOrder : OrderAggregateRoot
     {
         if (Status != nameof(BulkOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("批量订单" + Number + "当前状态不允许修改!");
+            throw new UserFriendlyException($"批量订单{Number}当前状态不允许修改!");
         }
 
         if (CustomizedQty > 0 || DeductQty > 0)
         {
-            throw new UserFriendlyException("批量订单" + Number + "已分配不允许修改!");
+            throw new UserFriendlyException($"批量订单{Number}已分配不允许修改!");
         }
 
         string? trimmedCustomerOrderNumber = TrimToNull(customerOrderNumber);
@@ -197,7 +197,7 @@ public class BulkOrder : OrderAggregateRoot
     {
         if (Status != nameof(BulkOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("批量订单" + Number + "当前状态不允许修改!");
+            throw new UserFriendlyException($"批量订单{Number}当前状态不允许修改!");
         }
 
         TransportWay = transportWay;
@@ -270,7 +270,7 @@ public class BulkOrder : OrderAggregateRoot
     {
         if (Status != nameof(BulkOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("批量订单" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"批量订单{Number}当前状态不允许取消!");
         }
 
         CancelerId = userId;
@@ -290,7 +290,7 @@ public class BulkOrder : OrderAggregateRoot
     {
         if (Status != nameof(BulkOrderStatusEnum.AllDelivered) && Status != nameof(BulkOrderStatusEnum.OverDelivered))
         {
-            throw new UserFriendlyException("批量订单" + Number + "当前状态不允许完成!");
+            throw new UserFriendlyException($"批量订单{Number}当前状态不允许完成!");
         }
 
         FinisherId = userId;

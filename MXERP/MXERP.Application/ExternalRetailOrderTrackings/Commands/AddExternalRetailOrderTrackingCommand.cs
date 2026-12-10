@@ -87,13 +87,13 @@ public sealed class AddExternalRetailOrderTrackingCommandHandler : ICommandHandl
         long userId = _currentUser.GetId();
         User? user = await _userRepository.GetWithDetailsAsync(userId, cancellationToken);
         UserPermissionData permission = user is null
-            ? throw new UserFriendlyException("外部散镜订单" + command.ExternalRetailOrderNumber + "当前用户关联的部门不存在!")
+            ? throw new UserFriendlyException($"外部散镜订单{command.ExternalRetailOrderNumber}当前用户关联的部门不存在!")
             : await _permissionLoader.LoadAsync(user, cancellationToken);
 
         long inDepartmentId = permission.DepartmentIds.FirstOrDefault();
         if (inDepartmentId == 0)
         {
-            throw new UserFriendlyException("外部散镜订单" + command.ExternalRetailOrderNumber + "当前用户关联的部门不存在!");
+            throw new UserFriendlyException($"外部散镜订单{command.ExternalRetailOrderNumber}当前用户关联的部门不存在!");
         }
 
         ExternalRetailOrderTracking? tracking = await _domainService.AddTrackingAsync(

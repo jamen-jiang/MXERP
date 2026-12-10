@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
@@ -139,7 +138,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                 await WriteSemiProductEntriesAsync(zipPackage, stocks, items, query.Year, startMonth, endMonth, cancellationToken);
             }
 
-            string fileName = $"产品用量明细{DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture)}.zip";
+            string fileName = $"产品用量明细{DateTime.Now.ToString(FileTimeFormat)}.zip";
 
             return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
         }
@@ -235,12 +234,12 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         continue;
                     }
 
-                    sheet.Cell(1, 5).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat, CultureInfo.InvariantCulture);
+                    sheet.Cell(1, 5).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat);
                 }
             }
 
             byte[] content = _excelWriter.Write(workbook);
-            await zipPackage.AddEntryAsync(month.ToString(CultureInfo.InvariantCulture) + ".xlsx", content, cancellationToken);
+            await zipPackage.AddEntryAsync(month.ToString() + ".xlsx", content, cancellationToken);
         }
     }
 
@@ -283,7 +282,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             int column = 4;
             for (int month = startMonth; month <= endMonth; month++)
             {
-                sheet.Cell(1, column).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat, CultureInfo.InvariantCulture);
+                sheet.Cell(1, column).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat);
                 column++;
             }
 
@@ -304,13 +303,13 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         x.Month == month
                         && x.SkuInfo.SpuId == stock.SpuId
                         && x.SkuInfo.WarehouseId == stock.WarehouseId
-                        && (x.SkuInfo.SkuAttributes?.Sph ?? 0) == cell.Sph
-                        && (x.SkuInfo.SkuAttributes?.Cyl ?? 0) == cell.Cyl);
+                        && (x.SkuInfo.SpecAttributes?.Sph ?? 0) == cell.Sph
+                        && (x.SkuInfo.SpecAttributes?.Cyl ?? 0) == cell.Cyl);
 
                     // 首个月份才写行首的 度数公式与文本, 与 Java 的 currentMonth == startMonth 一致
                     if (month == startMonth)
                     {
-                        sheet.Cell(rowLine, 1).Formula = "=B" + rowLine.ToString(CultureInfo.InvariantCulture) + "&C" + rowLine.ToString(CultureInfo.InvariantCulture);
+                        sheet.Cell(rowLine, 1).Formula = "=B" + rowLine.ToString() + "&C" + rowLine.ToString();
                         sheet.Cell(rowLine, 2).Value = FormatDegrees(cell.Sph);
                         sheet.Cell(rowLine, 3).Value = FormatDegrees(cell.Cyl);
                     }
@@ -337,7 +336,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     private static string FormatDegrees(int value)
     {
         string sign = value > 0 ? "+" : "-";
-        return sign + (Math.Abs(value) / 100d).ToString("0.00", CultureInfo.InvariantCulture);
+        return sign + (Math.Abs(value) / 100d).ToString("0.00");
     }
 
     /// <summary>
@@ -355,7 +354,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
         }
 
         return value is IConvertible convertible
-            ? (int)Convert.ToDouble(convertible, CultureInfo.InvariantCulture)
+            ? (int)Convert.ToDouble(convertible)
             : 0;
     }
 

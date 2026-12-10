@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using Elsa.Extensions;
 using Elsa.Workflows;
 using Snow.Exceptions;
@@ -23,9 +22,9 @@ public sealed class FetchApproversActivity : Activity
             throw new UserFriendlyException("实际审核人为空，无法计算批准人!");
         }
 
-        if (!long.TryParse(actualReviewerIdText, NumberStyles.Integer, CultureInfo.InvariantCulture, out long actualReviewerId))
+        if (!long.TryParse(actualReviewerIdText, out long actualReviewerId))
         {
-            throw new UserFriendlyException("实际审核人Id格式错误: " + actualReviewerIdText);
+            throw new UserFriendlyException($"实际审核人Id格式错误: {actualReviewerIdText}");
         }
 
         long departmentId = context.GetVariable<long>("departmentId");

@@ -152,7 +152,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
                     double reverseQty = Math.Min(remainingToReverse, relation.Qty);
                     if (reverseQty > 0)
                     {
-                        model.AddItem(enterStockOrderItem.Id, relation.RelationType, relation.RelationId, relation.RelationItemId, relation.RelationNumber, sku.SpuId, sku.Id, item.WarehouseId, -reverseQty, sku.PurchasePrice ?? spu.PurchasePrice, enterStockOrderItem.SkuAttributes, enterStockOrderItem.OtherAttributes);
+                        model.AddItem(enterStockOrderItem.Id, relation.RelationType, relation.RelationId, relation.RelationItemId, relation.RelationNumber, sku.SpuId, sku.Id, item.WarehouseId, -reverseQty, sku.PurchasePrice ?? spu.PurchasePrice, enterStockOrderItem.SpecAttributes, enterStockOrderItem.OtherAttributes);
                     }
                     remainingToReverse -= reverseQty;
                     if (remainingToReverse == 0)
@@ -168,7 +168,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
             else
             {
                 // 3.2 无关联：直接添加
-                model.AddItem(enterStockOrderItem.Id, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, enterStockOrderItem.SkuAttributes, enterStockOrderItem.OtherAttributes);
+                model.AddItem(enterStockOrderItem.Id, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, enterStockOrderItem.SpecAttributes, enterStockOrderItem.OtherAttributes);
             }
         }
 
@@ -213,7 +213,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
             }
 
             // 3.3 添加入库单明细
-            model.AddItem(relationType, purchaseOrder.Id, purchaseOrderItem.Id, purchaseOrder.Number, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, purchaseOrderItem.SkuAttributes, null);
+            model.AddItem(relationType, purchaseOrder.Id, purchaseOrderItem.Id, purchaseOrder.Number, sku.SpuId, sku.Id, item.WarehouseId, item.Qty, sku.PurchasePrice ?? spu.PurchasePrice, purchaseOrderItem.SpecAttributes, null);
         }
 
         model.Finish(userId, userName);
@@ -256,7 +256,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
             }
 
             // 2.2 添加入库单明细
-            model.AddItem(relationType, inventoryOrder.Id, item.Id, inventoryOrder.Number, item.SpuId, item.SkuId, item.WarehouseId, item.ProfitQty, sku.PurchasePrice ?? spu.PurchasePrice, item.SkuAttributes, null);
+            model.AddItem(relationType, inventoryOrder.Id, item.Id, inventoryOrder.Number, item.SpuId, item.SkuId, item.WarehouseId, item.ProfitQty, sku.PurchasePrice ?? spu.PurchasePrice, item.SpecAttributes, null);
         }
 
         model.Finish(userId, userName);

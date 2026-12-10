@@ -24,7 +24,7 @@ public sealed class StockConfiguration : IEntityTypeConfiguration<Stock>
         builder.Property(x => x.FreezeQty);
         builder.Property(x => x.UpperLimitQty);
         builder.Property(x => x.LowerLimitQty);
-        builder.Property(x => x.SkuAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_Stock_ProductType");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_Stock_SpuId");

@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
@@ -134,14 +133,14 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
                         sheet.Cell(1, 10).Value = "客人产品:";
                         sheet.Cell(1, 11).Value = Nvl(batch.CustomerSpuCode);
                         sheet.Cell(1, 13).Value = "扣账时间:";
-                        sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+                        sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
                         ExcelUtils.AutoSetBorder(sheet);
                     }
                 }
             }
 
             byte[] buffer = _excelWriter.Write(workbook);
-            string fileName = "出库批次明细列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+            string fileName = "出库批次明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
         catch (Exception exception) when (exception is not BusinessException)
@@ -173,14 +172,14 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
                 .Select(x => x.SpuCode)
                 .Where(x => !string.IsNullOrEmpty(x))
                 .Distinct());
-            double near = batch.SkuInfos.Where(x => (x.SkuAttributes?.Sph ?? 0) <= 0).Sum(x => PickQty(x, qtyType));
-            double presbyopia = batch.SkuInfos.Where(x => (x.SkuAttributes?.Sph ?? 0) > 0).Sum(x => PickQty(x, qtyType));
+            double near = batch.SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0).Sum(x => PickQty(x, qtyType));
+            double presbyopia = batch.SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) > 0).Sum(x => PickQty(x, qtyType));
 
             sheet.Cell(rowIndex, 1).Value = Nvl(batch.RelationCustomerOrderNumber);
             sheet.Cell(rowIndex, 2).Value = Nvl(batch.SalesSpuCode);
             sheet.Cell(rowIndex, 3).Value = Nvl(batch.CustomerSpuCode);
             sheet.Cell(rowIndex, 4).Value = warehouseProducts;
-            sheet.Cell(rowIndex, 5).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+            sheet.Cell(rowIndex, 5).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
             sheet.Cell(rowIndex, 6).Value = near;
             sheet.Cell(rowIndex, 7).Value = presbyopia;
             sheet.Cell(rowIndex, 8).Value = near + presbyopia;

@@ -51,7 +51,7 @@ public sealed class GetPageStocksQuery : PagedResultRequestDto, IQuery<PagedResu
     /// <summary>
     /// Sku属性过滤
     /// </summary>
-    public Dictionary<string, string?>? SkuAttributes { get; set; }
+    public Dictionary<string, string?>? SpecAttributes { get; set; }
 }
 
 /// <summary>

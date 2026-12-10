@@ -45,19 +45,19 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
         Employee? employee = await _employeeRepository.FindAsync(employeeId, cancellationToken);
         if (employee is null)
         {
-            throw new UserFriendlyException("外部散镜订单" + number + "员工不存在!");
+            throw new UserFriendlyException($"外部散镜订单{number}员工不存在!");
         }
 
         Department? outDepartment = await _departmentRepository.FindAsync(employee.DepartmentId, cancellationToken);
         if (outDepartment is null)
         {
-            throw new UserFriendlyException("外部散镜订单" + number + "员工部门不存在!");
+            throw new UserFriendlyException($"外部散镜订单{number}员工部门不存在!");
         }
 
         Department? inDepartment = await _departmentRepository.FindAsync(inDepartmentId, cancellationToken);
         if (inDepartment is null)
         {
-            throw new UserFriendlyException("外部散镜订单" + number + "当前用户关联的部门不存在!");
+            throw new UserFriendlyException($"外部散镜订单{number}当前用户关联的部门不存在!");
         }
 
         if (workStepId is not null && reason.IsNullOrWhiteSpace())
@@ -65,18 +65,18 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
             RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.FindAsync(workStepId.Value, cancellationToken);
             if (workStep is null)
             {
-                throw new UserFriendlyException("外部散镜订单" + number + "工序不存在!");
+                throw new UserFriendlyException($"外部散镜订单{number}工序不存在!");
             }
 
             ExternalRetailOrderTracking? exist = await _externalRetailOrderTrackingRepository.GetByNumberAndWorkStepIdAsync(number, workStepId.Value, cancellationToken);
             if (exist is not null)
             {
-                throw new UserFriendlyException("外部散镜订单" + number + "工序 " + workStep.Name + " 重复录入!");
+                throw new UserFriendlyException($"外部散镜订单{number}工序 {workStep.Name} 重复录入!");
             }
 
             if (workStep.DepartmentId != employee.DepartmentId)
             {
-                throw new UserFriendlyException("外部散镜订单" + number + "不允许跨部门录入工序!");
+                throw new UserFriendlyException($"外部散镜订单{number}不允许跨部门录入工序!");
             }
 
             List<ExternalRetailOrderTracking> trackings = await _externalRetailOrderTrackingRepository.GetListByNumberAsync(number, cancellationToken);
@@ -87,7 +87,7 @@ public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrac
                 bool aboveDone = trackings.Any(x => x.WorkStepId == above.Id);
                 if (!aboveDone)
                 {
-                    throw new UserFriendlyException("外部散镜订单" + number + "不允许跳过工序 " + above.Name + " 录入!");
+                    throw new UserFriendlyException($"外部散镜订单{number}不允许跳过工序 {above.Name} 录入!");
                 }
             }
 

@@ -53,7 +53,7 @@ public class EnterStockOrderItem : DeletionAuditedEntity
     /// <summary>
     /// Sku 属性值（可空）
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性值（可空）
@@ -100,7 +100,7 @@ public class EnterStockOrderItem : DeletionAuditedEntity
         WarehouseId = warehouseId;
         Qty = qty;
         Price = price;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         // 与 Java 保持一致：非关键属性不赋值
     }
 

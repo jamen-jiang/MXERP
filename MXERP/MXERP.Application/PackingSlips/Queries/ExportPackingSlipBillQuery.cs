@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -63,7 +62,7 @@ public sealed class ExportPackingSlipBillQueryHandler : IQueryHandler<ExportPack
             FileNamePrefix + "模板不存在!",
             FileNamePrefix + "模板加载失败: ");
 
-        string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 
         return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }

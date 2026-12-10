@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using MXERP.Common.Excel;
@@ -42,7 +41,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
     public async Task<FileDto> HandleAsync(ExportPackingSlipParcelContentQuery query, CancellationToken cancellationToken = default)
     {
         List<PackingSlipDto> list = await _packingSlipQueryService.GetListAsync(query, cancellationToken);
-        string shortDate = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+        string shortDate = DateTime.Now.ToString("yyMMdd");
 
         using MemoryStream buffer = new();
 
@@ -76,7 +75,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
 
                 // 一份 ParcelContent csv: 23 列, 第 5 列导出时间、第 17 列下单人、第 19 列门店代码、第 23 列二维码
                 ZipArchiveEntry csvEntry = archive.CreateEntry("ParcelContent_" + shortDate + ".csv", CompressionLevel.Optimal);
-                string exportTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                string exportTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 using StreamWriter csvWriter = new(csvEntry.Open(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
@@ -103,10 +102,10 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
         }
         catch (IOException exception)
         {
-            throw new UserFriendlyException("导出包裹内容失败:" + exception.Message);
+            throw new UserFriendlyException($"导出包裹内容失败:{exception.Message}");
         }
 
-        string fileName = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".zip";
+        string fileName = DateTime.Now.ToString(FileTimeFormat) + ".zip";
 
         return new FileDto(fileName, buffer.ToArray(), ExcelContentType.Zip);
     }
@@ -119,6 +118,6 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
         DateTime value = item.DeliveredOn;
         int dateCode = (value.Year % 100) * 10000 + value.Month * 100 + value.Day;
 
-        return dateCode.ToString(CultureInfo.InvariantCulture) + item.QrCode;
+        return dateCode.ToString() + item.QrCode;
     }
 }

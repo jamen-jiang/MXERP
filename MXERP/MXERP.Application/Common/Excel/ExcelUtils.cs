@@ -1,4 +1,3 @@
-using System.Globalization;
 using ClosedXML.Excel;
 
 namespace MXERP.Application.Common.Excel;
@@ -141,7 +140,7 @@ public static partial class ExcelUtils
 
         while (workbook.Worksheets.Any(x => string.Equals(x.Name, candidate, StringComparison.OrdinalIgnoreCase)))
         {
-            candidate = sanitized + " (" + suffix.ToString(CultureInfo.InvariantCulture) + ")";
+            candidate = sanitized + " (" + suffix.ToString() + ")";
             suffix++;
         }
 
@@ -230,20 +229,6 @@ public static partial class ExcelUtils
 
         AutoSetWidth(sheet);
         return sheet;
-    }
-
-    /// <summary>
-    /// 写文本单元格并居中
-    /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <param name="row">行号(1-based)</param>
-    /// <param name="column">列号(1-based)</param>
-    /// <param name="value">文本</param>
-    public static void SetTextCell(IXLWorksheet sheet, int row, int column, string value)
-    {
-        IXLCell cell = sheet.Cell(row, column);
-        cell.Value = value;
-        ApplyCenter(cell);
     }
 
     /// <summary>

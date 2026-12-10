@@ -259,12 +259,12 @@ public class LeaveStockBatch : OrderAggregateRoot
     {
         if (nameof(LeaveStockBatchStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("出库批次" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"出库批次{Number}当前状态不允许取消!");
         }
 
         if (LeaveStockQty > 0)
         {
-            throw new UserFriendlyException("出库批次" + Number + "已出库,不允许取消!");
+            throw new UserFriendlyException($"出库批次{Number}已出库,不允许取消!");
         }
 
         CancelerId = userId;
@@ -284,7 +284,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     {
         if (nameof(BusinessOrderTypeEnum.BulkOrder) != RelationType)
         {
-            throw new UserFriendlyException("出库批次" + Number + "业务单类型不是批量订单,不允许打印!");
+            throw new UserFriendlyException($"出库批次{Number}业务单类型不是批量订单,不允许打印!");
         }
 
         IsPrinted = true;
@@ -411,7 +411,7 @@ public class LeaveStockBatch : OrderAggregateRoot
     {
         if (nameof(LeaveStockBatchStatusEnum.Canceled) == Status)
         {
-            throw new UserFriendlyException("出库批次" + Number + "已取消,不允许录入!");
+            throw new UserFriendlyException($"出库批次{Number}已取消,不允许录入!");
         }
 
         _leaveStockBatchTrackings.Add(new LeaveStockBatchTracking(workStepId, employeeId, outDepartmentId, inDepartmentId));
@@ -520,10 +520,10 @@ public class LeaveStockBatch : OrderAggregateRoot
         {
             if (isAdd)
             {
-                throw new UserFriendlyException("开单数量不允许超出出库批次" + Number + "出库数量!");
+                throw new UserFriendlyException($"开单数量不允许超出出库批次{Number}出库数量!");
             }
 
-            throw new UserFriendlyException("减去开单数量不允许超出出库批次" + Number + "开单数量!");
+            throw new UserFriendlyException($"减去开单数量不允许超出出库批次{Number}开单数量!");
         }
 
         UpdateBillingQtyTotal();

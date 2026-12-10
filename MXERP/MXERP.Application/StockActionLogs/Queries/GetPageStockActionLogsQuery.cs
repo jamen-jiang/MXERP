@@ -54,7 +54,7 @@ public sealed class GetPageStockActionLogsQuery : PagedResultRequestDto, IQuery<
     /// <summary>
     /// Sku属性过滤(键值精确匹配)
     /// </summary>
-    public Dictionary<string, string?>? SkuAttributes { get; set; }
+    public Dictionary<string, string?>? SpecAttributes { get; set; }
 
     /// <summary>
     /// 完成人名称(模糊)

@@ -68,12 +68,12 @@ public sealed class SpecAttributesDto
     {
         if (Sph is not null)
         {
-            target["SPH"] = Sph;
+            target["Sph"] = Sph;
         }
 
         if (Cyl is not null)
         {
-            target["CYL"] = Cyl;
+            target["Cyl"] = Cyl;
         }
 
         if (EyeType is not null)

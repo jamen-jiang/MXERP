@@ -68,7 +68,7 @@ public sealed class ModifyBulkOrderDeliveryOnCommandHandler : ICommandHandler<Mo
     public async Task HandleAsync(ModifyBulkOrderDeliveryOnCommand command, CancellationToken cancellationToken = default)
     {
         BulkOrder model = await _bulkOrderRepository.FindAsync(command.Id, cancellationToken)
-            ?? throw new UserFriendlyException("批量订单:" + command.Id + "不存在!");
+            ?? throw new UserFriendlyException($"批量订单:{command.Id}不存在!");
 
         model.Modify(command.TransportWay, command.DeliveryOn);
         await _bulkOrderRepository.UpdateAsync(model, autoSave: true, cancellationToken);

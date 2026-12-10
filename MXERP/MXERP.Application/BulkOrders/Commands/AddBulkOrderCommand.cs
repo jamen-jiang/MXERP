@@ -1,7 +1,6 @@
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.SalesSpus;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -160,7 +159,7 @@ public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCom
         foreach (BulkOrderItemPayload itemPayload in command.BulkOrderItems)
         {
             SalesSpu salesSpu = await _salesSpuRepository.GetWithDetailsAsync(itemPayload.SalesSpuId, cancellationToken)
-                ?? throw new UserFriendlyException("销售产品" + itemPayload.SalesSpuId + "不存在!");
+                ?? throw new UserFriendlyException($"销售产品{itemPayload.SalesSpuId}不存在!");
 
             SalesSpuAssignItem assignItem = salesSpu.GetDefaultAssignItem();
 
@@ -208,7 +207,7 @@ public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCom
 
             if (!hasSize)
             {
-                throw new UserFriendlyException("销售产品" + salesSpu.Code + ":" + SkuAttributeUtils.ToText(skuInfo.SkuAttributes?.ToValueObject()) + " 镜大不存在!");
+                throw new UserFriendlyException($"销售产品{salesSpu.Code}:{skuInfo.SpecAttributes?.ToValueObject()?.ToSignature()} 镜大不存在!");
             }
         }
     }

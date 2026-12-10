@@ -99,7 +99,7 @@ public sealed class PurchaseOrderRegister : IRegister
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Unit, src => src.Unit == null ? null : src.Unit.Code)
-            .Map(dest => dest.SkuAttributes, src => src.Item.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.Item.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.Item.OtherAttributes);
     }
 }

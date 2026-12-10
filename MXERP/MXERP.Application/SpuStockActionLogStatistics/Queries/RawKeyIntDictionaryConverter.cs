@@ -7,8 +7,8 @@ namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
 /// 字典键保持原样的 JSON 转换器(int 值)
 /// </summary>
 /// <remarks>
-/// 全局 MVC 配置了 DictionaryKeyPolicy = CamelCase, 但 dynamics 的键是业务类型值(如 Purchase),
-/// 前端按原值取列, 所以这里绕过命名策略。
+/// dynamics 的键是业务类型值(如 Purchase), 前端按原值取列。
+/// 这里显式保持原样, 不依赖全局 DictionaryKeyPolicy 的取值。
 /// </remarks>
 public sealed class RawKeyIntDictionaryConverter : JsonConverter<Dictionary<string, int>>
 {

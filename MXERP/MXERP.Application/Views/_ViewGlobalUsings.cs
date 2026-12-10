@@ -12,7 +12,6 @@ global using MXERP.Domain.Common;
 global using MXERP.Domain.Common.Aggregates;
 global using MXERP.Domain.Common.Contracts;
 global using MXERP.Domain.Common.Enums;
-global using MXERP.Domain.Common.Utils;
 global using MXERP.Domain.Companies;
 global using MXERP.Domain.Currencies;
 global using MXERP.Domain.CustomerInvoiceTitleNumbers;

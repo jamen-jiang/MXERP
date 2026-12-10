@@ -106,7 +106,7 @@ public class InventoryOrder : OrderAggregateRoot
     {
         if (Status != nameof(InventoryOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("盘点单" + Number + "当前状态不允许修改!");
+            throw new UserFriendlyException($"盘点单{Number}当前状态不允许修改!");
         }
 
         Remark = remark;
@@ -122,7 +122,7 @@ public class InventoryOrder : OrderAggregateRoot
     {
         if (Status != nameof(InventoryOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("盘点单" + Number + "当前状态不允许审核!");
+            throw new UserFriendlyException($"盘点单{Number}当前状态不允许审核!");
         }
 
         FinisherId = userId;
@@ -143,7 +143,7 @@ public class InventoryOrder : OrderAggregateRoot
     {
         if (Status != nameof(InventoryOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("盘点单" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"盘点单{Number}当前状态不允许取消!");
         }
 
         CancelerId = userId;
@@ -173,7 +173,7 @@ public class InventoryOrder : OrderAggregateRoot
     {
         if (IsExistItem(skuId, warehouseId))
         {
-            throw new UserFriendlyException("产品Sku " + skuId + "仓库 " + warehouseId + "已存在!");
+            throw new UserFriendlyException($"产品Sku {skuId}仓库 {warehouseId}已存在!");
         }
 
         _inventoryOrderItems.Add(new InventoryOrderItem(spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes));
@@ -190,7 +190,7 @@ public class InventoryOrder : OrderAggregateRoot
         InventoryOrderItem? item = _inventoryOrderItems.FirstOrDefault(x => x.Id == itemId);
         if (item is null)
         {
-            throw new UserFriendlyException("盘点单" + Number + "盘点单项不存在!");
+            throw new UserFriendlyException($"盘点单{Number}盘点单项不存在!");
         }
 
         item.Modify(qty);

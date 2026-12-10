@@ -2,7 +2,6 @@ using MXERP.Application.Stocks.Services;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
@@ -86,7 +85,7 @@ public sealed class StockEventHandler :
         Spu? spu = await _spuRepository.FindAsync(@event.SpuId, cancellationToken);
         if (spu != null)
         {
-            throw new UserFriendlyException("产品:" + spu.Code + " Sku:" + SkuAttributeUtils.ToText(@event.SpecAttributes) + "库存已存在,不允许删除!");
+            throw new UserFriendlyException($"产品:{spu.Code} Sku:{@event.SpecAttributes?.ToSignature()}库存已存在,不允许删除!");
         }
     }
 
@@ -217,7 +216,7 @@ public sealed class StockEventHandler :
         LeaveStockOrder? order = await _leaveStockOrderRepository.GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
-            throw new UserFriendlyException("出库单" + orderId + "不存在!");
+            throw new UserFriendlyException($"出库单{orderId}不存在!");
         }
 
         foreach (LeaveStockOrderItem item in order.LeaveStockOrderItems)
@@ -237,7 +236,7 @@ public sealed class StockEventHandler :
         EnterStockOrder? order = await _enterStockOrderRepository.GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
-            throw new UserFriendlyException("入库单" + orderId + "不存在!");
+            throw new UserFriendlyException($"入库单{orderId}不存在!");
         }
 
         foreach (EnterStockOrderItem item in order.EnterStockOrderItems)

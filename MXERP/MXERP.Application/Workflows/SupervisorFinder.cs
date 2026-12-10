@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -161,7 +160,7 @@ public sealed class SupervisorFinder : ISupervisorFinder
 
         foreach (string part in level.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (long.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
+            if (long.TryParse(part, out long id))
             {
                 departmentIds.Add(id);
             }
@@ -186,7 +185,7 @@ public sealed class SupervisorFinder : ISupervisorFinder
 
         return level
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(part => long.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id) ? id : 0L)
+            .Select(part => long.TryParse(part, out long id) ? id : 0L)
             .Where(id => id > 0)
             .ToList();
     }

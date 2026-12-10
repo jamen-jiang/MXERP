@@ -54,7 +54,7 @@ public sealed class RemoveBulkOrderItemCommandHandler : ICommandHandler<RemoveBu
     public async Task HandleAsync(RemoveBulkOrderItemCommand command, CancellationToken cancellationToken)
     {
         BulkOrderItem model = await _bulkOrderItemRepository.FindAsync(command.Id, cancellationToken)
-            ?? throw new UserFriendlyException("批量订单项" + command.Id + "不存在!");
+            ?? throw new UserFriendlyException($"批量订单项{command.Id}不存在!");
 
         model.Delete();
         await _bulkOrderItemRepository.UpdateAsync(model, autoSave: true, cancellationToken);

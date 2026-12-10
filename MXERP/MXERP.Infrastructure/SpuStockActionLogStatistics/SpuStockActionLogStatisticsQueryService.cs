@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.SpuStockActionLogStatistics.Queries;
@@ -218,7 +217,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             List<SkuInfoDto> warehouseStocks = [.. group];
             string? warehouseName = warehouseStocks[0].WarehouseName;
             string sheetName = string.IsNullOrEmpty(warehouseName)
-                ? "仓库" + warehouseId.ToString(CultureInfo.InvariantCulture)
+                ? "仓库" + warehouseId.ToString()
                 : warehouseName;
 
             List<Dictionary<string, object?>> rows = isEndProduct
@@ -494,7 +493,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 WarehouseCode = wh == null ? null : wh.Code,
                 WarehouseName = wh == null ? null : wh.Name,
                 Qty = a.Qty,
-                SkuAttributes = a.SkuAttributes,
+                SpecAttributes = a.SpecAttributes,
                 StockActionOrderType = a.StockActionOrderType,
                 BusinessType = a.BusinessType,
                 CompanyCode = co == null ? null : co.Code,
@@ -527,7 +526,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 x.SpuName,
                 x.WarehouseCode,
                 x.WarehouseName,
-                Attributes = AttributesKey(x.SkuAttributes),
+                Attributes = AttributesKey(x.SpecAttributes),
             })
             .Select(g => new SkuInfoDto
             {
@@ -538,7 +537,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 SpuName = g.Key.SpuName,
                 WarehouseCode = g.Key.WarehouseCode,
                 WarehouseName = g.Key.WarehouseName,
-                SkuAttributes = SpecAttributesDto.From(g.First().SkuAttributes),
+                SpecAttributes = SpecAttributesDto.From(g.First().SpecAttributes),
                 Qty = g.Sum(x => x.Qty ?? 0d),
             })];
     }
@@ -662,7 +661,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<SkuInfoDto> result = [];
         foreach (var row in rows)
         {
-            string uniqueKey = row.SpuId.ToString(CultureInfo.InvariantCulture) + "|" + row.WarehouseId.ToString(CultureInfo.InvariantCulture);
+            string uniqueKey = row.SpuId.ToString() + "|" + row.WarehouseId.ToString();
             if (uniqueSet is not null && !uniqueSet.Contains(uniqueKey))
             {
                 continue;
@@ -682,7 +681,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 WarehouseId = row.WarehouseId,
                 WarehouseCode = row.WarehouseCode,
                 WarehouseName = row.WarehouseName,
-                SkuAttributes = SpecAttributesDto.From(attributes.GetValueOrDefault(row.SkuId)),
+                SpecAttributes = SpecAttributesDto.From(attributes.GetValueOrDefault(row.SkuId)),
                 Qty = row.Qty,
             });
         }
@@ -825,8 +824,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             row["供应商代码"] = stock.SupplierCode ?? string.Empty;
             row["产品代码"] = stock.SpuCode ?? string.Empty;
             row["产品名称"] = stock.SpuName ?? string.Empty;
-            row["SPH"] = stock.SkuAttributes?.Sph?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-            row["CYL"] = stock.SkuAttributes?.Cyl?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+            row["SPH"] = stock.SpecAttributes?.Sph?.ToString() ?? string.Empty;
+            row["CYL"] = stock.SpecAttributes?.Cyl?.ToString() ?? string.Empty;
             row["期初库存"] = (int)openingMap.GetValueOrDefault(skuKey, 0d);
             row["期末库存"] = (int)endingMap.GetValueOrDefault(skuKey, 0d);
 
@@ -873,9 +872,9 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 x.SpuId,
                 x.SpuCode ?? string.Empty,
                 x.SpuName ?? string.Empty,
-                x.SkuAttributes?.Diameter ?? 0,
-                x.SkuAttributes?.Base ?? 0,
-                x.SkuAttributes?.Add ?? 0))
+                x.SpecAttributes?.Diameter ?? 0,
+                x.SpecAttributes?.Base ?? 0,
+                x.SpecAttributes?.Add ?? 0))
             .Distinct()
             .OrderBy(x => x.SpuCode, StringComparer.Ordinal)
             .ThenBy(x => x.Base)
@@ -900,10 +899,10 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 // 找该 (SpuId, Diameter, Base, Add, EyeType) 对应的 SKU
                 long? skuId = warehouseStocks
                     .Where(x => Nullable.Equals(x.SpuId, key.SpuId)
-                        && string.Equals(x.SkuAttributes?.EyeType, eyeType, StringComparison.Ordinal)
-                        && (x.SkuAttributes?.Diameter ?? 0) == key.Diameter
-                        && (x.SkuAttributes?.Base ?? 0) == key.Base
-                        && (x.SkuAttributes?.Add ?? 0) == key.Add)
+                        && string.Equals(x.SpecAttributes?.EyeType, eyeType, StringComparison.Ordinal)
+                        && (x.SpecAttributes?.Diameter ?? 0) == key.Diameter
+                        && (x.SpecAttributes?.Base ?? 0) == key.Base
+                        && (x.SpecAttributes?.Add ?? 0) == key.Add)
                     .Select(x => x.SkuId)
                     .FirstOrDefault();
 
@@ -1055,7 +1054,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// </summary>
     private static string Format(long? value)
     {
-        return value is null ? "null" : value.Value.ToString(CultureInfo.InvariantCulture);
+        return value is null ? "null" : value.Value.ToString();
     }
 
     /// <summary>
@@ -1068,9 +1067,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             return string.Empty;
         }
 
-        SortedDictionary<string, object?> dictionary = new(StringComparer.Ordinal);
-        attributes.AppendTo(dictionary);
-        return string.Join(",", dictionary.Select(x => x.Key + "=" + (x.Value?.ToString() ?? string.Empty)));
+        return attributes.ToSignature();
     }
 
     // ==================== 内部类型 ====================
@@ -1171,7 +1168,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         /// <summary>
         /// Sku属性
         /// </summary>
-        public SpecAttributeVO? SkuAttributes { get; set; }
+        public SpecAttributeVO? SpecAttributes { get; set; }
 
         /// <summary>
         /// 出入库类型

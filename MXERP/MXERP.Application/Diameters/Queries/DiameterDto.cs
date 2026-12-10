@@ -88,7 +88,7 @@ public sealed class DiameterDto : AuditedEntityDto
             text = "FF" + text;
         }
 
-        return int.TryParse(text, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int argb) ? argb : 0;
+        return int.TryParse(text, NumberStyles.HexNumber, null, out int argb) ? argb : 0;
     }
 
     /// <summary>

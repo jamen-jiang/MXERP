@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Responses;
@@ -102,19 +101,19 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
                     sheet.Cell(1, 11).Value = "客人镜种:";
                     sheet.Cell(1, 12).Value = item.CustomerSpuCode ?? string.Empty;
                     sheet.Cell(1, 14).Value = "来单时间:";
-                    sheet.Cell(1, 15).Value = item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                    sheet.Cell(1, 15).Value = item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss");
                     ExcelUtils.AutoSetWidth(sheet);
                     ExcelUtils.AutoSetBorder(sheet);
                 }
             }
 
             byte[] buffer = _excelWriter.Write(workbook);
-            string fileName = "批量订单项明细列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+            string fileName = "批量订单项明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
             return new FileDto(fileName, buffer);
         }
         catch (Exception exception) when (exception is not BusinessException and not OperationCanceledException)
         {
-            throw new UserFriendlyException("导出批量订单项明细失败: " + exception.Message);
+            throw new UserFriendlyException($"导出批量订单项明细失败: {exception.Message}");
         }
     }
 
@@ -143,7 +142,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
             sheet.Cell(rowIndex, 3).Value = item.CompanyCode ?? string.Empty;
             sheet.Cell(rowIndex, 4).Value = item.SalesSpuCode ?? string.Empty;
             sheet.Cell(rowIndex, 5).Value = item.CustomerSpuCode ?? string.Empty;
-            sheet.Cell(rowIndex, 6).Value = item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+            sheet.Cell(rowIndex, 6).Value = item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss");
 
             double near = item.SkuInfos.Where(x => ToInt(GetSph(x)) <= 0).Sum(x => x.Qty);
             double presbyopia = item.SkuInfos.Where(x => ToInt(GetSph(x)) > 0).Sum(x => x.Qty);
@@ -166,7 +165,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// <returns>SPH 原始值(可空)</returns>
     private static object? GetSph(SkuInfoDto skuInfo)
     {
-        return skuInfo.SkuAttributes?.Sph;
+        return skuInfo.SpecAttributes?.Sph;
     }
 
     /// <summary>
@@ -187,7 +186,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
             long longValue => (int)longValue,
             double doubleValue => (int)doubleValue,
             decimal decimalValue => (int)decimalValue,
-            _ => int.TryParse(value.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out int parsed) ? parsed : 0,
+            _ => int.TryParse(value.ToString(), out int parsed) ? parsed : 0,
         };
     }
 }

@@ -53,7 +53,7 @@ public sealed class LeaveStockOrderRegister : IRegister
             .Map(dest => dest.WarehouseId, src => src.LeaveStockOrderItem.WarehouseId)
             .Map(dest => dest.Qty, src => src.LeaveStockOrderItem.Qty)
             .Map(dest => dest.Price, src => src.LeaveStockOrderItem.Price)
-            .Map(dest => dest.SkuAttributes, src => src.LeaveStockOrderItem.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.LeaveStockOrderItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.LeaveStockOrderItem.OtherAttributes)
             .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
             .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)

@@ -62,7 +62,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
                 message = message + "客户PO号" + customerPONumber;
             }
 
-            throw new UserFriendlyException(message + "已存在!");
+            throw new UserFriendlyException($"{message}已存在!");
         }
 
         await ValidateAsync(productType, companyId, customerPONumber, null, cancellationToken);
@@ -103,7 +103,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
                 message = message + "客户PO号" + customerPONumber;
             }
 
-            throw new UserFriendlyException(message + "已存在!");
+            throw new UserFriendlyException($"{message}已存在!");
         }
 
         await ValidateAsync(bulkOrder.ProductType, bulkOrder.CompanyId, customerPONumber, bulkOrder.Id, cancellationToken);
@@ -145,7 +145,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
         Company? company = await _companyRepository.FindAsync(companyId, cancellationToken);
         if (company is null)
         {
-            throw new UserFriendlyException("公司" + companyId + "不存在!");
+            throw new UserFriendlyException($"公司{companyId}不存在!");
         }
 
         if (!string.Equals(company.Code, "SMD", StringComparison.OrdinalIgnoreCase))
@@ -161,7 +161,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
         bool isExist = await _bulkOrderRepository.IsExistByCustomerPONumberAndProductTypeExcludeIdAsync(customerPONumber, productType, id, cancellationToken);
         if (isExist)
         {
-            throw new UserFriendlyException("客户PO号" + customerPONumber + "已存在!");
+            throw new UserFriendlyException($"客户PO号{customerPONumber}已存在!");
         }
     }
 }

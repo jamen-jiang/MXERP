@@ -1,5 +1,4 @@
 using System.Data;
-using System.Globalization;
 using System.IO.Compression;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Excel;
@@ -96,7 +95,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
 
                     byte[] content = DataTableExcelExporter.WriteMicrosoftExcel(table);
                     ZipArchiveEntry entry = archive.CreateEntry(
-                        item.Number + "-" + item.Qty.ToString(CultureInfo.InvariantCulture) + ".xls",
+                        item.Number + "-" + item.Qty.ToString() + ".xls",
                         CompressionLevel.Optimal);
 
                     using Stream entryStream = entry.Open();
@@ -106,10 +105,10 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
         }
         catch (IOException exception)
         {
-            throw new UserFriendlyException("生成 zip 失败: " + exception.Message);
+            throw new UserFriendlyException($"生成 zip 失败: {exception.Message}");
         }
 
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
 
         return new FileDto("转换散镜订单格式列表" + stamp + ".zip", zipStream.ToArray(), "application/zip");
     }
@@ -122,7 +121,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
     private static List<CfyjjdkResponse> BuildCfyjjdkList(BulkOrderDto model)
     {
         var rows = new List<CfyjjdkResponse>();
-        string outGood = DateTime.Now.AddDays(3).Day.ToString(CultureInfo.InvariantCulture);
+        string outGood = DateTime.Now.AddDays(3).Day.ToString();
 
         foreach (BulkOrderItemDto bulkOrderItem in model.BulkOrderItems)
         {
@@ -136,8 +135,8 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                 }
 
                 var count = (int)Math.Ceiling(qty / 2.0);
-                int sph = skuInfo.SkuAttributes?.Sph ?? 0;
-                int cyl = skuInfo.SkuAttributes?.Cyl ?? 0;
+                int sph = skuInfo.SpecAttributes?.Sph ?? 0;
+                int cyl = skuInfo.SpecAttributes?.Cyl ?? 0;
                 int size = GetInt(skuInfo.OtherAttributes, "Size");
 
                 for (var index = 0; index < count; index++)
@@ -190,7 +189,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
     private static List<PoiResponse> BuildPoiList(BulkOrderDto model)
     {
         var rows = new List<PoiResponse>();
-        string outGood = DateTime.Now.AddDays(3).Day.ToString(CultureInfo.InvariantCulture);
+        string outGood = DateTime.Now.AddDays(3).Day.ToString();
 
         foreach (BulkOrderItemDto bulkOrderItem in model.BulkOrderItems)
         {
@@ -204,8 +203,8 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                 }
 
                 var count = (int)Math.Ceiling(qty / 2.0);
-                int sph = skuInfo.SkuAttributes?.Sph ?? 0;
-                int cyl = skuInfo.SkuAttributes?.Cyl ?? 0;
+                int sph = skuInfo.SpecAttributes?.Sph ?? 0;
+                int cyl = skuInfo.SpecAttributes?.Cyl ?? 0;
                 int size = GetInt(skuInfo.OtherAttributes, "Size");
 
                 for (var index = 0; index < count; index++)
@@ -269,7 +268,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
             return intValue;
         }
 
-        return int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Any, CultureInfo.InvariantCulture, out int parsed)
+        return int.TryParse(Convert.ToString(value), out int parsed)
             ? parsed
             : 0;
     }

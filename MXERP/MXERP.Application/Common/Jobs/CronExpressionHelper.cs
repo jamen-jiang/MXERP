@@ -1,7 +1,6 @@
 using Snow.Exceptions;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 namespace MXERP.Application.Common.Jobs;
@@ -114,7 +113,7 @@ public static class CronExpressionHelper
             int slash = body.IndexOf('/');
             if (slash >= 0)
             {
-                if (!int.TryParse(body[(slash + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out step) || step <= 0)
+                if (!int.TryParse(body[(slash + 1)..], out step) || step <= 0)
                 {
                     throw new FormatException("步长无效");
                 }
@@ -167,7 +166,7 @@ public static class CronExpressionHelper
             return named;
         }
 
-        if (!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+        if (!int.TryParse(token, out int value))
         {
             throw new FormatException("取值无效");
         }

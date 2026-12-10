@@ -1,4 +1,3 @@
-using System.Globalization;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
@@ -453,7 +452,7 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         foreach (PurchaseRequisitionOrderDto dto in list)
         {
             string numberCode = numberCodes.TryGetValue(dto.DepartmentId, out string? code) ? code : string.Empty;
-            string datePart = dto.CreationTime.ToString("yyMM", CultureInfo.InvariantCulture);
+            string datePart = dto.CreationTime.ToString("yyMM");
 
             int sequence = 1;
             if (groups.TryGetValue((dto.DepartmentId, dto.CreationTime.Year, dto.CreationTime.Month), out List<PurchaseRequisitionOrderSequenceRow>? group))
@@ -462,7 +461,7 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
                 sequence = index < 0 ? group.Count + 1 : index + 1;
             }
 
-            string sequencePart = sequence.ToString(CultureInfo.InvariantCulture).PadLeft(3, '0');
+            string sequencePart = sequence.ToString().PadLeft(3, '0');
             if (sequencePart.Length > 3)
             {
                 sequencePart = sequencePart[^3..];

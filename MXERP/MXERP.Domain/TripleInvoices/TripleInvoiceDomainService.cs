@@ -57,11 +57,11 @@ public class TripleInvoiceDomainService : ITripleInvoiceDomainService
         }
         if (store.Number.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("门店" + store.Code + "编号为空!");
+            throw new UserFriendlyException($"门店{store.Code}编号为空!");
         }
         if (store.InvoiceTitle.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("门店" + store.Code + "发票抬头为空!");
+            throw new UserFriendlyException($"门店{store.Code}发票抬头为空!");
         }
 
         RetailOrderItem? itemR = retailOrder.RetailOrderItems.FirstOrDefault(x => nameof(EyeTypeEnum.R) == x.EyeType);

@@ -25,7 +25,7 @@ public sealed class BulkOrderItemSalesSkuConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.DeductQty);
         builder.Property(x => x.CustomizedQty);
         builder.Property(x => x.LeaveStockQty);
-        builder.Property(x => x.SkuAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SkuAttributes").IsRequired(false);
+        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").IsRequired(false);
         builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
 
         builder.HasIndex(x => x.BulkOrderItemId).HasDatabaseName("IX_BulkOrderItemRange_BulkOrderItemId");

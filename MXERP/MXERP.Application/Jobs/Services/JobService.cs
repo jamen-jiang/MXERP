@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Extensions.Options;
 using MXERP.Application.Common.Integration.HkoTracking;
 using MXERP.Application.Common.Templates;
@@ -132,7 +131,7 @@ public sealed class JobService
         FileDto result = await _queryBus.QueryAsync<FileDto>(query);
 
         EmailSendItemOptions config = _emailSendOptions.Value.EndProductStockActionLogStatisticsEmailConfig;
-        string title = config.Title + yesterday.ToString(DateFormat, CultureInfo.InvariantCulture);
+        string title = config.Title + yesterday.ToString(DateFormat);
         string content = RenderContent(config.Content, yesterday);
 
         await SendEmailAsync(config, title, content, title + ExcelExtension, result.Buffer);
@@ -157,7 +156,7 @@ public sealed class JobService
         FileDto result = await _queryBus.QueryAsync<FileDto>(query);
 
         EmailSendItemOptions config = _emailSendOptions.Value.SemiProductStockActionLogStatisticsEmailConfig;
-        string title = config.Title + yesterday.ToString(DateFormat, CultureInfo.InvariantCulture);
+        string title = config.Title + yesterday.ToString(DateFormat);
         string content = RenderContent(config.Content, yesterday);
 
         await SendEmailAsync(config, title, content, title + ExcelExtension, result.Buffer);
@@ -285,7 +284,7 @@ public sealed class JobService
             SequenceNumber = number,
             FromZone = Mx,
             HkSequenceNumber = order.HkNumber,
-            DeliveryDate = order.OutGood.ToString(CultureInfo.InvariantCulture),
+            DeliveryDate = order.OutGood.ToString(),
             TimeOut = order.OutGoodTime,
             OrderNumber = order.CustomerOrderNumber,
         };
@@ -361,9 +360,9 @@ public sealed class JobService
             Id = tracking.Id,
             RetailOrderId = tracking.RetailOrderId ?? 0,
             FullSequenceNumber = MxmePrefix
-                + DateTime.Now.ToString(DateFormat, CultureInfo.InvariantCulture)
+                + DateTime.Now.ToString(DateFormat)
                 + "-"
-                + tracking.Id.ToString(CultureInfo.InvariantCulture).PadLeft(11, '0'),
+                + tracking.Id.ToString().PadLeft(11, '0'),
             Organization = Mx,
             Zone = Mx,
             ProcessCode = Mx,
@@ -453,7 +452,7 @@ public sealed class JobService
     {
         Dictionary<string, object?> variables = new()
         {
-            ["currentDate"] = date.ToString(TemplateDateFormat, CultureInfo.InvariantCulture),
+            ["currentDate"] = date.ToString(TemplateDateFormat),
         };
 
         return _templateRenderer.Render(template, variables);
@@ -475,6 +474,6 @@ public sealed class JobService
 
     private static string FormatDouble(double? value)
     {
-        return value.HasValue ? value.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        return value.HasValue ? value.Value.ToString() : string.Empty;
     }
 }

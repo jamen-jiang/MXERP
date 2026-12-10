@@ -220,7 +220,7 @@ public sealed class LeaveWarehouseOrderItemQueryDto : AuditedEntityDto
     /// <summary>
     /// 对账单号(计算属性: 公司代码 + "-" + 创建时间 yyMM)
     /// </summary>
-    public string StatementNumber => (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM", System.Globalization.CultureInfo.InvariantCulture);
+    public string StatementNumber => (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 开票金额(计算属性: 出仓数量 * 单价)

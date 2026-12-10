@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using Snow.Messaging;
@@ -45,8 +44,8 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
             .GroupBy(x =>
             {
                 int dateCode = BuildDateCode(x.DeliveredOn);
-                return x.QrCode + "|" + dateCode.ToString(CultureInfo.InvariantCulture) + "|"
-                    + x.StoreId.ToString(CultureInfo.InvariantCulture) + "|" + x.StoreCode + "|" + x.StoreName + "|" + (x.StoreAreaCode ?? string.Empty);
+                return x.QrCode + "|" + dateCode.ToString() + "|"
+                    + x.StoreId.ToString() + "|" + x.StoreCode + "|" + x.StoreName + "|" + (x.StoreAreaCode ?? string.Empty);
             })
             .Select(group =>
             {
@@ -55,7 +54,7 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
 
                 return new As501BoxBill
                 {
-                    QrCode = dateCode.ToString(CultureInfo.InvariantCulture) + first.QrCode,
+                    QrCode = dateCode.ToString() + first.QrCode,
                     StoreId = first.StoreId,
                     StoreCode = first.StoreCode,
                     StoreName = first.StoreName,
@@ -75,7 +74,7 @@ public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportP
             FileNamePrefix + "模板不存在!",
             FileNamePrefix + "模板加载失败: ");
 
-        string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 
         return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }

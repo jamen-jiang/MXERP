@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.SalesSpus.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -36,7 +35,7 @@ public sealed class ExportSalesSpuPriceImportTemplateQueryHandler : IQueryHandle
     public Task<FileDto> HandleAsync(ExportSalesSpuPriceImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
         byte[] buffer = _excelWriter.Write<SalesSpuPriceImportFormat>();
-        string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString(FileTimeFormat);
         return Task.FromResult(new FileDto($"销售产品价格导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx));
     }
 }

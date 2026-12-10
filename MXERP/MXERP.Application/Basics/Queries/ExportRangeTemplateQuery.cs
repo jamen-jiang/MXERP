@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using Snow.Excel;
@@ -86,7 +85,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
             ? await GetSemiProductTemplateAsync(query.SalesSpuId, query.SpuId, cancellationToken)
             : await GetEndProductTemplateAsync(query.SalesSpuId, query.SpuId, cancellationToken);
 
-        string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+        string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
         return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
     }
@@ -127,7 +126,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException($"Excel 生成失败: {exception.Message}");
         }
     }
 

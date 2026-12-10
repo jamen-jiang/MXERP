@@ -40,7 +40,7 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// <summary>
     /// Sku关键属性值(可空)
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -65,13 +65,13 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     {
         SalesSpuId = salesSpuId;
         SalesSkuId = salesSkuId;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
         Qty = qty;
     }
 
     /// <summary>
-    /// 修改(不允许改 SkuAttributes, 改动等于换 SKU)
+    /// 修改(不允许改 SpecAttributes, 改动等于换 SKU)
     /// </summary>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>

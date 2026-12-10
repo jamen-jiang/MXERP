@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using MXERP.Application.Common.Integration.Jpdb;
@@ -133,7 +132,7 @@ public sealed class RetailOrderService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("文件读取失败: " + fileName);
+            throw new UserFriendlyException($"文件读取失败: {fileName}");
         }
 
         if (rows.Count == 0)
@@ -582,7 +581,7 @@ public sealed class RetailOrderService
         Store? store = await _storeRepository.GetByCodeAsync(storeCode, cancellationToken);
         if (store is null)
         {
-            throw new UserFriendlyException("门店" + storeCode + "不存在!");
+            throw new UserFriendlyException($"门店{storeCode}不存在!");
         }
 
         return store;
@@ -612,7 +611,7 @@ public sealed class RetailOrderService
         SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(EndProduct, companyId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuCode + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");
         }
 
         long spuId;
@@ -641,7 +640,7 @@ public sealed class RetailOrderService
             CustomerSpu? customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(EndProduct, customerSpuCode, cancellationToken);
             if (customerSpu is null)
             {
-                throw new UserFriendlyException("客人产品" + customerSpuCode + "不存在!");
+                throw new UserFriendlyException($"客人产品{customerSpuCode}不存在!");
             }
 
             customerSpuId = customerSpu.Id;
@@ -903,7 +902,7 @@ public sealed class RetailOrderService
             return null;
         }
 
-        return int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : null;
+        return int.TryParse(value.Trim(), out int result) ? result : null;
     }
 
     /// <summary>
@@ -918,7 +917,7 @@ public sealed class RetailOrderService
             return null;
         }
 
-        return double.TryParse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double result) ? result : null;
+        return double.TryParse(value.Trim(), out double result) ? result : null;
     }
 
     /// <summary>
@@ -973,8 +972,8 @@ public sealed class RetailOrderService
         string text = value switch
         {
             string str => str,
-            DateTime dateTime => dateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            DateTime dateTime => dateTime.ToString("yyyy-MM-dd HH:mm:ss"),
+            IFormattable formattable => formattable.ToString() ?? string.Empty,
             _ => value.ToString() ?? string.Empty,
         };
 

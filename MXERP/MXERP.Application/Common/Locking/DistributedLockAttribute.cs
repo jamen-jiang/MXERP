@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Reflection;
 using Snow.DynamicProxy;
 using Snow.Exceptions;
@@ -71,7 +70,7 @@ public sealed class DistributedLockAttribute : System.Attribute
         {
             object value = ResolveValue(invocation, arguments, Keys[index]);
 
-            parts[index] = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+            parts[index] = Convert.ToString(value) ?? string.Empty;
         }
 
         string key = string.Join(Separator, parts);

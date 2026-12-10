@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Skus.Services;
@@ -56,7 +55,7 @@ public sealed class ExportSkuImportTemplateQueryHandler : IQueryHandler<ExportSk
             AttributeScopeEnum.Sku,
             cancellationToken);
         byte[] buffer = _excelWriter.Write<SkuImportFormat>(attributes.ToExcelColumns());
-        string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString(FileTimeFormat);
         return new FileDto($"Sku导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
     }
 }

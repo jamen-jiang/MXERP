@@ -38,7 +38,7 @@ public class SkuDomainService : ISkuDomainService
         Spu? spu = await _spuRepository.FindAsync(spuId, cancellationToken);
         if (spu == null)
         {
-            throw new UserFriendlyException("产品" + spuId + "不存在!");
+            throw new UserFriendlyException($"产品{spuId}不存在!");
         }
 
         string signature = Sku.CalculateSignature(spu.Code, specAttributes);
@@ -74,7 +74,7 @@ public class SkuDomainService : ISkuDomainService
         Spu? spu = await _spuRepository.FindAsync(spuId, cancellationToken);
         if (spu == null)
         {
-            throw new UserFriendlyException("产品" + spuId + "不存在!");
+            throw new UserFriendlyException($"产品{spuId}不存在!");
         }
 
         List<Sku> existing = await _skuRepository.GetListBySpuIdAsync(spu.Id, cancellationToken);
@@ -112,12 +112,12 @@ public class SkuDomainService : ISkuDomainService
         Spu? spu = await _spuRepository.FindAsync(spuId, cancellationToken);
         if (spu == null)
         {
-            throw new UserFriendlyException("产品" + spuId + "不存在!");
+            throw new UserFriendlyException($"产品{spuId}不存在!");
         }
 
         if (!opc.IsNullOrWhiteSpace() && await _skuRepository.IsExistBySpuIdAndOpcExcludeIdAsync(spuId, opc, null, cancellationToken))
         {
-            throw new UserFriendlyException("OPC:" + opc + "已存在!");
+            throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
         Sku model = new Sku(productType, spuId, spu.Code, opc, purchasePrice, currencyId, unitId, taxRateId, moq, specAttributes, otherAttributes);
@@ -146,7 +146,7 @@ public class SkuDomainService : ISkuDomainService
     {
         if (!opc.IsNullOrWhiteSpace() && await _skuRepository.IsExistBySpuIdAndOpcExcludeIdAsync(model.SpuId, opc, model.Id, cancellationToken))
         {
-            throw new UserFriendlyException("OPC:" + opc + "已存在!");
+            throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
         model.Modify(opc, purchasePrice, currencyId, unitId, taxRateId, moq, otherAttributes);
@@ -280,7 +280,7 @@ public class SkuDomainService : ISkuDomainService
         object? value = spu.Attributes == null ? null : spu.Attributes.TryGetValue(key, out object? v) ? v : null;
         if (value == null)
         {
-            throw new UserFriendlyException("产品属性[" + key + "]不存在!");
+            throw new UserFriendlyException($"产品属性[{key}]不存在!");
         }
 
         return int.Parse(value.ToString()!);

@@ -2,7 +2,6 @@ using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Employees;
 using MXERP.Domain.LeaveStockPlans;
@@ -69,18 +68,18 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.GetByNumberAsync(number, cancellationToken);
         if (leaveStockBatch is null)
         {
-            throw new UserFriendlyException("出库批次" + number + "不存在!");
+            throw new UserFriendlyException($"出库批次{number}不存在!");
         }
 
         if (leaveStockBatch.LeaveStockBatchWorkSteps.Count == 0)
         {
-            throw new UserFriendlyException("出库批次" + number + "还未配置工序列表!");
+            throw new UserFriendlyException($"出库批次{number}还未配置工序列表!");
         }
 
         Employee? employee = await _employeeRepository.FindAsync(employeeId, cancellationToken);
         if (employee is null)
         {
-            throw new UserFriendlyException("出库批次" + number + "员工不存在!");
+            throw new UserFriendlyException($"出库批次{number}员工不存在!");
         }
 
         if (workStepId is not null && reason.IsNullOrWhiteSpace())
@@ -90,18 +89,18 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             WorkStep? workStep = workSteps.FirstOrDefault(x => x.Id == workStepId.Value);
             if (workStep is null)
             {
-                throw new UserFriendlyException("出库批次" + number + "工序不存在!");
+                throw new UserFriendlyException($"出库批次{number}工序不存在!");
             }
 
             LeaveStockBatchTracking? leaveStockBatchTracking = leaveStockBatch.LeaveStockBatchTrackings.FirstOrDefault(x => x.WorkStepId == workStepId.Value);
             if (leaveStockBatchTracking is not null)
             {
-                throw new UserFriendlyException("出库批次" + number + "工序 " + workStep.Name + " 重复录入!");
+                throw new UserFriendlyException($"出库批次{number}工序 {workStep.Name} 重复录入!");
             }
 
             if (workStep.DepartmentId != employee.DepartmentId)
             {
-                throw new UserFriendlyException("出库批次" + number + "不允许跨部门录入工序!");
+                throw new UserFriendlyException($"出库批次{number}不允许跨部门录入工序!");
             }
 
             List<WorkStep> aboveWorkSteps = workSteps.Where(x => x.Sequence < workStep.Sequence).OrderBy(x => x.Sequence).ToList();
@@ -110,7 +109,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                 LeaveStockBatchTracking? aboveOrderTracking = leaveStockBatch.LeaveStockBatchTrackings.FirstOrDefault(x => x.WorkStepId == aboveWorkStep.Id);
                 if (aboveOrderTracking is null)
                 {
-                    throw new UserFriendlyException("出库批次" + number + "不允许跳过工序 " + aboveWorkStep.Name + " 录入!");
+                    throw new UserFriendlyException($"出库批次{number}不允许跳过工序 {aboveWorkStep.Name} 录入!");
                 }
             }
 
@@ -130,7 +129,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         LeaveStockBatch? model = await _leaveStockBatchRepository.FindAsync(id, cancellationToken);
         if (model is null)
         {
-            throw new UserFriendlyException("出库批次" + id + "不存在!");
+            throw new UserFriendlyException($"出库批次{id}不存在!");
         }
 
         LeaveStockBatchItem? first = model.LeaveStockBatchItems.FirstOrDefault();
@@ -145,7 +144,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId.Value, cancellationToken);
             if (salesSpu is null)
             {
-                throw new UserFriendlyException("出库批次" + model.Number + "销售产品" + salesSpuId + "不存在!");
+                throw new UserFriendlyException($"出库批次{model.Number}销售产品{salesSpuId}不存在!");
             }
 
             await SyncLeaveStockBatchWorkStepsAsync(model, salesSpu.SalesSpuWorkSteps.Select(x => x.WorkStepId), cancellationToken);
@@ -170,7 +169,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             WorkStep? workStep = await _workStepRepository.FindAsync(workStepId, cancellationToken);
             if (workStep is null)
             {
-                throw new UserFriendlyException("工序 " + workStepId + "不存在!");
+                throw new UserFriendlyException($"工序 {workStepId}不存在!");
             }
 
             leaveStockBatch.AddWorkStep(workStepId);
@@ -183,7 +182,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         PurchaseBatch? purchaseBatch = await _purchaseBatchRepository.FindAsync(purchaseBatchId, cancellationToken);
         if (purchaseBatch is null)
         {
-            throw new UserFriendlyException("采购批次" + purchaseBatchId + "不存在!");
+            throw new UserFriendlyException($"采购批次{purchaseBatchId}不存在!");
         }
 
         string? relationType = purchaseBatch.RelationType;
@@ -201,7 +200,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             sourceLeaveStockBatch = await _leaveStockBatchRepository.FindAsync(relationId, cancellationToken);
             if (sourceLeaveStockBatch is null)
             {
-                throw new UserFriendlyException("出库批次" + relationId + "不存在!");
+                throw new UserFriendlyException($"出库批次{relationId}不存在!");
             }
 
             relationId = sourceLeaveStockBatch.RelationId;
@@ -225,7 +224,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId.Value, cancellationToken);
         if (salesSpu is null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
         List<LeaveStockBatch> list = new List<LeaveStockBatch>();
@@ -272,22 +271,22 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                     Sku? sku = skus.FirstOrDefault(x => x.Id == item.SkuId);
                     if (sku is null)
                     {
-                        throw new UserFriendlyException("产品Sku:" + item.SkuId + "不存在!");
+                        throw new UserFriendlyException($"产品Sku:{item.SkuId}不存在!");
                     }
 
-                    PurchaseBatchItem? purchaseBatchItem = purchaseBatch.PurchaseBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes));
+                    PurchaseBatchItem? purchaseBatchItem = purchaseBatch.PurchaseBatchItems.FirstOrDefault(x => IsSameAttributes(x.SpecAttributes, sku.SpecAttributes));
                     if (purchaseBatchItem is null)
                     {
-                        throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.SpecAttributes) + "不存在!");
+                        throw new UserFriendlyException($"采购批次{purchaseBatch.Number}销售产品 {salesSpu.Code}:Sku {sku.SpecAttributes?.ToSignature()}不存在!");
                     }
 
                     long? relationItemSkuId;
                     if (relationType == nameof(BusinessOrderTypeEnum.LeaveStockBatch))
                     {
-                        LeaveStockBatchItem? leaveStockBatchItem = sourceLeaveStockBatch!.LeaveStockBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes));
+                        LeaveStockBatchItem? leaveStockBatchItem = sourceLeaveStockBatch!.LeaveStockBatchItems.FirstOrDefault(x => IsSameAttributes(x.SpecAttributes, sku.SpecAttributes));
                         if (leaveStockBatchItem is null)
                         {
-                            throw new UserFriendlyException("出库批次" + sourceLeaveStockBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.SpecAttributes) + "不存在!");
+                            throw new UserFriendlyException($"出库批次{sourceLeaveStockBatch.Number}销售产品 {salesSpu.Code}:Sku {sku.SpecAttributes?.ToSignature()}不存在!");
                         }
 
                         relationItemSkuId = leaveStockBatchItem.RelationItemId;
@@ -299,19 +298,19 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
                     double otherQty = list
                         .SelectMany(x => x.LeaveStockBatchItems)
-                        .Where(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes) && (x.SkuId != sku.Id || x.WarehouseId != warehouseId))
+                        .Where(x => IsSameAttributes(x.SpecAttributes, sku.SpecAttributes) && (x.SkuId != sku.Id || x.WarehouseId != warehouseId))
                         .Sum(x => x.Qty);
 
                     double alreadyQty = alreadyGeneratedLeaveStockBatches
                         .Where(x => x.Status == nameof(LeaveStockBatchStatusEnum.Pending))
                         .SelectMany(x => x.LeaveStockBatchItems)
-                        .Where(x => IsSameAttributes(x.SkuAttributes, sku.SpecAttributes) && x.RelationItemId == relationItemSkuId)
+                        .Where(x => IsSameAttributes(x.SpecAttributes, sku.SpecAttributes) && x.RelationItemId == relationItemSkuId)
                         .Sum(x => x.Qty);
 
                     double oweQty = purchaseBatchItem.Qty - purchaseBatchItem.LeaveStockQty;
                     if (oweQty - alreadyQty - otherQty < item.Qty)
                     {
-                        throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(sku.SpecAttributes) + "超出可生成数量!");
+                        throw new UserFriendlyException($"采购批次{purchaseBatch.Number}销售产品 {salesSpu.Code}:Sku {sku.SpecAttributes?.ToSignature()}超出可生成数量!");
                     }
 
                     model.AddItem(
@@ -331,7 +330,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
                 if (model.Qty <= 0)
                 {
-                    throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":生成出库批次数量不允许小于等于0!");
+                    throw new UserFriendlyException($"采购批次{purchaseBatch.Number}销售产品 {salesSpu.Code}:生成出库批次数量不允许小于等于0!");
                 }
 
                 list.Add(model);
@@ -347,7 +346,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         PurchaseBatch? purchaseBatch = await _purchaseBatchRepository.FindAsync(purchaseBatchId, cancellationToken);
         if (purchaseBatch is null)
         {
-            throw new UserFriendlyException("采购批次" + purchaseBatchId + "不存在!");
+            throw new UserFriendlyException($"采购批次{purchaseBatchId}不存在!");
         }
 
         string? relationType = purchaseBatch.RelationType;
@@ -365,7 +364,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             sourceLeaveStockBatch = await _leaveStockBatchRepository.FindAsync(relationId, cancellationToken);
             if (sourceLeaveStockBatch is null)
             {
-                throw new UserFriendlyException("出库批次" + relationId + "不存在!");
+                throw new UserFriendlyException($"出库批次{relationId}不存在!");
             }
 
             relationId = sourceLeaveStockBatch.RelationId;
@@ -387,7 +386,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId.Value, cancellationToken);
         if (salesSpu is null)
         {
-            throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+            throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
         List<LeaveStockBatch> list = new List<LeaveStockBatch>();
@@ -428,10 +427,10 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                     long? relationItemSkuId;
                     if (relationType == nameof(BusinessOrderTypeEnum.LeaveStockBatch))
                     {
-                        LeaveStockBatchItem? leaveStockBatchItem = sourceLeaveStockBatch!.LeaveStockBatchItems.FirstOrDefault(x => IsSameAttributes(x.SkuAttributes, item.SkuAttributes));
+                        LeaveStockBatchItem? leaveStockBatchItem = sourceLeaveStockBatch!.LeaveStockBatchItems.FirstOrDefault(x => IsSameAttributes(x.SpecAttributes, item.SpecAttributes));
                         if (leaveStockBatchItem is null)
                         {
-                            throw new UserFriendlyException("出库批次" + sourceLeaveStockBatch.Number + "销售产品 " + salesSpu.Code + ":Sku " + SkuAttributeUtils.ToText(item.SkuAttributes) + "不存在!");
+                            throw new UserFriendlyException($"出库批次{sourceLeaveStockBatch.Number}销售产品 {salesSpu.Code}:Sku {item.SpecAttributes?.ToSignature()}不存在!");
                         }
 
                         relationItemSkuId = leaveStockBatchItem.RelationItemId;
@@ -443,13 +442,13 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
                     double otherQty = list
                         .SelectMany(x => x.LeaveStockBatchItems)
-                        .Where(x => IsSameAttributes(x.SkuAttributes, item.SkuAttributes) && (x.SkuId != item.SkuId || x.WarehouseId != item.WarehouseId))
+                        .Where(x => IsSameAttributes(x.SpecAttributes, item.SpecAttributes) && (x.SkuId != item.SkuId || x.WarehouseId != item.WarehouseId))
                         .Sum(x => x.Qty);
 
                     double alreadyQty = alreadyGeneratedLeaveStockBatches
                         .Where(x => x.Status == nameof(LeaveStockBatchStatusEnum.Pending))
                         .SelectMany(x => x.LeaveStockBatchItems)
-                        .Where(x => IsSameAttributes(x.SkuAttributes, item.SkuAttributes) && x.RelationItemId == relationItemSkuId)
+                        .Where(x => IsSameAttributes(x.SpecAttributes, item.SpecAttributes) && x.RelationItemId == relationItemSkuId)
                         .Sum(x => x.Qty);
 
                     double qty = item.Qty - item.LeaveStockQty - alreadyQty - otherQty;
@@ -469,13 +468,13 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                         item.SkuId,
                         item.WarehouseId,
                         qty,
-                        item.SkuAttributes,
+                        item.SpecAttributes,
                         item.OtherAttributes);
                 }
 
                 if (model.Qty <= 0)
                 {
-                    throw new UserFriendlyException("采购批次" + purchaseBatch.Number + "销售产品 " + salesSpu.Code + ":生成出库批次数量不允许小于等于0!");
+                    throw new UserFriendlyException($"采购批次{purchaseBatch.Number}销售产品 {salesSpu.Code}:生成出库批次数量不允许小于等于0!");
                 }
 
                 list.Add(model);
@@ -508,7 +507,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(purchaseRequisitionOrderId, cancellationToken);
         if (purchaseRequisitionOrder is null)
         {
-            throw new UserFriendlyException("申购单" + purchaseRequisitionOrderId + "不存在!");
+            throw new UserFriendlyException($"申购单{purchaseRequisitionOrderId}不存在!");
         }
 
         LeaveStockPlan? plan = await _leaveStockPlanRepository.GetByRelationAsync(nameof(BusinessOrderTypeEnum.PurchaseRequisitionOrder), purchaseRequisitionOrderId, null, cancellationToken);
@@ -532,7 +531,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
         foreach (LeaveStockPlanItem item in plan.LeaveStockPlanItems)
         {
-            model.AddItem(null, item.RelationItemId, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SkuAttributes, item.OtherAttributes);
+            model.AddItem(null, item.RelationItemId, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SpecAttributes, item.OtherAttributes);
         }
 
         return model;
@@ -544,24 +543,24 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.FindAsync(bulkOrderItemId, cancellationToken);
         if (bulkOrderItem is null)
         {
-            throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "不存在!");
+            throw new UserFriendlyException($"批量订单项{bulkOrderItemId}不存在!");
         }
 
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);
         if (bulkOrder is null)
         {
-            throw new UserFriendlyException("批量订单" + bulkOrderItem.BulkOrderId + "不存在!");
+            throw new UserFriendlyException($"批量订单{bulkOrderItem.BulkOrderId}不存在!");
         }
 
         if (bulkOrder.Status == nameof(BulkOrderStatusEnum.Canceled))
         {
-            throw new UserFriendlyException("批量订单" + bulkOrder.Number + "已取消不允许生成出库批次!");
+            throw new UserFriendlyException($"批量订单{bulkOrder.Number}已取消不允许生成出库批次!");
         }
 
         bool isExist = await _leaveStockBatchRepository.IsExistByRelationAsync(nameof(BusinessOrderTypeEnum.BulkOrder), bulkOrderItem.BulkOrderId, bulkOrderItem.Id, cancellationToken);
         if (isExist)
         {
-            throw new UserFriendlyException("批量订单项" + bulkOrderItemId + "已生成出库批次!");
+            throw new UserFriendlyException($"批量订单项{bulkOrderItemId}已生成出库批次!");
         }
 
         List<LeaveStockBatch> list = [];
@@ -607,7 +606,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
                     SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(salesSpuId.Value, cancellationToken);
                     if (salesSpu is null)
                     {
-                        throw new UserFriendlyException("销售产品" + salesSpuId + "不存在!");
+                        throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
                     }
 
                     foreach (SalesSpuWorkStep workStep in salesSpu.SalesSpuWorkSteps)
@@ -619,7 +618,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
 
             foreach (LeaveStockPlanItem item in leaveStockPlanItems)
             {
-                model.AddItem(null, item.RelationItemId, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SkuAttributes, item.OtherAttributes);
+                model.AddItem(null, item.RelationItemId, item.SalesSpuId ?? 0, item.SalesSpuCode ?? string.Empty, item.CustomerSpuId, item.CustomerSpuCode, item.SpuId, item.SkuId, item.WarehouseId, item.Qty, item.SpecAttributes, item.OtherAttributes);
             }
 
             list.Add(model);

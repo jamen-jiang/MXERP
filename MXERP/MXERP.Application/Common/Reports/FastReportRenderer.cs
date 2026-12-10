@@ -63,7 +63,7 @@ public sealed class FastReportRenderer : IFastReportRenderer
         }
         catch (Exception exception)
         {
-            throw new UserFriendlyException(templateLoadFailedPrefix + exception.Message);
+            throw new UserFriendlyException($"{templateLoadFailedPrefix}{exception.Message}");
         }
     }
 

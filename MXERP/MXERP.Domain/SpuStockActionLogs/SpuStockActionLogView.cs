@@ -5,7 +5,7 @@ namespace MXERP.Domain.SpuStockActionLogs;
 /// </summary>
 /// <remarks>
 /// 对应数据库视图 SpuStockActionLogView(db/migration/R__create_SpuStockActionLogView.sql)。
-/// 与 StockActionLogView 的区别: 不含 SkuId / SkuAttributes / DegreesType, 数量按单据 + 产品 + 仓库 GROUP BY 求和,
+/// 与 StockActionLogView 的区别: 不含 SkuId / SpecAttributes / DegreesType, 数量按单据 + 产品 + 仓库 GROUP BY 求和,
 /// 且出库分支多一层 lso.Qty &lt;&gt; 0 与 lsoi.Qty &lt;&gt; 0 的过滤。
 /// 视图没有唯一键, 所以按 keyless 实体映射, 只读不写。
 /// </remarks>

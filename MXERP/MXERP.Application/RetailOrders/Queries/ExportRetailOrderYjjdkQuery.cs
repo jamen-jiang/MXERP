@@ -1,5 +1,4 @@
 using System.Data;
-using System.Globalization;
 using System.Text.RegularExpressions;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Excel;
@@ -75,7 +74,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
             DataTable table = yjjdks.ToDataTable(SheetName);
             string fileName =
                 SheetName
-                + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture)
+                + DateTime.Now.ToString(FileTimeFormat)
                 + ".xls";
 
             return new FileDto(
@@ -110,7 +109,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
             流水號 = number,
             傳出區 = model.OutArea.IsNullOrWhiteSpace() ? "AS" : model.OutArea,
             流水號HK = model.HkNumber.IsNullOrWhiteSpace() ? model.StoreCode : model.HkNumber,
-            擬出貨 = model.OutGood.ToString(CultureInfo.InvariantCulture),
+            擬出貨 = model.OutGood.ToString(),
             擬出時段 = model.OutGoodTime.IsNullOrWhiteSpace() ? "AM" : model.OutGoodTime,
             客戶單號 = model.CustomerOrderNumber,
             PD = BuildPd(model.PdR, model.PdL),
@@ -145,8 +144,8 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
             出貨日期 = model.FinishedTime,
             已扣帳 = true,
             取消單 = false,
-            中心R = model.CenterThicknessR?.ToString(CultureInfo.InvariantCulture),
-            中心L = model.CenterThicknessL?.ToString(CultureInfo.InvariantCulture),
+            中心R = model.CenterThicknessR?.ToString(),
+            中心L = model.CenterThicknessL?.ToString(),
             刀邊R = model.KnifeSideR?.ToString(),
             刀邊L = model.KnifeSideL?.ToString(),
             面灣R = model.BaseR,
@@ -176,8 +175,8 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
     /// </summary>
     private static string? BuildPd(double? pdR, double? pdL)
     {
-        string left = pdR?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-        string right = pdL?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        string left = pdR?.ToString() ?? string.Empty;
+        string right = pdL?.ToString() ?? string.Empty;
         string value = left + "/" + right;
         string[] parts = value.Split('/');
         if (parts.Length == 2 && parts[0] == parts[1])

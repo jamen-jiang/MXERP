@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Common.Excel;
 using MXERP.Common.Responses;
@@ -80,7 +79,7 @@ public sealed class ExportLeaveStockOrderDetailsQueryHandler : IQueryHandler<Exp
             }
 
             byte[] buffer = await _sheetBuilder.BuildZipAsync(requests, cancellationToken);
-            string fileName = $"出库单明细列表{DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture)}.zip";
+            string fileName = $"出库单明细列表{DateTime.Now.ToString("yyyyMMddHHmmssfff")}.zip";
 
             return new FileDto(fileName, buffer, ExcelContentType.Zip);
         }

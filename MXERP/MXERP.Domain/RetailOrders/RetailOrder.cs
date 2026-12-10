@@ -228,7 +228,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许修改!");
+            throw new UserFriendlyException($"散镜订单{Number}当前状态不允许修改!");
         }
 
         OutArea = outArea;
@@ -268,7 +268,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许审核!");
+            throw new UserFriendlyException($"散镜订单{Number}当前状态不允许审核!");
         }
 
         CheckerId = userId;
@@ -287,7 +287,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Delivery) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许弃审!");
+            throw new UserFriendlyException($"散镜订单{Number}当前状态不允许弃审!");
         }
 
         CheckerId = null;
@@ -307,7 +307,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Pending) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"散镜订单{Number}当前状态不允许取消!");
         }
 
         CancelerId = userId;
@@ -326,7 +326,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Delivered) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许完成!");
+            throw new UserFriendlyException($"散镜订单{Number}当前状态不允许完成!");
         }
 
         FinisherId = userId;
@@ -345,7 +345,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Finished) != Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "当前状态不允许退回!");
+            throw new UserFriendlyException($"散镜订单{Number}当前状态不允许退回!");
         }
 
         FinisherId = null;
@@ -396,7 +396,7 @@ public class RetailOrder : OrderAggregateRoot
     {
         if (nameof(RetailOrderStatusEnum.Canceled) == Status)
         {
-            throw new UserFriendlyException("散镜订单" + Number + "已取消,不允许录入!");
+            throw new UserFriendlyException($"散镜订单{Number}已取消,不允许录入!");
         }
 
         _retailOrderTrackings.Add(new RetailOrderTracking(workStepId, employeeId, outDepartmentId, inDepartmentId));

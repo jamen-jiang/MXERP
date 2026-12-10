@@ -22,7 +22,7 @@ public sealed class StockRegister : IRegister
             .Map(dest => dest.FreezeQty, src => src.Stock.FreezeQty)
             .Map(dest => dest.UpperLimitQty, src => src.Stock.UpperLimitQty)
             .Map(dest => dest.LowerLimitQty, src => src.Stock.LowerLimitQty)
-            .Map(dest => dest.SkuAttributes, src => src.Stock.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.Stock.SpecAttributes)
             .Map(dest => dest.SpuCode, src => src.SpuCode)
             .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)
             .Map(dest => dest.SpuDescription, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Description)

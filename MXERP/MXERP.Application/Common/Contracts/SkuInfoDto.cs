@@ -192,7 +192,7 @@ public class SkuInfoDto
     /// <summary>
     /// Sku属性值
     /// </summary>
-    public SpecAttributesDto? SkuAttributes { get; set; }
+    public SpecAttributesDto? SpecAttributes { get; set; }
 
     /// <summary>
     /// 非关键属性值

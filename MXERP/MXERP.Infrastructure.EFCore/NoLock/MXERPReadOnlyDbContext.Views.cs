@@ -13,7 +13,6 @@ using MXERP.Domain.Common;
 using MXERP.Domain.Common.Aggregates;
 using MXERP.Domain.Common.Contracts;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Currencies;
 using MXERP.Domain.CustomerInvoiceTitleNumbers;
@@ -199,9 +198,7 @@ public sealed partial class MXERPReadOnlyDbContext
                     SpuCode = b == null || b.Spu == null ? null : b.Spu.Code,
                     WarehouseCode = c == null ? null : c.Code,
                     DegreesType =
-                        Convert.ToInt32(
-                            JsonFunctions.JsonValue(EF.Property<string>(a, nameof(a.SkuAttributes)), "$.SPH")
-                        ) > 0
+                        Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(a, nameof(a.SpecAttributes)), "$.Sph")) > 0
                             ? "+/-"
                             : "-/-",
                 };
@@ -264,9 +261,7 @@ public sealed partial class MXERPReadOnlyDbContext
                 from a in Stock.Where(x => x.ProductType == ProductTypeEnum.EndProduct.ToString())
                     .GroupBy(x => new
                     {
-                        DegreesType = Convert.ToInt32(
-                            JsonFunctions.JsonValue(EF.Property<string>(x, nameof(x.SkuAttributes)), "$.SPH")
-                        ) > 0
+                        DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(x, nameof(x.SpecAttributes)), "$.Sph")) > 0
                             ? "+/-"
                             : "-/-",
                         SpuId = x.SpuId,
@@ -2235,9 +2230,7 @@ public sealed partial class MXERPReadOnlyDbContext
                     a.FinisherId,
                     a.Finisher,
                     a.FinishedTime,
-                    DegreesType = Convert.ToInt32(
-                        JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SkuAttributes)), "$.SPH")
-                    ) > 0
+                    DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SpecAttributes)), "$.Sph")) > 0
                         ? "+/-"
                         : "-/-",
                 };
@@ -2264,9 +2257,7 @@ public sealed partial class MXERPReadOnlyDbContext
                     a.FinisherId,
                     a.Finisher,
                     a.FinishedTime,
-                    DegreesType = Convert.ToInt32(
-                        JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SkuAttributes)), "$.SPH")
-                    ) > 0
+                    DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SpecAttributes)), "$.Sph")) > 0
                         ? "+/-"
                         : "-/-",
                 };

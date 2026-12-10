@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
@@ -122,7 +121,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             throw new UserFriendlyException("出库单生成失败!");
         }
 
-        string fileName = "出库单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "出库单" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
         return new FileDto(fileName, stream.ToArray(), ContentType);
     }
 
@@ -617,12 +616,12 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
         }
 
         string text = value.ToString() ?? string.Empty;
-        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+        if (int.TryParse(text, out int parsed))
         {
             return parsed;
         }
 
-        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDouble))
+        if (double.TryParse(text, out double parsedDouble))
         {
             return (int)Math.Round(parsedDouble, MidpointRounding.AwayFromZero);
         }

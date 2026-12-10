@@ -34,7 +34,7 @@ public class PackingSlipDomainService : IPackingSlipDomainService
     {
         if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(data.CustomerOrderNumber, cancellationToken))
         {
-            throw new UserFriendlyException("客户单号" + data.CustomerOrderNumber + "已存在!");
+            throw new UserFriendlyException($"客户单号{data.CustomerOrderNumber}已存在!");
         }
         return await GenerateAsync(data, cancellationToken);
     }
@@ -62,11 +62,11 @@ public class PackingSlipDomainService : IPackingSlipDomainService
         Store? store = await _storeRepository.GetByCodeAsync(data.StoreCode, cancellationToken);
         if (store == null)
         {
-            throw new UserFriendlyException("门店" + data.StoreCode + "不存在!");
+            throw new UserFriendlyException($"门店{data.StoreCode}不存在!");
         }
         if (store.CityCode.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("门店" + data.StoreCode + "区号为空!");
+            throw new UserFriendlyException($"门店{data.StoreCode}区号为空!");
         }
 
         int cartonNumber = 1;

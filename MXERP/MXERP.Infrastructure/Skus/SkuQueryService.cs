@@ -171,7 +171,7 @@ public sealed class SkuQueryService : ISkuQueryService
                     continue;
                 }
 
-                string path = "$." + pair.Key;
+                string path = SpecAttributeJsonPath.Current(pair.Key);
                 string value = pair.Value!;
                 queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.Sku, "SpecAttributes"), path) == value);
             }

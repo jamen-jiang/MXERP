@@ -13,7 +13,7 @@ public class BulkOrderItemRange
     public double DeductQty { get; set; }
     public double CustomizedQty { get; set; }
     public double LeaveStockQty { get; set; }
-    public IDictionary<string, object?>? SkuAttributes { get; set; }
+    public IDictionary<string, object?>? SpecAttributes { get; set; }
     public IDictionary<string, object?>? OtherAttributes { get; set; }
 }
 

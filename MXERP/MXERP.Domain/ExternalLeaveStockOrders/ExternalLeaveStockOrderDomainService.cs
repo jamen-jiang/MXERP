@@ -75,7 +75,7 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
         ExternalLeaveStockOrder? order = await _externalLeaveStockOrderRepository.FindAsync(id, cancellationToken);
         if (order is null)
         {
-            throw new UserFriendlyException("外部出库单" + id + "不存在!");
+            throw new UserFriendlyException($"外部出库单{id}不存在!");
         }
 
         order.Modify(
@@ -122,13 +122,13 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
         ExternalLeaveStockOrder? order = await _externalLeaveStockOrderRepository.GetByNumberAsync(number, cancellationToken);
         if (order is null)
         {
-            throw new UserFriendlyException("外部出库单" + number + "不存在!");
+            throw new UserFriendlyException($"外部出库单{number}不存在!");
         }
 
         Employee? employee = await _employeeRepository.FindAsync(employeeId, cancellationToken);
         if (employee is null)
         {
-            throw new UserFriendlyException("外部出库单" + number + "员工不存在!");
+            throw new UserFriendlyException($"外部出库单{number}员工不存在!");
         }
 
         if (workStepId is not null && reason.IsNullOrWhiteSpace())
@@ -140,12 +140,12 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
                 .Any(x => x.WorkStepId == workStepId);
             if (duplicated)
             {
-                throw new UserFriendlyException("外部出库单" + number + "工序 " + workStep.Name + " 重复录入!");
+                throw new UserFriendlyException($"外部出库单{number}工序 {workStep.Name} 重复录入!");
             }
 
             if (workStep.DepartmentId != employee.DepartmentId)
             {
-                throw new UserFriendlyException("外部出库单" + number + "不允许跨部门录入工序!");
+                throw new UserFriendlyException($"外部出库单{number}不允许跨部门录入工序!");
             }
 
             List<WorkStep> aboveWorkSteps = workSteps
@@ -158,7 +158,7 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
                     .Any(x => x.WorkStepId == aboveWorkStep.Id);
                 if (!recorded)
                 {
-                    throw new UserFriendlyException("外部出库单" + number + "不允许跳过工序 " + aboveWorkStep.Name + " 录入!");
+                    throw new UserFriendlyException($"外部出库单{number}不允许跳过工序 {aboveWorkStep.Name} 录入!");
                 }
             }
 
@@ -217,7 +217,7 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
         WorkStep? workStep = workSteps.FirstOrDefault(x => x.Code == workStepCode.GetEnumDescription());
         if (workStep is null)
         {
-            throw new UserFriendlyException("工序:" + workStepCode + "不存在!");
+            throw new UserFriendlyException($"工序:{workStepCode}不存在!");
         }
 
         if (isExecute)
@@ -238,7 +238,7 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
         WorkStep? workStep = workSteps.FirstOrDefault(x => x.Id == workStepId);
         if (workStep is null)
         {
-            throw new UserFriendlyException("外部出库单" + number + "工序不存在!");
+            throw new UserFriendlyException($"外部出库单{number}工序不存在!");
         }
 
         return workStep;

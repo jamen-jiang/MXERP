@@ -56,12 +56,12 @@ public static class ExcelCellExtensions
             return null;
         }
 
-        if (DateTime.TryParseExact(text, IsoDateTimeFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTimeValue))
+        if (DateTime.TryParseExact(text, IsoDateTimeFormats, null, DateTimeStyles.None, out DateTime dateTimeValue))
         {
             return dateTimeValue;
         }
 
-        if (DateTime.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
+        if (DateTime.TryParseExact(text, "yyyy-MM-dd", null, DateTimeStyles.None, out DateTime date))
         {
             return date;
         }

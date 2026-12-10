@@ -1,5 +1,4 @@
 using Snow.Excel;
-using System.Globalization;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Warehouses.Queries;
@@ -143,7 +142,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
         }
 
         double totalQty = request.SkuInfos.Sum(x => x.Qty);
-        string qtyText = totalQty.ToString(NumberFormat, CultureInfo.InvariantCulture);
+        string qtyText = totalQty.ToString(NumberFormat);
 
         return string.Concat(
             request.Number, "-",

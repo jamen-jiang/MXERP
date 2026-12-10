@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.SpuBrands.Services;
 using Snow.Excel;
 using MXERP.Common.Excel;
@@ -34,7 +33,7 @@ public sealed class ExportSpuBrandImportTemplateQueryHandler : IQueryHandler<Exp
     public Task<FileDto> HandleAsync(ExportSpuBrandImportTemplateQuery query, CancellationToken cancellationToken)
     {
         byte[] buffer = _excelWriter.Write<SpuBrandImportFormat>();
-        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"产品品牌导入模版{stamp}.xlsx";
         return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));
     }

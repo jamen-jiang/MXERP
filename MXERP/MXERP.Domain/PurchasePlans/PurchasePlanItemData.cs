@@ -37,7 +37,7 @@ public class PurchasePlanItemData : SkuInfoData
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; }
+    public SpecAttributeVO? SpecAttributes { get; }
 
     /// <summary>
     /// 非关键属性值（可空）
@@ -64,7 +64,7 @@ public class PurchasePlanItemData : SkuInfoData
         SalesSpuCode = salesSpuCode;
         CustomerSpuId = customerSpuId;
         CustomerSpuCode = customerSpuCode;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
     }
 

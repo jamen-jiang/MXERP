@@ -86,19 +86,19 @@ public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandH
     public async Task HandleAsync(AddExternalLeaveStockOrderTrackingCommand command, CancellationToken cancellationToken = default)
     {
         Employee employee = await _employeeRepository.FindAsync(command.EmployeeId, cancellationToken)
-            ?? throw new UserFriendlyException("员工" + command.EmployeeId + "不存在!");
+            ?? throw new UserFriendlyException($"员工{command.EmployeeId}不存在!");
 
         // Java 用 currentUser.getDepartmentIds(), Snow 的 ICurrentUser 不带部门, 只能经权限加载器取
         long userId = _currentUser.GetId();
         User? user = await _userRepository.GetWithDetailsAsync(userId, cancellationToken);
         UserPermissionData permission = user is null
-            ? throw new UserFriendlyException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!")
+            ? throw new UserFriendlyException($"外部出库单{command.ExternalLeaveStockOrderNumber}当前用户关联的部门不存在!")
             : await _permissionLoader.LoadAsync(user, cancellationToken);
 
         long inDepartmentId = permission.DepartmentIds.FirstOrDefault();
         if (inDepartmentId == 0)
         {
-            throw new UserFriendlyException("外部出库单" + command.ExternalLeaveStockOrderNumber + "当前用户关联的部门不存在!");
+            throw new UserFriendlyException($"外部出库单{command.ExternalLeaveStockOrderNumber}当前用户关联的部门不存在!");
         }
 
         ExternalLeaveStockOrder model = await _domainService.AddTrackingAsync(

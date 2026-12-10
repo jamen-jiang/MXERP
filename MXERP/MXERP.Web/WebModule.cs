@@ -23,10 +23,11 @@ public sealed class WebModule : SnowModule
     {
         // 前端按 camelCase 属性名读取 data.status / data.message, 必须显式配置命名策略。
         // Snow 的 AddSnowJson 只配了转换器, 没有命名策略。
+        // 注意: 这里只配 PropertyNamingPolicy, 不配 DictionaryKeyPolicy —— 字典键是业务属性 Code
+        // (如 SPH/CYL/SAG/CThk), 前端按原值取列, 一旦套上 CamelCase 就会变成 sph/cyl 导致取值全部落空。
         Configure<JsonOptions>(options =>
         {
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
         });
 
         // 日期时间统一输出 "yyyy-MM-dd HH:mm:ss", 不再吐 2025-04-10T15:02:27.66 这种 ISO 串。

@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
@@ -90,7 +89,7 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
             throw new UserFriendlyException("捡料单生成失败!");
         }
 
-        string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "捡料单" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
         return new FileDto(fileName, stream.ToArray(), ContentType);
     }
 

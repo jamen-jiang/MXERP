@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Diameters.Queries;
@@ -74,7 +73,7 @@ public sealed class SkuInfoService : ISkuInfoService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 生成失败: " + exception.Message);
+            throw new UserFriendlyException($"Excel 生成失败: {exception.Message}");
         }
     }
 
@@ -92,7 +91,10 @@ public sealed class SkuInfoService : ISkuInfoService
 
         (List<SkuRangeDto> skus, string defaultSheetName) = await ResolveEndProductAsync(skuInfos, cancellationToken);
 
-        return await WriteEndProductSheetInternalAsync(skuInfos, degreesType, skus, defaultSheetName, true, qtyType, cancellationToken);
+        Dictionary<int, string> colorBySize = await ResolveDiameterColorsAsync(cancellationToken);
+        EndProductMatrix matrix = BuildEndProductMatrix(skuInfos, skus);
+
+        return WriteEndProductSheetInternal(matrix, colorBySize, degreesType, defaultSheetName, true, qtyType);
     }
 
     /// <inheritdoc />
@@ -167,10 +169,10 @@ public sealed class SkuInfoService : ISkuInfoService
         {
             SemiKey key = new(
                 spuCode,
-                x.SkuAttributes?.EyeType,
-                (x.SkuAttributes?.Diameter ?? 0),
-                (x.SkuAttributes?.Base ?? 0),
-                (x.SkuAttributes?.Add ?? 0));
+                x.SpecAttributes?.EyeType,
+                (x.SpecAttributes?.Diameter ?? 0),
+                (x.SpecAttributes?.Base ?? 0),
+                (x.SpecAttributes?.Add ?? 0));
 
             qtyByKey[key] = qtyByKey.GetValueOrDefault(key) + PickQty(x, qtyType);
         }
@@ -250,10 +252,10 @@ public sealed class SkuInfoService : ISkuInfoService
         {
             SemiKey key = new(
                 x.SpuCode ?? string.Empty,
-                x.SkuAttributes?.EyeType,
-                (x.SkuAttributes?.Diameter ?? 0),
-                (x.SkuAttributes?.Base ?? 0),
-                (x.SkuAttributes?.Add ?? 0));
+                x.SpecAttributes?.EyeType,
+                (x.SpecAttributes?.Diameter ?? 0),
+                (x.SpecAttributes?.Base ?? 0),
+                (x.SpecAttributes?.Add ?? 0));
 
             qtyByKey[key] = qtyByKey.GetValueOrDefault(key) + PickQty(x, qtyType);
         }
@@ -377,11 +379,14 @@ public sealed class SkuInfoService : ISkuInfoService
         QtyTypeEnum? qtyType,
         CancellationToken cancellationToken)
     {
+        Dictionary<int, string> colorBySize = await ResolveDiameterColorsAsync(cancellationToken);
+        EndProductMatrix matrix = BuildEndProductMatrix(skuInfos, skus);
+
         List<ExcelSheet> sheets = [];
 
         foreach (string degreesType in new[] { DegreesFuSan, DegreesZhengSan })
         {
-            ExcelSheet? sheet = await WriteEndProductSheetInternalAsync(skuInfos, degreesType, skus, sheetName, isZeroGenerate, qtyType, cancellationToken);
+            ExcelSheet? sheet = WriteEndProductSheetInternal(matrix, colorBySize, degreesType, sheetName, isZeroGenerate, qtyType);
 
             if (sheet is not null)
             {
@@ -393,82 +398,27 @@ public sealed class SkuInfoService : ISkuInfoService
     }
 
     /// <summary>
-    /// 生成成品 sheet 核心: SPH x CYL 矩阵 + 直径颜色
+    /// 生成成品 sheet: SPH x CYL 矩阵 + 直径颜色(矩阵与颜色已提前算好, 只按度数类型铺格)
     /// </summary>
-    /// <param name="skuInfos">明细行</param>
+    /// <param name="matrix">SPH/CYL 区间 + 明细分桶</param>
+    /// <param name="colorBySize">直径颜色表</param>
     /// <param name="degreesType">度数类型(+/- 或 -/-)</param>
-    /// <param name="skus">Sku 度数区间</param>
     /// <param name="sheetName">sheet 名前缀</param>
     /// <param name="isZeroGenerate">是否生成数量全为 0 的 sheet</param>
     /// <param name="qtyType">数量口径</param>
-    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>工作表, 无数据或全 0 返回 null</returns>
-    private async Task<ExcelSheet?> WriteEndProductSheetInternalAsync(
-        IReadOnlyList<SkuInfoDto> skuInfos,
+    private static ExcelSheet? WriteEndProductSheetInternal(
+        EndProductMatrix matrix,
+        Dictionary<int, string> colorBySize,
         string degreesType,
-        IReadOnlyList<SkuRangeDto> skus,
         string? sheetName,
         bool isZeroGenerate,
-        QtyTypeEnum? qtyType,
-        CancellationToken cancellationToken)
+        QtyTypeEnum? qtyType)
     {
-        // 1. SPH / CYL 区间: 单次遍历求 min/max
-        int minSph = 0;
-        int maxSph = 0;
-        int minCyl = 0;
-        int maxCyl = 0;
-        bool isFirst = true;
-
-        foreach (SkuRangeDto sku in skus)
-        {
-            int sph = (sku.SpecAttributes?.Sph ?? 0);
-            int cyl = (sku.SpecAttributes?.Cyl ?? 0);
-
-            if (isFirst)
-            {
-                minSph = sph;
-                maxSph = sph;
-                minCyl = cyl;
-                maxCyl = cyl;
-                isFirst = false;
-                continue;
-            }
-
-            minSph = Math.Min(minSph, sph);
-            maxSph = Math.Max(maxSph, sph);
-            minCyl = Math.Min(minCyl, cyl);
-            maxCyl = Math.Max(maxCyl, cyl);
-        }
-
-        // 1.1 直径颜色: 同一 Size 只认第一条
-        List<DiameterDto> diameters = await _diameterQueryService.GetListAsync(cancellationToken);
-        Dictionary<int, string> colorBySize = [];
-
-        foreach (DiameterDto diameter in diameters)
-        {
-            colorBySize.TryAdd(diameter.Size, diameter.Color);
-        }
-
-        // 1.2 明细按 SkuAttributes 的 SPH:CYL 分桶
-        Dictionary<string, List<SkuInfoDto>> matchedBySphCyl = [];
-
-        foreach (SkuInfoDto skuInfo in skuInfos)
-        {
-            string key = BuildKey((skuInfo.SkuAttributes?.Sph ?? 0), (skuInfo.SkuAttributes?.Cyl ?? 0));
-
-            if (!matchedBySphCyl.TryGetValue(key, out List<SkuInfoDto>? bucket))
-            {
-                bucket = [];
-                matchedBySphCyl[key] = bucket;
-            }
-
-            bucket.Add(skuInfo);
-        }
-
-        // 2. 双循环铺格
+        // 1. 双循环铺格
         List<EndProductDto> cells = [];
 
-        for (int sph = minSph; sph <= maxSph; sph += DegreesStep)
+        for (int sph = matrix.MinSph; sph <= matrix.MaxSph; sph += DegreesStep)
         {
             // 正散只取 sph>0, 负散只取 sph<=0
             if ((sph > 0 && string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal))
@@ -477,22 +427,22 @@ public sealed class SkuInfoService : ISkuInfoService
                 continue;
             }
 
-            for (int cyl = minCyl; cyl <= maxCyl; cyl += DegreesStep)
+            for (int cyl = matrix.MinCyl; cyl <= matrix.MaxCyl; cyl += DegreesStep)
             {
                 string cellDegrees = sph > 0 ? DegreesZhengSan : DegreesFuSan;
 
-                if (!matchedBySphCyl.TryGetValue(BuildKey(sph, cyl), out List<SkuInfoDto>? matched) || matched.Count == 0)
+                if (!matrix.MatchedBySphCyl.TryGetValue(new SphCyl(sph, cyl), out List<SkuInfoDto>? matched) || matched.Count == 0)
                 {
                     cells.Add(new EndProductDto(cellDegrees, sph, cyl, null, null, null));
                     continue;
                 }
 
-                // 同 SPH:CYL 下按 SkuAttributes 分组, 只取第一组
-                string signature = SerializeAttributes(matched[0].SkuAttributes);
-                List<SkuInfoDto> group = matched.Where(x => string.Equals(SerializeAttributes(x.SkuAttributes), signature, StringComparison.Ordinal)).ToList();
+                // 同 SPH:CYL 下按 SpecAttributes 分组, 只取第一组
+                SpecAttributesDto? firstAttributes = matched[0].SpecAttributes;
+                List<SkuInfoDto> group = matched.Where(x => AreSpecAttributesEqual(x.SpecAttributes, firstAttributes)).ToList();
 
                 int? size = group
-                    .Select(x => x.OtherAttributes is null ? (int?)null : ToInt(AttributeValueReader.Get(x.OtherAttributes, "Size")))
+                    .Select(x => x.OtherAttributes is null ? null : ToNullableInt(AttributeValueReader.Get(x.OtherAttributes, "Size")))
                     .Where(x => x is not null)
                     .Max();
 
@@ -508,65 +458,77 @@ public sealed class SkuInfoService : ISkuInfoService
             return null;
         }
 
-        List<EndProductDto> matchedCells = cells.Where(x => string.Equals(x.DegreesType, degreesType, StringComparison.Ordinal)).ToList();
-        double totalQty = matchedCells.Sum(x => x.Qty ?? 0d);
+        // 2. 单次遍历: 累计数量 + 行/列标题(去重) + 单元格索引
+        double totalQty = 0d;
+        List<int> sphSeen = [];
+        List<int> cylSeen = [];
+        HashSet<int> sphSet = [];
+        HashSet<int> cylSet = [];
+        Dictionary<SphCyl, EndProductDto> productBySphCyl = [];
+
+        foreach (EndProductDto cell in cells)
+        {
+            totalQty += cell.Qty ?? 0d;
+
+            if (sphSet.Add(cell.Sph))
+            {
+                sphSeen.Add(cell.Sph);
+            }
+
+            if (cylSet.Add(cell.Cyl))
+            {
+                cylSeen.Add(cell.Cyl);
+            }
+
+            productBySphCyl.TryAdd(new SphCyl(cell.Sph, cell.Cyl), cell);
+        }
 
         if (!isZeroGenerate && totalQty <= 0d)
         {
             return null;
         }
 
-        // 3. 标题
-        List<int> cylTitles = matchedCells.Select(x => x.Cyl).Distinct().OrderBy(Math.Abs).ToList();
-        List<int> sphTitles = matchedCells.Select(x => x.Sph).Distinct().OrderBy(Math.Abs).ToList();
+        List<int> sphTitles = sphSeen.OrderBy(Math.Abs).ToList();
+        List<int> cylTitles = cylSeen.OrderBy(Math.Abs).ToList();
         string degrees = degreesType[..1];
 
-        Dictionary<string, EndProductDto> productBySphCyl = [];
-
-        foreach (EndProductDto cell in cells)
-        {
-            productBySphCyl.TryAdd(BuildKey(cell.Sph, cell.Cyl), cell);
-        }
-
-        // 4. 建 sheet
+        // 3. 建 sheet
         ExcelWorkbook workbook = new();
         ExcelSheet sheet = workbook.AddSheet(ExcelUtils.SafeSheetName(workbook, (sheetName ?? string.Empty) + degrees));
-        // 5. 行标题: A 列从第 3 行起, 末行 Total
+        // 4. 行标题: A 列从第 3 行起, 末行 Total
         int rowIndex = 3;
 
         foreach (int sphTitle in sphTitles)
         {
-            ExcelUtils.SetTextCell(sheet, rowIndex, 1, "S" + degrees + Math.Abs(sphTitle).ToString("000", CultureInfo.InvariantCulture));
+            sheet.Cell(rowIndex, 1).Value = "S" + degrees + Math.Abs(sphTitle).ToString("000");
             rowIndex++;
         }
 
         int totalRowIndex = rowIndex;
         int lastDataRowIndex = totalRowIndex - 1;
-        ExcelUtils.SetTextCell(sheet, totalRowIndex, 1, "Total");
+        sheet.Cell(totalRowIndex, 1).Value = "Total";
 
-        // 6. 列标题: 第 2 行, A 列 SPH, 末列 Total; 同时写合计公式
+        // 5. 列标题: 第 2 行, A 列 SPH, 末列 Total; 同时写合计公式
         int columnIndex = 2;
-        ExcelUtils.SetTextCell(sheet, 2, 1, "SPH");
+        sheet.Cell(2, 1).Value = "SPH";
 
         foreach (int cylTitle in cylTitles)
         {
-            ExcelUtils.SetTextCell(sheet, 2, columnIndex, "C" + Math.Abs(cylTitle).ToString("000", CultureInfo.InvariantCulture));
+            sheet.Cell(2, columnIndex).Value = "C" + Math.Abs(cylTitle).ToString("000");
 
             string columnLetter = ExcelUtils.GetColumnLetter(columnIndex);
             ExcelCell totalCell = sheet.Cell(totalRowIndex, columnIndex);
-            totalCell.Formula = "=SUM(" + columnLetter + "3:" + columnLetter + lastDataRowIndex.ToString(CultureInfo.InvariantCulture) + ")";
-            ExcelUtils.ApplyCenter(totalCell);
+            totalCell.Formula = "=SUM(" + columnLetter + "3:" + columnLetter + lastDataRowIndex.ToString() + ")";
             columnIndex++;
         }
 
-        ExcelUtils.SetTextCell(sheet, 2, columnIndex, "Total");
+        sheet.Cell(2, columnIndex).Value = "Total";
 
         string totalColumnLetter = ExcelUtils.GetColumnLetter(columnIndex - 1);
         ExcelCell cornerTotalCell = sheet.Cell(totalRowIndex, columnIndex);
-        cornerTotalCell.Formula = "=SUM(B3:" + totalColumnLetter + lastDataRowIndex.ToString(CultureInfo.InvariantCulture) + ")";
-        ExcelUtils.ApplyCenter(cornerTotalCell);
+        cornerTotalCell.Formula = "=SUM(B3:" + totalColumnLetter + lastDataRowIndex.ToString() + ")";
 
-        // 7. 数据格 + 行合计
+        // 6. 数据格 + 行合计
         for (int rowOffset = 0; rowOffset < sphTitles.Count; rowOffset++)
         {
             int sph = sphTitles[rowOffset];
@@ -576,9 +538,8 @@ public sealed class SkuInfoService : ISkuInfoService
             {
                 ExcelCell cell = sheet.Cell(rowNumber, columnOffset + 2);
 
-                if (!productBySphCyl.TryGetValue(BuildKey(sph, cylTitles[columnOffset]), out EndProductDto? product))
+                if (!productBySphCyl.TryGetValue(new SphCyl(sph, cylTitles[columnOffset]), out EndProductDto? product))
                 {
-                    ExcelUtils.ApplyCenter(cell);
                     continue;
                 }
 
@@ -587,7 +548,6 @@ public sealed class SkuInfoService : ISkuInfoService
                     cell.Value = product.Qty.Value;
                 }
 
-                ExcelUtils.ApplyCenter(cell);
 
                 if (!product.Color.IsNullOrWhiteSpace())
                 {
@@ -597,8 +557,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
             string rowColumnLetter = ExcelUtils.GetColumnLetter(cylTitles.Count + 1);
             ExcelCell rowTotalCell = sheet.Cell(rowNumber, cylTitles.Count + 2);
-            rowTotalCell.Formula = "=SUM(B" + rowNumber.ToString(CultureInfo.InvariantCulture) + ":" + rowColumnLetter + rowNumber.ToString(CultureInfo.InvariantCulture) + ")";
-            ExcelUtils.ApplyCenter(rowTotalCell);
+            rowTotalCell.Formula = "=SUM(B" + rowNumber.ToString() + ":" + rowColumnLetter + rowNumber.ToString() + ")";
         }
 
         return sheet;
@@ -628,7 +587,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
         for (int index = 0; index < columns.Count; index++)
         {
-            ExcelUtils.SetTextCell(sheet, headerRow, index + 1, columns[index].Name);
+            sheet.Cell(headerRow, index + 1).Value = columns[index].Name;
         }
 
         for (int rowIndex = 0; rowIndex < rows.Count; rowIndex++)
@@ -640,7 +599,6 @@ public sealed class SkuInfoService : ISkuInfoService
             {
                 ExcelCell cell = sheet.Cell(rowNumber, index + 1);
                 ExcelUtils.SetCellValue(cell, columns[index].GetValue(row));
-                ExcelUtils.ApplyCenter(cell);
             }
         }
 
@@ -707,17 +665,17 @@ public sealed class SkuInfoService : ISkuInfoService
             ExcelSheet firstSheet = workbook.Sheets.First();
             ExcelRow? titleRow = firstSheet.Row(2).IsEmpty() ? null : firstSheet.Row(2);
 
-            if (titleRow is null || !string.Equals(GetCellString(firstSheet.Cell(2, 1)), "SPH", StringComparison.Ordinal))
+            if (titleRow is null || !string.Equals(firstSheet.Cell(2, 1).GetString(), "SPH", StringComparison.Ordinal))
             {
                 throw new UserFriendlyException("请导入成品文件!");
             }
 
             // 按 SPH:CYL 建索引: 保留首个命中
-            Dictionary<string, SkuRangeDto> skuBySphCyl = [];
+            Dictionary<SphCyl, SkuRangeDto> skuBySphCyl = [];
 
             foreach (SkuRangeDto sku in skus)
             {
-                skuBySphCyl.TryAdd(BuildKey((sku.SpecAttributes?.Sph ?? 0), (sku.SpecAttributes?.Cyl ?? 0)), sku);
+                skuBySphCyl.TryAdd(new SphCyl(sku.SpecAttributes?.Sph ?? 0, sku.SpecAttributes?.Cyl ?? 0), sku);
             }
 
             List<SkuInfoDto> skuInfos = [];
@@ -729,12 +687,12 @@ public sealed class SkuInfoService : ISkuInfoService
                     continue;
                 }
 
-                int cellCount = GetLastContentColumn(sheet.Row(2));
+                int cellCount = sheet.Row(2).LastColumnNumber;
                 int rowCount = sheet.LastRowNumber;
 
                 for (int column = 2; column <= cellCount; column++)
                 {
-                    string cyl = GetCellString(sheet.Cell(2, column));
+                    string cyl = sheet.Cell(2, column).GetString();
 
                     if (string.Equals(cyl, "Total", StringComparison.Ordinal))
                     {
@@ -743,7 +701,7 @@ public sealed class SkuInfoService : ISkuInfoService
 
                     for (int row = 3; row <= rowCount; row++)
                     {
-                        string sph = GetCellString(sheet.Cell(row, 1));
+                        string sph = sheet.Cell(row, 1).GetString();
 
                         if (string.Equals(sph, "Total", StringComparison.Ordinal))
                         {
@@ -755,18 +713,18 @@ public sealed class SkuInfoService : ISkuInfoService
                             continue;
                         }
 
-                        string qty = GetCellString(sheet.Cell(row, column));
-                        int sphValue = ToInt(sph[1..]);
-                        int cylValue = ToInt(cyl[1..]);
+                        double qty = sheet.Cell(row, column).TryGetValue<double>(out double qtyValue) ? qtyValue : 0d;
+                        int sphValue = int.TryParse(sph[1..], out int parsedSph) ? parsedSph : 0;
+                        int cylValue = int.TryParse(cyl[1..], out int parsedCyl) ? parsedCyl : 0;
 
                         if (cylValue > 0)
                         {
                             cylValue = -cylValue;
                         }
 
-                        if (skuBySphCyl.TryGetValue(BuildKey(sphValue, cylValue), out SkuRangeDto? sku))
+                        if (skuBySphCyl.TryGetValue(new SphCyl(sphValue, cylValue), out SkuRangeDto? sku))
                         {
-                            skuInfos.Add(BuildSkuInfoDto(sku, qty.Length == 0 ? 0d : ToDouble(qty) ?? 0d));
+                            skuInfos.Add(BuildSkuInfoDto(sku, qty));
                         }
                     }
                 }
@@ -776,7 +734,7 @@ public sealed class SkuInfoService : ISkuInfoService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 解析失败: " + exception.Message);
+            throw new UserFriendlyException($"Excel 解析失败: {exception.Message}");
         }
     }
 
@@ -799,7 +757,7 @@ public sealed class SkuInfoService : ISkuInfoService
             // Java 侧只判断第 1 行第 1 列是否为 Diameter; 但它自己导出的模版首列是 SpuCode,
             // 按原逻辑会拒收自己的模版, 这里放宽为「表头行里出现 Diameter 列」
             bool hasDiameterColumn = probe.Sheets.First().Row(1).Cells
-                .Any(cell => string.Equals(GetCellString(cell), "Diameter", StringComparison.Ordinal));
+                .Any(cell => string.Equals(cell.GetString(), "Diameter", StringComparison.Ordinal));
 
             if (!hasDiameterColumn)
             {
@@ -857,7 +815,7 @@ public sealed class SkuInfoService : ISkuInfoService
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("Excel 解析失败: " + exception.Message);
+            throw new UserFriendlyException($"Excel 解析失败: {exception.Message}");
         }
     }
 
@@ -889,7 +847,7 @@ public sealed class SkuInfoService : ISkuInfoService
     }
 
     /// <summary>
-    /// Sku 区间转明细: SkuAttributes 用 SpecAttributes 回填
+    /// Sku 区间转明细: SpecAttributes 用 SpecAttributes 回填
     /// </summary>
     /// <param name="sku">Sku 区间</param>
     /// <param name="qty">数量</param>
@@ -907,7 +865,7 @@ public sealed class SkuInfoService : ISkuInfoService
             SpuCode = sku.SpuCode,
             SpuName = sku.SpuName,
             Qty = qty,
-            SkuAttributes = sku.SpecAttributes,
+            SpecAttributes = sku.SpecAttributes,
         };
     }
 
@@ -1014,133 +972,160 @@ public sealed class SkuInfoService : ISkuInfoService
     }
 
     /// <summary>
-    /// 属性字典序列化成分组键: 与 Java 侧 TreeMap.toString() 的分组语义一致
+    /// 属性是否相等(与序列化分组键同语义: 空字段不参与比较)
     /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <returns>分组键</returns>
-    private static string SerializeAttributes(SpecAttributesDto? attributes)
+    /// <param name="left">左值</param>
+    /// <param name="right">右值</param>
+    /// <returns>相等返回 true</returns>
+    private static bool AreSpecAttributesEqual(SpecAttributesDto? left, SpecAttributesDto? right)
     {
-        if (attributes is null)
+        if (ReferenceEquals(left, right))
         {
-            return "null";
+            return true;
         }
 
-        SortedDictionary<string, object?> dictionary = new(StringComparer.Ordinal);
-        attributes.AppendTo(dictionary);
-        return SerializeAttributes(dictionary);
-    }
-
-    /// <summary>
-    /// 属性字典序列化成分组键: 与 Java 侧 TreeMap.toString() 的分组语义一致
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <returns>分组键</returns>
-    private static string SerializeAttributes(SortedDictionary<string, object?>? attributes)
-    {
-        if (attributes is null)
+        if (left is null || right is null)
         {
-            return "null";
+            return false;
         }
 
-        return "{" + string.Join(", ", attributes.Select(x => x.Key + "=" + (x.Value?.ToString() ?? "null"))) + "}";
+        return left.Sph == right.Sph
+            && left.Cyl == right.Cyl
+            && string.Equals(left.EyeType, right.EyeType, StringComparison.Ordinal)
+            && left.Diameter == right.Diameter
+            && left.Base == right.Base
+            && left.Add == right.Add;
     }
 
     /// <summary>
-    /// SPH:CYL 键
+    /// 直径颜色表: 同一 Size 只认第一条
     /// </summary>
-    /// <param name="sph">球镜度数</param>
-    /// <param name="cyl">柱镜度数</param>
-    /// <returns>键</returns>
-    private static string BuildKey(int sph, int cyl)
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>Size → 颜色</returns>
+    private async Task<Dictionary<int, string>> ResolveDiameterColorsAsync(CancellationToken cancellationToken)
     {
-        return sph.ToString(CultureInfo.InvariantCulture) + ":" + cyl.ToString(CultureInfo.InvariantCulture);
-    }
+        List<DiameterDto> diameters = await _diameterQueryService.GetListAsync(cancellationToken);
+        Dictionary<int, string> colorBySize = [];
 
-    /// <summary>
-    /// 读单元格文本: 与 Java 侧 getCellString 语义一致
-    /// </summary>
-    /// <param name="cell">单元格</param>
-    /// <returns>文本</returns>
-    private static string GetCellString(ExcelCell cell)
-    {
-        if (cell.Value is null)
+        foreach (DiameterDto diameter in diameters)
         {
-            return string.Empty;
+            colorBySize.TryAdd(diameter.Size, diameter.Color);
         }
 
-        return cell.Value switch
+        return colorBySize;
+    }
+
+    /// <summary>
+    /// 构建成品矩阵: SPH/CYL 区间 + 明细按 (SPH, CYL) 分桶, 与度数类型无关, 只算一次
+    /// </summary>
+    /// <param name="skuInfos">明细行</param>
+    /// <param name="skus">Sku 度数区间</param>
+    /// <returns>成品矩阵</returns>
+    private static EndProductMatrix BuildEndProductMatrix(
+        IReadOnlyList<SkuInfoDto> skuInfos,
+        IReadOnlyList<SkuRangeDto> skus)
+    {
+        int minSph = 0;
+        int maxSph = 0;
+        int minCyl = 0;
+        int maxCyl = 0;
+        bool isFirst = true;
+
+        foreach (SkuRangeDto sku in skus)
         {
-            bool boolean => boolean.ToString(),
-            string text => text,
-            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-            _ => cell.Value.ToString() ?? string.Empty,
-        };
+            int sph = sku.SpecAttributes?.Sph ?? 0;
+            int cyl = sku.SpecAttributes?.Cyl ?? 0;
+
+            if (isFirst)
+            {
+                minSph = sph;
+                maxSph = sph;
+                minCyl = cyl;
+                maxCyl = cyl;
+                isFirst = false;
+                continue;
+            }
+
+            minSph = Math.Min(minSph, sph);
+            maxSph = Math.Max(maxSph, sph);
+            minCyl = Math.Min(minCyl, cyl);
+            maxCyl = Math.Max(maxCyl, cyl);
+        }
+
+        Dictionary<SphCyl, List<SkuInfoDto>> matchedBySphCyl = [];
+
+        foreach (SkuInfoDto skuInfo in skuInfos)
+        {
+            SphCyl key = new(skuInfo.SpecAttributes?.Sph ?? 0, skuInfo.SpecAttributes?.Cyl ?? 0);
+
+            if (!matchedBySphCyl.TryGetValue(key, out List<SkuInfoDto>? bucket))
+            {
+                bucket = [];
+                matchedBySphCyl[key] = bucket;
+            }
+
+            bucket.Add(skuInfo);
+        }
+
+        return new EndProductMatrix(minSph, maxSph, minCyl, maxCyl, matchedBySphCyl);
     }
 
     /// <summary>
-    /// 取行内最后一个有内容(值或公式)的列号; 无语内容返回 0
+    /// SPH:CYL 组合键
     /// </summary>
-    /// <param name="row">行</param>
-    /// <returns>列号</returns>
-    private static int GetLastContentColumn(ExcelRow row)
-    {
-        return row.Cells
-            .Where(cell => cell.Value is not null || cell.Formula is not null)
-            .Select(cell => cell.Column)
-            .DefaultIfEmpty(0)
-            .Max();
-    }
+    /// <param name="Sph">球镜度数</param>
+    /// <param name="Cyl">柱镜度数</param>
+    private readonly record struct SphCyl(int Sph, int Cyl);
 
     /// <summary>
-    /// 对象转字符串
+    /// 成品矩阵: SPH/CYL 区间 + 明细分桶
     /// </summary>
-    /// <param name="value">值</param>
-    /// <returns>字符串, null 返回 null</returns>
-    private static string? Str(object? value)
-    {
-        return value?.ToString();
-    }
+    /// <param name="MinSph">最小球镜</param>
+    /// <param name="MaxSph">最大球镜</param>
+    /// <param name="MinCyl">最小柱镜</param>
+    /// <param name="MaxCyl">最大柱镜</param>
+    /// <param name="MatchedBySphCyl">(SPH, CYL) → 明细行</param>
+    private readonly record struct EndProductMatrix(
+        int MinSph,
+        int MaxSph,
+        int MinCyl,
+        int MaxCyl,
+        Dictionary<SphCyl, List<SkuInfoDto>> MatchedBySphCyl);
+
+
+
 
     /// <summary>
-    /// 转 int: 解析失败返回 0
+    /// 转可空整数: 取不到或解析失败返回 null
     /// </summary>
     /// <param name="value">值</param>
     /// <returns>整数</returns>
-    private static int ToInt(object? value)
-    {
-        if (value is null)
-        {
-            return 0;
-        }
-
-        if (value is IConvertible convertible and not string)
-        {
-            try
-            {
-                return convertible.ToInt32(CultureInfo.InvariantCulture);
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
-
-        return int.TryParse(value.ToString()?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : 0;
-    }
-
-    /// <summary>
-    /// 转 double: 解析失败返回 null
-    /// </summary>
-    /// <param name="value">值</param>
-    /// <returns>浮点数</returns>
-    private static double? ToDouble(string? value)
+    private static int? ToNullableInt(object? value)
     {
         if (value is null)
         {
             return null;
         }
 
-        return double.TryParse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double result) ? result : null;
+        if (value is int intValue)
+        {
+            return intValue;
+        }
+
+        if (value is double doubleValue)
+        {
+            return (int)Math.Round(doubleValue, MidpointRounding.AwayFromZero);
+        }
+
+        string text = value.ToString() ?? string.Empty;
+        if (int.TryParse(text, out int parsed))
+        {
+            return parsed;
+        }
+
+        return double.TryParse(text, out double parsedDouble)
+            ? (int)Math.Round(parsedDouble, MidpointRounding.AwayFromZero)
+            : null;
     }
 
     /// <summary>

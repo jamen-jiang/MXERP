@@ -383,7 +383,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                         SalesSkuId = x.SalesSkuId,
                         SalesSpuId = x.SalesSpuId,
                         Qty = x.Qty,
-                        SkuAttributes = SpecAttributesDto.From(x.SkuAttributes),
+                        SpecAttributes = SpecAttributesDto.From(x.SpecAttributes),
                         OtherAttributes = x.OtherAttributes,
                     })
                     .ToList();
@@ -427,7 +427,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
-            throw new UserFriendlyException("生成批量订单邮件附件失败：" + exception.Message);
+            throw new UserFriendlyException($"生成批量订单邮件附件失败：{exception.Message}");
         }
     }
 

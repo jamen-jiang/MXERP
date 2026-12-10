@@ -70,7 +70,7 @@ public sealed class PurchasePlanRegister : IRegister
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Qty, src => src.PurchasePlanItem.Qty)
             .Map(dest => dest.SpuAttributes, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Attributes)
-            .Map(dest => dest.SkuAttributes, src => src.PurchasePlanItem.SkuAttributes)
+            .Map(dest => dest.SpecAttributes, src => src.PurchasePlanItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.PurchasePlanItem.OtherAttributes);
     }
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using Hangfire.Client;
 using Hangfire.Server;
@@ -118,7 +117,7 @@ public sealed class JobContextFilter : IClientFilter, IServerFilter
 
             List<Claim> claims =
             [
-                new Claim(SnowClaimTypes.UserId, user.Id.ToString(CultureInfo.InvariantCulture)),
+                new Claim(SnowClaimTypes.UserId, user.Id.ToString()),
                 new Claim(SnowClaimTypes.UserName, user.UserName),
                 new Claim(SnowClaimTypes.Name, user.Name),
             ];

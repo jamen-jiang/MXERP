@@ -25,7 +25,7 @@ public sealed class BulkOrderItemSalesSkuPayload
     public BulkOrderItemSalesSkuPayload(long salesSkuId, SpecAttributesPayload? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
     {
         SalesSkuId = salesSkuId;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
         Qty = qty;
     }
@@ -38,7 +38,7 @@ public sealed class BulkOrderItemSalesSkuPayload
     /// <summary>
     /// SKU属性(可空)
     /// </summary>
-    public SpecAttributesPayload? SkuAttributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; set; }
 
     /// <summary>
     /// 其他属性(可空)
@@ -56,6 +56,6 @@ public sealed class BulkOrderItemSalesSkuPayload
     /// <returns>销售SKU行数据</returns>
     public BulkOrderItemSalesSkuData ToData()
     {
-        return new BulkOrderItemSalesSkuData(SalesSkuId, SkuAttributes?.ToValueObject(), OtherAttributes, Qty);
+        return new BulkOrderItemSalesSkuData(SalesSkuId, SpecAttributes?.ToValueObject(), OtherAttributes, Qty);
     }
 }

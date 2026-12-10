@@ -76,7 +76,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         MXERPReadOnlyDbContext dbContext = DbContext;
 
-        IQueryable<StockActionLogView> logQueryable = await BuildSkuAttributesQueryableAsync(dbContext, query.SkuAttributes, cancellationToken);
+        IQueryable<StockActionLogView> logQueryable = await BuildSpecAttributesQueryableAsync(dbContext, query.SpecAttributes, cancellationToken);
 
         string? stockActionOrderNumber = query.StockActionOrderNumber;
         string? creator = query.Creator;
@@ -114,7 +114,7 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// <param name="skuAttributes">Sku 属性过滤条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>视图查询</returns>
-    private static async Task<IQueryable<StockActionLogView>> BuildSkuAttributesQueryableAsync(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes, CancellationToken cancellationToken)
+    private static async Task<IQueryable<StockActionLogView>> BuildSpecAttributesQueryableAsync(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes, CancellationToken cancellationToken)
     {
         IQueryable<StockActionLogView> queryable = dbContext.StockActionLogView.AsNoTracking();
 
@@ -132,9 +132,9 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
                 continue;
             }
 
-            string key = pair.Key;
+            string path = SpecAttributeJsonPath.Current(pair.Key);
             string value = pair.Value ?? string.Empty;
-            skuQueryable = skuQueryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x, nameof(Sku.SpecAttributes)), key) == value);
+            skuQueryable = skuQueryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x, nameof(Sku.SpecAttributes)), path) == value);
         }
 
         List<long> skuIds = await skuQueryable.Select(x => x.Id).Distinct().ToListAsync(cancellationToken);

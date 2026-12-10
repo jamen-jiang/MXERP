@@ -1,4 +1,3 @@
-using System.Globalization;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 
@@ -39,7 +38,7 @@ public sealed class GetSpusQuery : PagedResultRequestDto, IQuery<List<SpuDto>>
 
         foreach (string item in UniqueValues)
         {
-            if (long.TryParse(item, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
+            if (long.TryParse(item, out long id))
             {
                 ids.Add(id);
             }
@@ -62,7 +61,7 @@ public sealed class GetSpusQuery : PagedResultRequestDto, IQuery<List<SpuDto>>
 
         foreach (string item in UniqueValues)
         {
-            if (!long.TryParse(item, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+            if (!long.TryParse(item, out _))
             {
                 codes.Add(item);
             }

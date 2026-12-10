@@ -165,7 +165,7 @@ item.LeaveStockBatch != null
     public async Task<StatementBillDto?> BuildStatementBillAsync(string month, long companyId, CancellationToken cancellationToken = default)
     {
         if (month.IsNullOrWhiteSpace()
-            || !DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime monthStart))
+            || !DateTime.TryParseExact(month, "yyyy-MM", null, DateTimeStyles.None, out DateTime monthStart))
         {
             throw new UserFriendlyException($"月份{month}格式不正确!");
         }

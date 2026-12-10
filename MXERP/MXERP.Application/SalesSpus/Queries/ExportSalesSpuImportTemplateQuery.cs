@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SalesSpus.Services;
@@ -56,7 +55,7 @@ public sealed class ExportSalesSpuImportTemplateQueryHandler : IQueryHandler<Exp
             AttributeScopeEnum.SalesSpu,
             cancellationToken);
         byte[] buffer = _excelWriter.Write<SalesSpuImportFormat>(attributes.ToExcelColumns());
-        string stamp = DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture);
+        string stamp = DateTime.Now.ToString(FileTimeFormat);
         return new FileDto($"销售产品导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
     }
 }

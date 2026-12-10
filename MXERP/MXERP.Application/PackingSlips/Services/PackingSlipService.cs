@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Snow.Excel;
 using MXERP.Application.Common.Reports;
@@ -100,7 +99,7 @@ public sealed class PackingSlipService
 
         if (store is null)
         {
-            throw new UserFriendlyException("门店" + model.StoreId + "不存在!");
+            throw new UserFriendlyException($"门店{model.StoreId}不存在!");
         }
 
         PackingSlipDto dto = await _packingSlipQueryService.GetByIdAsync(model.Id, cancellationToken) ?? ToDto(model, store);
@@ -120,7 +119,7 @@ public sealed class PackingSlipService
 
         using MemoryStream stream = _renderer.Render("As501Bill", bills, "镜袋贴纸模板不存在!", "镜袋贴纸模板加载失败: ");
 
-        string fileName = "镜袋贴纸" + DateTime.Now.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) + ".fpx";
+        string fileName = "镜袋贴纸" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".fpx";
 
         return new FileDto(fileName, stream.ToArray(), "application/octet-stream");
     }
@@ -143,7 +142,7 @@ public sealed class PackingSlipService
 
         if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(payload.CustomerOrderNumber, cancellationToken))
         {
-            throw new UserFriendlyException("装箱单订单号" + number + "已存在!");
+            throw new UserFriendlyException($"装箱单订单号{number}已存在!");
         }
 
         await _commandBus.SendAsync(new AddPackingSlipCommand(payload), cancellationToken);

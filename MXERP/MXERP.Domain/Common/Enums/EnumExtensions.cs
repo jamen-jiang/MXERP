@@ -21,7 +21,7 @@ public static class EnumExtensions
         string? name = Enum.GetNames<TEnum>().FirstOrDefault(n => string.Equals(n, value?.Trim(), StringComparison.OrdinalIgnoreCase));
         if (name is null)
         {
-            throw new UserFriendlyException(fieldName + "无效: " + value + "(可选值: " + string.Join("/", Enum.GetNames<TEnum>()) + ")");
+            throw new UserFriendlyException($"{fieldName}无效: {value}(可选值: {string.Join("/", Enum.GetNames<TEnum>())})");
         }
 
         return name;
@@ -46,7 +46,7 @@ public static class EnumExtensions
             }
         }
 
-        throw new UserFriendlyException(fieldName + "无效: " + value + "(可选值: " + string.Join("/", Enum.GetValues<TEnum>().Select(x => x.GetEnumDescription())) + ")");
+        throw new UserFriendlyException($"{fieldName}无效: {value}(可选值: {string.Join("/", Enum.GetValues<TEnum>().Select(x => x.GetEnumDescription()))})");
     }
 
     /// <summary>

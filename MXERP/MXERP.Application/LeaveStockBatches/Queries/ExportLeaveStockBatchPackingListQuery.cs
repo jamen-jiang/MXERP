@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Attributes;
 using ClosedXML.Excel;
 using MXERP.Application.Common.Excel;
@@ -76,17 +75,17 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
 
                 // 近视(SPH <= 0): CYL 降序、SPH 降序
                 List<LeaveStockBatchItemDto> near = batch.SkuInfos
-                    .Where(x => (x.SkuAttributes?.Sph ?? 0) <= 0)
-                    .OrderByDescending(x => (x.SkuAttributes?.Cyl ?? 0))
-                    .ThenByDescending(x => (x.SkuAttributes?.Sph ?? 0))
+                    .Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
+                    .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
+                    .ThenByDescending(x => (x.SpecAttributes?.Sph ?? 0))
                     .ToList();
                 rowIndex = WriteRows(sheet, rowIndex, near, batch, number);
 
                 // 老花(SPH > 0): CYL 降序、SPH 升序
                 List<LeaveStockBatchItemDto> presbyopia = batch.SkuInfos
-                    .Where(x => (x.SkuAttributes?.Sph ?? 0) > 0)
-                    .OrderByDescending(x => (x.SkuAttributes?.Cyl ?? 0))
-                    .ThenBy(x => (x.SkuAttributes?.Sph ?? 0))
+                    .Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
+                    .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
+                    .ThenBy(x => (x.SpecAttributes?.Sph ?? 0))
                     .ToList();
                 rowIndex = WriteRows(sheet, rowIndex, presbyopia, batch, number);
             }
@@ -95,7 +94,7 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
             ExcelUtils.AutoSetBorder(sheet);
 
             byte[] buffer = ExcelUtils.ToBytes(workbook);
-            string fileName = "出库批次装箱列表" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".xlsx";
+            string fileName = "出库批次装箱列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
             return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
         }
         catch (Exception exception) when (exception is not BusinessException)
@@ -122,8 +121,8 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
                 continue;
             }
 
-            int sph = (item.SkuAttributes?.Sph ?? 0);
-            int cyl = (item.SkuAttributes?.Cyl ?? 0);
+            int sph = (item.SpecAttributes?.Sph ?? 0);
+            int cyl = (item.SpecAttributes?.Cyl ?? 0);
             object? size = AttributeValueReader.Get(item.OtherAttributes, "Size");
 
             sheet.Cell(rowIndex, 1).Value = number ?? string.Empty;
@@ -167,8 +166,8 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
     /// <returns>Sku 文本</returns>
     private static string FormatSku(int sph, int cyl)
     {
-        string sphText = "S" + (sph > 0 ? "+" : "-") + (Math.Abs(sph) / 100d).ToString("0.00", CultureInfo.InvariantCulture);
-        string cylText = "C-" + (Math.Abs(cyl) / 100d).ToString("0.00", CultureInfo.InvariantCulture);
+        string sphText = "S" + (sph > 0 ? "+" : "-") + (Math.Abs(sph) / 100d).ToString("0.00");
+        string cylText = "C-" + (Math.Abs(cyl) / 100d).ToString("0.00");
         return sphText + ";" + cylText;
     }
 

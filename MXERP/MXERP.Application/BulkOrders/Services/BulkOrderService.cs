@@ -4,7 +4,6 @@ using MXERP.Application.BulkOrders.Services.Parsers;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
-using MXERP.Domain.Common.Utils;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Diameters;
 using MXERP.Domain.SalesSkus;
@@ -80,7 +79,7 @@ public sealed class BulkOrderService
     public async Task<string> AddExternalBulkOrderAsync(ExternalBulkOrderRequest request, CancellationToken cancellationToken = default)
     {
         Store store = await _storeRepository.GetByCodeAsync(request.CustomerCode, cancellationToken)
-            ?? throw new UserFriendlyException("门店:" + request.CustomerCode + "不存在!");
+            ?? throw new UserFriendlyException($"门店:{request.CustomerCode}不存在!");
 
         string productType = request.ProductType ?? nameof(ProductTypeEnum.EndProduct);
         bool isEndProduct = productType == nameof(ProductTypeEnum.EndProduct);
@@ -95,14 +94,14 @@ public sealed class BulkOrderService
             if (!detail.CustomerLensCode.IsNullOrWhiteSpace())
             {
                 customerSpu = await _customerSpuRepository.GetByProductTypeAndCodeAsync(productType, detail.CustomerLensCode, cancellationToken)
-                    ?? throw new UserFriendlyException("客人产品" + detail.CustomerLensCode + "不存在!");
+                    ?? throw new UserFriendlyException($"客人产品{detail.CustomerLensCode}不存在!");
 
                 salesSpu = await _salesSpuRepository.FindAsync(customerSpu.SalesSpuId, cancellationToken: cancellationToken);
             }
             else if (!detail.SalesLensCode.IsNullOrWhiteSpace())
             {
                 salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(productType, store.CompanyId, detail.SalesLensCode, cancellationToken)
-                    ?? throw new UserFriendlyException("销售产品" + detail.SalesLensCode + "不存在!");
+                    ?? throw new UserFriendlyException($"销售产品{detail.SalesLensCode}不存在!");
             }
             else
             {
@@ -139,7 +138,7 @@ public sealed class BulkOrderService
 
                 string signature = SalesSku.CalculateSignature(salesSpu.Code, specAttributes.ToValueObject());
                 SalesSku salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken)
-                    ?? throw new UserFriendlyException("销售产品:" + detail.SalesLensCode + "销售Sku:" + SkuAttributeUtils.ToText(specAttributes.ToValueObject()) + "不存在!");
+                    ?? throw new UserFriendlyException($"销售产品:{detail.SalesLensCode}销售Sku:{specAttributes.ToValueObject()?.ToSignature()}不存在!");
 
                 salesSkus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, specAttributes, otherAttributes, range.Qty));
             }
@@ -186,12 +185,12 @@ public sealed class BulkOrderService
 
         if (sheets.Count == 0)
         {
-            throw new UserFriendlyException("文件:" + filename + "解析失败,请检查!");
+            throw new UserFriendlyException($"文件:{filename}解析失败,请检查!");
         }
 
         if (!Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum type) || !Enum.IsDefined(type))
         {
-            throw new UserFriendlyException("产品类型错误: " + productType);
+            throw new UserFriendlyException($"产品类型错误: {productType}");
         }
 
         ExcelSheet first = sheets[0];

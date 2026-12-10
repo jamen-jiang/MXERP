@@ -277,7 +277,7 @@ public class SalesSpu : AuditedAggregateRoot
         SalesSpuAssignItem? assignItem = _salesSpuAssignItems.OrderBy(x => x.Sequence).FirstOrDefault();
         if (assignItem is null)
         {
-            throw new UserFriendlyException("销售产品" + Code + "分配项不存在!");
+            throw new UserFriendlyException($"销售产品{Code}分配项不存在!");
         }
 
         return assignItem;

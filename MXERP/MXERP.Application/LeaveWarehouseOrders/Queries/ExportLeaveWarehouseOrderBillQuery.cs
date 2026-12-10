@@ -1,4 +1,3 @@
-using System.Globalization;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
@@ -83,7 +82,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
                 throw new UserFriendlyException("出仓单生成失败!");
             }
 
-            string fileName = "出仓单" + DateTime.Now.ToString(FileTimeFormat, CultureInfo.InvariantCulture) + ".fpx";
+            string fileName = "出仓单" + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
             return new FileDto(fileName, stream.ToArray(), ContentType);
         }
         catch (Exception exception) when (exception is not BusinessException)

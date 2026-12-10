@@ -78,7 +78,7 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
     /// <summary>
     /// Sku 属性值（可空）
     /// </summary>
-    public SpecAttributeVO? SkuAttributes { get; private set; }
+    public SpecAttributeVO? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性值（可空）
@@ -111,7 +111,7 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
         SkuId = skuId;
         WarehouseId = warehouseId;
         Qty = qty;
-        SkuAttributes = skuAttributes;
+        SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
     }
 

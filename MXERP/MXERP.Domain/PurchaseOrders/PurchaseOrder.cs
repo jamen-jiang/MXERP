@@ -219,7 +219,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许修改!");
+            throw new UserFriendlyException($"采购单{Number}当前状态不允许修改!");
         }
 
         CompanyId = companyId;
@@ -343,7 +343,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许审核!");
+            throw new UserFriendlyException($"采购单{Number}当前状态不允许审核!");
         }
 
         CheckerId = userId;
@@ -361,7 +361,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.EnterStock))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许弃审!");
+            throw new UserFriendlyException($"采购单{Number}当前状态不允许弃审!");
         }
 
         CheckerId = null;
@@ -381,7 +381,7 @@ public class PurchaseOrder : OrderAggregateRoot
     {
         if (Status != nameof(PurchaseOrderStatusEnum.Pending))
         {
-            throw new UserFriendlyException("采购单" + Number + "当前状态不允许取消!");
+            throw new UserFriendlyException($"采购单{Number}当前状态不允许取消!");
         }
 
         CancelerId = userId;
