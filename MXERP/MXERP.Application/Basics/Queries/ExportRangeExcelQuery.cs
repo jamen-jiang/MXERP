@@ -4,7 +4,7 @@ using Snow.Excel;
 using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -86,7 +86,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
         string code = await ResolveCodeAsync(query.SkuInfos[0], cancellationToken);
         string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
-        return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+        return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
     }
 
     /// <summary>

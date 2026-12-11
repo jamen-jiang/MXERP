@@ -6,7 +6,7 @@ namespace MXERP.Application.Common.Contracts;
 /// <remarks>
 /// 一个请求 = 一个 (单据号, 产品, 仓库) 组合 = 一个 zip 条目, 条目里是该产品按
 /// 负散(-/-)、正散(+/-) 各一张 SPH×CYL 矩阵 sheet。
-/// 生成器依赖 ClosedXML, 实现放基础设施层。
+/// 生成器依赖 Snow.Excel, 实现放基础设施层。
 /// </remarks>
 public interface IEndProductSheetBuilder
 {

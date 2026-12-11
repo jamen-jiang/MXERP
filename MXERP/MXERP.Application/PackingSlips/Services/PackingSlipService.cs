@@ -4,7 +4,6 @@ using MXERP.Application.Common.Reports;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
 using MXERP.Application.PackingSlips.Queries;
-using MXERP.Common.Excel;
 using MXERP.Common.Responses;
 using MXERP.Domain.PackingSlips;
 using MXERP.Domain.RetailOrders;

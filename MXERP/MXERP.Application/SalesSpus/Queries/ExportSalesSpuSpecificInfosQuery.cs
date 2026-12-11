@@ -1,5 +1,5 @@
 using Snow.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -61,6 +61,6 @@ public sealed class ExportSalesSpuSpecificInfosQueryHandler : IQueryHandler<Expo
         List<SalesSpuSpecificInfoDto> items = await _queryService.GetSpecificInfosAsync(query.Ids ?? [], cancellationToken);
         byte[] buffer = _excelWriter.Write(items);
         string stamp = DateTime.Now.ToString(FileTimeFormat);
-        return new FileDto($"销售产品具体信息{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
+        return new FileDto($"销售产品具体信息{stamp}.xlsx", buffer, MimeTypes.GetByExtension("xlsx"));
     }
 }

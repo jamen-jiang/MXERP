@@ -46,8 +46,6 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
     private const int DegreesStep = 25;
-    private const string DegreesZhengSan = "+/-";
-    private const string DegreesFuSan = "-/-";
     private const string ContentType = "application/octet-stream";
     private const string EndProductTemplate = "EndProductPickingBill";
     private const string SemiProductTemplate = "SemiProductPickingBill";
@@ -187,7 +185,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
                     int cyl = (sku.SpecAttributes?.Cyl ?? 0);
                     int? size = ToNullableInt(AttributeValueReader.Get(item.OtherAttributes, "Size"));
                     endProducts.Add(new EndProductCell(
-                        sph > 0 ? DegreesZhengSan : DegreesFuSan,
+                        DegreesTypeEnumExtensions.FromSph(sph),
                         sph,
                         cyl,
                         size,
@@ -195,15 +193,15 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
                         item.Qty));
                 }
 
-                List<string> degreesTypes = endProducts
+                List<DegreesTypeEnum> degreesTypes = endProducts
                     .Select(x => x.DegreesType)
                     .Distinct()
-                    .OrderByDescending(x => x, StringComparer.Ordinal)
+                    .OrderByDescending(x => x)
                     .ToList();
 
-                foreach (string degreesType in degreesTypes)
+                foreach (DegreesTypeEnum degreesType in degreesTypes)
                 {
-                    List<EndProductCell> degreesGroup = endProducts.Where(x => string.Equals(x.DegreesType, degreesType, StringComparison.Ordinal)).ToList();
+                    List<EndProductCell> degreesGroup = endProducts.Where(x => x.DegreesType == degreesType).ToList();
                     EndProductPickingBillRow bill = BuildEndProductBill(
                         batch,
                         salesBatchItem,
@@ -246,7 +244,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
         BulkOrderItemDto bulkOrderItem,
         SpuDto spu,
         WarehouseDto warehouse,
-        string degreesType,
+        DegreesTypeEnum degreesType,
         int minSph,
         int maxSph,
         int minCyl,
@@ -282,7 +280,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             SpuName = spu.Name,
             WarehouseCode = warehouse.Code,
             WarehouseName = warehouse.Name,
-            DegreesType = degreesType,
+            DegreesType = degreesType.ToValue(),
             PacketInfo = bulkOrderItem.PacketInfo.IsNullOrWhiteSpace() ? batch.SalesSpuPacketInfo : bulkOrderItem.PacketInfo,
             Remark = bulkOrder?.Remark,
             DetailRemark = bulkOrderItem.Remark,
@@ -293,7 +291,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             CustomizedQty = ToIntRound(bulkOrderItem.CustomizedQty ?? 0),
             LeaveStockQty = ToIntRound(bulkOrderItem.LeaveStockQty ?? 0),
             OweQty = ToIntRound(bulkOrderItem.OweQty ?? 0),
-            Shelf = string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal)
+            Shelf = degreesType == DegreesTypeEnum.FuSan
                 ? Str(AttributeValueReader.Get(spu.Attributes, "Shelf1"))
                 : Str(AttributeValueReader.Get(spu.Attributes, "Shelf2")),
         };
@@ -311,7 +309,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
         {
             for (int cyl = minCyl; cyl <= maxCyl; cyl += DegreesStep)
             {
-                EndProductPickingSkuRow row = new() { DegreesType = degreesType, SPH = sph, CYL = cyl };
+                EndProductPickingSkuRow row = new() { DegreesType = degreesType.ToValue(), SPH = sph, CYL = cyl };
                 EndProductCell? matched = group.FirstOrDefault(x => x.Sph == sph && x.Cyl == cyl);
                 if (matched is not null && matched.Qty > 0)
                 {
@@ -331,7 +329,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
             }
         }
 
-        if (string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal))
+        if (degreesType == DegreesTypeEnum.FuSan)
         {
             bill.SkuInfos = bill.SkuInfos.OrderByDescending(x => x.SPH).ThenByDescending(x => x.CYL).ToList();
         }
@@ -648,7 +646,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler : IQueryHandler<Export
     /// <summary>
     /// 成品度数格
     /// </summary>
-    private sealed record EndProductCell(string DegreesType, int Sph, int Cyl, int? Size, string? Color, double Qty);
+    private sealed record EndProductCell(DegreesTypeEnum DegreesType, int Sph, int Cyl, int? Size, string? Color, double Qty);
 
     /// <summary>
     /// 半成品度数格

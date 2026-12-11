@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.SpuStockActionLogStatistics.Queries;
@@ -207,7 +208,6 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         Dictionary<string, double> endingMap = await BuildOpeningEndingMapAsync(stocks, query.ProductType, query.FinishedTimeEnd, query.SpuId, query.WarehouseId, cancellationToken);
 
         bool isEndProduct = string.Equals(query.ProductType, EndProductType, StringComparison.Ordinal);
-        List<string> headers = BuildHeaders(isEndProduct, enterItems, customerItems, leaveItems);
 
         // 5. 按仓库分 sheet
         List<SpuStockActionLogStatisticsExportSheet> sheets = [];
@@ -220,15 +220,23 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 ? "仓库" + warehouseId.ToString()
                 : warehouseName;
 
-            List<Dictionary<string, object?>> rows = isEndProduct
-                ? BuildEndProductRows(warehouseStocks, warehouseId, openingMap, endingMap, enterItems, customerItems, leaveItems, enterQtyMaps, customerQtyMaps, leaveQtyMaps)
-                : BuildSemiProductRows(warehouseStocks, warehouseId, openingMap, endingMap, enterItems, customerItems, leaveItems, enterQtyMaps, customerQtyMaps, leaveQtyMaps);
+            DataTable table = BuildDataTable(
+                isEndProduct,
+                warehouseStocks,
+                warehouseId,
+                openingMap,
+                endingMap,
+                enterItems,
+                customerItems,
+                leaveItems,
+                enterQtyMaps,
+                customerQtyMaps,
+                leaveQtyMaps);
 
             sheets.Add(new SpuStockActionLogStatisticsExportSheet
             {
-                SheetName = sheetName,
-                Headers = headers,
-                Rows = rows,
+                Name = sheetName,
+                Table = table,
             });
         }
 
@@ -802,7 +810,11 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
     /// <summary>
     /// 构造成品 sheet 行
     /// </summary>
-    private static List<Dictionary<string, object?>> BuildEndProductRows(
+    /// <summary>
+    /// 构造导出数据表: 列顺序取自 BuildHeaders, 行按成品/半成品分别组装
+    /// </summary>
+    private static DataTable BuildDataTable(
+        bool isEndProduct,
         List<SkuInfoDto> warehouseStocks,
         long warehouseId,
         Dictionary<string, double> openingMap,
@@ -814,11 +826,43 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         Dictionary<string, Dictionary<string, double>> customerQtyMaps,
         Dictionary<string, Dictionary<string, double>> leaveQtyMaps)
     {
-        List<Dictionary<string, object?>> rows = [];
+        DataTable table = new();
+        foreach (string header in BuildHeaders(isEndProduct, enterItems, customerItems, leaveItems))
+        {
+            table.Columns.Add(header, typeof(object));
+        }
 
+        if (isEndProduct)
+        {
+            AppendEndProductRows(table, warehouseStocks, warehouseId, openingMap, endingMap, enterItems, customerItems, leaveItems, enterQtyMaps, customerQtyMaps, leaveQtyMaps);
+        }
+        else
+        {
+            AppendSemiProductRows(table, warehouseStocks, warehouseId, openingMap, endingMap, enterItems, customerItems, leaveItems, enterQtyMaps, customerQtyMaps, leaveQtyMaps);
+        }
+
+        return table;
+    }
+
+    /// <summary>
+    /// 追加成品行
+    /// </summary>
+    private static void AppendEndProductRows(
+        DataTable table,
+        List<SkuInfoDto> warehouseStocks,
+        long warehouseId,
+        Dictionary<string, double> openingMap,
+        Dictionary<string, double> endingMap,
+        List<DictItem> enterItems,
+        List<DictItem> customerItems,
+        List<DictItem> leaveItems,
+        Dictionary<string, Dictionary<string, double>> enterQtyMaps,
+        Dictionary<string, Dictionary<string, double>> customerQtyMaps,
+        Dictionary<string, Dictionary<string, double>> leaveQtyMaps)
+    {
         foreach (SkuInfoDto stock in warehouseStocks)
         {
-            Dictionary<string, object?> row = [];
+            DataRow row = table.NewRow();
             string skuKey = ShortSkuKey(stock.SkuId, warehouseId);
 
             row["供应商代码"] = stock.SupplierCode ?? string.Empty;
@@ -844,16 +888,18 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 row[item.Label] = QtyOf(leaveQtyMaps, item.Value, skuKey);
             }
 
-            rows.Add(row);
+            table.Rows.Add(row);
         }
-
-        return rows;
     }
 
     /// <summary>
     /// 构造半成品 sheet 行(按 SpuId + Diameter + Base + Add 分组, 按 EyeType 展开列)
     /// </summary>
-    private static List<Dictionary<string, object?>> BuildSemiProductRows(
+    /// <summary>
+    /// 追加半成品行(按 SpuId + Diameter + Base + Add 分组, 按 EyeType 展开列)
+    /// </summary>
+    private static void AppendSemiProductRows(
+        DataTable table,
         List<SkuInfoDto> warehouseStocks,
         long warehouseId,
         Dictionary<string, double> openingMap,
@@ -881,11 +927,9 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
             .ThenBy(x => x.Diameter)
             .ThenBy(x => x.Add)];
 
-        List<Dictionary<string, object?>> rows = [];
-
         foreach (SemiKey key in semiKeys)
         {
-            Dictionary<string, object?> row = [];
+            DataRow row = table.NewRow();
             row["供应商代码"] = key.SupplierCode;
             row["供应商旧代码"] = key.SupplierOldCode;
             row["产品代码"] = key.SpuCode;
@@ -927,10 +971,8 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
                 }
             }
 
-            rows.Add(row);
+            table.Rows.Add(row);
         }
-
-        return rows;
     }
 
     /// <summary>

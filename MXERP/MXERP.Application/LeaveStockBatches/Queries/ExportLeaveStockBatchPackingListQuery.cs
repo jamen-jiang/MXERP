@@ -1,8 +1,8 @@
+using System.Data;
 using MXERP.Application.Common.Attributes;
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
+using Snow.Excel;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -35,6 +35,8 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
+    private const string SheetName = "PackingList";
+
     private static readonly string[] Headers =
     [
         "PO number", "Diameter", "Sku", "HKO code", "Description", "Shipment qty/pc",
@@ -42,13 +44,17 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
 
     private readonly ILeaveStockBatchQueryService _queryService;
 
+    private readonly IExcelWriter _excelWriter;
+
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出库批次查询服务</param>
-    public ExportLeaveStockBatchPackingListQueryHandler(ILeaveStockBatchQueryService queryService)
+    /// <param name="excelWriter">Excel 写端口</param>
+    public ExportLeaveStockBatchPackingListQueryHandler(ILeaveStockBatchQueryService queryService, IExcelWriter excelWriter)
     {
         _queryService = queryService;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
@@ -58,44 +64,16 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
         {
             List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
-            using XLWorkbook workbook = new();
-            IXLWorksheet sheet = workbook.Worksheets.Add("PackingList");
+            DataTable table = BuildDataTable(list);
 
-            for (int i = 0; i < Headers.Length; i++)
-            {
-                IXLCell cell = sheet.Cell(1, i + 1);
-                cell.Value = Headers[i];
-                cell.Style.Font.Bold = true;
-            }
+            ExcelWorkbook workbook = new();
+            ExcelSheet sheet = workbook.AddSheet(table, SheetName);
+            sheet.AutoWidth = true;
+            sheet.AutoBorder = true;
 
-            int rowIndex = 2;
-            foreach (LeaveStockBatchDto batch in list)
-            {
-                string? number = BuildPoNumber(batch);
-
-                // 近视(SPH <= 0): CYL 降序、SPH 降序
-                List<LeaveStockBatchItemDto> near = batch.SkuInfos
-                    .Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
-                    .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
-                    .ThenByDescending(x => (x.SpecAttributes?.Sph ?? 0))
-                    .ToList();
-                rowIndex = WriteRows(sheet, rowIndex, near, batch, number);
-
-                // 老花(SPH > 0): CYL 降序、SPH 升序
-                List<LeaveStockBatchItemDto> presbyopia = batch.SkuInfos
-                    .Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
-                    .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
-                    .ThenBy(x => (x.SpecAttributes?.Sph ?? 0))
-                    .ToList();
-                rowIndex = WriteRows(sheet, rowIndex, presbyopia, batch, number);
-            }
-
-            ExcelUtils.AutoSetWidth(sheet);
-            ExcelUtils.AutoSetBorder(sheet);
-
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
+            byte[] buffer = _excelWriter.Write(workbook);
             string fileName = "出库批次装箱列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+            return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -104,37 +82,72 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
     }
 
     /// <summary>
-    /// 写一批明细行
+    /// 组装数据表: 表头即列名, 数据行按批次分近视/老花两段依次追加
     /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <param name="rowIndex">起始行</param>
+    /// <param name="list">出库批次</param>
+    /// <returns>数据表</returns>
+    private static DataTable BuildDataTable(List<LeaveStockBatchDto> list)
+    {
+        DataTable table = new();
+
+        foreach (string header in Headers)
+        {
+            table.Columns.Add(header, typeof(object));
+        }
+
+        foreach (LeaveStockBatchDto batch in list)
+        {
+            string? number = BuildPoNumber(batch);
+
+            // 近视(SPH <= 0): CYL 降序、SPH 降序
+            List<LeaveStockBatchItemDto> near = batch.SkuInfos
+                .Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
+                .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
+                .ThenByDescending(x => (x.SpecAttributes?.Sph ?? 0))
+                .ToList();
+            AppendRows(table, near, batch, number);
+
+            // 老花(SPH > 0): CYL 降序、SPH 升序
+            List<LeaveStockBatchItemDto> presbyopia = batch.SkuInfos
+                .Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
+                .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
+                .ThenBy(x => (x.SpecAttributes?.Sph ?? 0))
+                .ToList();
+            AppendRows(table, presbyopia, batch, number);
+        }
+
+        return table;
+    }
+
+    /// <summary>
+    /// 追加一批明细行
+    /// </summary>
+    /// <param name="table">数据表</param>
     /// <param name="items">明细</param>
     /// <param name="batch">出库批次</param>
     /// <param name="number">PO number</param>
-    /// <returns>下一行号</returns>
-    private static int WriteRows(IXLWorksheet sheet, int rowIndex, List<LeaveStockBatchItemDto> items, LeaveStockBatchDto batch, string? number)
+    private static void AppendRows(DataTable table, List<LeaveStockBatchItemDto> items, LeaveStockBatchDto batch, string? number)
     {
         foreach (LeaveStockBatchItemDto item in items)
         {
-            if ((item.LeaveStockQty ?? 0) <= 0)
+            if (item.LeaveStockQty <= 0)
             {
                 continue;
             }
 
-            int sph = (item.SpecAttributes?.Sph ?? 0);
-            int cyl = (item.SpecAttributes?.Cyl ?? 0);
+            int sph = item.SpecAttributes?.Sph ?? 0;
+            int cyl = item.SpecAttributes?.Cyl ?? 0;
             object? size = AttributeValueReader.Get(item.OtherAttributes, "Size");
 
-            sheet.Cell(rowIndex, 1).Value = number ?? string.Empty;
-            sheet.Cell(rowIndex, 2).Value = (size is null ? string.Empty : size.ToString()) + "mm";
-            sheet.Cell(rowIndex, 3).Value = FormatSku(sph, cyl);
-            sheet.Cell(rowIndex, 4).Value = batch.SalesSpuCode ?? string.Empty;
-            sheet.Cell(rowIndex, 5).Value = batch.SalesSpuDescription ?? string.Empty;
-            sheet.Cell(rowIndex, 6).Value = item.LeaveStockQty ?? 0;
-            rowIndex++;
+            DataRow row = table.NewRow();
+            row[0] = number ?? string.Empty;
+            row[1] = (size is null ? string.Empty : size.ToString()) + "mm";
+            row[2] = FormatSku(sph, cyl);
+            row[3] = batch.SalesSpuCode ?? string.Empty;
+            row[4] = batch.SalesSpuDescription ?? string.Empty;
+            row[5] = item.LeaveStockQty;
+            table.Rows.Add(row);
         }
-
-        return rowIndex;
     }
 
     /// <summary>

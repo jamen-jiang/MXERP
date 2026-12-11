@@ -1,5 +1,5 @@
 using MXERP.Application.Common.Contracts;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -81,7 +81,7 @@ public sealed class ExportLeaveStockOrderDetailsQueryHandler : IQueryHandler<Exp
             byte[] buffer = await _sheetBuilder.BuildZipAsync(requests, cancellationToken);
             string fileName = $"出库单明细列表{DateTime.Now.ToString("yyyyMMddHHmmssfff")}.zip";
 
-            return new FileDto(fileName, buffer, ExcelContentType.Zip);
+            return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {

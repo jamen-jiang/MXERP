@@ -1,6 +1,6 @@
 using MXERP.Application.PackingSlips.Services;
 using Snow.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -37,6 +37,6 @@ public sealed class ExportPackingSlipImportTemplateQueryHandler : IQueryHandler<
         byte[] buffer = _excelWriter.Write<PackingSlipImportFormat>();
         string fileName = "装箱单导入模版" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
-        return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));
+        return Task.FromResult(new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName)));
     }
 }

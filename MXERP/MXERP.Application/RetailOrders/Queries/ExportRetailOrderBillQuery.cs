@@ -2,6 +2,7 @@ using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attachments;
+using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -47,8 +48,6 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
     private const string ContentType = "application/octet-stream";
     private const string A5Template = "RetailOrderBillA5";
     private const string DefaultTemplate = "RetailOrderBill";
-    private const string DegreesZhengSan = "+/-";
-    private const string DegreesFuSan = "-/-";
 
     private readonly IRetailOrderQueryService _queryService;
     private readonly IFastReportRenderer _renderer;
@@ -134,7 +133,7 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
             SupplierNumberR = order.SupplierNumberR,
             WarehouseCodeR = order.WarehouseCodeR,
             WarehouseNameR = order.WarehouseNameR,
-            DegreesTypeR = order.SphR > 0 ? DegreesZhengSan : DegreesFuSan,
+            DegreesTypeR = DegreesTypeEnumExtensions.FromSph(order.SphR).ToValue(),
             SPHR = order.SphR,
             SPHRDecimal = order.SphRDecimal,
             CYLR = order.CylR,
@@ -169,7 +168,7 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
             SupplierNumberL = order.SupplierNumberL,
             WarehouseCodeL = order.WarehouseCodeL,
             WarehouseNameL = order.WarehouseNameL,
-            DegreesTypeL = order.SphL > 0 ? DegreesZhengSan : DegreesFuSan,
+            DegreesTypeL = DegreesTypeEnumExtensions.FromSph(order.SphL).ToValue(),
             SPHL = order.SphL,
             SPHLDecimal = order.SphLDecimal,
             CYLL = order.CylL,

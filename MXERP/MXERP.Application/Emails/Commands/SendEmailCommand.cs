@@ -396,19 +396,24 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                 if (isEndProduct)
                 {
                     sheets = await _skuInfoService.WriteEndProductSheetsAsync(skuInfos, null, false, QtyTypeEnum.Qty, cancellationToken);
-                    ExcelUtils.AddSheets(workbook, sheets);
+                    foreach (ExcelSheet sheet in sheets)
+                    {
+                        workbook.AddSheet(sheet);
+                        sheet.InsertRow(1);
+                    }
                 }
                 else
                 {
-                    ExcelSheet sheet = await _skuInfoService.GenerateSemiProductSheetAsync(workbook, skuInfos, null, QtyTypeEnum.Qty, false, 2, cancellationToken);
+                    ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(skuInfos, null, QtyTypeEnum.Qty, false, cancellationToken);
+                    workbook.AddSheet(sheet);
+                    sheet.InsertRow(1);
                     sheets = [sheet];
                 }
 
                 foreach (ExcelSheet sheet in sheets)
                 {
                     WriteSheetHeader(sheet, bulkOrder);
-                    ExcelUtils.AutoSetWidth(sheet);
-                    ExcelUtils.AutoSetBorder(sheet);
+                    sheet.AutoBorder = true;
                     hasSheet = true;
                 }
             }
@@ -462,8 +467,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     /// <param name="bulkOrderItems">批量订单项列表</param>
     private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItem> bulkOrderItems)
     {
-        string sheetName = ExcelUtils.SafeSheetName(workbook, "Summary");
-        ExcelSheet sheet = workbook.AddSheet(sheetName);
+        ExcelSheet sheet = workbook.AddSheet("Summary");
 
         sheet.Cell(1, 1).Value = "Lens Code";
         sheet.Cell(1, 2).Value = "Qty";
@@ -478,8 +482,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
             rowIndex++;
         }
 
-        ExcelUtils.AutoSetWidth(sheet);
-        ExcelUtils.AutoSetBorder(sheet);
+        sheet.AutoBorder = true;
     }
 
     /// <summary>

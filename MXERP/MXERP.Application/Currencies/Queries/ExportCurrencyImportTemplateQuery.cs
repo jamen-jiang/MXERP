@@ -1,6 +1,6 @@
 using MXERP.Application.Currencies.Services;
 using Snow.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -36,6 +36,6 @@ public sealed class ExportCurrencyImportTemplateQueryHandler : IQueryHandler<Exp
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = $"币种导入模版{stamp}.xlsx";
 
-        return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));
+        return Task.FromResult(new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName)));
     }
 }

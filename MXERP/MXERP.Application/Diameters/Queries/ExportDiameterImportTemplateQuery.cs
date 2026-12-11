@@ -1,6 +1,6 @@
 using MXERP.Application.Diameters.Services;
 using Snow.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -37,6 +37,6 @@ public sealed class ExportDiameterImportTemplateQueryHandler : IQueryHandler<Exp
         // 与 Java 一致: 直径导入模版 + yyyyMMddHHmmssSSS
         string fileName = $"直径导入模版{DateTime.Now.ToString("yyyyMMddHHmmssfff")}.xlsx";
 
-        return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));
+        return Task.FromResult(new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName)));
     }
 }

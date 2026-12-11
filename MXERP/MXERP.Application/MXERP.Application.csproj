@@ -17,7 +17,6 @@
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="Snow.Excel" />
-    <PackageReference Include="ClosedXML" />
     <PackageReference Include="ClosedXML.Report" />
     <PackageReference Include="System.Data.OleDb" />
     <PackageReference Include="FastReport.OpenSource" />

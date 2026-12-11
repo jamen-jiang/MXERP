@@ -101,10 +101,13 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
         List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
             endProductSkuInfos,
             request.SheetName,
-            isZeroGenerate: false,
+            isShowEmpty: false,
             qtyType: null,
             cancellationToken);
-        ExcelUtils.AddSheets(workbook, sheets);
+        foreach (ExcelSheet sheet in sheets)
+        {
+            workbook.AddSheet(sheet);
+        }
 
         if (sheets.Count == 0)
         {
@@ -114,12 +117,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
         foreach (ExcelSheet sheet in workbook.Sheets)
         {
             WriteHeadRow(sheet, request.Number, request.SkuInfos[0].SpuCode, request.SkuInfos[0].SpuName);
-            ExcelUtils.AutoSetBorder(sheet);
-
-            if (request.AutoSetColumnWidth)
-            {
-                ExcelUtils.AutoSetWidth(sheet);
-            }
+            sheet.AutoBorder = true;
         }
 
         return _excelWriter.Write(workbook);

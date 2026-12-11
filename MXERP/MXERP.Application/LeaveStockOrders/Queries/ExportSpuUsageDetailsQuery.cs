@@ -4,7 +4,7 @@ using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SpuStocks.Queries;
 using MXERP.Common.Compression;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -140,7 +140,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
 
             string fileName = $"产品用量明细{DateTime.Now.ToString(FileTimeFormat)}.zip";
 
-            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
+            return new FileDto(fileName, zipPackage.ToArray(), MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -220,13 +220,11 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         continue;
                     }
 
-                    ExcelSheet? sheet = await _skuInfoService.GenerateSemiProductSheetAsync(
-                        workbook,
+                    ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
                         monthItems,
                         warehouseCode,
                         null,
                         isShowEmpty: false,
-                        beginRow: 2,
                         cancellationToken);
 
                     if (sheet is null)
@@ -234,6 +232,8 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         continue;
                     }
 
+                    workbook.AddSheet(sheet);
+                    sheet.InsertRow(1);
                     sheet.Cell(1, 5).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat);
                 }
             }
@@ -264,16 +264,16 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
         {
             for (int cyl = minCyl; cyl <= maxCyl; cyl += DegreesStep)
             {
-                degrees.Add(new DegreesCell(sph, cyl, sph > 0 ? nameof(DegreesTypeEnum.ZhengSan) : nameof(DegreesTypeEnum.FuSan)));
+                degrees.Add(new DegreesCell(sph, cyl, DegreesTypeEnumExtensions.FromSph(sph)));
             }
         }
 
         ExcelWorkbook workbook = new();
 
-        foreach (string degreesType in degrees.Select(x => x.DegreesType).Distinct().ToList())
+        foreach (DegreesTypeEnum degreesType in degrees.Select(x => x.DegreesType).Distinct().ToList())
         {
-            string degreesSuffix = degreesType[..1];
-            ExcelSheet sheet = workbook.AddSheet(ExcelUtils.SafeSheetName(workbook, stock.SpuCode + degreesSuffix));
+            string degreesSuffix = degreesType.ToString()[..1];
+            ExcelSheet sheet = workbook.AddSheet(stock.SpuCode + degreesSuffix);
 
             // 表头: 第 2 列 SPH(行), 第 3 列 CYL(列), 第 4 列起逐月
             sheet.Cell(1, 2).Value = "SPH(行)";
@@ -321,8 +321,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                 rowLine++;
             }
 
-            ExcelUtils.AutoSetBorder(sheet);
-            ExcelUtils.AutoSetWidth(sheet);
+            sheet.AutoBorder = true;
         }
 
         return _excelWriter.Write(workbook);
@@ -364,5 +363,5 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     /// <param name="Sph">球镜</param>
     /// <param name="Cyl">柱镜</param>
     /// <param name="DegreesType">度数类型</param>
-    private sealed record DegreesCell(int Sph, int Cyl, string DegreesType);
+    private sealed record DegreesCell(int Sph, int Cyl, DegreesTypeEnum DegreesType);
 }

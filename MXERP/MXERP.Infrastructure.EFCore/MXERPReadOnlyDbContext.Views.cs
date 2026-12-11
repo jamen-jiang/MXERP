@@ -199,8 +199,8 @@ public sealed partial class MXERPReadOnlyDbContext
                     WarehouseCode = c == null ? null : c.Code,
                     DegreesType =
                         Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(a, nameof(a.SpecAttributes)), "$.Sph")) > 0
-                            ? "+/-"
-                            : "-/-",
+                            ? DegreesTypeText.ZhengSan
+                            : DegreesTypeText.FuSan,
                 };
         }
     }
@@ -262,8 +262,8 @@ public sealed partial class MXERPReadOnlyDbContext
                     .GroupBy(x => new
                     {
                         DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(x, nameof(x.SpecAttributes)), "$.Sph")) > 0
-                            ? "+/-"
-                            : "-/-",
+                            ? DegreesTypeText.ZhengSan
+                            : DegreesTypeText.FuSan,
                         SpuId = x.SpuId,
                         WarehouseId = x.WarehouseId,
                     })
@@ -2231,8 +2231,8 @@ public sealed partial class MXERPReadOnlyDbContext
                     a.Finisher,
                     a.FinishedTime,
                     DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SpecAttributes)), "$.Sph")) > 0
-                        ? "+/-"
-                        : "-/-",
+                        ? DegreesTypeText.ZhengSan
+                        : DegreesTypeText.FuSan,
                 };
             var query2 =
                 from a in EnterStockOrder.Where(x =>
@@ -2258,8 +2258,8 @@ public sealed partial class MXERPReadOnlyDbContext
                     a.Finisher,
                     a.FinishedTime,
                     DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SpecAttributes)), "$.Sph")) > 0
-                        ? "+/-"
-                        : "-/-",
+                        ? DegreesTypeText.ZhengSan
+                        : DegreesTypeText.FuSan,
                 };
 
             var query =

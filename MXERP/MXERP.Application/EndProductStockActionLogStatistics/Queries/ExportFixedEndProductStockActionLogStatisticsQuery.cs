@@ -1,7 +1,7 @@
 using Snow.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.EndProductCodeConfigs.Queries;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -82,14 +82,14 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
 
             foreach (EndProductStockActionLogStatisticsExportSheet sheet in sheets)
             {
-                ExcelUtils.WriteMapSheet(workbook, sheet.Category, sheet.Headers, sheet.Rows);
+                workbook.AddSheet(sheet.Table, sheet.Name);
             }
 
             await AppendSkuSheetsAsync(workbook, query, cancellationToken);
 
             byte[] buffer = _excelWriter.Write(workbook);
             string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+            return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -122,7 +122,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
                 continue;
             }
 
-            ExcelSheet? sheet = await _skuInfoService.WriteEndProductSheetAsync(skuInfos, config.DegreesType, QtyTypeEnum.Qty, cancellationToken);
+            ExcelSheet? sheet = await _skuInfoService.WriteEndProductSheetAsync(skuInfos, DegreesTypeEnumExtensions.FromValue(config.DegreesType), QtyTypeEnum.Qty, cancellationToken);
 
             if (sheet is not null)
             {

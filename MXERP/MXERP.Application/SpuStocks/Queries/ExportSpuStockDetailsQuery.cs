@@ -3,7 +3,7 @@ using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Stocks.Queries;
 using MXERP.Common.Compression;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -66,11 +66,6 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
     /// </summary>
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
-    /// <summary>
-    /// 半成品 sheet 表头所在行(1-based)
-    /// </summary>
-    private const int SemiProductBeginRow = 2;
-
     private readonly ISpuStockQueryService _spuStockQueryService;
     private readonly IStockQueryService _stockQueryService;
     private readonly ISkuInfoService _skuInfoService;
@@ -112,8 +107,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
             // 1. 按 产品 + 仓库 汇总
             List<SpuStockDto> list = await _spuStockQueryService.GetListByProductTypeAndKeysAsync(productType, query.Keys, cancellationToken);
 
-            long[] spuIds = [.. list.Select(x => x.SpuId).Distinct()];
-            List<string> uniqueValues = [.. list.Select(x => x.SpuId + "|" + x.WarehouseId).Distinct()];
+                List<string> uniqueValues = [.. list.Select(x => x.SpuId + "|" + x.WarehouseId).Distinct()];
 
             // 2. 取 SKU 库存明细
             List<StockDto> skuInfos = await _stockQueryService.GetListByProductTypeAndKeysAsync(productType, uniqueValues, cancellationToken);
@@ -138,34 +132,45 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
 
                     ExcelWorkbook itemWorkbook = new();
                     List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(endProductItems, null, false, qtyType, cancellationToken);
-                    ExcelUtils.AddSheets(itemWorkbook, sheets);
+                    foreach (ExcelSheet sheet in sheets)
+                    {
+                        itemWorkbook.AddSheet(sheet);
+                    }
                     await package.AddEntryAsync(item.WarehouseCode + "/" + item.SpuCode + ".xlsx", _excelWriter.Write(itemWorkbook), cancellationToken);
                 }
 
-                return new FileDto("库存明细列表" + stamp + ".zip", package.ToArray(), ExcelContentType.Zip);
+                return new FileDto("库存明细列表" + stamp + ".zip", package.ToArray(), MimeTypes.GetByExtension("zip"));
             }
 
             ExcelWorkbook workbook = new();
-                List<WarehouseKey> warehouses = [.. skuInfos
-                    .Select(x => new WarehouseKey(x.WarehouseId ?? 0L, x.WarehouseCode))
-                    .Distinct()
-                    .OrderBy(x => x.WarehouseCode, StringComparer.Ordinal)];
+            List<WarehouseKey> warehouses = [.. skuInfos
+                .Select(x => new WarehouseKey(x.WarehouseId ?? 0L, x.WarehouseCode))
+                .Distinct()
+                .OrderBy(x => x.WarehouseCode, StringComparer.Ordinal)];
 
-                foreach (WarehouseKey warehouse in warehouses)
+            foreach (WarehouseKey warehouse in warehouses)
+            {
+                List<SkuInfoDto> items = [.. skuInfos.Where(x => x.WarehouseId == warehouse.WarehouseId)];
+
+                // 占位: 有汇总行但无明细的产品也出全 0 行(与成品分支一致)
+                foreach (SpuStockDto spuStock in list.Where(x => x.WarehouseId == warehouse.WarehouseId))
                 {
-                    List<StockDto> items = [.. skuInfos.Where(x => x.WarehouseId == warehouse.WarehouseId)];
-                    await _skuInfoService.GenerateSpuSemiProductSheetAsync(
-                        items,
-                        workbook,
-                        warehouse.WarehouseCode ?? string.Empty,
-                        spuIds,
-                        qtyType,
-                        isShowEmpty: true,
-                        SemiProductBeginRow,
-                        cancellationToken);
+                    if (items.All(x => x.SpuId != spuStock.SpuId))
+                    {
+                        items.Add(new SkuInfoDto { SpuId = spuStock.SpuId });
+                    }
                 }
 
-                return new FileDto("库存明细列表" + stamp + ".xlsx", _excelWriter.Write(workbook), ExcelContentType.Xlsx);
+                ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+                    items,
+                    warehouse.WarehouseCode ?? string.Empty,
+                    qtyType,
+                    isShowEmpty: true,
+                    cancellationToken);
+                workbook.AddSheet(sheet);
+            }
+
+            return new FileDto("库存明细列表" + stamp + ".xlsx", _excelWriter.Write(workbook), MimeTypes.GetByExtension("xlsx"));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {

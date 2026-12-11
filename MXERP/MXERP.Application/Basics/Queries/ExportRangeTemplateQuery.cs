@@ -4,7 +4,7 @@ using Snow.Excel;
 using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -87,7 +87,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
 
         string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
-        return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+        return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
     }
 
     /// <summary>
@@ -116,11 +116,14 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
             List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
                 product,
                 null,
-                isZeroGenerate: true,
+                isShowEmpty: true,
                 QtyTypeEnum.Qty,
                 cancellationToken);
             ExcelWorkbook workbook = new();
-            ExcelUtils.AddSheets(workbook, sheets);
+            foreach (ExcelSheet sheet in sheets)
+            {
+                workbook.AddSheet(sheet);
+            }
 
             return _excelWriter.Write(workbook);
         }
@@ -158,7 +161,6 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
             Diameter = x.Diameter,
             Base = x.Base,
             Add = x.Add,
-            CustomerOrderCode = null,
             RlQty = null,
             RQty = null,
             LQty = null,

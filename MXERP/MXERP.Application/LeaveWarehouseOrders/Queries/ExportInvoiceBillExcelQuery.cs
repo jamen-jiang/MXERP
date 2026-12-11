@@ -1,6 +1,6 @@
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -107,7 +107,7 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
             }
 
             string fileName = "发票列表" + DateTime.Now.ToString(FileTimeFormat) + ".zip";
-            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
+            return new FileDto(fileName, zipPackage.ToArray(), MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {

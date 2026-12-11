@@ -3,7 +3,7 @@ using Snow.Excel;
 namespace MXERP.Application.Common.Contracts;
 
 /// <summary>
-/// 半成品范围(Excel 行模型): 与 Java 侧 common/contract/SemiProductRange 字段顺序一致
+/// 半成品范围(Excel 行模型)
 /// </summary>
 /// <remarks>
 /// Java 侧按字段声明顺序反射输出列, 表头取 @Schema(description)(即 Diameter/Base/Add/RLQty...),
@@ -34,12 +34,6 @@ public sealed class SemiProductRangeDto
     /// </summary>
     [ExcelColumn("Add")]
     public int? Add { get; set; }
-
-    /// <summary>
-    /// 客户订单号
-    /// </summary>
-    [ExcelColumn("CustomerOrderCode")]
-    public string? CustomerOrderCode { get; set; }
 
     /// <summary>
     /// 数量 RL

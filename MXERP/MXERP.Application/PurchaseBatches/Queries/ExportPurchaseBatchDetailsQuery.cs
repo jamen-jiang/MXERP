@@ -2,7 +2,7 @@ using Snow.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -103,7 +103,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
                 foreach (ExcelSheet sheet in sheets)
                 {
                     WriteHeadRow(sheet, batch, spuCode, spuName, batch.SkuInfos, isEndProduct);
-                    ExcelUtils.AutoSetBorder(sheet);
+                    sheet.AutoBorder = true;
                 }
 
                 byte[] content = _excelWriter.Write(workbook);
@@ -115,7 +115,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
 
             string fileName = "采购批次明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".zip";
 
-            return new FileDto(fileName, zipPackage.ToArray(), ExcelContentType.Zip);
+            return new FileDto(fileName, zipPackage.ToArray(), MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -158,13 +158,20 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
             }
 
             List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
-                endProductSkuInfos, null, isZeroGenerate: false, qtyType, cancellationToken);
-            ExcelUtils.AddSheets(workbook, sheets);
+                endProductSkuInfos, null, isShowEmpty: false, qtyType, cancellationToken);
+            foreach (ExcelSheet s in sheets)
+            {
+                workbook.AddSheet(s);
+                s.InsertRow(1);
+            }
             return sheets;
         }
 
-        ExcelSheet sheet = await _skuInfoService.GenerateSemiProductSheetAsync(
-            workbook, skuInfos, null, spuId, null, qtyType, isShowEmpty: false, beginRow: 2, cancellationToken);
+        ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+            skuInfos, null, qtyType, isShowEmpty: false, cancellationToken);
+
+        workbook.AddSheet(sheet);
+        sheet.InsertRow(1);
 
         return sheet is null ? [] : [sheet];
     }

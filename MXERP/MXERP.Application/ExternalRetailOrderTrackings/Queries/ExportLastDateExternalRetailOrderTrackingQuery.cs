@@ -1,5 +1,5 @@
 using Snow.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -51,6 +51,6 @@ public sealed class ExportLastDateExternalRetailOrderTrackingQueryHandler : IQue
         byte[] buffer = _excelWriter.Write(rows);
         string fileName = $"最新时间外部散镜订单跟踪列表{DateTime.Now.ToString("yyyyMMddHHmmssfff")}.xlsx";
 
-        return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+        return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
     }
 }

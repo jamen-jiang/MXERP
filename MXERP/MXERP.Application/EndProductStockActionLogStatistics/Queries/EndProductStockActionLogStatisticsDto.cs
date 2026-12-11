@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json.Serialization;
 
 namespace MXERP.Application.EndProductStockActionLogStatistics.Queries;
@@ -48,22 +49,17 @@ public sealed class EndProductStockActionLogStatisticsDto
 /// 成品出入库记录统计导出 sheet
 /// </summary>
 /// <remarks>
-/// 对应 Java 侧 ExcelUtils.writeMapSheet 的入参: 列顺序单独给出, 行数据按列名取值。
+/// 表头取自 DataTable 的列名, 直接交给 Snow.Excel 写入。
 /// </remarks>
 public sealed class EndProductStockActionLogStatisticsExportSheet
 {
     /// <summary>
     /// 分类(Total / Inactive), 同时作为 sheet 名
     /// </summary>
-    public string Category { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// 列顺序
+    /// 数据表(表头取列名, Snow.Excel 直接写入)
     /// </summary>
-    public List<string> Headers { get; set; } = [];
-
-    /// <summary>
-    /// 行数据(列名 -> 值)
-    /// </summary>
-    public List<Dictionary<string, object?>> Rows { get; set; } = [];
+    public DataTable Table { get; set; } = new();
 }

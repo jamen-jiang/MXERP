@@ -39,7 +39,7 @@ public interface ISkuInfoService
     /// <returns>工作表, 非成品或无数值返回 null</returns>
     Task<ExcelSheet?> WriteEndProductSheetAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
-        string degreesType,
+        DegreesTypeEnum degreesType,
         QtyTypeEnum? qtyType,
         CancellationToken cancellationToken = default);
 
@@ -48,81 +48,31 @@ public interface ISkuInfoService
     /// </summary>
     /// <param name="skuInfos">明细行</param>
     /// <param name="sheetName">sheet 名前缀(可空, 缺省取首个产品代码)</param>
-    /// <param name="isZeroGenerate">是否生成数量全为 0 的 sheet</param>
+    /// <param name="isShowEmpty">是否生成数量全为 0 的 sheet</param>
     /// <param name="qtyType">数量口径</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>工作表列表, 非成品返回空列表</returns>
     Task<List<ExcelSheet>> WriteEndProductSheetsAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
         string? sheetName,
-        bool isZeroGenerate,
+        bool isShowEmpty,
         QtyTypeEnum? qtyType,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 生成半成品 sheet(单产品), 产品归属从明细行内 SpuId/SalesSpuId 推导
+    /// 生成半成品 sheet, 产品归属从明细行内 SpuId/SalesSpuId 推导(单产品/多产品通用): 对应 Java 侧 generateSemiProductSheet 与 generateSpuSemiProductSheet
     /// </summary>
-    /// <param name="workbook">工作簿</param>
     /// <param name="skuInfos">明细行</param>
     /// <param name="sheetName">sheet 名(可空, 缺省取产品代码)</param>
     /// <param name="qtyType">数量口径</param>
     /// <param name="isShowEmpty">是否显示数量为 0 的行</param>
-    /// <param name="beginRow">表头所在行(1-based)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>工作表</returns>
-    Task<ExcelSheet> GenerateSemiProductSheetAsync(
-        ExcelWorkbook workbook,
+    Task<ExcelSheet> WriteSemiProductSheetAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
         string? sheetName,
         QtyTypeEnum? qtyType,
         bool isShowEmpty,
-        int beginRow,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// 生成半成品 sheet(单产品), 显式指定产品归属: 对应 Java 侧 generateSemiProductSheet
-    /// </summary>
-    /// <param name="workbook">工作簿</param>
-    /// <param name="skuInfos">明细行</param>
-    /// <param name="salesSpuId">销售产品Id(可空)</param>
-    /// <param name="spuId">产品Id(可空)</param>
-    /// <param name="sheetName">sheet 名(可空, 缺省取产品代码)</param>
-    /// <param name="qtyType">数量口径</param>
-    /// <param name="isShowEmpty">是否显示数量为 0 的行</param>
-    /// <param name="beginRow">表头所在行(1-based)</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>工作表</returns>
-    Task<ExcelSheet> GenerateSemiProductSheetAsync(
-        ExcelWorkbook workbook,
-        IReadOnlyList<SkuInfoDto> skuInfos,
-        long? salesSpuId,
-        long? spuId,
-        string? sheetName,
-        QtyTypeEnum? qtyType,
-        bool isShowEmpty,
-        int beginRow,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// 生成半成品 sheet(多产品, 带 SpuCode 列): 对应 Java 侧 generateSpuSemiProductSheet
-    /// </summary>
-    /// <param name="skuInfos">明细行</param>
-    /// <param name="workbook">工作簿</param>
-    /// <param name="sheetName">sheet 名</param>
-    /// <param name="spuIds">产品Id集合</param>
-    /// <param name="qtyType">数量口径</param>
-    /// <param name="isShowEmpty">是否显示数量为 0 的行</param>
-    /// <param name="beginRow">表头所在行(1-based)</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>工作表</returns>
-    Task<ExcelSheet> GenerateSpuSemiProductSheetAsync(
-        IReadOnlyList<SkuInfoDto> skuInfos,
-        ExcelWorkbook workbook,
-        string? sheetName,
-        long[] spuIds,
-        QtyTypeEnum? qtyType,
-        bool isShowEmpty,
-        int beginRow,
         CancellationToken cancellationToken = default);
 
     /// <summary>

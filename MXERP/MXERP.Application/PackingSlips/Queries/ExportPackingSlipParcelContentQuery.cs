@@ -1,6 +1,6 @@
 using System.IO.Compression;
 using System.Text;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -107,7 +107,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
 
         string fileName = DateTime.Now.ToString(FileTimeFormat) + ".zip";
 
-        return new FileDto(fileName, buffer.ToArray(), ExcelContentType.Zip);
+        return new FileDto(fileName, buffer.ToArray(), MimeTypes.GetByFileName(fileName));
     }
 
     /// <summary>

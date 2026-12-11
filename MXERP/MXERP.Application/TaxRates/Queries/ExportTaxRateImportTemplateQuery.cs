@@ -1,6 +1,6 @@
 using Snow.Excel;
 using MXERP.Application.TaxRates.Services;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -37,6 +37,6 @@ public sealed class ExportTaxRateImportTemplateQueryHandler : IQueryHandler<Expo
         byte[] buffer = _excelWriter.Write<TaxRateImportFormat>();
         string stamp = DateTime.Now.ToString(FileTimeFormat);
 
-        return Task.FromResult(new FileDto($"税率导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx));
+        return Task.FromResult(new FileDto($"税率导入模版{stamp}.xlsx", buffer, MimeTypes.GetByExtension("xlsx")));
     }
 }

@@ -37,7 +37,7 @@
     <PackageVersion Include="Snow.Excel" Version="0.1.0" />
   </ItemGroup>
   <ItemGroup Label="第三方依赖">
-    <!-- Excel 读写: 选 ClosedXML(无需 Excel 环境, 与 Java 侧 POI 的列模型规则对齐) -->
+    <!-- ClosedXML: 已无直接引用, 仅作为 ClosedXML.Report 的传递依赖固定版本 -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- Excel 报表模板渲染: ClosedXML.Report(XLTemplate), 对应 Java 侧 ReportGateway.exportExcelReport + reports/*.xlsx -->
     <PackageVersion Include="ClosedXML.Report" Version="0.2.12" />

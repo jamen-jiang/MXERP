@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Contracts;
@@ -63,16 +64,6 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     private const string DictLeaveBusinessType = "LeaveStockBusinessType";
 
     /// <summary>
-    /// 正散度数类型
-    /// </summary>
-    private const string ZhengSanDegreesType = "+/-";
-
-    /// <summary>
-    /// 负散度数类型
-    /// </summary>
-    private const string FuSanDegreesType = "-/-";
-
-    /// <summary>
     /// 导出固定列
     /// </summary>
     private static readonly string[] FixedExportHeaders = ["供应商代码", "镜种代码", "镜种名称", "库存"];
@@ -133,7 +124,6 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
         // 2. 公共数据只查一次(与分类无关)
         ExportSharedData shared = await LoadSharedDataAsync(query, cancellationToken);
-        List<string> headers = BuildExportHeaders(shared);
 
         // 3. 按分类分组后分别组装行
         Dictionary<string, List<EndProductRow>> rowsByCategory = [];
@@ -156,9 +146,8 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
             sheets.Add(new EndProductStockActionLogStatisticsExportSheet
             {
-                Category = categoryCode,
-                Headers = headers,
-                Rows = BuildMapRows(categoryRows, shared),
+                Name = categoryCode,
+                Table = BuildDataTable(categoryRows, shared),
             });
         }
 
@@ -421,8 +410,17 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// <summary>
     /// 组装为导出用的行数据(固定列用中文列名, 动态列直接用字典 label)
     /// </summary>
-    private static List<Dictionary<string, object?>> BuildMapRows(List<EndProductRow> rows, ExportSharedData shared)
+    /// <summary>
+    /// 组装为导出用的数据表(固定列用中文列名, 动态列直接用字典 label)
+    /// </summary>
+    private static DataTable BuildDataTable(List<EndProductRow> rows, ExportSharedData shared)
     {
+        DataTable table = new();
+        foreach (string header in BuildExportHeaders(shared))
+        {
+            table.Columns.Add(header, typeof(object));
+        }
+
         // 1. 明细按 spuCode:degreesType 建索引, 避免逐行扫描整个明细列表
         Dictionary<string, List<GroupRow>> logsBySpu = [];
         foreach (GroupRow log in shared.Logs)
@@ -438,22 +436,21 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         }
 
         // 2. 逐行组装
-        List<Dictionary<string, object?>> result = new(rows.Count);
         foreach (EndProductRow row in rows)
         {
-            Dictionary<string, object?> map = [];
-            map["供应商代码"] = row.SupplierCode ?? string.Empty;
+            DataRow dataRow = table.NewRow();
+            dataRow["供应商代码"] = row.SupplierCode ?? string.Empty;
 
             // 成品代码/名称加 +/- 后缀
             string suffix = ResolveSuffix(row.DegreesType);
-            map["镜种代码"] = (row.SpuCode ?? string.Empty) + suffix;
-            map["镜种名称"] = (row.SpuName ?? string.Empty) + suffix;
+            dataRow["镜种代码"] = (row.SpuCode ?? string.Empty) + suffix;
+            dataRow["镜种名称"] = (row.SpuName ?? string.Empty) + suffix;
 
             // 库存 = 当前库存 + 结束时间之后的净变化(导出取整)
             string key = SpuKey(row.SpuId, row.DegreesType);
             double currentStock = shared.CurrentStockMap.TryGetValue(key, out double stock) ? stock : 0d;
             double change = shared.ChangeMap.TryGetValue(key, out double delta) ? delta : 0d;
-            map["库存"] = (int)(currentStock + change);
+            dataRow["库存"] = (int)(currentStock + change);
 
             // 该行明细按 类型:业务类型 汇总
             List<GroupRow> rowLogs = logsBySpu.TryGetValue(row.SpuCode + ":" + row.DegreesType, out List<GroupRow>? found) ? found : [];
@@ -467,19 +464,19 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             // 入库业务类型列(key 用 label)
             foreach (DictItem item in shared.EnterItems)
             {
-                map[item.Label] = qtyByType.TryGetValue(TypeEnter + ":" + item.Value, out double qty) ? qty : 0d;
+                dataRow[item.Label] = qtyByType.TryGetValue(TypeEnter + ":" + item.Value, out double qty) ? qty : 0d;
             }
 
             // 出库业务类型列(key 用 label)
             foreach (DictItem item in shared.LeaveItems)
             {
-                map[item.Label] = qtyByType.TryGetValue(TypeLeave + ":" + item.Value, out double qty) ? qty : 0d;
+                dataRow[item.Label] = qtyByType.TryGetValue(TypeLeave + ":" + item.Value, out double qty) ? qty : 0d;
             }
 
-            result.Add(map);
+            table.Rows.Add(dataRow);
         }
 
-        return result;
+        return table;
     }
 
     /// <summary>
@@ -514,7 +511,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private static string ResolveDegreesType(SpecAttributeVO? skuAttributes)
     {
-        return ReadSph(skuAttributes) > 0 ? ZhengSanDegreesType : FuSanDegreesType;
+        return DegreesTypeEnumExtensions.FromSph(ReadSph(skuAttributes)).ToValue();
     }
 
     /// <summary>
@@ -566,7 +563,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private static string ResolveSuffix(string? degreesType)
     {
-        return string.Equals(degreesType, FuSanDegreesType, StringComparison.Ordinal) ? "-" : "+";
+        return degreesType == DegreesTypeText.FuSan ? "-" : "+";
     }
 
     /// <summary>

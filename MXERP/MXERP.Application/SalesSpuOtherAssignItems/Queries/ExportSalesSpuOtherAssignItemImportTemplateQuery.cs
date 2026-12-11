@@ -1,6 +1,6 @@
 using MXERP.Application.SalesSpuOtherAssignItems.Services;
 using Snow.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -35,6 +35,6 @@ public sealed class ExportSalesSpuOtherAssignItemImportTemplateQueryHandler : IQ
         byte[] buffer = _excelWriter.Write<SalesSpuOtherAssignItemImportFormat>();
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
         string fileName = "销售产品其他分配项导入模版" + stamp + ".xlsx";
-        return Task.FromResult(new FileDto(fileName, buffer, ExcelContentType.Xlsx));
+        return Task.FromResult(new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName)));
     }
 }

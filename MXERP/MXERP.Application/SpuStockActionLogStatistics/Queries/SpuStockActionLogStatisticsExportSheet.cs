@@ -1,3 +1,4 @@
+using System.Data;
 namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
 
 /// <summary>
@@ -8,15 +9,10 @@ public sealed class SpuStockActionLogStatisticsExportSheet
     /// <summary>
     /// sheet 名
     /// </summary>
-    public string SheetName { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// 列顺序
+    /// 数据表(表头取列名, Snow.Excel 直接写入)
     /// </summary>
-    public List<string> Headers { get; set; } = [];
-
-    /// <summary>
-    /// 行数据(列名 -> 值)
-    /// </summary>
-    public List<Dictionary<string, object?>> Rows { get; set; } = [];
+    public DataTable Table { get; set; } = new();
 }

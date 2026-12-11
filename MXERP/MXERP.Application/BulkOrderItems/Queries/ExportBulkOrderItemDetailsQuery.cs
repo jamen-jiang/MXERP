@@ -80,8 +80,11 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
 
             if (allSkuInfos.Count > 0)
             {
-                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isZeroGenerate: false, QtyTypeEnum.Qty, cancellationToken);
-                ExcelUtils.AddSheets(workbook, totalSheets);
+                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isShowEmpty: false, QtyTypeEnum.Qty, cancellationToken);
+                foreach (ExcelSheet sheet in totalSheets)
+                {
+                    workbook.AddSheet(sheet);
+                }
             }
 
             foreach (BulkOrderItemViewResponse item in list)
@@ -91,7 +94,10 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
 
                 List<SkuInfoDto> skuInfos = item.SkuInfos.Cast<SkuInfoDto>().ToList();
                 List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(skuInfos, sheetName, false, QtyTypeEnum.Qty, cancellationToken);
-                ExcelUtils.AddSheets(workbook, sheets);
+                foreach (ExcelSheet sheet in sheets)
+                {
+                    workbook.AddSheet(sheet);
+                }
                 foreach (ExcelSheet sheet in sheets)
                 {
                     sheet.Cell(1, 2).Value = "客人单号:";
@@ -102,8 +108,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
                     sheet.Cell(1, 12).Value = item.CustomerSpuCode ?? string.Empty;
                     sheet.Cell(1, 14).Value = "来单时间:";
                     sheet.Cell(1, 15).Value = item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss");
-                    ExcelUtils.AutoSetWidth(sheet);
-                    ExcelUtils.AutoSetBorder(sheet);
+                    sheet.AutoBorder = true;
                 }
             }
 
@@ -124,7 +129,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// <param name="list">订单项列表</param>
     private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItemViewResponse> list)
     {
-        ExcelSheet sheet = workbook.AddSheet(ExcelUtils.SafeSheetName(workbook, "总表"));
+        ExcelSheet sheet = workbook.AddSheet("总表");
         string[] headers = ["客人单号", "门店", "公司", "销售镜种", "客人镜种", "来单时间", "近视", "老花", "总数"];
 
         for (int i = 0; i < headers.Length; i++)
@@ -154,8 +159,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
             rowIndex++;
         }
 
-        ExcelUtils.AutoSetWidth(sheet);
-        ExcelUtils.AutoSetBorder(sheet);
+        sheet.AutoBorder = true;
     }
 
     /// <summary>

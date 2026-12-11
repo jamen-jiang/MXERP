@@ -1,7 +1,7 @@
 using Snow.Excel;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
 using Snow.Exceptions;
@@ -89,8 +89,11 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
 
             if (allSkuInfos.Count > 0)
             {
-                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isZeroGenerate: false, qtyType, cancellationToken);
-                ExcelUtils.AddSheets(workbook, totalSheets);
+                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isShowEmpty: false, qtyType, cancellationToken);
+                foreach (ExcelSheet sheet in totalSheets)
+                {
+                    workbook.AddSheet(sheet);
+                }
             }
 
             // 3. 按 (产品, 仓库) 分 sheet
@@ -120,8 +123,11 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
 
                     string rawName = SanitizeSheetName(batch.RelationCustomerOrderNumber) + "(" + Nvl(key.SpuCode) + ")(" + Nvl(key.WarehouseCode) + ")";
                     string sheetName = UniqueSheetName(rawName, usedBaseNames, MaxSheetNameLength);
-                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(items, sheetName, isZeroGenerate: false, qtyType, cancellationToken);
-                    ExcelUtils.AddSheets(workbook, sheets);
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(items, sheetName, isShowEmpty: false, qtyType, cancellationToken);
+                    foreach (ExcelSheet sheet in sheets)
+                    {
+                        workbook.AddSheet(sheet);
+                    }
                     foreach (ExcelSheet sheet in sheets)
                     {
                         sheet.Cell(1, 1).Value = "客人单号:";
@@ -134,14 +140,14 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
                         sheet.Cell(1, 11).Value = Nvl(batch.CustomerSpuCode);
                         sheet.Cell(1, 13).Value = "扣账时间:";
                         sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
-                        ExcelUtils.AutoSetBorder(sheet);
+                        sheet.AutoBorder = true;
                     }
                 }
             }
 
             byte[] buffer = _excelWriter.Write(workbook);
             string fileName = "出库批次明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+            return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -186,7 +192,6 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
             rowIndex++;
         }
 
-        ExcelUtils.AutoSetWidth(sheet);
     }
 
     /// <summary>

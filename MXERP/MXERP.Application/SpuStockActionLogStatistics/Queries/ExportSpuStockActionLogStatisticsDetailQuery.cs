@@ -1,6 +1,5 @@
-using ClosedXML.Excel;
-using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -12,7 +11,7 @@ namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 ExportSpuStockActionLogStatisticsDetailQuery。
-/// Java 用 excelAccessor.writeMultiSheetMapExcel 一次写多张 sheet, 这里复用 ExcelUtils.WriteMapSheet 逐张写。
+/// Java 用 excelAccessor.writeMultiSheetMapExcel 一次写多张 sheet, 这里改用 Snow.Excel 的 AddSheet(DataTable) 逐张写。
 /// </remarks>
 public sealed class ExportSpuStockActionLogStatisticsDetailQuery
     : SpuStockActionLogStatisticsRequest, IQuery<FileDto>
@@ -36,14 +35,19 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
     private readonly ISpuStockActionLogStatisticsQueryService _queryService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">查询服务</param>
-    public ExportSpuStockActionLogStatisticsDetailQueryHandler(ISpuStockActionLogStatisticsQueryService queryService)
+    /// <param name="excelWriter">Excel 写端口</param>
+    public ExportSpuStockActionLogStatisticsDetailQueryHandler(
+        ISpuStockActionLogStatisticsQueryService queryService,
+        IExcelWriter excelWriter)
     {
         _queryService = queryService;
+        _excelWriter = excelWriter;
     }
 
     /// <summary>
@@ -63,15 +67,15 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
 
         try
         {
-            using XLWorkbook workbook = new();
+            ExcelWorkbook workbook = new();
             foreach (SpuStockActionLogStatisticsExportSheet sheet in sheets)
             {
-                ExcelUtils.WriteMapSheet(workbook, sheet.SheetName, sheet.Headers, sheet.Rows);
+                workbook.AddSheet(sheet.Table, sheet.Name);
             }
 
-            byte[] buffer = ExcelUtils.ToBytes(workbook);
+            byte[] buffer = _excelWriter.Write(workbook);
             string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
-            return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+            return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {

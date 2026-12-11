@@ -58,8 +58,6 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
     private const string EndProductTemplate = "EndProductPickingBill";
     private const string SemiProductTemplate = "SemiProductPickingBill";
     private const int DegreesStep = 25;
-    private const string DegreesZhengSan = "+/-";
-    private const string DegreesFuSan = "-/-";
 
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
     private readonly IDiameterQueryService _diameterQueryService;
@@ -230,7 +228,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                 int cyl = (sku.SpecAttributes?.Cyl ?? 0);
                 int? size = ToNullableInt(AttributeValueReader.Get(planItem.OtherAttributes, "Size"));
                 endProducts.Add(new EndProductCell(
-                    sph > 0 ? DegreesZhengSan : DegreesFuSan,
+                    DegreesTypeEnumExtensions.FromSph(sph),
                     sph,
                     cyl,
                     size,
@@ -238,15 +236,15 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                     planItem.Qty));
             }
 
-            List<string> degreesTypes = endProducts
+            List<DegreesTypeEnum> degreesTypes = endProducts
                 .Select(x => x.DegreesType)
                 .Distinct()
-                .OrderByDescending(x => x, StringComparer.Ordinal)
+                .OrderByDescending(x => x)
                 .ToList();
 
-            foreach (string degreesType in degreesTypes)
+            foreach (DegreesTypeEnum degreesType in degreesTypes)
             {
-                List<EndProductCell> degreesGroup = endProducts.Where(x => string.Equals(x.DegreesType, degreesType, StringComparison.Ordinal)).ToList();
+                List<EndProductCell> degreesGroup = endProducts.Where(x => x.DegreesType == degreesType).ToList();
                 EndProductPickingBillRow bill = BuildEndProductBill(
                     model,
                     item,
@@ -281,7 +279,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         SpuDto spu,
         WarehouseDto warehouse,
         string type,
-        string degreesType,
+        DegreesTypeEnum degreesType,
         int minSph,
         int maxSph,
         int minCyl,
@@ -317,7 +315,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             SpuName = spu.Name,
             WarehouseCode = warehouse.Code,
             WarehouseName = warehouse.Name,
-            DegreesType = degreesType,
+            DegreesType = degreesType.ToValue(),
             PacketInfo = item.PacketInfo,
             Remark = model.Remark,
             DetailRemark = item.Remark,
@@ -334,7 +332,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         {
             for (int cyl = minCyl; cyl <= maxCyl; cyl += DegreesStep)
             {
-                EndProductPickingSkuRow row = new() { DegreesType = degreesType, SPH = sph, CYL = cyl };
+                EndProductPickingSkuRow row = new() { DegreesType = degreesType.ToValue(), SPH = sph, CYL = cyl };
                 EndProductCell? matched = group.FirstOrDefault(x => x.Sph == sph && x.Cyl == cyl);
                 if (matched is not null && matched.Qty > 0)
                 {
@@ -354,7 +352,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
             }
         }
 
-        if (string.Equals(degreesType, DegreesFuSan, StringComparison.Ordinal))
+        if (degreesType == DegreesTypeEnum.FuSan)
         {
             bill.SkuInfos = bill.SkuInfos.OrderByDescending(x => x.SPH).ThenByDescending(x => x.CYL).ToList();
         }
@@ -637,7 +635,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
     /// <summary>
     /// 成品度数格
     /// </summary>
-    private sealed record EndProductCell(string DegreesType, int Sph, int Cyl, int? Size, string? Color, double Qty);
+    private sealed record EndProductCell(DegreesTypeEnum DegreesType, int Sph, int Cyl, int? Size, string? Color, double Qty);
 
     /// <summary>
     /// 半成品度数格

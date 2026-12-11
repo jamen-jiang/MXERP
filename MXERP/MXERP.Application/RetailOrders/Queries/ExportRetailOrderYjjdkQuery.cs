@@ -1,7 +1,7 @@
 using System.Data;
 using System.Text.RegularExpressions;
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -80,7 +80,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
             return new FileDto(
                 fileName,
                 DataTableExcelExporter.WriteMicrosoftExcel(table),
-                ExcelContentType.Xls
+                MimeTypes.GetByFileName(fileName)
             );
         }
         catch (Exception exception) when (exception is not BusinessException)

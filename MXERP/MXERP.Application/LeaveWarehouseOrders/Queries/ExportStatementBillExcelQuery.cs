@@ -1,5 +1,5 @@
 using MXERP.Application.Common.Excel;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -96,6 +96,6 @@ public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportS
 
         byte[] buffer = _excelReportRenderer.Render(TemplateName, bill, RangeName, bill.StatementItems);
         string fileName = "对账单" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
-        return new FileDto(fileName, buffer, ExcelContentType.Xlsx);
+        return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
     }
 }

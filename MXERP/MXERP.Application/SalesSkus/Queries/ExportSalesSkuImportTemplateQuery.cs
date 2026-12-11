@@ -1,7 +1,7 @@
 using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.SalesSkus.Services;
-using MXERP.Common.Excel;
+using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attributes;
 using Snow.Excel;
@@ -56,6 +56,6 @@ public sealed class ExportSalesSkuImportTemplateQueryHandler : IQueryHandler<Exp
             cancellationToken);
         byte[] buffer = _excelWriter.Write<SalesSkuImportFormat>(attributes.ToExcelColumns());
         string stamp = DateTime.Now.ToString(FileTimeFormat);
-        return new FileDto($"销售Sku导入模版{stamp}.xlsx", buffer, ExcelContentType.Xlsx);
+        return new FileDto($"销售Sku导入模版{stamp}.xlsx", buffer, MimeTypes.GetByExtension("xlsx"));
     }
 }
