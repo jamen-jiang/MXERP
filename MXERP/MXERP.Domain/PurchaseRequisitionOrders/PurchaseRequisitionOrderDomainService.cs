@@ -91,7 +91,7 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
             purchaseRequisitionOrder.DeleteItem(item.Id);
         }
 
-        Dictionary<long, long> existingDict = new Dictionary<long, long>();
+        var existingDict = new Dictionary<long, long>();
         foreach (PurchaseRequisitionOrderItem a in purchaseRequisitionOrder.PurchaseRequisitionOrderItems)
         {
             existingDict[a.SkuId] = a.Id;
@@ -174,8 +174,8 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         LeaveStockPlan leaveStockPlan = await GetOrCreateLeaveStockPlanAsync(purchaseRequisitionOrder, cancellationToken);
         PurchasePlan purchasePlan = await GetOrCreatePurchasePlanAsync(purchaseRequisitionOrder, cancellationToken);
 
-        List<LeaveStockPlanItemData> leaveStockPlanItems = new List<LeaveStockPlanItemData>();
-        List<PurchasePlanItemData> purchasePlanItems = new List<PurchasePlanItemData>();
+        var leaveStockPlanItems = new List<LeaveStockPlanItemData>();
+        var purchasePlanItems = new List<PurchasePlanItemData>();
         foreach (PurchaseRequisitionOrderItem item in purchaseRequisitionOrder.PurchaseRequisitionOrderItems)
         {
             Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
@@ -230,7 +230,7 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         LeaveStockPlan leaveStockPlan = await GetOrCreateLeaveStockPlanAsync(purchaseRequisitionOrder, cancellationToken);
         PurchasePlan purchasePlan = await GetOrCreatePurchasePlanAsync(purchaseRequisitionOrder, cancellationToken);
 
-        List<PurchasePlanItemData> purchasePlanItems = new List<PurchasePlanItemData>();
+        var purchasePlanItems = new List<PurchasePlanItemData>();
         foreach (PurchaseRequisitionOrderItem item in purchaseRequisitionOrder.PurchaseRequisitionOrderItems)
         {
             Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
@@ -268,7 +268,7 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         LeaveStockPlan leaveStockPlan = await GetOrCreateLeaveStockPlanAsync(purchaseRequisitionOrder, cancellationToken);
         PurchasePlan purchasePlan = await GetOrCreatePurchasePlanAsync(purchaseRequisitionOrder, cancellationToken);
 
-        List<LeaveStockPlanItemData> leaveStockPlanItems = new List<LeaveStockPlanItemData>();
+        var leaveStockPlanItems = new List<LeaveStockPlanItemData>();
         if (leaveStockPlanSkuInfos.Sum(x => x.Qty) > 0)
         {
             foreach (SkuInfoData item in leaveStockPlanSkuInfos)
@@ -306,7 +306,7 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
             }
         }
 
-        List<PurchasePlanItemData> purchasePlanItems = new List<PurchasePlanItemData>();
+        var purchasePlanItems = new List<PurchasePlanItemData>();
         if (purchasePlanSkuInfos.Sum(x => x.Qty) > 0)
         {
             foreach (SkuInfoData item in purchasePlanSkuInfos)

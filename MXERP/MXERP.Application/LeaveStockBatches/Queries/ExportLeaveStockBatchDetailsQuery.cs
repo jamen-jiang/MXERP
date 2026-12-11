@@ -80,7 +80,7 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
         {
             List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             // 1. 总表
             WriteSummarySheet(workbook, list, qtyType);
 

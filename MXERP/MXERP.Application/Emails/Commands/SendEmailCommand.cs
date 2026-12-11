@@ -1,7 +1,7 @@
 using Snow.Excel;
+using Snow.Templating;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
-using MXERP.Application.Common.Templates;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Enums;
@@ -68,7 +68,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     private readonly IExcelWriter _excelWriter;
     private readonly IEmailSender _emailSender;
     private readonly IOptions<EmailOptions> _emailOptions;
-    private readonly IEmailTemplateRenderer _emailTemplateRenderer;
+    private readonly ITemplateRenderer _emailTemplateRenderer;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
@@ -99,7 +99,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         IExcelWriter excelWriter,
         IEmailSender emailSender,
         IOptions<EmailOptions> emailOptions,
-        IEmailTemplateRenderer emailTemplateRenderer,
+        ITemplateRenderer emailTemplateRenderer,
         ICurrentUser currentUser)
     {
         _bulkOrderRepository = bulkOrderRepository;
@@ -157,7 +157,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         Exception? exception = null;
         try
         {
-            EmailMessage message = new()
+            var message = new EmailMessage()
             {
                 From = new EmailAddress(from, name),
                 Subject = orderEvent.Subject,
@@ -188,7 +188,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
             exception = ex;
         }
 
-        Email email = new(from, name, strTos, strCcs, orderEvent.Subject, content, exception);
+        var email = new Email(from, name, strTos, strCcs, orderEvent.Subject, content, exception);
         if (attachment is not null)
         {
             email.AddOrModifyAttachment(null, attachment.Value.FileName, attachment.Value.Data, isDeleted: false);
@@ -206,7 +206,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     private async Task<List<string>> BuildTosAsync(OrderEvent orderEvent, CancellationToken cancellationToken)
     {
         List<string> tos = [];
-        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (string address in SplitAddresses(orderEvent.To))
         {
@@ -260,7 +260,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     private static List<string> BuildCcs(OrderEvent orderEvent, long companyId)
     {
         List<string> ccs = [];
-        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (string address in SplitAddresses(orderEvent.Cc))
         {
@@ -317,7 +317,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         string userName = user?.Name ?? _currentUser.Name ?? string.Empty;
         string organizationName = await GetOrganizationNameAsync(user, cancellationToken);
 
-        Dictionary<string, object?> variables = new()
+        var variables = new Dictionary<string, object?>()
         {
             ["organizationName"] = organizationName,
             ["userName"] = userName,
@@ -371,7 +371,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         {
             bool isEndProduct = bulkOrder.ProductType == nameof(ProductTypeEnum.EndProduct);
 
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             bool hasSheet = false;
 
             foreach (BulkOrderItem item in bulkOrderItems)
@@ -404,7 +404,12 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                 }
                 else
                 {
-                    ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(skuInfos, null, QtyTypeEnum.Qty, false, cancellationToken);
+                    ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(skuInfos, null, false, QtyTypeEnum.Qty, cancellationToken);
+                    if (sheet is null)
+                    {
+                        continue;
+                    }
+
                     workbook.AddSheet(sheet);
                     sheet.InsertRow(1);
                     sheets = [sheet];

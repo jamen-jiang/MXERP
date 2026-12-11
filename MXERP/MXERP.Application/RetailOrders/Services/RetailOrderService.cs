@@ -204,7 +204,7 @@ public sealed class RetailOrderService
             request.LHKO_UNICODE,
             cancellationToken);
 
-        AddRetailOrderCommand command = new(
+        var command = new AddRetailOrderCommand(
             store.Id,
             store.CompanyId,
             request.OUTAREA,
@@ -300,7 +300,7 @@ public sealed class RetailOrderService
             request.客人鏡種L,
             cancellationToken);
 
-        AddRetailOrderCommand command = new(
+        var command = new AddRetailOrderCommand(
             store.Id,
             store.CompanyId,
             request.傳出區,
@@ -394,7 +394,7 @@ public sealed class RetailOrderService
             ToText(row, "LHKO_UNICODE"),
             cancellationToken);
 
-        AddRetailOrderCommand command = new(
+        var command = new AddRetailOrderCommand(
             store.Id,
             store.CompanyId,
             null,
@@ -486,7 +486,7 @@ public sealed class RetailOrderService
             null,
             cancellationToken);
 
-        AddRetailOrderCommand command = new(
+        var command = new AddRetailOrderCommand(
             store.Id,
             store.CompanyId,
             ToText(row, "傳出區"),
@@ -741,7 +741,7 @@ public sealed class RetailOrderService
     /// <returns>长度 2 的数组: [右眼, 左眼]</returns>
     private static double?[] GetPHs(string input)
     {
-        double?[] phs = new double?[2];
+        var phs = new double?[2];
         Match match1 = PhPattern1.Match(input);
         Match match2 = PhPattern2.Match(input);
         Match match3 = PhPattern3.Match(input);
@@ -785,7 +785,7 @@ public sealed class RetailOrderService
 
         // 保留尾部空段: PD=60/ 这种写法切完仍按两段处理
         string[] parts = pdStr.Split('/');
-        double?[] result = new double?[2];
+        var result = new double?[2];
         for (int index = 0; index < 2; index++)
         {
             string part = index < parts.Length ? parts[index] : string.Empty;
@@ -814,7 +814,7 @@ public sealed class RetailOrderService
     /// <returns>长度 2 的数组</returns>
     private static double?[] GetPDs(string input)
     {
-        double?[] pds = new double?[2];
+        var pds = new double?[2];
         Match match1 = PdPattern1.Match(input);
         Match match2 = PdPattern2.Match(input);
         if (match1.Success)
@@ -839,7 +839,7 @@ public sealed class RetailOrderService
     /// <returns>长度 2 的数组</returns>
     private static int?[] GetDiameters(string input)
     {
-        int?[] diameters = new int?[2];
+        var diameters = new int?[2];
         Match right = DiameterRPattern.Match(input);
         Match left = DiameterLPattern.Match(input);
         if (right.Success)

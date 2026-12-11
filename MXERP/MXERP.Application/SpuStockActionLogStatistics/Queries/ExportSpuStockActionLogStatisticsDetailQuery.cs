@@ -67,7 +67,7 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
 
         try
         {
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             foreach (SpuStockActionLogStatisticsExportSheet sheet in sheets)
             {
                 workbook.AddSheet(sheet.Table, sheet.Name);

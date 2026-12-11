@@ -43,7 +43,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
     /// <inheritdoc />
     public async Task<byte[]> BuildZipAsync(IReadOnlyList<EndProductSheetExportRequest> requests, CancellationToken cancellationToken = default)
     {
-        using ZipPackage zipPackage = new();
+        using var zipPackage = new ZipPackage();
 
         foreach (EndProductSheetExportRequest request in requests)
         {
@@ -76,7 +76,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
             return null;
         }
 
-        ExcelWorkbook workbook = new();
+        var workbook = new ExcelWorkbook();
 
         // 非成品不出 sheet: 服务内部判定产品类型后返回空列表
         List<SkuInfoDto> endProductSkuInfos = [.. request.SkuInfos];
@@ -102,8 +102,7 @@ public sealed class EndProductSheetBuilder : IEndProductSheetBuilder
             endProductSkuInfos,
             request.SheetName,
             isShowEmpty: false,
-            qtyType: null,
-            cancellationToken);
+            cancellationToken: cancellationToken);
         foreach (ExcelSheet sheet in sheets)
         {
             workbook.AddSheet(sheet);

@@ -12,6 +12,7 @@ using Snow.EventBus;
 using Snow.Excel;
 using Snow.Messaging;
 using Snow.Modules;
+using Snow.Templating;
 
 namespace MXERP.Application;
 
@@ -25,6 +26,7 @@ namespace MXERP.Application;
 [DependsOn(typeof(SnowMessagingModule))]
 [DependsOn(typeof(SnowEventBusModule))]
 [DependsOn(typeof(SnowExcelModule))]
+[DependsOn(typeof(SnowTemplatingModule))]
 public sealed class ApplicationModule : SnowModule
 {
     /// <inheritdoc />

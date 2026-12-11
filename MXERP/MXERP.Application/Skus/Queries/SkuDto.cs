@@ -151,7 +151,7 @@ public sealed class SkuDto : AuditedEntityDto
     {
         get
         {
-            SortedDictionary<string, object?> merged = new(StringComparer.Ordinal);
+            var merged = new SortedDictionary<string, object?>(StringComparer.Ordinal);
             SpecAttributes?.AppendTo(merged);
 
             if (OtherAttributes is not null)

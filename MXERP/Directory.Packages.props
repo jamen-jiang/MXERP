@@ -35,6 +35,7 @@
     <PackageVersion Include="Snow.Timing" Version="0.1.0" />
     <PackageVersion Include="Snow.Uow" Version="0.1.0" />
     <PackageVersion Include="Snow.Excel" Version="0.1.0" />
+    <PackageVersion Include="Snow.Templating" Version="0.1.0" />
   </ItemGroup>
   <ItemGroup Label="第三方依赖">
     <!-- ClosedXML: 已无直接引用, 仅作为 ClosedXML.Report 的传递依赖固定版本 -->
@@ -47,7 +48,6 @@
     <PackageVersion Include="SharpZipLib" Version="1.4.2" />
     <!-- 报表打印: FastReport 开源版, 渲染 wwwroot/Reports 下的 .frx 模板(对应 Java 侧 ReportGateway) -->
     <PackageVersion Include="FastReport.OpenSource" Version="2027.1.0" />
-    <PackageVersion Include="Scriban" Version="7.6.1" />
     <!-- UserAgent 解析: ua-parser 的 .NET 实现, 替代本地关键字表 -->
     <PackageVersion Include="UAParser" Version="3.1.47" />
     <!-- Hangfire 持久化存储：示例用 SQLite 文件库，换库改成 Hangfire.SqlServer / Hangfire.PostgreSql / Hangfire.MySql -->

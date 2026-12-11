@@ -91,7 +91,7 @@ public sealed class DistributedLockManager
         // 3. 没握着: 抢锁并把自己那本账挂到执行流上, 委托返回后只放自己这把
         IDistributedLockHandle acquired = await AcquireAsync(key, timeout, cancellationToken).ConfigureAwait(false);
 
-        Ledger current = new(parent);
+        var current = new Ledger(parent);
 
         current.Enter(key, acquired);
         _current.Value = current;

@@ -24,7 +24,7 @@ public class LeaveStockOrderFactory : ILeaveStockOrderFactory
     /// <inheritdoc />
     public async Task<LeaveStockOrder> CreateAsync(string productType, long? originalId, string businessType, string? remark, CancellationToken cancellationToken = default)
     {
-        LeaveStockOrder model = new LeaveStockOrder(productType, originalId, businessType, remark);
+        var model = new LeaveStockOrder(productType, originalId, businessType, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;
@@ -33,7 +33,7 @@ public class LeaveStockOrderFactory : ILeaveStockOrderFactory
     /// <inheritdoc />
     public async Task<LeaveStockOrder> CreateAsync(string productType, long? originalId, string businessOrderType, string businessType, string? remark, CancellationToken cancellationToken = default)
     {
-        LeaveStockOrder model = new LeaveStockOrder(productType, originalId, businessOrderType, businessType, remark);
+        var model = new LeaveStockOrder(productType, originalId, businessOrderType, businessType, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;

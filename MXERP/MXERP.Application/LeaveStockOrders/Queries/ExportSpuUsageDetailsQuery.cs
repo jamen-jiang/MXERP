@@ -116,8 +116,8 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             endMonth = query.Month.Value;
         }
 
-        DateTime firstDayOfMonth = new(query.Year, startMonth, 1);
-        DateTime endDateExclusive = new DateTime(query.Year, endMonth, 1).AddMonths(1);
+        var firstDayOfMonth = new DateTime(query.Year, startMonth, 1);
+        var endDateExclusive = new DateTime(query.Year, endMonth, 1).AddMonths(1);
 
         try
         {
@@ -127,7 +127,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             List<SpuUsageMonthItemDto> items = await _queryService.GetUsageByMonthAsync(
                 query.ProductType, query.SpuId, query.WarehouseId, query.Types, firstDayOfMonth, endDateExclusive, cancellationToken);
 
-            using ZipPackage zipPackage = new();
+            using var zipPackage = new ZipPackage();
 
             if (query.ProductType == nameof(ProductTypeEnum.EndProduct))
             {
@@ -202,7 +202,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
 
         for (int month = startMonth; month <= endMonth; month++)
         {
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
 
             foreach (string warehouseCode in warehouseCodes)
             {
@@ -223,8 +223,8 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                     ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
                         monthItems,
                         warehouseCode,
-                        null,
                         isShowEmpty: false,
+                        QtyTypeEnum.Qty,
                         cancellationToken);
 
                     if (sheet is null)
@@ -268,7 +268,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
             }
         }
 
-        ExcelWorkbook workbook = new();
+        var workbook = new ExcelWorkbook();
 
         foreach (DegreesTypeEnum degreesType in degrees.Select(x => x.DegreesType).Distinct().ToList())
         {

@@ -84,7 +84,7 @@ public sealed class AddWorkCommandHandler : ICommandHandler<AddWorkCommand, long
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        Work model = new(
+        var model = new Work(
             command.WorkflowId,
             command.Name,
             command.BusinessType,

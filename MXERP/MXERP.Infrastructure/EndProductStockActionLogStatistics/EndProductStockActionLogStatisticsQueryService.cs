@@ -358,10 +358,10 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         List<DictItem> enterItems = await LoadDictItemsAsync(DictEnterBusinessType, cancellationToken);
         List<DictItem> leaveItems = await LoadDictItemsAsync(DictLeaveBusinessType, cancellationToken);
 
-        List<EndProductStockActionLogStatisticsDto> records = new(rows.Count);
+        var records = new List<EndProductStockActionLogStatisticsDto>(rows.Count);
         foreach (EndProductRow row in rows)
         {
-            EndProductStockActionLogStatisticsDto dto = new()
+            var dto = new EndProductStockActionLogStatisticsDto()
             {
                 SpuId = row.SpuId,
                 SupplierCode = row.SupplierCode,
@@ -415,7 +415,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
     /// </summary>
     private static DataTable BuildDataTable(List<EndProductRow> rows, ExportSharedData shared)
     {
-        DataTable table = new();
+        var table = new DataTable();
         foreach (string header in BuildExportHeaders(shared))
         {
             table.Columns.Add(header, typeof(object));
@@ -728,7 +728,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
             rowByKey[key] = new GroupRow(spuCode, log.StockActionOrderType, log.BusinessType, log.DegreesType, 0d);
         }
 
-        List<GroupRow> result = new(sumByKey.Count);
+        var result = new List<GroupRow>(sumByKey.Count);
         foreach (KeyValuePair<string, double> pair in sumByKey)
         {
             result.Add(rowByKey[pair.Key] with { Qty = pair.Value });
@@ -930,7 +930,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         List<Warehouse> warehouses = await warehouseQueryable.Where(x => warehouseIds.Contains(x.Id)).ToListAsync(cancellationToken);
         Dictionary<long, Warehouse> warehouseById = warehouses.ToDictionary(x => x.Id);
 
-        List<SkuInfoDto> result = new(aggregates.Count);
+        var result = new List<SkuInfoDto>(aggregates.Count);
         foreach (SkuAggregateRow aggregate in aggregates)
         {
             if (!spuById.TryGetValue(aggregate.SpuId, out Spu? spu))

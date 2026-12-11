@@ -159,7 +159,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
             throw new UserFriendlyException("出库计划项已存在!");
         }
 
-        LeaveStockPlanItem item = new LeaveStockPlanItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+        var item = new LeaveStockPlanItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
         _leaveStockPlanItems.Add(item);
         UpdateQty();
         AddDomainEvent(new LeaveStockPlanItemAddedEvent(this, RelationType, RelationId, RelationItemId, item.RelationItemId, skuId, warehouseId, qty));
@@ -191,7 +191,7 @@ public class LeaveStockPlan : AuditedAggregateRoot
             throw new UserFriendlyException("出库计划项已存在!");
         }
 
-        LeaveStockPlanItem item = new LeaveStockPlanItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+        var item = new LeaveStockPlanItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
         _leaveStockPlanItems.Add(item);
         UpdateQty();
         AddDomainEvent(new LeaveStockPlanItemAddedEvent(this, RelationType, RelationId, RelationItemId, item.RelationItemId, skuId, warehouseId, qty));

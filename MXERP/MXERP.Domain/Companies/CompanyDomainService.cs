@@ -73,7 +73,7 @@ public class CompanyDomainService : ICompanyDomainService
             company.DeleteContact(item.Id);
         }
 
-        Dictionary<string, long> existingDict = new Dictionary<string, long>();
+        var existingDict = new Dictionary<string, long>();
         foreach (CompanyContact contact in company.CompanyContacts)
         {
             if (!existingDict.ContainsKey(contact.Name))

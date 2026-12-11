@@ -25,7 +25,7 @@ public sealed class GetStoresQuery : PagedResultRequestDto, IQuery<List<StoreDto
     /// <returns>Id 列表</returns>
     public List<long> ParseIds()
     {
-        List<long> ids = new List<long>();
+        var ids = new List<long>();
         if (UniqueValues is null)
         {
             return ids;
@@ -48,7 +48,7 @@ public sealed class GetStoresQuery : PagedResultRequestDto, IQuery<List<StoreDto
     /// <returns>代码列表</returns>
     public List<string> ParseCodes()
     {
-        List<string> codes = new List<string>();
+        var codes = new List<string>();
         if (UniqueValues is null)
         {
             return codes;

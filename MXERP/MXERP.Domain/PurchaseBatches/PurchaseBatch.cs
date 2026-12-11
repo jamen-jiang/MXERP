@@ -280,7 +280,7 @@ public class PurchaseBatch : OrderAggregateRoot
 
         if (!IsExistItem(skuId, warehouseId))
         {
-            PurchaseBatchItem item = new PurchaseBatchItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+            var item = new PurchaseBatchItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
             _purchaseBatchItems.Add(item);
         }
 
@@ -325,7 +325,7 @@ public class PurchaseBatch : OrderAggregateRoot
 
         if (!IsExistItem(salesSpuId, skuId, warehouseId))
         {
-            PurchaseBatchItem item = new PurchaseBatchItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+            var item = new PurchaseBatchItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
             _purchaseBatchItems.Add(item);
             UpdateQty();
         }

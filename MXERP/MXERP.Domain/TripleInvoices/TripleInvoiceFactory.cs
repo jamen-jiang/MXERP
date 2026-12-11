@@ -23,7 +23,7 @@ public class TripleInvoiceFactory : ITripleInvoiceFactory
     /// <inheritdoc />
     public async Task<TripleInvoice> CreateAsync(TripleInvoiceData data, CancellationToken cancellationToken = default)
     {
-        TripleInvoice model = new TripleInvoice(data);
+        var model = new TripleInvoice(data);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;

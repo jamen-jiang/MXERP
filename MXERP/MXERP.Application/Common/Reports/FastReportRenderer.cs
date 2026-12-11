@@ -46,13 +46,13 @@ public sealed class FastReportRenderer : IFastReportRenderer
         }
 
         List<T> rows = data as List<T> ?? data.ToList();
-        Report report = new();
+        var report = new Report();
         try
         {
             report.Load(filePath);
             report.RegisterData(rows, ReportAlias);
             report.Prepare();
-            MemoryStream stream = new();
+            var stream = new MemoryStream();
             report.SavePrepared(stream);
             stream.Position = 0;
             return stream;

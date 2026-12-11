@@ -69,7 +69,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
 
         try
         {
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             WriteSummarySheet(workbook, list);
 
             // 1. 明细总数: 批量订单项按销售产品汇总, 清空 SpuId 以走 SalesSpuId

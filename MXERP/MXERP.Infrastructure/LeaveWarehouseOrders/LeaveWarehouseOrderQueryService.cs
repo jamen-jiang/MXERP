@@ -184,7 +184,7 @@ item.LeaveStockBatch != null
             .Where(x => x.Id == companyId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        StatementBillDto bill = new()
+        var bill = new StatementBillDto()
         {
             Id = orders.Min(x => x.Id),
             CompanyId = companyId,

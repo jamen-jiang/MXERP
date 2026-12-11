@@ -78,7 +78,7 @@ public class SkuDomainService : ISkuDomainService
         }
 
         List<Sku> existing = await _skuRepository.GetListBySpuIdAsync(spu.Id, cancellationToken);
-        List<Sku> toSave = new List<Sku>();
+        var toSave = new List<Sku>();
 
         if (nameof(ProductTypeEnum.Accessory) == spu.ProductType)
         {
@@ -120,7 +120,7 @@ public class SkuDomainService : ISkuDomainService
             throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
-        Sku model = new Sku(productType, spuId, spu.Code, opc, purchasePrice, currencyId, unitId, taxRateId, moq, specAttributes, otherAttributes);
+        var model = new Sku(productType, spuId, spu.Code, opc, purchasePrice, currencyId, unitId, taxRateId, moq, specAttributes, otherAttributes);
 
         if (await _skuRepository.IsExistByAttributesSignatureAsync(model.AttributesSignature, cancellationToken))
         {

@@ -55,7 +55,7 @@ public class RoutingDomainService : IRoutingDomainService
             routing.DeleteStep(step.Id);
         }
 
-        Dictionary<long, long> existingDict = new Dictionary<long, long>();
+        var existingDict = new Dictionary<long, long>();
         foreach (RoutingStep step in routing.RoutingSteps)
         {
             if (!step.IsDeleted && !existingDict.ContainsKey(step.WorkStepId))

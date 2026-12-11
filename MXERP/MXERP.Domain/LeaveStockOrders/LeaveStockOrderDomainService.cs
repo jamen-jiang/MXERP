@@ -49,7 +49,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
     /// <inheritdoc />
     public async Task SyncLeaveStockOrderItemsAsync(LeaveStockOrder leaveStockOrder, IReadOnlyCollection<SkuInfoData>? skuInfos, CancellationToken cancellationToken = default)
     {
-        List<SkuInfoData> finalSkuInfos = new List<SkuInfoData>();
+        var finalSkuInfos = new List<SkuInfoData>();
         if (skuInfos != null)
         {
             finalSkuInfos = skuInfos.Where(x => x.Qty != 0).ToList();
@@ -65,7 +65,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
         }
 
         // 2. 建立"业务标识 → 已持久化属性主键"的映射（仅用于已存在的属性）
-        Dictionary<SkuWarehouse, long> existingDict = new Dictionary<SkuWarehouse, long>();
+        var existingDict = new Dictionary<SkuWarehouse, long>();
         foreach (LeaveStockOrderItem a in leaveStockOrder.LeaveStockOrderItems)
         {
             existingDict[new SkuWarehouse(a.SkuId, a.WarehouseId)] = a.Id;
@@ -411,7 +411,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
             throw new UserFriendlyException($"产品{spuIdL}不存在!");
         }
 
-        List<LeaveStockOrder> list = new List<LeaveStockOrder>();
+        var list = new List<LeaveStockOrder>();
 
         // 5. 遍历出库批次生成出库单
         foreach (LeaveStockBatch leaveStockBatch in leaveStockBatches)

@@ -117,7 +117,7 @@ public sealed class BulkOrderService
 
             foreach (ExternalProductDetailRequest range in detail.ProductDetails)
             {
-                SpecAttributesPayload specAttributes = new SpecAttributesPayload();
+                var specAttributes = new SpecAttributesPayload();
                 var otherAttributes = new SortedDictionary<string, object?>(StringComparer.Ordinal);
 
                 if (isEndProduct)

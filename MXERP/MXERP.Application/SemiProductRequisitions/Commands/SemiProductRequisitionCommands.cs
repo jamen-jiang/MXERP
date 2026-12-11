@@ -61,7 +61,7 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
         SalesForecast forecast = await _salesForecastRepository.FindAsync(command.SalesForecastId, cancellationToken: cancellationToken)
             ?? throw new UserFriendlyException($"销售预测:{command.SalesForecastId}不存在!");
 
-        SemiProductRequisition model = new(
+        var model = new SemiProductRequisition(
             string.Empty,
             forecast.Id,
             forecast.CustomerId,

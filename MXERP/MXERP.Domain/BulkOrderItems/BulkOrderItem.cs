@@ -281,7 +281,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
             throw new UserFriendlyException($"销售产品{SalesSpuId}销售Sku {salesSkuId} 已存在");
         }
 
-        BulkOrderItemSalesSku salesSku = new BulkOrderItemSalesSku(SalesSpuId, salesSkuId, skuAttributes, otherAttributes, qty);
+        var salesSku = new BulkOrderItemSalesSku(SalesSpuId, salesSkuId, skuAttributes, otherAttributes, qty);
         _bulkOrderItemSalesSkus.Add(salesSku);
         UpdateQtyTotal();
     }

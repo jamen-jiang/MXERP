@@ -301,10 +301,10 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         List<DictItem> customerItems = await LoadDictItemsAsync(GetCustomerCategory(query.ProductType), cancellationToken);
         List<string> customerValues = [.. customerItems.Select(x => x.Value)];
 
-        List<SpuStockActionLogStatisticsDto> records = new(views.Count);
+        var records = new List<SpuStockActionLogStatisticsDto>(views.Count);
         foreach (SpuStockRow view in views)
         {
-            SpuStockActionLogStatisticsDto row = new()
+            var row = new SpuStockActionLogStatisticsDto()
             {
                 SpuId = view.SpuId,
                 SpuCode = view.SpuCode,
@@ -761,7 +761,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         string type,
         CancellationToken cancellationToken)
     {
-        GetSpuStockActionLogStatisticsSkuInfosQuery skuQuery = new(
+        var skuQuery = new GetSpuStockActionLogStatisticsSkuInfosQuery(
             query.ProductType,
             type,
             query.SpuId,
@@ -826,7 +826,7 @@ public sealed class SpuStockActionLogStatisticsQueryService : ISpuStockActionLog
         Dictionary<string, Dictionary<string, double>> customerQtyMaps,
         Dictionary<string, Dictionary<string, double>> leaveQtyMaps)
     {
-        DataTable table = new();
+        var table = new DataTable();
         foreach (string header in BuildHeaders(isEndProduct, enterItems, customerItems, leaveItems))
         {
             table.Columns.Add(header, typeof(object));

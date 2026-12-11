@@ -333,7 +333,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     {
         RetailOrder order = view.RetailOrder;
         ProcessVO? process = order.Process;
-        RetailOrderDto dto = new()
+        var dto = new RetailOrderDto()
         {
             Id = order.Id,
             Number = order.Number,

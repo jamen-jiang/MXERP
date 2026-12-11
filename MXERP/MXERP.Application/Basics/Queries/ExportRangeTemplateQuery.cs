@@ -119,7 +119,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
                 isShowEmpty: true,
                 QtyTypeEnum.Qty,
                 cancellationToken);
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             foreach (ExcelSheet sheet in sheets)
             {
                 workbook.AddSheet(sheet);

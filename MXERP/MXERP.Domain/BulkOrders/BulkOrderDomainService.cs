@@ -67,7 +67,7 @@ public class BulkOrderDomainService : IBulkOrderDomainService
 
         await ValidateAsync(productType, companyId, customerPONumber, null, cancellationToken);
 
-        BulkOrder model = new BulkOrder(productType, storeId, companyId, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, qty, remark);
+        var model = new BulkOrder(productType, storeId, companyId, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, qty, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;

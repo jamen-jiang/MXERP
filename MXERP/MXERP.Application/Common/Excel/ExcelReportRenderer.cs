@@ -57,8 +57,8 @@ public sealed class ExcelReportRenderer
 
         try
         {
-            using FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            using XLTemplate template = new(stream);
+            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var template = new XLTemplate(stream);
             template.AddVariable(head);
             if (!string.IsNullOrEmpty(rangeName) && rows is not null)
             {
@@ -66,7 +66,7 @@ public sealed class ExcelReportRenderer
             }
 
             template.Generate();
-            using MemoryStream buffer = new();
+            using var buffer = new MemoryStream();
             template.SaveAs(buffer);
             return buffer.ToArray();
         }

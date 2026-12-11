@@ -84,7 +84,7 @@ public class TripleInvoiceDomainService : ITripleInvoiceDomainService
 
         string customerInvoiceTitleNo = customerInvoiceTitleNumber.GenerateNumber();
 
-        TripleInvoiceData data = new TripleInvoiceData(
+        var data = new TripleInvoiceData(
             customerInvoiceTitleNo,
             retailOrder.Id,
             retailOrder.Number,

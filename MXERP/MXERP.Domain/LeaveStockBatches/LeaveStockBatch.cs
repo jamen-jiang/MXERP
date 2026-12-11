@@ -314,7 +314,7 @@ public class LeaveStockBatch : OrderAggregateRoot
 
         if (!IsExistItem(skuId, warehouseId))
         {
-            LeaveStockBatchItem item = new LeaveStockBatchItem(purchaseBatchItemId, relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+            var item = new LeaveStockBatchItem(purchaseBatchItemId, relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
             _leaveStockBatchItems.Add(item);
             UpdateQty();
             AddDomainEvent(new LeaveStockBatchItemAddedEvent(this, LeaveStockPlanId, RelationType, RelationId, RelationItemId, purchaseBatchItemId, relationItemId, RelationNumber, qty));
@@ -360,7 +360,7 @@ public class LeaveStockBatch : OrderAggregateRoot
 
         if (!IsExistItem(salesSpuId, skuId, warehouseId))
         {
-            LeaveStockBatchItem item = new LeaveStockBatchItem(purchaseBatchItemId, relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+            var item = new LeaveStockBatchItem(purchaseBatchItemId, relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
             _leaveStockBatchItems.Add(item);
             UpdateQty();
             AddDomainEvent(new LeaveStockBatchItemAddedEvent(this, LeaveStockPlanId, RelationType, RelationId, RelationItemId, purchaseBatchItemId, relationItemId, RelationNumber, qty));

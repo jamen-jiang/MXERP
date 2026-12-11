@@ -65,7 +65,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
                 cancellationToken
             );
 
-            List<YjjdkResponse> yjjdks = new(list.Count);
+            var yjjdks = new List<YjjdkResponse>(list.Count);
             foreach (RetailOrderDto model in list)
             {
                 yjjdks.Add(ToYjjdk(model));

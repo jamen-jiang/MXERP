@@ -78,7 +78,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
             List<EndProductStockActionLogStatisticsExportSheet> sheets =
                 await _queryService.GetExportSheetsAsync(query, cancellationToken);
 
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
 
             foreach (EndProductStockActionLogStatisticsExportSheet sheet in sheets)
             {
@@ -109,7 +109,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
 
         foreach (EndProductCodeConfigDto config in configs)
         {
-            GetEndProductStockActionLogStatisticsSkuInfosQuery skuQuery = new(
+            var skuQuery = new GetEndProductStockActionLogStatisticsSkuInfosQuery(
                 config.SpuId,
                 config.DegreesType,
                 StockType,

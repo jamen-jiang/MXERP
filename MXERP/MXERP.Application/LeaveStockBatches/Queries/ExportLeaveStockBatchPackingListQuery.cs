@@ -66,7 +66,7 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
 
             DataTable table = BuildDataTable(list);
 
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             ExcelSheet sheet = workbook.AddSheet(table, SheetName);
             sheet.AutoWidth = true;
             sheet.AutoBorder = true;
@@ -88,7 +88,7 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
     /// <returns>数据表</returns>
     private static DataTable BuildDataTable(List<LeaveStockBatchDto> list)
     {
-        DataTable table = new();
+        var table = new DataTable();
 
         foreach (string header in Headers)
         {

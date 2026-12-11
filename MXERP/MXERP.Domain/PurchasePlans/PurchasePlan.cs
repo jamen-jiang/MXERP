@@ -159,7 +159,7 @@ public class PurchasePlan : AuditedAggregateRoot
             throw new UserFriendlyException("采购计划项已存在!");
         }
 
-        PurchasePlanItem item = new PurchasePlanItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+        var item = new PurchasePlanItem(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
         _purchasePlanItems.Add(item);
         UpdateQty();
         AddDomainEvent(new PurchasePlanItemAddedEvent(this, RelationType, RelationId, RelationItemId, item.RelationItemId, skuId, warehouseId, qty));
@@ -191,7 +191,7 @@ public class PurchasePlan : AuditedAggregateRoot
             throw new UserFriendlyException("采购计划项已存在!");
         }
 
-        PurchasePlanItem item = new PurchasePlanItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
+        var item = new PurchasePlanItem(relationItemId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes);
         _purchasePlanItems.Add(item);
         UpdateQty();
         if (RelationType == nameof(BusinessOrderTypeEnum.BulkOrder))

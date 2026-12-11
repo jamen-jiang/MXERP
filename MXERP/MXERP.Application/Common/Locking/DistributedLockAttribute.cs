@@ -64,7 +64,7 @@ public sealed class DistributedLockAttribute : System.Attribute
     public string BuildKey(ISnowMethodInvocation invocation)
     {
         IReadOnlyDictionary<string, object?> arguments = invocation.ArgumentsDictionary;
-        string[] parts = new string[Keys.Length];
+        var parts = new string[Keys.Length];
 
         for (int index = 0; index < Keys.Length; index++)
         {
@@ -76,6 +76,46 @@ public sealed class DistributedLockAttribute : System.Attribute
         string key = string.Join(Separator, parts);
 
         return Prefix.Length == 0 ? key : Prefix + ":" + key;
+    }
+
+
+    /// <summary>
+    /// 取方法上生效的分布式锁声明
+    /// <para>查找顺序与 <c>UnitOfWorkAttribute.GetAttributeOrNull</c> 一致: 方法本身 → 声明类型 → 接口方法 → 接口本身。
+    /// 代理上拿到的 <see cref="MethodInfo"/> 是接口方法, 特性却常标在实现类的方法上, 所以必须回退查一遍。</para>
+    /// </summary>
+    /// <param name="method">方法</param>
+    /// <returns>没有声明时返回 <c>null</c></returns>
+    public static DistributedLockAttribute? GetAttributeOrNull(MethodInfo method)
+    {
+        return method.GetCustomAttribute<DistributedLockAttribute>(true)
+               ?? method.DeclaringType?.GetCustomAttribute<DistributedLockAttribute>(true)
+               ?? FindOnInterfaces(method);
+    }
+
+    /// <summary>
+    /// 判断注册类型是否需要接分布式锁拦截器
+    /// <para>类/接口上的特性, 或任意公共实例方法上的特性, 都算需要。</para>
+    /// </summary>
+    /// <param name="type">实现类型</param>
+    /// <returns>需要拦截时返回 <c>true</c></returns>
+    public static bool ShouldIntercept(Type type)
+    {
+        if (type.GetCustomAttribute<DistributedLockAttribute>(true) is not null)
+        {
+            return true;
+        }
+
+        foreach (Type contract in type.GetInterfaces())
+        {
+            if (contract.GetCustomAttribute<DistributedLockAttribute>(true) is not null)
+            {
+                return true;
+            }
+        }
+
+        return type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                   .Any(method => GetAttributeOrNull(method) is not null);
     }
 
     /// <summary>
@@ -131,45 +171,6 @@ public sealed class DistributedLockAttribute : System.Attribute
         }
 
         throw new UserFriendlyException($"分布式锁的键在 {type.Name} 上找不到成员 '{memberName}'。");
-    }
-
-    /// <summary>
-    /// 取方法上生效的分布式锁声明
-    /// <para>查找顺序与 <c>UnitOfWorkAttribute.GetAttributeOrNull</c> 一致: 方法本身 → 声明类型 → 接口方法 → 接口本身。
-    /// 代理上拿到的 <see cref="MethodInfo"/> 是接口方法, 特性却常标在实现类的方法上, 所以必须回退查一遍。</para>
-    /// </summary>
-    /// <param name="method">方法</param>
-    /// <returns>没有声明时返回 <c>null</c></returns>
-    public static DistributedLockAttribute? GetAttributeOrNull(MethodInfo method)
-    {
-        return method.GetCustomAttribute<DistributedLockAttribute>(true)
-               ?? method.DeclaringType?.GetCustomAttribute<DistributedLockAttribute>(true)
-               ?? FindOnInterfaces(method);
-    }
-
-    /// <summary>
-    /// 判断注册类型是否需要接分布式锁拦截器
-    /// <para>类/接口上的特性, 或任意公共实例方法上的特性, 都算需要。</para>
-    /// </summary>
-    /// <param name="type">实现类型</param>
-    /// <returns>需要拦截时返回 <c>true</c></returns>
-    public static bool ShouldIntercept(Type type)
-    {
-        if (type.GetCustomAttribute<DistributedLockAttribute>(true) is not null)
-        {
-            return true;
-        }
-
-        foreach (Type contract in type.GetInterfaces())
-        {
-            if (contract.GetCustomAttribute<DistributedLockAttribute>(true) is not null)
-            {
-                return true;
-            }
-        }
-
-        return type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                   .Any(method => GetAttributeOrNull(method) is not null);
     }
 
     private static DistributedLockAttribute? FindOnInterfaces(MethodInfo method)

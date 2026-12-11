@@ -271,7 +271,7 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             }
 
             List<RetailOrderWorkStep> workSteps = await GetEffectiveWorkStepsAsync(cancellationToken);
-            List<RetailOrderWorkStep> aboveWorkSteps = new List<RetailOrderWorkStep>();
+            var aboveWorkSteps = new List<RetailOrderWorkStep>();
             foreach (RetailOrderWorkStep item in workSteps)
             {
                 if (item.Sequence < workStep.Sequence)
@@ -632,7 +632,7 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     private async Task<List<RetailOrderWorkStep>> GetEffectiveWorkStepsAsync(CancellationToken cancellationToken)
     {
         List<RetailOrderWorkStep> workSteps = await _retailOrderWorkStepRepository.GetAllOrderBySequenceAsync(cancellationToken);
-        List<RetailOrderWorkStep> result = new List<RetailOrderWorkStep>();
+        var result = new List<RetailOrderWorkStep>();
         foreach (RetailOrderWorkStep workStep in workSteps)
         {
             if (workStep.Code == RetailOrderWorkStepEnum.JieShouDingDan.GetEnumDescription())

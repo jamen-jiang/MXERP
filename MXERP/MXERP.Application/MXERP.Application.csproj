@@ -17,10 +17,10 @@
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Hangfire" />
     <PackageReference Include="Snow.Excel" />
+    <PackageReference Include="Snow.Templating" />
     <PackageReference Include="ClosedXML.Report" />
     <PackageReference Include="System.Data.OleDb" />
     <PackageReference Include="FastReport.OpenSource" />
-    <PackageReference Include="Scriban" />
   </ItemGroup>
 
   <ItemGroup>

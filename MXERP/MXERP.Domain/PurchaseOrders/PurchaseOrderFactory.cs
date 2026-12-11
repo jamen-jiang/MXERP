@@ -41,7 +41,7 @@ public class PurchaseOrderFactory : IPurchaseOrderFactory
         string? remark,
         CancellationToken cancellationToken = default)
     {
-        PurchaseOrder model = new PurchaseOrder(
+        var model = new PurchaseOrder(
             productType,
             relationType,
             companyId,

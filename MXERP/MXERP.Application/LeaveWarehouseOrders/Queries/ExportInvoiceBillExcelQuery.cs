@@ -99,7 +99,7 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
                 }
             }
 
-            using ZipPackage zipPackage = new();
+            using var zipPackage = new ZipPackage();
             foreach (LeaveWarehouseOrderDto order in orders)
             {
                 byte[] content = _excelReportRenderer.Render(TemplateName, order, RangeName, order.LeaveWarehouseOrderItems);

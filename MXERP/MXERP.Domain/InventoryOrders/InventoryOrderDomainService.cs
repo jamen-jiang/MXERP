@@ -54,7 +54,7 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
             inventoryOrder.DeleteItem(item.Id);
         }
 
-        Dictionary<SkuWarehouse, long> existingDict = new Dictionary<SkuWarehouse, long>();
+        var existingDict = new Dictionary<SkuWarehouse, long>();
         foreach (InventoryOrderItem a in inventoryOrder.InventoryOrderItems)
         {
             existingDict[new SkuWarehouse(a.SkuId, a.WarehouseId)] = a.Id;
@@ -74,7 +74,7 @@ public class InventoryOrderDomainService : IInventoryOrderDomainService
                 throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
             }
 
-            SkuWarehouse key = new SkuWarehouse(item.SkuId, item.WarehouseId);
+            var key = new SkuWarehouse(item.SkuId, item.WarehouseId);
             if (existingDict.TryGetValue(key, out long id))
             {
                 inventoryOrder.ModifyItem(id, item.Qty);

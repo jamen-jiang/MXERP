@@ -38,7 +38,7 @@ public class RetailOrderWorkStepDomainService : IRetailOrderWorkStepDomainServic
             throw new UserFriendlyException($"上一个序列{prevSequence}的散镜订单工作步骤不存在!");
         }
 
-        RetailOrderWorkStep model = new RetailOrderWorkStep(departmentId, code, name, remark);
+        var model = new RetailOrderWorkStep(departmentId, code, name, remark);
         if (prevSequence == 0)
         {
             model.ChangeSequence(1);

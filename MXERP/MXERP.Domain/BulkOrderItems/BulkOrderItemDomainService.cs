@@ -199,7 +199,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             item.DeleteLine(salesSku.Id);
         }
 
-        Dictionary<long, BulkOrderItemSalesSku> existingMap = new Dictionary<long, BulkOrderItemSalesSku>();
+        var existingMap = new Dictionary<long, BulkOrderItemSalesSku>();
         foreach (BulkOrderItemSalesSku salesSku in item.BulkOrderItemSalesSkus)
         {
             if (salesSku.IsDeleted)
@@ -269,7 +269,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CompanyId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
-        List<LeaveStockPlanItemData> leaveStockPlanItems = new List<LeaveStockPlanItemData>();
+        var leaveStockPlanItems = new List<LeaveStockPlanItemData>();
         double leaveStockQtySum = leaveStockPlanSkuInfos.Sum(x => x.Qty);
         if (leaveStockQtySum > 0)
         {
@@ -305,7 +305,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             }
         }
 
-        List<PurchasePlanItemData> purchasePlanItems = new List<PurchasePlanItemData>();
+        var purchasePlanItems = new List<PurchasePlanItemData>();
         double purchaseQtySum = purchasePlanSkuInfos.Sum(x => x.Qty);
         if (purchaseQtySum > 0)
         {
@@ -447,8 +447,8 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CompanyId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
-        List<LeaveStockPlanItemData> leaveStockPlanItems = new List<LeaveStockPlanItemData>();
-        List<PurchasePlanItemData> purchasePlanItems = new List<PurchasePlanItemData>();
+        var leaveStockPlanItems = new List<LeaveStockPlanItemData>();
+        var purchasePlanItems = new List<PurchasePlanItemData>();
 
         List<SalesSpuAssignItem> sortedBySequence = salesSpu.SalesSpuAssignItems
             .OrderBy(x => x.Sequence)
@@ -572,7 +572,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
             purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CompanyId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
-        List<PurchasePlanItemData> purchasePlanItems = new List<PurchasePlanItemData>();
+        var purchasePlanItems = new List<PurchasePlanItemData>();
 
         List<SalesSpuAssignItem> sortedAssignItems = salesSpu.SalesSpuAssignItems
             .OrderByDescending(x => x.IsPriorityCustomized)

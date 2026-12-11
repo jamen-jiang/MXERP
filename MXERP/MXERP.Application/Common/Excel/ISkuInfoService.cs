@@ -25,8 +25,8 @@ public interface ISkuInfoService
     /// <returns>.xlsx 字节内容</returns>
     Task<byte[]> WriteEndProductExcelAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
-        string? sheetName,
-        QtyTypeEnum? qtyType,
+        string? sheetName = null,
+        QtyTypeEnum qtyType = QtyTypeEnum.Qty,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -40,7 +40,7 @@ public interface ISkuInfoService
     Task<ExcelSheet?> WriteEndProductSheetAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
         DegreesTypeEnum degreesType,
-        QtyTypeEnum? qtyType,
+        QtyTypeEnum qtyType = QtyTypeEnum.Qty,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -54,9 +54,9 @@ public interface ISkuInfoService
     /// <returns>工作表列表, 非成品返回空列表</returns>
     Task<List<ExcelSheet>> WriteEndProductSheetsAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
-        string? sheetName,
-        bool isShowEmpty,
-        QtyTypeEnum? qtyType,
+        string? sheetName = null,
+        bool isShowEmpty = true,
+        QtyTypeEnum qtyType = QtyTypeEnum.Qty,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -64,15 +64,15 @@ public interface ISkuInfoService
     /// </summary>
     /// <param name="skuInfos">明细行</param>
     /// <param name="sheetName">sheet 名(可空, 缺省取产品代码)</param>
-    /// <param name="qtyType">数量口径</param>
     /// <param name="isShowEmpty">是否显示数量为 0 的行</param>
+    /// <param name="qtyType">数量口径</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>工作表</returns>
-    Task<ExcelSheet> WriteSemiProductSheetAsync(
+    Task<ExcelSheet?> WriteSemiProductSheetAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
-        string? sheetName,
-        QtyTypeEnum? qtyType,
-        bool isShowEmpty,
+        string? sheetName = null,
+        bool isShowEmpty = true,
+        QtyTypeEnum qtyType = QtyTypeEnum.Qty,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -83,9 +83,9 @@ public interface ISkuInfoService
     /// <param name="spuId">产品Id(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>明细行列表</returns>
-    Task<List<SkuInfoDto>> ConvertToRangesAsync(
+    Task<List<SkuInfoDto>> ReadRangesExcelAsync(
         Stream stream,
-        long? salesSpuId,
-        long? spuId,
+        long? salesSpuId = null,
+        long? spuId = null,
         CancellationToken cancellationToken = default);
 }

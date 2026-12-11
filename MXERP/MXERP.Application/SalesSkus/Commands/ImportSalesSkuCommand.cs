@@ -103,7 +103,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        System.Text.StringBuilder errors = new();
+        var errors = new System.Text.StringBuilder();
 
         Company? company = await _companyRepository.GetByCodeAsync(command.CompanyCode, cancellationToken);
         SalesSpu? salesSpu = null;

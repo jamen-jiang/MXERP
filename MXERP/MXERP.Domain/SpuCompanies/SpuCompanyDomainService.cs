@@ -25,7 +25,7 @@ public class SpuCompanyDomainService : ISpuCompanyDomainService
             spuCompany.Delete();
         }
 
-        List<SpuCompany> addedSpuCompanies = new List<SpuCompany>();
+        var addedSpuCompanies = new List<SpuCompany>();
         if (companyIds is not null && companyIds.Count > 0)
         {
             foreach (long companyId in companyIds.Distinct())

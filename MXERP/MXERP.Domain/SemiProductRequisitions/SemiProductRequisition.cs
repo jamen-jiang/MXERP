@@ -181,6 +181,12 @@ public class SemiProductRequisition : OrderAggregateRoot
         Audit(nameof(AuditActionEnum.Cancel));
     }
 
+    /// <inheritdoc />
+    public override string GetSerialNumberType()
+    {
+        return nameof(SerialNumberTypeEnum.SemiProductRequisition);
+    }
+
     /// <summary>
     /// 仅允许待提交状态修改
     /// </summary>
@@ -190,11 +196,5 @@ public class SemiProductRequisition : OrderAggregateRoot
         {
             throw new UserFriendlyException("只有待提交的半成品备货申请才能修改!");
         }
-    }
-
-    /// <inheritdoc />
-    public override string GetSerialNumberType()
-    {
-        return nameof(SerialNumberTypeEnum.SemiProductRequisition);
     }
 }

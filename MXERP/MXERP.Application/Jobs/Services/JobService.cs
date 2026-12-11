@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using MXERP.Application.Common.Integration.HkoTracking;
-using MXERP.Application.Common.Templates;
 using MXERP.Application.Config;
 using MXERP.Application.EndProductStockActionLogStatistics.Queries;
 using MXERP.Application.RetailOrders.Commands;
@@ -15,6 +14,7 @@ using Snow.Exceptions;
 using Snow.DependencyInjection;
 using Snow.Emailing;
 using Snow.Messaging;
+using Snow.Templating;
 using Snow.Application.Dtos;
 
 namespace MXERP.Application.Jobs.Services;
@@ -79,7 +79,7 @@ public sealed class JobService
     private readonly IEmailSender _emailSender;
     private readonly IOptions<EmailOptions> _emailOptions;
     private readonly IOptions<EmailSendOptions> _emailSendOptions;
-    private readonly IEmailTemplateRenderer _templateRenderer;
+    private readonly ITemplateRenderer _templateRenderer;
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly IRetailOrderWorkStepRepository _workStepRepository;
     private readonly ICompanyRepository _companyRepository;
@@ -95,7 +95,7 @@ public sealed class JobService
         IEmailSender emailSender,
         IOptions<EmailOptions> emailOptions,
         IOptions<EmailSendOptions> emailSendOptions,
-        IEmailTemplateRenderer templateRenderer,
+        ITemplateRenderer templateRenderer,
         IRetailOrderRepository retailOrderRepository,
         IRetailOrderWorkStepRepository workStepRepository,
         ICompanyRepository companyRepository,
@@ -122,7 +122,7 @@ public sealed class JobService
     {
         DateTime yesterday = DateTime.Today.AddDays(-1);
 
-        ExportFixedEndProductStockActionLogStatisticsQuery query = new()
+        var query = new ExportFixedEndProductStockActionLogStatisticsQuery()
         {
             FinishedTimeStart = yesterday,
             FinishedTimeEnd = yesterday.AddDays(1).AddTicks(-1),
@@ -145,7 +145,7 @@ public sealed class JobService
         DateTime date = DateTime.Now.AddDays(-1);
         DateTime yesterday = date.Date;
 
-        ExportSpuStockActionLogStatisticsDetailQuery query = new()
+        var query = new ExportSpuStockActionLogStatisticsDetailQuery()
         {
             ProductType = nameof(ProductTypeEnum.SemiProduct),
             // 报表区间: 昨天所在月的 1 号 00:00:00 ~ 昨天当前时刻(月累计到昨天, 对齐 Java 逻辑)
@@ -276,7 +276,7 @@ public sealed class JobService
         RetailOrderItem? itemL = FindItemByEyeType(order, EyeTypeEnum.L);
         string number = order.Number;
 
-        BomOrderRequest request = new()
+        var request = new BomOrderRequest()
         {
             Id = order.Id,
             Organization = Mx,
@@ -355,7 +355,7 @@ public sealed class JobService
         IReadOnlyDictionary<long, RetailOrder> orderMap,
         IReadOnlyDictionary<long, RetailOrderWorkStep> workStepMap)
     {
-        BomOrderFlowPathRequest request = new()
+        var request = new BomOrderFlowPathRequest()
         {
             Id = tracking.Id,
             RetailOrderId = tracking.RetailOrderId ?? 0,
@@ -418,7 +418,7 @@ public sealed class JobService
         string from = _emailOptions.Value.UserName ?? string.Empty;
         string name = _emailOptions.Value.DefaultFromDisplayName ?? string.Empty;
 
-        EmailMessage message = new()
+        var message = new EmailMessage()
         {
             From = new EmailAddress(from, name),
             Subject = subject,
@@ -450,7 +450,7 @@ public sealed class JobService
 
     private string RenderContent(string template, DateTime date)
     {
-        Dictionary<string, object?> variables = new()
+        var variables = new Dictionary<string, object?>()
         {
             ["currentDate"] = date.ToString(TemplateDateFormat),
         };

@@ -87,7 +87,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
             throw new UserFriendlyException($"未配置业务类型对应的流程：{businessType}");
         }
 
-        Dictionary<string, object> input = new()
+        var input = new Dictionary<string, object>()
         {
             ["businessType"] = businessType.ToString(),
             ["workName"] = businessType.GetEnumDescription() + "审批",

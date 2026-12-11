@@ -78,7 +78,7 @@ public sealed class LeaveStockBatchEventHandler :
         RetailOrder retailOrder = @event.RetailOrder;
         foreach (RetailOrderItem retailOrderItem in retailOrder.RetailOrderItems)
         {
-            SortedDictionary<string, object?> otherAttributes = new()
+            var otherAttributes = new SortedDictionary<string, object?>()
             {
                 ["Size"] = retailOrderItem.Diameter,
             };

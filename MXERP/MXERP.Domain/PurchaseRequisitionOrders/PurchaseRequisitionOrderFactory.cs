@@ -25,7 +25,7 @@ public class PurchaseRequisitionOrderFactory : IPurchaseRequisitionOrderFactory
     /// <inheritdoc />
     public async Task<PurchaseRequisitionOrder> CreateAsync(long departmentId, long companyId, string? remark, CancellationToken cancellationToken = default)
     {
-        PurchaseRequisitionOrder model = new PurchaseRequisitionOrder(departmentId, companyId, remark);
+        var model = new PurchaseRequisitionOrder(departmentId, companyId, remark);
 
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);

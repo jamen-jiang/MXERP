@@ -62,7 +62,7 @@ public sealed class SalesSpuService
 
         // 按 (客户代码, 销售产品代码) 分组, 保留首次出现顺序
         List<ImportGroup> groups = [];
-        Dictionary<string, ImportGroup> lookup = new(StringComparer.Ordinal);
+        var lookup = new Dictionary<string, ImportGroup>(StringComparer.Ordinal);
         for (int index = 0; index < rows.Count; index++)
         {
             SalesSpuImportFormat row = rows[index];
@@ -93,7 +93,7 @@ public sealed class SalesSpuService
         {
             string rowNumbers = string.Join(",", group.RowNumbers.Select(x => x.ToString()));
 
-            ImportSalesSpuCommand command = new(
+            var command = new ImportSalesSpuCommand(
                 productType,
                 group.CustomerCode,
                 group.Code,
@@ -138,7 +138,7 @@ public sealed class SalesSpuService
         int rowNumber = FirstDataRowNumber;
         foreach (SalesSpuPriceImportFormat format in formats)
         {
-            ModifySalesSpuPriceCommand command = new(productType, format.CustomerCode, format.Code, format.Price);
+            var command = new ModifySalesSpuPriceCommand(productType, format.CustomerCode, format.Code, format.Price);
             try
             {
                 await _commandBus.SendAsync(command, cancellationToken);

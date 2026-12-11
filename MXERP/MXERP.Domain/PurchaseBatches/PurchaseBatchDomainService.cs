@@ -123,7 +123,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
             throw new UserFriendlyException($"批量订单项{bulkOrderItemId}已生成采购批次!");
         }
 
-        List<PurchaseBatch> list = new List<PurchaseBatch>();
+        var list = new List<PurchaseBatch>();
 
         PurchasePlan? plan = await _purchasePlanRepository.GetByRelationAsync(nameof(BusinessOrderTypeEnum.BulkOrder), bulkOrderItem.BulkOrderId, bulkOrderItem.Id, cancellationToken);
         if (plan is null || plan.PurchasePlanItems.Count == 0)
@@ -158,7 +158,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
     /// <inheritdoc />
     public async Task<List<PurchaseBatch>> GenerateFromLeaveStockBatchAsync(long leaveStockBatchId, CancellationToken cancellationToken = default)
     {
-        List<PurchaseBatch> list = new List<PurchaseBatch>();
+        var list = new List<PurchaseBatch>();
 
         LeaveStockBatch? leaveStockBatch = await _leaveStockBatchRepository.FindAsync(leaveStockBatchId, cancellationToken);
         if (leaveStockBatch is null)

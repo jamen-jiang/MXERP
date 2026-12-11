@@ -103,7 +103,7 @@ internal static class RequestLogHelper
             return null;
         }
 
-        StringBuilder builder = new();
+        var builder = new StringBuilder();
         Exception? current = error;
         while (current is not null)
         {
@@ -213,7 +213,7 @@ internal static class RequestLogHelper
             RequestLogContext context = RequestLogContext.Create(httpContext);
             ICurrentUser currentUser = httpContext.RequestServices.GetRequiredService<ICurrentUser>();
 
-            AddOperationLogCommand command = new(
+            var command = new AddOperationLogCommand(
                 context.TraceId,
                 currentUser.Id ?? 0L,
                 currentUser.Name ?? currentUser.UserName ?? string.Empty,
@@ -268,7 +268,7 @@ internal static class RequestLogHelper
             ICurrentUser currentUser = httpContext.RequestServices.GetRequiredService<ICurrentUser>();
             ExternalOrderFields fields = ResolveExternalFields(type, arguments);
 
-            AddExternalOrderLogCommand command = new(
+            var command = new AddExternalOrderLogCommand(
                 context.TraceId,
                 type.ToString(),
                 currentUser.Id ?? 0L,

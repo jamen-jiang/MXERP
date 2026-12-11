@@ -101,7 +101,7 @@ public sealed class JobInvoker
 
     private static Dictionary<string, Type> LoadServiceTypes()
     {
-        Dictionary<string, Type> result = new(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);
         foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
             if (assembly.IsDynamic)

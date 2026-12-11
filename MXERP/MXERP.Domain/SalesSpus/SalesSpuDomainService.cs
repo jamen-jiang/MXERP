@@ -106,7 +106,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
             salesSpu.DeleteAssignItem(item.Id);
         }
 
-        Dictionary<(long?, long?), long> existingDict = new Dictionary<(long?, long?), long>();
+        var existingDict = new Dictionary<(long?, long?), long>();
         foreach (SalesSpuAssignItem item in salesSpu.SalesSpuAssignItems)
         {
             existingDict.TryAdd((item.SpuId, item.WarehouseId), item.Id);
@@ -165,7 +165,7 @@ public class SalesSpuDomainService : ISalesSpuDomainService
             salesSpu.DeleteRouting(item.Id);
         }
 
-        Dictionary<long, long> existingDict = new Dictionary<long, long>();
+        var existingDict = new Dictionary<long, long>();
         foreach (SalesSpuRouting item in salesSpu.SalesSpuRoutings)
         {
             if (!item.IsDeleted)

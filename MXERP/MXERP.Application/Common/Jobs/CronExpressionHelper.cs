@@ -105,7 +105,7 @@ public static class CronExpressionHelper
 
     private static bool[] ParseField(string field, int min, int max, Dictionary<string, int>? names)
     {
-        bool[] mask = new bool[max - min + 1];
+        var mask = new bool[max - min + 1];
         foreach (string part in field.Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             string body = part;
@@ -218,7 +218,7 @@ public sealed class CronSchedule
     /// <returns>下次执行时间, 4 年内无匹配返回 null</returns>
     public DateTime? GetNext(DateTime now)
     {
-        DateTime start = new(now.Year, now.Month, now.Day, now.Hour, now.Minute, now.Second, now.Kind);
+        var start = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, now.Second, now.Kind);
 
         for (int offset = 0; offset <= 1461; offset++)
         {

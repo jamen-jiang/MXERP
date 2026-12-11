@@ -43,11 +43,11 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
         List<PackingSlipDto> list = await _packingSlipQueryService.GetListAsync(query, cancellationToken);
         string shortDate = DateTime.Now.ToString("yyMMdd");
 
-        using MemoryStream buffer = new();
+        using var buffer = new MemoryStream();
 
         try
         {
-            using (ZipArchive archive = new(buffer, ZipArchiveMode.Create, leaveOpen: true))
+            using (var archive = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
             {
                 // 每个门店城市一份 DataList: 组内二维码去重后每行一个
                 foreach (IGrouping<string, PackingSlipDto> group in list.GroupBy(x => (x.StoreCityCode ?? string.Empty) + "|" + (x.StoreCityName ?? string.Empty)))
@@ -65,7 +65,7 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
 
                     List<string> qrCodes = [.. group.Select(CalcQrCode).Distinct(StringComparer.Ordinal)];
 
-                    using StreamWriter writer = new(entry.Open(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                    using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
                     foreach (string qrCode in qrCodes)
                     {
                         writer.Write(qrCode);
@@ -77,11 +77,11 @@ public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<E
                 ZipArchiveEntry csvEntry = archive.CreateEntry("ParcelContent_" + shortDate + ".csv", CompressionLevel.Optimal);
                 string exportTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
-                using StreamWriter csvWriter = new(csvEntry.Open(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                using var csvWriter = new StreamWriter(csvEntry.Open(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
                 foreach (PackingSlipDto item in list)
                 {
-                    string[] columns = new string[ParcelColumnCount];
+                    var columns = new string[ParcelColumnCount];
 
                     for (int index = 0; index < ParcelColumnCount; index++)
                     {

@@ -47,7 +47,7 @@ public class PurchasePlanDomainService : IPurchasePlanDomainService
             purchasePlan.DeleteItem(item.Id);
         }
 
-        Dictionary<ItemKey, long> existingDict = new Dictionary<ItemKey, long>();
+        var existingDict = new Dictionary<ItemKey, long>();
         foreach (PurchasePlanItem item in purchasePlan.PurchasePlanItems)
         {
             existingDict.TryAdd(new ItemKey(item.SkuId, item.WarehouseId), item.Id);
@@ -67,7 +67,7 @@ public class PurchasePlanDomainService : IPurchasePlanDomainService
                 throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
             }
 
-            ItemKey key = new ItemKey(item.SkuId, item.WarehouseId);
+            var key = new ItemKey(item.SkuId, item.WarehouseId);
             if (existingDict.TryGetValue(key, out long existingId))
             {
                 purchasePlan.DeleteItem(existingId);

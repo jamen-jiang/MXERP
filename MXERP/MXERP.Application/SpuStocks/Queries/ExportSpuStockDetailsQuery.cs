@@ -114,7 +114,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
 
             if (productType == nameof(ProductTypeEnum.EndProduct))
             {
-                using ZipPackage package = new();
+                using var package = new ZipPackage();
                 foreach (SpuStockDto item in list)
                 {
                     List<StockDto> items = [.. skuInfos.Where(x => x.SpuId == item.SpuId && x.WarehouseId == item.WarehouseId)];
@@ -130,7 +130,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                         endProductItems[0] = endProductItems[0].WithProduct(null, item.SpuId);
                     }
 
-                    ExcelWorkbook itemWorkbook = new();
+                    var itemWorkbook = new ExcelWorkbook();
                     List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(endProductItems, null, false, qtyType, cancellationToken);
                     foreach (ExcelSheet sheet in sheets)
                     {
@@ -142,7 +142,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                 return new FileDto("库存明细列表" + stamp + ".zip", package.ToArray(), MimeTypes.GetByExtension("zip"));
             }
 
-            ExcelWorkbook workbook = new();
+            var workbook = new ExcelWorkbook();
             List<WarehouseKey> warehouses = [.. skuInfos
                 .Select(x => new WarehouseKey(x.WarehouseId ?? 0L, x.WarehouseCode))
                 .Distinct()
@@ -161,13 +161,16 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                     }
                 }
 
-                ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+                ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
                     items,
                     warehouse.WarehouseCode ?? string.Empty,
-                    qtyType,
                     isShowEmpty: true,
+                    qtyType,
                     cancellationToken);
-                workbook.AddSheet(sheet);
+                if (sheet is not null)
+                {
+                    workbook.AddSheet(sheet);
+                }
             }
 
             return new FileDto("库存明细列表" + stamp + ".xlsx", _excelWriter.Write(workbook), MimeTypes.GetByExtension("xlsx"));

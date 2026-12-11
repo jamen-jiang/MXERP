@@ -48,7 +48,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
     /// <inheritdoc />
     public async Task SyncEnterStockOrderItemsAsync(EnterStockOrder enterStockOrder, IReadOnlyCollection<SkuInfoData>? skuInfos, CancellationToken cancellationToken = default)
     {
-        List<SkuInfoData> finalSkuInfos = new List<SkuInfoData>();
+        var finalSkuInfos = new List<SkuInfoData>();
         if (skuInfos != null)
         {
             finalSkuInfos = skuInfos.Where(x => x.Qty != 0).ToList();
@@ -64,7 +64,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
         }
 
         // 2. 建立"业务标识 → 已持久化属性主键"的映射（仅用于已存在的属性）
-        Dictionary<SkuWarehouse, long> existingDict = new Dictionary<SkuWarehouse, long>();
+        var existingDict = new Dictionary<SkuWarehouse, long>();
         foreach (EnterStockOrderItem a in enterStockOrder.EnterStockOrderItems)
         {
             existingDict[new SkuWarehouse(a.SkuId, a.WarehouseId)] = a.Id;
@@ -85,7 +85,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
             }
 
             // 4. 更新：存在的
-            SkuWarehouse key = new SkuWarehouse(item.SkuId, item.WarehouseId);
+            var key = new SkuWarehouse(item.SkuId, item.WarehouseId);
             if (existingDict.TryGetValue(key, out long id))
             {
                 enterStockOrder.ModifyItem(id, item.Qty);

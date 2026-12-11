@@ -187,7 +187,7 @@ public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDoma
     private async Task<List<WorkStep>> GetWorkStepsAsync(ExternalLeaveStockOrder order, CancellationToken cancellationToken)
     {
         List<WorkStep> workSteps = await _workStepRepository.GetAllOrderBySequenceAsync(cancellationToken);
-        List<WorkStep> newWorkSteps = new List<WorkStep>();
+        var newWorkSteps = new List<WorkStep>();
         AddStep(newWorkSteps, workSteps, order.SongCangKu, ExternalLeaveStockOrderWorkStepEnum.SongCangKu);
         AddStep(newWorkSteps, workSteps, order.FaLiao, ExternalLeaveStockOrderWorkStepEnum.FaLiao);
         AddStep(newWorkSteps, workSteps, order.KouZhang, ExternalLeaveStockOrderWorkStepEnum.KouZhang);

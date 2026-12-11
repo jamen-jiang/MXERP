@@ -53,7 +53,7 @@ public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesFor
 
     public async Task<long> HandleAsync(AddSalesForecastCommand command, CancellationToken cancellationToken)
     {
-        SalesForecast model = new(
+        var model = new SalesForecast(
             string.Empty,
             command.LaunchDate,
             command.CustomerId,

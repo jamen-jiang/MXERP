@@ -60,7 +60,7 @@ public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, Li
 
         try
         {
-            return await _skuInfoService.ConvertToRangesAsync(query.File, query.SalesSpuId, query.SpuId, cancellationToken);
+            return await _skuInfoService.ReadRangesExcelAsync(query.File, query.SalesSpuId, query.SpuId, cancellationToken);
         }
         catch (IOException exception)
         {

@@ -55,7 +55,7 @@ public class ExternalLeaveStockOrderFactory : IExternalLeaveStockOrderFactory
         string? remark,
         CancellationToken cancellationToken = default)
     {
-        ExternalLeaveStockOrder model = new ExternalLeaveStockOrder(
+        var model = new ExternalLeaveStockOrder(
             productType,
             storeId,
             companyId,

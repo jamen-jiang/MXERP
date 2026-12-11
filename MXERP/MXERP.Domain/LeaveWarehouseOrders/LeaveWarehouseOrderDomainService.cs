@@ -58,7 +58,7 @@ public class LeaveWarehouseOrderDomainService : ILeaveWarehouseOrderDomainServic
             leaveWarehouseOrder.DeleteItem(item.Id);
         }
 
-        Dictionary<BusinessKey, long> existingDict = new Dictionary<BusinessKey, long>();
+        var existingDict = new Dictionary<BusinessKey, long>();
         foreach (LeaveWarehouseOrderItem a in leaveWarehouseOrder.LeaveWarehouseOrderItems)
         {
             existingDict[new BusinessKey(a.LeaveStockBatchId, a.SalesSpuId, a.SpuId)] = a.Id;

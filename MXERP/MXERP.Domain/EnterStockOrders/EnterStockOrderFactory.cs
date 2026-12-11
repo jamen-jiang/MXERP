@@ -32,7 +32,7 @@ public class EnterStockOrderFactory : IEnterStockOrderFactory
     /// <returns>入库单聚合</returns>
     public async Task<EnterStockOrder> CreateAsync(string productType, long? originalId, string businessType, string? remark, CancellationToken cancellationToken = default)
     {
-        EnterStockOrder model = new EnterStockOrder(productType, originalId, businessType, remark);
+        var model = new EnterStockOrder(productType, originalId, businessType, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;
@@ -50,7 +50,7 @@ public class EnterStockOrderFactory : IEnterStockOrderFactory
     /// <returns>入库单聚合</returns>
     public async Task<EnterStockOrder> CreateAsync(string productType, long? originalId, string businessOrderType, string businessType, string? remark, CancellationToken cancellationToken = default)
     {
-        EnterStockOrder model = new EnterStockOrder(productType, originalId, businessOrderType, businessType, remark);
+        var model = new EnterStockOrder(productType, originalId, businessOrderType, businessType, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;

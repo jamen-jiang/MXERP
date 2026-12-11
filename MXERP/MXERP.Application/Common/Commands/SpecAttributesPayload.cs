@@ -60,8 +60,8 @@ public sealed class SpecAttributesPayload
         IReadOnlyCollection<string> keyCodes,
         out Dictionary<string, object?> otherAttributes)
     {
-        SpecAttributesPayload payload = new SpecAttributesPayload();
-        HashSet<string> keySet = new HashSet<string>(keyCodes, StringComparer.Ordinal);
+        var payload = new SpecAttributesPayload();
+        var keySet = new HashSet<string>(keyCodes, StringComparer.Ordinal);
         otherAttributes = new Dictionary<string, object?>(StringComparer.Ordinal);
         bool hasValue = false;
         foreach (KeyValuePair<string, object?> pair in attributes)

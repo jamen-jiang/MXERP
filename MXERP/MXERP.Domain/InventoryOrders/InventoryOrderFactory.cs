@@ -26,7 +26,7 @@ public class InventoryOrderFactory : IInventoryOrderFactory
     /// <inheritdoc />
     public async Task<InventoryOrder> CreateAsync(string productType, string? remark, CancellationToken cancellationToken = default)
     {
-        InventoryOrder model = new InventoryOrder(productType, remark);
+        var model = new InventoryOrder(productType, remark);
 
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);

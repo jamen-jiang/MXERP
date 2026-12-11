@@ -210,7 +210,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
                 }
 
                 // 关键属性: SPH / CYL
-                SpecAttributesPayload skuAttrs = new SpecAttributesPayload
+                var skuAttrs = new SpecAttributesPayload
                 {
                     Sph = sph,
                     Cyl = cyl,

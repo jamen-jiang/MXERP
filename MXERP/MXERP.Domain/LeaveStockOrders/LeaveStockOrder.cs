@@ -284,7 +284,7 @@ public class LeaveStockOrder : OrderAggregateRoot
         {
             throw new UserFriendlyException($"产品Sku {skuId}仓库 {warehouseId}已存在!");
         }
-        LeaveStockOrderItem item = new LeaveStockOrderItem(originalId, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
+        var item = new LeaveStockOrderItem(originalId, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
         _leaveStockOrderItems.Add(item);
         UpdateQty();
     }

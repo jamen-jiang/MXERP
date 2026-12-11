@@ -111,7 +111,7 @@ public sealed class AttachmentEventHandler :
             }
 
             var attachment = new Attachment(ownerId, ownerType, fileExtend, item.Value.LongLength);
-            await using (MemoryStream stream = new(item.Value, writable: false))
+            await using (var stream = new MemoryStream(item.Value, writable: false))
             {
                 await _ftpClient.UploadAsync(stream, attachment.SavePath, overwrite: true, cancellationToken);
             }

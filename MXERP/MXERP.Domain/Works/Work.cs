@@ -130,7 +130,7 @@ public class Work : AuditedAggregateRoot
     {
         CurrentTask = null;
         CurrentTaskAssigner = null;
-        WorkLog workLog = new WorkLog(taskName, assigneeId, assigneeName, status, remark);
+        var workLog = new WorkLog(taskName, assigneeId, assigneeName, status, remark);
         _workLogs.Add(workLog);
         AddDomainEvent(new WorkLogAddedEvent(this, taskName, status));
     }

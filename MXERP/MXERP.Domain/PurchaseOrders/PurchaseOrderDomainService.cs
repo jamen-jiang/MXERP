@@ -77,7 +77,7 @@ public class PurchaseOrderDomainService : IPurchaseOrderDomainService
 
         List<long> supplierIds = spus.Select(x => x.SupplierId).Distinct().ToList();
 
-        List<PurchaseOrder> list = new List<PurchaseOrder>();
+        var list = new List<PurchaseOrder>();
 
         foreach (long supplierId in supplierIds)
         {

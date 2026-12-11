@@ -67,7 +67,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
     /// <inheritdoc />
     public async Task<SalesSpuOtherAssignItem> ImportGenerateAsync(string companyCode, string salesCode, string coating, string spuCode, string warehouseCode, CancellationToken cancellationToken = default)
     {
-        List<string> errors = new List<string>();
+        var errors = new List<string>();
 
         Company? company = await _companyRepository.GetByCodeAsync(companyCode, cancellationToken);
         SalesSpu? salesSpu = null;

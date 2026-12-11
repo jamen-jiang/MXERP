@@ -65,7 +65,7 @@ public static class DataTableExcelExporter
         int i = 0;
 
         //创建参数
-        OleDbParameter[] para = new OleDbParameter[colCount];
+        var para = new OleDbParameter[colCount];
 
         //创建表结构的SQL语句
         string tableStructStr = @"Create Table " + table.TableName + "(";

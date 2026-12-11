@@ -100,7 +100,7 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
     /// <returns>捡料单行</returns>
     private async Task<RetailOrderBillRow> BuildRowAsync(RetailOrderDto order, CancellationToken cancellationToken)
     {
-        RetailOrderBillRow row = new()
+        var row = new RetailOrderBillRow()
         {
             Number = order.Number,
             OutArea = order.OutArea,

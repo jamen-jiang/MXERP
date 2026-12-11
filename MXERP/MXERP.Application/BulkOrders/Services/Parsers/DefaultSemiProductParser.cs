@@ -224,7 +224,7 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
     /// <returns>SKU 载荷</returns>
     private async Task<BulkOrderItemSalesSkuPayload> BuildSkuAsync(string salesSpuCode, RangeItem item, string eyeType, int qty, CancellationToken cancellationToken)
     {
-        SpecAttributesPayload skuAttrs = new SpecAttributesPayload
+        var skuAttrs = new SpecAttributesPayload
         {
             Diameter = item.Diameter,
             Base = item.Base,

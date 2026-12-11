@@ -83,7 +83,7 @@ public sealed class StatementBillDto
     {
         get
         {
-            DateTime firstDayOfMonth = new(CreationTime.Year, CreationTime.Month, 1);
+            var firstDayOfMonth = new DateTime(CreationTime.Year, CreationTime.Month, 1);
             DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             return firstDayOfMonth.ToString("d-M-yyyy") + " ~ " + lastDayOfMonth.ToString("d-M-yyyy");
         }

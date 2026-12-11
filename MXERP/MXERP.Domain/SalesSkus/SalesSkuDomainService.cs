@@ -78,7 +78,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
         }
 
         List<SalesSku> existing = await _salesSkuRepository.GetBySalesSpuIdAsync(salesSpu.Id, cancellationToken);
-        List<SalesSku> toSave = new List<SalesSku>();
+        var toSave = new List<SalesSku>();
 
         if (nameof(ProductTypeEnum.Accessory) == salesSpu.ProductType)
         {
@@ -115,7 +115,7 @@ public class SalesSkuDomainService : ISalesSkuDomainService
             throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
-        SalesSku model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, salesSpu.Code, opc, specAttributes, otherAttributes);
+        var model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, salesSpu.Code, opc, specAttributes, otherAttributes);
 
         if (await _salesSkuRepository.IsExistByAttributesSignatureAsync(model.AttributesSignature, cancellationToken))
         {

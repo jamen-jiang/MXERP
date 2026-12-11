@@ -227,7 +227,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
-        List<LeaveStockBatch> list = new List<LeaveStockBatch>();
+        var list = new List<LeaveStockBatch>();
         foreach (long spuId in spuIds)
         {
             List<long> skuIdsTemp = skus.Where(x => x.SpuId == spuId).Select(x => x.Id).ToList();
@@ -389,7 +389,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
             throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
-        List<LeaveStockBatch> list = new List<LeaveStockBatch>();
+        var list = new List<LeaveStockBatch>();
         foreach (long spuId in spuIds)
         {
             foreach (long warehouseId in warehouseIds)

@@ -36,7 +36,7 @@ public class LeaveStockPlanDomainService : ILeaveStockPlanDomainService
             leaveStockPlan.DeleteItem(item.Id);
         }
 
-        Dictionary<ItemKey, long> existingDict = new Dictionary<ItemKey, long>();
+        var existingDict = new Dictionary<ItemKey, long>();
         foreach (LeaveStockPlanItem item in leaveStockPlan.LeaveStockPlanItems)
         {
             existingDict.TryAdd(new ItemKey(item.SalesSpuId, item.SkuId, item.WarehouseId), item.Id);
@@ -56,7 +56,7 @@ public class LeaveStockPlanDomainService : ILeaveStockPlanDomainService
                 throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
             }
 
-            ItemKey key = new ItemKey(item.SalesSpuId, item.SkuId, item.WarehouseId);
+            var key = new ItemKey(item.SalesSpuId, item.SkuId, item.WarehouseId);
             if (existingDict.TryGetValue(key, out long existingId))
             {
                 leaveStockPlan.DeleteItem(existingId);

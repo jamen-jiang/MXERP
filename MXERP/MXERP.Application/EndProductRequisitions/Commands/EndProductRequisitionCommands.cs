@@ -63,7 +63,7 @@ public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<Add
 
     public async Task<long> HandleAsync(AddEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
-        EndProductRequisition model = new(
+        var model = new EndProductRequisition(
             string.Empty,
             command.ApplicationDepartment,
             command.CustomerId,

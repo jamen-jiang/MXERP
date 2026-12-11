@@ -1,4 +1,5 @@
 using Snow.Excel;
+using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
@@ -79,7 +80,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
             bool isEndProduct = batches.Count > 0
                 && string.Equals(batches[0].ProductType, nameof(ProductTypeEnum.EndProduct), StringComparison.Ordinal);
 
-            using ZipPackage zipPackage = new();
+            using var zipPackage = new ZipPackage();
 
             foreach (PurchaseBatchDto batch in batches)
             {
@@ -91,7 +92,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
                 string? spuCode = batch.SkuInfos[0].SpuCode;
                 string? spuName = batch.SkuInfos[0].SpuName;
 
-                ExcelWorkbook workbook = new();
+                var workbook = new ExcelWorkbook();
                 List<ExcelSheet> sheets = await BuildSheetsAsync(
                     workbook, batch.SkuInfos, batch.SkuInfos[0].SpuId, isEndProduct, qtyType, cancellationToken);
 
@@ -167,13 +168,18 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
             return sheets;
         }
 
-        ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(
-            skuInfos, null, qtyType, isShowEmpty: false, cancellationToken);
+        ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+            skuInfos, null, isShowEmpty: false, qtyType, cancellationToken);
+
+        if (sheet is null)
+        {
+            return [];
+        }
 
         workbook.AddSheet(sheet);
         sheet.InsertRow(1);
 
-        return sheet is null ? [] : [sheet];
+        return [sheet];
     }
 
     /// <summary>
@@ -235,39 +241,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
     /// <returns>直径, 无值返回 null</returns>
     private static int? GetSize(PurchaseBatchItemDto skuInfo)
     {
-        return ToNullableInt(skuInfo.OtherAttributes, "Size");
-    }
-
-    /// <summary>
-    /// 取整型属性值
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="key">键</param>
-    /// <returns>属性值, 缺失返回 0</returns>
-    private static int ToInt(SortedDictionary<string, object?>? attributes, string key)
-    {
-        return ToNullableInt(attributes, key) ?? 0;
-    }
-
-    /// <summary>
-    /// 取可空整型属性值
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="key">键</param>
-    /// <returns>属性值, 缺失返回 null</returns>
-    private static int? ToNullableInt(SortedDictionary<string, object?>? attributes, string key)
-    {
-        if (attributes is null || !attributes.TryGetValue(key, out object? value) || value is null)
-        {
-            return null;
-        }
-
-        if (value is IConvertible convertible)
-        {
-            return convertible.ToInt32(null);
-        }
-
-        return null;
+        return AttributeValueReader.Get(skuInfo.OtherAttributes, "Size").ToInt();
     }
 
     /// <summary>

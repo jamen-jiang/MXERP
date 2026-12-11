@@ -91,7 +91,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                 .Distinct()
                 .ToList();
 
-            using ZipPackage zipPackage = new();
+            using var zipPackage = new ZipPackage();
 
             foreach (SpuKey spu in spus)
             {
@@ -106,7 +106,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
 
                 List<PurchaseBatchItemDto> skuInfos = matchedBatches.SelectMany(x => x.SkuInfos).ToList();
 
-                ExcelWorkbook workbook = new();
+                var workbook = new ExcelWorkbook();
                 List<ExcelSheet> sheets = await BuildSheetsAsync(
                     workbook, skuInfos, spu.SpuId, isEndProduct, qtyType, cancellationToken);
 
@@ -181,13 +181,18 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
             return sheets;
         }
 
-        ExcelSheet sheet = await _skuInfoService.WriteSemiProductSheetAsync(
-            skuInfos, null, qtyType, isShowEmpty: false, cancellationToken);
+        ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+            skuInfos, null, isShowEmpty: false, qtyType, cancellationToken);
+
+        if (sheet is null)
+        {
+            return [];
+        }
 
         workbook.AddSheet(sheet);
         sheet.InsertRow(1);
 
-        return sheet is null ? [] : [sheet];
+        return [sheet];
     }
 
     /// <summary>

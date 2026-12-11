@@ -32,7 +32,7 @@ public sealed class ApiResultAuthorizationMiddlewareResultHandler : IAuthorizati
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             context.Response.ContentType = "application/json; charset=utf-8";
 
-            ApiResult<object?> payload = new()
+            var payload = new ApiResult<object?>()
             {
                 Status = StatusCodes.Status403Forbidden,
                 Message = "没有访问权限",

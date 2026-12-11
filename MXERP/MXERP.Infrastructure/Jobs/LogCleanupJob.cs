@@ -69,7 +69,7 @@ public sealed class LogCleanupJob
     {
         LogCleanupOptions options = _options.Value;
         DateTime today = DateTime.Today;
-        DateTime cutoff = new DateTime(today.Year, today.Month, 1).AddMonths(-options.RetentionMonths);
+        var cutoff = new DateTime(today.Year, today.Month, 1).AddMonths(-options.RetentionMonths);
 
         _logger.LogInformation("[日志清理] 开始, 将删除 {Cutoff:yyyy-MM-dd} 之前的数据", cutoff);
 

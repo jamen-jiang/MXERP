@@ -27,7 +27,7 @@ public class PurchaseBatchFactory : IPurchaseBatchFactory
     /// <inheritdoc />
     public async Task<PurchaseBatch> CreateAsync(string productType, long? purchasePlanId, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark, CancellationToken cancellationToken = default)
     {
-        PurchaseBatch model = new PurchaseBatch(productType, purchasePlanId, storeId, companyId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
+        var model = new PurchaseBatch(productType, purchasePlanId, storeId, companyId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;
@@ -36,7 +36,7 @@ public class PurchaseBatchFactory : IPurchaseBatchFactory
     /// <inheritdoc />
     public async Task<PurchaseBatch> CreateAsync(string productType, long? purchasePlanId, long departmentId, long companyId, string relationType, long relationId, string relationNumber, string? remark, CancellationToken cancellationToken = default)
     {
-        PurchaseBatch model = new PurchaseBatch(productType, purchasePlanId, departmentId, companyId, relationType, relationId, relationNumber, remark);
+        var model = new PurchaseBatch(productType, purchasePlanId, departmentId, companyId, relationType, relationId, relationNumber, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;

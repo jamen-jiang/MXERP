@@ -202,7 +202,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        System.Text.StringBuilder errors = new();
+        var errors = new System.Text.StringBuilder();
 
         Supplier? supplier = await _supplierRepository.GetByCodeAsync(command.SupplierCode, cancellationToken);
         if (supplier is null)

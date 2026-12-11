@@ -196,7 +196,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
                     continue;
                 }
 
-                SpecAttributesPayload skuAttrs = new SpecAttributesPayload
+                var skuAttrs = new SpecAttributesPayload
                 {
                     Sph = sph,
                     Cyl = cyl,
@@ -218,7 +218,7 @@ public sealed class SmdFormat1Parser : IBulkOrderFormatParser
         }
 
         // ===== 组装明细 =====
-        BulkOrderItemPayload item = new(
+        var item = new BulkOrderItemPayload(
             salesSpu.Id,
             salesSpuCode,
             customerSpu?.Id, // customerSpuId

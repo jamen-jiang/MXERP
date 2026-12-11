@@ -24,7 +24,7 @@ internal static class AttributeValueNormalizer
             return null;
         }
 
-        SortedDictionary<string, object?> result = new(StringComparer.Ordinal);
+        var result = new SortedDictionary<string, object?>(StringComparer.Ordinal);
         foreach (KeyValuePair<string, object?> pair in attributes)
         {
             if (pair.Key.IsNullOrWhiteSpace())

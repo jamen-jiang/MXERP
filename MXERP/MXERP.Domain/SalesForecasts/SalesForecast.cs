@@ -156,6 +156,12 @@ public class SalesForecast : OrderAggregateRoot
         Audit(nameof(AuditActionEnum.Cancel));
     }
 
+    /// <inheritdoc />
+    public override string GetSerialNumberType()
+    {
+        return nameof(SerialNumberTypeEnum.SalesForecast);
+    }
+
     /// <summary>
     /// 仅允许待提交状态修改
     /// </summary>
@@ -165,11 +171,5 @@ public class SalesForecast : OrderAggregateRoot
         {
             throw new UserFriendlyException("只有待提交的销售预测才能修改!");
         }
-    }
-
-    /// <inheritdoc />
-    public override string GetSerialNumberType()
-    {
-        return nameof(SerialNumberTypeEnum.SalesForecast);
     }
 }

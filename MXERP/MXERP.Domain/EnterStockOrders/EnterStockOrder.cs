@@ -284,7 +284,7 @@ public class EnterStockOrder : OrderAggregateRoot
         {
             throw new UserFriendlyException($"产品Sku {skuId}仓库{warehouseId}已存在!");
         }
-        EnterStockOrderItem item = new EnterStockOrderItem(originalId, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
+        var item = new EnterStockOrderItem(originalId, spuId, skuId, warehouseId, qty, price, skuAttributes, otherAttributes);
         _enterStockOrderItems.Add(item);
         UpdateQty();
     }

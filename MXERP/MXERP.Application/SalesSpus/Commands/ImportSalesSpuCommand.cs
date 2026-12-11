@@ -151,7 +151,7 @@ public sealed class ImportSalesSpuCommandHandler : ICommandHandler<ImportSalesSp
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        StringBuilder errors = new();
+        var errors = new StringBuilder();
 
         Company? company = await _companyRepository.GetByCodeAsync(command.CompanyCode, cancellationToken);
         if (company is null)

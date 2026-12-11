@@ -210,6 +210,12 @@ public class EndProductRequisition : OrderAggregateRoot
         Audit(nameof(AuditActionEnum.Cancel));
     }
 
+    /// <inheritdoc />
+    public override string GetSerialNumberType()
+    {
+        return nameof(SerialNumberTypeEnum.EndProductRequisition);
+    }
+
     /// <summary>
     /// 仅允许待提交状态修改
     /// </summary>
@@ -219,11 +225,5 @@ public class EndProductRequisition : OrderAggregateRoot
         {
             throw new UserFriendlyException("只有待提交的成品备货申请才能修改!");
         }
-    }
-
-    /// <inheritdoc />
-    public override string GetSerialNumberType()
-    {
-        return nameof(SerialNumberTypeEnum.EndProductRequisition);
     }
 }

@@ -142,7 +142,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        System.Text.StringBuilder errors = new();
+        var errors = new System.Text.StringBuilder();
 
         Spu? spu = await _spuRepository.GetByProductTypeAndCodeAsync(command.ProductType, command.SpuCode, cancellationToken);
         if (spu is null)

@@ -226,7 +226,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
 
                 int sph = (sku.SpecAttributes?.Sph ?? 0);
                 int cyl = (sku.SpecAttributes?.Cyl ?? 0);
-                int? size = ToNullableInt(AttributeValueReader.Get(planItem.OtherAttributes, "Size"));
+                int? size = AttributeValueReader.Get(planItem.OtherAttributes, "Size").ToInt();
                 endProducts.Add(new EndProductCell(
                     DegreesTypeEnumExtensions.FromSph(sph),
                     sph,
@@ -287,7 +287,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         List<EndProductCell> group,
         List<DiameterDto> diameters)
     {
-        EndProductPickingBillRow bill = new()
+        var bill = new EndProductPickingBillRow()
         {
             Id = Guid.NewGuid().ToString(),
             Type = type,
@@ -332,7 +332,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         {
             for (int cyl = minCyl; cyl <= maxCyl; cyl += DegreesStep)
             {
-                EndProductPickingSkuRow row = new() { DegreesType = degreesType.ToValue(), SPH = sph, CYL = cyl };
+                var row = new EndProductPickingSkuRow() { DegreesType = degreesType.ToValue(), SPH = sph, CYL = cyl };
                 EndProductCell? matched = group.FirstOrDefault(x => x.Sph == sph && x.Cyl == cyl);
                 if (matched is not null && matched.Qty > 0)
                 {
@@ -447,7 +447,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                     planItem.Qty));
             }
 
-            SemiProductPickingBillRow bill = new()
+            var bill = new SemiProductPickingBillRow()
             {
                 Id = Guid.NewGuid().ToString(),
                 Type = type,
@@ -572,48 +572,6 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         }
 
         return diameters.FirstOrDefault(x => x.Size == size.Value)?.Color;
-    }
-
-    /// <summary>
-    /// 转整数
-    /// </summary>
-    private static int ToInt(object? value)
-    {
-        return ToNullableInt(value) ?? 0;
-    }
-
-    /// <summary>
-    /// 转可空整数
-    /// </summary>
-    private static int? ToNullableInt(object? value)
-    {
-        if (value is null)
-        {
-            return null;
-        }
-
-        if (value is int intValue)
-        {
-            return intValue;
-        }
-
-        if (value is double doubleValue)
-        {
-            return (int)Math.Round(doubleValue, MidpointRounding.AwayFromZero);
-        }
-
-        string text = value.ToString() ?? string.Empty;
-        if (int.TryParse(text, out int parsed))
-        {
-            return parsed;
-        }
-
-        if (double.TryParse(text, out double parsedDouble))
-        {
-            return (int)Math.Round(parsedDouble, MidpointRounding.AwayFromZero);
-        }
-
-        return null;
     }
 
     /// <summary>
