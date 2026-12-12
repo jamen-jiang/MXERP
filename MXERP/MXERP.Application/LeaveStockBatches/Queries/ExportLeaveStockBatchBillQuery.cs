@@ -2,6 +2,7 @@ using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Diameters.Queries;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.Skus.Queries;

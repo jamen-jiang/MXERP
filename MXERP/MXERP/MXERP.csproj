@@ -37,6 +37,15 @@
     <PackageReference Include="Elsa.Workflows.Runtime" />
   </ItemGroup>
 
+  <!-- EF Core 设计时与 PMC 工具: Design 私有引用; Tools 提供 Add-Migration 等 PowerShell 命令 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" />
+  </ItemGroup>
+
   <!-- Hangfire 持久化存储: 只宿主需要, 框架包本身不引 -->
   <ItemGroup>
     <PackageReference Include="Hangfire.Storage.SQLite" />
@@ -58,6 +67,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MXERP.Application\MXERP.Application.csproj" />
+    <ProjectReference Include="..\MXERP.Infrastructure.Core\MXERP.Infrastructure.Core.csproj" />
     <ProjectReference Include="..\MXERP.Infrastructure\MXERP.Infrastructure.csproj" />
     <ProjectReference Include="..\MXERP.Web\MXERP.Web.csproj" />
   </ItemGroup>

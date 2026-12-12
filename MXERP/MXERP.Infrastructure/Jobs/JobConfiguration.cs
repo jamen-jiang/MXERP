@@ -16,9 +16,9 @@ public sealed class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.Property(x => x.Name).HasMaxLength(100);
         builder.Property(x => x.BeanName).HasMaxLength(100);
         builder.Property(x => x.MethodName).HasMaxLength(100);
+        builder.Property(x => x.JobId).HasMaxLength(32).IsRequired(false);
         builder.Property(x => x.Cron).HasMaxLength(100);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
-        builder.Property(x => x.IsEnable);
 
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Job_Name");
     }

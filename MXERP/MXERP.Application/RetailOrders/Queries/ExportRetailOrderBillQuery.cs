@@ -1,5 +1,6 @@
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Common.Enums;

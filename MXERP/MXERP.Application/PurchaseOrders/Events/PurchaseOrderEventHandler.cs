@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.EnterStockOrders;
@@ -19,7 +19,7 @@ public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFin
 {
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;
     private readonly IPurchaseOrderRepository _purchaseOrderRepository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -30,7 +30,7 @@ public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFin
     public PurchaseOrderEventHandler(
         IEnterStockOrderRepository enterStockOrderRepository,
         IPurchaseOrderRepository purchaseOrderRepository,
-        DistributedLockManager distributedLockManager)
+        IDistributedLockManager distributedLockManager)
     {
         _enterStockOrderRepository = enterStockOrderRepository;
         _purchaseOrderRepository = purchaseOrderRepository;

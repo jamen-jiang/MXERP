@@ -2,6 +2,7 @@ using System.Data;
 using System.IO.Compression;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Excel;
+using MXERP.Application.Abstractions.Excel;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -13,7 +14,7 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// </summary>
 /// <remarks>
 /// Java 侧走 ReportGateway.exportMicrosoftExcel(SJDLDC / VTable 模板) 输出 xls 再打 zip;
-/// .NET 侧没有报表网关, 改为"列模型 -> DataTable -> WriteMicrosoftExcel"的旧系统写法,
+/// .NET 侧没有报表网关, 改为"列模型 -> DataTable -> Write"的旧系统写法,
 /// 直接产出 BIFF8 .xls 再打 zip, 文件名、列顺序与异常文案保持一致。
 /// </remarks>
 public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
@@ -53,14 +54,20 @@ public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
 public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkOrderYjjdkQuery, FileDto>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
+    private readonly IXlsWriter _xlsWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="bulkOrderQueryService">批量订单查询服务</param>
-    public ExportBulkOrderYjjdkQueryHandler(IBulkOrderQueryService bulkOrderQueryService)
+    /// <param name="xlsWriter">DataTable Excel 导出器</param>
+    public ExportBulkOrderYjjdkQueryHandler(
+        IBulkOrderQueryService bulkOrderQueryService,
+        IXlsWriter xlsWriter
+    )
     {
         _bulkOrderQueryService = bulkOrderQueryService;
+        _xlsWriter = xlsWriter;
     }
 
     /// <inheritdoc />
@@ -93,7 +100,7 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                         ? BuildCfyjjdkList(item).ToDataTable("SJDLDC")
                         : BuildPoiList(item).ToDataTable("VTable");
 
-                    byte[] content = DataTableExcelExporter.WriteMicrosoftExcel(table);
+                    byte[] content = _xlsWriter.Write(table);
                     ZipArchiveEntry entry = archive.CreateEntry(
                         item.Number + "-" + item.Qty.ToString() + ".xls",
                         CompressionLevel.Optimal);

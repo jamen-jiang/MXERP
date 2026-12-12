@@ -1,5 +1,5 @@
 using MXERP.Domain.Diameters;
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using Snow.Messaging;
 

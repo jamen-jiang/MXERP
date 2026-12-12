@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
@@ -29,7 +29,7 @@ public sealed class PurchaseBatchEventHandler :
     private readonly IPurchaseBatchDomainService _purchaseBatchDomainService;
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;
     private readonly IReadOnlyRepository<PurchaseOrder> _purchaseOrderRepository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -42,7 +42,7 @@ public sealed class PurchaseBatchEventHandler :
         IPurchaseBatchDomainService purchaseBatchDomainService,
         IPurchaseBatchRepository purchaseBatchRepository,
         IReadOnlyRepository<PurchaseOrder> purchaseOrderRepository,
-        DistributedLockManager distributedLockManager)
+        IDistributedLockManager distributedLockManager)
     {
         _purchaseBatchDomainService = purchaseBatchDomainService;
         _purchaseBatchRepository = purchaseBatchRepository;

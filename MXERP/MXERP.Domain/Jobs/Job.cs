@@ -26,6 +26,10 @@ public class Job : AuditedAggregateRoot
     /// </summary>
     public string MethodName { get; private set; } = string.Empty;
     /// <summary>
+    /// Hangfire 周期任务标识；停用时为 null
+    /// </summary>
+    public string? JobId { get; private set; }
+    /// <summary>
     /// Cron 表达式
     /// </summary>
     public string Cron { get; private set; } = DefaultCron;
@@ -33,11 +37,6 @@ public class Job : AuditedAggregateRoot
     /// 备注
     /// </summary>
     public string? Remark { get; private set; }
-    /// <summary>
-    /// 是否启用
-    /// </summary>
-    public bool IsEnable { get; private set; }
-
     /// <summary>
     /// 构造器
     /// </summary>
@@ -83,7 +82,6 @@ public class Job : AuditedAggregateRoot
         }
 
         Remark = remark;
-        IsEnable = false;
     }
 
     /// <summary>
@@ -127,19 +125,24 @@ public class Job : AuditedAggregateRoot
     }
 
     /// <summary>
-    /// 启用任务
+    /// 启用任务并记录 Hangfire 周期任务标识
     /// </summary>
-    public void Start()
+    public void Start(string jobId)
     {
-        IsEnable = true;
+        if (jobId.IsNullOrWhiteSpace())
+        {
+            throw new UserFriendlyException("任务调度标识不能为空");
+        }
+
+        JobId = jobId.Trim();
     }
 
     /// <summary>
-    /// 停用任务
+    /// 停用任务并清除 Hangfire 周期任务标识
     /// </summary>
     public void Stop()
     {
-        IsEnable = false;
+        JobId = null;
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using MXERP.Common.Responses;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Companies.Queries;
 using MXERP.Domain.Companies;
 using Snow.Exceptions;
@@ -89,7 +90,7 @@ public sealed class ExportPurchaseOrderBillQueryHandler : IQueryHandler<ExportPu
         string templateName = isInternational ? "PurchaseOrderBill_International" : "PurchaseOrderBill";
 
         List<PurchaseOrderBillRow> rows = [ToBillRow(model, company)];
-        MemoryStream stream = _fastReportRenderer.Render(templateName, rows, "采购单模板不存在!", "采购单模板加载失败: ");
+        MemoryStream stream = _fastReportRenderer.Render(templateName, rows);
         if (stream is null || stream.Length == 0)
         {
             throw new UserFriendlyException("采购单生成失败!");

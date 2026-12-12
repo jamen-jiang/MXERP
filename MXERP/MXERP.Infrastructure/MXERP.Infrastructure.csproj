@@ -14,6 +14,7 @@
     <ProjectReference Include="..\MXERP.Application\MXERP.Application.csproj" />
     <ProjectReference Include="..\MXERP.Common\MXERP.Common.csproj" />
     <ProjectReference Include="..\MXERP.Domain\MXERP.Domain.csproj" />
+    <ProjectReference Include="..\MXERP.Infrastructure.Core\MXERP.Infrastructure.Core.csproj" />
     <ProjectReference Include="..\MXERP.Infrastructure.EFCore\MXERP.Infrastructure.EFCore.csproj" />
   </ItemGroup>
 

@@ -2,7 +2,7 @@ namespace MXERP.Application.RetailOrders.Queries;
 
 /// <summary>
 /// Yjjdk(出貨明細)导出行: 列名与顺序对齐 AS500 出貨明細格式, 也即旧系统 YjjdkResponse
-/// <para>列类型决定 <see cref="MXERP.Application.Common.Excel.DataTableExcelExporter"/> 写入的单元格类型:
+/// <para>列类型决定 <see cref="MXERP.Application.Abstractions.Excel.IXlsWriter"/> 写入的单元格类型:
 /// 数字列写数值、DateTime 列写日期、其余写文本。</para>
 /// </summary>
 public sealed class YjjdkResponse

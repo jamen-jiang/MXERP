@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.Jobs;
 /// <remarks>
 /// <para>按表分批删除(每批 10000 条), 避免一次性删太多导致锁表; 单表失败不影响其他表。</para>
 /// <para>表名与时间列来自配置(自己维护), 这里仍做标识符校验, 防止配置写错拼出非法 SQL。</para>
-/// <para>任务入口必须无参: JobInvoker 只反射无参方法, 取消令牌一律省略。</para>
+/// <para>由 Application 的 JobExecutor 通过 DI 动态解析并调用 CleanupAsync。</para>
 /// </remarks>
 [ScopedService]
 public sealed class LogCleanupJob

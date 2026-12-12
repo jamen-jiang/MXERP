@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -102,7 +102,7 @@ public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceB
                 }
             }
 
-            MemoryStream stream = _renderer.Render(TemplateName, orders, "发票模板不存在!", "发票模板加载失败: ");
+            MemoryStream stream = _renderer.Render(TemplateName, orders);
             if (stream.Length == 0)
             {
                 throw new UserFriendlyException("发票生成失败!");

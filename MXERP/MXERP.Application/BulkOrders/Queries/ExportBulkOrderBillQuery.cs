@@ -3,6 +3,7 @@ using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Contracts;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Diameters.Queries;
 using MXERP.Application.LeaveStockPlans.Queries;
 using MXERP.Application.PurchasePlans.Queries;
@@ -120,12 +121,12 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
         if (isEndProduct)
         {
             List<EndProductPickingBillRow> endProductBills = await BuildEndProductBillsAsync(model, diameters, cancellationToken);
-            stream = _renderer.Render(EndProductTemplate, endProductBills, "捡料单模板不存在!", "捡料单模板加载失败: ");
+            stream = _renderer.Render(EndProductTemplate, endProductBills);
         }
         else
         {
             List<SemiProductPickingBillRow> semiProductBills = await BuildSemiProductBillsAsync(model, diameters, cancellationToken);
-            stream = _renderer.Render(SemiProductTemplate, semiProductBills, "捡料单模板不存在!", "捡料单模板加载失败: ");
+            stream = _renderer.Render(SemiProductTemplate, semiProductBills);
         }
 
         if (stream is null || stream.Length == 0)

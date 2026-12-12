@@ -23,6 +23,11 @@ public sealed class JobDto : AuditedEntityDto
     public string MethodName { get; set; } = string.Empty;
 
     /// <summary>
+    /// Hangfire 周期任务标识；停用时为 null
+    /// </summary>
+    public string? JobId { get; set; }
+
+    /// <summary>
     /// Cron 表达式
     /// </summary>
     public string Cron { get; set; } = string.Empty;
@@ -31,11 +36,6 @@ public sealed class JobDto : AuditedEntityDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
-
-    /// <summary>
-    /// 是否启用
-    /// </summary>
-    public bool IsEnable { get; set; }
 
     /// <summary>
     /// 下次执行时间: 未启用或表达式无效时为 null(对应 Java JobResponse.getNextTime)

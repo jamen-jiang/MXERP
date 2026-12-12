@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
@@ -19,7 +19,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
     private readonly IReadOnlyRepository<LeaveStockBatchItem> _leaveStockBatchItemRepository;
     private readonly IRetailOrderRepository _retailOrderRepository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -34,7 +34,7 @@ public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinis
         ILeaveStockBatchRepository leaveStockBatchRepository,
         IReadOnlyRepository<LeaveStockBatchItem> leaveStockBatchItemRepository,
         IRetailOrderRepository retailOrderRepository,
-        DistributedLockManager distributedLockManager)
+        IDistributedLockManager distributedLockManager)
     {
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _leaveStockBatchRepository = leaveStockBatchRepository;

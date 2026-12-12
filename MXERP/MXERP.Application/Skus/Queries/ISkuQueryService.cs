@@ -7,7 +7,7 @@ using Snow.Application.Dtos;
 /// Sku 区间查询服务: 对应 Java 侧 BasicQueryService
 /// </summary>
 /// <remarks>
-/// 只给导出场景用: 按产品(或销售产品)取全部 Sku 的度数属性, 不做分页与过滤。
+/// 同时供 GetSkus API 与导出等内部流程使用; API 仅序列化 Id 和 SpecAttributes。
 /// </remarks>
 public interface ISkuQueryService
 {

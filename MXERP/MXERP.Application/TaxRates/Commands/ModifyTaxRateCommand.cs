@@ -1,5 +1,5 @@
 using MXERP.Domain.TaxRates;
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using Snow.Exceptions;
 using Snow.Messaging;

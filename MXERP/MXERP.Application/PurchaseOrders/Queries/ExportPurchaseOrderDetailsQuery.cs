@@ -1,7 +1,10 @@
-using MXERP.Application.Common.Contracts;
-using Snow.Http;
+using MXERP.Application.Common.Excel;
+using MXERP.Application.Warehouses.Queries;
+using MXERP.Common.Compression;
 using MXERP.Common.Responses;
+using Snow.Excel;
 using Snow.Exceptions;
+using Snow.Http;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseOrders.Queries;
@@ -11,7 +14,6 @@ namespace MXERP.Application.PurchaseOrders.Queries;
 /// </summary>
 /// <remarks>
 /// 与 Java 一致: 逐单据逐 (产品, 仓库) 组合生成成品度数矩阵 sheet, 一个组合一个 zip 条目。
-/// 采购单侧比入库单多一步自动列宽(Java 侧只有采购单调 autoSetWidth)。
 /// </remarks>
 public sealed class ExportPurchaseOrderDetailsQuery : IQuery<FileDto>
 {
@@ -36,51 +38,94 @@ public sealed class ExportPurchaseOrderDetailsQuery : IQuery<FileDto>
 public sealed class ExportPurchaseOrderDetailsQueryHandler : IQueryHandler<ExportPurchaseOrderDetailsQuery, FileDto>
 {
     private readonly IPurchaseOrderQueryService _queryService;
-    private readonly IEndProductSheetBuilder _sheetBuilder;
+    private readonly ISkuInfoService _skuInfoService;
+    private readonly IWarehouseQueryService _warehouseQueryService;
+    private readonly IExcelWriter _excelWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">采购单查询服务</param>
-    /// <param name="sheetBuilder">成品度数矩阵导出器</param>
-    public ExportPurchaseOrderDetailsQueryHandler(IPurchaseOrderQueryService queryService, IEndProductSheetBuilder sheetBuilder)
+    /// <param name="skuInfoService">Sku 明细 Excel 服务</param>
+    /// <param name="warehouseQueryService">仓库查询服务</param>
+    /// <param name="excelWriter">Excel 写入器</param>
+    public ExportPurchaseOrderDetailsQueryHandler(
+        IPurchaseOrderQueryService queryService,
+        ISkuInfoService skuInfoService,
+        IWarehouseQueryService warehouseQueryService,
+        IExcelWriter excelWriter)
     {
         _queryService = queryService;
-        _sheetBuilder = sheetBuilder;
+        _skuInfoService = skuInfoService;
+        _warehouseQueryService = warehouseQueryService;
+        _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
     public async Task<FileDto> HandleAsync(ExportPurchaseOrderDetailsQuery query, CancellationToken cancellationToken = default)
     {
         List<PurchaseOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
-        List<EndProductSheetExportRequest> requests = [];
 
         try
         {
+            using var zipPackage = new ZipPackage();
+
             foreach (PurchaseOrderDto order in orders)
             {
-                foreach ((long? spuId, long? warehouseId) in order.SkuInfos
-                    .Select(x => (x.SpuId, x.WarehouseId))
-                    .Distinct())
+                // 同一单据内按 (SpuId, WarehouseId) 分组, 每个组合一份 xlsx
+                foreach (var group in order.SkuInfos.GroupBy(x => (x.SpuId, x.WarehouseId)))
                 {
-                    List<PurchaseOrderItemDto> items = order.SkuInfos
-                        .Where(x => x.SpuId == spuId && x.WarehouseId == warehouseId)
-                        .ToList();
+                    if (group.Key.SpuId is null)
+                    {
+                        continue;
+                    }
 
-                    requests.Add(new EndProductSheetExportRequest(
-                        order.Number,
-                        spuId,
-                        null,
-                        warehouseId,
+                    List<PurchaseOrderItemDto> items = [.. group];
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
                         items,
-                        autoSetColumnWidth: true));
+                        sheetName: null,
+                        isShowEmpty: false,
+                        cancellationToken: cancellationToken);
+
+                    if (sheets.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    var workbook = new ExcelWorkbook();
+                    foreach (ExcelSheet sheet in sheets)
+                    {
+                        workbook.AddSheet(sheet);
+                        sheet.Cell(1, 1).Value = order.Number;
+                        sheet.Cell(1, 13).Value = items[0].SpuCode ?? string.Empty;
+                        sheet.Cell(1, 16).Value = items[0].SpuName ?? string.Empty;
+                        sheet.AutoBorder = true;
+                    }
+
+                    byte[] content = _excelWriter.Write(workbook);
+                    string warehouseCode = string.Empty;
+
+                    if (group.Key.WarehouseId is not null)
+                    {
+                        WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(
+                            group.Key.WarehouseId.Value, cancellationToken);
+                        warehouseCode = warehouse?.Code ?? string.Empty;
+                    }
+
+                    string entryName = string.Concat(
+                        order.Number, "-",
+                        items[0].SpuCode ?? string.Empty, "-",
+                        items[0].SpuName ?? string.Empty, "-",
+                        warehouseCode, "-(",
+                        items.Sum(x => x.Qty).ToString("0.####"), ").xlsx");
+
+                    await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
                 }
             }
 
-            byte[] buffer = await _sheetBuilder.BuildZipAsync(requests, cancellationToken);
             string fileName = $"采购单明细列表{DateTime.Now.ToString("yyyyMMddHHmmssfff")}.zip";
 
-            return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
+            return new FileDto(fileName, zipPackage.ToArray(), MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
         {

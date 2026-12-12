@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Snow" />
+    <PackageReference Include="ClosedXML.Report" />
+    <PackageReference Include="FastReport.OpenSource" />
+    <!-- FastReport.Compat 原带 CSharp/VB 4.0.1; 与 EF Design 11 的 Roslyn 5.9.0 对齐 -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
+    <PackageReference Include="System.Data.OleDb" />
+    <PackageReference Include="Snow.Http.Client" />
+    <PackageReference Include="Snow.Application" />
+    <PackageReference Include="Snow.Json" />
+    <PackageReference Include="Snow.Hangfire" />
+    <PackageReference Include="Snow.DistributedLocking" />
+    <PackageReference Include="Snow.Uow" />
+    <PackageReference Include="Snow.Security" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MXERP.Application.Abstractions\MXERP.Application.Abstractions.csproj" />
+    <ProjectReference Include="..\MXERP.Common\MXERP.Common.csproj" />
+    <ProjectReference Include="..\MXERP.Domain\MXERP.Domain.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

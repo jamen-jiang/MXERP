@@ -1,15 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MXERP.Application.Common.Behaviors;
-using MXERP.Application.Common.Integration.HkoTracking;
-using MXERP.Application.Common.Integration.Jpdb;
-using MXERP.Application.Common.Integration.Mddb;
-using MXERP.Application.Common.Integration.Oms;
-using MXERP.Application.Common.Locking;
 using MXERP.Application.Config;
 using MXERP.Domain;
 using Snow.EventBus;
 using Snow.Excel;
+using Snow.Hangfire;
 using Snow.Messaging;
 using Snow.Modules;
 using Snow.Templating;
@@ -26,6 +22,7 @@ namespace MXERP.Application;
 [DependsOn(typeof(SnowMessagingModule))]
 [DependsOn(typeof(SnowEventBusModule))]
 [DependsOn(typeof(SnowExcelModule))]
+[DependsOn(typeof(SnowHangfireModule))]
 [DependsOn(typeof(SnowTemplatingModule))]
 public sealed class ApplicationModule : SnowModule
 {
@@ -56,44 +53,5 @@ public sealed class ApplicationModule : SnowModule
         });
     }
 
-    /// <inheritdoc />
-    public override void ConfigureServices(ServiceConfigurationContext context)
-    {
-        // 分布式锁 AOP: 标了 [DistributedLock] 的处理器由 DistributedLockInterceptor 代理。
-        // 与 SnowUowModule / SnowValidationModule 同构 —— 谁提供能力谁接线, 业务侧只标特性。
-        context.Services.OnRegistered(registration =>
-        {
-            // Snow 0.1.0 的 OnRegistered 变成非泛型回调: 逐条注册检查, 标了 [DistributedLock] 的类型加拦截器。
-            if (DistributedLockAttribute.ShouldIntercept(registration.ImplementationType))
-            {
-                registration.Interceptors.Add<DistributedLockInterceptor>();
-            }
-        });
 
-        // 外部系统 HTTP 客户端(对应 Java 侧 @ImportHttpServices + *HttpApi 接口)。
-        // Snow 0.1.0 已删声明式代理: typed client + SnowHttpClient, 按 HttpClient:Clients:<名字> 配基地址与超时。
-        RegisterHttpServiceClient<IHkoTrackingClient, HkoTrackingClient>(context, "HkoTracking");
-        RegisterHttpServiceClient<IJpdbClient, JpdbClient>(context, "Jpdb");
-        RegisterHttpServiceClient<IMddb65102Client, Mddb65102Client>(context, "Mddb65102");
-        RegisterHttpServiceClient<IMddb65127Client, Mddb65127Client>(context, "Mddb65127");
-        RegisterHttpServiceClient<IOmsClient, OmsClient>(context, "Oms");
-    }
-
-    /// <summary>
-    /// 按 HttpClient:Clients:&lt;name&gt; 节登记一个 typed HTTP 客户端(基地址 + 超时)。
-    /// </summary>
-    private static void RegisterHttpServiceClient<TInterface, TImplementation>(ServiceConfigurationContext context, string name)
-        where TInterface : class
-        where TImplementation : class, TInterface
-    {
-        IConfigurationSection section = context.Configuration.GetSection($"HttpClient:Clients:{name}");
-        string baseAddress = section["BaseAddress"] ?? throw new InvalidOperationException($"缺少配置 HttpClient:Clients:{name}.BaseAddress。");
-        TimeSpan timeout = TimeSpan.TryParse(section["Timeout"], out TimeSpan parsed) ? parsed : TimeSpan.FromSeconds(30);
-
-        context.Services.AddHttpClient<TInterface, TImplementation>(client =>
-        {
-            client.BaseAddress = new Uri(baseAddress);
-            client.Timeout = timeout;
-        });
-    }
 }

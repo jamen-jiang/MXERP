@@ -1,6 +1,7 @@
 using System.Data;
 using System.Text.RegularExpressions;
 using MXERP.Application.Common.Excel;
+using MXERP.Application.Abstractions.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
@@ -11,7 +12,7 @@ namespace MXERP.Application.RetailOrders.Queries;
 /// <summary>
 /// 导出散镜订单 Yjjdk 格式: 对齐 Java 侧 ExportRetailOrderYjjdkQueryHandler
 /// <para>旧系统用 List&lt;YjjdkResponse&gt; + DataTable2MicrosoftExcel 输出 .xls(ACE.OLEDB),
-/// 这里保留同一套列模型与列类型规则, 由 <see cref="DataTableExcelExporter"/> 走 OleDb + ACE.OLEDB 写 BIFF8 .xls。</para>
+/// 这里保留同一套列模型与列类型规则, 由 <see cref="IXlsWriter"/> 走 OleDb + ACE.OLEDB 写 BIFF8 .xls。</para>
 /// </summary>
 public sealed partial class ExportRetailOrderYjjdkQuery : IQuery<FileDto>
 {
@@ -41,14 +42,20 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
     private const string SheetName = "出貨明細";
 
     private readonly IRetailOrderQueryService _queryService;
+    private readonly IXlsWriter _xlsWriter;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">散镜订单查询服务</param>
-    public ExportRetailOrderYjjdkQueryHandler(IRetailOrderQueryService queryService)
+    /// <param name="xlsWriter">DataTable Excel 导出器</param>
+    public ExportRetailOrderYjjdkQueryHandler(
+        IRetailOrderQueryService queryService,
+        IXlsWriter xlsWriter
+    )
     {
         _queryService = queryService;
+        _xlsWriter = xlsWriter;
     }
 
     /// <inheritdoc />
@@ -79,7 +86,7 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
 
             return new FileDto(
                 fileName,
-                DataTableExcelExporter.WriteMicrosoftExcel(table),
+                _xlsWriter.Write(table),
                 MimeTypes.GetByFileName(fileName)
             );
         }

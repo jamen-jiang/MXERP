@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -106,7 +106,7 @@ public sealed class ExportStatementBillQueryHandler : IQueryHandler<ExportStatem
 
         try
         {
-            MemoryStream stream = _renderer.Render(TemplateName, new List<StatementBillDto> { bill }, "对账单模板不存在!", "对账单模板加载失败: ");
+            MemoryStream stream = _renderer.Render(TemplateName, new List<StatementBillDto> { bill });
             if (stream.Length == 0)
             {
                 throw new UserFriendlyException("对账单生成失败!");

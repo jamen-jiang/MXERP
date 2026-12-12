@@ -43,9 +43,9 @@ public class JobQueryService : IJobQueryService
                 Name = x.Name,
                 BeanName = x.BeanName,
                 MethodName = x.MethodName,
+                JobId = x.JobId,
                 Cron = x.Cron,
                 Remark = x.Remark,
-                IsEnable = x.IsEnable,
                 CreatorId = x.CreatorId,
                 Creator = x.Creator,
                 CreationTime = x.CreationTime,
@@ -57,7 +57,7 @@ public class JobQueryService : IJobQueryService
 
         if (dto is not null)
         {
-            dto.NextTime = CronExpressionHelper.GetNextTime(dto.Cron, dto.IsEnable);
+            dto.NextTime = CronExpressionHelper.GetNextTime(dto.Cron, dto.JobId is not null);
         }
 
         return dto;
@@ -84,9 +84,9 @@ public class JobQueryService : IJobQueryService
                 Name = x.Name,
                 BeanName = x.BeanName,
                 MethodName = x.MethodName,
+                JobId = x.JobId,
                 Cron = x.Cron,
                 Remark = x.Remark,
-                IsEnable = x.IsEnable,
                 CreatorId = x.CreatorId,
                 Creator = x.Creator,
                 CreationTime = x.CreationTime,
@@ -99,7 +99,7 @@ public class JobQueryService : IJobQueryService
         DateTime now = DateTime.Now;
         foreach (JobDto item in items)
         {
-            item.NextTime = CronExpressionHelper.GetNextTime(item.Cron, item.IsEnable, now);
+            item.NextTime = CronExpressionHelper.GetNextTime(item.Cron, item.JobId is not null, now);
         }
 
         return new PagedResultDto<JobDto>(totalCount, items);

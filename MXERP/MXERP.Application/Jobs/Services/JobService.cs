@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using MXERP.Application.Common.Integration.HkoTracking;
+using MXERP.Application.Abstractions.Integration.HkoTracking;
 using MXERP.Application.Config;
 using MXERP.Application.EndProductStockActionLogStatistics.Queries;
 using MXERP.Application.RetailOrders.Commands;
@@ -20,11 +20,11 @@ using Snow.Application.Dtos;
 namespace MXERP.Application.Jobs.Services;
 
 /// <summary>
-/// 后台任务集合: 由 Job 表配置 beanName + methodName 反射调用(对应 Java 侧 JobService)
+/// 后台任务集合(对应 Java 侧 JobService)
 /// </summary>
 /// <remarks>
-/// <para>JobInvoker 只反射无参方法, 所以每个任务入口都不带参数, 内部调用一律省略取消令牌。</para>
-/// <para>方法名与 Java 保持一致, 数据库里已配好的 Job 记录(methodName)可以直接沿用。</para>
+/// <para>JobExecutor 按 BeanName 从 DI 解析服务，并按 MethodName 动态调用；数据库配置沿用 Java 侧名称。</para>
+/// <para>方法名与 Java 保持一致，数据库里已配好的 Job 记录可以直接沿用。</para>
 /// </remarks>
 [ScopedService]
 public sealed class JobService

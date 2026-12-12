@@ -1,6 +1,7 @@
 using System.Text;
 using Snow.Excel;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
 using MXERP.Application.PackingSlips.Queries;
@@ -116,7 +117,7 @@ public sealed class PackingSlipService
             bills.Add(left);
         }
 
-        using MemoryStream stream = _renderer.Render("As501Bill", bills, "镜袋贴纸模板不存在!", "镜袋贴纸模板加载失败: ");
+        using MemoryStream stream = _renderer.Render("As501Bill", bills);
 
         string fileName = "镜袋贴纸" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".fpx";
 

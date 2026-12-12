@@ -1,6 +1,6 @@
-using MXERP.Application.Common.Integration.Jpdb;
-using MXERP.Application.Common.Integration.Mddb;
-using MXERP.Application.Common.Integration.Oms;
+using MXERP.Application.Abstractions.Integration.Jpdb;
+using MXERP.Application.Abstractions.Integration.Mddb;
+using MXERP.Application.Abstractions.Integration.Oms;
 using MXERP.Application.Stores.Queries;
 using MXERP.Common.Responses;
 using Snow.Exceptions;

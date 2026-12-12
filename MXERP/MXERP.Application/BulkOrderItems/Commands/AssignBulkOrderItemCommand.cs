@@ -1,5 +1,5 @@
 using MXERP.Application.Common.Commands;
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Contracts;

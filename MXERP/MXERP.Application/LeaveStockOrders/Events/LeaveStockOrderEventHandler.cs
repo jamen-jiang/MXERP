@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockOrders;
@@ -24,7 +24,7 @@ public sealed class LeaveStockOrderEventHandler :
 {
     private readonly ILeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
@@ -37,7 +37,7 @@ public sealed class LeaveStockOrderEventHandler :
     public LeaveStockOrderEventHandler(
         ILeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository leaveStockOrderRepository,
-        DistributedLockManager distributedLockManager,
+        IDistributedLockManager distributedLockManager,
         ICurrentUser currentUser)
     {
         _domainService = domainService;

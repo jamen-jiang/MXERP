@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -69,11 +69,7 @@ public sealed class ExportTripleInvoiceBillQueryHandler : IQueryHandler<ExportTr
         TripleInvoiceDto model = await _queryService.GetByRetailOrderIdAsync(query.RetailOrderId, cancellationToken)
             ?? throw new UserFriendlyException("三联发票不存在!");
 
-        using MemoryStream stream = _renderer.Render(
-            TemplateName,
-            [model],
-            TemplateName + " 模板不存在!",
-            TemplateName + " 模板加载失败: ");
+        using MemoryStream stream = _renderer.Render(TemplateName, [model]);
 
         string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 

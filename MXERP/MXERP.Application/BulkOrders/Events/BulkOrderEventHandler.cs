@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Enums;
@@ -40,7 +40,7 @@ public sealed class BulkOrderEventHandler :
     /// <summary>
     /// 分布式锁
     /// </summary>
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器注入
@@ -53,7 +53,7 @@ public sealed class BulkOrderEventHandler :
         IBulkOrderRepository bulkOrderRepository,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        DistributedLockManager distributedLockManager)
+        IDistributedLockManager distributedLockManager)
     {
         _bulkOrderRepository = bulkOrderRepository;
         _leaveStockOrderRepository = leaveStockOrderRepository;

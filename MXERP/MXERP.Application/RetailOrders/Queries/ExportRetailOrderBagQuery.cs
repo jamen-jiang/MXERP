@@ -1,4 +1,5 @@
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using MXERP.Domain.SalesSpus;
 using Snow.Exceptions;
@@ -86,11 +87,7 @@ public sealed class ExportRetailOrderBagQueryHandler : IQueryHandler<ExportRetai
 
         string templateName = ResolveTemplate(query.Type);
         List<RetailOrderBagRow> rows = [BuildRow(model)];
-        MemoryStream stream = _renderer.Render(
-            templateName,
-            rows,
-            templateName + " 模板不存在!",
-            templateName + " 模板加载失败: ");
+        MemoryStream stream = _renderer.Render(templateName, rows);
 
         if (stream.Length == 0)
         {

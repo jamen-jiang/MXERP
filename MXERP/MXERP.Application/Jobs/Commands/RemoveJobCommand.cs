@@ -1,7 +1,7 @@
-using MXERP.Application.Common.Jobs;
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Jobs;
+using Snow.Hangfire;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -34,17 +34,17 @@ public sealed class RemoveJobCommand : ICommand
 public sealed class RemoveJobCommandHandler : ICommandHandler<RemoveJobCommand>
 {
     private readonly IJobRepository _repository;
-    private readonly IBackgroundJob _backgroundJob;
+    private readonly IBackgroundJobScheduler _scheduler;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">任务仓储</param>
-    /// <param name="backgroundJob">后台任务调度</param>
-    public RemoveJobCommandHandler(IJobRepository repository, IBackgroundJob backgroundJob)
+    /// <param name="scheduler">后台任务调度器</param>
+    public RemoveJobCommandHandler(IJobRepository repository, IBackgroundJobScheduler scheduler)
     {
         _repository = repository;
-        _backgroundJob = backgroundJob;
+        _scheduler = scheduler;
     }
 
     /// <inheritdoc />
@@ -57,8 +57,12 @@ public sealed class RemoveJobCommandHandler : ICommandHandler<RemoveJobCommand>
             throw new UserFriendlyException("任务不存在!");
         }
 
+        if (model.JobId is not null)
+        {
+            _scheduler.DeleteRecurring(model.JobId);
+        }
+
         model.Delete();
-        _backgroundJob.DeleteRecurring(command.Id.ToString());
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken: cancellationToken);
     }
 }

@@ -1,5 +1,5 @@
-using MXERP.Application.Common.Jobs;
 using MXERP.Domain.Jobs;
+using Snow.Hangfire;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -34,17 +34,17 @@ public sealed class ExecuteJobCommand : ICommand
 public sealed class ExecuteJobCommandHandler : ICommandHandler<ExecuteJobCommand>
 {
     private readonly IJobRepository _repository;
-    private readonly IBackgroundJob _backgroundJob;
+    private readonly IBackgroundJobScheduler _scheduler;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">任务仓储</param>
-    /// <param name="backgroundJob">后台任务调度</param>
-    public ExecuteJobCommandHandler(IJobRepository repository, IBackgroundJob backgroundJob)
+    /// <param name="scheduler">后台任务调度器</param>
+    public ExecuteJobCommandHandler(IJobRepository repository, IBackgroundJobScheduler scheduler)
     {
         _repository = repository;
-        _backgroundJob = backgroundJob;
+        _scheduler = scheduler;
     }
 
     /// <inheritdoc />
@@ -56,6 +56,11 @@ public sealed class ExecuteJobCommandHandler : ICommandHandler<ExecuteJobCommand
             throw new UserFriendlyException("任务不存在!");
         }
 
-        _backgroundJob.TriggerOnce(model.BeanName, model.MethodName);
+        if (string.IsNullOrWhiteSpace(model.JobId))
+        {
+            throw new UserFriendlyException("任务尚未启动!");
+        }
+
+        _scheduler.TriggerRecurring(model.JobId);
     }
 }

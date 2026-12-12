@@ -1,4 +1,5 @@
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Messaging;
 
@@ -56,11 +57,7 @@ public sealed class ExportPackingSlipBillQueryHandler : IQueryHandler<ExportPack
             }
         }
 
-        using MemoryStream stream = _renderer.Render(
-            TemplateName,
-            bills,
-            FileNamePrefix + "模板不存在!",
-            FileNamePrefix + "模板加载失败: ");
+        using MemoryStream stream = _renderer.Render(TemplateName, bills);
 
         string fileName = FileNamePrefix + DateTime.Now.ToString(FileTimeFormat) + ".fpx";
 

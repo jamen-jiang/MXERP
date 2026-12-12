@@ -1,5 +1,6 @@
-using MXERP.Application.Common.Integration.Mddb;
+using MXERP.Application.Abstractions.Integration.Mddb;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -41,10 +42,6 @@ public sealed class ExportRetailOrderBarCodeQuery : IQuery<FileDto>
 public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportRetailOrderBarCodeQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-
-    private const string TemplateMissingMessage = "条码贴纸模板不存在!";
-
-    private const string TemplateFailedPrefix = "条码贴纸模板加载失败: ";
 
     private const string NoBaseDataMessage = "眼鏡種無基礎資料，無法進行打印操作!";
 
@@ -166,7 +163,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             rows.Add(new JinsBillRow());
         }
 
-        return _fastReportRenderer.Render(templateName, rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render(templateName, rows);
     }
 
     /// <summary>
@@ -219,7 +216,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("KtAsahisBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("KtAsahisBill", rows);
     }
 
     /// <summary>
@@ -248,7 +245,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("OdBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("OdBill", rows);
     }
 
     /// <summary>
@@ -290,7 +287,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("OdTWBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("OdTWBill", rows);
     }
 
     /// <summary>
@@ -322,7 +319,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             rows.Add(new RodenstockBillRow());
         }
 
-        return _fastReportRenderer.Render("RodenstockBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("RodenstockBill", rows);
     }
 
     /// <summary>
@@ -384,7 +381,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("SmdBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("SmdBill", rows);
     }
 
     /// <summary>
@@ -420,7 +417,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("SeaBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("SeaBill", rows);
     }
 
     /// <summary>
@@ -456,7 +453,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("KtBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("KtBill", rows);
     }
 
     /// <summary>
@@ -494,7 +491,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("AS704Bill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("AS704Bill", rows);
     }
 
     /// <summary>
@@ -547,7 +544,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("As214Bill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("As214Bill", rows);
     }
 
     /// <summary>
@@ -585,7 +582,7 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
             });
         }
 
-        return _fastReportRenderer.Render("KhBill", rows, TemplateMissingMessage, TemplateFailedPrefix);
+        return _fastReportRenderer.Render("KhBill", rows);
     }
 
     /// <summary>

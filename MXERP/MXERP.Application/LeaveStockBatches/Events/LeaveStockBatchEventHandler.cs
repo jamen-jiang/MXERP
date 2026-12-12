@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Enums;
@@ -34,7 +34,7 @@ public sealed class LeaveStockBatchEventHandler :
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;
     private readonly ICurrentUser _currentUser;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -55,7 +55,7 @@ public sealed class LeaveStockBatchEventHandler :
         ISkuRepository skuRepository,
         ISpuRepository spuRepository,
         ICurrentUser currentUser,
-        DistributedLockManager distributedLockManager)
+        IDistributedLockManager distributedLockManager)
     {
         _leaveStockBatchRepository = leaveStockBatchRepository;
         _leaveStockBatchFactory = leaveStockBatchFactory;

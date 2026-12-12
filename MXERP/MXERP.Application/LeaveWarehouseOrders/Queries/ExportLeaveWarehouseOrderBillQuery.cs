@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -76,7 +76,7 @@ public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<Ex
                     .OrderByDescending(x => x.RelationCustomerOrderNumber ?? string.Empty, StringComparer.Ordinal)];
             }
 
-            MemoryStream stream = _renderer.Render(TemplateName, orders, "出仓单模板不存在!", "出仓单模板加载失败: ");
+            MemoryStream stream = _renderer.Render(TemplateName, orders);
             if (stream.Length == 0)
             {
                 throw new UserFriendlyException("出仓单生成失败!");

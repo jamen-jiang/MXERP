@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -70,11 +70,7 @@ public sealed class ExportExternalLeaveStockOrderBillQueryHandler : IQueryHandle
             throw new UserFriendlyException("外部出库单为空!");
         }
 
-        using MemoryStream stream = _renderer.Render(
-            TemplateName,
-            list,
-            FileNamePrefix + "模板不存在!",
-            FileNamePrefix + "模板加载失败: ");
+        using MemoryStream stream = _renderer.Render(TemplateName, list);
 
         if (stream.Length == 0)
         {

@@ -1,6 +1,6 @@
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 
@@ -21,14 +21,14 @@ public class SerialNumberGenerator : ISerialNumberGenerator
     private const string LockPrefix = "SerialNumber";
 
     private readonly ISerialNumberRepository _repository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">流水号仓储</param>
     /// <param name="distributedLockManager">分布式锁管理器</param>
-    public SerialNumberGenerator(ISerialNumberRepository repository, DistributedLockManager distributedLockManager)
+    public SerialNumberGenerator(ISerialNumberRepository repository, IDistributedLockManager distributedLockManager)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _distributedLockManager = distributedLockManager ?? throw new ArgumentNullException(nameof(distributedLockManager));

@@ -1,12 +1,13 @@
 using System.Data;
 using System.Reflection;
+using MXERP.Application.Abstractions.Excel;
 using Snow.Excel;
 
 namespace MXERP.Application.Common.Excel;
 
 /// <summary>
 /// DataTable 扩展: 把对象集合按属性声明顺序转成 DataTable(列名 = [ExcelColumn] 标注名, 未标注时属性名; 列类型 = 属性类型; Ignore = true 的属性跳过)
-/// <para>对齐旧系统 <c>yjjdks.ToDataTable()</c> 的用法, 产物供 <see cref="DataTableExcelExporter"/> 导出 .xls。</para>
+/// <para>对齐旧系统 <c>yjjdks.ToDataTable()</c> 的用法, 产物供 <see cref="IXlsWriter"/> 导出 .xls。</para>
 /// </summary>
 public static class DataTableExtensions
 {

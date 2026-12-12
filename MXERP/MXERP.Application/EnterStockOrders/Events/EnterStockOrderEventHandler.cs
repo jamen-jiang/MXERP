@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.InventoryOrders;
@@ -24,7 +24,7 @@ public sealed class EnterStockOrderEventHandler :
 {
     private readonly IEnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
@@ -37,7 +37,7 @@ public sealed class EnterStockOrderEventHandler :
     public EnterStockOrderEventHandler(
         IEnterStockOrderDomainService domainService,
         IEnterStockOrderRepository enterStockOrderRepository,
-        DistributedLockManager distributedLockManager,
+        IDistributedLockManager distributedLockManager,
         ICurrentUser currentUser)
     {
         _domainService = domainService;

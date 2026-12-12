@@ -1,11 +1,13 @@
+using System.Text.Json.Serialization;
+
 namespace MXERP.Application.Common.Contracts;
 
 /// <summary>
-/// Sku 度数区间载体: 与 Java 侧 basic/query/SkuRangeRecord 字段一致
+/// Sku 度数区间载体: 同时供 GetSkus API 和 Excel 内部流程使用
 /// </summary>
 /// <remarks>
 /// 成品度数矩阵导出要先知道某个产品有哪些 SPH/CYL 组合(取 Sku.SpecAttributes),
-/// 再按区间逐 25 度铺格, 所以这里单独给一个只含度数相关字段的载体。
+/// 对外仅序列化四个 Id 和 SpecAttributes; 其余内部字段通过 JsonIgnore 隐藏。
 /// </remarks>
 public sealed class SkuRangeDto
 {
@@ -22,11 +24,13 @@ public sealed class SkuRangeDto
     /// <summary>
     /// 销售产品代码
     /// </summary>
+    [JsonIgnore]
     public string? SalesSpuCode { get; set; }
 
     /// <summary>
     /// 销售产品名称
     /// </summary>
+    [JsonIgnore]
     public string? SalesSpuName { get; set; }
 
     /// <summary>
@@ -42,11 +46,13 @@ public sealed class SkuRangeDto
     /// <summary>
     /// 产品代码
     /// </summary>
+    [JsonIgnore]
     public string? SpuCode { get; set; }
 
     /// <summary>
     /// 产品名称
     /// </summary>
+    [JsonIgnore]
     public string? SpuName { get; set; }
 
     /// <summary>
@@ -57,10 +63,12 @@ public sealed class SkuRangeDto
     /// <summary>
     /// 非关键属性值(含 Size)
     /// </summary>
+    [JsonIgnore]
     public SortedDictionary<string, object?>? OtherAttributes { get; set; }
 
     /// <summary>
     /// 产品属性值
     /// </summary>
+    [JsonIgnore]
     public SortedDictionary<string, object?>? SpuAttributes { get; set; }
 }

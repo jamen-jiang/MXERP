@@ -2,9 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Common.Contracts;
-using MXERP.Application.Common.Queries;
+using MXERP.Application.Common.Enums;
 using MXERP.Web.Filters;
-using Snow.Messaging;
 
 namespace MXERP.Web.Controllers;
 
@@ -14,15 +13,15 @@ namespace MXERP.Web.Controllers;
 [Tags("枚举管理")]
 public sealed class EnumController : ApiControllerBase
 {
-    private readonly IQueryBus _queryBus;
+    private readonly EnumComboBoxProvider _enumComboBoxProvider;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="queryBus">查询总线</param>
-    public EnumController(IQueryBus queryBus)
+    /// <param name="enumComboBoxProvider">枚举下拉框提供者</param>
+    public EnumController(EnumComboBoxProvider enumComboBoxProvider)
     {
-        _queryBus = queryBus;
+        _enumComboBoxProvider = enumComboBoxProvider;
     }
 
     /// <summary>
@@ -32,8 +31,8 @@ public sealed class EnumController : ApiControllerBase
     [EndpointSummary("获取组合列表(可用于下拉框,复选框,单选框)")]
     [AllowAnonymous]
     [HttpGet]
-    public Task<List<ComboBoxDto>> GetComboBoxs()
+    public List<ComboBoxDto> GetComboBoxs()
     {
-        return _queryBus.QueryAsync(new GetComboBoxsQuery());
+        return _enumComboBoxProvider.GetComboBoxs();
     }
 }

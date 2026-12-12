@@ -1,7 +1,9 @@
+using MXERP.Application.Jobs.Services;
 using MXERP.Application.Common.Jobs;
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Jobs;
+using Snow.Hangfire;
 using Snow.Messaging;
 
 namespace MXERP.Application.Jobs.Commands;
@@ -39,19 +41,19 @@ public sealed class ModifyJobCommandHandler : ICommandHandler<ModifyJobCommand, 
 {
     private readonly IJobDomainService _domainService;
     private readonly IJobRepository _repository;
-    private readonly IBackgroundJob _backgroundJob;
+    private readonly IBackgroundJobScheduler _scheduler;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="domainService">任务领域服务</param>
     /// <param name="repository">任务仓储</param>
-    /// <param name="backgroundJob">后台任务调度</param>
-    public ModifyJobCommandHandler(IJobDomainService domainService, IJobRepository repository, IBackgroundJob backgroundJob)
+    /// <param name="scheduler">后台任务调度器</param>
+    public ModifyJobCommandHandler(IJobDomainService domainService, IJobRepository repository, IBackgroundJobScheduler scheduler)
     {
         _domainService = domainService;
         _repository = repository;
-        _backgroundJob = backgroundJob;
+        _scheduler = scheduler;
     }
 
     /// <inheritdoc />
@@ -70,10 +72,12 @@ public sealed class ModifyJobCommandHandler : ICommandHandler<ModifyJobCommand, 
             cancellationToken
         );
 
-        // 与 Java 一致: 任务已启用时同步更新调度中的 cron
-        if (model.IsEnable)
+        // 已启用任务沿用 JobId，同步更新 cron 和执行目标。
+        if (model.JobId is not null)
         {
-            _backgroundJob.ScheduleRecurring(model.Id.ToString(), model.Cron, model.BeanName, model.MethodName);
+            string jobId = model.JobId;
+            model.Start(jobId);
+            _scheduler.ScheduleRecurring<JobExecutor>(jobId, model.Cron, x => x.ExecuteAsync(model.BeanName, model.MethodName), TimeZoneInfo.Local);
         }
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken: cancellationToken);

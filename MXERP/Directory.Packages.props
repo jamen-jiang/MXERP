@@ -38,6 +38,12 @@
     <PackageVersion Include="Snow.Templating" Version="0.1.0" />
   </ItemGroup>
   <ItemGroup Label="第三方依赖">
+    <!-- EF Core 设计时与 PMC 工具: 与当前 EF Core 11.0.0 对齐, 仅供宿主使用 -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0" />
+    <!-- FastReport 脚本编译与 EF Design 共用 Roslyn, CSharp/VisualBasic 同步到 5.9.0, 避免 NU1608 -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.VisualBasic" Version="5.9.0" />
     <!-- ClosedXML: 已无直接引用, 仅作为 ClosedXML.Report 的传递依赖固定版本 -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- Excel 报表模板渲染: ClosedXML.Report(XLTemplate), 对应 Java 侧 ReportGateway.exportExcelReport + reports/*.xlsx -->

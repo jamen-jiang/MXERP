@@ -1,7 +1,9 @@
 <Solution>
+  <Project Path="MXERP.Application.Abstractions/MXERP.Application.Abstractions.csproj" />
   <Project Path="MXERP.Application/MXERP.Application.csproj" />
   <Project Path="MXERP.Common/MXERP.Common.csproj" />
   <Project Path="MXERP.Domain/MXERP.Domain.csproj" />
+  <Project Path="MXERP.Infrastructure.Core/MXERP.Infrastructure.Core.csproj" />
   <Project Path="MXERP.Infrastructure.EFCore/MXERP.Infrastructure.EFCore.csproj" />
   <Project Path="MXERP.Infrastructure/MXERP.Infrastructure.csproj" />
   <Project Path="MXERP.Web/MXERP.Web.csproj" />

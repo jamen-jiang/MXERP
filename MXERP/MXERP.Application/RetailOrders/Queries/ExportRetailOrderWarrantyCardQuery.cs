@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -79,11 +79,7 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
 
         string templateName = ResolveTemplate(query.Type);
         RetailOrderDto[] rows = [model];
-        MemoryStream stream = _renderer.Render(
-            templateName,
-            rows,
-            templateName + " 模板不存在!",
-            templateName + " 模板加载失败: ");
+        MemoryStream stream = _renderer.Render(templateName, rows);
 
         if (stream.Length == 0)
         {

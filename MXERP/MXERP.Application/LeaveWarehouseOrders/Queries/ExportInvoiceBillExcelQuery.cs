@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Excel;
+using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Compression;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -24,7 +24,7 @@ public sealed class ExportInvoiceBillExcelQuery : ExportInvoiceBillQuery
 }
 
 /// <summary>
-/// 导出InvoiceBill(Excel打包zip)查询处理器: 与 FastReport 版同源取数, 但走 Excel 模板 InvoiceBill.xlsx(ClosedXML.Report) 逐单渲染再打包 zip
+/// 导出InvoiceBill(Excel打包zip)查询处理器: 与 FastReport 版同源取数, 但走 Excel 模板 InvoiceBill.xlsx 逐单渲染再打包 zip
 /// </summary>
 public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInvoiceBillExcelQuery, FileDto>
 {
@@ -60,14 +60,14 @@ public sealed class ExportInvoiceBillExcelQueryHandler : IQueryHandler<ExportInv
 
     private readonly ILeaveWarehouseOrderQueryService _queryService;
 
-    private readonly ExcelReportRenderer _excelReportRenderer;
+    private readonly IExcelReportRenderer _excelReportRenderer;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="queryService">出仓单查询服务</param>
     /// <param name="excelReportRenderer">Excel 报表渲染器</param>
-    public ExportInvoiceBillExcelQueryHandler(ILeaveWarehouseOrderQueryService queryService, ExcelReportRenderer excelReportRenderer)
+    public ExportInvoiceBillExcelQueryHandler(ILeaveWarehouseOrderQueryService queryService, IExcelReportRenderer excelReportRenderer)
     {
         _queryService = queryService;
         _excelReportRenderer = excelReportRenderer;

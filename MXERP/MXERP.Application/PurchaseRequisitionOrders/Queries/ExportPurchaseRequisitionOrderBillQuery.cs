@@ -1,5 +1,6 @@
 using MXERP.Common.Responses;
 using MXERP.Application.Common.Reports;
+using MXERP.Application.Abstractions.Reports;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -73,7 +74,7 @@ public sealed class ExportPurchaseRequisitionOrderBillQueryHandler : IQueryHandl
         List<PurchaseRequisitionOrderDto> models = await _purchaseRequisitionOrderQueryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
         List<PurchaseRequisitionOrderBillRow> rows = [.. models.Select(ToBillRow)];
-        MemoryStream stream = _fastReportRenderer.Render("PurchaseRequisitionOrderBill", rows, "申购单模板不存在!", "申购单模板加载失败: ");
+        MemoryStream stream = _fastReportRenderer.Render("PurchaseRequisitionOrderBill", rows);
         if (stream is null || stream.Length == 0)
         {
             throw new UserFriendlyException("申购单生成失败!");

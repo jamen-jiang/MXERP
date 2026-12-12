@@ -1,5 +1,5 @@
-using MXERP.Application.Common.Integration.Jpdb;
-using MXERP.Application.Common.Integration.Mddb;
+using MXERP.Application.Abstractions.Integration.Jpdb;
+using MXERP.Application.Abstractions.Integration.Mddb;
 using MXERP.Application.Common.PackingSlips;
 using MXERP.Application.PackingSlips.Commands;
 using MXERP.Common.Responses;

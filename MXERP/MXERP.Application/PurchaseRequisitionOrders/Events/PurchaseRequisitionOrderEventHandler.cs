@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Locking;
+using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
@@ -35,7 +35,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
     private readonly IPurchaseRequisitionOrderRepository _purchaseRequisitionOrderRepository;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
-    private readonly DistributedLockManager _distributedLockManager;
+    private readonly IDistributedLockManager _distributedLockManager;
 
     /// <summary>
     /// 构造器
@@ -48,7 +48,7 @@ public sealed class PurchaseRequisitionOrderEventHandler :
         IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        DistributedLockManager distributedLockManager)
+        IDistributedLockManager distributedLockManager)
     {
         _purchaseRequisitionOrderRepository = purchaseRequisitionOrderRepository;
         _leaveStockOrderRepository = leaveStockOrderRepository;

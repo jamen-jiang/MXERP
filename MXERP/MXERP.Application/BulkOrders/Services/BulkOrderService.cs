@@ -41,7 +41,7 @@ public sealed class BulkOrderService
     /// <param name="salesSkuRepository">销售SKU仓储</param>
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="formatParsers">订单格式解析器集合(按注册顺序试探)</param>
-    public BulkOrderService(ICommandBus commandBus, IExcelReader excelReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, IReadOnlyList<IBulkOrderFormatParser> formatParsers)
+    public BulkOrderService(ICommandBus commandBus, IExcelReader excelReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, IEnumerable<IBulkOrderFormatParser> formatParsers)
     {
         _commandBus = commandBus;
         _excelReader = excelReader;
@@ -50,7 +50,7 @@ public sealed class BulkOrderService
         _customerSpuRepository = customerSpuRepository;
         _salesSkuRepository = salesSkuRepository;
         _storeRepository = storeRepository;
-        _formatParsers = formatParsers;
+        _formatParsers = formatParsers.ToArray();
     }
 
     /// <summary>
