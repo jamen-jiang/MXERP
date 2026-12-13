@@ -6,7 +6,7 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.EndProductCodeConfigs;
 
 /// <summary>
-/// 成品代码配置查询映射: 把 <see cref="EndProductCodeConfigView"/> 摊平成 <see cref="EndProductCodeConfigDto"/>
+/// 成品代码配置查询映射: 把 <see cref="EndProductCodeConfigSummary"/> 摊平成 <see cref="EndProductCodeConfigDto"/>
 /// <para>产品缺失时产品代码为空串(与 Java 侧 LEFT JOIN 后投影到 String 默认值一致); 表里没有 Remark 列, 恒为 null。</para>
 /// </summary>
 public sealed class EndProductCodeConfigRegister : IRegister
@@ -14,7 +14,7 @@ public sealed class EndProductCodeConfigRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<EndProductCodeConfigView, EndProductCodeConfigDto>()
+        config.ForType<EndProductCodeConfigSummary, EndProductCodeConfigDto>()
             .Map(dest => dest.Id, src => src.EndProductCodeConfig.Id)
             .Map(dest => dest.Category, src => src.EndProductCodeConfig.Category)
             .Map(dest => dest.SpuId, src => src.EndProductCodeConfig.SpuId)

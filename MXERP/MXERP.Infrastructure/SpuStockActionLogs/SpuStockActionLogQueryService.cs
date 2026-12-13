@@ -47,21 +47,21 @@ public sealed class SpuStockActionLogQueryService : ISpuStockActionLogQueryServi
         string? stockActionOrderNumber = query.StockActionOrderNumber;
         string? creator = query.Creator;
 
-        IQueryable<SpuStockActionLogDto> projected = dbContext.SpuStockActionLogView
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
-            .WhereIf(!query.StockActionOrderType.IsNullOrWhiteSpace(), x => x.StockActionOrderType == query.StockActionOrderType)
-            .WhereIf(!stockActionOrderNumber.IsNullOrWhiteSpace(), x => x.StockActionOrderNumber.Contains(stockActionOrderNumber!))
-            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.RelationType == query.RelationType)
-            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.BusinessType == query.BusinessType)
-            .WhereIf(query.StoreId.HasValue, x => x.StoreId == query.StoreId)
-            .WhereIf(query.CompanyId.HasValue, x => x.CompanyId == query.CompanyId)
-            .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
-            .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-            .WhereIf(!creator.IsNullOrWhiteSpace(), x => x.FinishedByName != null && x.FinishedByName.Contains(creator!))
-            .WhereIf(query.FinishedTimeStart.HasValue, x => x.FinishedOn >= query.FinishedTimeStart)
-            .WhereIf(query.FinishedTimeEnd.HasValue, x => x.FinishedOn <= query.FinishedTimeEnd)
+        IQueryable<SpuStockActionLogDto> projected = dbContext.SpuStockActionLogSummary
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.SpuStockActionLogView.ProductType == query.ProductType)
+            .WhereIf(!query.StockActionOrderType.IsNullOrWhiteSpace(), x => x.SpuStockActionLogView.StockActionOrderType == query.StockActionOrderType)
+            .WhereIf(!stockActionOrderNumber.IsNullOrWhiteSpace(), x => x.SpuStockActionLogView.StockActionOrderNumber.Contains(stockActionOrderNumber!))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.SpuStockActionLogView.RelationType == query.RelationType)
+            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.SpuStockActionLogView.BusinessType == query.BusinessType)
+            .WhereIf(query.StoreId.HasValue, x => x.SpuStockActionLogView.StoreId == query.StoreId)
+            .WhereIf(query.CompanyId.HasValue, x => x.SpuStockActionLogView.CompanyId == query.CompanyId)
+            .WhereIf(query.SpuId.HasValue, x => x.SpuStockActionLogView.SpuId == query.SpuId)
+            .WhereIf(query.WarehouseId.HasValue, x => x.SpuStockActionLogView.WarehouseId == query.WarehouseId)
+            .WhereIf(!creator.IsNullOrWhiteSpace(), x => x.SpuStockActionLogView.Finisher != null && x.SpuStockActionLogView.Finisher.Contains(creator!))
+            .WhereIf(query.FinishedTimeStart.HasValue, x => x.SpuStockActionLogView.FinishedTime >= query.FinishedTimeStart)
+            .WhereIf(query.FinishedTimeEnd.HasValue, x => x.SpuStockActionLogView.FinishedTime <= query.FinishedTimeEnd)
             .WhereIf(query.SupplierId.HasValue, x => x.Spu != null && x.Spu.SupplierId == query.SupplierId.GetValueOrDefault())
-            .OrderByDescending(x => x.FinishedOn)
+            .OrderByDescending(x => x.SpuStockActionLogView.FinishedTime)
             .ProjectToType<SpuStockActionLogDto>();
 
         int totalCount = await projected.CountAsync(cancellationToken);

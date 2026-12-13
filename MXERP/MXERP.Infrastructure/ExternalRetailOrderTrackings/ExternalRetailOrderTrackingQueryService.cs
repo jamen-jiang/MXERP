@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.ExternalRetailOrderTrackings;
 /// <remarks>
 /// 对应 Java 侧 ExternalRetailOrderTrackingQueryMapper.xml: 出部门/入部门各 LEFT JOIN 一次
 /// Department, 再 LEFT JOIN RetailOrderWorkStep 与 Employee。关联字段由
-/// <see cref="ExternalRetailOrderTrackingView"/> 带出, 这里直接查询视图并 ProjectToType。
+/// <see cref="ExternalRetailOrderTrackingSummary"/> 带出, 这里直接查询视图并 ProjectToType。
 /// </remarks>
 [ScopedService]
 public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrderTrackingQueryService
@@ -33,7 +33,7 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     /// <inheritdoc />
     public async Task<ExternalRetailOrderTrackingDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.ExternalRetailOrderTrackingView
+        return await _context.ExternalRetailOrderTrackingSummary
             .Where(x => x.ExternalRetailOrderTracking.Id == id)
             .ProjectToType<ExternalRetailOrderTrackingDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -42,7 +42,7 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalRetailOrderTrackingDto>> GetPageAsync(GetPageExternalRetailOrderTrackingsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalRetailOrderTrackingView> queryable = _context.ExternalRetailOrderTrackingView;
+        IQueryable<ExternalRetailOrderTrackingSummary> queryable = _context.ExternalRetailOrderTrackingSummary;
 
         queryable = queryable
             .WhereIf(!query.ExternalRetailOrderNumber.IsNullOrWhiteSpace(), x => x.ExternalRetailOrderTracking.ExternalRetailOrderNumber.Contains(query.ExternalRetailOrderNumber!))
@@ -70,7 +70,7 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     {
         // 每个订单号只取创建时间最新的一条: 排除"存在同订单号且创建时间更晚"的记录,
         // 等价 Java 的 ROW_NUMBER() OVER (PARTITION BY ExternalRetailOrderNumber ORDER BY CreationTime DESC) = 1
-        IQueryable<ExternalRetailOrderTrackingView> latest = _context.ExternalRetailOrderTrackingView.Where(x =>
+        IQueryable<ExternalRetailOrderTrackingSummary> latest = _context.ExternalRetailOrderTrackingSummary.Where(x =>
             !_context.ExternalRetailOrderTracking.Any(y => y.ExternalRetailOrderNumber == x.ExternalRetailOrderTracking.ExternalRetailOrderNumber && y.CreationTime > x.ExternalRetailOrderTracking.CreationTime));
 
         return await latest

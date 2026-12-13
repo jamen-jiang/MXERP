@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.Users;
 /// <summary>
 /// 用户查询服务实现: 对应 Java 侧 UserQueryServiceImpl + UserQueryMapper.xml
 /// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>岗位与角色由 UserView 的集合投影直接映射, 避免主表取出后逐条回填。</para>
+/// <para>岗位与角色由 UserSummary 的集合投影直接映射, 避免主表取出后逐条回填。</para>
 /// </summary>
 [ScopedService]
 public sealed class UserQueryService : IUserQueryService
@@ -30,7 +30,7 @@ public sealed class UserQueryService : IUserQueryService
     /// <inheritdoc />
     public async Task<UserDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.UserView
+        return await _context.UserSummary
             .Where(x => x.User.Id == id)
             .ProjectToType<UserDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -39,7 +39,7 @@ public sealed class UserQueryService : IUserQueryService
     /// <inheritdoc />
     public async Task<UserDto?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default)
     {
-        return await _context.UserView
+        return await _context.UserSummary
             .Where(x => x.User.UserName == userName)
             .ProjectToType<UserDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -52,7 +52,7 @@ public sealed class UserQueryService : IUserQueryService
     /// </remarks>
     public async Task<PagedResultDto<UserDto>> GetPageAsync(GetPageUsersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<UserView> queryable = _context.UserView;
+        IQueryable<UserSummary> queryable = _context.UserSummary;
 
         queryable = queryable
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.User.Name.Contains(query.Name!))

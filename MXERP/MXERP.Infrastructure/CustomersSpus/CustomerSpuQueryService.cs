@@ -11,9 +11,9 @@ namespace MXERP.Infrastructure.CustomersSpus;
 /// <summary>
 /// 客人产品查询服务实现: 对应 Java 侧 CustomerSpuQueryServiceImpl + CustomerSpuQueryMapper.xml
 /// <para>Java XML 的 FROM 段是 CustomerSpu cs LEFT JOIN SalesSpu s LEFT JOIN Company c ON c.Id = s.CompanyId LEFT JOIN Brand b,
-/// 这里直接使用 <c>MXERPReadOnlyDbContext.CustomerSpuView</c>, 由 <see cref="MXERP.Application.CustomersSpus.CustomerSpuRegister"/> 摊平成 DTO。</para>
+/// 这里直接使用 <c>MXERPReadOnlyDbContext.CustomerSpuSummary</c>, 由 <see cref="MXERP.Application.CustomersSpus.CustomerSpuRegister"/> 摊平成 DTO。</para>
 /// <para>Java 每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>attachmentIds 由 CustomerSpuView 内的相关子查询直接带出, 不再单独回填。</para>
+/// <para>attachmentIds 由 CustomerSpuSummary 内的相关子查询直接带出, 不再单独回填。</para>
 /// </summary>
 [ScopedService]
 public class CustomerSpuQueryService : ICustomerSpuQueryService
@@ -32,7 +32,7 @@ public class CustomerSpuQueryService : ICustomerSpuQueryService
     /// <inheritdoc />
     public async Task<CustomerSpuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.CustomerSpuView
+        return await _context.CustomerSpuSummary
             .Where(x => x.CustomerSpu.Id == id)
             .ProjectToType<CustomerSpuDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -41,7 +41,7 @@ public class CustomerSpuQueryService : ICustomerSpuQueryService
     /// <inheritdoc />
     public async Task<List<CustomerSpuDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.CustomerSpuView
+        return await _context.CustomerSpuSummary
             .OrderByDescending(x => x.CustomerSpu.CreationTime)
             .ThenByDescending(x => x.CustomerSpu.Id)
             .ProjectToType<CustomerSpuDto>()
@@ -54,7 +54,7 @@ public class CustomerSpuQueryService : ICustomerSpuQueryService
         ArgumentNullException.ThrowIfNull(query);
 
         // WhereIf: 条件不成立时原样返回, 与 Java XML 里的 <if> 分支一一对应
-        IQueryable<CustomerSpuView> queryable = _context.CustomerSpuView
+        IQueryable<CustomerSpuSummary> queryable = _context.CustomerSpuSummary
             .Where(x => x.CustomerSpu.ProductType == query.ProductType)
             .WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu != null && x.SalesSpu.CompanyId == query.CompanyId!.Value)
             .WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code.Contains(query.SalesSpuCode!))

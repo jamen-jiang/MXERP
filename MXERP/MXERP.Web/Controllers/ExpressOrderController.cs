@@ -42,8 +42,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("快递单分页列表")]
     [Permission("System_ExpressOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<ExpressOrderDto>> Query([FromQuery] GetPageExpressOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -56,8 +56,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>快递单</returns>
     [EndpointSummary("获取快递单详情")]
     [Permission("System_ExpressOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<ExpressOrderDto> Detail([FromQuery] GetExpressOrderByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -70,8 +70,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>新快递单Id</returns>
     [EndpointSummary("快递单添加")]
     [Permission("System_ExpressOrder_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddExpressOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -84,8 +84,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>快递单Id</returns>
     [EndpointSummary("快递单修改")]
     [Permission("System_ExpressOrder_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyExpressOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,8 +98,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("快递单删除")]
     [Permission("System_ExpressOrder_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids is null || ids.Length == 0)
@@ -120,8 +120,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("快递单导入")]
     [Permission("System_ExpressOrder_Add", "System_ExpressOrder_Modify")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
@@ -140,8 +140,8 @@ public sealed class ExpressOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("快递单明细导入")]
     [Permission("System_ExpressOrder_Add", "System_ExpressOrder_Modify")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> ImportItem([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

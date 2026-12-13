@@ -58,8 +58,8 @@ public sealed class BrandController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询品牌分页列表")]
     [Permission("System_Brand_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<BrandDto>> Query([FromQuery] GetPageBrandsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -72,8 +72,8 @@ public sealed class BrandController : ApiControllerBase
     /// <returns>品牌</returns>
     [EndpointSummary("按Id查询品牌详情")]
     [Permission("System_Brand_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<BrandDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetBrandByIdQuery(id));
@@ -87,8 +87,8 @@ public sealed class BrandController : ApiControllerBase
     [EndpointSummary("品牌添加")]
     [Permission("System_Brand_Add")]
     [CacheEvict(CacheConst.Brands)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddBrandCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -102,8 +102,8 @@ public sealed class BrandController : ApiControllerBase
     [EndpointSummary("品牌修改")]
     [Permission("System_Brand_Modify")]
     [CacheEvict(CacheConst.Brands)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyBrandCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -117,8 +117,8 @@ public sealed class BrandController : ApiControllerBase
     [EndpointSummary("品牌删除")]
     [Permission("System_Brand_Remove")]
     [CacheEvict(CacheConst.Brands)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -137,8 +137,8 @@ public sealed class BrandController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("品牌导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportBrandImportTemplateQuery());
@@ -154,8 +154,8 @@ public sealed class BrandController : ApiControllerBase
     [EndpointSummary("品牌导入")]
     [Permission("System_Brand_Add", "System_Brand_Modify")]
     [CacheEvict(CacheConst.Brands)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

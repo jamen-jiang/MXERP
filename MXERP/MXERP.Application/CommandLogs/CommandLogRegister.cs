@@ -6,7 +6,7 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.CommandLogs;
 
 /// <summary>
-/// 命令日志查询映射: 把 <see cref="CommandLogView"/> 摊平成 <see cref="CommandLogDto"/>
+/// 命令日志查询映射: 把 <see cref="CommandLogSummary"/> 摊平成 <see cref="CommandLogDto"/>
 /// <para>详情映射带 Request/Response/ErrorMessage/Exception 原值; 分页由查询服务基于 Fork 配置投影, 只算 Has* 标记。</para>
 /// <para>操作日志缺失时接口模块/名称/地址为 null。</para>
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class CommandLogRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<CommandLogView, CommandLogDto>()
+        config.ForType<CommandLogSummary, CommandLogDto>()
             .Map(dest => dest.Id, src => src.CommandLog.Id)
             .Map(dest => dest.TraceId, src => src.CommandLog.TraceId)
             .Map(dest => dest.UserId, src => src.CommandLog.UserId)

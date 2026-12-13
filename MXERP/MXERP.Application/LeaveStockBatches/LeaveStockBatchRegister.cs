@@ -43,7 +43,7 @@ public sealed class LeaveStockBatchRegister : IRegister
             .Map(dest => dest.BrandId, src => src.CustomerSpu == null ? (long?)null : src.CustomerSpu.BrandId)
             .Map(dest => dest.BrandCode, src => src.Brand == null ? null : src.Brand.Code)
             .Map(dest => dest.BrandName, src => src.Brand == null ? null : src.Brand.Name);
-        config.ForType<LeaveStockBatchWorkStepView, LeaveStockBatchWorkStepDto>()
+        config.ForType<LeaveStockBatchWorkStepSummary, LeaveStockBatchWorkStepDto>()
             .Map(dest => dest.Id, src => src.LeaveStockBatchWorkStep.Id)
             .Map(dest => dest.LeaveStockBatchId, src => src.LeaveStockBatchWorkStep.LeaveStockBatchId ?? 0)
             .Map(dest => dest.WorkStepId, src => src.LeaveStockBatchWorkStep.WorkStepId)
@@ -51,7 +51,7 @@ public sealed class LeaveStockBatchRegister : IRegister
             .Map(dest => dest.WorkStepCode, src => src.WorkStep == null ? string.Empty : src.WorkStep.Code)
             .Map(dest => dest.WorkStepName, src => src.WorkStep == null ? string.Empty : src.WorkStep.Name);
 
-        config.ForType<LeaveStockBatchTrackingView, LeaveStockBatchTrackingDto>()
+        config.ForType<LeaveStockBatchTrackingSummary, LeaveStockBatchTrackingDto>()
             .Map(dest => dest.Id, src => src.LeaveStockBatchTracking.Id)
             .Map(dest => dest.LeaveStockBatchId, src => src.LeaveStockBatchTracking.LeaveStockBatchId ?? 0)
             .Map(dest => dest.OutDepartmentId, src => src.LeaveStockBatchTracking.OutDepartmentId)

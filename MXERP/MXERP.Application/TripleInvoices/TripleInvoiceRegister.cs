@@ -14,7 +14,7 @@ public sealed class TripleInvoiceRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<TripleInvoiceView, TripleInvoiceDto>()
+        config.ForType<TripleInvoiceSummary, TripleInvoiceDto>()
             .Map(dest => dest.Id, src => src.TripleInvoice.Id)
             .Map(dest => dest.Number, src => src.TripleInvoice.Number)
             .Map(dest => dest.CustomerInvoiceTitleNumber, src => src.TripleInvoice.CustomerInvoiceTitleNumber)

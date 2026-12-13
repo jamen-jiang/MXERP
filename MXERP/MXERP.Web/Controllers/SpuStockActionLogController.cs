@@ -36,8 +36,8 @@ public sealed class SpuStockActionLogController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("产品出入库记录分页查询")]
     [Permission("System_SpuStockActionLog_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SpuStockActionLogDto>> Query([FromQuery] GetPageSpuStockActionLogsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -49,8 +49,8 @@ public sealed class SpuStockActionLogController : ApiControllerBase
     /// <param name="query">查询条件</param>
     /// <returns>明细列表</returns>
     [EndpointSummary("按单据取产品出入库明细")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<StockActionLogDto>> GetSkuInfos([FromQuery] GetSpuStockActionLogSkuInfosQuery query)
     {
         return _queryBus.QueryAsync(query);

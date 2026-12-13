@@ -37,8 +37,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("盘点单分页列表")]
     [Permission("System_InventoryOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<InventoryOrderDto>> Query([FromQuery] GetPageInventoryOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,8 +51,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// <returns>盘点单</returns>
     [EndpointSummary("获取盘点单详情")]
     [Permission("System_InventoryOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<InventoryOrderDto?> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetInventoryOrderByIdQuery(id));
@@ -65,8 +65,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// <returns>产品项列表</returns>
     [EndpointSummary("获取产品列表")]
     [Permission("System_InventoryOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<InventoryOrderItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetInventoryOrderSkuInfosQuery(id));
@@ -79,8 +79,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// <returns>新盘点单Id</returns>
     [EndpointSummary("盘点单添加")]
     [Permission("System_InventoryOrder_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddInventoryOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -93,8 +93,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// <returns>盘点单Id</returns>
     [EndpointSummary("盘点单修改")]
     [Permission("System_InventoryOrder_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyInventoryOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -109,8 +109,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// </remarks>
     [EndpointSummary("盘点单审核")]
     [Permission("System_InventoryOrder_Check")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Check([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -131,8 +131,8 @@ public sealed class InventoryOrderController : ApiControllerBase
     /// <param name="remark">备注(可空)</param>
     [EndpointSummary("盘点单取消")]
     [Permission("System_InventoryOrder_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)

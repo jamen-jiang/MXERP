@@ -58,8 +58,8 @@ public sealed class TaxRateController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询税率分页列表")]
     [Permission("System_TaxRate_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<TaxRateDto>> Query([FromQuery] GetPageTaxRatesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -72,8 +72,8 @@ public sealed class TaxRateController : ApiControllerBase
     /// <returns>税率</returns>
     [EndpointSummary("按Id查询税率详情")]
     [Permission("System_TaxRate_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<TaxRateDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetTaxRateByIdQuery(id));
@@ -87,8 +87,8 @@ public sealed class TaxRateController : ApiControllerBase
     [EndpointSummary("税率添加")]
     [Permission("System_TaxRate_Add")]
     [CacheEvict(CacheConst.TaxRates)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddTaxRateCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -102,8 +102,8 @@ public sealed class TaxRateController : ApiControllerBase
     [EndpointSummary("税率修改")]
     [Permission("System_TaxRate_Modify")]
     [CacheEvict(CacheConst.TaxRates)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyTaxRateCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -117,8 +117,8 @@ public sealed class TaxRateController : ApiControllerBase
     [EndpointSummary("税率删除")]
     [Permission("System_TaxRate_Remove")]
     [CacheEvict(CacheConst.TaxRates)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -137,8 +137,8 @@ public sealed class TaxRateController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("税率导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportTaxRateImportTemplateQuery());
@@ -154,8 +154,8 @@ public sealed class TaxRateController : ApiControllerBase
     [EndpointSummary("税率导入")]
     [Permission("System_TaxRate_Add", "System_TaxRate_Modify")]
     [CacheEvict(CacheConst.TaxRates)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

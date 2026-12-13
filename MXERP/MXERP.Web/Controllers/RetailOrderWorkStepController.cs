@@ -52,8 +52,8 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询散镜订单工作步骤分页列表")]
     [Permission("System_RetailOrderWorkStep_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<RetailOrderWorkStepDto>> Query([FromQuery] GetPageRetailOrderWorkStepsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -66,8 +66,8 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     /// <returns>散镜订单工作步骤</returns>
     [EndpointSummary("按Id查询散镜订单工作步骤详情")]
     [Permission("System_RetailOrderWorkStep_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<RetailOrderWorkStepDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetRetailOrderWorkStepByIdQuery(id));
@@ -81,8 +81,8 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [EndpointSummary("散镜订单工作步骤添加")]
     [Permission("System_RetailOrderWorkStep_Add")]
     [CacheEvict(CacheConst.RetailOrderWorkSteps)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddRetailOrderWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -95,8 +95,8 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [EndpointSummary("散镜订单工作步骤修改")]
     [Permission("System_RetailOrderWorkStep_Modify")]
     [CacheEvict(CacheConst.RetailOrderWorkSteps)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyRetailOrderWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -109,8 +109,8 @@ public sealed class RetailOrderWorkStepController : ApiControllerBase
     [EndpointSummary("散镜订单工作步骤删除")]
     [Permission("System_RetailOrderWorkStep_Remove")]
     [CacheEvict(CacheConst.RetailOrderWorkSteps)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

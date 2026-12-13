@@ -13,7 +13,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<LeaveWarehouseOrderView, LeaveWarehouseOrderDto>()
+        config.ForType<LeaveWarehouseOrderSummary, LeaveWarehouseOrderDto>()
             .Map(dest => dest.Id, src => src.LeaveWarehouseOrder.Id)
             .Map(dest => dest.ProductType, src => src.LeaveWarehouseOrder.ProductType)
             .Map(dest => dest.Type, src => src.LeaveWarehouseOrder.Type)
@@ -51,7 +51,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.LeaveWarehouseOrderItems, src => src.LeaveWarehouseOrderItemViews.OrderBy(x => x.LeaveWarehouseOrderItem.Id))
             .Ignore(dest => dest.AuditLogs);
 
-        config.ForType<LeaveWarehouseOrderItemView, LeaveWarehouseOrderItemDto>()
+        config.ForType<LeaveWarehouseOrderItemSummary, LeaveWarehouseOrderItemDto>()
             .Map(dest => dest.Id, src => src.LeaveWarehouseOrderItem.Id)
             .Map(dest => dest.LeaveWarehouseOrderId, src => src.LeaveWarehouseOrderItem.LeaveWarehouseOrderId ?? 0)
             .Map(dest => dest.LeaveStockBatchId, src => src.LeaveWarehouseOrderItem.LeaveStockBatchId)
@@ -72,7 +72,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.CurrencyCode, src => src.Currency == null ? null : src.Currency.Code)
             .Map(dest => dest.Remark, src => src.LeaveWarehouseOrderItem.Remark);
 
-        config.ForType<LeaveWarehouseOrderItemQueryView, LeaveWarehouseOrderItemQueryDto>()
+        config.ForType<LeaveWarehouseOrderItemExpandedSummary, LeaveWarehouseOrderItemQueryDto>()
             .Map(dest => dest.Id, src => src.LeaveWarehouseOrderItem.Id)
             .Map(dest => dest.LeaveWarehouseOrderId, src => src.LeaveWarehouseOrder == null ? 0L : src.LeaveWarehouseOrder.Id)
             .Map(dest => dest.ProductType, src => src.LeaveWarehouseOrder == null ? string.Empty : src.LeaveWarehouseOrder.ProductType)
@@ -118,7 +118,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.PrintedTime, src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.PrintedTime)
             .Map(dest => dest.CreationTime, src => src.LeaveWarehouseOrder == null ? default : src.LeaveWarehouseOrder.CreationTime)
             .Map(dest => dest.Creator, src => src.LeaveWarehouseOrder == null ? string.Empty : src.LeaveWarehouseOrder.Creator);
-        config.ForType<LeaveWarehouseOrderItemQueryView, StatementItemBillDto>()
+        config.ForType<LeaveWarehouseOrderItemExpandedSummary, StatementItemBillDto>()
             .Map(dest => dest.LeaveWarehouseOrderId, src => src.LeaveWarehouseOrder.Id)
             .Map(dest => dest.Number, src => src.LeaveWarehouseOrder.Number)
             .Map(dest => dest.LeaveStockBatchId, src => src.LeaveWarehouseOrderItem.LeaveStockBatchId)

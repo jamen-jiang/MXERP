@@ -14,12 +14,12 @@ public sealed class RetailOrderWorkStepRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<RetailOrderWorkStepView, RetailOrderWorkStepDto>()
+        config.ForType<RetailOrderWorkStepSummary, RetailOrderWorkStepDto>()
             .Map(dest => dest.Id, src => src.WorkStep.Id)
             .Map(dest => dest.Sequence, src => src.WorkStep.Sequence)
             .Map(dest => dest.DepartmentId, src => src.WorkStep.DepartmentId)
-            .Map(dest => dest.DepartmentCode, src => src.DepartmentView == null ? string.Empty : src.DepartmentView.Department.Code)
-            .Map(dest => dest.DepartmentName, src => src.DepartmentView == null ? string.Empty : src.DepartmentView.Department.Name)
+            .Map(dest => dest.DepartmentCode, src => src.DepartmentSummary == null ? string.Empty : src.DepartmentSummary.Department.Code)
+            .Map(dest => dest.DepartmentName, src => src.DepartmentSummary == null ? string.Empty : src.DepartmentSummary.Department.Name)
             .Map(dest => dest.Code, src => src.WorkStep.Code)
             .Map(dest => dest.Name, src => src.WorkStep.Name)
             .Map(dest => dest.PrevSequence, src => src.PrevWorkStep == null ? (int?)null : src.PrevWorkStep.Sequence)

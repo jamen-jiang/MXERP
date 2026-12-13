@@ -57,8 +57,8 @@ public sealed class CompanyController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询公司分页列表")]
     [Permission("System_Company_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<CompanyDto>> Query([FromQuery] GetPageCompaniesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -71,8 +71,8 @@ public sealed class CompanyController : ApiControllerBase
     /// <returns>公司</returns>
     [EndpointSummary("按Id查询公司详情")]
     [Permission("System_Company_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<CompanyDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetCompanyByIdQuery(id));
@@ -86,8 +86,8 @@ public sealed class CompanyController : ApiControllerBase
     [EndpointSummary("公司添加")]
     [Permission("System_Company_Add")]
     [CacheEvict(CacheConst.Companies)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddCompanyCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -101,8 +101,8 @@ public sealed class CompanyController : ApiControllerBase
     [EndpointSummary("公司修改")]
     [Permission("System_Company_Modify")]
     [CacheEvict(CacheConst.Companies)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyCompanyCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -116,8 +116,8 @@ public sealed class CompanyController : ApiControllerBase
     [EndpointSummary("公司删除")]
     [Permission("System_Company_Remove")]
     [CacheEvict(CacheConst.Companies)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -136,8 +136,8 @@ public sealed class CompanyController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("公司导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportCompanyImportTemplateQuery());
@@ -153,8 +153,8 @@ public sealed class CompanyController : ApiControllerBase
     [EndpointSummary("公司导入")]
     [Permission("System_Company_Add", "System_Company_Modify")]
     [CacheEvict(CacheConst.Companies)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

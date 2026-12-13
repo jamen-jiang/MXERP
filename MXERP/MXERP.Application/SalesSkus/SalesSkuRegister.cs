@@ -14,7 +14,7 @@ public sealed class SalesSkuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SalesSkuView, SalesSkuDto>()
+        config.ForType<SalesSkuSummary, SalesSkuDto>()
             .Map(dest => dest.Id, src => src.SalesSku.Id)
             .Map(dest => dest.ProductType, src => src.SalesSku.ProductType)
             .Map(dest => dest.CompanyId, src => src.SalesSku.CompanyId)

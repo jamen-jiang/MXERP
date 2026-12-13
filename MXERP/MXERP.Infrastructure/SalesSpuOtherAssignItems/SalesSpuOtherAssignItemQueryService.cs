@@ -29,7 +29,7 @@ public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignIt
     /// <inheritdoc />
     public async Task<SalesSpuOtherAssignItemDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.SalesSpuOtherAssignItemView
+        return await _context.SalesSpuOtherAssignItemSummary
             .Where(x => x.SalesSpuOtherAssignItem.Id == id)
             .ProjectToType<SalesSpuOtherAssignItemDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -38,7 +38,7 @@ public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignIt
     /// <inheritdoc />
     public async Task<List<SalesSpuOtherAssignItemDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.SalesSpuOtherAssignItemView
+        return await _context.SalesSpuOtherAssignItemSummary
             .OrderByDescending(x => x.SalesSpuOtherAssignItem.CreationTime)
             .ThenByDescending(x => x.SalesSpuOtherAssignItem.Id)
             .ProjectToType<SalesSpuOtherAssignItemDto>()
@@ -50,7 +50,7 @@ public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignIt
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SalesSpuOtherAssignItemView> queryable = _context.SalesSpuOtherAssignItemView
+        IQueryable<SalesSpuOtherAssignItemSummary> queryable = _context.SalesSpuOtherAssignItemSummary
             .Where(x => x.SalesSpu != null && x.SalesSpu.ProductType == nameof(ProductTypeEnum.EndProduct));
 
         queryable = queryable.WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu != null && x.SalesSpu.CompanyId == query.CompanyId.GetValueOrDefault());

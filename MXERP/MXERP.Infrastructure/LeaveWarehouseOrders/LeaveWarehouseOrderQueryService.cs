@@ -35,7 +35,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// </summary>
     private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
     {
-        fork.ForType<LeaveWarehouseOrderView, LeaveWarehouseOrderDto>()
+        fork.ForType<LeaveWarehouseOrderSummary, LeaveWarehouseOrderDto>()
             .Ignore(dest => dest.LeaveWarehouseOrderItems)
             .Ignore(dest => dest.AuditLogs);
     });
@@ -61,7 +61,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>出仓单</returns>
     public async Task<LeaveWarehouseOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        LeaveWarehouseOrderDto? dto = await _context.LeaveWarehouseOrderView
+        LeaveWarehouseOrderDto? dto = await _context.LeaveWarehouseOrderSummary
             .Where(x => x.LeaveWarehouseOrder.Id == id)
             .ProjectToType<LeaveWarehouseOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -86,7 +86,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         {
             return [];
         }
-        List<LeaveWarehouseOrderDto> list = await _context.LeaveWarehouseOrderView
+        List<LeaveWarehouseOrderDto> list = await _context.LeaveWarehouseOrderSummary
             .Where(x => idList.Contains(x.LeaveWarehouseOrder.Id))
             .OrderByDescending(x => x.LeaveWarehouseOrder.CreationTime)
             .ProjectToType<LeaveWarehouseOrderDto>()
@@ -103,7 +103,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>出仓单项列表</returns>
     public async Task<List<LeaveWarehouseOrderItemDto>> GetItemListAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.LeaveWarehouseOrderItemView
+        return await _context.LeaveWarehouseOrderItemSummary
             .Where(x => x.LeaveWarehouseOrderItem.LeaveWarehouseOrderId == id)
             .OrderBy(x => x.LeaveWarehouseOrderItem.Id)
             .ProjectToType<LeaveWarehouseOrderItemDto>()
@@ -118,7 +118,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderDto>> GetPageAsync(GetPageLeaveWarehouseOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrderView> queryable = _context.LeaveWarehouseOrderView;
+        IQueryable<LeaveWarehouseOrderSummary> queryable = _context.LeaveWarehouseOrderSummary;
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType);
         queryable = queryable.WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type);
@@ -197,7 +197,7 @@ item.LeaveStockBatch != null
         };
 
         List<long> orderIds = orders.Select(x => x.Id).ToList();
-        List<StatementItemBillDto> statementItems = await _context.LeaveWarehouseOrderItemQueryView
+        List<StatementItemBillDto> statementItems = await _context.LeaveWarehouseOrderItemExpandedSummary
             .Where(x => orderIds.Contains(x.LeaveWarehouseOrder.Id))
             .OrderBy(x => x.LeaveWarehouseOrder.Number)
             .ThenBy(x => x.LeaveWarehouseOrderItem.Id)
@@ -216,7 +216,7 @@ item.LeaveStockBatch != null
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrderItemQueryView> queryable = _context.LeaveWarehouseOrderItemQueryView;
+        IQueryable<LeaveWarehouseOrderItemExpandedSummary> queryable = _context.LeaveWarehouseOrderItemExpandedSummary;
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType!);
         queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!));

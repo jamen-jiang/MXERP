@@ -57,8 +57,8 @@ public sealed class ProcessController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询工序分页列表")]
     [Permission("System_Process_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<ProcessDto>> Query([FromQuery] GetPageProcessesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -71,8 +71,8 @@ public sealed class ProcessController : ApiControllerBase
     /// <returns>工序</returns>
     [EndpointSummary("按Id查询工序详情")]
     [Permission("System_Process_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<ProcessDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetProcessByIdQuery(id));
@@ -86,8 +86,8 @@ public sealed class ProcessController : ApiControllerBase
     [EndpointSummary("工序添加")]
     [Permission("System_Process_Add")]
     [CacheEvict(CacheConst.Processes)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddProcessCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -100,8 +100,8 @@ public sealed class ProcessController : ApiControllerBase
     [EndpointSummary("工序修改")]
     [Permission("System_Process_Modify")]
     [CacheEvict(CacheConst.Processes)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyProcessCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -114,8 +114,8 @@ public sealed class ProcessController : ApiControllerBase
     [EndpointSummary("工序删除")]
     [Permission("System_Process_Remove")]
     [CacheEvict(CacheConst.Processes)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -134,8 +134,8 @@ public sealed class ProcessController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("工序导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportProcessImportTemplateQuery());
@@ -150,8 +150,8 @@ public sealed class ProcessController : ApiControllerBase
     [EndpointSummary("工序导入")]
     [Permission("System_Process_Add", "System_Process_Modify")]
     [CacheEvict(CacheConst.Processes)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null)

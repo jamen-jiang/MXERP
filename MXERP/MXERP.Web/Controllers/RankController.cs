@@ -52,8 +52,8 @@ public sealed class RankController : ApiControllerBase
     /// <returns>职级列表</returns>
     [EndpointSummary("查询职级列表")]
     [Permission("System_Rank_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<RankDto>> Query()
     {
         return _queryBus.QueryAsync(new GetRanksQuery());
@@ -66,8 +66,8 @@ public sealed class RankController : ApiControllerBase
     /// <returns>职级</returns>
     [EndpointSummary("按Id查询职级详情")]
     [Permission("System_Rank_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<RankDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetRankByIdQuery(id));
@@ -81,8 +81,8 @@ public sealed class RankController : ApiControllerBase
     [EndpointSummary("职级添加")]
     [Permission("System_Rank_Add")]
     [CacheEvict(CacheConst.Ranks)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddRankCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class RankController : ApiControllerBase
     [EndpointSummary("职级修改")]
     [Permission("System_Rank_Modify")]
     [CacheEvict(CacheConst.Ranks)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyRankCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -111,8 +111,8 @@ public sealed class RankController : ApiControllerBase
     [EndpointSummary("职级删除")]
     [Permission("System_Rank_Remove")]
     [CacheEvict(CacheConst.Ranks)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

@@ -13,9 +13,9 @@ namespace MXERP.Infrastructure.Companies;
 /// <summary>
 /// 公司查询服务实现: 对应 Java 侧 CompanyQueryServiceImpl + CompanyQueryMapper.xml
 /// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>Java 用 LEFT JOIN Currency 取 CurrencyCode; 这里直接用 <c>MXERPReadOnlyDbContext.CompanyView</c>,
+/// <para>Java 用 LEFT JOIN Currency 取 CurrencyCode; 这里直接用 <c>MXERPReadOnlyDbContext.CompanySummary</c>,
 /// 再由 CompanyRegister 摊平成 <see cref="CompanyDto"/>(币种缺失时为空串)。</para>
-/// <para>联系人集合由 CompanyView 中 Company 的 AutoInclude 自动带出, 由 CompanyRegister 直接投影。</para>
+/// <para>联系人集合由 CompanySummary 中 Company 的 AutoInclude 自动带出, 由 CompanyRegister 直接投影。</para>
 /// </summary>
 [ScopedService]
 public class CompanyQueryService : ICompanyQueryService
@@ -33,7 +33,7 @@ public class CompanyQueryService : ICompanyQueryService
     /// <inheritdoc />
     public async Task<CompanyDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.CompanyView
+        return await _context.CompanySummary
             .Where(x => x.Company.Id == id)
             .ProjectToType<CompanyDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -45,7 +45,7 @@ public class CompanyQueryService : ICompanyQueryService
     /// </remarks>
     public async Task<List<CompanyDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        List<CompanyDto> list = await _context.CompanyView
+        List<CompanyDto> list = await _context.CompanySummary
             .OrderBy(x => x.Company.Sort == null)
             .ThenBy(x => x.Company.Sort)
             .ThenByDescending(x => x.Company.CreationTime)
@@ -58,7 +58,7 @@ public class CompanyQueryService : ICompanyQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CompanyDto>> GetPageAsync(GetPageCompaniesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<CompanyView> queryable = _context.CompanyView;
+        IQueryable<CompanySummary> queryable = _context.CompanySummary;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

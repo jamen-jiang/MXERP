@@ -54,8 +54,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("获取SKU分页列表")]
     [Permission("System_Sku_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SkuDto>> Query([FromQuery] GetPageSkusQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,8 +68,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>SKU</returns>
     [EndpointSummary("按Id查询SKU详情")]
     [Permission("System_Sku_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<SkuDto> Detail([FromQuery] GetSkuByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -82,8 +82,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("SKU新增")]
     [Permission("System_Sku_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task Add([FromBody] AddSkuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("SKU修改")]
     [Permission("System_Sku_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifySkuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -110,8 +110,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("恢复SKU订购")]
     [Permission("System_Sku_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Enable([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids is null || ids.Length == 0)
@@ -132,8 +132,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("SKU停订")]
     [Permission("System_Sku_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Disable([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids is null || ids.Length == 0)
@@ -154,8 +154,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("SKU删除")]
     [Permission("System_Sku_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids is null || ids.Length == 0)
@@ -175,8 +175,8 @@ public sealed class SkuController : ApiControllerBase
     /// <param name="query">导出条件</param>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("SKU导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportSkuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
@@ -191,8 +191,8 @@ public sealed class SkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("SKU导入")]
     [Permission("System_Sku_Add", "System_Sku_Modify")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

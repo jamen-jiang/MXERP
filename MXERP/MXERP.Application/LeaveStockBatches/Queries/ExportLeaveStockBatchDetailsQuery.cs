@@ -118,7 +118,8 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
 
                     if (key.SpuId is not null && items.Count > 0)
                     {
-                        items[0] = items[0].WithProduct(null, key.SpuId);
+                        items[0].SalesSpuId = null;
+                        items[0].SpuId = key.SpuId;
                     }
 
                     string rawName = SanitizeSheetName(batch.RelationCustomerOrderNumber) + "(" + Nvl(key.SpuCode) + ")(" + Nvl(key.WarehouseCode) + ")";

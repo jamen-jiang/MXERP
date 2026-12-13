@@ -98,7 +98,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
     /// <returns>文件响应</returns>
     public async Task<FileDto> HandleAsync(ExportSpuStockDetailsQuery query, CancellationToken cancellationToken = default)
     {
-        QtyTypeEnum qtyType = ResolveQtyType(query.QtyType);
+        QtyTypeEnum qtyType = Enum.TryParse(query.QtyType, ignoreCase: true, out QtyTypeEnum resolved) && Enum.IsDefined(resolved) ? resolved : QtyTypeEnum.Qty;
         string productType = query.ProductType ?? string.Empty;
         string stamp = DateTime.Now.ToString(FileTimeFormat);
 
@@ -127,7 +127,8 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                     }
                     else
                     {
-                        endProductItems[0] = endProductItems[0].WithProduct(null, item.SpuId);
+                        endProductItems[0].SalesSpuId = null;
+                        endProductItems[0].SpuId = item.SpuId;
                     }
 
                     var itemWorkbook = new ExcelWorkbook();
@@ -143,17 +144,14 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
             }
 
             var workbook = new ExcelWorkbook();
-            List<WarehouseKey> warehouses = [.. skuInfos
-                .Select(x => new WarehouseKey(x.WarehouseId ?? 0L, x.WarehouseCode))
-                .Distinct()
-                .OrderBy(x => x.WarehouseCode, StringComparer.Ordinal)];
-
-            foreach (WarehouseKey warehouse in warehouses)
+            foreach (var warehouse in skuInfos
+                .GroupBy(x => new { x.WarehouseId, x.WarehouseCode })
+                .OrderBy(x => x.Key.WarehouseCode, StringComparer.Ordinal))
             {
-                List<SkuInfoDto> items = [.. skuInfos.Where(x => x.WarehouseId == warehouse.WarehouseId)];
+                List<SkuInfoDto> items = [.. warehouse];
 
                 // 占位: 有汇总行但无明细的产品也出全 0 行(与成品分支一致)
-                foreach (SpuStockDto spuStock in list.Where(x => x.WarehouseId == warehouse.WarehouseId))
+                foreach (SpuStockDto spuStock in list.Where(x => x.WarehouseId == warehouse.Key.WarehouseId))
                 {
                     if (items.All(x => x.SpuId != spuStock.SpuId))
                     {
@@ -163,7 +161,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
 
                 ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
                     items,
-                    warehouse.WarehouseCode ?? string.Empty,
+                    warehouse.Key.WarehouseCode ?? string.Empty,
                     isShowEmpty: true,
                     qtyType,
                     cancellationToken);
@@ -180,26 +178,4 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
             throw new UserFriendlyException("导出产品库存明细失败: " + exception.Message);
         }
     }
-
-    /// <summary>
-    /// 解析数量类型, 空或非法则默认 QTY
-    /// </summary>
-    /// <param name="qtyType">数量类型字符串(可空)</param>
-    /// <returns>数量类型枚举</returns>
-    private static QtyTypeEnum ResolveQtyType(string? qtyType)
-    {
-        if (qtyType.IsNullOrWhiteSpace())
-        {
-            return QtyTypeEnum.Qty;
-        }
-
-        return Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum resolved) && Enum.IsDefined(resolved) ? resolved : QtyTypeEnum.Qty;
-    }
-
-    /// <summary>
-    /// 仓库去重键
-    /// </summary>
-    /// <param name="WarehouseId">仓库Id</param>
-    /// <param name="WarehouseCode">仓库代码</param>
-    private sealed record WarehouseKey(long WarehouseId, string? WarehouseCode);
 }

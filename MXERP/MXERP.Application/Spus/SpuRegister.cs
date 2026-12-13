@@ -6,7 +6,7 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.Spus;
 
 /// <summary>
-/// 产品查询映射: 把 SpuView 摊平成 <see cref="SpuDto"/>
+/// 产品查询映射: 把 SpuSummary 摊平成 <see cref="SpuDto"/>
 /// <para>关联缺失时的空值处理与 Java 侧 SpuQueryMapper.xml 一致: 字符串给空串, 可空字段给 null。</para>
 /// <para>附件与公司集合不在这里映射: 查询服务取完主表后按产品Id批量回填。</para>
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class SpuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SpuView, SpuDto>()
+        config.ForType<SpuSummary, SpuDto>()
             .Map(dest => dest.Id, src => src.Spu.Id)
             .Map(dest => dest.ProductType, src => src.Spu.ProductType)
             .Map(dest => dest.Group, src => src.Spu.Group)

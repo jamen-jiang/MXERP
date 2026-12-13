@@ -31,8 +31,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("分页查询半成品备货申请")]
     [Permission("System_SemiProductRequisition_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SemiProductRequisitionDto>> Query([FromQuery] GetPageSemiProductRequisitionsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -43,8 +43,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("查询半成品备货申请详情")]
     [Permission("System_SemiProductRequisition_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<SemiProductRequisitionDto?> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetSemiProductRequisitionByIdQuery(id));
@@ -55,8 +55,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("添加半成品备货申请")]
     [Permission("System_SemiProductRequisition_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddSemiProductRequisitionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -67,8 +67,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("修改半成品备货申请")]
     [Permission("System_SemiProductRequisition_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifySemiProductRequisitionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -79,8 +79,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("提交半成品备货申请")]
     [Permission("System_SemiProductRequisition_Submit")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Submit([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -99,8 +99,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("取消半成品备货申请")]
     [Permission("System_SemiProductRequisition_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -119,8 +119,8 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("删除半成品备货申请")]
     [Permission("System_SemiProductRequisition_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

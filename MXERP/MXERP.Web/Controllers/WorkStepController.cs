@@ -52,8 +52,8 @@ public sealed class WorkStepController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询工作步骤分页列表")]
     [Permission("System_WorkStep_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<WorkStepDto>> Query([FromQuery] GetPageWorkStepsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -66,8 +66,8 @@ public sealed class WorkStepController : ApiControllerBase
     /// <returns>工作步骤</returns>
     [EndpointSummary("按Id查询工作步骤详情")]
     [Permission("System_WorkStep_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<WorkStepDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetWorkStepByIdQuery(id));
@@ -81,8 +81,8 @@ public sealed class WorkStepController : ApiControllerBase
     [EndpointSummary("工作步骤添加")]
     [Permission("System_WorkStep_Add")]
     [CacheEvict(CacheConst.WorkSteps)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -95,8 +95,8 @@ public sealed class WorkStepController : ApiControllerBase
     [EndpointSummary("工作步骤修改")]
     [Permission("System_WorkStep_Modify")]
     [CacheEvict(CacheConst.WorkSteps)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyWorkStepCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -109,8 +109,8 @@ public sealed class WorkStepController : ApiControllerBase
     [EndpointSummary("工作步骤删除")]
     [Permission("System_WorkStep_Remove")]
     [CacheEvict(CacheConst.WorkSteps)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

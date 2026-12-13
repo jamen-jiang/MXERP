@@ -581,10 +581,25 @@ public class MXERPDbContext : SnowDbContext
     /// </summary>
     public DbSet<EndProductRequisitionItem> EndProductRequisitionItem => Set<EndProductRequisitionItem>();
 
-    // 视图(SpuStockView / StockActionLogView / SpuStockActionLogView)刻意不写成 DbSet:
+    // 视图(SpuStockView / StockActionLogView / SpuStockActionLogView)不写成 DbSet:
     // Snow 的 SnowEntityFrameworkCoreModule 会为每个 DbSet 实体自动登记 IRepository<TEntity>,
     // 而仓储约束是 where TEntity : class, IEntity; 视图没有唯一键也没有 Id 列, 不能当实体,
-    // 所以只在 OnModelCreating 里通过配置注册进模型, 查询时用 Set<TView>() 取。
+    // 所以只在 OnModelCreating 里通过配置注册进模型, 以 IQueryable 属性或 Set<TView>() 查询。
+
+    /// <summary>
+    /// 出入库记录数据库视图（只读）
+    /// </summary>
+    public IQueryable<StockActionLogView> StockActionLogView => Set<StockActionLogView>();
+
+    /// <summary>
+    /// 产品库存数据库视图（只读）
+    /// </summary>
+    public IQueryable<SpuStockView> SpuStockView => Set<SpuStockView>();
+
+    /// <summary>
+    /// 产品出入库记录数据库视图（只读）
+    /// </summary>
+    public IQueryable<SpuStockActionLogView> SpuStockActionLogView => Set<SpuStockActionLogView>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -59,8 +59,8 @@ public sealed class DiameterController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询直径分页列表")]
     [Permission("System_Diameter_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<DiameterDto>> Query([FromQuery] GetPageDiametersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -73,8 +73,8 @@ public sealed class DiameterController : ApiControllerBase
     /// <returns>直径</returns>
     [EndpointSummary("按Id查询直径详情")]
     [Permission("System_Diameter_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<DiameterDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetDiameterByIdQuery(id));
@@ -88,8 +88,8 @@ public sealed class DiameterController : ApiControllerBase
     [EndpointSummary("直径添加")]
     [Permission("System_Diameter_Add")]
     [CacheEvict(CacheConst.Diameters)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddDiameterCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -103,8 +103,8 @@ public sealed class DiameterController : ApiControllerBase
     [EndpointSummary("直径修改")]
     [Permission("System_Diameter_Modify")]
     [CacheEvict(CacheConst.Diameters)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyDiameterCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -118,8 +118,8 @@ public sealed class DiameterController : ApiControllerBase
     [EndpointSummary("设置默认直径")]
     [Permission("System_Diameter_SetDefault")]
     [CacheEvict(CacheConst.Diameters)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task MarkDefault([FromQuery] long id)
     {
         return _commandBus.SendAsync(new MarkDefaultDiameterCommand(id));
@@ -133,8 +133,8 @@ public sealed class DiameterController : ApiControllerBase
     [EndpointSummary("直径删除")]
     [Permission("System_Diameter_Remove")]
     [CacheEvict(CacheConst.Diameters)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)
@@ -149,8 +149,8 @@ public sealed class DiameterController : ApiControllerBase
     /// <returns>模版文件</returns>
     [EndpointSummary("直径导入模版导出")]
     [Permission("System_Diameter_View")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportDiameterImportTemplateQuery());
@@ -166,8 +166,8 @@ public sealed class DiameterController : ApiControllerBase
     [EndpointSummary("直径导入")]
     [Permission("System_Diameter_Add", "System_Diameter_Modify")]
     [CacheEvict(CacheConst.Diameters)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

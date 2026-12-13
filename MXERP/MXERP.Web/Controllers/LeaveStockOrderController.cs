@@ -45,8 +45,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("出库单分页列表")]
     [Permission("System_LeaveStockOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<LeaveStockOrderDto>> Query([FromQuery] GetPageLeaveStockOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -60,8 +60,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>出库单</returns>
     [EndpointSummary("获取出库单详情")]
     [Permission("System_LeaveStockOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<LeaveStockOrderDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetLeaveStockOrderQuery(id, number));
@@ -74,8 +74,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>产品项列表</returns>
     [EndpointSummary("获取产品列表")]
     [Permission("System_LeaveStockOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<LeaveStockOrderItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetLeaveStockOrderSkuInfosQuery(id));
@@ -88,8 +88,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>新出库单号(与 Java 一致, 返回单号而非Id)</returns>
     [EndpointSummary("出库单添加")]
     [Permission("System_LeaveStockOrder_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<string> Add([FromBody] AddLeaveStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -102,8 +102,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>出库单号</returns>
     [EndpointSummary("出库单修改")]
     [Permission("System_LeaveStockOrder_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<string> Modify([FromBody] ModifyLeaveStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -115,8 +115,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <param name="ids">Id列表</param>
     [EndpointSummary("出库单审核")]
     [Permission("System_LeaveStockOrder_Check")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Check([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -137,8 +137,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <param name="remark">备注(可空)</param>
     [EndpointSummary("出库单取消")]
     [Permission("System_LeaveStockOrder_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -159,8 +159,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <returns>红冲出库单Id</returns>
     [EndpointSummary("生成红冲出库单")]
     [Permission("System_LeaveStockOrder_Reversal")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Reversal([FromBody] GenerateRedLeaveStockOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -172,8 +172,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <param name="ids">出库单Id列表</param>
     /// <returns>zip 文件</returns>
     [EndpointSummary("导出出库单明细列表")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportDetail([FromBody] long[] ids)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockOrderDetailsQuery(ids.ToList()));
@@ -187,8 +187,8 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <param name="query">产品用量明细查询</param>
     /// <returns>zip 文件</returns>
     [EndpointSummary("导出产品用量明细")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportSpuUsageDetails([FromBody] ExportSpuUsageDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);

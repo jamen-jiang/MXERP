@@ -54,8 +54,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("获取销售SKU分页列表")]
     [Permission("System_SalesSku_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SalesSkuDto>> Query([FromQuery] GetPageSalesSkusQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,8 +68,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <returns>销售SKU</returns>
     [EndpointSummary("按Id查询销售SKU详情")]
     [Permission("System_SalesSku_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<SalesSkuDto> Detail([FromQuery] GetSalesSkuByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -82,8 +82,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("销售SKU新增")]
     [Permission("System_SalesSku_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task Add([FromBody] AddSalesSkuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("销售SKU修改")]
     [Permission("System_SalesSku_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifySalesSkuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -110,8 +110,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("销售SKU删除")]
     [Permission("System_SalesSku_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids is null || ids.Length == 0)
@@ -131,8 +131,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <param name="query">导出条件</param>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("销售SKU导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportSalesSkuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
@@ -147,8 +147,8 @@ public sealed class SalesSkuController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("销售SKU导入")]
     [Permission("System_SalesSku_Add", "System_SalesSku_Modify")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

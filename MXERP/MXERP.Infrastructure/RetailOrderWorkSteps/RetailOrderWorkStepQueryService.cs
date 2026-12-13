@@ -14,7 +14,7 @@ namespace MXERP.Infrastructure.RetailOrderWorkSteps;
 /// <remarks>
 /// 对应 Java 侧 RetailOrderWorkStepQueryMapper.xml: LEFT JOIN Department 取部门代码/名称, 再自连接 RetailOrderWorkStep 两次
 /// (Sequence - 1 与 Sequence + 1, 同 DepartmentId 内) 取上一个/下一个步骤。查询直接使用
-/// <see cref="MXERP.Application.Views.RetailOrderWorkStepView"/>, 关联摊平写在
+/// <see cref="MXERP.Application.Views.RetailOrderWorkStepSummary"/>, 关联摊平写在
 /// <see cref="MXERP.Application.RetailOrderWorkSteps.RetailOrderWorkStepRegister"/> 里。
 /// </remarks>
 [ScopedService]
@@ -34,7 +34,7 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <inheritdoc />
     public async Task<RetailOrderWorkStepDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.RetailOrderWorkStepView
+        return await _context.RetailOrderWorkStepSummary
             .Where(x => x.WorkStep.Id == id)
             .ProjectToType<RetailOrderWorkStepDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -43,7 +43,7 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <inheritdoc />
     public async Task<List<RetailOrderWorkStepDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.RetailOrderWorkStepView
+        return await _context.RetailOrderWorkStepSummary
             .OrderBy(x => x.WorkStep.Sequence)
             .ProjectToType<RetailOrderWorkStepDto>()
             .ToListAsync(cancellationToken);
@@ -52,7 +52,7 @@ public sealed class RetailOrderWorkStepQueryService : IRetailOrderWorkStepQueryS
     /// <inheritdoc />
     public async Task<PagedResultDto<RetailOrderWorkStepDto>> GetPageAsync(GetPageRetailOrderWorkStepsQuery query, CancellationToken cancellationToken = default)
     {
-        var queryable = _context.RetailOrderWorkStepView
+        var queryable = _context.RetailOrderWorkStepSummary
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.WorkStep.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.WorkStep.Name.Contains(query.Name!));
 

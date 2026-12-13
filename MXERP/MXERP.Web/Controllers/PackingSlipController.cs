@@ -38,9 +38,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 分页查询装箱单
     /// </summary>
+    [OperationLog(false)]
     [HttpGet]
     [Permission("System_PackingSlip_View")]
-    [OperationLog(false)]
     public Task<PagedResultDto<PackingSlipDto>> Query([FromQuery] GetPagePackingSlipsQuery query, CancellationToken cancellationToken)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -49,9 +49,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 按Id取装箱单
     /// </summary>
+    [OperationLog(false)]
     [HttpGet]
     [Permission("System_PackingSlip_View")]
-    [OperationLog(false)]
     public Task<PackingSlipDto> Detail([FromQuery] GetPackingSlipByIdQuery query, CancellationToken cancellationToken)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -60,9 +60,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 按散镜订单号新增装箱单并返回镜袋贴纸
     /// </summary>
+    [OperationLog]
     [HttpPost]
     [Permission("System_PackingSlip_Add")]
-    [OperationLog]
     public async Task<IActionResult> Add([FromQuery] string number, CancellationToken cancellationToken)
     {
         FileDto file = await _packingSlipService.AddAsync(number, cancellationToken);
@@ -73,9 +73,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 按采集单号新增装箱单
     /// </summary>
+    [OperationLog]
     [HttpGet]
     [Permission("System_PackingSlip_Add")]
-    [OperationLog]
     public async Task AddFromColNumber([FromQuery] string number, CancellationToken cancellationToken)
     {
         await _packingSlipService.AddFromColNumberAsync(number, cancellationToken);
@@ -84,9 +84,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 删除装箱单
     /// </summary>
+    [OperationLog]
     [HttpDelete]
     [Permission("System_PackingSlip_Remove")]
-    [OperationLog]
     public async Task Remove([FromQuery] string number, CancellationToken cancellationToken)
     {
         await _commandBus.SendAsync(new Application.PackingSlips.Commands.RemovePackingSlipCommand(number), cancellationToken);
@@ -95,8 +95,8 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 导出装箱单导入模版
     /// </summary>
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate(CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportPackingSlipImportTemplateQuery(), cancellationToken);
@@ -107,9 +107,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 导入装箱单
     /// </summary>
+    [OperationLog]
     [HttpPost]
     [Permission("System_PackingSlip_Add")]
-    [OperationLog]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
@@ -124,8 +124,8 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 导出镜袋贴纸
     /// </summary>
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<IActionResult> ExportBill([FromBody] ExportPackingSlipBillQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -136,8 +136,8 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 导出盒子贴纸
     /// </summary>
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<IActionResult> ExportBoxBill([FromBody] ExportPackingSlipBoxBillQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -148,8 +148,8 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 导出包裹内容
     /// </summary>
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<IActionResult> ExportParcelContent([FromBody] ExportPackingSlipParcelContentQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -160,9 +160,9 @@ public sealed class PackingSlipController : ApiControllerBase
     /// <summary>
     /// 批量修改出货时间
     /// </summary>
+    [OperationLog(false)]
     [HttpPut]
     [Permission("System_PackingSlip_Modify")]
-    [OperationLog(false)]
     public async Task BatchModifyDeliveredOn([FromQuery] long[] ids, [FromQuery] DateTime deliveredOn, CancellationToken cancellationToken)
     {
         if (ids.Length == 0)

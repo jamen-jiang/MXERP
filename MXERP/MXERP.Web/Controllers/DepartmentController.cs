@@ -52,8 +52,8 @@ public sealed class DepartmentController : ApiControllerBase
     /// <returns>部门列表</returns>
     [EndpointSummary("查询部门列表")]
     [Permission("System_Department_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<DepartmentDto>> Query([FromQuery] GetDepartmentsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -66,8 +66,8 @@ public sealed class DepartmentController : ApiControllerBase
     /// <returns>部门</returns>
     [EndpointSummary("按Id查询部门详情")]
     [Permission("System_Department_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<DepartmentDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetDepartmentByIdQuery(id));
@@ -81,8 +81,8 @@ public sealed class DepartmentController : ApiControllerBase
     [EndpointSummary("部门添加")]
     [Permission("System_Department_Add")]
     [CacheEvict(CacheConst.Departments)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddDepartmentCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class DepartmentController : ApiControllerBase
     [EndpointSummary("部门修改")]
     [Permission("System_Department_Modify")]
     [CacheEvict(CacheConst.Departments)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyDepartmentCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -111,8 +111,8 @@ public sealed class DepartmentController : ApiControllerBase
     [EndpointSummary("部门删除")]
     [Permission("System_Department_Remove")]
     [CacheEvict(CacheConst.Departments)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

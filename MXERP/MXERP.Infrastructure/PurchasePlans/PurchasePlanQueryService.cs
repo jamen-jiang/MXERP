@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.PurchasePlans;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 PurchasePlanQueryMapper + PurchasePlanItemQueryMapper。
-/// 采购计划主体和明细统一走 <see cref="MXERP.Application.Views.PurchasePlanView"/>，
+/// 采购计划主体和明细统一走 <see cref="MXERP.Application.Views.PurchasePlanSummary"/>，
 /// 关联摊平与空值兜底写在 <see cref="MXERP.Application.PurchasePlans.PurchasePlanRegister"/> 里。
 /// </remarks>
 [ScopedService]
@@ -30,7 +30,7 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
     /// <inheritdoc />
     public async Task<PurchasePlanDto?> GetByRelationItemIdAsync(string relationType, long relationItemId, CancellationToken cancellationToken = default)
     {
-        return await _context.PurchasePlanView
+        return await _context.PurchasePlanSummary
             .Where(x => x.PurchasePlan.RelationType == relationType && x.PurchasePlan.RelationItemId == relationItemId)
             .OrderBy(x => x.PurchasePlan.Id)
             .ProjectToType<PurchasePlanDto>()
@@ -40,7 +40,7 @@ public sealed class PurchasePlanQueryService : IPurchasePlanQueryService
     /// <inheritdoc />
     public async Task<List<PurchasePlanDto>> GetListByRelationIdAsync(string relationType, long relationId, CancellationToken cancellationToken = default)
     {
-        return await _context.PurchasePlanView
+        return await _context.PurchasePlanSummary
             .Where(x => x.PurchasePlan.RelationType == relationType && x.PurchasePlan.RelationId == relationId)
             .OrderBy(x => x.PurchasePlan.Id)
             .ProjectToType<PurchasePlanDto>()

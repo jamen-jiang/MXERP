@@ -36,8 +36,8 @@ public sealed class AttachmentController : ApiControllerBase
     /// <param name="ownerId">持有者Id(可空)</param>
     /// <returns>附件</returns>
     [EndpointSummary("上传图片")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<AttachmentDto> UploadImage([FromForm] IFormFile? file, [FromForm] string ownerType, [FromForm] long? ownerId)
     {
         if (file is null || file.Length == 0)
@@ -56,8 +56,8 @@ public sealed class AttachmentController : ApiControllerBase
     /// <param name="query">查询</param>
     /// <returns>附件列表</returns>
     [EndpointSummary("按Ids获取附件列表")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<AttachmentDto>> Get([FromQuery] GetAttachmentsByIdsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -69,8 +69,8 @@ public sealed class AttachmentController : ApiControllerBase
     /// <param name="query">查询</param>
     /// <returns>附件列表</returns>
     [EndpointSummary("按持有者获取附件列表")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<AttachmentDto>> GetAttachments([FromQuery] GetAttachmentsByOwnerQuery query)
     {
         return _queryBus.QueryAsync(query);

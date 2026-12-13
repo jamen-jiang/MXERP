@@ -52,8 +52,8 @@ public sealed class AttributeController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询属性分页列表")]
     [Permission("System_Attribute_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<AttributeDto>> Query([FromQuery] GetPageAttributesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -66,8 +66,8 @@ public sealed class AttributeController : ApiControllerBase
     /// <returns>属性</returns>
     [EndpointSummary("按Id查询属性详情")]
     [Permission("System_Attribute_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<AttributeDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetAttributeByIdQuery(id));
@@ -81,8 +81,8 @@ public sealed class AttributeController : ApiControllerBase
     [EndpointSummary("属性添加")]
     [Permission("System_Attribute_Add")]
     [CacheEvict(CacheConst.Attributes)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddAttributeCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class AttributeController : ApiControllerBase
     [EndpointSummary("属性修改")]
     [Permission("System_Attribute_Modify")]
     [CacheEvict(CacheConst.Attributes)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyAttributeCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -111,8 +111,8 @@ public sealed class AttributeController : ApiControllerBase
     [EndpointSummary("属性删除")]
     [Permission("System_Attribute_Remove")]
     [CacheEvict(CacheConst.Attributes)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)

@@ -14,7 +14,7 @@ public sealed class SupplierRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SupplierView, SupplierDto>()
+        config.ForType<SupplierSummary, SupplierDto>()
             .Map(dest => dest.Id, src => src.Supplier.Id)
             .Map(dest => dest.Code, src => src.Supplier.Code)
             .Map(dest => dest.OldCode, src => src.Supplier.OldCode)

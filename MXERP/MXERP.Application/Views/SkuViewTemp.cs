@@ -1,6 +1,6 @@
 //namespace MXERP.Application.Views
 //{
-//    public class SkuView
+//    public class SkuSummary
 //    {
 //        /// <summary>
 //        /// 产品类型

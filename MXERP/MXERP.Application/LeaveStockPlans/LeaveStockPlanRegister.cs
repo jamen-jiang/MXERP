@@ -8,8 +8,8 @@ namespace MXERP.Application.LeaveStockPlans;
 /// 出库计划查询映射: 把出库计划视图摊平成出库计划与出库计划项 DTO
 /// </summary>
 /// <remarks>
-/// 出库计划主体、部门/门店/公司由 <see cref="LeaveStockPlanView"/> 摊平;
-/// 出库计划项由 <see cref="LeaveStockPlanItemView"/> 摊平客人产品/品牌/销售产品/产品/供应商/仓库字段。
+/// 出库计划主体、部门/门店/公司由 <see cref="LeaveStockPlanSummary"/> 摊平;
+/// 出库计划项由 <see cref="LeaveStockPlanItemSummary"/> 摊平客人产品/品牌/销售产品/产品/供应商/仓库字段。
 /// 关联缺失时对应字段为 null(与 Java 侧 Mapper 一致, 没有 IFNULL 兜底)。
 /// </remarks>
 public sealed class LeaveStockPlanRegister : IRegister
@@ -17,7 +17,7 @@ public sealed class LeaveStockPlanRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<LeaveStockPlanView, LeaveStockPlanDto>()
+        config.ForType<LeaveStockPlanSummary, LeaveStockPlanDto>()
             .Map(dest => dest.Id, src => src.LeaveStockPlan.Id)
             .Map(dest => dest.ProductType, src => src.LeaveStockPlan.ProductType)
             .Map(dest => dest.RelationType, src => src.LeaveStockPlan.RelationType)
@@ -45,7 +45,7 @@ public sealed class LeaveStockPlanRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.LeaveStockPlan.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.LeaveStockPlan.LastModificationTime);
 
-        config.ForType<LeaveStockPlanItemView, LeaveStockPlanItemDto>()
+        config.ForType<LeaveStockPlanItemSummary, LeaveStockPlanItemDto>()
             .Map(dest => dest.Id, src => src.LeaveStockPlanItem.Id)
             .Map(dest => dest.LeaveStockPlanId, src => src.LeaveStockPlanItem.LeaveStockPlanId)
             .Map(dest => dest.RelationItemId, src => src.LeaveStockPlanItem.RelationItemId)
@@ -61,17 +61,17 @@ public sealed class LeaveStockPlanRegister : IRegister
             .Map(dest => dest.SalesSpuDescription, src => src.SalesSpu == null ? null : src.SalesSpu.Description)
             .Map(dest => dest.SkuId, src => src.LeaveStockPlanItem.SkuId)
             .Map(dest => dest.SpuId, src => src.LeaveStockPlanItem.SpuId)
-            .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.SkuView == null || src.SkuView.Spu == null ? null : (long?)src.SkuView.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Name)
+            .Map(dest => dest.SpuCode, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Description)
+            .Map(dest => dest.SupplierId, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : (long?)src.SkuSummary.Spu.SupplierId)
+            .Map(dest => dest.SupplierCode, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Name)
             .Map(dest => dest.WarehouseId, src => src.LeaveStockPlanItem.WarehouseId)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Qty, src => src.LeaveStockPlanItem.Qty)
-            .Map(dest => dest.SpuAttributes, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Attributes)
+            .Map(dest => dest.SpuAttributes, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Attributes)
             .Map(dest => dest.SpecAttributes, src => src.LeaveStockPlanItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.LeaveStockPlanItem.OtherAttributes);
     }

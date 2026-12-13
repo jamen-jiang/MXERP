@@ -35,9 +35,6 @@ public sealed class ApplicationModule : SnowModule
         // 邮件发送配置(对应 Java 侧 mxerp.email-send): 统计报表定时邮件的收件人/标题/正文。
         Configure<EmailSendOptions>(context.Configuration.GetSection("EmailSend"));
 
-        // 日志清理配置(对应 Java 侧 mxerp.log-cleanup): 保留月数与要清理的日志表。
-        Configure<LogCleanupOptions>(context.Configuration.GetSection("LogCleanup"));
-
         // 消息模块的处理器由 Snow 在注册阶段自动收集; 这里只登记管道行为。
         Configure<SnowMessagingOptions>(options =>
         {

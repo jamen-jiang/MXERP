@@ -50,7 +50,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <inheritdoc />
     public async Task<RetailOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        RetailOrderView? view = await _context.RetailOrderView
+        RetailOrderSummary? view = await _context.RetailOrderSummary
             .IgnoreAutoIncludes()
             .FirstOrDefaultAsync(x => x.RetailOrder.Id == id, cancellationToken);
         if (view is null)
@@ -64,7 +64,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <inheritdoc />
     public async Task<RetailOrderDto?> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        RetailOrderView? view = await _context.RetailOrderView
+        RetailOrderSummary? view = await _context.RetailOrderSummary
             .IgnoreAutoIncludes()
             .FirstOrDefaultAsync(x => x.RetailOrder.Number == number, cancellationToken);
         if (view is null)
@@ -78,7 +78,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <inheritdoc />
     public async Task<RetailOrderDto?> GetCanLeaveStockByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        RetailOrderView? view = await _context.RetailOrderView
+        RetailOrderSummary? view = await _context.RetailOrderSummary
             .IgnoreAutoIncludes()
             .FirstOrDefaultAsync(x => x.RetailOrder.Number == number, cancellationToken);
         if (view is null)
@@ -103,7 +103,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             return [];
         }
 
-        List<RetailOrderView> views = await _context.RetailOrderView
+        List<RetailOrderSummary> views = await _context.RetailOrderSummary
             .IgnoreAutoIncludes()
             .Where(x => idList.Contains(x.RetailOrder.Id))
             .OrderByDescending(x => x.RetailOrder.CreationTime)
@@ -114,7 +114,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<RetailOrderDto>> GetPageAsync(GetPageRetailOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<RetailOrderView> filtered = _context.RetailOrderView.IgnoreAutoIncludes();
+        IQueryable<RetailOrderSummary> filtered = _context.RetailOrderSummary.IgnoreAutoIncludes();
         filtered = filtered.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.RetailOrder.Number.Contains(query.Number!));
         if (!query.Group.IsNullOrWhiteSpace())
         {
@@ -144,7 +144,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.RetailOrder.FinishedTime <= query.FinishedTimeEnd);
         filtered = filtered.WhereIf(query.NotInIds.Count > 0, x => !query.NotInIds.Contains(x.RetailOrder.Id));
 
-        IQueryable<RetailOrderItemView> itemQueryable = _context.RetailOrderItemView;
+        IQueryable<RetailOrderItemSummary> itemQueryable = _context.RetailOrderItemSummary;
         if (HasEyeFilter(query, EyeTypeR))
         {
             IQueryable<long?> matchedR = BuildEyeQueryable(itemQueryable, query, EyeTypeR).Select(x => x.RetailOrderItem.RetailOrderId);
@@ -186,7 +186,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
                 && (b.Status == nameof(LeaveStockBatchStatusEnum.Pending) || b.Status == nameof(LeaveStockBatchStatusEnum.Finished))));
 
         int totalCount = await filtered.CountAsync(cancellationToken);
-        List<RetailOrderView> views = await filtered
+        List<RetailOrderSummary> views = await filtered
             .OrderByDescending(x => x.RetailOrder.CreationTime)
             .PageBy(query)
             .ToListAsync(cancellationToken);
@@ -303,16 +303,16 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <summary>
     /// 按眼别组装明细过滤条件
     /// </summary>
-    private static IQueryable<RetailOrderItemView> BuildEyeQueryable(IQueryable<RetailOrderItemView> itemQueryable, GetPageRetailOrdersQuery query, string eyeType)
+    private static IQueryable<RetailOrderItemSummary> BuildEyeQueryable(IQueryable<RetailOrderItemSummary> itemQueryable, GetPageRetailOrdersQuery query, string eyeType)
     {
-        IQueryable<RetailOrderItemView> eyeQueryable = itemQueryable.Where(x => x.RetailOrderItem.EyeType == eyeType);
+        IQueryable<RetailOrderItemSummary> eyeQueryable = itemQueryable.Where(x => x.RetailOrderItem.EyeType == eyeType);
         if (eyeType == EyeTypeR)
         {
             eyeQueryable = eyeQueryable.WhereIf(!query.SalesSpuCodeR.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCodeR);
             eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuCodeR.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.Code!.Contains(query.CustomerSpuCodeR!));
             eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuBagNumberR.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumberR!));
             eyeQueryable = eyeQueryable.WhereIf(query.SpuIdR is not null, x => x.RetailOrderItem.SpuId == query.SpuIdR);
-            eyeQueryable = eyeQueryable.WhereIf(query.SupplierIdR is not null, x => x.SpuView.Spu.SupplierId == query.SupplierIdR);
+            eyeQueryable = eyeQueryable.WhereIf(query.SupplierIdR is not null, x => x.SpuSummary.Spu.SupplierId == query.SupplierIdR);
             eyeQueryable = eyeQueryable.WhereIf(query.WarehouseIdR is not null, x => x.RetailOrderItem.WarehouseId == query.WarehouseIdR);
             return eyeQueryable;
         }
@@ -321,7 +321,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuCodeL.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.Code!.Contains(query.CustomerSpuCodeL!));
         eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuBagNumberL.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumberL!));
         eyeQueryable = eyeQueryable.WhereIf(query.SpuIdL is not null, x => x.RetailOrderItem.SpuId == query.SpuIdL);
-        eyeQueryable = eyeQueryable.WhereIf(query.SupplierIdL is not null, x => x.SpuView.Spu.SupplierId == query.SupplierIdL);
+        eyeQueryable = eyeQueryable.WhereIf(query.SupplierIdL is not null, x => x.SpuSummary.Spu.SupplierId == query.SupplierIdL);
         eyeQueryable = eyeQueryable.WhereIf(query.WarehouseIdL is not null, x => x.RetailOrderItem.WarehouseId == query.WarehouseIdL);
         return eyeQueryable;
     }
@@ -329,7 +329,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <summary>
     /// 视图行转 DTO(左右眼明细/跟踪/审计日志由视图直接带出)
     /// </summary>
-    private static RetailOrderDto ToDto(RetailOrderView view)
+    private static RetailOrderDto ToDto(RetailOrderSummary view)
     {
         RetailOrder order = view.RetailOrder;
         ProcessVO? process = order.Process;
@@ -405,7 +405,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <summary>
     /// 跟踪视图行转 DTO
     /// </summary>
-    private static RetailOrderTrackingDto ToTrackingDto(RetailOrderTrackingMainView trackingView)
+    private static RetailOrderTrackingDto ToTrackingDto(RetailOrderTrackingMainSummary trackingView)
     {
         RetailOrderTracking tracking = trackingView.RetailOrderTracking;
         return new RetailOrderTrackingDto
@@ -427,10 +427,10 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <summary>
     /// 右眼明细填充
     /// </summary>
-    private static void ApplyRightEye(RetailOrderDto dto, RetailOrderItemView itemView)
+    private static void ApplyRightEye(RetailOrderDto dto, RetailOrderItemSummary itemView)
     {
         RetailOrderItem item = itemView.RetailOrderItem;
-        Spu? spu = itemView.SpuView == null ? null : itemView.SpuView.Spu;
+        Spu? spu = itemView.SpuSummary == null ? null : itemView.SpuSummary.Spu;
         dto.RetailOrderItemIdR = item.Id;
         dto.SalesSpuIdR = item.SalesSpuId;
         dto.SalesSpuCodeR = itemView.SalesSpu == null ? string.Empty : itemView.SalesSpu.Code;
@@ -441,16 +441,16 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         dto.CustomerSpuCodeR = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.Code;
         dto.CustomerSpuBagNumberR = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.BagNumber;
         dto.BrandIdR = spu == null ? null : spu.BrandId;
-        dto.BrandCodeR = itemView.SpuView == null || itemView.SpuView.SpuBrand == null ? null : itemView.SpuView.SpuBrand.Code;
-        dto.BrandNameR = itemView.SpuView == null || itemView.SpuView.SpuBrand == null ? null : itemView.SpuView.SpuBrand.Name;
+        dto.BrandCodeR = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Code;
+        dto.BrandNameR = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Name;
         dto.SpuIdR = item.SpuId;
         dto.SpuCodeR = spu == null ? string.Empty : spu.Code;
         dto.SpuNameR = spu == null ? string.Empty : spu.Name;
         dto.SpuDescriptionR = spu == null ? null : spu.Description;
-        dto.SupplierIdR = itemView.SpuView == null || itemView.SpuView.Supplier == null ? null : itemView.SpuView.Supplier.Id;
-        dto.SupplierCodeR = itemView.SpuView == null || itemView.SpuView.Supplier == null ? string.Empty : itemView.SpuView.Supplier.Code;
-        dto.SupplierNameR = itemView.SpuView == null || itemView.SpuView.Supplier == null ? string.Empty : itemView.SpuView.Supplier.Name;
-        dto.SupplierNumberR = itemView.SpuView == null || itemView.SpuView.Supplier == null ? null : itemView.SpuView.Supplier.Number;
+        dto.SupplierIdR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Id;
+        dto.SupplierCodeR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Code;
+        dto.SupplierNameR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Name;
+        dto.SupplierNumberR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Number;
         dto.WarehouseIdR = item.WarehouseId;
         dto.WarehouseCodeR = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Code;
         dto.WarehouseNameR = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Name;
@@ -474,10 +474,10 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <summary>
     /// 左眼明细填充
     /// </summary>
-    private static void ApplyLeftEye(RetailOrderDto dto, RetailOrderItemView itemView)
+    private static void ApplyLeftEye(RetailOrderDto dto, RetailOrderItemSummary itemView)
     {
         RetailOrderItem item = itemView.RetailOrderItem;
-        Spu? spu = itemView.SpuView == null ? null : itemView.SpuView.Spu;
+        Spu? spu = itemView.SpuSummary == null ? null : itemView.SpuSummary.Spu;
         dto.RetailOrderItemIdL = item.Id;
         dto.SalesSpuIdL = item.SalesSpuId;
         dto.SalesSpuCodeL = itemView.SalesSpu == null ? string.Empty : itemView.SalesSpu.Code;
@@ -488,16 +488,16 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         dto.CustomerSpuCodeL = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.Code;
         dto.CustomerSpuBagNumberL = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.BagNumber;
         dto.BrandIdL = spu == null ? null : spu.BrandId;
-        dto.BrandCodeL = itemView.SpuView == null || itemView.SpuView.SpuBrand == null ? null : itemView.SpuView.SpuBrand.Code;
-        dto.BrandNameL = itemView.SpuView == null || itemView.SpuView.SpuBrand == null ? null : itemView.SpuView.SpuBrand.Name;
+        dto.BrandCodeL = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Code;
+        dto.BrandNameL = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Name;
         dto.SpuIdL = item.SpuId;
         dto.SpuCodeL = spu == null ? string.Empty : spu.Code;
         dto.SpuNameL = spu == null ? string.Empty : spu.Name;
         dto.SpuDescriptionL = spu == null ? null : spu.Description;
-        dto.SupplierIdL = itemView.SpuView == null || itemView.SpuView.Supplier == null ? null : itemView.SpuView.Supplier.Id;
-        dto.SupplierCodeL = itemView.SpuView == null || itemView.SpuView.Supplier == null ? string.Empty : itemView.SpuView.Supplier.Code;
-        dto.SupplierNameL = itemView.SpuView == null || itemView.SpuView.Supplier == null ? string.Empty : itemView.SpuView.Supplier.Name;
-        dto.SupplierNumberL = itemView.SpuView == null || itemView.SpuView.Supplier == null ? null : itemView.SpuView.Supplier.Number;
+        dto.SupplierIdL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Id;
+        dto.SupplierCodeL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Code;
+        dto.SupplierNameL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Name;
+        dto.SupplierNumberL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Number;
         dto.WarehouseIdL = item.WarehouseId;
         dto.WarehouseCodeL = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Code;
         dto.WarehouseNameL = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Name;

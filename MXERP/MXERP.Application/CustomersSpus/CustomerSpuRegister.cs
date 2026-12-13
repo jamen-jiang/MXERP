@@ -6,7 +6,7 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.CustomersSpus;
 
 /// <summary>
-/// 客人产品查询映射: 把 <see cref="CustomerSpuView"/> 摊平成 <see cref="CustomerSpuDto"/>
+/// 客人产品查询映射: 把 <see cref="CustomerSpuSummary"/> 摊平成 <see cref="CustomerSpuDto"/>
 /// <para>对应 Java 侧 CustomerSpuQueryMapper.xml 的列投影; 左连接缺失时按 Java 侧投影到 String 的默认值取空串。</para>
 /// <para>AttachmentIds 由视图内的相关子查询直接带出。</para>
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class CustomerSpuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<CustomerSpuView, CustomerSpuDto>()
+        config.ForType<CustomerSpuSummary, CustomerSpuDto>()
             .Map(dest => dest.Id, src => src.CustomerSpu.Id)
             .Map(dest => dest.ProductType, src => src.CustomerSpu.ProductType)
             .Map(dest => dest.Code, src => src.CustomerSpu.Code)

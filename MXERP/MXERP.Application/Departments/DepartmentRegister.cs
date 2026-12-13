@@ -39,7 +39,7 @@ public sealed class DepartmentRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.Department.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.Department.LastModificationTime);
 
-        config.ForType<DepartmentView, DepartmentDto>()
+        config.ForType<DepartmentSummary, DepartmentDto>()
             .Map(dest => dest.Id, src => src.Department.Id)
             .Map(dest => dest.CompanyId, src => src.Department.CompanyId)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)

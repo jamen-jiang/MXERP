@@ -69,9 +69,9 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <param name="query">分页查询</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
+    [OperationLog(false)]
     [HttpGet]
     [Permission("System_SalesSpu_View")]
-    [OperationLog(false)]
     public Task<PagedResultDto<SalesSpuDto>> Query([FromQuery] GetPageSalesSpusQuery query, CancellationToken cancellationToken = default)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -83,8 +83,8 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <param name="query">按Id查询</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售产品详情</returns>
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<SalesSpuDto> Detail([FromQuery] GetSalesSpuByIdQuery query, CancellationToken cancellationToken = default)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -95,10 +95,10 @@ public sealed class SalesSpuController : ApiControllerBase
     /// </summary>
     /// <param name="command">新增命令</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPost]
     [Permission("System_SalesSpu_Add")]
     [CacheEvict(CacheConst.SalesSpus)]
-    [OperationLog]
     public async Task Add([FromBody] AddSalesSpuCommand command, CancellationToken cancellationToken = default)
     {
         await _commandBus.SendAsync(command, cancellationToken);
@@ -109,10 +109,10 @@ public sealed class SalesSpuController : ApiControllerBase
     /// </summary>
     /// <param name="command">修改命令</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPut]
     [Permission("System_SalesSpu_Modify")]
     [CacheEvict(CacheConst.SalesSpus)]
-    [OperationLog]
     public async Task Modify([FromBody] ModifySalesSpuCommand command, CancellationToken cancellationToken = default)
     {
         await _commandBus.SendAsync(command, cancellationToken);
@@ -123,10 +123,10 @@ public sealed class SalesSpuController : ApiControllerBase
     /// </summary>
     /// <param name="ids">销售产品Id集合</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpDelete]
     [Permission("System_SalesSpu_Remove")]
     [CacheEvict(CacheConst.SalesSpus)]
-    [OperationLog]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids, CancellationToken cancellationToken = default)
     {
         if (ids.Length == 0)
@@ -146,8 +146,8 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <param name="query">导出查询</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>Excel 文件</returns>
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportSalesSpuSpecificInfos([FromBody] ExportSalesSpuSpecificInfosQuery query, CancellationToken cancellationToken = default)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -160,8 +160,8 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <param name="query">模板查询</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>Excel 文件</returns>
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportSalesSpuImportTemplateQuery query, CancellationToken cancellationToken = default)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -173,8 +173,8 @@ public sealed class SalesSpuController : ApiControllerBase
     /// </summary>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>Excel 文件</returns>
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportSalesSpuPriceTemplate(CancellationToken cancellationToken = default)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportSalesSpuPriceImportTemplateQuery(), cancellationToken);
@@ -187,10 +187,10 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <param name="productType">产品类型</param>
     /// <param name="file">Excel 文件</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPost]
     [Permission("System_SalesSpu_Add", "System_SalesSpu_Modify")]
     [CacheEvict(CacheConst.SalesSpus)]
-    [OperationLog]
     public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || file.Length == 0)
@@ -208,10 +208,10 @@ public sealed class SalesSpuController : ApiControllerBase
     /// <param name="productType">产品类型</param>
     /// <param name="file">Excel 文件</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPost]
     [Permission("System_SalesSpu_SalesSpuPriceImport")]
     [CacheEvict(CacheConst.SalesSpus)]
-    [OperationLog]
     public async Task<List<OperationResultDto>> ImportSalesSpuPrice([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || file.Length == 0)

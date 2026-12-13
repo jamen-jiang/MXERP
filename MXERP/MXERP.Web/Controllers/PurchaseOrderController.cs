@@ -38,8 +38,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("分页查询采购单")]
     [Permission("System_PurchaseOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<PurchaseOrderDto>> Query([FromQuery] GetPagePurchaseOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -52,8 +52,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <returns>采购单</returns>
     [EndpointSummary("查询采购单详情")]
     [Permission("System_PurchaseOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PurchaseOrderDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseOrderByIdQuery(id));
@@ -66,8 +66,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <returns>产品项列表</returns>
     [EndpointSummary("查询采购单产品项")]
     [Permission("System_PurchaseOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<PurchaseOrderItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseOrderSkuInfosQuery(id));
@@ -80,8 +80,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <returns>采购单Id</returns>
     [EndpointSummary("修改采购单")]
     [Permission("System_PurchaseOrder_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyPurchaseOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -93,8 +93,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <param name="ids">采购单Id列表</param>
     [EndpointSummary("审核采购单")]
     [Permission("System_PurchaseOrder_Check")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Check([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -115,8 +115,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <param name="remark">备注(可空)</param>
     [EndpointSummary("弃审采购单")]
     [Permission("System_PurchaseOrder_UnCheck")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task UnCheck([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -136,8 +136,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <param name="ids">采购单Id列表</param>
     [EndpointSummary("完成采购单")]
     [Permission("System_PurchaseOrder_Finish")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Finish([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -158,8 +158,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <param name="remark">备注(可空)</param>
     [EndpointSummary("取消采购单")]
     [Permission("System_PurchaseOrder_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -180,8 +180,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <returns>入库单Id</returns>
     [EndpointSummary("从采购单生成入库单")]
     [Permission("System_PurchaseOrder_GenerateEnterStockOrder")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> GenerateEnterStockOrder([FromBody] GenerateEnterStockOrderFromPurchaseOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -193,8 +193,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <param name="query">导出条件</param>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出采购单明细列表")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportDetail([FromBody] ExportPurchaseOrderDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
@@ -207,8 +207,8 @@ public sealed class PurchaseOrderController : ApiControllerBase
     /// <param name="query">导出条件</param>
     /// <returns>FastReport 报表文件</returns>
     [EndpointSummary("导出采购单打印单据")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportBill([FromBody] ExportPurchaseOrderBillQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);

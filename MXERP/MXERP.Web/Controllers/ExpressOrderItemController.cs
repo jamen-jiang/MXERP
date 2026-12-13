@@ -34,8 +34,8 @@ public sealed class ExpressOrderItemController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("快递单项分页列表")]
     [Permission("System_ExpressOrderItem_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<ExpressOrderItemDto>> Query([FromQuery] GetPageExpressOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);

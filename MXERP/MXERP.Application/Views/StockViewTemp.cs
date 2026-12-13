@@ -1,6 +1,6 @@
 //namespace MXERP.Application.Views
 //{
-//    public class StockView
+//    public class StockSummary
 //    {
 //        public long Id { get; set; }
 

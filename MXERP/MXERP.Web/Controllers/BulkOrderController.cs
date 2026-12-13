@@ -43,8 +43,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>分页响应</returns>
     [EndpointSummary("查询批量订单分页列表")]
     [Permission("System_BulkOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<BulkOrderDto>> Query([FromQuery] GetPageBulkOrdersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -57,8 +57,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>订单项列表</returns>
     [EndpointSummary("按批量订单Id查询订单项")]
     [Permission("System_BulkOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<BulkOrderItemDto>> GetItems([FromQuery] GetBulkOrderItemsByBulkOrderIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -71,8 +71,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>销售SKU行列表</returns>
     [EndpointSummary("按批量订单Id查询销售SKU行")]
     [Permission("System_BulkOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<BulkOrderItemSalesSkuInfoDto>> GetSkuInfos([FromQuery] GetBulkOrderItemSalesSkusByBulkOrderIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -85,8 +85,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>批量订单响应</returns>
     [EndpointSummary("按Id或单号查询批量订单详情")]
     [Permission("System_BulkOrder_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<BulkOrderDto?> Detail([FromQuery] GetBulkOrderByIdOrNumberQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -99,8 +99,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>批量订单号</returns>
     [EndpointSummary("新增批量订单")]
     [Permission("System_BulkOrder_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<string> Add([FromBody] AddBulkOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -113,8 +113,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>批量订单号</returns>
     [EndpointSummary("修改批量订单")]
     [Permission("System_BulkOrder_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<string> Modify([FromBody] ModifyBulkOrderCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -128,8 +128,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("取消批量订单")]
     [Permission("System_BulkOrder_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -150,8 +150,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("完成批量订单")]
     [Permission("System_BulkOrder_Finish")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Finish([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -172,8 +172,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("自动分配批量订单")]
     [Permission("System_BulkOrder_AutomaticAssign")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task AutomaticAssign([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -194,8 +194,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("全定制分配批量订单")]
     [Permission("System_BulkOrder_AllCustomized")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task AllCustomized([FromQuery] long[] ids)
     {
         if (ids.Length == 0)
@@ -218,8 +218,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("批量修改运输方式与预出货时间")]
     [Permission("System_BulkOrder_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task BatchModify([FromQuery] long[] ids, [FromQuery] string? transportWay, [FromQuery] DateTime? deliveryOn)
     {
         if (ids.Length == 0)
@@ -239,8 +239,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="request">外部批量订单请求</param>
     /// <returns>批量订单号</returns>
     [EndpointSummary("添加台湾订单")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     [ExternalOrderLog(ExternalOrderLogTypeEnum.BulkOrder)]
     public Task<string> AddTWOrder([FromBody] ExternalBulkOrderRequest request)
     {
@@ -253,8 +253,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="request">外部批量订单请求</param>
     /// <returns>批量订单号</returns>
     [EndpointSummary("添加外部批量订单")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     [ExternalOrderLog(ExternalOrderLogTypeEnum.BulkOrder)]
     public Task<string> AddExternalBulkOrder([FromBody] ExternalBulkOrderRequest request)
     {
@@ -281,8 +281,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <returns>任务</returns>
     [EndpointSummary("从Excel导入批量订单")]
     [Permission("System_BulkOrder_Import")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task Import([FromForm] string productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)
@@ -306,8 +306,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="id">批量订单Id</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出批量订单捡料单")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportPickingBill([FromQuery] long id)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportBulkOrderBillQuery(id));
@@ -321,8 +321,8 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="query">导出查询</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出批量订单眼镜袋")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportYjjdk([FromBody] ExportBulkOrderYjjdkQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);

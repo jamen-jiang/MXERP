@@ -40,8 +40,8 @@ public sealed class UserController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询用户分页列表")]
     [Permission("System_User_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<UserDto>> Query([FromQuery] GetPageUsersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -54,8 +54,8 @@ public sealed class UserController : ApiControllerBase
     /// <returns>用户</returns>
     [EndpointSummary("按Id查询用户详情")]
     [Permission("System_User_View", "System_User_Modify")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<UserDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetUserByIdQuery(id));
@@ -68,8 +68,8 @@ public sealed class UserController : ApiControllerBase
     /// <returns>新用户Id</returns>
     [EndpointSummary("用户添加")]
     [Permission("System_User_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddUserCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -82,8 +82,8 @@ public sealed class UserController : ApiControllerBase
     /// <returns>被修改的用户Id</returns>
     [EndpointSummary("用户修改")]
     [Permission("System_User_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyUserCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class UserController : ApiControllerBase
     /// <returns>表示删除过程的任务</returns>
     [EndpointSummary("用户删除")]
     [Permission("System_User_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

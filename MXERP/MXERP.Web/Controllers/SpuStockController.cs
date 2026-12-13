@@ -34,8 +34,8 @@ public sealed class SpuStockController : ApiControllerBase
     /// <returns>分页响应</returns>
     [EndpointSummary("分页获取产品库存列表")]
     [Permission("System_SpuStock_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SpuStockDto>> Query([FromQuery] GetPageSpuStocksQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -47,8 +47,8 @@ public sealed class SpuStockController : ApiControllerBase
     /// <param name="query">查询条件</param>
     /// <returns>Sku 库存列表</returns>
     [EndpointSummary("获取Sku信息列表")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<StockDto>> GetSkuInfos([FromQuery] GetSpuStockSkuInfosQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -60,8 +60,8 @@ public sealed class SpuStockController : ApiControllerBase
     /// <param name="query">导出明细查询</param>
     /// <returns>Excel 文件响应</returns>
     [EndpointSummary("导出产品库存明细列表")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportStockDetails([FromBody] ExportSpuStockDetailsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);

@@ -72,11 +72,10 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
             var workbook = new ExcelWorkbook();
             WriteSummarySheet(workbook, list);
 
-            // 1. 明细总数: 批量订单项按销售产品汇总, 清空 SpuId 以走 SalesSpuId
+            // 1. 明细总数: 批量订单项按销售产品汇总
             List<SkuInfoDto> allSkuInfos = [.. list
                 .SelectMany(x => x.SkuInfos)
-                .Cast<SkuInfoDto>()
-                .Select(x => x.WithProduct(x.SalesSpuId, null))];
+                .Cast<SkuInfoDto>()];
 
             if (allSkuInfos.Count > 0)
             {

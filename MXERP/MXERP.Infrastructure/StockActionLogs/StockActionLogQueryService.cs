@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.StockActionLogs;
 /// </summary>
 /// <remarks>
 /// 数据来自数据库视图 StockActionLogView(db/migration/R__create_StockActionLogView.sql)。
-/// 视图没有 Id 列, 不能当实体登记仓储; 查询走只读上下文的 StockActionLogView 组合视图, 由 Mapster 投影成 DTO。
+/// 视图没有 Id 列, 不能当实体登记仓储; 查询走只读上下文的 StockActionLogSummary 组合读取模型, 由 Mapster 投影成 DTO。
 /// </remarks>
 [ScopedService]
 public sealed class StockActionLogQueryService : IStockActionLogQueryService
@@ -53,18 +53,18 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         MXERPReadOnlyDbContext dbContext = DbContext;
 
-        IQueryable<StockActionLogView> logQueryable = dbContext.StockActionLogView.AsNoTracking();
+        IQueryable<StockActionLogSummary> logQueryable = dbContext.StockActionLogSummary.AsNoTracking();
 
-        List<StockActionLogView> rows = await logQueryable
-            .Where(x => x.ProductType == query.ProductType
-                && x.StockActionOrderType == query.StockActionOrderType
-                && x.StockActionOrderId == query.StockActionOrderId
-                && x.SpuId == query.SpuId
-                && x.WarehouseId == query.WarehouseId
-                && x.RelationType == query.RelationType
-                && x.StoreId == query.StoreId
-                && x.CompanyId == query.CompanyId)
-            .OrderByDescending(x => x.FinishedOn)
+        List<StockActionLogSummary> rows = await logQueryable
+            .Where(x => x.StockActionLogView.ProductType == query.ProductType
+                && x.StockActionLogView.StockActionOrderType == query.StockActionOrderType
+                && x.StockActionLogView.StockActionOrderId == query.StockActionOrderId
+                && x.StockActionLogView.SpuId == query.SpuId
+                && x.StockActionLogView.WarehouseId == query.WarehouseId
+                && x.StockActionLogView.RelationType == query.RelationType
+                && x.StockActionLogView.StoreId == query.StoreId
+                && x.StockActionLogView.CompanyId == query.CompanyId)
+            .OrderByDescending(x => x.StockActionLogView.FinishedTime)
             .ToListAsync(cancellationToken);
         return rows.Adapt<List<StockActionLogDto>>();
     }
@@ -76,30 +76,30 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         MXERPReadOnlyDbContext dbContext = DbContext;
 
-        IQueryable<StockActionLogView> logQueryable = await BuildSpecAttributesQueryableAsync(dbContext, query.SpecAttributes, cancellationToken);
+        IQueryable<StockActionLogSummary> logQueryable = await BuildSpecAttributesQueryableAsync(dbContext, query.SpecAttributes, cancellationToken);
 
         string? stockActionOrderNumber = query.StockActionOrderNumber;
         string? creator = query.Creator;
 
         IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
 
-        IQueryable<StockActionLogView> filtered = logQueryable
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
-            .WhereIf(!query.StockActionOrderType.IsNullOrWhiteSpace(), x => x.StockActionOrderType == query.StockActionOrderType)
-            .WhereIf(!stockActionOrderNumber.IsNullOrWhiteSpace(), x => x.StockActionOrderNumber.Contains(stockActionOrderNumber!))
-            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.RelationType == query.RelationType)
-            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.BusinessType == query.BusinessType)
-            .WhereIf(query.SpuId.HasValue, x => x.SpuId == query.SpuId)
-            .WhereIf(query.WarehouseId.HasValue, x => x.WarehouseId == query.WarehouseId)
-            .WhereIf(!creator.IsNullOrWhiteSpace(), x => x.FinishedByName != null && x.FinishedByName.Contains(creator!))
-            .WhereIf(query.FinishedTimeStart.HasValue, x => x.FinishedOn >= query.FinishedTimeStart)
-            .WhereIf(query.FinishedTimeEnd.HasValue, x => x.FinishedOn <= query.FinishedTimeEnd)
-            .WhereIf(query.SupplierId.HasValue, x => spuQueryable.Any(spu => spu.Id == x.SpuId && spu.SupplierId == query.SupplierId.GetValueOrDefault()))
-            .OrderByDescending(x => x.FinishedOn);
+        IQueryable<StockActionLogSummary> filtered = logQueryable
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.StockActionLogView.ProductType == query.ProductType)
+            .WhereIf(!query.StockActionOrderType.IsNullOrWhiteSpace(), x => x.StockActionLogView.StockActionOrderType == query.StockActionOrderType)
+            .WhereIf(!stockActionOrderNumber.IsNullOrWhiteSpace(), x => x.StockActionLogView.StockActionOrderNumber.Contains(stockActionOrderNumber!))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.StockActionLogView.RelationType == query.RelationType)
+            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.StockActionLogView.BusinessType == query.BusinessType)
+            .WhereIf(query.SpuId.HasValue, x => x.StockActionLogView.SpuId == query.SpuId)
+            .WhereIf(query.WarehouseId.HasValue, x => x.StockActionLogView.WarehouseId == query.WarehouseId)
+            .WhereIf(!creator.IsNullOrWhiteSpace(), x => x.StockActionLogView.Finisher != null && x.StockActionLogView.Finisher.Contains(creator!))
+            .WhereIf(query.FinishedTimeStart.HasValue, x => x.StockActionLogView.FinishedTime >= query.FinishedTimeStart)
+            .WhereIf(query.FinishedTimeEnd.HasValue, x => x.StockActionLogView.FinishedTime <= query.FinishedTimeEnd)
+            .WhereIf(query.SupplierId.HasValue, x => spuQueryable.Any(spu => spu.Id == x.StockActionLogView.SpuId && spu.SupplierId == query.SupplierId.GetValueOrDefault()))
+            .OrderByDescending(x => x.StockActionLogView.FinishedTime);
 
         int totalCount = await filtered.CountAsync(cancellationToken);
 
-        List<StockActionLogView> rows = await filtered
+        List<StockActionLogSummary> rows = await filtered
             .PageBy(query)
             .ToListAsync(cancellationToken);
         List<StockActionLogDto> items = rows.Adapt<List<StockActionLogDto>>();
@@ -114,9 +114,9 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
     /// <param name="skuAttributes">Sku 属性过滤条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>视图查询</returns>
-    private static async Task<IQueryable<StockActionLogView>> BuildSpecAttributesQueryableAsync(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes, CancellationToken cancellationToken)
+    private static async Task<IQueryable<StockActionLogSummary>> BuildSpecAttributesQueryableAsync(MXERPReadOnlyDbContext dbContext, Dictionary<string, string?>? skuAttributes, CancellationToken cancellationToken)
     {
-        IQueryable<StockActionLogView> queryable = dbContext.StockActionLogView.AsNoTracking();
+        IQueryable<StockActionLogSummary> queryable = dbContext.StockActionLogSummary.AsNoTracking();
 
         if (skuAttributes is null || skuAttributes.Count == 0)
         {
@@ -141,6 +141,6 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         return skuIds.Count == 0
             ? queryable.Where(x => false)
-            : queryable.Where(x => skuIds.Contains(x.SkuId));
+            : queryable.Where(x => x.StockActionLogView.SkuId.HasValue && skuIds.Contains(x.StockActionLogView.SkuId.Value));
     }
 }

@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.EnterStockOrders;
 /// 入库单查询服务实现: 对应 Java 侧 EnterStockOrderQueryServiceImpl + 两个 Mapper
 /// </summary>
 /// <remarks>
-/// 主体、产品项、审计日志和产品列表由 <see cref="EnterStockOrderView"/> 带出;
+/// 主体、产品项、审计日志和产品列表由 <see cref="EnterStockOrderSummary"/> 带出;
 /// 关联号(RelationNumber)仍由入库单项关联号查询后在内存中去重拼接。
 /// </remarks>
 [ScopedService]
@@ -35,7 +35,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<EnterStockOrderDto?> GetByIdOrNumberAsync(long? id, string? number, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrderView> queryable = _context.EnterStockOrderView;
+        IQueryable<EnterStockOrderSummary> queryable = _context.EnterStockOrderSummary;
 
         // 与 Java 的 choose 一致: 两个都传时命中任一即可, 都没传时返回空
         if (id is > 0 && !number.IsNullOrWhiteSpace())
@@ -76,7 +76,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             return [];
         }
 
-        List<EnterStockOrderDto> list = await _context.EnterStockOrderView
+        List<EnterStockOrderDto> list = await _context.EnterStockOrderSummary
             .Where(x => idList.Contains(x.EnterStockOrder.Id))
             .OrderByDescending(x => x.EnterStockOrder.CreationTime)
             .ProjectToType<EnterStockOrderDto>()
@@ -90,7 +90,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<EnterStockOrderDto>> GetPageAsync(GetPageEnterStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<EnterStockOrderView> queryable = _context.EnterStockOrderView;
+        IQueryable<EnterStockOrderSummary> queryable = _context.EnterStockOrderSummary;
 
         // 供应商过滤要借产品表: 先把该供应商的产品Id捞出来, 再用 IN 过滤, 与 Java 的 EXISTS + JOIN 等价
         List<long> matchedSpuIds = [];
@@ -136,7 +136,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <inheritdoc />
     public async Task<List<EnterStockOrderItemDto>> GetItemListAsync(long enterStockOrderId, CancellationToken cancellationToken = default)
     {
-        return await _context.EnterStockOrderItemView
+        return await _context.EnterStockOrderItemSummary
             .Where(x => x.EnterStockOrderItem.EnterStockOrderId == enterStockOrderId)
             .OrderBy(x => x.EnterStockOrderItem.Id)
             .ProjectToType<EnterStockOrderItemDto>()

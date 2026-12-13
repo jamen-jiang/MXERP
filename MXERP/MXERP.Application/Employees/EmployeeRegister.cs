@@ -14,14 +14,14 @@ public sealed class EmployeeRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<EmployeeView, EmployeeDto>()
+        config.ForType<EmployeeSummary, EmployeeDto>()
             .Map(dest => dest.Id, src => src.Employee.Id)
             .Map(dest => dest.Number, src => src.Employee.Number)
             .Map(dest => dest.BarCode, src => src.Employee.BarCode)
             .Map(dest => dest.Name, src => src.Employee.Name)
             .Map(dest => dest.DepartmentId, src => src.Employee.DepartmentId)
-            .Map(dest => dest.DepartmentCode, src => src.DepartmentView == null ? (string?)null : src.DepartmentView.Department.Code)
-            .Map(dest => dest.DepartmentName, src => src.DepartmentView == null ? (string?)null : src.DepartmentView.Department.Name)
+            .Map(dest => dest.DepartmentCode, src => src.DepartmentSummary == null ? (string?)null : src.DepartmentSummary.Department.Code)
+            .Map(dest => dest.DepartmentName, src => src.DepartmentSummary == null ? (string?)null : src.DepartmentSummary.Department.Name)
             .Map(dest => dest.Gender, src => src.Employee.Gender)
             .Map(dest => dest.IsEnable, src => src.Employee.IsEnable)
             .Map(dest => dest.Remark, src => src.Employee.Remark)

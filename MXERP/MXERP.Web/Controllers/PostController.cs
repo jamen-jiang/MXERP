@@ -54,8 +54,8 @@ public sealed class PostController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询岗位分页列表")]
     [Permission("System_Post_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<PostDto>> Query([FromQuery] GetPagePostsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,8 +68,8 @@ public sealed class PostController : ApiControllerBase
     /// <returns>岗位</returns>
     [EndpointSummary("按Id查询岗位详情")]
     [Permission("System_Post_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PostDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPostByIdQuery(id));
@@ -83,8 +83,8 @@ public sealed class PostController : ApiControllerBase
     [EndpointSummary("岗位添加")]
     [Permission("System_Post_Add")]
     [CacheEvict(CacheConst.Posts)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddPostCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,8 +98,8 @@ public sealed class PostController : ApiControllerBase
     [EndpointSummary("岗位修改")]
     [Permission("System_Post_Modify")]
     [CacheEvict(CacheConst.Posts)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyPostCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -113,8 +113,8 @@ public sealed class PostController : ApiControllerBase
     [EndpointSummary("岗位删除")]
     [Permission("System_Post_Remove")]
     [CacheEvict(CacheConst.Posts)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

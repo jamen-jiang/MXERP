@@ -37,8 +37,8 @@ public sealed class EndProductStockActionLogStatisticsController : ApiController
     /// <returns>分页结果</returns>
     [EndpointSummary("成品出入库记录统计分页查询")]
     [Permission("System_EndProductStockActionLogStatistics_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<EndProductStockActionLogStatisticsDto>> Query([FromQuery] GetPageEndProductStockActionLogStatisticsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -50,8 +50,8 @@ public sealed class EndProductStockActionLogStatisticsController : ApiController
     /// <param name="query">查询条件</param>
     /// <returns>Sku 明细</returns>
     [EndpointSummary("获取成品出入库统计 Sku 明细")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<SkuInfoDto>> GetSkuInfos([FromQuery] GetEndProductStockActionLogStatisticsSkuInfosQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -63,8 +63,8 @@ public sealed class EndProductStockActionLogStatisticsController : ApiController
     /// <param name="query">查询条件</param>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出指定成品出入库记录统计")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportFixedEndProductStockActionLogStatistics([FromBody] ExportFixedEndProductStockActionLogStatisticsQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);

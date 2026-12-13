@@ -57,8 +57,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询客人产品分页列表")]
     [Permission("System_CustomerSpu_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<CustomerSpuDto>> Query([FromQuery] GetPageCustomerSpusQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -70,8 +70,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     /// <param name="query">查询条件</param>
     /// <returns>客人产品</returns>
     [EndpointSummary("按Id查询客人产品详情")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<CustomerSpuDto> Detail([FromQuery] GetCustomerSpuByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -84,8 +84,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     [EndpointSummary("客人产品添加")]
     [Permission("System_CustomerSpu_Add")]
     [CacheEvict(CacheConst.CustomerSpus)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task Add([FromBody] AddCustomerSpuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,8 +98,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     [EndpointSummary("客人产品修改")]
     [Permission("System_CustomerSpu_Modify")]
     [CacheEvict(CacheConst.CustomerSpus)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyCustomerSpuCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -112,8 +112,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     [EndpointSummary("客人产品删除")]
     [Permission("System_CustomerSpu_Remove")]
     [CacheEvict(CacheConst.CustomerSpus)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -133,8 +133,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     /// <param name="query">导出查询</param>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出客人产品导入模板")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate([FromQuery] ExportCustomerSpuImportTemplateQuery query)
     {
         FileDto file = await _queryBus.QueryAsync(query);
@@ -149,8 +149,8 @@ public sealed class CustomerSpuController : ApiControllerBase
     [EndpointSummary("导入客人产品")]
     [Permission("System_CustomerSpu_Add", "System_CustomerSpu_Modify")]
     [CacheEvict(CacheConst.CustomerSpus)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

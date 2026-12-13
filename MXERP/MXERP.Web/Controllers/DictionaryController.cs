@@ -40,8 +40,8 @@ public sealed class DictionaryController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询字典分页列表")]
     [Permission("System_Dictionary_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<DictionaryDto>> Query([FromQuery] GetPageDictionariesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -54,8 +54,8 @@ public sealed class DictionaryController : ApiControllerBase
     /// <returns>字典</returns>
     [EndpointSummary("按Id查询字典详情")]
     [Permission("System_Dictionary_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<DictionaryDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetDictionaryByIdQuery(id));
@@ -68,8 +68,8 @@ public sealed class DictionaryController : ApiControllerBase
     /// <returns>表示添加过程的任务</returns>
     [EndpointSummary("字典添加")]
     [Permission("System_Dictionary_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task Add([FromBody] AddDictionaryCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -82,8 +82,8 @@ public sealed class DictionaryController : ApiControllerBase
     /// <returns>表示修改过程的任务</returns>
     [EndpointSummary("字典修改")]
     [Permission("System_Dictionary_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyDictionaryCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class DictionaryController : ApiControllerBase
     /// <returns>表示删除过程的任务</returns>
     [EndpointSummary("字典删除")]
     [Permission("System_Dictionary_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)

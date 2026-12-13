@@ -154,7 +154,8 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
                 }
                 else
                 {
-                    endProductSkuInfos[0] = endProductSkuInfos[0].WithProduct(null, spuId);
+                    endProductSkuInfos[0].SalesSpuId = null;
+                    endProductSkuInfos[0].SpuId = spuId;
                 }
             }
 
@@ -277,4 +278,3 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
         };
     }
 }
-

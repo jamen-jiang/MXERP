@@ -38,8 +38,8 @@ public sealed class OrderEventController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询订单事件分页列表")]
     [Permission("System_OrderEvent_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<OrderEventDto>> Query([FromQuery] GetPageOrderEventsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -52,8 +52,8 @@ public sealed class OrderEventController : ApiControllerBase
     /// <returns>订单事件</returns>
     [EndpointSummary("按Id查询订单事件详情")]
     [Permission("System_OrderEvent_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<OrderEventDto> Detail([FromQuery] GetOrderEventByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -66,8 +66,8 @@ public sealed class OrderEventController : ApiControllerBase
     /// <returns>新订单事件Id</returns>
     [EndpointSummary("新增订单事件")]
     [Permission("System_OrderEvent_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddOrderEventCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -80,8 +80,8 @@ public sealed class OrderEventController : ApiControllerBase
     /// <returns>表示发送过程的任务</returns>
     [EndpointSummary("修改订单事件")]
     [Permission("System_OrderEvent_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyOrderEventCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -94,8 +94,8 @@ public sealed class OrderEventController : ApiControllerBase
     /// <returns>表示处理过程的任务</returns>
     [EndpointSummary("删除订单事件")]
     [Permission("System_OrderEvent_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         return _commandBus.SendAsync(new RemoveOrderEventCommand(ids));

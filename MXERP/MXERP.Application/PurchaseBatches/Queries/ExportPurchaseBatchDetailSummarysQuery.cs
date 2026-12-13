@@ -167,7 +167,8 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                 }
                 else
                 {
-                    endProductSkuInfos[0] = endProductSkuInfos[0].WithProduct(null, spuId);
+                    endProductSkuInfos[0].SalesSpuId = null;
+                    endProductSkuInfos[0].SpuId = spuId;
                 }
             }
 
@@ -298,4 +299,3 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <param name="SpuName">产品名称</param>
     private sealed record SpuKey(long? SpuId, string? SpuCode, string? SpuName);
 }
-

@@ -50,8 +50,8 @@ public sealed class AppController : ApiControllerBase
     /// <returns>应用列表</returns>
     [EndpointSummary("获取应用列表")]
     [Permission("System_App_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<AppDto>> Query()
     {
         return _queryBus.QueryAsync(new GetAppsQuery());
@@ -64,8 +64,8 @@ public sealed class AppController : ApiControllerBase
     /// <returns>应用</returns>
     [EndpointSummary("获取应用详情")]
     [Permission("System_App_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<AppDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetAppByIdQuery(id));
@@ -79,8 +79,8 @@ public sealed class AppController : ApiControllerBase
     [EndpointSummary("应用添加")]
     [Permission("System_App_Add")]
     [CacheEvict(CacheConst.Apps)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddAppCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -94,8 +94,8 @@ public sealed class AppController : ApiControllerBase
     [EndpointSummary("应用修改")]
     [Permission("System_App_Modify")]
     [CacheEvict(CacheConst.Apps)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyAppCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -109,8 +109,8 @@ public sealed class AppController : ApiControllerBase
     [EndpointSummary("应用删除")]
     [Permission("System_App_Remove")]
     [CacheEvict(CacheConst.Apps)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery] long id)
     {
         if (id <= 0)

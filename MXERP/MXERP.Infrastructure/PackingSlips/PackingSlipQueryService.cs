@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.PackingSlips;
 /// 装箱单查询服务: 对应 Java PackingSlipQueryServiceImpl + PackingSlipQueryMapper.xml
 /// </summary>
 /// <remarks>
-/// <para>主表左连接门店取门店代码/名称/城市/地区, 由 PackingSlipView 封装, Java XML 里手写的 IsDeleted = 0 由全局软删过滤器负责。</para>
+/// <para>主表左连接门店取门店代码/名称/城市/地区, 由 PackingSlipSummary 封装, Java XML 里手写的 IsDeleted = 0 由全局软删过滤器负责。</para>
 /// <para>排序与 Java 一致: LastModificationTime DESC, CreationTime DESC。</para>
 /// </remarks>
 [ScopedService]
@@ -32,7 +32,7 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
     /// <inheritdoc />
     public async Task<PackingSlipDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.PackingSlipView
+        return await _context.PackingSlipSummary
             .Where(x => x.PackingSlip.Id == id)
             .ProjectToType<PackingSlipDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -41,7 +41,7 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<PackingSlipDto>> GetPageAsync(GetPagePackingSlipsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<PackingSlipView> filtered = ApplyFilter(_context.PackingSlipView, query);
+        IQueryable<PackingSlipSummary> filtered = ApplyFilter(_context.PackingSlipSummary, query);
 
         long totalCount = await filtered.LongCountAsync(cancellationToken);
 
@@ -59,7 +59,7 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
     /// <inheritdoc />
     public async Task<List<PackingSlipDto>> GetListAsync(PackingSlipQueryRequest query, CancellationToken cancellationToken = default)
     {
-        IQueryable<PackingSlipView> filtered = ApplyFilter(_context.PackingSlipView, query);
+        IQueryable<PackingSlipSummary> filtered = ApplyFilter(_context.PackingSlipSummary, query);
 
         return await filtered
             .OrderByDescending(x => x.PackingSlip.LastModificationTime)
@@ -72,9 +72,9 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
     /// <summary>
     /// 应用查询条件: 与 Java PackingSlipQueryMapper 的 Where 段一一对应
     /// </summary>
-    private static IQueryable<PackingSlipView> ApplyFilter(IQueryable<PackingSlipView> source, PackingSlipQueryRequest query)
+    private static IQueryable<PackingSlipSummary> ApplyFilter(IQueryable<PackingSlipSummary> source, PackingSlipQueryRequest query)
     {
-        IQueryable<PackingSlipView> filtered = source;
+        IQueryable<PackingSlipSummary> filtered = source;
 
         filtered = filtered.WhereIf(query.UniqueValues is { Count: > 0 }, x => query.UniqueValues!.Contains(x.PackingSlip.Id));
 

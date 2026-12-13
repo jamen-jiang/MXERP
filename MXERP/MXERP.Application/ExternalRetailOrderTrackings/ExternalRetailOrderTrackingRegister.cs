@@ -14,7 +14,7 @@ public sealed class ExternalRetailOrderTrackingRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<ExternalRetailOrderTrackingView, ExternalRetailOrderTrackingDto>()
+        config.ForType<ExternalRetailOrderTrackingSummary, ExternalRetailOrderTrackingDto>()
             .Map(dest => dest.Id, src => src.ExternalRetailOrderTracking.Id)
             .Map(dest => dest.OutDepartmentId, src => src.ExternalRetailOrderTracking.OutDepartmentId)
             .Map(dest => dest.OutDepartmentName, src => src.OutDepartment == null ? string.Empty : src.OutDepartment.Name)

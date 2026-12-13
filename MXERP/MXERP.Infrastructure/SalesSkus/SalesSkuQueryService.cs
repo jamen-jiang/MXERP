@@ -36,7 +36,7 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
     /// <inheritdoc />
     public async Task<SalesSkuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        SalesSkuView? view = await _context.SalesSkuView.AsNoTracking()
+        SalesSkuSummary? view = await _context.SalesSkuSummary.AsNoTracking()
             .Where(x => x.SalesSku.Id == id)
             .FirstOrDefaultAsync(cancellationToken);
         return view?.Adapt<SalesSkuDto>();
@@ -47,7 +47,7 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SalesSkuView> queryable = _context.SalesSkuView.AsNoTracking();
+        IQueryable<SalesSkuSummary> queryable = _context.SalesSkuSummary.AsNoTracking();
 
         string productType = query.ProductType;
         queryable = queryable.Where(x => x.SalesSku.ProductType == productType);
@@ -73,7 +73,7 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        List<SalesSkuView> rows = await queryable
+        List<SalesSkuSummary> rows = await queryable
             .OrderByDescending(x => x.SalesSku.CreationTime)
             .ThenByDescending(x => x.SalesSku.Id)
             .PageBy(query)

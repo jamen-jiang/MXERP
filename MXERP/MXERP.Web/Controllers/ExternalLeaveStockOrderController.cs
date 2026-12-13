@@ -44,10 +44,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <param name="query">分页查询</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
+    [OperationLog(false)]
     [HttpGet]
     [Permission("System_ExternalLeaveStockOrder_View")]
     [EndpointSummary("外部出库单分页列表")]
-    [OperationLog(false)]
     public Task<PagedResultDto<ExternalLeaveStockOrderDto>> Query([FromQuery] GetPageExternalLeaveStockOrdersQuery query, CancellationToken cancellationToken)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -59,10 +59,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <param name="query">按Id查询</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>外部出库单</returns>
+    [OperationLog(false)]
     [HttpGet]
     [Permission("System_ExternalLeaveStockOrder_View")]
     [EndpointSummary("获取外部出库单详情")]
-    [OperationLog(false)]
     public Task<ExternalLeaveStockOrderDto> Detail([FromQuery] GetExternalLeaveStockOrderByIdQuery query, CancellationToken cancellationToken)
     {
         return _queryBus.QueryAsync(query, cancellationToken);
@@ -73,10 +73,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// </summary>
     /// <param name="command">添加外部出库单命令</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPost]
     [Permission("System_ExternalLeaveStockOrder_Add")]
     [EndpointSummary("外部出库单添加")]
-    [OperationLog]
     public Task Add([FromBody] AddExternalLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
         return _commandBus.SendAsync(command, cancellationToken);
@@ -87,10 +87,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// </summary>
     /// <param name="command">修改外部出库单命令</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_Modify")]
     [EndpointSummary("外部出库单修改")]
-    [OperationLog]
     public Task Modify([FromBody] ModifyExternalLeaveStockOrderCommand command, CancellationToken cancellationToken)
     {
         return _commandBus.SendAsync(command, cancellationToken);
@@ -102,10 +102,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <param name="ids">外部出库单Ids</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_Cancel")]
     [EndpointSummary("外部出库单取消")]
-    [OperationLog]
     public async Task Cancel([FromQuery] long[] ids, [FromQuery] string? remark, CancellationToken cancellationToken)
     {
         if (ids.Length == 0)
@@ -124,10 +124,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// </summary>
     /// <param name="command">添加跟踪命令</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPut]
     [Permission("System_ExternalLeaveStockOrder_AddTracking")]
     [EndpointSummary("外部出库单跟踪添加")]
-    [OperationLog]
     public Task AddTracking([FromBody] AddExternalLeaveStockOrderTrackingCommand command, CancellationToken cancellationToken)
     {
         return _commandBus.SendAsync(command, cancellationToken);
@@ -139,9 +139,9 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <param name="query">外部出库单Id列表</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>文件</returns>
+    [OperationLog(false)]
     [HttpPost]
     [EndpointSummary("外部出库单导出打印单据")]
-    [OperationLog(false)]
     public async Task<IActionResult> ExportBill([FromBody] ExportExternalLeaveStockOrderBillQuery query, CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(query, cancellationToken);
@@ -154,9 +154,9 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// </summary>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>文件</returns>
+    [OperationLog(false)]
     [HttpPost]
     [EndpointSummary("外部出库单导入模版导出")]
-    [OperationLog(false)]
     public async Task<IActionResult> ExportTemplate(CancellationToken cancellationToken)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportExternalLeaveStockOrderImportTemplateQuery(), cancellationToken);
@@ -170,10 +170,10 @@ public sealed class ExternalLeaveStockOrderController : ApiControllerBase
     /// <param name="productType">产品类型</param>
     /// <param name="file">附件</param>
     /// <param name="cancellationToken">取消令牌</param>
+    [OperationLog]
     [HttpPost]
     [Permission("System_ExternalLeaveStockOrder_Import")]
     [EndpointSummary("外部出库单导入")]
-    [OperationLog]
     public async Task<List<OperationResultDto>> Import([FromForm] string? productType, [FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null)

@@ -9,7 +9,7 @@ namespace MXERP.Application.EnterStockOrders;
 /// 入库单映射配置
 /// </summary>
 /// <remarks>
-/// 入库单主体、产品项、审计日志和产品列表由 <see cref="EnterStockOrderView"/> 摊平;
+/// 入库单主体、产品项、审计日志和产品列表由 <see cref="EnterStockOrderSummary"/> 摊平;
 /// 关联号(RelationNumber)由查询服务在内存中回填。
 /// </remarks>
 public sealed class EnterStockOrderRegister : IRegister
@@ -19,7 +19,7 @@ public sealed class EnterStockOrderRegister : IRegister
     {
         config.ForType<EnterStockOrder, EnterStockOrderDto>();
 
-        config.ForType<EnterStockOrderView, EnterStockOrderDto>()
+        config.ForType<EnterStockOrderSummary, EnterStockOrderDto>()
             .Map(dest => dest.Id, src => src.EnterStockOrder.Id)
             .Map(dest => dest.ProductType, src => src.EnterStockOrder.ProductType)
             .Map(dest => dest.Number, src => src.EnterStockOrder.Number)
@@ -45,7 +45,7 @@ public sealed class EnterStockOrderRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.EnterStockOrder.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.EnterStockOrder.LastModificationTime);
 
-        config.ForType<EnterStockOrderItemView, EnterStockOrderItemDto>()
+        config.ForType<EnterStockOrderItemSummary, EnterStockOrderItemDto>()
             .Map(dest => dest.Id, src => src.EnterStockOrderItem.Id)
             .Map(dest => dest.EnterStockOrderId, src => src.EnterStockOrderItem.EnterStockOrderId ?? 0)
             .Map(dest => dest.SpuId, src => src.EnterStockOrderItem.SpuId)
@@ -56,12 +56,12 @@ public sealed class EnterStockOrderRegister : IRegister
             .Map(dest => dest.Price, src => src.EnterStockOrderItem.Price)
             .Map(dest => dest.SpecAttributes, src => src.EnterStockOrderItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.EnterStockOrderItem.OtherAttributes)
-            .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.SkuView == null || src.SkuView.Spu == null ? (long?)null : src.SkuView.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Name)
+            .Map(dest => dest.SpuCode, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Description)
+            .Map(dest => dest.SupplierId, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? (long?)null : src.SkuSummary.Spu.SupplierId)
+            .Map(dest => dest.SupplierCode, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Name)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name);
     }

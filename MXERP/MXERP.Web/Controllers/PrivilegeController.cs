@@ -37,8 +37,8 @@ public sealed class PrivilegeController : ApiControllerBase
     /// <param name="query">按主账号查询权限</param>
     /// <returns>权限列表</returns>
     [EndpointSummary("获取权限列表")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<PrivilegeDto>> GetPrivileges([FromQuery] GetPrivilegesByMasterQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -50,8 +50,8 @@ public sealed class PrivilegeController : ApiControllerBase
     /// <param name="command">变更权限命令</param>
     /// <returns>表示变更过程的任务</returns>
     [EndpointSummary("变更权限")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task ChangePrivileges([FromBody] ChangePrivilegesCommand command)
     {
         return _commandBus.SendAsync(command);

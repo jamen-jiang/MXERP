@@ -37,8 +37,8 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("外部散镜订单跟踪分页列表")]
     [Permission("System_ExternalRetailOrderTracking_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<ExternalRetailOrderTrackingDto>> Query([FromQuery] GetPageExternalRetailOrderTrackingsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -50,8 +50,8 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     /// <param name="command">添加命令</param>
     [EndpointSummary("外部散镜订单跟踪添加")]
     [Permission("System_ExternalRetailOrderTracking_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task Add([FromBody] AddExternalRetailOrderTrackingCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -62,8 +62,8 @@ public sealed class ExternalRetailOrderTrackingController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出最新时间外部散镜订单跟踪")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> LastDateExport()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportLastDateExternalRetailOrderTrackingQuery());

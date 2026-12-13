@@ -58,8 +58,8 @@ public sealed class CurrencyController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询币种分页列表")]
     [Permission("System_Currency_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<CurrencyDto>> Query([FromQuery] GetPageCurrenciesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -72,8 +72,8 @@ public sealed class CurrencyController : ApiControllerBase
     /// <returns>币种</returns>
     [EndpointSummary("按Id查询币种详情")]
     [Permission("System_Currency_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<CurrencyDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetCurrencyByIdQuery(id));
@@ -87,8 +87,8 @@ public sealed class CurrencyController : ApiControllerBase
     [EndpointSummary("币种添加")]
     [Permission("System_Currency_Add")]
     [CacheEvict(CacheConst.Currencies)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddCurrencyCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -102,8 +102,8 @@ public sealed class CurrencyController : ApiControllerBase
     [EndpointSummary("币种修改")]
     [Permission("System_Currency_Modify")]
     [CacheEvict(CacheConst.Currencies)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyCurrencyCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -117,8 +117,8 @@ public sealed class CurrencyController : ApiControllerBase
     [EndpointSummary("币种删除")]
     [Permission("System_Currency_Remove")]
     [CacheEvict(CacheConst.Currencies)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -137,8 +137,8 @@ public sealed class CurrencyController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("币种导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportCurrencyImportTemplateQuery());
@@ -154,8 +154,8 @@ public sealed class CurrencyController : ApiControllerBase
     [EndpointSummary("币种导入")]
     [Permission("System_Currency_Add", "System_Currency_Modify")]
     [CacheEvict(CacheConst.Currencies)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

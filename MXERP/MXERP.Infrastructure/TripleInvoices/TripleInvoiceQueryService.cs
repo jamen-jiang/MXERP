@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.TripleInvoices;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 TripleInvoiceQueryServiceImpl + TripleInvoiceQueryMapper.getByRetailOrderId。
-/// 直接查询 <see cref="MXERP.Application.Views.TripleInvoiceView"/>, 由映射摊平成 Dto。
+/// 直接查询 <see cref="MXERP.Application.Views.TripleInvoiceSummary"/>, 由映射摊平成 Dto。
 /// </remarks>
 [ScopedService]
 public sealed class TripleInvoiceQueryService : ITripleInvoiceQueryService
@@ -29,7 +29,7 @@ public sealed class TripleInvoiceQueryService : ITripleInvoiceQueryService
     /// <inheritdoc />
     public async Task<TripleInvoiceDto?> GetByRetailOrderIdAsync(long retailOrderId, CancellationToken cancellationToken = default)
     {
-        return await _context.TripleInvoiceView
+        return await _context.TripleInvoiceSummary
             .Where(x => x.TripleInvoice.RetailOrderId == retailOrderId)
             .ProjectToType<TripleInvoiceDto>()
             .FirstOrDefaultAsync(cancellationToken);

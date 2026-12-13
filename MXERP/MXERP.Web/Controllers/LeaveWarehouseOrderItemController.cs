@@ -32,8 +32,8 @@ public sealed class LeaveWarehouseOrderItemController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("出仓单项分页列表")]
     [Permission("System_LeaveWarehouseOrderItem_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> Query([FromQuery] GetPageLeaveWarehouseOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);

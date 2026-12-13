@@ -2,9 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Views;
 using Snow.Domain.Entities;
-using SpuStockView = MXERP.Application.Views.SpuStockView;
-using StockActionLogView = MXERP.Application.Views.StockActionLogView;
-using SpuStockActionLogView = MXERP.Application.Views.SpuStockActionLogView;
 
 namespace MXERP.Infrastructure.EFCore;
 
@@ -52,13 +49,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 成品代码配置视图
     /// </summary>
-    public IQueryable<EndProductCodeConfigView> EndProductCodeConfigView
+    public IQueryable<EndProductCodeConfigSummary> EndProductCodeConfigSummary
     {
         get
         {
             return from a in EndProductCodeConfig
                 from b in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                select new EndProductCodeConfigView
+                select new EndProductCodeConfigSummary
                 {
                     EndProductCodeConfig = a,
                     Spu = b,
@@ -71,7 +68,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 产品视图
     /// </summary>
-    public IQueryable<SpuView> SpuView
+    public IQueryable<SpuSummary> SpuSummary
     {
         get
         {
@@ -81,7 +78,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in Currency.Where(x => x.Id == a.CurrencyId).DefaultIfEmpty()
                 from e in Unit.Where(x => x.Id == a.UnitId).DefaultIfEmpty()
                 from f in TaxRate.Where(x => x.Id == a.TaxRateId).DefaultIfEmpty()
-                select new SpuView
+                select new SpuSummary
                 {
                     Spu = a,
                     Supplier = b,
@@ -109,7 +106,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// Sku视图
     /// </summary>
-    public IQueryable<SkuView> SkuView
+    public IQueryable<SkuSummary> SkuSummary
     {
         get
         {
@@ -123,7 +120,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     .DefaultIfEmpty()
                 from g in TaxRate.Where(x => a.TaxRateId.HasValue ? x.Id == a.TaxRateId : x.Id == b.TaxRateId)
                     .DefaultIfEmpty()
-                select new SkuView
+                select new SkuSummary
                 {
                     Sku = a,
                     Spu = b,
@@ -141,17 +138,17 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// Sku库存视图
     /// </summary>
-    public IQueryable<StockView> StockView
+    public IQueryable<StockSummary> StockSummary
     {
         get
         {
             return from a in Stock
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new StockView
+                select new StockSummary
                 {
                     Stock = a,
-                    SkuView = b,
+                    SkuSummary = b,
                     Warehouse = c,
                     SpuCode = b == null || b.Spu == null ? null : b.Spu.Code,
                     WarehouseCode = c == null ? null : c.Code,
@@ -168,39 +165,17 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 产品Sku库存视图
     /// </summary>
-    public IQueryable<SpuStockView> SpuStockView
+    public IQueryable<SpuStockSummary> SpuStockSummary
     {
         get
         {
-            return from a in Stock
-                    .GroupBy(s => new
-                    {
-                        s.ProductType,
-                        s.SpuId,
-                        s.WarehouseId,
-                    })
-                    .Select(s => new
-                    {
-                        ProductType = s.Key.ProductType,
-                        SpuId = s.Key.SpuId,
-                        WarehouseId = s.Key.WarehouseId,
-                        Qty = s.Sum(sum => sum.Qty),
-                        FreezeQty = s.Sum(sum => sum.FreezeQty),
-                        UpperLimitQty = s.Sum(sum => sum.UpperLimitQty),
-                        LowerLimitQty = s.Sum(sum => sum.LowerLimitQty),
-                    })
-                from b in SpuView.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
+            return from a in SpuStockView
+                from b in SpuSummary.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new SpuStockView
+                select new SpuStockSummary
                 {
-                    ProductType = a.ProductType,
-                    SpuId = a.SpuId,
-                    WarehouseId = a.WarehouseId,
-                    Qty = a.Qty,
-                    FreezeQty = a.FreezeQty,
-                    UpperLimitQty = a.UpperLimitQty,
-                    LowerLimitQty = a.LowerLimitQty,
-                    SpuView = b,
+                    SpuStockView = a,
+                    SpuSummary = b,
                     Warehouse = c,
                 };
         }
@@ -211,7 +186,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 成品库存视图
     /// </summary>
-    public IQueryable<EndProductSpuStockView> EndProductSpuStockView
+    public IQueryable<EndProductSpuStockSummary> EndProductSpuStockSummary
     {
         get
         {
@@ -238,7 +213,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from c in Supplier.Where(x => x.Id == b.SupplierId).DefaultIfEmpty()
                 from d in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new EndProductSpuStockView
+                select new EndProductSpuStockSummary
                 {
                     DegreesType = a.DegreesType,
                     SpuId = a.SpuId,
@@ -260,16 +235,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售产品视图
     /// </summary>
-    public IQueryable<SalesSpuView> SalesSpuView
+    public IQueryable<SalesSpuSummary> SalesSpuSummary
     {
         get
         {
             return from a in SalesSpu
-                from b in CompanyView.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
-                select new SalesSpuView()
+                from b in CompanySummary.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
+                select new SalesSpuSummary()
                 {
                     SalesSpu = a,
-                    CompanyView = b,
+                    CompanySummary = b,
                     AttachmentIds = Attachment.Where(x =>
                             x.OwnerType == AttachmentOwnerTypeEnum.SalesLens.ToString() && x.OwnerId == a.Id
                         )
@@ -280,10 +255,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         )
                         .Select(s => s.Id)
                         .ToList(),
-                    SalesSpuAssignItemViews = SalesSpuAssignItemView
+                    SalesSpuAssignItemViews = SalesSpuAssignItemSummary
                         .Where(x => x.SalesSpuAssignItem.SalesSpuId == a.Id)
                         .ToList(),
-                    SalesSpuWorkStepViews = SalesSpuWorkStepView
+                    SalesSpuWorkStepViews = SalesSpuWorkStepSummary
                         .Where(x => x.SalesSpuWorkStep.SalesSpuId == a.Id)
                         .ToList(),
                 };
@@ -295,17 +270,17 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售产品分配项视图
     /// </summary>
-    public IQueryable<SalesSpuAssignItemView> SalesSpuAssignItemView
+    public IQueryable<SalesSpuAssignItemSummary> SalesSpuAssignItemSummary
     {
         get
         {
             return from a in SalesSpuAssignItem
-                from b in SpuView.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
+                from b in SpuSummary.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new SalesSpuAssignItemView
+                select new SalesSpuAssignItemSummary
                 {
                     SalesSpuAssignItem = a,
-                    SpuView = b,
+                    SpuSummary = b,
                     Warehouse = c,
                 };
         }
@@ -316,13 +291,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售产品工序视图
     /// </summary>
-    public IQueryable<SalesSpuWorkStepView> SalesSpuWorkStepView
+    public IQueryable<SalesSpuWorkStepSummary> SalesSpuWorkStepSummary
     {
         get
         {
             return from a in SalesSpuWorkStep
                 from b in WorkStep.Where(x => x.Id == a.WorkStepId).DefaultIfEmpty()
-                select new SalesSpuWorkStepView { SalesSpuWorkStep = a, WorkStep = b };
+                select new SalesSpuWorkStepSummary { SalesSpuWorkStep = a, WorkStep = b };
         }
     }
     #endregion
@@ -331,14 +306,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售产品路线视图
     /// </summary>
-    public IQueryable<SalesSpuRoutingView> SalesSpuRoutingView
+    public IQueryable<SalesSpuRoutingSummary> SalesSpuRoutingSummary
     {
         get
         {
             return from a in SalesSpuRouting
                 from b in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from c in Routing.Where(x => x.Id == a.RoutingId).DefaultIfEmpty()
-                select new SalesSpuRoutingView { SalesSpuRouting = a, Spu = b, Routing = c };
+                select new SalesSpuRoutingSummary { SalesSpuRouting = a, Spu = b, Routing = c };
         }
     }
     #endregion
@@ -347,23 +322,23 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售产品具体视图
     /// </summary>
-    public IQueryable<SalesSpuSpecificInfoView> SalesSpuSpecificInfoView
+    public IQueryable<SalesSpuSpecificInfoSummary> SalesSpuSpecificInfoSummary
     {
         get
         {
             return from a in SalesSpu
                 from b in a.SalesSpuAssignItems.DefaultIfEmpty()
-                from c in CompanyView.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
-                from d in SpuView.Where(x => x.Spu.Id == b.SpuId).DefaultIfEmpty()
+                from c in CompanySummary.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
+                from d in SpuSummary.Where(x => x.Spu.Id == b.SpuId).DefaultIfEmpty()
                 from e in Warehouse.Where(x => x.Id == b.WarehouseId).DefaultIfEmpty()
-                select new SalesSpuSpecificInfoView()
+                select new SalesSpuSpecificInfoSummary()
                 {
                     SalesSpu = a,
                     SalesSpuAssignItem = b,
-                    CompanyView = c,
-                    SpuView = d,
+                    CompanySummary = c,
+                    SpuSummary = d,
                     Warehouse = e,
-                    SalesSpuWorkStepViews = SalesSpuWorkStepView
+                    SalesSpuWorkStepViews = SalesSpuWorkStepSummary
                         .Where(x => x.SalesSpuWorkStep.SalesSpuId == a.Id)
                         .ToList(),
                 };
@@ -375,14 +350,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售Sku视图
     /// </summary>
-    public IQueryable<SalesSkuView> SalesSkuView
+    public IQueryable<SalesSkuSummary> SalesSkuSummary
     {
         get
         {
             return from a in SalesSku
                 from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
                 from c in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                select new SalesSkuView
+                select new SalesSkuSummary
                 {
                     SalesSku = a,
                     CompanyCode = b == null ? null : b.Code,
@@ -400,7 +375,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 销售产品其他分配项
     /// </summary>
-    public IQueryable<SalesSpuOtherAssignItemView> SalesSpuOtherAssignItemView
+    public IQueryable<SalesSpuOtherAssignItemSummary> SalesSpuOtherAssignItemSummary
     {
         get
         {
@@ -411,7 +386,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from e in Supplier.Where(x => x.Id == d.SupplierId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new SalesSpuOtherAssignItemView
+                select new SalesSpuOtherAssignItemSummary
                 {
                     SalesSpuOtherAssignItem = a,
                     SalesSpu = b,
@@ -426,12 +401,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 用户视图
-    public IQueryable<UserView> UserView
+    public IQueryable<UserSummary> UserSummary
     {
         get
         {
             return from a in User
-                select new UserView
+                select new UserSummary
                 {
                     User = a,
                     Roles = (
@@ -442,7 +417,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         select d
                     ).ToList(),
                     PostViews = (
-                        from e in PostView
+                        from e in PostSummary
                         from f in UserPost.Where(x => x.PostId == e.Post.Id).DefaultIfEmpty()
                         where f.UserId == a.Id
                         select e
@@ -453,14 +428,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 部门视图
-    public IQueryable<DepartmentView> DepartmentView
+    public IQueryable<DepartmentSummary> DepartmentSummary
     {
         get
         {
             return from a in Department
                 from b in Department.Where(x => x.Id == a.ParentId).DefaultIfEmpty()
                 from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new DepartmentView
+                select new DepartmentSummary
                 {
                     Department = a,
                     Company = c,
@@ -475,17 +450,17 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 岗位视图
     /// </summary>
-    public IQueryable<PostView> PostView
+    public IQueryable<PostSummary> PostSummary
     {
         get
         {
             return from a in Post
-                from b in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
+                from b in DepartmentSummary.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Rank.Where(x => x.Id == a.RankId).DefaultIfEmpty()
-                select new PostView
+                select new PostSummary
                 {
                     Post = a,
-                    DepartmentView = b,
+                    DepartmentSummary = b,
                     Rank = c,
                     Roles = (
                         from d in PostRole
@@ -503,14 +478,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 公司视图
     /// </summary>
-    public IQueryable<CompanyView> CompanyView
+    public IQueryable<CompanySummary> CompanySummary
     {
         get
         {
             var query =
                 from a in Company
                 from c in Currency.Where(x => x.Id == a.CurrencyId).DefaultIfEmpty()
-                select new CompanyView { Company = a, Currency = c };
+                select new CompanySummary { Company = a, Currency = c };
             return query;
         }
     }
@@ -520,13 +495,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 门店视图
     /// </summary>
-    public IQueryable<StoreView> StoreView
+    public IQueryable<StoreSummary> StoreSummary
     {
         get
         {
             return from a in Store
                 from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new StoreView
+                select new StoreSummary
                 {
                     Store = a,
                     Company = b,
@@ -539,13 +514,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 门店联系人
     /// </summary>
-    public IQueryable<StoreContactView> StoreContactView
+    public IQueryable<StoreContactSummary> StoreContactSummary
     {
         get
         {
             return from a in StoreContact
                 from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new StoreContactView { StoreContact = a, Company = b };
+                select new StoreContactSummary { StoreContact = a, Company = b };
         }
     }
     #endregion
@@ -554,13 +529,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 产品视图
     /// </summary>
-    public IQueryable<SupplierView> SupplierView
+    public IQueryable<SupplierSummary> SupplierSummary
     {
         get
         {
             return from a in Supplier
                 from b in TaxRate.Where(x => x.Id == a.TaxRateId).DefaultIfEmpty()
-                select new SupplierView { Supplier = a, TaxRate = b };
+                select new SupplierSummary { Supplier = a, TaxRate = b };
         }
     }
     #endregion
@@ -569,7 +544,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 客人产品视图
     /// </summary>
-    public IQueryable<CustomerSpuView> CustomerSpuView
+    public IQueryable<CustomerSpuSummary> CustomerSpuSummary
     {
         get
         {
@@ -580,7 +555,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in companyJoin.DefaultIfEmpty()
                 join d in Brand on a.BrandId equals d.Id into brandJoin
                 from d in brandJoin.DefaultIfEmpty()
-                select new CustomerSpuView
+                select new CustomerSpuSummary
                 {
                     CustomerSpu = a,
                     SalesSpu = b,
@@ -600,13 +575,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 员工视图
     /// </summary>
-    public IQueryable<EmployeeView> EmployeeView
+    public IQueryable<EmployeeSummary> EmployeeSummary
     {
         get
         {
             return from a in Employee
-                from b in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
-                select new EmployeeView { Employee = a, DepartmentView = b };
+                from b in DepartmentSummary.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
+                select new EmployeeSummary { Employee = a, DepartmentSummary = b };
         }
     }
     #endregion
@@ -615,20 +590,20 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 工作步骤视图
     /// </summary>
-    public IQueryable<WorkStepView> WorkStepView
+    public IQueryable<WorkStepSummary> WorkStepSummary
     {
         get
         {
             return from a in WorkStep
                 from b in WorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence - 1).DefaultIfEmpty()
                 from c in WorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence + 1).DefaultIfEmpty()
-                from d in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
-                select new WorkStepView
+                from d in DepartmentSummary.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
+                select new WorkStepSummary
                 {
                     WorkStep = a,
                     PrevWorkStep = b,
                     NextWorkStep = c,
-                    DepartmentView = d,
+                    DepartmentSummary = d,
                 };
         }
     }
@@ -638,20 +613,20 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 散镜工作步骤视图
     /// </summary>
-    public IQueryable<RetailOrderWorkStepView> RetailOrderWorkStepView
+    public IQueryable<RetailOrderWorkStepSummary> RetailOrderWorkStepSummary
     {
         get
         {
             return from a in RetailOrderWorkStep
                 from b in RetailOrderWorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence - 1).DefaultIfEmpty()
                 from c in RetailOrderWorkStep.Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence + 1).DefaultIfEmpty()
-                from d in DepartmentView.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
-                select new RetailOrderWorkStepView
+                from d in DepartmentSummary.Where(x => x.Department.Id == a.DepartmentId).DefaultIfEmpty()
+                select new RetailOrderWorkStepSummary
                 {
                     WorkStep = a,
                     PrevWorkStep = b,
                     NextWorkStep = c,
-                    DepartmentView = d,
+                    DepartmentSummary = d,
                 };
         }
     }
@@ -661,7 +636,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 批量订单视图
     /// </summary>
-    public IQueryable<BulkOrderView> BulkOrderView
+    public IQueryable<BulkOrderSummary> BulkOrderSummary
     {
         get
         {
@@ -669,10 +644,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from a in BulkOrder
                 from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new BulkOrderView
+                select new BulkOrderSummary
                 {
                     BulkOrder = a,
-                    BulkOrderItemViews = BulkOrderItemView.Where(x => x.BulkOrderItem.BulkOrderId == a.Id).ToList(),
+                    BulkOrderItemViews = BulkOrderItemSummary.Where(x => x.BulkOrderItem.BulkOrderId == a.Id).ToList(),
                     Store = b,
                     Company = c,
                     AuditLogs = AuditLog.Where(x =>
@@ -710,7 +685,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 批量订单项视图
     /// </summary>
-    public IQueryable<BulkOrderItemView> BulkOrderItemView
+    public IQueryable<BulkOrderItemSummary> BulkOrderItemSummary
     {
         get
         {
@@ -722,7 +697,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
                 from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new BulkOrderItemView
+                select new BulkOrderItemSummary
                 {
                     BulkOrderItem = a,
                     SalesSpu = b,
@@ -731,7 +706,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Spu = e,
                     Supplier = f,
                     Warehouse = g,
-                    BulkOrderItemSkuViews = BulkOrderItemSkuView
+                    BulkOrderItemSkuViews = BulkOrderItemSkuSummary
                         .Where(x => x.BulkOrderItemSku.BulkOrderItemId == a.Id)
                         .ToList(),
                     AttachmentIds = Attachment.Where(x =>
@@ -777,7 +752,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 批量订单项Sku视图
     /// </summary>
-    public IQueryable<BulkOrderItemSkuView> BulkOrderItemSkuView
+    public IQueryable<BulkOrderItemSkuSummary> BulkOrderItemSkuSummary
     {
         get
         {
@@ -785,7 +760,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from a in Set<BulkOrderItemRange>()
                 from b in BulkOrderItem.Where(x => x.Id == a.BulkOrderItemId).DefaultIfEmpty()
                 from d in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                select new BulkOrderItemSkuView
+                select new BulkOrderItemSkuSummary
                 {
                     BulkOrderItemSku = a,
                     SalesSpu = d,
@@ -827,13 +802,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 批量订单分配视图
-    public IQueryable<BulkOrderAssignView> BulkOrderAssignView
+    public IQueryable<BulkOrderAssignSummary> BulkOrderAssignSummary
     {
         get
         {
             var query =
                 from a in BulkOrderItem
-                select new BulkOrderAssignView
+                select new BulkOrderAssignSummary
                 {
                     BulkOrderId = a.BulkOrderId,
                     BulkOrderItemId = a.Id,
@@ -859,40 +834,40 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 批量订单项查询视图
     /// </summary>
-    public IQueryable<BulkOrderItemQueryView> BulkOrderItemQueryView
+    public IQueryable<BulkOrderItemExpandedSummary> BulkOrderItemExpandedSummary
     {
         get
         {
             var query =
                 from a in BulkOrderItem
-                from b in SalesSpuView.Where(x => x.SalesSpu.Id == a.SalesSpuId).DefaultIfEmpty()
+                from b in SalesSpuSummary.Where(x => x.SalesSpu.Id == a.SalesSpuId).DefaultIfEmpty()
                 from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
-                from e in SpuView.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
+                from e in SpuSummary.Where(x => x.Spu.Id == a.SpuId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 from g in BulkOrder.Where(x => x.Id == a.BulkOrderId).DefaultIfEmpty()
                 from h in Store.Where(x => x.Id == g.StoreId).DefaultIfEmpty()
                 from i in Company.Where(x => x.Id == g.CompanyId).DefaultIfEmpty()
-                from j in LeaveStockPlanView
+                from j in LeaveStockPlanSummary
                     .Where(x =>
                         x.LeaveStockPlan.RelationId == a.BulkOrderId && x.LeaveStockPlan.RelationItemId == a.Id
                     )
                     .DefaultIfEmpty()
-                from k in PurchasePlanView
+                from k in PurchasePlanSummary
                     .Where(x => x.PurchasePlan.RelationId == a.BulkOrderId && x.PurchasePlan.RelationItemId == a.Id)
                     .DefaultIfEmpty()
-                select new BulkOrderItemQueryView
+                select new BulkOrderItemExpandedSummary
                 {
                     BulkOrderItem = a,
-                    SalesSpuView = b,
+                    SalesSpuSummary = b,
                     CustomerSpu = c,
                     Brand = d,
-                    SpuView = e,
+                    SpuSummary = e,
                     Warehouse = f,
                     BulkOrder = g,
                     Store = h,
                     Company = i,
-                    BulkOrderItemSkuViews = BulkOrderItemSkuView
+                    BulkOrderItemSkuViews = BulkOrderItemSkuSummary
                         .Where(x => x.BulkOrderItemSku.BulkOrderItemId == a.Id)
                         .ToList(),
                     AttachmentIds = Attachment.Where(x =>
@@ -941,7 +916,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库计划视图
     /// </summary>
-    public IQueryable<LeaveStockPlanView> LeaveStockPlanView
+    public IQueryable<LeaveStockPlanSummary> LeaveStockPlanSummary
     {
         get
         {
@@ -950,13 +925,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new LeaveStockPlanView
+                select new LeaveStockPlanSummary
                 {
                     LeaveStockPlan = a,
                     Department = b,
                     Store = c,
                     Company = d,
-                    LeaveStockPlanItemViews = LeaveStockPlanItemView
+                    LeaveStockPlanItemViews = LeaveStockPlanItemSummary
                         .Where(x => x.LeaveStockPlanItem.LeaveStockPlanId == a.Id)
                         .ToList(),
                     SkuItems = string.Join(
@@ -980,7 +955,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 出库计划项视图
-    public IQueryable<LeaveStockPlanItemView> LeaveStockPlanItemView
+    public IQueryable<LeaveStockPlanItemSummary> LeaveStockPlanItemSummary
     {
         get
         {
@@ -989,15 +964,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
-                from e in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from e in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new LeaveStockPlanItemView
+                select new LeaveStockPlanItemSummary
                 {
                     LeaveStockPlanItem = a,
                     SalesSpu = b,
                     CustomerSpu = c,
                     Brand = d,
-                    SkuView = e,
+                    SkuSummary = e,
                     Warehouse = f,
                 };
             return query;
@@ -1009,7 +984,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库批次视图
     /// </summary>
-    public IQueryable<LeaveStockBatchView> LeaveStockBatchView
+    public IQueryable<LeaveStockBatchSummary> LeaveStockBatchSummary
     {
         get
         {
@@ -1018,26 +993,26 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new LeaveStockBatchView
+                select new LeaveStockBatchSummary
                 {
                     LeaveStockBatch = a,
                     Department = b,
                     Store = c,
                     Company = d,
-                    LeaveStockBatchItemViews = LeaveStockBatchItemView
+                    LeaveStockBatchItemViews = LeaveStockBatchItemSummary
                         .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
                         .ToList(),
-                    LeaveStockBatchWorkStepViews = LeaveStockBatchWorkStepView
+                    LeaveStockBatchWorkStepViews = LeaveStockBatchWorkStepSummary
                         .Where(x => x.LeaveStockBatchWorkStep.LeaveStockBatchId == a.Id)
                         .ToList(),
-                    LeaveStockBatchTrackingViews = LeaveStockBatchTrackingView
+                    LeaveStockBatchTrackingViews = LeaveStockBatchTrackingSummary
                         .Where(x => x.LeaveStockBatchTracking.LeaveStockBatchId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
                             x.EntityType == nameof(LeaveStockBatch) && x.EntityId == a.Id
                         )
                         .ToList(),
-                    LeaveStockBatchItemView = LeaveStockBatchItemView
+                    LeaveStockBatchItemSummary = LeaveStockBatchItemSummary
                         .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
                         .First(),
                     SkuItems = string.Join(
@@ -1064,7 +1039,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库批次项视图
     /// </summary>
-    public IQueryable<LeaveStockBatchItemView> LeaveStockBatchItemView
+    public IQueryable<LeaveStockBatchItemSummary> LeaveStockBatchItemSummary
     {
         get
         {
@@ -1073,15 +1048,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
-                from e in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from e in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new LeaveStockBatchItemView
+                select new LeaveStockBatchItemSummary
                 {
                     LeaveStockBatchItem = a,
                     SalesSpu = b,
                     CustomerSpu = c,
                     Brand = d,
-                    SkuView = e,
+                    SkuSummary = e,
                     Warehouse = f,
                 };
             return query;
@@ -1093,14 +1068,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库批次工序视图
     /// </summary>
-    public IQueryable<LeaveStockBatchWorkStepView> LeaveStockBatchWorkStepView
+    public IQueryable<LeaveStockBatchWorkStepSummary> LeaveStockBatchWorkStepSummary
     {
         get
         {
             var query =
                 from a in LeaveStockBatchWorkStep
                 from b in WorkStep.Where(x => x.Id == a.WorkStepId).DefaultIfEmpty()
-                select new LeaveStockBatchWorkStepView { LeaveStockBatchWorkStep = a, WorkStep = b };
+                select new LeaveStockBatchWorkStepSummary { LeaveStockBatchWorkStep = a, WorkStep = b };
             return query;
         }
     }
@@ -1110,7 +1085,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库批次开单视图
     /// </summary>
-    public IQueryable<LeaveStockBatchBillView> LeaveStockBatchBillView
+    public IQueryable<LeaveStockBatchBillSummary> LeaveStockBatchBillSummary
     {
         get
         {
@@ -1132,12 +1107,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in LeaveStockBatch.Where(x => x.Id == a.LeaveStockBatchId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == b.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
-                from e in DepartmentView.Where(x => x.Department.Id == b.DepartmentId).DefaultIfEmpty()
+                from e in DepartmentSummary.Where(x => x.Department.Id == b.DepartmentId).DefaultIfEmpty()
                 from f in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from g in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from h in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 where b.Status == LeaveStockBatchStatusEnum.Finished.ToString()
-                select new LeaveStockBatchBillView
+                select new LeaveStockBatchBillSummary
                 {
                     Key = a.LeaveStockBatchId.ToString() + "|" + a.SalesSpuId.ToString() + "|" + a.SpuId.ToString(),
                     LeaveStockBatchId = a.LeaveStockBatchId!.Value,
@@ -1148,7 +1123,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     LeaveStockBatch = b,
                     Store = c,
                     Company = d,
-                    DepartmentView = e,
+                    DepartmentSummary = e,
                     SalesSpu = f,
                     CustomerSpu = h,
                     Spu = g,
@@ -1161,7 +1136,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库批次项查询视图
     /// </summary>
-    public IQueryable<LeaveStockBatchItemQueryView> LeaveStockBatchItemQueryView
+    public IQueryable<LeaveStockBatchItemExpandedSummary> LeaveStockBatchItemExpandedSummary
     {
         get
         {
@@ -1188,13 +1163,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in LeaveStockBatch.Where(x => x.Id == a.LeaveStockBatchId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == b.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
-                from e in DepartmentView.Where(x => x.Department.Id == b.DepartmentId).DefaultIfEmpty()
+                from e in DepartmentSummary.Where(x => x.Department.Id == b.DepartmentId).DefaultIfEmpty()
                 from f in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from g in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 from h in Brand.Where(x => x.Id == g.BrandId).DefaultIfEmpty()
                 from i in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from j in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new LeaveStockBatchItemQueryView
+                select new LeaveStockBatchItemExpandedSummary
                 {
                     LeaveStockBatchId = a.LeaveStockBatchId!.Value,
                     SalesSpuId = a.SalesSpuId,
@@ -1207,7 +1182,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     LeaveStockBatch = b,
                     Store = c,
                     Company = d,
-                    DepartmentView = e,
+                    DepartmentSummary = e,
                     SalesSpu = f,
                     CustomerSpu = g,
                     Spu = i,
@@ -1222,7 +1197,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库批次跟踪
     /// </summary>
-    public IQueryable<LeaveStockBatchTrackingView> LeaveStockBatchTrackingView
+    public IQueryable<LeaveStockBatchTrackingSummary> LeaveStockBatchTrackingSummary
     {
         get
         {
@@ -1231,7 +1206,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
                 from d in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
                 from e in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
-                select new LeaveStockBatchTrackingView
+                select new LeaveStockBatchTrackingSummary
                 {
                     LeaveStockBatchTracking = a,
                     WorkStep = b,
@@ -1247,7 +1222,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 采购计划视图
     /// </summary>
-    public IQueryable<PurchasePlanView> PurchasePlanView
+    public IQueryable<PurchasePlanSummary> PurchasePlanSummary
     {
         get
         {
@@ -1256,13 +1231,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new PurchasePlanView
+                select new PurchasePlanSummary
                 {
                     PurchasePlan = a,
                     Department = b,
                     Store = c,
                     Company = d,
-                    PurchasePlanItemViews = PurchasePlanItemView
+                    PurchasePlanItemViews = PurchasePlanItemSummary
                         .Where(x => x.PurchasePlanItem.PurchasePlanId == a.Id)
                         .ToList(),
                     SkuItems = string.Join(
@@ -1288,7 +1263,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 采购计划项视图
     /// </summary>
-    public IQueryable<PurchasePlanItemView> PurchasePlanItemView
+    public IQueryable<PurchasePlanItemSummary> PurchasePlanItemSummary
     {
         get
         {
@@ -1297,15 +1272,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
-                from e in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from e in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new PurchasePlanItemView
+                select new PurchasePlanItemSummary
                 {
                     PurchasePlanItem = a,
                     SalesSpu = b,
                     CustomerSpu = c,
                     Brand = d,
-                    SkuView = e,
+                    SkuSummary = e,
                     Warehouse = f,
                 };
             return query;
@@ -1317,7 +1292,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 采购批次视图
     /// </summary>
-    public IQueryable<PurchaseBatchView> PurchaseBatchView
+    public IQueryable<PurchaseBatchSummary> PurchaseBatchSummary
     {
         get
         {
@@ -1330,20 +1305,20 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         a.RelationType == BusinessOrderTypeEnum.LeaveStockBatch.ToString() && x.Id == a.RelationId
                     )
                     .DefaultIfEmpty()
-                select new PurchaseBatchView
+                select new PurchaseBatchSummary
                 {
                     PurchaseBatch = a,
                     Department = b,
                     Store = c,
                     Company = d,
-                    PurchaseBatchItemViews = PurchaseBatchItemView
+                    PurchaseBatchItemViews = PurchaseBatchItemSummary
                         .Where(x => x.PurchaseBatchItem.PurchaseBatchId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
                             x.EntityType == nameof(PurchaseBatch) && x.EntityId == a.Id
                         )
                         .ToList(),
-                    PurchaseBatchItemView = PurchaseBatchItemView
+                    PurchaseBatchItemSummary = PurchaseBatchItemSummary
                         .Where(x => x.PurchaseBatchItem.PurchaseBatchId == a.Id)
                         .First(),
                     SkuItems = string.Join(
@@ -1375,7 +1350,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 采购批次项视图
     /// </summary>
-    public IQueryable<PurchaseBatchItemView> PurchaseBatchItemView
+    public IQueryable<PurchaseBatchItemSummary> PurchaseBatchItemSummary
     {
         get
         {
@@ -1384,15 +1359,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
                 from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
-                from e in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from e in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new PurchaseBatchItemView
+                select new PurchaseBatchItemSummary
                 {
                     PurchaseBatchItem = a,
                     SalesSpu = b,
                     CustomerSpu = c,
                     Brand = d,
-                    SkuView = e,
+                    SkuSummary = e,
                     Warehouse = f,
                     PendingLeaveStockQty = LeaveStockBatch.Where(x =>
                             x.Status == LeaveStockBatchStatusEnum.Pending.ToString()
@@ -1411,7 +1386,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 散镜订单视图
     /// </summary>
-    public IQueryable<RetailOrderView> RetailOrderView
+    public IQueryable<RetailOrderSummary> RetailOrderSummary
     {
         get
         {
@@ -1419,26 +1394,26 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from a in RetailOrder
                 join b in Store on a.StoreId equals b.Id
                 join c in Company on a.CompanyId equals c.Id
-                join r in RetailOrderItemView
+                join r in RetailOrderItemSummary
                     on new { RetailOrderId = (long?)a.Id, EyeType = EyeTypeEnum.R.ToString() } equals new
                     {
                         r.RetailOrderItem.RetailOrderId,
                         r.RetailOrderItem.EyeType,
                     }
-                join l in RetailOrderItemView
+                join l in RetailOrderItemSummary
                     on new { RetailOrderId = (long?)a.Id, EyeType = EyeTypeEnum.L.ToString() } equals new
                     {
                         l.RetailOrderItem.RetailOrderId,
                         l.RetailOrderItem.EyeType,
                     }
-                select new RetailOrderView
+                select new RetailOrderSummary
                 {
                     RetailOrder = a,
                     Store = b,
                     Company = c,
                     RetailOrderItemViewR = r,
                     RetailOrderItemViewL = l,
-                    RetailOrderTrackingViews = RetailOrderTrackingMainView
+                    RetailOrderTrackingViews = RetailOrderTrackingMainSummary
                         .Where(x => x.RetailOrderTracking.RetailOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
@@ -1455,25 +1430,25 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 散镜订单项视图
     /// </summary>
-    public IQueryable<RetailOrderItemView> RetailOrderItemView
+    public IQueryable<RetailOrderItemSummary> RetailOrderItemSummary
     {
         get
         {
             var query =
                 from RetailOrderItem in RetailOrderItem
                 join SalesSpu in SalesSpu on RetailOrderItem.SalesSpuId equals SalesSpu.Id
-                join SpuView in SpuView on RetailOrderItem.SpuId equals SpuView.Spu.Id
+                join SpuSummary in SpuSummary on RetailOrderItem.SpuId equals SpuSummary.Spu.Id
                 join Warehouse in Warehouse on RetailOrderItem.WarehouseId equals Warehouse.Id
                 from CustomerSpu in CustomerSpu.Where(x => x.Id == RetailOrderItem.CustomerSpuId)
                     .DefaultIfEmpty()
                 from Brand in Brand.Where(x => x.Id == CustomerSpu.BrandId).DefaultIfEmpty()
-                select new RetailOrderItemView
+                select new RetailOrderItemSummary
                 {
                     RetailOrderItem = RetailOrderItem,
                     SalesSpu = SalesSpu,
                     CustomerSpu = CustomerSpu,
                     Brand = Brand,
-                    SpuView = SpuView,
+                    SpuSummary = SpuSummary,
                     Warehouse = Warehouse,
                 };
             return query;
@@ -1485,20 +1460,20 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 散镜订单跟踪记录
     /// </summary>
-    public IQueryable<RetailOrderTrackingView> RetailOrderTrackingView
+    public IQueryable<RetailOrderTrackingSummary> RetailOrderTrackingSummary
     {
         get
         {
             return from a in RetailOrderTracking
-                join b in RetailOrderView on a.RetailOrderId equals b.RetailOrder.Id
+                join b in RetailOrderSummary on a.RetailOrderId equals b.RetailOrder.Id
                 from c in RetailOrderWorkStep.Where(x => x.Id == a.WorkStepId).DefaultIfEmpty()
                 from d in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
                 from e in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
                 from f in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
-                select new RetailOrderTrackingView
+                select new RetailOrderTrackingSummary
                 {
                     RetailOrderTracking = a,
-                    RetailOrderView = b,
+                    RetailOrderSummary = b,
                     RetailOrderWorkStep = c,
                     Employee = d,
                     OutDepartment = e,
@@ -1512,7 +1487,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 散镜订单跟踪记录
     /// </summary>
-    public IQueryable<RetailOrderTrackingMainView> RetailOrderTrackingMainView
+    public IQueryable<RetailOrderTrackingMainSummary> RetailOrderTrackingMainSummary
     {
         get
         {
@@ -1521,7 +1496,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
                 from e in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
                 from f in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
-                select new RetailOrderTrackingMainView
+                select new RetailOrderTrackingMainSummary
                 {
                     RetailOrderTracking = a,
                     RetailOrderWorkStep = c,
@@ -1537,7 +1512,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 外部散镜订单跟踪记录
     /// </summary>
-    public IQueryable<ExternalRetailOrderTrackingView> ExternalRetailOrderTrackingView
+    public IQueryable<ExternalRetailOrderTrackingSummary> ExternalRetailOrderTrackingSummary
     {
         get
         {
@@ -1546,7 +1521,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
                 from d in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
                 from e in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
-                select new ExternalRetailOrderTrackingView
+                select new ExternalRetailOrderTrackingSummary
                 {
                     ExternalRetailOrderTracking = a,
                     RetailOrderWorkStep = b,
@@ -1562,16 +1537,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库单视图
     /// </summary>
-    public IQueryable<LeaveStockOrderView> LeaveStockOrderView
+    public IQueryable<LeaveStockOrderSummary> LeaveStockOrderSummary
     {
         get
         {
             var query =
                 from a in LeaveStockOrder
-                select new LeaveStockOrderView
+                select new LeaveStockOrderSummary
                 {
                     LeaveStockOrder = a,
-                    LeaveStockOrderItemViews = LeaveStockOrderItemView
+                    LeaveStockOrderItemViews = LeaveStockOrderItemSummary
                         .Where(x => x.LeaveStockOrderItem.LeaveStockOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
@@ -1603,18 +1578,18 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出库单项视图
     /// </summary>
-    public IQueryable<LeaveStockOrderItemView> LeaveStockOrderItemView
+    public IQueryable<LeaveStockOrderItemSummary> LeaveStockOrderItemSummary
     {
         get
         {
             var query =
                 from a in LeaveStockOrderItem
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new LeaveStockOrderItemView
+                select new LeaveStockOrderItemSummary
                 {
                     LeaveStockOrderItem = a,
-                    SkuView = b,
+                    SkuSummary = b,
                     Warehouse = c,
                 };
             return query;
@@ -1626,16 +1601,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 入库单视图
     /// </summary>
-    public IQueryable<EnterStockOrderView> EnterStockOrderView
+    public IQueryable<EnterStockOrderSummary> EnterStockOrderSummary
     {
         get
         {
             var query =
                 from a in EnterStockOrder
-                select new EnterStockOrderView
+                select new EnterStockOrderSummary
                 {
                     EnterStockOrder = a,
-                    EnterStockOrderItemViews = EnterStockOrderItemView
+                    EnterStockOrderItemViews = EnterStockOrderItemSummary
                         .Where(x => x.EnterStockOrderItem.EnterStockOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
@@ -1666,18 +1641,18 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 入库单项视图
     /// </summary>
-    public IQueryable<EnterStockOrderItemView> EnterStockOrderItemView
+    public IQueryable<EnterStockOrderItemSummary> EnterStockOrderItemSummary
     {
         get
         {
             var query =
                 from a in EnterStockOrderItem
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new EnterStockOrderItemView()
+                select new EnterStockOrderItemSummary()
                 {
                     EnterStockOrderItem = a,
-                    SkuView = b,
+                    SkuSummary = b,
                     Warehouse = c,
                 };
             return query;
@@ -1689,16 +1664,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 盘点单视图
     /// </summary>
-    public IQueryable<InventoryOrderView> InventoryOrderView
+    public IQueryable<InventoryOrderSummary> InventoryOrderSummary
     {
         get
         {
             var query =
                 from a in InventoryOrder
-                select new InventoryOrderView
+                select new InventoryOrderSummary
                 {
                     InventoryOrder = a,
-                    InventoryOrderItemViews = InventoryOrderItemView
+                    InventoryOrderItemViews = InventoryOrderItemSummary
                         .Where(x => x.InventoryOrderItem.InventoryOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
@@ -1729,18 +1704,18 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 盘点单项视图
     /// </summary>
-    public IQueryable<InventoryOrderItemView> InventoryOrderItemView
+    public IQueryable<InventoryOrderItemSummary> InventoryOrderItemSummary
     {
         get
         {
             var query =
                 from a in InventoryOrderItem
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new InventoryOrderItemView()
+                select new InventoryOrderItemSummary()
                 {
                     InventoryOrderItem = a,
-                    SkuView = b,
+                    SkuSummary = b,
                     Warehouse = c,
                 };
             return query;
@@ -1752,7 +1727,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 采购单视图
     /// </summary>
-    public IQueryable<PurchaseOrderView> PurchaseOrderView
+    public IQueryable<PurchaseOrderSummary> PurchaseOrderSummary
     {
         get
         {
@@ -1761,13 +1736,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Position.Where(x => x.Id == a.PositionId).DefaultIfEmpty()
                 from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
                 from d in Supplier.Where(x => x.Id == a.SupplierId).DefaultIfEmpty()
-                select new PurchaseOrderView
+                select new PurchaseOrderSummary
                 {
                     PurchaseOrder = a,
                     Position = b,
                     Company = c,
                     Supplier = d,
-                    PurchaseOrderItemViews = PurchaseOrderItemView
+                    PurchaseOrderItemViews = PurchaseOrderItemSummary
                         .Where(x => x.PurchaseOrderItem.PurchaseOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog.Where(x =>
@@ -1810,18 +1785,18 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 采购单项视图
     /// </summary>
-    public IQueryable<PurchaseOrderItemView> PurchaseOrderItemView
+    public IQueryable<PurchaseOrderItemSummary> PurchaseOrderItemSummary
     {
         get
         {
             var query =
                 from a in PurchaseOrderItem
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new PurchaseOrderItemView
+                select new PurchaseOrderItemSummary
                 {
                     PurchaseOrderItem = a,
-                    SkuView = b,
+                    SkuSummary = b,
                     Warehouse = c,
                 };
             return query;
@@ -1833,7 +1808,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 申购单视图
     /// </summary>
-    public IQueryable<PurchaseRequisitionOrderView> PurchaseRequisitionOrderView
+    public IQueryable<PurchaseRequisitionOrderSummary> PurchaseRequisitionOrderSummary
     {
         get
         {
@@ -1846,13 +1821,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         && x.BusinessId == a.Id
                     )
                     .DefaultIfEmpty()
-                select new PurchaseRequisitionOrderView
+                select new PurchaseRequisitionOrderSummary
                 {
                     PurchaseRequisitionOrder = a,
                     Department = b,
                     Company = c,
                     Work = d,
-                    PurchaseRequisitionOrderItemViews = PurchaseRequisitionOrderItemView
+                    PurchaseRequisitionOrderItemViews = PurchaseRequisitionOrderItemSummary
                         .Where(x => x.PurchaseRequisitionOrderItem.PurchaseRequisitionOrderId == a.Id)
                         .ToList(),
                     CurrentSeq =
@@ -1897,17 +1872,17 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 申购单项视图
     /// </summary>
-    public IQueryable<PurchaseRequisitionOrderItemView> PurchaseRequisitionOrderItemView
+    public IQueryable<PurchaseRequisitionOrderItemSummary> PurchaseRequisitionOrderItemSummary
     {
         get
         {
             var query =
                 from a in PurchaseRequisitionOrderItem
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
-                select new PurchaseRequisitionOrderItemView
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                select new PurchaseRequisitionOrderItemSummary
                 {
                     PurchaseRequisitionOrderItem = a,
-                    SkuView = b,
+                    SkuSummary = b,
                     PendingLeaveStockQty = LeaveStockBatch.Where(x =>
                             x.Status == LeaveStockBatchStatusEnum.Pending.ToString()
                             && x.RelationType == BusinessOrderTypeEnum.PurchaseRequisitionOrder.ToString()
@@ -1947,7 +1922,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出仓单视图
     /// </summary>
-    public IQueryable<LeaveWarehouseOrderView> LeaveWarehouseOrderView
+    public IQueryable<LeaveWarehouseOrderSummary> LeaveWarehouseOrderSummary
     {
         get
         {
@@ -1956,14 +1931,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in Company.Where(x => x.Id == a.SendCompanyId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.DeliveryCompanyId).DefaultIfEmpty()
                 from e in Currency.Where(x => x.Id == b.CurrencyId).DefaultIfEmpty()
-                select new LeaveWarehouseOrderView
+                select new LeaveWarehouseOrderSummary
                 {
                     LeaveWarehouseOrder = a,
                     Company = b,
                     SendCompany = c,
                     DeliveryCompany = d,
                     Currency = e,
-                    LeaveWarehouseOrderItemViews = LeaveWarehouseOrderItemView
+                    LeaveWarehouseOrderItemViews = LeaveWarehouseOrderItemSummary
                         .Where(x => x.LeaveWarehouseOrderItem.LeaveWarehouseOrderId == a.Id)
                         .ToList(),
                     //CurrentSeq =
@@ -1985,7 +1960,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出仓单项视图
     /// </summary>
-    public IQueryable<LeaveWarehouseOrderItemView> LeaveWarehouseOrderItemView
+    public IQueryable<LeaveWarehouseOrderItemSummary> LeaveWarehouseOrderItemSummary
     {
         get
         {
@@ -1995,7 +1970,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from e in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
                 from f in Currency.Where(x => x.Id == e.CurrencyId).DefaultIfEmpty()
-                select new LeaveWarehouseOrderItemView
+                select new LeaveWarehouseOrderItemSummary
                 {
                     LeaveWarehouseOrderItem = a,
                     LeaveStockBatch = b,
@@ -2012,7 +1987,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出仓单项查询视图
     /// </summary>
-    public IQueryable<LeaveWarehouseOrderItemQueryView> LeaveWarehouseOrderItemQueryView
+    public IQueryable<LeaveWarehouseOrderItemExpandedSummary> LeaveWarehouseOrderItemExpandedSummary
     {
         get
         {
@@ -2025,7 +2000,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from g in Company.Where(x => x.Id == e.SendCompanyId).DefaultIfEmpty()
                 from h in Company.Where(x => x.Id == e.DeliveryCompanyId).DefaultIfEmpty()
                 from i in Currency.Where(x => x.Id == f.CurrencyId).DefaultIfEmpty()
-                select new LeaveWarehouseOrderItemQueryView
+                select new LeaveWarehouseOrderItemExpandedSummary
                 {
                     LeaveWarehouseOrderItem = a,
                     LeaveStockBatch = b,
@@ -2045,7 +2020,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 外部出库单视图
     /// </summary>
-    public IQueryable<ExternalLeaveStockOrderView> ExternalLeaveStockOrderView
+    public IQueryable<ExternalLeaveStockOrderSummary> ExternalLeaveStockOrderSummary
     {
         get
         {
@@ -2056,7 +2031,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
-                select new ExternalLeaveStockOrderView
+                select new ExternalLeaveStockOrderSummary
                 {
                     Id = a.Id,
                     Number = a.Number,
@@ -2128,7 +2103,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 外部出库单跟踪记录
     /// </summary>
-    public IQueryable<ExternalLeaveStockOrderTrackingView> ExternalLeaveStockOrderTrackingView
+    public IQueryable<ExternalLeaveStockOrderTrackingSummary> ExternalLeaveStockOrderTrackingSummary
     {
         get
         {
@@ -2137,7 +2112,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
                 from d in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
                 from e in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
-                select new ExternalLeaveStockOrderTrackingView
+                select new ExternalLeaveStockOrderTrackingSummary
                 {
                     ExternalLeaveStockOrderTracking = a,
                     WorkStep = b,
@@ -2153,101 +2128,25 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 出入库记录项视图
     /// </summary>
-    public IQueryable<StockActionLogView> StockActionLogView
+    public IQueryable<StockActionLogSummary> StockActionLogSummary
     {
         get
         {
-            var query1 =
-                from a in LeaveStockOrder.Where(x =>
-                    x.Status == LeaveStockOrderStatusEnum.Finished.ToString()
-                )
-                from b in a.LeaveStockOrderItems.DefaultIfEmpty()
-                from c in b
-                    .LeaveStockOrderRelations.Where(x =>
-                        x.RelationType == BusinessOrderTypeEnum.LeaveStockBatch.ToString()
-                    )
-                    .DefaultIfEmpty()
-                from d in LeaveStockBatch.Where(x => x.Id == c.RelationId).DefaultIfEmpty()
-                select new
-                {
-                    a.ProductType,
-                    StockActionOrderType = BusinessOrderTypeEnum.LeaveStockOrder.ToString(),
-                    StockActionOrderId = a.Id,
-                    StockActionOrderNumber = a.Number,
-                    d.RelationType,
-                    a.BusinessType,
-                    d.StoreId,
-                    CompanyId = (long?)d.CompanyId,
-                    b.SpuId,
-                    b.SkuId,
-                    b.WarehouseId,
-                    Qty = c != null ? c.Qty : b.Qty,
-                    a.Remark,
-                    a.FinisherId,
-                    a.Finisher,
-                    a.FinishedTime,
-                    DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SpecAttributes)), "$.Sph")) > 0
-                        ? DegreesTypeText.ZhengSan
-                        : DegreesTypeText.FuSan,
-                };
-            var query2 =
-                from a in EnterStockOrder.Where(x =>
-                    x.Status == EnterStockOrderStatusEnum.Finished.ToString()
-                )
-                from b in a.EnterStockOrderItems.DefaultIfEmpty()
-                select new
-                {
-                    a.ProductType,
-                    StockActionOrderType = BusinessOrderTypeEnum.EnterStockOrder.ToString(),
-                    StockActionOrderId = a.Id,
-                    StockActionOrderNumber = a.Number,
-                    RelationType = (string?)null,
-                    a.BusinessType,
-                    StoreId = (long?)null,
-                    CompanyId = (long?)null,
-                    b.SpuId,
-                    b.SkuId,
-                    b.WarehouseId,
-                    b.Qty,
-                    a.Remark,
-                    a.FinisherId,
-                    a.Finisher,
-                    a.FinishedTime,
-                    DegreesType = Convert.ToInt32(JsonFunctions.JsonValue(EF.Property<string>(b, nameof(b.SpecAttributes)), "$.Sph")) > 0
-                        ? DegreesTypeText.ZhengSan
-                        : DegreesTypeText.FuSan,
-                };
-
             var query =
-                from a in query1.Concat(query2)
-                from b in SkuView.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
+                from a in StockActionLogView
+                from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 from d in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from e in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new StockActionLogView
+                select new StockActionLogSummary
                 {
-                    ProductType = a.ProductType,
-                    StockActionOrderType = a.StockActionOrderType,
-                    StockActionOrderId = a.StockActionOrderId,
-                    StockActionOrderNumber = a.StockActionOrderNumber,
-                    RelationType = a.RelationType,
-                    BusinessType = a.BusinessType,
-                    StoreId = a.StoreId,
-                    CompanyId = a.CompanyId,
-                    SpuId = a.SpuId,
-                    SkuId = a.SkuId,
-                    WarehouseId = a.WarehouseId,
-                    Qty = a.Qty,
-                    Remark = a.Remark,
-                    FinishedBy = a.FinisherId,
-                    FinishedByName = a.Finisher,
-                    FinishedOn = a.FinishedTime,
-                    DegreesType = a.DegreesType,
-                    SkuView = b,
+                    StockActionLogView = a,
+                    SkuSummary = b,
                     Warehouse = c,
                     Store = d,
                     Company = e,
                 };
+
             return query;
         }
     }
@@ -2257,223 +2156,38 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 产品出入库记录项视图
     /// </summary>
-    public IQueryable<SpuStockActionLogView> SpuStockActionLogView
+    public IQueryable<SpuStockActionLogSummary> SpuStockActionLogSummary
     {
         get
         {
-            var query1 =
-                from a in LeaveStockOrder.Where(x =>
-                    x.Status == LeaveStockOrderStatusEnum.Finished.ToString() && x.Qty != 0
-                )
-                from b in a.LeaveStockOrderItems.Where(x => x.Qty != 0).DefaultIfEmpty()
-                from c in b
-                    .LeaveStockOrderRelations.Where(x =>
-                        x.RelationType == BusinessOrderTypeEnum.LeaveStockBatch.ToString()
-                    )
-                    .DefaultIfEmpty()
-                from d in LeaveStockBatch.Where(x => x.Id == c.RelationId).DefaultIfEmpty()
-                group new { b, c } by new
-                {
-                    a.ProductType,
-                    a.Id,
-                    a.Number,
-                    d.RelationType,
-                    a.BusinessType,
-                    d.StoreId,
-                    d.CompanyId,
-                    b.SpuId,
-                    b.WarehouseId,
-                    a.Remark,
-                    a.FinisherId,
-                    a.Finisher,
-                    a.FinishedTime,
-                } into g
-                select new
-                {
-                    g.Key.ProductType,
-                    StockActionOrderType = BusinessOrderTypeEnum.LeaveStockOrder.ToString(),
-                    StockActionOrderId = g.Key.Id,
-                    StockActionOrderNumber = g.Key.Number,
-                    g.Key.RelationType,
-                    g.Key.BusinessType,
-                    g.Key.StoreId,
-                    CompanyId = (long?)g.Key.CompanyId,
-                    g.Key.SpuId,
-                    g.Key.WarehouseId,
-                    Qty = g.Sum(sum => sum.c != null ? sum.c.Qty : sum.b.Qty),
-                    g.Key.Remark,
-                    g.Key.FinisherId,
-                    g.Key.Finisher,
-                    g.Key.FinishedTime,
-                };
-
-            var query2 =
-                from a in EnterStockOrder.Where(x =>
-                    x.Status == EnterStockOrderStatusEnum.Finished.ToString() && x.Qty != 0
-                )
-                from b in a.EnterStockOrderItems.Where(x => x.Qty != 0).DefaultIfEmpty()
-                group new { b } by new
-                {
-                    a.ProductType,
-                    a.Id,
-                    a.Number,
-                    a.BusinessType,
-                    b.SpuId,
-                    b.WarehouseId,
-                    a.Remark,
-                    a.FinisherId,
-                    a.Finisher,
-                    a.FinishedTime,
-                } into g
-                select new
-                {
-                    g.Key.ProductType,
-                    StockActionOrderType = BusinessOrderTypeEnum.EnterStockOrder.ToString(),
-                    StockActionOrderId = g.Key.Id,
-                    StockActionOrderNumber = g.Key.Number,
-                    RelationType = (string?)null,
-                    g.Key.BusinessType,
-                    StoreId = (long?)null,
-                    CompanyId = (long?)null,
-                    g.Key.SpuId,
-                    g.Key.WarehouseId,
-                    Qty = g.Sum(sum => sum.b.Qty),
-                    g.Key.Remark,
-                    g.Key.FinisherId,
-                    g.Key.Finisher,
-                    g.Key.FinishedTime,
-                };
-
-            //var query1 =
-            //    from a in LeaveStockOrder.Where(x =>
-            //        x.Status == LeaveStockOrderStatusEnum.Finished.ToString()
-            //        && x.BusinessType != LeaveStockBusinessTypeEnum.UnCheckLeaveStock.ToString()
-            //        && x.Qty != 0
-            //    )
-            //    from b in (
-            //        from LeaveStockOrderItem in a
-            //            .LeaveStockOrderItems.Where(x => x.Qty != 0)
-            //            .DefaultIfEmpty()
-            //        from LeaveStockOrderRelation in LeaveStockOrderRelation
-            //            .Where(x =>
-            //                x.RelationType == BusinessOrderTypeEnum.LeaveStockBatch.ToString()
-            //                && x.LeaveStockOrderId == LeaveStockOrderItem.LeaveStockOrderId
-            //                && x.LeaveStockOrderItemId == LeaveStockOrderItem.Id
-            //            )
-            //            .DefaultIfEmpty()
-            //        from LeaveStockBatch in LeaveStockBatch
-            //            .Where(x => x.Id == LeaveStockOrderRelation.RelationId)
-            //            .DefaultIfEmpty()
-            //        group new { LeaveStockOrderItem, LeaveStockOrderRelation } by new
-            //        {
-            //            LeaveStockBatch.StoreId,
-            //            LeaveStockBatch.CompanyId,
-            //            LeaveStockOrderItem.SpuId,
-            //            LeaveStockOrderItem.WarehouseId,
-            //        } into g
-            //        select new
-            //        {
-            //            g.Key.StoreId,
-            //            g.Key.CompanyId,
-            //            g.Key.SpuId,
-            //            g.Key.WarehouseId,
-            //            Qty = g.Sum(sum =>
-            //                sum.LeaveStockOrderRelation != null
-            //                    ? sum.LeaveStockOrderRelation.Qty
-            //                    : sum.LeaveStockOrderItem.Qty
-            //            ),
-            //        }
-            //    ).DefaultIfEmpty()
-            //    select new
-            //    {
-            //        a.ProductType,
-            //        StockActionOrderType = BusinessOrderTypeEnum.LeaveStockOrder.ToString(),
-            //        StockActionOrderId = a.Id,
-            //        StockActionOrderNumber = a.Number,
-            //        a.BusinessType,
-            //        b.StoreId,
-            //        CompanyId = (long?)b.CompanyId,
-            //        b.SpuId,
-            //        b.WarehouseId,
-            //        b.Qty,
-            //        a.Remark,
-            //        a.FinisherId,
-            //        a.Finisher,
-            //        a.FinishedTime,
-            //    };
-            //var query2 =
-            //    from a in EnterStockOrder.Where(x =>
-            //        x.Status == EnterStockOrderStatusEnum.Finished.ToString()
-            //        && x.BusinessType != EnterStockBusinessTypeEnum.UnCheckEnterStock.ToString()
-            //        && x.Qty != 0
-            //    )
-            //    from b in a
-            //        .EnterStockOrderItems.Where(x => x.Qty != 0)
-            //        .GroupBy(g => new { g.SpuId, g.WarehouseId })
-            //        .Select(s => new
-            //        {
-            //            s.Key.SpuId,
-            //            s.Key.WarehouseId,
-            //            Qty = s.Sum(sum => sum.Qty),
-            //        })
-            //        .DefaultIfEmpty()
-            //    select new
-            //    {
-            //        a.ProductType,
-            //        StockActionOrderType = BusinessOrderTypeEnum.EnterStockOrder.ToString(),
-            //        StockActionOrderId = a.Id,
-            //        StockActionOrderNumber = a.Number,
-            //        a.BusinessType,
-            //        StoreId = (long?)null,
-            //        CompanyId = (long?)null,
-            //        b.SpuId,
-            //        b.WarehouseId,
-            //        b.Qty,
-            //        a.Remark,
-            //        a.FinisherId,
-            //        a.Finisher,
-            //        a.FinishedTime,
-            //    };
             var query =
-                from a in query1.Concat(query2)
+                from a in SpuStockActionLogView
                 from b in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from c in Supplier.Where(x => x.Id == b.SupplierId).DefaultIfEmpty()
                 from d in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 from e in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from f in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new SpuStockActionLogView
+                select new SpuStockActionLogSummary
                 {
-                    ProductType = a.ProductType,
-                    StockActionOrderType = a.StockActionOrderType,
-                    StockActionOrderId = a.StockActionOrderId,
-                    StockActionOrderNumber = a.StockActionOrderNumber,
-                    RelationType = a.RelationType,
-                    BusinessType = a.BusinessType,
-                    StoreId = a.StoreId,
-                    CompanyId = a.CompanyId,
-                    SpuId = a.SpuId,
-                    WarehouseId = a.WarehouseId,
-                    Qty = a.Qty,
-                    Remark = a.Remark,
-                    FinishedBy = a.FinisherId,
-                    FinishedByName = a.Finisher,
-                    FinishedOn = a.FinishedTime,
+                    SpuStockActionLogView = a,
                     Store = e,
                     Company = f,
                     Spu = b,
                     Supplier = c,
                     Warehouse = d,
                 };
+
             return query;
         }
     }
+
     #endregion
 
     #region 三联发票视图
     /// <summary>
     /// 三联发票视图
     /// </summary>
-    public IQueryable<TripleInvoiceView> TripleInvoiceView
+    public IQueryable<TripleInvoiceSummary> TripleInvoiceSummary
     {
         get
         {
@@ -2493,7 +2207,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from m in Spu.Where(x => x.Id == a.SpuIdL).DefaultIfEmpty()
                 from n in Supplier.Where(x => x.Id == m.SupplierId).DefaultIfEmpty()
                 from o in Warehouse.Where(x => x.Id == a.WarehouseIdL).DefaultIfEmpty()
-                select new TripleInvoiceView
+                select new TripleInvoiceSummary
                 {
                     TripleInvoice = a,
                     Store = b,
@@ -2520,13 +2234,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 装箱单视图
     /// </summary>
-    public IQueryable<PackingSlipView> PackingSlipView
+    public IQueryable<PackingSlipSummary> PackingSlipSummary
     {
         get
         {
             return from a in PackingSlip
                 from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                select new PackingSlipView { PackingSlip = a, Store = b };
+                select new PackingSlipSummary { PackingSlip = a, Store = b };
         }
     }
     #endregion
@@ -2535,18 +2249,18 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 订单事件视图
     /// </summary>
-    public IQueryable<OrderEventView> OrderEventView
+    public IQueryable<OrderEventSummary> OrderEventSummary
     {
         get
         {
             var query =
                 from a in OrderEvent
-                select new OrderEventView
+                select new OrderEventSummary
                 {
                     OrderEvent = a,
-                    Departments = DepartmentView.Where(x => a.OrderEventDepartments.Select(s => s.DepartmentId).Contains(x.Department.Id))
+                    Departments = DepartmentSummary.Where(x => a.OrderEventDepartments.Select(s => s.DepartmentId).Contains(x.Department.Id))
                         .ToList(),
-                    OrderEventItemViews = OrderEventItemView
+                    OrderEventItemViews = OrderEventItemSummary
                         .Where(x => x.OrderEventItem.OrderEventId == a.Id)
                         .ToList(),
                 };
@@ -2559,16 +2273,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 订单事件项视图
     /// </summary>
-    public IQueryable<OrderEventItemView> OrderEventItemView
+    public IQueryable<OrderEventItemSummary> OrderEventItemSummary
     {
         get
         {
             var query =
                 from a in OrderEventItem
-                select new OrderEventItemView
+                select new OrderEventItemSummary
                 {
                     OrderEventItem = a,
-                    Companies = CompanyView.Where(x => a.OrderEventItemCompanys.Select(s => s.CompanyId).Contains(x.Company.Id))
+                    Companies = CompanySummary.Where(x => a.OrderEventItemCompanys.Select(s => s.CompanyId).Contains(x.Company.Id))
                         .ToList(),
                 };
             return query;
@@ -2580,14 +2294,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 命令日志视图
     /// </summary>
-    public IQueryable<CommandLogView> CommandLogView
+    public IQueryable<CommandLogSummary> CommandLogSummary
     {
         get
         {
             var query =
                 from a in CommandLog
                 from b in OperationLog.Where(x => x.TraceId == a.TraceId).DefaultIfEmpty()
-                select new CommandLogView { CommandLog = a, OperationLog = b };
+                select new CommandLogSummary { CommandLog = a, OperationLog = b };
             return query;
         }
     }
@@ -2597,12 +2311,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 错误事件视图
     /// </summary>
-    public IQueryable<ErrorEventView> ErrorEventView
+    public IQueryable<ErrorEventSummary> ErrorEventSummary
     {
         get
         {
             return from a in Set<ErrorEvent>()
-                select new ErrorEventView
+                select new ErrorEventSummary
                 {
                     ErrorEvent = a,
                     Departments = Department.Where(x => a.ErrorEvent_Departments.Select(s => s.DepartmentId).Contains(x.Id))
@@ -2616,13 +2330,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 快递单项视图
     /// </summary>
-    public IQueryable<ExpressOrderItemView> ExpressOrderItemView
+    public IQueryable<ExpressOrderItemSummary> ExpressOrderItemSummary
     {
         get
         {
             return from a in ExpressOrder
                 from b in a.ExpressOrderItems.DefaultIfEmpty()
-                select new ExpressOrderItemView { ExpressOrderItem = b, ExpressOrder = a };
+                select new ExpressOrderItemSummary { ExpressOrderItem = b, ExpressOrder = a };
         }
     }
     #endregion
@@ -2631,12 +2345,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     /// <summary>
     /// 通知事件视图
     /// </summary>
-    public IQueryable<NotificationEventView> NotificationEventView
+    public IQueryable<NotificationEventSummary> NotificationEventSummary
     {
         get
         {
             return from a in Set<NotificationEvent>()
-                select new NotificationEventView
+                select new NotificationEventSummary
                 {
                     NotificationEvent = a,
                     Departments = Department.Where(x =>

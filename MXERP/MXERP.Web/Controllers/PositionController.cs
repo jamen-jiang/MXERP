@@ -54,8 +54,8 @@ public sealed class PositionController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询仓位分页列表")]
     [Permission("System_Position_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<PositionDto>> Query([FromQuery] GetPagePositionsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,8 +68,8 @@ public sealed class PositionController : ApiControllerBase
     /// <returns>仓位</returns>
     [EndpointSummary("按Id查询仓位详情")]
     [Permission("System_Position_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PositionDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPositionByIdQuery(id));
@@ -83,8 +83,8 @@ public sealed class PositionController : ApiControllerBase
     [EndpointSummary("仓位添加")]
     [Permission("System_Position_Add")]
     [CacheEvict(CacheConst.Positions)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddPositionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,8 +98,8 @@ public sealed class PositionController : ApiControllerBase
     [EndpointSummary("仓位修改")]
     [Permission("System_Position_Modify")]
     [CacheEvict(CacheConst.Positions)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyPositionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -113,8 +113,8 @@ public sealed class PositionController : ApiControllerBase
     [EndpointSummary("仓位删除")]
     [Permission("System_Position_Remove")]
     [CacheEvict(CacheConst.Positions)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

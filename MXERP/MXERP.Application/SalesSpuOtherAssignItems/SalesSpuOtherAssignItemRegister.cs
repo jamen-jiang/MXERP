@@ -13,7 +13,7 @@ public sealed class SalesSpuOtherAssignItemRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SalesSpuOtherAssignItemView, SalesSpuOtherAssignItemDto>()
+        config.ForType<SalesSpuOtherAssignItemSummary, SalesSpuOtherAssignItemDto>()
             .Map(dest => dest.Id, src => src.SalesSpuOtherAssignItem.Id)
             .Map(dest => dest.CompanyId, src => src.Company == null ? 0L : src.Company.Id)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)

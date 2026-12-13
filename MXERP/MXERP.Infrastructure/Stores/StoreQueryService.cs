@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.Stores;
 
 /// <summary>
 /// 门店查询服务实现: 对应 Java 侧 StoreQueryServiceImpl + StoreQueryMapper.xml
-/// <para>门店与公司从 <see cref="StoreView"/> 直接投影; 联系人从 <see cref="StoreContactView"/> 批量回填, 避免 N+1。</para>
+/// <para>门店与公司从 <see cref="StoreSummary"/> 直接投影; 联系人从 <see cref="StoreContactSummary"/> 批量回填, 避免 N+1。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
 [ScopedService]
@@ -31,7 +31,7 @@ public class StoreQueryService : IStoreQueryService
     /// <inheritdoc />
     public async Task<StoreDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        StoreDto? dto = await _context.StoreView
+        StoreDto? dto = await _context.StoreSummary
             .Where(x => x.Store.Id == id)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -55,7 +55,7 @@ public class StoreQueryService : IStoreQueryService
 
         string trimmedCode = code.Trim();
 
-        StoreDto? dto = await _context.StoreView
+        StoreDto? dto = await _context.StoreSummary
             .Where(x => x.Store.Code == trimmedCode)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -79,7 +79,7 @@ public class StoreQueryService : IStoreQueryService
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
 
-        IQueryable<StoreView> queryable = _context.StoreView;
+        IQueryable<StoreSummary> queryable = _context.StoreSummary;
 
         // Java: AND (s.Code LIKE '%'+code+'%' OR s.Id IN (ids) OR s.Code IN (codes))
         if (!query.Code.IsNullOrWhiteSpace())
@@ -104,7 +104,7 @@ public class StoreQueryService : IStoreQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<StoreDto>> GetPageAsync(GetPageStoresQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<StoreView> queryable = _context.StoreView;
+        IQueryable<StoreSummary> queryable = _context.StoreSummary;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
@@ -163,7 +163,7 @@ public class StoreQueryService : IStoreQueryService
             return [];
         }
 
-        return await _context.StoreContactView
+        return await _context.StoreContactSummary
             .Where(x => x.StoreContact.StoreId.HasValue && storeIds.Contains(x.StoreContact.StoreId!.Value))
             .OrderBy(x => x.StoreContact.Id)
             .ProjectToType<StoreContactDto>()

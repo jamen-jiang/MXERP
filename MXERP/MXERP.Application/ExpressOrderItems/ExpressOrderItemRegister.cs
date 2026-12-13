@@ -6,7 +6,7 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.ExpressOrderItems;
 
 /// <summary>
-/// 快递单项查询映射: 把 <see cref="ExpressOrderItemView"/> 摊平成 <see cref="ExpressOrderItemDto"/>
+/// 快递单项查询映射: 把 <see cref="ExpressOrderItemSummary"/> 摊平成 <see cref="ExpressOrderItemDto"/>
 /// <para>DTO 的审计字段取的是<b>快递单</b>的审计字段(与 Java 侧 ExpressOrderItemViewQueryMapper.xml 一致),
 /// 快递单项缺失时用 0 / 空串 / default 兜底。</para>
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class ExpressOrderItemRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<ExpressOrderItemView, ExpressOrderItemDto>()
+        config.ForType<ExpressOrderItemSummary, ExpressOrderItemDto>()
             .Map(dest => dest.Id, src => src.ExpressOrderItem == null ? 0 : src.ExpressOrderItem.Id)
             .Map(dest => dest.ExpressOrderId, src => src.ExpressOrderItem == null ? null : src.ExpressOrderItem.ExpressOrderId)
             .Map(dest => dest.Number, src => src.ExpressOrder.Number)

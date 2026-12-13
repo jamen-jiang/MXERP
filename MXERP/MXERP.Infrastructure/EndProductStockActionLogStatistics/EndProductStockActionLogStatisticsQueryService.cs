@@ -1,87 +1,34 @@
-using System.Data;
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.EndProductStockActionLogStatistics.Queries;
-using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Common.ValueObjects;
-using MXERP.Domain.Dictionaries;
-using MXERP.Domain.EndProductCodeConfigs;
-using MXERP.Domain.Spus;
-using MXERP.Domain.StockActionLogs;
-using MXERP.Domain.Stocks;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
 
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using Snow.EntityFrameworkCore;
 
 namespace MXERP.Infrastructure.EndProductStockActionLogStatistics;
 
 /// <summary>
-/// 成品出入库记录统计查询服务
+/// 成品出入库记录统计查询服务。
 /// </summary>
-/// <remarks>
-/// <para>对应 Java 侧 EndProductStockActionLogStatisticsQueryServiceImpl。</para>
-/// <para>Java 侧的 EndProductUnion 用 JSON_VALUE(SpecAttributes,'$.SPH') 判定度数类型; EF 没有对应的 SQL 翻译,
-/// 所以这里把 Stock 行取到内存后再算 DegreesType, 再按 (SpuId, DegreesType) 去重。</para>
-/// <para>出入库明细统一走 StockActionLogView(keyless 视图实体), 净变化口径与 Java 一致: 入库为负、出库为正。</para>
-/// </remarks>
 [ScopedService]
 public sealed class EndProductStockActionLogStatisticsQueryService : IEndProductStockActionLogStatisticsQueryService
 {
-    /// <summary>
-    /// 产品类型: 成品
-    /// </summary>
-    private const string EndProductType = "EndProduct";
-
-    /// <summary>
-    /// 入库单类型
-    /// </summary>
     private const string TypeEnter = "EnterStockOrder";
-
-    /// <summary>
-    /// 出库单类型
-    /// </summary>
     private const string TypeLeave = "LeaveStockOrder";
-
-    /// <summary>
-    /// 钻取类型: 库存
-    /// </summary>
-    private const string StatTypeStock = "Stock";
-
-    /// <summary>
-    /// 入库业务类型字典分类
-    /// </summary>
     private const string DictEnterBusinessType = "EnterStockBusinessType";
-
-    /// <summary>
-    /// 出库业务类型字典分类
-    /// </summary>
     private const string DictLeaveBusinessType = "LeaveStockBusinessType";
 
-    /// <summary>
-    /// 导出固定列
-    /// </summary>
-    private static readonly string[] FixedExportHeaders = ["供应商代码", "镜种代码", "镜种名称", "库存"];
-
-    private readonly MXERPReadOnlyDbContext _context;
+    private readonly EndProductStockActionLogStatisticsDetailService _detailService;
+    private readonly EndProductStockActionLogStatisticsExporter _exporter;
 
     /// <summary>
-    /// 当前只读数据库上下文。
+    /// 构造器。
     /// </summary>
-    private MXERPReadOnlyDbContext DbContext => _context;
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
-    /// <param name="dbContext">只读数据库上下文</param>
     public EndProductStockActionLogStatisticsQueryService(MXERPReadOnlyDbContext dbContext)
     {
-        _context = dbContext;
+        _detailService = new EndProductStockActionLogStatisticsDetailService(dbContext);
+        _exporter = new EndProductStockActionLogStatisticsExporter(dbContext, _detailService);
     }
 
     /// <inheritdoc />
@@ -90,7 +37,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         CancellationToken cancellationToken = default)
     {
         // 1. 成品主数据: 按 (SpuId, 度数类型) 去重, 排序对齐 Java 的 ORDER BY l.SpuCode, l.DegreesType
-        List<EndProductRow> rows = await LoadEndProductRowsAsync(query.SpuId, cancellationToken);
+        List<EndProductRow> rows = await _detailService.LoadEndProductRowsAsync(query.SpuId, cancellationToken);
         rows = [.. rows.OrderBy(x => x.SpuCode, StringComparer.Ordinal).ThenBy(x => x.DegreesType, StringComparer.Ordinal)];
 
         int totalCount = rows.Count;
@@ -113,45 +60,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         ExportFixedEndProductStockActionLogStatisticsQuery query,
         CancellationToken cancellationToken = default)
     {
-        List<EndProductStockActionLogStatisticsExportSheet> sheets = [];
-
-        // 1. 成品主数据(带 Category, 只取配置里存在的组合)
-        List<EndProductRow> rows = await LoadExportRowsAsync(query.SpuId, query.SpuCodes, cancellationToken);
-        if (rows.Count == 0)
-        {
-            return sheets;
-        }
-
-        // 2. 公共数据只查一次(与分类无关)
-        ExportSharedData shared = await LoadSharedDataAsync(query, cancellationToken);
-
-        // 3. 按分类分组后分别组装行
-        Dictionary<string, List<EndProductRow>> rowsByCategory = [];
-        foreach (EndProductRow row in rows)
-        {
-            string category = row.Category ?? string.Empty;
-            if (!rowsByCategory.TryGetValue(category, out List<EndProductRow>? categoryRows))
-            {
-                categoryRows = [];
-                rowsByCategory[category] = categoryRows;
-            }
-
-            categoryRows.Add(row);
-        }
-
-        foreach (EndProductCodeCategoryEnum category in Enum.GetValues<EndProductCodeCategoryEnum>())
-        {
-            string categoryCode = category.GetEnumDescription();
-            List<EndProductRow> categoryRows = rowsByCategory.TryGetValue(categoryCode, out List<EndProductRow>? found) ? found : [];
-
-            sheets.Add(new EndProductStockActionLogStatisticsExportSheet
-            {
-                Name = categoryCode,
-                Table = BuildDataTable(categoryRows, shared),
-            });
-        }
-
-        return sheets;
+        return await _exporter.GetExportSheetsAsync(query, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -159,189 +68,7 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         GetEndProductStockActionLogStatisticsSkuInfosQuery query,
         CancellationToken cancellationToken = default)
     {
-        // 分支: 库存 = 当前库存 + 某时间点之后的净变化
-        if (string.Equals(query.Type, StatTypeStock, StringComparison.Ordinal))
-        {
-            return await GetStockSkuInfosAsync(query.SpuId, query.DegreesType, query.FinishedTimeEnd, cancellationToken);
-        }
-
-        // 分支: 按业务类型查明细
-        return await GetSkuInfosByBusinessTypeAsync(query, cancellationToken);
-    }
-
-    /// <summary>
-    /// 加载成品主数据(按 (SpuId, 度数类型) 去重), 对应 Java 的 EndProductUnion 片段
-    /// </summary>
-    private async Task<List<EndProductRow>> LoadEndProductRowsAsync(long? spuId, CancellationToken cancellationToken)
-    {
-        IQueryable<Stock> stockQueryable = DbContext.Set<Stock>();
-        IQueryable<Stock> filtered = stockQueryable.Where(x => x.ProductType == EndProductType);
-        filtered = filtered.WhereIf(spuId is not null, x => x.SpuId == spuId.GetValueOrDefault());
-
-        List<StockKey> stockKeys = await filtered
-            .Select(x => new StockKey(x.SpuId, x.SpecAttributes, x.Qty))
-            .ToListAsync(cancellationToken);
-
-        if (stockKeys.Count == 0)
-        {
-            return [];
-        }
-
-        List<long> spuIds = [.. stockKeys.Select(x => x.SpuId).Distinct()];
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
-        List<Spu> spus = await spuQueryable.Where(x => spuIds.Contains(x.Id)).ToListAsync(cancellationToken);
-        Dictionary<long, Spu> spuById = spus.ToDictionary(x => x.Id);
-
-        List<long> supplierIds = [.. spus.Select(x => x.SupplierId).Distinct()];
-        Dictionary<long, Supplier> supplierById = [];
-        if (supplierIds.Count > 0)
-        {
-            IQueryable<Supplier> supplierQueryable = DbContext.Set<Supplier>();
-            List<Supplier> suppliers = await supplierQueryable.Where(x => supplierIds.Contains(x.Id)).ToListAsync(cancellationToken);
-            supplierById = suppliers.ToDictionary(x => x.Id);
-        }
-
-        HashSet<string> seen = [];
-        List<EndProductRow> rows = [];
-        foreach (StockKey stockKey in stockKeys)
-        {
-            string degreesType = ResolveDegreesType(stockKey.SpecAttributes);
-            if (!seen.Add(stockKey.SpuId + "_" + degreesType))
-            {
-                continue;
-            }
-
-            // Java 是 INNER JOIN Spu, 找不到产品直接丢弃
-            if (!spuById.TryGetValue(stockKey.SpuId, out Spu? spu))
-            {
-                continue;
-            }
-
-            supplierById.TryGetValue(spu.SupplierId, out Supplier? supplier);
-            rows.Add(new EndProductRow(
-                stockKey.SpuId,
-                spu.SupplierId,
-                supplier?.Code,
-                spu.Code,
-                spu.Name,
-                spu.Description,
-                degreesType,
-                null));
-        }
-
-        return rows;
-    }
-
-    /// <summary>
-    /// 加载导出用成品主数据: 内连成品代码配置(带出 Category), 按配置的 Sort / Id 排序
-    /// </summary>
-    private async Task<List<EndProductRow>> LoadExportRowsAsync(long? spuId, IReadOnlyList<string> spuCodes, CancellationToken cancellationToken)
-    {
-        List<EndProductRow> rows = await LoadEndProductRowsAsync(spuId, cancellationToken);
-        if (rows.Count == 0)
-        {
-            return rows;
-        }
-
-        IQueryable<EndProductCodeConfig> configQueryable = DbContext.Set<EndProductCodeConfig>();
-        List<EndProductCodeConfig> configs = await configQueryable
-            .OrderBy(x => x.Sort)
-            .ThenBy(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        Dictionary<string, EndProductRow> rowByKey = [];
-        foreach (EndProductRow row in rows)
-        {
-            rowByKey[row.SpuId + "_" + row.DegreesType] = row;
-        }
-
-        HashSet<string>? codeSet = spuCodes is { Count: > 0 } ? [.. spuCodes] : null;
-        List<EndProductRow> result = [];
-        foreach (EndProductCodeConfig config in configs)
-        {
-            string key = config.SpuId + "_" + config.DegreesType;
-            if (codeSet is not null && !codeSet.Contains(key))
-            {
-                continue;
-            }
-
-            if (!rowByKey.TryGetValue(key, out EndProductRow? row))
-            {
-                continue;
-            }
-
-            result.Add(row with { Category = config.Category });
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 导出公共数据(与分类无关, 一次查询后复用)
-    /// </summary>
-    private sealed record ExportSharedData(
-        Dictionary<string, double> CurrentStockMap,
-        Dictionary<string, double> ChangeMap,
-        List<GroupRow> Logs,
-        List<DictItem> EnterItems,
-        List<DictItem> LeaveItems);
-
-    /// <summary>
-    /// 成品主数据行
-    /// </summary>
-    private sealed record EndProductRow(
-        long SpuId,
-        long? SupplierId,
-        string? SupplierCode,
-        string SpuCode,
-        string SpuName,
-        string? Description,
-        string DegreesType,
-        string? Category);
-
-    /// <summary>
-    /// 库存聚合键(用于在内存里算度数类型)
-    /// </summary>
-    private sealed record StockKey(long SpuId, SpecAttributeVO? SpecAttributes, double Qty, long? SkuId = null, long? WarehouseId = null);
-
-    /// <summary>
-    /// 分组汇总行
-    /// </summary>
-    private sealed record GroupRow(
-        string? SpuCode,
-        string? StockActionOrderType,
-        string? BusinessType,
-        string? DegreesType,
-        double Qty);
-
-    /// <summary>
-    /// SKU 聚合行
-    /// </summary>
-    private sealed record SkuAggregateRow(
-        long SpuId,
-        long SkuId,
-        long WarehouseId,
-        SpecAttributeVO? SpecAttributes,
-        double Qty);
-
-    /// <summary>
-    /// 字典项
-    /// </summary>
-    private sealed record DictItem(string Value, string Label);
-
-    /// <summary>
-    /// 加载导出公共数据(当前库存 / 净变化 / 明细分组 / 字典项)
-    /// </summary>
-    private async Task<ExportSharedData> LoadSharedDataAsync(
-        EndProductStockActionLogStatisticsRequest query,
-        CancellationToken cancellationToken)
-    {
-        return new ExportSharedData(
-            await GetCurrentStockMapAsync(query.SpuId, cancellationToken),
-            await GetChangeMapAsync(query.SpuId, query.FinishedTimeEnd, cancellationToken),
-            await GetGroupListAsync(query, cancellationToken),
-            await LoadDictItemsAsync(DictEnterBusinessType, cancellationToken),
-            await LoadDictItemsAsync(DictLeaveBusinessType, cancellationToken));
+        return await _detailService.GetSkuInfosAsync(query, cancellationToken);
     }
 
     /// <summary>
@@ -352,11 +79,11 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         List<EndProductRow> rows,
         CancellationToken cancellationToken)
     {
-        Dictionary<string, double> currentStockMap = await GetCurrentStockMapAsync(query.SpuId, cancellationToken);
-        Dictionary<string, double> changeMap = await GetChangeMapAsync(query.SpuId, query.FinishedTimeEnd, cancellationToken);
-        List<GroupRow> logs = await GetGroupListAsync(query, cancellationToken);
-        List<DictItem> enterItems = await LoadDictItemsAsync(DictEnterBusinessType, cancellationToken);
-        List<DictItem> leaveItems = await LoadDictItemsAsync(DictLeaveBusinessType, cancellationToken);
+        Dictionary<string, double> currentStockMap = await _detailService.GetCurrentStockMapAsync(query.SpuId, cancellationToken);
+        Dictionary<string, double> changeMap = await _detailService.GetChangeMapAsync(query.SpuId, query.FinishedTimeEnd, cancellationToken);
+        List<GroupRow> logs = await _detailService.GetGroupListAsync(query, cancellationToken);
+        List<DictItem> enterItems = await _detailService.LoadDictItemsAsync(DictEnterBusinessType, cancellationToken);
+        List<DictItem> leaveItems = await _detailService.LoadDictItemsAsync(DictLeaveBusinessType, cancellationToken);
 
         var records = new List<EndProductStockActionLogStatisticsDto>(rows.Count);
         foreach (EndProductRow row in rows)
@@ -366,12 +93,12 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
                 SpuId = row.SpuId,
                 SupplierCode = row.SupplierCode,
                 DegreesType = row.DegreesType,
-                SpuCode = row.SpuCode + ResolveSuffix(row.DegreesType),
-                SpuName = row.SpuName + ResolveSuffix(row.DegreesType),
+                SpuCode = row.SpuCode + EndProductStockActionLogStatisticsDetailService.ResolveSuffix(row.DegreesType),
+                SpuName = row.SpuName + EndProductStockActionLogStatisticsDetailService.ResolveSuffix(row.DegreesType),
             };
 
             // 库存 = 当前库存 + 结束时间之后的净变化
-            string key = SpuKey(row.SpuId, row.DegreesType);
+            string key = EndProductStockActionLogStatisticsDetailService.SpuKey(row.SpuId, row.DegreesType);
             double currentStock = currentStockMap.TryGetValue(key, out double stock) ? stock : 0d;
             double change = changeMap.TryGetValue(key, out double delta) ? delta : 0d;
             dto.Stock = currentStock + change;
@@ -407,567 +134,32 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
         return records;
     }
 
-    /// <summary>
-    /// 组装为导出用的行数据(固定列用中文列名, 动态列直接用字典 label)
-    /// </summary>
-    /// <summary>
-    /// 组装为导出用的数据表(固定列用中文列名, 动态列直接用字典 label)
-    /// </summary>
-    private static DataTable BuildDataTable(List<EndProductRow> rows, ExportSharedData shared)
-    {
-        var table = new DataTable();
-        foreach (string header in BuildExportHeaders(shared))
-        {
-            table.Columns.Add(header, typeof(object));
-        }
-
-        // 1. 明细按 spuCode:degreesType 建索引, 避免逐行扫描整个明细列表
-        Dictionary<string, List<GroupRow>> logsBySpu = [];
-        foreach (GroupRow log in shared.Logs)
-        {
-            string logKey = (log.SpuCode ?? string.Empty) + ":" + (log.DegreesType ?? string.Empty);
-            if (!logsBySpu.TryGetValue(logKey, out List<GroupRow>? logRows))
-            {
-                logRows = [];
-                logsBySpu[logKey] = logRows;
-            }
-
-            logRows.Add(log);
-        }
-
-        // 2. 逐行组装
-        foreach (EndProductRow row in rows)
-        {
-            DataRow dataRow = table.NewRow();
-            dataRow["供应商代码"] = row.SupplierCode ?? string.Empty;
-
-            // 成品代码/名称加 +/- 后缀
-            string suffix = ResolveSuffix(row.DegreesType);
-            dataRow["镜种代码"] = (row.SpuCode ?? string.Empty) + suffix;
-            dataRow["镜种名称"] = (row.SpuName ?? string.Empty) + suffix;
-
-            // 库存 = 当前库存 + 结束时间之后的净变化(导出取整)
-            string key = SpuKey(row.SpuId, row.DegreesType);
-            double currentStock = shared.CurrentStockMap.TryGetValue(key, out double stock) ? stock : 0d;
-            double change = shared.ChangeMap.TryGetValue(key, out double delta) ? delta : 0d;
-            dataRow["库存"] = (int)(currentStock + change);
-
-            // 该行明细按 类型:业务类型 汇总
-            List<GroupRow> rowLogs = logsBySpu.TryGetValue(row.SpuCode + ":" + row.DegreesType, out List<GroupRow>? found) ? found : [];
-            Dictionary<string, double> qtyByType = [];
-            foreach (GroupRow log in rowLogs)
-            {
-                string typeKey = (log.StockActionOrderType ?? string.Empty) + ":" + (log.BusinessType ?? string.Empty);
-                qtyByType[typeKey] = (qtyByType.TryGetValue(typeKey, out double sum) ? sum : 0d) + log.Qty;
-            }
-
-            // 入库业务类型列(key 用 label)
-            foreach (DictItem item in shared.EnterItems)
-            {
-                dataRow[item.Label] = qtyByType.TryGetValue(TypeEnter + ":" + item.Value, out double qty) ? qty : 0d;
-            }
-
-            // 出库业务类型列(key 用 label)
-            foreach (DictItem item in shared.LeaveItems)
-            {
-                dataRow[item.Label] = qtyByType.TryGetValue(TypeLeave + ":" + item.Value, out double qty) ? qty : 0d;
-            }
-
-            table.Rows.Add(dataRow);
-        }
-
-        return table;
-    }
-
-    /// <summary>
-    /// 导出表头: 固定列 + 入库字典 label + 出库字典 label(去重保序)
-    /// </summary>
-    private static List<string> BuildExportHeaders(ExportSharedData shared)
-    {
-        List<string> headers = [.. FixedExportHeaders];
-        HashSet<string> seen = [.. headers];
-
-        foreach (DictItem item in shared.EnterItems)
-        {
-            if (seen.Add(item.Label))
-            {
-                headers.Add(item.Label);
-            }
-        }
-
-        foreach (DictItem item in shared.LeaveItems)
-        {
-            if (seen.Add(item.Label))
-            {
-                headers.Add(item.Label);
-            }
-        }
-
-        return headers;
-    }
-
-    /// <summary>
-    /// 解析度数类型: SPH > 0 为正散(+/-), 否则负散(-/-)
-    /// </summary>
-    private static string ResolveDegreesType(SpecAttributeVO? skuAttributes)
-    {
-        return DegreesTypeEnumExtensions.FromSph(ReadSph(skuAttributes)).ToValue();
-    }
-
-    /// <summary>
-    /// 读取 Sku 属性里的 SPH(球镜度数)
-    /// </summary>
-    private static int ReadSph(SpecAttributeVO? skuAttributes)
-    {
-        return skuAttributes?.Sph ?? 0;
-    }
-
-    /// <summary>
-    /// 对象转 int: 解析失败返回 0(对应 SQL 的 TRY_CAST)
-    /// </summary>
-    private static int ToInt32(object? value)
-    {
-        switch (value)
-        {
-            case null:
-                return 0;
-            case JsonElement element:
-                return element.ValueKind switch
-                {
-                    JsonValueKind.Number => element.TryGetInt32(out int number)
-                        ? number
-                        : (element.TryGetDouble(out double real) ? (int)real : 0),
-                    JsonValueKind.String => int.TryParse(element.GetString(), out int parsed)
-                        ? parsed
-                        : 0,
-                    _ => 0,
-                };
-            case IConvertible convertible and not string:
-                try
-                {
-                    return convertible.ToInt32(null);
-                }
-                catch (Exception)
-                {
-                    return 0;
-                }
-            default:
-                return int.TryParse(value.ToString()?.Trim(), out int result)
-                    ? result
-                    : 0;
-        }
-    }
-
-    /// <summary>
-    /// 度数类型对应的后缀: 负散为 "-", 其余为 "+"
-    /// </summary>
-    private static string ResolveSuffix(string? degreesType)
-    {
-        return degreesType == DegreesTypeText.FuSan ? "-" : "+";
-    }
-
-    /// <summary>
-    /// 成品 + 度数类型 的聚合键
-    /// </summary>
-    private static string SpuKey(long spuId, string? degreesType)
-    {
-        return spuId.ToString() + ":" + degreesType;
-    }
-
-    /// <summary>
-    /// SKU 级聚合键
-    /// </summary>
-    private static string SkuKey(long spuId, long skuId, long warehouseId)
-    {
-        return spuId.ToString()
-            + ":" + skuId.ToString()
-            + ":" + warehouseId.ToString();
-    }
-
-    /// <summary>
-    /// Sku 属性转成稳定的字符串键(用于内存分组, 对应 SQL 里按 SpecAttributes 列分组)
-    /// </summary>
-    private static string AttributesKey(SpecAttributeVO? skuAttributes)
-    {
-        if (skuAttributes is null)
-        {
-            return string.Empty;
-        }
-
-        return skuAttributes.ToSignature();
-    }
-
-    /// <summary>
-    /// 净变化: 入库为负, 出库为正(对应 NetChangeQty 片段)
-    /// </summary>
-    private static double NetChange(string? stockActionOrderType, double? qty)
-    {
-        double value = qty ?? 0d;
-        if (string.Equals(stockActionOrderType, TypeEnter, StringComparison.Ordinal))
-        {
-            return -value;
-        }
-
-        return string.Equals(stockActionOrderType, TypeLeave, StringComparison.Ordinal) ? value : 0d;
-    }
-
-    /// <summary>
-    /// 当前库存(按 成品Id + 度数类型 聚合), 对应 getCurrentStockList
-    /// </summary>
-    private async Task<Dictionary<string, double>> GetCurrentStockMapAsync(long? spuId, CancellationToken cancellationToken)
-    {
-        IQueryable<Stock> queryable = DbContext.Set<Stock>();
-        queryable = queryable.Where(x => x.ProductType == EndProductType);
-        queryable = queryable.WhereIf(spuId is not null, x => x.SpuId == spuId.GetValueOrDefault());
-
-        List<StockKey> stockRows = await queryable
-            .Select(x => new StockKey(x.SpuId, x.SpecAttributes, x.Qty))
-            .ToListAsync(cancellationToken);
-
-        Dictionary<string, double> result = [];
-        foreach (StockKey row in stockRows)
-        {
-            string key = SpuKey(row.SpuId, ResolveDegreesType(row.SpecAttributes));
-            result[key] = result.TryGetValue(key, out double sum) ? sum + row.Qty : row.Qty;
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 某时间点之后的净变化(按 成品Id + 度数类型 聚合), 对应 getOpeningEndingList
-    /// </summary>
-    private async Task<Dictionary<string, double>> GetChangeMapAsync(long? spuId, DateTime? date, CancellationToken cancellationToken)
-    {
-        // 与 Java 保持一致: date 为空时 MyBatis 生成 "FinishedTime >= NULL", 结果集为空
-        if (date is null)
-        {
-            return [];
-        }
-
-        MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
-
-            .Where(x => x.ProductType == EndProductType && x.FinishedTime >= date.Value);
-
-        if (spuId is not null)
-        {
-            logQueryable = logQueryable.Where(x => x.SpuId == spuId.GetValueOrDefault());
-        }
-
-        List<LogRow> logs = await logQueryable
-            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
-            .ToListAsync(cancellationToken);
-
-        Dictionary<string, double> result = [];
-        foreach (LogRow log in logs)
-        {
-            if (log.SpuId is null)
-            {
-                continue;
-            }
-
-            string key = SpuKey(log.SpuId.Value, log.DegreesType);
-            double change = NetChange(log.StockActionOrderType, log.Qty);
-            result[key] = result.TryGetValue(key, out double sum) ? sum + change : change;
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 按 (成品代码, 类型, 业务类型, 度数类型) 分组汇总, 对应 getGroupList
-    /// </summary>
-    private async Task<List<GroupRow>> GetGroupListAsync(
-        EndProductStockActionLogStatisticsRequest query,
-        CancellationToken cancellationToken)
-    {
-        // 与 Java 保持一致: 时间区间任一为空时 SQL 比较恒为假, 结果集为空
-        if (query.FinishedTimeStart is null || query.FinishedTimeEnd is null)
-        {
-            return [];
-        }
-
-        MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
-
-            .Where(x => x.ProductType == EndProductType
-                && x.FinishedTime >= query.FinishedTimeStart.Value
-                && x.FinishedTime <= query.FinishedTimeEnd.Value);
-
-        logQueryable = logQueryable.WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId.GetValueOrDefault());
-        logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
-
-        List<LogRow> logs = await logQueryable
-            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
-            .ToListAsync(cancellationToken);
-
-        if (logs.Count == 0)
-        {
-            return [];
-        }
-
-        // INNER JOIN Spu: 取产品代码, 产品已删除或不存在则整行丢弃
-        List<long> spuIds = [.. logs.Where(x => x.SpuId is not null).Select(x => x.SpuId!.Value).Distinct()];
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
-        List<Spu> spus = await spuQueryable.Where(x => spuIds.Contains(x.Id)).ToListAsync(cancellationToken);
-        Dictionary<long, string> codeBySpuId = spus.ToDictionary(x => x.Id, x => x.Code);
-
-        Dictionary<string, double> sumByKey = [];
-        Dictionary<string, GroupRow> rowByKey = [];
-        foreach (LogRow log in logs)
-        {
-            if (log.SpuId is null || !codeBySpuId.TryGetValue(log.SpuId.Value, out string? spuCode))
-            {
-                continue;
-            }
-
-            string key = spuCode + "|" + log.StockActionOrderType + "|" + log.BusinessType + "|" + log.DegreesType;
-            double qty = log.Qty ?? 0d;
-            sumByKey[key] = sumByKey.TryGetValue(key, out double sum) ? sum + qty : qty;
-            rowByKey[key] = new GroupRow(spuCode, log.StockActionOrderType, log.BusinessType, log.DegreesType, 0d);
-        }
-
-        var result = new List<GroupRow>(sumByKey.Count);
-        foreach (KeyValuePair<string, double> pair in sumByKey)
-        {
-            result.Add(rowByKey[pair.Key] with { Qty = pair.Value });
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 加载字典项(按分类), 对应 dictionaryQueryMapper.getByCategory
-    /// </summary>
-    private async Task<List<DictItem>> LoadDictItemsAsync(string category, CancellationToken cancellationToken)
-    {
-        MXERPReadOnlyDbContext dbContext = DbContext;
-        Dictionary? dictionary = await dbContext.Dictionary
-
-            .FirstOrDefaultAsync(x => x.Category == category, cancellationToken);
-
-        if (dictionary is null)
-        {
-            return [];
-        }
-
-        List<DictionaryItem> items = await dbContext.DictionaryItem
-
-            .Where(x => x.DictionaryId == dictionary.Id)
-            .OrderBy(x => x.Sort)
-            .ThenBy(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        return [.. items.Select(x => new DictItem(x.Value, x.Label))];
-    }
-
-    /// <summary>
-    /// 库存口径的 SKU 明细: 当前库存 + 某时间点之后的净变化
-    /// </summary>
-    private async Task<List<SkuInfoDto>> GetStockSkuInfosAsync(
-        long? spuId,
-        string? degreesType,
-        DateTime? date,
-        CancellationToken cancellationToken)
-    {
-        if (spuId is null)
-        {
-            return [];
-        }
-
-        long targetSpuId = spuId.GetValueOrDefault();
-        MXERPReadOnlyDbContext dbContext = DbContext;
-
-        // 1. SKU 级净变化
-        Dictionary<string, double> changeMap = [];
-        if (date is not null)
-        {
-            IQueryable<StockActionLogView> changeQueryable = dbContext.Set<StockActionLogView>()
-
-                .Where(x => x.ProductType == EndProductType
-                    && x.SpuId == targetSpuId
-                    && x.FinishedTime >= date.Value);
-
-            if (!string.IsNullOrEmpty(degreesType))
-            {
-                changeQueryable = changeQueryable.Where(x => x.DegreesType == degreesType);
-            }
-
-            List<LogRow> changeRows = await changeQueryable
-                .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
-                .ToListAsync(cancellationToken);
-
-            foreach (LogRow row in changeRows)
-            {
-                if (row.SkuId is null || row.WarehouseId is null)
-                {
-                    continue;
-                }
-
-                string key = SkuKey(targetSpuId, row.SkuId.Value, row.WarehouseId.Value);
-                double change = NetChange(row.StockActionOrderType, row.Qty);
-                // 与 Java 的 (a, b) -> a 一致: 重复键保留第一个
-                if (!changeMap.ContainsKey(key))
-                {
-                    changeMap[key] = change;
-                }
-            }
-        }
-
-        // 2. SKU 当前库存
-        IQueryable<Stock> stockQueryable = DbContext.Set<Stock>();
-        List<StockKey> stockRows = await stockQueryable
-            .Where(x => x.ProductType == EndProductType && x.SpuId == targetSpuId)
-            .Select(x => new StockKey(x.SpuId, x.SpecAttributes, x.Qty, x.SkuId, x.WarehouseId))
-            .ToListAsync(cancellationToken);
-
-        // 3. 按 (SpuId, SkuId, WarehouseId, SpecAttributes) 聚合后叠加净变化
-        Dictionary<string, SkuAggregateRow> aggregateByKey = [];
-        foreach (StockKey row in stockRows)
-        {
-            if (!string.IsNullOrEmpty(degreesType) && !string.Equals(ResolveDegreesType(row.SpecAttributes), degreesType, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            SkuAggregateRow? aggregate = FindStockAggregate(row);
-            if (aggregate is null)
-            {
-                continue;
-            }
-
-            string key = SkuKey(aggregate.SpuId, aggregate.SkuId, aggregate.WarehouseId) + "|" + AttributesKey(aggregate.SpecAttributes);
-            aggregateByKey[key] = aggregateByKey.TryGetValue(key, out SkuAggregateRow? exists)
-                ? exists with { Qty = exists.Qty + aggregate.Qty }
-                : aggregate;
-        }
-
-        List<SkuAggregateRow> aggregates = [];
-        foreach (SkuAggregateRow aggregate in aggregateByKey.Values)
-        {
-            double change = changeMap.TryGetValue(SkuKey(aggregate.SpuId, aggregate.SkuId, aggregate.WarehouseId), out double delta) ? delta : 0d;
-            aggregates.Add(aggregate with { Qty = aggregate.Qty + change });
-        }
-
-        return await BuildSkuInfosAsync(aggregates, cancellationToken);
-    }
-
-    /// <summary>
-    /// 按业务类型钻取 SKU 明细, 对应 getSkuInfos
-    /// </summary>
-    private async Task<List<SkuInfoDto>> GetSkuInfosByBusinessTypeAsync(
-        GetEndProductStockActionLogStatisticsSkuInfosQuery query,
-        CancellationToken cancellationToken)
-    {
-        // 与 Java 保持一致: 时间区间任一为空时 SQL 比较恒为假, 结果集为空
-        if (query.FinishedTimeStart is null || query.FinishedTimeEnd is null)
-        {
-            return [];
-        }
-
-        MXERPReadOnlyDbContext dbContext = DbContext;
-        IQueryable<StockActionLogView> logQueryable = dbContext.Set<StockActionLogView>()
-
-            .Where(x => x.ProductType == EndProductType
-                && x.FinishedTime >= query.FinishedTimeStart.Value
-                && x.FinishedTime <= query.FinishedTimeEnd.Value);
-
-        logQueryable = logQueryable.WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId.GetValueOrDefault());
-        logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.Type), x => x.BusinessType == query.Type!);
-        logQueryable = logQueryable.WhereIf(!string.IsNullOrEmpty(query.DegreesType), x => x.DegreesType == query.DegreesType!);
-
-        List<LogRow> logs = await logQueryable
-            .Select(x => new LogRow(x.SpuId, x.SkuId, x.WarehouseId, x.StockActionOrderType, x.BusinessType, x.DegreesType, x.SpecAttributes, x.Qty))
-            .ToListAsync(cancellationToken);
-
-        Dictionary<string, SkuAggregateRow> aggregateByKey = [];
-        foreach (LogRow log in logs)
-        {
-            if (log.SpuId is null || log.SkuId is null || log.WarehouseId is null)
-            {
-                continue;
-            }
-
-            string key = SkuKey(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value) + "|" + AttributesKey(log.SpecAttributes);
-            double qty = log.Qty ?? 0d;
-            aggregateByKey[key] = aggregateByKey.TryGetValue(key, out SkuAggregateRow? exists)
-                ? exists with { Qty = exists.Qty + qty }
-                : new SkuAggregateRow(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value, log.SpecAttributes, qty);
-        }
-
-        return await BuildSkuInfosAsync([.. aggregateByKey.Values], cancellationToken);
-    }
-
-    /// <summary>
-    /// 库存行转 SKU 聚合行
-    /// </summary>
-    private static SkuAggregateRow? FindStockAggregate(StockKey row)
-    {
-        // 库存行里没有 SkuId / WarehouseId 以外的键, 这里只做形状转换
-        return row.SkuId is null || row.WarehouseId is null
-            ? null
-            : new SkuAggregateRow(row.SpuId, row.SkuId.Value, row.WarehouseId.Value, row.SpecAttributes, row.Qty);
-    }
-
-    /// <summary>
-    /// SKU 聚合行补齐产品/仓库信息(INNER JOIN Spu, LEFT JOIN Warehouse)
-    /// </summary>
-    private async Task<List<SkuInfoDto>> BuildSkuInfosAsync(List<SkuAggregateRow> aggregates, CancellationToken cancellationToken)
-    {
-        if (aggregates.Count == 0)
-        {
-            return [];
-        }
-
-        List<long> spuIds = [.. aggregates.Select(x => x.SpuId).Distinct()];
-        IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
-        List<Spu> spus = await spuQueryable.Where(x => spuIds.Contains(x.Id)).ToListAsync(cancellationToken);
-        Dictionary<long, Spu> spuById = spus.ToDictionary(x => x.Id);
-
-        List<long> warehouseIds = [.. aggregates.Select(x => x.WarehouseId).Distinct()];
-        IQueryable<Warehouse> warehouseQueryable = DbContext.Set<Warehouse>();
-        List<Warehouse> warehouses = await warehouseQueryable.Where(x => warehouseIds.Contains(x.Id)).ToListAsync(cancellationToken);
-        Dictionary<long, Warehouse> warehouseById = warehouses.ToDictionary(x => x.Id);
-
-        var result = new List<SkuInfoDto>(aggregates.Count);
-        foreach (SkuAggregateRow aggregate in aggregates)
-        {
-            if (!spuById.TryGetValue(aggregate.SpuId, out Spu? spu))
-            {
-                continue;
-            }
-
-            warehouseById.TryGetValue(aggregate.WarehouseId, out Warehouse? warehouse);
-            result.Add(new SkuInfoDto
-            {
-                SkuId = aggregate.SkuId,
-                SpuId = aggregate.SpuId,
-                SpuCode = spu.Code,
-                SpuName = spu.Name,
-                SpuAttributes = spu.Attributes,
-                WarehouseId = aggregate.WarehouseId,
-                WarehouseCode = warehouse?.Code,
-                WarehouseName = warehouse?.Name,
-                SpecAttributes = SpecAttributesDto.From(aggregate.SpecAttributes),
-                Qty = aggregate.Qty,
-            });
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 出入库明细行(投影用)
-    /// </summary>
-    private sealed record LogRow(
-        long? SpuId,
-        long? SkuId,
-        long? WarehouseId,
-        string? StockActionOrderType,
-        string? BusinessType,
-        string? DegreesType,
-        SpecAttributeVO? SpecAttributes,
-        double? Qty);
 }
 
+/// <summary>
+/// 成品主数据行
+/// </summary>
+internal sealed record EndProductRow(
+    long SpuId,
+    long? SupplierId,
+    string? SupplierCode,
+    string SpuCode,
+    string SpuName,
+    string? Description,
+    string DegreesType,
+    string? Category);
+
+/// <summary>
+/// 分组汇总行
+/// </summary>
+internal sealed record GroupRow(
+    string? SpuCode,
+    string? StockActionOrderType,
+    string? BusinessType,
+    string? DegreesType,
+    double Qty);
+
+/// <summary>
+/// 字典项
+/// </summary>
+internal sealed record DictItem(string Value, string Label);

@@ -40,8 +40,8 @@ public sealed class SerialNumberController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询流水号分页列表")]
     [Permission("System_SerialNumber_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SerialNumberDto>> Query([FromQuery] GetPageSerialNumbersQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -54,8 +54,8 @@ public sealed class SerialNumberController : ApiControllerBase
     /// <returns>流水号</returns>
     [EndpointSummary("按Id查询流水号详情")]
     [Permission("System_SerialNumber_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<SerialNumberDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetSerialNumberByIdQuery(id));
@@ -68,8 +68,8 @@ public sealed class SerialNumberController : ApiControllerBase
     /// <returns>新流水号Id</returns>
     [EndpointSummary("流水号添加")]
     [Permission("System_SerialNumber_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddSerialNumberCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -82,8 +82,8 @@ public sealed class SerialNumberController : ApiControllerBase
     /// <returns>被修改的流水号Id</returns>
     [EndpointSummary("流水号修改")]
     [Permission("System_SerialNumber_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifySerialNumberCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -96,8 +96,8 @@ public sealed class SerialNumberController : ApiControllerBase
     /// <returns>表示删除过程的任务</returns>
     [EndpointSummary("流水号删除")]
     [Permission("System_SerialNumber_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

@@ -37,8 +37,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <returns>分页响应</returns>
     [EndpointSummary("查询工艺路线分页列表")]
     [Permission("System_Routing_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<RoutingDto>> Query([FromQuery] GetPageRoutingsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,8 +51,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <returns>路线响应</returns>
     [EndpointSummary("按Id查询工艺路线详情")]
     [Permission("System_Routing_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<RoutingDto> Detail([FromQuery] GetRoutingQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -63,8 +63,8 @@ public sealed class RoutingController : ApiControllerBase
     /// </summary>
     /// <returns>路线响应列表</returns>
     [EndpointSummary("查询工艺路线基础资料列表")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<RoutingDto>> GetBasicRoutings()
     {
         return _queryBus.QueryAsync(new GetBasicRoutingsQuery());
@@ -77,8 +77,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <returns>工序行响应列表</returns>
     [EndpointSummary("查询路线的工序行列表")]
     [Permission("System_Routing_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<RoutingStepDto>> GetSteps([FromQuery] GetRoutingStepsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -91,8 +91,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <returns>新路线Id</returns>
     [EndpointSummary("工艺路线添加")]
     [Permission("System_Routing_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddRoutingCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -104,8 +104,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <param name="command">修改路线命令</param>
     [EndpointSummary("工艺路线修改")]
     [Permission("System_Routing_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyRoutingCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -117,8 +117,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <param name="command">同步工序行命令</param>
     [EndpointSummary("工艺路线工序行同步")]
     [Permission("System_Routing_SyncSteps")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task SyncSteps([FromBody] SyncRoutingStepsCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -130,8 +130,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <param name="ids">Id列表</param>
     [EndpointSummary("工艺路线启用")]
     [Permission("System_Routing_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Enable([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -151,8 +151,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <param name="ids">Id列表</param>
     [EndpointSummary("工艺路线停用")]
     [Permission("System_Routing_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Disable([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -172,8 +172,8 @@ public sealed class RoutingController : ApiControllerBase
     /// <param name="ids">Id列表</param>
     [EndpointSummary("工艺路线删除")]
     [Permission("System_Routing_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

@@ -16,7 +16,7 @@ namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 /// </summary>
 /// <remarks>
 /// 与 Java 侧 ExternalLeaveStockOrderQueryServiceImpl + ExternalLeaveStockOrderQueryMapper.xml 对齐:
-/// 主表与门店/公司/销售产品/产品/供应商由 <see cref="ExternalLeaveStockOrderView"/> 的标量列带出;
+/// 主表与门店/公司/销售产品/产品/供应商由 <see cref="ExternalLeaveStockOrderSummary"/> 的标量列带出;
 /// 工序跟踪与审计日志仍按单据批量回填。
 /// </remarks>
 [ScopedService]
@@ -39,7 +39,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <inheritdoc />
     public async Task<ExternalLeaveStockOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        ExternalLeaveStockOrderDto? dto = await _context.ExternalLeaveStockOrderView
+        ExternalLeaveStockOrderDto? dto = await _context.ExternalLeaveStockOrderSummary
             .Where(x => x.Id == id)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -55,7 +55,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <inheritdoc />
     public async Task<List<ExternalLeaveStockOrderDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        List<ExternalLeaveStockOrderDto> list = await _context.ExternalLeaveStockOrderView
+        List<ExternalLeaveStockOrderDto> list = await _context.ExternalLeaveStockOrderSummary
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
 
@@ -72,7 +72,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             return [];
         }
 
-        List<ExternalLeaveStockOrderDto> list = await _context.ExternalLeaveStockOrderView
+        List<ExternalLeaveStockOrderDto> list = await _context.ExternalLeaveStockOrderSummary
             .Where(x => idList.Contains(x.Id))
             .OrderBy(x => x.CreationTime)
             .ThenBy(x => x.Number)
@@ -86,7 +86,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalLeaveStockOrderDto>> GetPageAsync(GetPageExternalLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalLeaveStockOrderView> queryable = _context.ExternalLeaveStockOrderView;
+        IQueryable<ExternalLeaveStockOrderSummary> queryable = _context.ExternalLeaveStockOrderSummary;
 
         queryable = queryable
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
@@ -147,7 +147,7 @@ tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.I
 
         List<long> ids = list.Select(x => x.Id).ToList();
 
-        List<ExternalLeaveStockOrderTrackingDto> trackings = await _context.ExternalLeaveStockOrderTrackingView
+        List<ExternalLeaveStockOrderTrackingDto> trackings = await _context.ExternalLeaveStockOrderTrackingSummary
             .Where(x => ids.Contains(x.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId))
             .OrderBy(x => x.ExternalLeaveStockOrderTracking.CreationTime)
             .ThenBy(x => x.ExternalLeaveStockOrderTracking.Id)

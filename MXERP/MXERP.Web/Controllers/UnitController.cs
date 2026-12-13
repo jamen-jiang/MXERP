@@ -53,8 +53,8 @@ public sealed class UnitController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询单位分页列表")]
     [Permission("System_Unit_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<UnitDto>> Query([FromQuery] GetPageUnitsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -67,8 +67,8 @@ public sealed class UnitController : ApiControllerBase
     /// <returns>单位</returns>
     [EndpointSummary("按Id查询单位详情")]
     [Permission("System_Unit_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<UnitDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetUnitByIdQuery(id));
@@ -82,8 +82,8 @@ public sealed class UnitController : ApiControllerBase
     [EndpointSummary("单位添加")]
     [Permission("System_Unit_Add")]
     [CacheEvict(CacheConst.Units)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddUnitCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -97,8 +97,8 @@ public sealed class UnitController : ApiControllerBase
     [EndpointSummary("单位修改")]
     [Permission("System_Unit_Modify")]
     [CacheEvict(CacheConst.Units)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyUnitCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -112,8 +112,8 @@ public sealed class UnitController : ApiControllerBase
     [EndpointSummary("单位删除")]
     [Permission("System_Unit_Remove")]
     [CacheEvict(CacheConst.Units)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

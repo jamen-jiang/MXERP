@@ -7,7 +7,7 @@ namespace MXERP.Application.PurchasePlans;
 
 /// <summary>
 /// 采购计划查询映射: 把采购计划视图摊平成采购计划与采购计划项 DTO
-/// <para>采购计划主体和采购计划项都由 <see cref="PurchasePlanView"/> / <see cref="PurchasePlanItemView"/> 直接投影,
+/// <para>采购计划主体和采购计划项都由 <see cref="PurchasePlanSummary"/> / <see cref="PurchasePlanItemSummary"/> 直接投影,
 /// 关联缺失时对应字段为 null(与 Java 侧 Mapper 一致, 没有 IFNULL 兜底)。</para>
 /// </summary>
 public sealed class PurchasePlanRegister : IRegister
@@ -15,7 +15,7 @@ public sealed class PurchasePlanRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PurchasePlanView, PurchasePlanDto>()
+        config.ForType<PurchasePlanSummary, PurchasePlanDto>()
             .Map(dest => dest.Id, src => src.PurchasePlan.Id)
             .Map(dest => dest.ProductType, src => src.PurchasePlan.ProductType)
             .Map(dest => dest.RelationType, src => src.PurchasePlan.RelationType)
@@ -43,7 +43,7 @@ public sealed class PurchasePlanRegister : IRegister
             .Map(dest => dest.LastModificationTime, src => src.PurchasePlan.LastModificationTime)
             .Map(dest => dest.SkuInfos, src => src.PurchasePlanItemViews.OrderBy(x => x.PurchasePlanItem.Id));
 
-        config.ForType<PurchasePlanItemView, PurchasePlanItemDto>()
+        config.ForType<PurchasePlanItemSummary, PurchasePlanItemDto>()
             .Map(dest => dest.Id, src => src.PurchasePlanItem.Id)
             .Map(dest => dest.PurchasePlanId, src => src.PurchasePlanItem.PurchasePlanId)
             .Map(dest => dest.RelationItemId, src => src.PurchasePlanItem.RelationItemId)
@@ -59,17 +59,17 @@ public sealed class PurchasePlanRegister : IRegister
             .Map(dest => dest.SalesSpuDescription, src => src.SalesSpu == null ? null : src.SalesSpu.Description)
             .Map(dest => dest.SkuId, src => src.PurchasePlanItem.SkuId)
             .Map(dest => dest.SpuId, src => src.PurchasePlanItem.SpuId)
-            .Map(dest => dest.SpuCode, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.SkuView == null || src.SkuView.Spu == null ? null : (long?)src.SkuView.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.SkuView == null || src.SkuView.Supplier == null ? null : src.SkuView.Supplier.Name)
+            .Map(dest => dest.SpuCode, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Description)
+            .Map(dest => dest.SupplierId, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : (long?)src.SkuSummary.Spu.SupplierId)
+            .Map(dest => dest.SupplierCode, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Name)
             .Map(dest => dest.WarehouseId, src => src.PurchasePlanItem.WarehouseId)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
             .Map(dest => dest.Qty, src => src.PurchasePlanItem.Qty)
-            .Map(dest => dest.SpuAttributes, src => src.SkuView == null || src.SkuView.Spu == null ? null : src.SkuView.Spu.Attributes)
+            .Map(dest => dest.SpuAttributes, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Attributes)
             .Map(dest => dest.SpecAttributes, src => src.PurchasePlanItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.PurchasePlanItem.OtherAttributes);
     }

@@ -46,7 +46,7 @@ public sealed class StockQueryService : IStockQueryService
     public async Task<StockDto?> GetByProductTypeAndSkuIdAndWarehouseIdAsync(string productType, long skuId, long warehouseId, CancellationToken cancellationToken = default)
     {
         List<StockDto> list = await ProjectAsync(
-            _context.StockView.Where(x => x.Stock.ProductType == productType && x.Stock.SkuId == skuId && x.Stock.WarehouseId == warehouseId),
+            _context.StockSummary.Where(x => x.Stock.ProductType == productType && x.Stock.SkuId == skuId && x.Stock.WarehouseId == warehouseId),
             cancellationToken);
         return list.FirstOrDefault();
     }
@@ -81,7 +81,7 @@ public sealed class StockQueryService : IStockQueryService
             return [];
         }
 
-        List<StockView> candidates = await _context.StockView
+        List<StockSummary> candidates = await _context.StockSummary
             .Where(x => x.Stock.ProductType == productType && spuIds.Contains(x.Stock.SpuId) && warehouseIds.Contains(x.Stock.WarehouseId))
             .ToListAsync(cancellationToken);
 
@@ -94,14 +94,14 @@ public sealed class StockQueryService : IStockQueryService
     public async Task<List<StockDto>> GetListByProductTypeAndSpuIdAndWarehouseIdAsync(string productType, long spuId, long warehouseId, CancellationToken cancellationToken = default)
     {
         return await ProjectAsync(
-            _context.StockView.Where(x => x.Stock.ProductType == productType && x.Stock.SpuId == spuId && x.Stock.WarehouseId == warehouseId),
+            _context.StockSummary.Where(x => x.Stock.ProductType == productType && x.Stock.SpuId == spuId && x.Stock.WarehouseId == warehouseId),
             cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<StockDto>> GetPageAsync(GetPageStocksQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<StockView> queryable = await BuildFilteredQueryable(query);
+        IQueryable<StockSummary> queryable = await BuildFilteredQueryable(query);
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         // 对齐 Java StockQueryMapper: ORDER BY sp.Code, w.Code
@@ -144,9 +144,9 @@ public sealed class StockQueryService : IStockQueryService
         return list;
     }
 
-    private async Task<IQueryable<StockView>> BuildFilteredQueryable(GetPageStocksQuery query)
+    private async Task<IQueryable<StockSummary>> BuildFilteredQueryable(GetPageStocksQuery query)
     {
-        IQueryable<StockView> queryable = BuildSpecAttributesQueryable(query.SpecAttributes);
+        IQueryable<StockSummary> queryable = BuildSpecAttributesQueryable(query.SpecAttributes);
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Stock.ProductType == query.ProductType!);
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Stock.SpuId == query.SpuId!.Value);
@@ -170,9 +170,9 @@ public sealed class StockQueryService : IStockQueryService
     /// JSON_VALUE(st.SpecAttributes, CONCAT('$.', key)) = value 等价只能走 JsonFunctions.JsonValue 翻译。</para>
     /// <para>键名先过白名单正则, 值作为参数传入。</para>
     /// </remarks>
-    private IQueryable<StockView> BuildSpecAttributesQueryable(Dictionary<string, string?>? skuAttributes)
+    private IQueryable<StockSummary> BuildSpecAttributesQueryable(Dictionary<string, string?>? skuAttributes)
     {
-        IQueryable<StockView> queryable = _context.StockView;
+        IQueryable<StockSummary> queryable = _context.StockSummary;
 
         if (skuAttributes == null || skuAttributes.Count == 0)
         {
@@ -196,7 +196,7 @@ public sealed class StockQueryService : IStockQueryService
 
     private async Task<double> SumQtyByGroupExcludeWarehouseAsync(string productType, string groupName, long excludeWarehouseId, CancellationToken cancellationToken)
     {
-        double? sum = await (from view in _context.StockView
+        double? sum = await (from view in _context.StockSummary
                              join spu in _context.Spu on view.Stock.SpuId equals spu.Id
                              where view.Stock.ProductType == productType
                                  && view.Stock.WarehouseId != excludeWarehouseId
@@ -207,14 +207,14 @@ public sealed class StockQueryService : IStockQueryService
 
     private async Task<double> SumQtyByWarehouseIdAsync(string productType, long warehouseId, CancellationToken cancellationToken)
     {
-        double? sum = await _context.StockView
+        double? sum = await _context.StockSummary
             .Where(x => x.Stock.ProductType == productType && x.Stock.WarehouseId == warehouseId)
             .Select(x => (double?)x.Stock.Qty)
             .SumAsync(cancellationToken);
         return sum ?? 0d;
     }
 
-    private async Task<List<StockDto>> ProjectAsync(IQueryable<StockView> source, CancellationToken cancellationToken)
+    private async Task<List<StockDto>> ProjectAsync(IQueryable<StockSummary> source, CancellationToken cancellationToken)
     {
         return await source.ProjectToType<StockDto>().ToListAsync(cancellationToken);
     }

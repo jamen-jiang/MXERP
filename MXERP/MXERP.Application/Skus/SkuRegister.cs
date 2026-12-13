@@ -14,7 +14,7 @@ public sealed class SkuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SkuView, SkuDto>()
+        config.ForType<SkuSummary, SkuDto>()
             .Map(dest => dest.Id, src => src.Sku.Id)
             .Map(dest => dest.ProductType, src => src.Sku.ProductType)
             .Map(dest => dest.SupplierId, src => src.Spu == null ? 0L : src.Spu.SupplierId)
@@ -50,7 +50,7 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.Sku.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.Sku.LastModificationTime);
 
-        config.ForType<SkuView, SkuRangeDto>()
+        config.ForType<SkuSummary, SkuRangeDto>()
             .Map(dest => dest.SkuId, src => src.Sku.Id)
             .Map(dest => dest.SpuId, src => src.Sku.SpuId)
             .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
@@ -59,7 +59,7 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.OtherAttributes, src => src.Sku.OtherAttributes)
             .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes);
 
-        config.ForType<SalesSkuView, SkuRangeDto>()
+        config.ForType<SalesSkuSummary, SkuRangeDto>()
             .Map(dest => dest.SalesSkuId, src => src.SalesSku.Id)
             .Map(dest => dest.SalesSpuId, src => src.SalesSku.SalesSpuId)
             .Map(dest => dest.SalesSpuCode, src => src.SalesSpuCode)

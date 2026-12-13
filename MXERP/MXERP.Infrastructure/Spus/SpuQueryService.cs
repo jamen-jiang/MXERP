@@ -20,7 +20,7 @@ namespace MXERP.Infrastructure.Spus;
 
 /// <summary>
 /// 产品查询服务实现: 对应 Java 侧 SpuQueryServiceImpl + SpuQueryMapper.xml
-/// <para>供应商/品牌/币种/单位/税率从 <see cref="SpuView"/> 直接投影。</para>
+/// <para>供应商/品牌/币种/单位/税率从 <see cref="SpuSummary"/> 直接投影。</para>
 /// <para>附件Id与公司列表由查询服务按产品Id批量回填, 对应 Java MyBatis 的嵌套 select。</para>
 /// <para>属性过滤沿用 Java 的 JSON_VALUE 动态拼接: 键名先过白名单正则, 值走参数化。</para>
 /// </summary>
@@ -55,7 +55,7 @@ public sealed class SpuQueryService : ISpuQueryService
     /// <inheritdoc />
     public async Task<SpuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        SpuDto? dto = await _context.SpuView
+        SpuDto? dto = await _context.SpuSummary
             .Where(x => x.Spu.Id == id)
             .ProjectToType<SpuDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -78,7 +78,7 @@ public sealed class SpuQueryService : ISpuQueryService
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
 
-        IQueryable<SpuView> queryable = _context.SpuView.Where(x => x.Spu.ProductType == query.ProductType);
+        IQueryable<SpuSummary> queryable = _context.SpuSummary.Where(x => x.Spu.ProductType == query.ProductType);
 
         bool hasIds = ids.Count > 0;
         bool hasCodes = codes.Count > 0;
@@ -103,7 +103,7 @@ public sealed class SpuQueryService : ISpuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SpuView> queryable = BuildQueryAsync(query.Attributes);
+        IQueryable<SpuSummary> queryable = BuildQueryAsync(query.Attributes);
 
         queryable = queryable
             .Where(x => x.Spu.ProductType == query.ProductType)
@@ -132,9 +132,9 @@ public sealed class SpuQueryService : ISpuQueryService
     /// </summary>
     /// <param name="attributes">属性过滤条件, 为空表示不过滤</param>
     /// <returns>可继续拼接的查询</returns>
-    private IQueryable<SpuView> BuildQueryAsync(Dictionary<string, string?>? attributes)
+    private IQueryable<SpuSummary> BuildQueryAsync(Dictionary<string, string?>? attributes)
     {
-        IQueryable<SpuView> queryable = _context.SpuView;
+        IQueryable<SpuSummary> queryable = _context.SpuSummary;
 
         if (attributes is null || attributes.Count == 0)
         {

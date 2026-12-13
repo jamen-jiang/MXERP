@@ -37,8 +37,8 @@ public sealed class JobController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("分页查询定时任务")]
     [Permission("System_Job_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<JobDto>> Query([FromQuery] GetPageJobsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -51,8 +51,8 @@ public sealed class JobController : ApiControllerBase
     /// <returns>任务详情</returns>
     [EndpointSummary("查询定时任务详情")]
     [Permission("System_Job_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<JobDto> Detail([FromQuery] GetJobByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -65,8 +65,8 @@ public sealed class JobController : ApiControllerBase
     /// <returns>新任务Id</returns>
     [EndpointSummary("添加定时任务")]
     [Permission("System_Job_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddJobCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -78,8 +78,8 @@ public sealed class JobController : ApiControllerBase
     /// <param name="command">命令</param>
     [EndpointSummary("修改定时任务")]
     [Permission("System_Job_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyJobCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -91,8 +91,8 @@ public sealed class JobController : ApiControllerBase
     /// <param name="ids">任务Id集合</param>
     [EndpointSummary("删除定时任务")]
     [Permission("System_Job_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -112,8 +112,8 @@ public sealed class JobController : ApiControllerBase
     /// <param name="ids">任务Id集合</param>
     [EndpointSummary("启用定时任务")]
     [Permission("System_Job_Start")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Start([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -133,8 +133,8 @@ public sealed class JobController : ApiControllerBase
     /// <param name="ids">任务Id集合</param>
     [EndpointSummary("停用定时任务")]
     [Permission("System_Job_Stop")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Stop([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -154,8 +154,8 @@ public sealed class JobController : ApiControllerBase
     /// <param name="id">任务Id</param>
     [EndpointSummary("立即执行定时任务")]
     [Permission("System_Job_Execute")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Execute([FromQuery] long id)
     {
         return _commandBus.SendAsync(new ExecuteJobCommand(id));

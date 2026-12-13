@@ -47,7 +47,7 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default)
     {
-        List<SkuView> rows = await _context.SkuView.AsNoTracking()
+        List<SkuSummary> rows = await _context.SkuSummary.AsNoTracking()
             .Where(x => x.Sku.SpuId == spuId)
             .ToListAsync(cancellationToken);
         return rows.Adapt<List<SkuRangeDto>>();
@@ -56,7 +56,7 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default)
     {
-        List<SalesSkuView> rows = await _context.SalesSkuView.AsNoTracking()
+        List<SalesSkuSummary> rows = await _context.SalesSkuSummary.AsNoTracking()
             .Where(x => x.SalesSku.SalesSpuId == salesSpuId)
             .ToListAsync(cancellationToken);
         return rows.Adapt<List<SkuRangeDto>>();
@@ -70,7 +70,7 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        List<SkuView> rows = await _context.SkuView.AsNoTracking()
+        List<SkuSummary> rows = await _context.SkuSummary.AsNoTracking()
             .Where(x => spuIds.Contains(x.Sku.SpuId))
             .ToListAsync(cancellationToken);
         return rows.Adapt<List<SkuRangeDto>>();
@@ -84,7 +84,7 @@ public sealed class SkuQueryService : ISkuQueryService
             return [];
         }
 
-        List<SalesSkuView> rows = await _context.SalesSkuView.AsNoTracking()
+        List<SalesSkuSummary> rows = await _context.SalesSkuSummary.AsNoTracking()
             .Where(x => salesSpuIds.Contains(x.SalesSku.SalesSpuId))
             .ToListAsync(cancellationToken);
         return rows.Adapt<List<SkuRangeDto>>();
@@ -131,7 +131,7 @@ public sealed class SkuQueryService : ISkuQueryService
     /// <inheritdoc />
     public async Task<SkuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        SkuView? view = await _context.SkuView.AsNoTracking()
+        SkuSummary? view = await _context.SkuSummary.AsNoTracking()
             .Where(x => x.Sku.Id == id)
             .FirstOrDefaultAsync(cancellationToken);
         return view?.Adapt<SkuDto>();
@@ -141,7 +141,7 @@ public sealed class SkuQueryService : ISkuQueryService
     public async Task<List<SkuDto>> GetListBySpuIdAsync(long spuId, CancellationToken cancellationToken = default)
     {
         // 与 Java 一致: 无排序
-        List<SkuView> rows = await _context.SkuView.AsNoTracking()
+        List<SkuSummary> rows = await _context.SkuSummary.AsNoTracking()
             .Where(x => x.Sku.SpuId == spuId)
             .ToListAsync(cancellationToken);
         return rows.Adapt<List<SkuDto>>();
@@ -152,7 +152,7 @@ public sealed class SkuQueryService : ISkuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SkuView> queryable = _context.SkuView.AsNoTracking();
+        IQueryable<SkuSummary> queryable = _context.SkuSummary.AsNoTracking();
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Sku.ProductType == query.ProductType!);
 
@@ -179,7 +179,7 @@ public sealed class SkuQueryService : ISkuQueryService
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        List<SkuView> rows = await queryable
+        List<SkuSummary> rows = await queryable
             .OrderByDescending(x => x.Sku.CreationTime)
             .ThenByDescending(x => x.Sku.Id)
             .PageBy(query)

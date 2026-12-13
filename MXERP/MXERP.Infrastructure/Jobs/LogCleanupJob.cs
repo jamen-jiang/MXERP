@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MXERP.Application.Config;
+using MXERP.Infrastructure.Config;
 using MXERP.Infrastructure.EFCore;
 using Snow.DependencyInjection;
 using Snow.EntityFrameworkCore;

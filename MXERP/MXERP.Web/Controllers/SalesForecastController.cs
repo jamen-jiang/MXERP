@@ -31,8 +31,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("分页查询销售预测")]
     [Permission("System_SalesForecast_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SalesForecastDto>> Query([FromQuery] GetPageSalesForecastsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -43,8 +43,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("查询销售预测详情")]
     [Permission("System_SalesForecast_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<SalesForecastDto?> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetSalesForecastByIdQuery(id));
@@ -55,8 +55,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("添加销售预测")]
     [Permission("System_SalesForecast_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddSalesForecastCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -67,8 +67,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("修改销售预测")]
     [Permission("System_SalesForecast_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifySalesForecastCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -79,8 +79,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("提交销售预测")]
     [Permission("System_SalesForecast_Submit")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Submit([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -99,8 +99,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("取消销售预测")]
     [Permission("System_SalesForecast_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -119,8 +119,8 @@ public sealed class SalesForecastController : ApiControllerBase
     /// </summary>
     [EndpointSummary("删除销售预测")]
     [Permission("System_SalesForecast_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

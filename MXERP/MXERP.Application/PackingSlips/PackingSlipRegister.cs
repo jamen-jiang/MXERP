@@ -17,7 +17,7 @@ public sealed class PackingSlipRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PackingSlipView, PackingSlipDto>()
+        config.ForType<PackingSlipSummary, PackingSlipDto>()
             .Map(dest => dest.Id, src => src.PackingSlip.Id)
             .Map(dest => dest.QrCode, src => src.PackingSlip.QrCode)
             .Map(dest => dest.CartonNo, src => src.PackingSlip.CartonNo)

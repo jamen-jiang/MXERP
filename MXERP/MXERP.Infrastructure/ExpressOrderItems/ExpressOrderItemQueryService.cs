@@ -10,7 +10,7 @@ namespace MXERP.Infrastructure.ExpressOrderItems;
 
 /// <summary>
 /// 快递单项查询服务实现: 对应 Java 侧 ExpressOrderItemQueryServiceImpl + ExpressOrderItemViewQueryMapper.xml
-/// <para>直接查询 <c>MXERPReadOnlyDbContext.ExpressOrderItemView</c>, 由 <see cref="MXERP.Application.ExpressOrderItems.ExpressOrderItemRegister"/> 摊平成 DTO。</para>
+/// <para>直接查询 <c>MXERPReadOnlyDbContext.ExpressOrderItemSummary</c>, 由 <see cref="MXERP.Application.ExpressOrderItems.ExpressOrderItemRegister"/> 摊平成 DTO。</para>
 /// <para>过滤与分页用 Snow 的 <c>WhereIf</c> / <c>PageBy</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
 [ScopedService]
@@ -32,7 +32,7 @@ public class ExpressOrderItemQueryService : IExpressOrderItemQueryService
         ArgumentNullException.ThrowIfNull(query);
 
         // 过滤条件与 Java 侧 Mapper 一一对应 —— number/customerCode 走快递单, 其余走快递单项
-        IQueryable<ExpressOrderItemView> queryable = _context.ExpressOrderItemView
+        IQueryable<ExpressOrderItemSummary> queryable = _context.ExpressOrderItemSummary
             .Where(x => x.ExpressOrderItem != null)
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.ExpressOrder.Number.Contains(query.Number!))
             .WhereIf(!query.CustomerCode.IsNullOrWhiteSpace(), x => x.ExpressOrder.CustomerCode.Contains(query.CustomerCode!))

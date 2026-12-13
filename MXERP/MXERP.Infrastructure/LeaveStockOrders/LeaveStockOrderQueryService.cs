@@ -53,7 +53,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return null;
         }
 
-        IQueryable<LeaveStockOrderView> queryable = _context.LeaveStockOrderView;
+        IQueryable<LeaveStockOrderSummary> queryable = _context.LeaveStockOrderSummary;
         if (id is not null && !number.IsNullOrWhiteSpace())
         {
             queryable = queryable.Where(x => x.LeaveStockOrder.Id == id.Value || x.LeaveStockOrder.Number == number);
@@ -87,7 +87,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             return [];
         }
 
-        List<LeaveStockOrderDto> list = await _context.LeaveStockOrderView
+        List<LeaveStockOrderDto> list = await _context.LeaveStockOrderSummary
             .Where(x => idList.Contains(x.LeaveStockOrder.Id))
             .OrderByDescending(x => x.LeaveStockOrder.CreationTime)
             .ProjectToType<LeaveStockOrderDto>()
@@ -101,7 +101,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<List<LeaveStockOrderItemDto>> GetItemListAsync(long leaveStockOrderId, CancellationToken cancellationToken = default)
     {
-        return await _context.LeaveStockOrderItemView
+        return await _context.LeaveStockOrderItemSummary
             .Where(x => x.LeaveStockOrderItem.LeaveStockOrderId == leaveStockOrderId)
             .OrderBy(x => x.LeaveStockOrderItem.Id)
             .ProjectToType<LeaveStockOrderItemDto>()
@@ -218,7 +218,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<LeaveStockOrderDto>> GetPageAsync(GetPageLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockOrderView> queryable = _context.LeaveStockOrderView;
+        IQueryable<LeaveStockOrderSummary> queryable = _context.LeaveStockOrderSummary;
 
         queryable = queryable
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveStockOrder.ProductType == query.ProductType)

@@ -18,7 +18,7 @@ namespace MXERP.Infrastructure.SalesSpus;
 
 /// <summary>
 /// 销售产品查询服务实现: 对应 Java 侧 SalesSpuQueryServiceImpl + SalesSpuQueryMapper.xml
-/// <para>主表、公司币种、分配项、工序和附件统一从 SalesSpuView 读取; 路线按主表Id批量回填。</para>
+/// <para>主表、公司币种、分配项、工序和附件统一从 SalesSpuSummary 读取; 路线按主表Id批量回填。</para>
 /// </summary>
 [ScopedService]
 public sealed class SalesSpuQueryService : ISalesSpuQueryService
@@ -37,7 +37,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     /// <inheritdoc />
     public async Task<SalesSpuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        SalesSpuDto? dto = await _context.SalesSpuView
+        SalesSpuDto? dto = await _context.SalesSpuSummary
             .Where(x => x.SalesSpu.Id == id)
             .ProjectToType<SalesSpuDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -55,7 +55,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     /// <inheritdoc />
     public async Task<SalesSpuDto?> GetByProductTypeAndCompanyIdAndCodeAsync(string productType, long companyId, string code, CancellationToken cancellationToken = default)
     {
-        SalesSpuDto? dto = await _context.SalesSpuView
+        SalesSpuDto? dto = await _context.SalesSpuSummary
             .Where(x => x.SalesSpu.ProductType == productType && x.SalesSpu.CompanyId == companyId && x.SalesSpu.Code == code)
             .ProjectToType<SalesSpuDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -75,8 +75,8 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SalesSpuView> queryable = _context.SalesSpuView;
-        IQueryable<SalesSpuView> filtered = queryable
+        IQueryable<SalesSpuSummary> queryable = _context.SalesSpuSummary;
+        IQueryable<SalesSpuSummary> filtered = queryable
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.SalesSpu.ProductType == query.ProductType!)
             .WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu.CompanyId == query.CompanyId!.Value)
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.SalesSpu.Code.Contains(query.Code!));
@@ -108,8 +108,8 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
 
-        IQueryable<SalesSpuView> queryable = _context.SalesSpuView;
-        IQueryable<SalesSpuView> filtered = queryable
+        IQueryable<SalesSpuSummary> queryable = _context.SalesSpuSummary;
+        IQueryable<SalesSpuSummary> filtered = queryable
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.SalesSpu.ProductType == query.ProductType!)
             .WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu.CompanyId == query.CompanyId!.Value);
 
@@ -150,7 +150,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
 
         List<long> idList = [.. ids];
 
-        List<SalesSpuSpecificInfoDto> items = await _context.SalesSpuSpecificInfoView
+        List<SalesSpuSpecificInfoDto> items = await _context.SalesSpuSpecificInfoSummary
             .Where(x => idList.Contains(x.SalesSpu.Id))
             .OrderBy(x => x.SalesSpu.Code)
             .ThenBy(x => x.SalesSpuAssignItem.Sequence)
@@ -185,11 +185,11 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         }
 
         List<long> salesSpuIds = [.. dtos.Select(x => x.Id).Distinct()];
-        List<SalesSpuAssignItemView> assignItems = await _context.SalesSpuAssignItemView
+        List<SalesSpuAssignItemSummary> assignItems = await _context.SalesSpuAssignItemSummary
             .Where(x => x.SalesSpuAssignItem.SalesSpuId.HasValue && salesSpuIds.Contains(x.SalesSpuAssignItem.SalesSpuId.GetValueOrDefault()))
             .OrderBy(x => x.SalesSpuAssignItem.Sequence)
             .ToListAsync(cancellationToken);
-        List<SalesSpuWorkStepView> workSteps = await _context.SalesSpuWorkStepView
+        List<SalesSpuWorkStepSummary> workSteps = await _context.SalesSpuWorkStepSummary
             .Where(x => x.SalesSpuWorkStep.SalesSpuId.HasValue && salesSpuIds.Contains(x.SalesSpuWorkStep.SalesSpuId.GetValueOrDefault()))
             .OrderBy(x => x.WorkStep == null ? 0 : x.WorkStep.Sequence)
             .ToListAsync(cancellationToken);
@@ -239,7 +239,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
 
         List<long> idList = [.. salesSpuIds];
 
-        List<SalesSpuWorkStepDto> rows = await _context.SalesSpuWorkStepView
+        List<SalesSpuWorkStepDto> rows = await _context.SalesSpuWorkStepSummary
             .Where(x => x.SalesSpuWorkStep.SalesSpuId.HasValue && idList.Contains(x.SalesSpuWorkStep.SalesSpuId.GetValueOrDefault()))
             .OrderBy(x => x.WorkStep == null ? 0 : x.WorkStep.Sequence)
             .ProjectToType<SalesSpuWorkStepDto>()
@@ -266,7 +266,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
 
         List<long> idList = [.. salesSpuIds];
 
-        List<SalesSpuRoutingDto> rows = await _context.SalesSpuRoutingView
+        List<SalesSpuRoutingDto> rows = await _context.SalesSpuRoutingSummary
             .Where(x => x.SalesSpuRouting.SalesSpuId.HasValue && idList.Contains(x.SalesSpuRouting.SalesSpuId.GetValueOrDefault()))
             .OrderBy(x => x.Spu == null ? string.Empty : x.Spu.Code)
             .ThenBy(x => x.SalesSpuRouting.Id)

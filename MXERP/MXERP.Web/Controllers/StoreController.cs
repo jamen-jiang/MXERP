@@ -57,8 +57,8 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询门店分页列表")]
     [Permission("System_Store_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<StoreDto>> Query([FromQuery] GetPageStoresQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -71,8 +71,8 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>门店</returns>
     [EndpointSummary("按Id查询门店详情")]
     [Permission("System_Store_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<StoreDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetStoreByIdQuery(id));
@@ -85,8 +85,8 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>新门店Id</returns>
     [EndpointSummary("门店添加")]
     [Permission("System_Store_Add")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Add([FromBody] AddStoreCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -99,8 +99,8 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>被修改的门店Id</returns>
     [EndpointSummary("门店修改")]
     [Permission("System_Store_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyStoreCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -113,8 +113,8 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>表示删除过程的任务</returns>
     [EndpointSummary("门店删除")]
     [Permission("System_Store_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -133,8 +133,8 @@ public sealed class StoreController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("门店导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportStoreImportTemplateQuery());
@@ -149,8 +149,8 @@ public sealed class StoreController : ApiControllerBase
     /// <returns>表示导入过程的任务</returns>
     [EndpointSummary("门店导入")]
     [Permission("System_Store_Add", "System_Store_Modify")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

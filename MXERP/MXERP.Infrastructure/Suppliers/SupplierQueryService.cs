@@ -13,7 +13,7 @@ namespace MXERP.Infrastructure.Suppliers;
 /// <summary>
 /// 供应商查询服务实现: 对应 Java 侧 SupplierQueryServiceImpl + SupplierQueryMapper.xml
 /// <para>Java 的 XML 里每个查询都手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
-/// <para>供应商与税率从 <see cref="SupplierView"/> 直接投影(税率缺失时为空串)。</para>
+/// <para>供应商与税率从 <see cref="SupplierSummary"/> 直接投影(税率缺失时为空串)。</para>
 /// <para>过滤与条件判断用 Snow 的 <c>WhereIf</c> 扩展(命名空间 <c>System.Linq</c>)。</para>
 /// </summary>
 [ScopedService]
@@ -32,7 +32,7 @@ public class SupplierQueryService : ISupplierQueryService
     /// <inheritdoc />
     public async Task<SupplierDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.SupplierView
+        return await _context.SupplierSummary
             .Where(x => x.Supplier.Id == id)
             .ProjectToType<SupplierDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -44,7 +44,7 @@ public class SupplierQueryService : ISupplierQueryService
     /// </remarks>
     public async Task<List<SupplierDto>> GetListAsync(GetSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        return await _context.SupplierView
+        return await _context.SupplierSummary
             .ProjectToType<SupplierDto>()
             .ToListAsync(cancellationToken);
     }
@@ -52,7 +52,7 @@ public class SupplierQueryService : ISupplierQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SupplierDto>> GetPageAsync(GetPageSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SupplierView> queryable = _context.SupplierView;
+        IQueryable<SupplierSummary> queryable = _context.SupplierSummary;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable

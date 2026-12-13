@@ -12,7 +12,7 @@ namespace MXERP.Infrastructure.CommandLogs;
 /// <summary>
 /// 命令日志查询服务实现: 对应 Java 侧 CommandLogQueryServiceImpl + CommandLogQueryMapper.xml
 /// <para>Java 的 XML 是 CommandLog LEFT JOIN OperationLog ON TraceId(取接口模块/名称/地址), C# 直接使用
-/// <see cref="MXERPReadOnlyDbContext.CommandLogView"/> 表达同一语义。</para>
+/// <see cref="MXERPReadOnlyDbContext.CommandLogSummary"/> 表达同一语义。</para>
 /// <para>Java 的 XML 里手写 AND IsDeleted = 0, C# 由全局软删过滤器负责, 这里不再重复。</para>
 /// <para>大字段(Request/Response/ErrorMessage/Exception)列表查询不返回内容, 只算 Has* 标记(对应 Java 的
 /// <c>CASE WHEN ... IS NOT NULL AND LEN(...) &gt; 0 THEN 1 ELSE 0 END</c>); 详情查询才带原值。</para>
@@ -24,12 +24,12 @@ public class CommandLogQueryService : ICommandLogQueryService
     private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
-    /// 分页投影配置: 继承全局 <see cref="TypeAdapterConfig.GlobalSettings"/> 的 CommandLogView -> CommandLogDto 映射,
+    /// 分页投影配置: 继承全局 <see cref="TypeAdapterConfig.GlobalSettings"/> 的 CommandLogSummary -> CommandLogDto 映射,
     /// 忽略大字段内容, 只保留 Has* 标记。
     /// </summary>
     private readonly TypeAdapterConfig _mapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
     {
-        fork.ForType<CommandLogView, CommandLogDto>()
+        fork.ForType<CommandLogSummary, CommandLogDto>()
             .Ignore(dest => dest.Request)
             .Ignore(dest => dest.Response)
             .Ignore(dest => dest.ErrorMessage)
@@ -47,7 +47,7 @@ public class CommandLogQueryService : ICommandLogQueryService
     /// <inheritdoc />
     public async Task<CommandLogDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.CommandLogView
+        return await _context.CommandLogSummary
             .Where(x => x.CommandLog.Id == id)
             .ProjectToType<CommandLogDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -57,7 +57,7 @@ public class CommandLogQueryService : ICommandLogQueryService
     public async Task<PagedResultDto<CommandLogDto>> GetPageAsync(GetPageCommandLogsQuery query, CancellationToken cancellationToken = default)
     {
         // 过滤条件与 Java 侧 Mapper 一一对应: traceId/isSuccess 等值, 文本模糊; apiModule/apiName 走 OperationLog 关联
-        IQueryable<CommandLogView> queryable = _context.CommandLogView
+        IQueryable<CommandLogSummary> queryable = _context.CommandLogSummary
             .WhereIf(!query.TraceId.IsNullOrWhiteSpace(), x => x.CommandLog.TraceId == query.TraceId)
             .WhereIf(!query.UserName.IsNullOrWhiteSpace(), x => x.CommandLog.UserName!.Contains(query.UserName!))
             .WhereIf(!query.ApiModule.IsNullOrWhiteSpace(), x => x.OperationLog != null && x.OperationLog.ApiModule.Contains(query.ApiModule!))

@@ -7,8 +7,8 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.Users;
 
 /// <summary>
-/// 用户查询映射: UserView 到 <see cref="UserDto"/>
-/// <para>岗位与角色由 UserView 的集合投影直接映射。</para>
+/// 用户查询映射: UserSummary 到 <see cref="UserDto"/>
+/// <para>岗位与角色由 UserSummary 的集合投影直接映射。</para>
 /// </summary>
 public sealed class UserRegister : IRegister
 {
@@ -29,7 +29,7 @@ public sealed class UserRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.LastModificationTime);
 
-        config.ForType<UserView, UserDto>()
+        config.ForType<UserSummary, UserDto>()
             .Map(dest => dest.Id, src => src.User.Id)
             .Map(dest => dest.Name, src => src.User.Name)
             .Map(dest => dest.UserName, src => src.User.UserName)

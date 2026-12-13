@@ -54,8 +54,8 @@ public sealed class RoleController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询角色分页列表")]
     [Permission("System_Role_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<RoleDto>> Query([FromQuery] GetPageRolesQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -68,8 +68,8 @@ public sealed class RoleController : ApiControllerBase
     /// <returns>角色</returns>
     [EndpointSummary("按Id查询角色详情")]
     [Permission("System_Role_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<RoleDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetRoleByIdQuery(id));
@@ -83,8 +83,8 @@ public sealed class RoleController : ApiControllerBase
     [EndpointSummary("角色添加")]
     [Permission("System_Role_Add")]
     [CacheEvict(CacheConst.Roles)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddRoleCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -98,8 +98,8 @@ public sealed class RoleController : ApiControllerBase
     [EndpointSummary("角色修改")]
     [Permission("System_Role_Modify")]
     [CacheEvict(CacheConst.Roles)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyRoleCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -113,8 +113,8 @@ public sealed class RoleController : ApiControllerBase
     [EndpointSummary("角色删除")]
     [Permission("System_Role_Remove")]
     [CacheEvict(CacheConst.Roles)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)

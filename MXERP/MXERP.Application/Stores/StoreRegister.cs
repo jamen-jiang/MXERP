@@ -14,7 +14,7 @@ public sealed class StoreRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<StoreView, StoreDto>()
+        config.ForType<StoreSummary, StoreDto>()
             .Map(dest => dest.Id, src => src.Store.Id)
             .Map(dest => dest.CompanyId, src => src.Store.CompanyId)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
@@ -45,7 +45,7 @@ public sealed class StoreRegister : IRegister
             .Map(dest => dest.LastModificationTime, src => src.Store.LastModificationTime)
             .Ignore(dest => dest.StoreContacts);
 
-        config.ForType<StoreContactView, StoreContactDto>()
+        config.ForType<StoreContactSummary, StoreContactDto>()
             .Map(dest => dest.Id, src => src.StoreContact.Id)
             .Map(dest => dest.StoreId, src => src.StoreContact.StoreId)
             .Map(dest => dest.Name, src => src.StoreContact.Name)

@@ -33,8 +33,8 @@ public sealed class SystemLogController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("系统日志分页列表")]
     [Permission("System_SystemLog_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<SystemLogDto>> Query([FromQuery] GetPageSystemLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

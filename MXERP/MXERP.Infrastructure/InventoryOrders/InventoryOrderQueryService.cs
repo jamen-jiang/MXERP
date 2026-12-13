@@ -14,7 +14,7 @@ namespace MXERP.Infrastructure.InventoryOrders;
 /// 盘点单查询服务实现: 对应 Java 侧 InventoryOrderQueryServiceImpl + 两个 Mapper
 /// </summary>
 /// <remarks>
-/// 盘点单主体、盘点单项、审计日志和产品列表(SkuItems)均由 <see cref="InventoryOrderView"/> 带出,
+/// 盘点单主体、盘点单项、审计日志和产品列表(SkuItems)均由 <see cref="InventoryOrderSummary"/> 带出,
 /// 不再手工左连产品/供应商/仓库, 也不再逐单回填明细。
 /// </remarks>
 [ScopedService]
@@ -34,7 +34,7 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     /// <inheritdoc />
     public async Task<InventoryOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.InventoryOrderView
+        return await _context.InventoryOrderSummary
             .Where(x => x.InventoryOrder.Id == id)
             .ProjectToType<InventoryOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -43,7 +43,7 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<InventoryOrderDto>> GetPageAsync(GetPageInventoryOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<InventoryOrderView> queryable = _context.InventoryOrderView;
+        IQueryable<InventoryOrderSummary> queryable = _context.InventoryOrderSummary;
 
         // 供应商过滤要借产品表: 先把该供应商的产品Id捞出来, 再用 IN 过滤, 与 Java 的 EXISTS + JOIN 等价
         List<long> matchedSpuIds = [];
@@ -84,7 +84,7 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     /// <inheritdoc />
     public async Task<List<InventoryOrderItemDto>> GetItemListAsync(long inventoryOrderId, CancellationToken cancellationToken = default)
     {
-        return await _context.InventoryOrderItemView
+        return await _context.InventoryOrderItemSummary
             .Where(x => x.InventoryOrderItem.InventoryOrderId == inventoryOrderId)
             .OrderBy(x => x.InventoryOrderItem.Id)
             .ProjectToType<InventoryOrderItemDto>()

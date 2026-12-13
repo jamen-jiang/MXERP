@@ -455,14 +455,14 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-        List<LeaveStockBatchWorkStepDto> workSteps = await _context.LeaveStockBatchWorkStepView
+        List<LeaveStockBatchWorkStepDto> workSteps = await _context.LeaveStockBatchWorkStepSummary
             .Where(x => x.LeaveStockBatchWorkStep.LeaveStockBatchId.HasValue && ids.Contains(x.LeaveStockBatchWorkStep.LeaveStockBatchId.GetValueOrDefault()))
             .OrderBy(x => x.WorkStep == null ? 0 : x.WorkStep.Sequence)
             .ProjectToType<LeaveStockBatchWorkStepDto>()
             .ToListAsync(cancellationToken);
         ILookup<long, LeaveStockBatchWorkStepDto> workStepLookup = workSteps.ToLookup(x => x.LeaveStockBatchId);
 
-        List<LeaveStockBatchTrackingDto> trackings = await _context.LeaveStockBatchTrackingView
+        List<LeaveStockBatchTrackingDto> trackings = await _context.LeaveStockBatchTrackingSummary
             .Where(x => x.LeaveStockBatchTracking.LeaveStockBatchId.HasValue && ids.Contains(x.LeaveStockBatchTracking.LeaveStockBatchId.GetValueOrDefault()))
             .OrderBy(x => x.LeaveStockBatchTracking.CreationTime)
             .ProjectToType<LeaveStockBatchTrackingDto>()

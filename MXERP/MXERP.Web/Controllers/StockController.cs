@@ -32,8 +32,8 @@ public sealed class StockController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("库存分页查询")]
     [Permission("System_Stock_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<StockDto>> Query([FromQuery] GetPageStocksQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -45,8 +45,8 @@ public sealed class StockController : ApiControllerBase
     /// <param name="query">查询条件</param>
     /// <returns>库存</returns>
     [EndpointSummary("获取库存")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<StockDto?> Detail([FromQuery] GetStockBySkuAndWarehouseQuery query)
     {
         return _queryBus.QueryAsync(query);

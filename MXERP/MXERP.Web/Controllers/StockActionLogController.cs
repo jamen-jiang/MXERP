@@ -35,8 +35,8 @@ public sealed class StockActionLogController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("出入库记录分页查询")]
     [Permission("System_StockActionLog_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<StockActionLogDto>> Query([FromQuery] GetPageStockActionLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

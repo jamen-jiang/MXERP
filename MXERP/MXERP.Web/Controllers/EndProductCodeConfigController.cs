@@ -46,8 +46,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询成品代码配置分页列表")]
     [Permission("System_EndProductCodeConfig_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<EndProductCodeConfigDto>> Query([FromQuery] GetPageEndProductCodeConfigsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -60,8 +60,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     /// <returns>配置</returns>
     [EndpointSummary("按Id查询成品代码配置详情")]
     [Permission("System_EndProductCodeConfig_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<EndProductCodeConfigDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetEndProductCodeConfigByIdQuery(id));
@@ -75,8 +75,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     [EndpointSummary("成品代码配置添加")]
     [Permission("System_EndProductCodeConfig_Add")]
     [CacheEvict(CacheConst.EndProductCodeConfigs)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddEndProductCodeConfigCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -90,8 +90,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     [EndpointSummary("成品代码配置修改")]
     [Permission("System_EndProductCodeConfig_Modify")]
     [CacheEvict(CacheConst.EndProductCodeConfigs)]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyEndProductCodeConfigCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -105,8 +105,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     [EndpointSummary("成品代码配置删除")]
     [Permission("System_EndProductCodeConfig_Remove")]
     [CacheEvict(CacheConst.EndProductCodeConfigs)]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public Task Remove([FromQuery] RemoveEndProductCodeConfigCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -117,8 +117,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     /// </summary>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("成品代码配置导入模版导出")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportTemplate()
     {
         FileDto file = await _queryBus.QueryAsync(new ExportEndProductCodeConfigImportTemplateQuery());
@@ -134,8 +134,8 @@ public sealed class EndProductCodeConfigController : ApiControllerBase
     [EndpointSummary("成品代码配置导入")]
     [Permission("System_EndProductCodeConfig_Add", "System_EndProductCodeConfig_Modify")]
     [CacheEvict(CacheConst.EndProductCodeConfigs)]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task<List<OperationResultDto>> Import([FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0)

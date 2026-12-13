@@ -39,8 +39,8 @@ public sealed class EmailController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询邮件分页列表")]
     [Permission("System_Email_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<EmailDto>> Query([FromQuery] GetPageEmailsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -53,8 +53,8 @@ public sealed class EmailController : ApiControllerBase
     /// <returns>邮件</returns>
     [EndpointSummary("按Id查询邮件详情")]
     [Permission("System_Email_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<EmailDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetEmailByIdQuery(id));
@@ -67,8 +67,8 @@ public sealed class EmailController : ApiControllerBase
     /// <returns>表示修改过程的任务</returns>
     [EndpointSummary("邮件修改")]
     [Permission("System_Email_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Modify([FromBody] ModifyEmailCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -81,8 +81,8 @@ public sealed class EmailController : ApiControllerBase
     /// <returns>表示重发过程的任务</returns>
     [EndpointSummary("邮件重发")]
     [Permission("System_Email_Resend")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Resend([FromQuery(Name = "ids")] long[] ids)
     {
         return _commandBus.SendAsync(new ResendEmailCommand(ids));
@@ -95,8 +95,8 @@ public sealed class EmailController : ApiControllerBase
     /// <returns>表示删除过程的任务</returns>
     [EndpointSummary("邮件删除")]
     [Permission("System_Email_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         foreach (long id in ids)

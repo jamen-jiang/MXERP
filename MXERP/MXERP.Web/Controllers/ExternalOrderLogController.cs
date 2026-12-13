@@ -34,8 +34,8 @@ public sealed class ExternalOrderLogController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询外部订单日志分页列表")]
     [Permission("System_ExternalOrderLog_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<ExternalOrderLogDto>> Query([FromQuery] GetPageExternalOrderLogsQuery query)
     {
         return _queryBus.QueryAsync(query);

@@ -6,7 +6,7 @@ using Snow.ObjectMapping;
 namespace MXERP.Application.ExternalLeaveStockOrders;
 
 /// <summary>
-/// 外部出库单映射配置: 把 <see cref="ExternalLeaveStockOrderView"/> 的扁平行摊平成 <see cref="ExternalLeaveStockOrderDto"/>
+/// 外部出库单映射配置: 把 <see cref="ExternalLeaveStockOrderSummary"/> 的扁平行摊平成 <see cref="ExternalLeaveStockOrderDto"/>
 /// <para>门店/公司/销售产品/产品/供应商均由视图按 LEFT JOIN 结果给出标量列; 工序跟踪与审计日志由查询服务批量回填。</para>
 /// </summary>
 public sealed class ExternalLeaveStockOrderRegister : IRegister
@@ -14,7 +14,7 @@ public sealed class ExternalLeaveStockOrderRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<ExternalLeaveStockOrderView, ExternalLeaveStockOrderDto>()
+        config.ForType<ExternalLeaveStockOrderSummary, ExternalLeaveStockOrderDto>()
             .Map(dest => dest.Id, src => src.Id)
             .Map(dest => dest.Number, src => src.Number)
             .Map(dest => dest.ProductType, src => src.ProductType)
@@ -78,7 +78,7 @@ public sealed class ExternalLeaveStockOrderRegister : IRegister
             .Ignore(dest => dest.ExternalLeaveStockOrderTrackings)
             .Ignore(dest => dest.AuditLogs);
 
-        config.ForType<ExternalLeaveStockOrderTrackingView, ExternalLeaveStockOrderTrackingDto>()
+        config.ForType<ExternalLeaveStockOrderTrackingSummary, ExternalLeaveStockOrderTrackingDto>()
             .Map(dest => dest.Id, src => src.ExternalLeaveStockOrderTracking.Id)
             .Map(dest => dest.ExternalLeaveStockOrderId, src => src.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId)
             .Map(dest => dest.Reason, src => src.ExternalLeaveStockOrderTracking.Reason)

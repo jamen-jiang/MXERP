@@ -38,8 +38,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <returns>采购批次分页结果</returns>
     [EndpointSummary("分页查询采购批次")]
     [Permission("System_PurchaseBatch_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<PurchaseBatchDto>> Query([FromQuery] GetPagePurchaseBatchsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -52,8 +52,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <returns>采购批次详情</returns>
     [EndpointSummary("获取采购批次详情")]
     [Permission("System_PurchaseBatch_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PurchaseBatchDto?> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseBatchByIdQuery(id));
@@ -67,8 +67,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="relationItemId">关联项Id</param>
     /// <returns>采购批次列表</returns>
     [EndpointSummary("按关联单据获取采购批次")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<PurchaseBatchDto>> GetByRelation(
         [FromQuery] string relationType,
         [FromQuery] long relationId,
@@ -84,8 +84,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <returns>采购批次项列表</returns>
     [EndpointSummary("获取采购批次产品明细")]
     [Permission("System_PurchaseBatch_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<List<PurchaseBatchItemDto>> GetSkuInfos([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseBatchSkuInfosQuery(id));
@@ -98,8 +98,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="remark">备注</param>
     [EndpointSummary("审核采购批次")]
     [Permission("System_PurchaseBatch_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Check([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -120,8 +120,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="remark">备注</param>
     [EndpointSummary("弃审采购批次")]
     [Permission("System_PurchaseBatch_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task UnCheck([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -142,8 +142,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="remark">备注</param>
     [EndpointSummary("取消采购批次")]
     [Permission("System_PurchaseBatch_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids, [FromQuery] string? remark)
     {
         if (ids.Length == 0)
@@ -164,8 +164,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="qtyType">数量类型</param>
     /// <returns>压缩包文件</returns>
     [EndpointSummary("导出采购批次明细")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportDetail([FromBody] long[] ids, [FromQuery] string? qtyType)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportPurchaseBatchDetailsQuery(ids.ToList(), qtyType));
@@ -180,8 +180,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="qtyType">数量类型</param>
     /// <returns>压缩包文件</returns>
     [EndpointSummary("导出采购批次明细汇总")]
-    [HttpPost]
     [OperationLog(false)]
+    [HttpPost]
     public async Task<IActionResult> ExportDetailSummary([FromBody] long[] ids, [FromQuery] string? qtyType)
     {
         FileDto file = await _queryBus.QueryAsync(new ExportPurchaseBatchDetailSummarysQuery(ids.ToList(), qtyType));
@@ -195,8 +195,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="command">生成出库批次命令</param>
     [EndpointSummary("从采购批次生成出库批次")]
     [Permission("System_PurchaseBatch_GenerateLeaveStockBatch")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task GenerateLeaveStockBatch([FromBody] GenerateLeaveStockBatchFromPurchaseBatchCommand command)
     {
         await _commandBus.SendAsync(command);
@@ -208,8 +208,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="ids">采购批次Id集合</param>
     [EndpointSummary("自动从采购批次生成出库批次")]
     [Permission("System_PurchaseBatch_AutomaticGenerateLeaveStockBatch")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task AutomaticGenerateLeaveStockBatch([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -229,8 +229,8 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <param name="command">生成采购单命令</param>
     [EndpointSummary("从采购批次生成采购单")]
     [Permission("System_PurchaseBatch_GeneratePurchaseOrder")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public async Task GeneratePurchaseOrder([FromBody] GeneratePurchaseOrderFromPurchaseBatchesCommand command)
     {
         await _commandBus.SendAsync(command);

@@ -52,8 +52,8 @@ public sealed class WorkController : ApiControllerBase
     /// <returns>分页结果</returns>
     [EndpointSummary("查询工作分页列表")]
     [Permission("System_Work_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<WorkDto>> Query([FromQuery] GetPageWorksQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -67,8 +67,8 @@ public sealed class WorkController : ApiControllerBase
     /// <param name="remark">备注(可空)</param>
     [EndpointSummary("工作处理")]
     [Permission("System_Work_Handle")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Handle([FromQuery] string workflowId, [FromQuery] string status, [FromQuery] string? remark)
     {
         UserTaskStatusEnum userTaskStatus = Enum.Parse<UserTaskStatusEnum>(status.ToEnumName<UserTaskStatusEnum>("操作结果"));
@@ -82,8 +82,8 @@ public sealed class WorkController : ApiControllerBase
     /// <param name="command">终止工作命令</param>
     [EndpointSummary("工作终止")]
     [Permission("System_Work_Terminate")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task Terminate([FromQuery] TerminateWorkCommand command)
     {
         return _commandBus.SendAsync(command);

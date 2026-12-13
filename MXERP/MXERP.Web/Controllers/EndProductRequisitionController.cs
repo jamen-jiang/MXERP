@@ -31,8 +31,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("分页查询成品备货申请")]
     [Permission("System_EndProductRequisition_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<PagedResultDto<EndProductRequisitionDto>> Query([FromQuery] GetPageEndProductRequisitionsQuery query)
     {
         return _queryBus.QueryAsync(query);
@@ -43,8 +43,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("查询成品备货申请详情")]
     [Permission("System_EndProductRequisition_View")]
-    [HttpGet]
     [OperationLog(false)]
+    [HttpGet]
     public Task<EndProductRequisitionDto?> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetEndProductRequisitionByIdQuery(id));
@@ -55,8 +55,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("添加成品备货申请")]
     [Permission("System_EndProductRequisition_Add")]
-    [HttpPost]
     [OperationLog]
+    [HttpPost]
     public Task<long> Add([FromBody] AddEndProductRequisitionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -67,8 +67,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("修改成品备货申请")]
     [Permission("System_EndProductRequisition_Modify")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public Task<long> Modify([FromBody] ModifyEndProductRequisitionCommand command)
     {
         return _commandBus.SendAsync(command);
@@ -79,8 +79,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("提交成品备货申请")]
     [Permission("System_EndProductRequisition_Submit")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Submit([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -99,8 +99,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("取消成品备货申请")]
     [Permission("System_EndProductRequisition_Cancel")]
-    [HttpPut]
     [OperationLog]
+    [HttpPut]
     public async Task Cancel([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
@@ -119,8 +119,8 @@ public sealed class EndProductRequisitionController : ApiControllerBase
     /// </summary>
     [EndpointSummary("删除成品备货申请")]
     [Permission("System_EndProductRequisition_Remove")]
-    [HttpDelete]
     [OperationLog]
+    [HttpDelete]
     public async Task Remove([FromQuery(Name = "ids")] long[] ids)
     {
         if (ids.Length == 0)
