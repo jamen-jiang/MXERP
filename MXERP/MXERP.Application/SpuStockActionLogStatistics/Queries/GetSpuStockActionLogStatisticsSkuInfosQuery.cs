@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuStockActionLogStatistics.Queries;

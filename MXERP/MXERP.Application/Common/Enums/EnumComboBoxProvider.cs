@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Reflection;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Domain.Common.Enums;
 using Snow.DependencyInjection;
 

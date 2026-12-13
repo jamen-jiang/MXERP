@@ -126,9 +126,9 @@ public sealed class SpuDto : AuditedEntityDto
     public decimal? Moq { get; set; }
 
     /// <summary>
-    /// 是否禁用
+    /// 是否停订
     /// </summary>
-    public bool Disabled { get; set; }
+    public bool IsDisabled { get; set; }
 
     /// <summary>
     /// 备注

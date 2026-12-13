@@ -1,8 +1,9 @@
-using MXERP.Application.Jobs.Services;
-using MXERP.Application.Common.Jobs;
+using Cronos;
 using MXERP.Application.Abstractions.Locking;
+using MXERP.Application.Jobs.Services;
 using MXERP.Common.Consts;
 using MXERP.Domain.Jobs;
+using Snow.Exceptions;
 using Snow.Hangfire;
 using Snow.Messaging;
 
@@ -60,7 +61,12 @@ public sealed class ModifyJobCommandHandler : ICommandHandler<ModifyJobCommand, 
     [DistributedLock(EntityConst.Job, "command.Id")]
     public async Task<long> HandleAsync(ModifyJobCommand command, CancellationToken cancellationToken)
     {
-        CronExpressionHelper.Validate(command.Cron);
+        if (!command.Cron.IsNullOrWhiteSpace()
+            && !CronExpression.TryParse(command.Cron, CronFormat.Standard, out _)
+            && !CronExpression.TryParse(command.Cron, CronFormat.IncludeSeconds, out _))
+        {
+            throw new UserFriendlyException("Cron表达式有误!");
+        }
 
         Job model = await _domainService.ModifyAsync(
             command.Id,

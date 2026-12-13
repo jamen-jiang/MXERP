@@ -48,6 +48,14 @@ public class SkuRepository : EfRepository<MXERPDbContext, Sku>, ISkuRepository
     }
 
     /// <inheritdoc />
+    public async Task<List<Sku>> GetListBySpuIdsAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Where(x => spuIds.Contains(x.SpuId))
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsExistByAttributesSignatureAsync(string attributesSignature, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())

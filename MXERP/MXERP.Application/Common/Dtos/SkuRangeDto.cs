@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MXERP.Application.Common.Contracts;
+namespace MXERP.Application.Common.Dtos;
 
 /// <summary>
 /// Sku 度数区间载体: 同时供 GetSkus API 和 Excel 内部流程使用

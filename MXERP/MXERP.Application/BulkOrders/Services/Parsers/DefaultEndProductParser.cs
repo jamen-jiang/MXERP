@@ -4,7 +4,6 @@ using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Diameters;
-using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
@@ -23,7 +22,6 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
     private readonly IDiameterRepository _diameterRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
-    private readonly ISalesSkuRepository _salesSkuRepository;
 
     /// <summary>
     /// 构造器
@@ -31,13 +29,11 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
     /// <param name="diameterRepository">直径仓储</param>
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="salesSkuRepository">销售SKU仓储</param>
-    public DefaultEndProductParser(IDiameterRepository diameterRepository, IStoreRepository storeRepository, ISalesSpuRepository salesSpuRepository, ISalesSkuRepository salesSkuRepository)
+    public DefaultEndProductParser(IDiameterRepository diameterRepository, IStoreRepository storeRepository, ISalesSpuRepository salesSpuRepository)
     {
         _diameterRepository = diameterRepository;
         _storeRepository = storeRepository;
         _salesSpuRepository = salesSpuRepository;
-        _salesSkuRepository = salesSkuRepository;
     }
 
     /// <inheritdoc />
@@ -223,14 +219,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
                 var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
                 otherAttrs["Size"] = diameter?.Size;
 
-                string signature = SalesSku.CalculateSignature(salesSpu.Code, skuAttrs.ToValueObject());
-                SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
-                if (salesSku is null)
-                {
-                    throw new UserFriendlyException($"销售Sku {skuAttrs.ToValueObject()?.ToSignature()}不存在");
-                }
-
-                skus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty));
+                skus.Add(new BulkOrderItemSalesSkuPayload(skuAttrs, otherAttrs, qty));
             }
         }
 

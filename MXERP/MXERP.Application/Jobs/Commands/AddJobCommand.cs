@@ -1,5 +1,6 @@
-using MXERP.Application.Common.Jobs;
+using Cronos;
 using MXERP.Domain.Jobs;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.Jobs.Commands;
@@ -80,7 +81,12 @@ public sealed class AddJobCommandHandler : ICommandHandler<AddJobCommand, long>
         ArgumentNullException.ThrowIfNull(command);
 
         // 与 Java 一致: cron 为空时跳过校验, 由实体落到默认值
-        CronExpressionHelper.Validate(command.Cron);
+        if (!command.Cron.IsNullOrWhiteSpace()
+            && !CronExpression.TryParse(command.Cron, CronFormat.Standard, out _)
+            && !CronExpression.TryParse(command.Cron, CronFormat.IncludeSeconds, out _))
+        {
+            throw new UserFriendlyException("Cron表达式有误!");
+        }
 
         Job model = await _factory.CreateAsync(
             command.Name,

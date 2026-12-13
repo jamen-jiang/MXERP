@@ -1,6 +1,6 @@
 using MXERP.Domain.Common.ValueObjects;
 
-namespace MXERP.Application.Common.Contracts;
+namespace MXERP.Application.Common.Dtos;
 
 /// <summary>
 /// Sku 关键属性(成品/半成品固定六字段)

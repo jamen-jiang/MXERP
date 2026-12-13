@@ -1,5 +1,5 @@
+using Cronos;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.Common.Jobs;
 using MXERP.Application.Jobs.Queries;
 using MXERP.Domain.Jobs;
 using Snow.Application.Dtos;
@@ -57,7 +57,7 @@ public class JobQueryService : IJobQueryService
 
         if (dto is not null)
         {
-            dto.NextTime = CronExpressionHelper.GetNextTime(dto.Cron, dto.JobId is not null);
+            dto.NextTime = GetNextTime(dto, DateTimeOffset.Now);
         }
 
         return dto;
@@ -96,12 +96,28 @@ public class JobQueryService : IJobQueryService
             })
             .ToListAsync(cancellationToken);
 
-        DateTime now = DateTime.Now;
+        DateTimeOffset now = DateTimeOffset.Now;
         foreach (JobDto item in items)
         {
-            item.NextTime = CronExpressionHelper.GetNextTime(item.Cron, item.JobId is not null, now);
+            item.NextTime = GetNextTime(item, now);
         }
 
         return new PagedResultDto<JobDto>(totalCount, items);
+    }
+
+    private static DateTime? GetNextTime(JobDto dto, DateTimeOffset now)
+    {
+        if (dto.JobId is null)
+        {
+            return null;
+        }
+
+        if (!CronExpression.TryParse(dto.Cron, CronFormat.Standard, out CronExpression? expression)
+            && !CronExpression.TryParse(dto.Cron, CronFormat.IncludeSeconds, out expression))
+        {
+            return null;
+        }
+
+        return expression?.GetNextOccurrence(now, TimeZoneInfo.Local)?.DateTime;
     }
 }

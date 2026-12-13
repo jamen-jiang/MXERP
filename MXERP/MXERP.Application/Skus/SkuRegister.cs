@@ -1,5 +1,5 @@
 using Mapster;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Views;
 using Snow.DependencyInjection;
@@ -39,7 +39,7 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.TaxRateCode, src => src.TaxRate == null ? null : src.TaxRate.Code)
             .Map(dest => dest.TaxRateName, src => src.TaxRate == null ? null : src.TaxRate.Name)
             .Map(dest => dest.Moq, src => src.Sku.Moq)
-            .Map(dest => dest.Disabled, src => src.Sku.Disabled)
+            .Map(dest => dest.IsDisabled, src => src.Sku.IsDisabled)
             .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes)
             .Map(dest => dest.SpecAttributes, src => SpecAttributesDto.From(src.Sku.SpecAttributes))
             .Map(dest => dest.OtherAttributes, src => src.Sku.OtherAttributes)

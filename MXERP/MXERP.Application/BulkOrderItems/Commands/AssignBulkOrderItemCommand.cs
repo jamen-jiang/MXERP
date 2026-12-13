@@ -2,7 +2,7 @@ using MXERP.Application.Common.Commands;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
 using Snow.Messaging;

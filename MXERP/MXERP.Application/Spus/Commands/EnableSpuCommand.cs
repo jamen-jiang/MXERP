@@ -7,7 +7,7 @@ using Snow.Messaging;
 namespace MXERP.Application.Spus.Commands;
 
 /// <summary>
-/// 启用产品命令
+/// 恢复订购产品命令
 /// </summary>
 public sealed class EnableSpuCommand : ICommand
 {
@@ -34,7 +34,7 @@ public sealed class EnableSpuCommand : ICommand
 }
 
 /// <summary>
-/// 启用产品命令处理器
+/// 恢复订购产品命令处理器
 /// </summary>
 public sealed class EnableSpuCommandHandler : ICommandHandler<EnableSpuCommand>
 {

@@ -70,9 +70,9 @@ public class Spu : AuditedAggregateRoot
     public decimal? Moq { get; private set; }
 
     /// <summary>
-    /// 是否禁用
+    /// 是否停订
     /// </summary>
-    public bool Disabled { get; private set; }
+    public bool IsDisabled { get; private set; }
 
     /// <summary>
     /// 备注
@@ -206,19 +206,19 @@ public class Spu : AuditedAggregateRoot
     }
 
     /// <summary>
-    /// 启用
+    /// 恢复订购
     /// </summary>
     public void Enable()
     {
-        Disabled = false;
+        IsDisabled = false;
     }
 
     /// <summary>
-    /// 禁用
+    /// 停订
     /// </summary>
     public void Disable()
     {
-        Disabled = true;
+        IsDisabled = true;
     }
 
     /// <summary>

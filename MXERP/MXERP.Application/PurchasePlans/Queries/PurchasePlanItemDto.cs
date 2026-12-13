@@ -1,4 +1,4 @@
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 
 namespace MXERP.Application.PurchasePlans.Queries;
 

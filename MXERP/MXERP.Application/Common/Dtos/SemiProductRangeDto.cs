@@ -1,6 +1,6 @@
 using Snow.Excel;
 
-namespace MXERP.Application.Common.Contracts;
+namespace MXERP.Application.Common.Dtos;
 
 /// <summary>
 /// 半成品范围(Excel 行模型)

@@ -40,7 +40,7 @@ public sealed class SpuRegister : IRegister
             .Map(dest => dest.TaxRateCode, src => src.TaxRate == null ? null : src.TaxRate.Code)
             .Map(dest => dest.TaxRateName, src => src.TaxRate == null ? null : src.TaxRate.Name)
             .Map(dest => dest.Moq, src => src.Spu.Moq)
-            .Map(dest => dest.Disabled, src => src.Spu.Disabled)
+            .Map(dest => dest.IsDisabled, src => src.Spu.IsDisabled)
             .Map(dest => dest.Remark, src => src.Spu.Remark)
             .Map(dest => dest.Attributes, src => src.Spu.Attributes)
             .Map(dest => dest.CreatorId, src => src.Spu.CreatorId)

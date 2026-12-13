@@ -1,4 +1,4 @@
-namespace MXERP.Application.Common.Contracts;
+namespace MXERP.Application.Common.Dtos;
 
 /// <summary>
 /// Sku 信息载体: 查询结果里把 Spu/Sku/供应商/仓库的常用字段摊平

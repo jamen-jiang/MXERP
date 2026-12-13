@@ -5,7 +5,7 @@ using MXERP.Domain.Common.ValueObjects;
 namespace MXERP.Domain.BulkOrderItems;
 
 /// <summary>
-/// 批量订单项的销售SKU行(唯一业务标识: SalesSkuId)
+/// 批量订单项的销售SKU行
 /// </summary>
 public class BulkOrderItemSalesSku : DeletionAuditedEntity
 {
@@ -17,10 +17,6 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// 销售产品Id
     /// </summary>
     public long SalesSpuId { get; private set; }
-    /// <summary>
-    /// 销售SkuId
-    /// </summary>
-    public long SalesSkuId { get; private set; }
     /// <summary>
     /// 数量
     /// </summary>
@@ -57,14 +53,12 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// 构造器
     /// </summary>
     /// <param name="salesSpuId">销售产品Id</param>
-    /// <param name="salesSkuId">销售SkuId</param>
     /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    internal BulkOrderItemSalesSku(long salesSpuId, long salesSkuId, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    internal BulkOrderItemSalesSku(long salesSpuId, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
     {
         SalesSpuId = salesSpuId;
-        SalesSkuId = salesSkuId;
         SpecAttributes = skuAttributes;
         OtherAttributes = otherAttributes;
         Qty = qty;

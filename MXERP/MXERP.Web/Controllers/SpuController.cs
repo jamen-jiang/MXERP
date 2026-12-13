@@ -104,11 +104,11 @@ public sealed class SpuController : ApiControllerBase
     }
 
     /// <summary>
-    /// 启用产品
+    /// 恢复产品订购
     /// </summary>
     /// <param name="ids">产品Id集合</param>
     /// <returns>任务</returns>
-    [EndpointSummary("启用产品")]
+    [EndpointSummary("恢复产品订购")]
     [Permission("System_Spu_Modify")]
     [HttpPut]
     [OperationLog]
@@ -116,7 +116,7 @@ public sealed class SpuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要启用的产品");
+            throw new UserFriendlyException("请选择要恢复订购的产品");
         }
 
         foreach (long id in ids)
@@ -126,11 +126,11 @@ public sealed class SpuController : ApiControllerBase
     }
 
     /// <summary>
-    /// 停用产品
+    /// 产品停订
     /// </summary>
     /// <param name="ids">产品Id集合</param>
     /// <returns>任务</returns>
-    [EndpointSummary("停用产品")]
+    [EndpointSummary("产品停订")]
     [Permission("System_Spu_Modify")]
     [HttpPut]
     [OperationLog]
@@ -138,7 +138,7 @@ public sealed class SpuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要停用的产品");
+            throw new UserFriendlyException("请选择要停订的产品");
         }
 
         foreach (long id in ids)

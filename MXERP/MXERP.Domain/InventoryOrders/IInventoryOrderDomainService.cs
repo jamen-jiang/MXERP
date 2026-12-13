@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 
 namespace MXERP.Domain.InventoryOrders;
 

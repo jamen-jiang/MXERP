@@ -1,6 +1,6 @@
 using MXERP.Application.I18n.Queries;
 
-namespace MXERP.Application.Common.Contracts;
+namespace MXERP.Application.Common.Dtos;
 
 /// <summary>
 /// 下拉框项响应(对应 Java 的 ComboBoxItemResponse)

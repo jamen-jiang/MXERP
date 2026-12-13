@@ -1,4 +1,4 @@
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.Departments;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using Snow.Exceptions;

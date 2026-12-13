@@ -1,8 +1,9 @@
 namespace MXERP.Application.Views
 {
-    public class BulkOrderItemSkuView : SalesSkuInfoView
+    public class BulkOrderItemSkuView
     {
         public BulkOrderItemRange BulkOrderItemSku { get; set; } = default!;
+        public SalesSpu SalesSpu { get; set; } = default!;
 
         /// <summary>
         /// 批量订单Id

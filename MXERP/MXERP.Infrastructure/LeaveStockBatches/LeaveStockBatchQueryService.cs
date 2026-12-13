@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.LeaveStockBatches.Queries;
 using MXERP.Domain.Brands;
 using MXERP.Domain.Common.Enums;

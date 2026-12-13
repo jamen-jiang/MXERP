@@ -1,6 +1,6 @@
 using Snow.Excel;
 using Snow.Templating;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
@@ -380,7 +380,6 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                     .Where(x => !x.IsDeleted)
                     .Select(x => new SkuInfoDto
                     {
-                        SalesSkuId = x.SalesSkuId,
                         SalesSpuId = x.SalesSpuId,
                         Qty = x.Qty,
                         SpecAttributes = SpecAttributesDto.From(x.SpecAttributes),

@@ -1,6 +1,6 @@
 using Snow.Application.Dtos;
 
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 
 namespace MXERP.Application.Skus.Queries;
 
@@ -125,9 +125,9 @@ public sealed class SkuDto : AuditedEntityDto
     public decimal? Moq { get; set; }
 
     /// <summary>
-    /// 是否禁用
+    /// 是否停订
     /// </summary>
-    public bool Disabled { get; set; }
+    public bool IsDisabled { get; set; }
 
     /// <summary>
     /// 产品属性值

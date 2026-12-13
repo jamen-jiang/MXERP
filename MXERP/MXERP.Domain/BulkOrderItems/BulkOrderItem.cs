@@ -265,23 +265,22 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <summary>
     /// 新增SKU行
     /// </summary>
-    /// <param name="salesSkuId">销售SkuId</param>
     /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    public void AddLine(long salesSkuId, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    public void AddLine(SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
     {
         if (qty <= 0)
         {
             return;
         }
 
-        if (IsExistSalesSku(salesSkuId))
+        if (IsExistSalesSku(skuAttributes))
         {
-            throw new UserFriendlyException($"销售产品{SalesSpuId}销售Sku {salesSkuId} 已存在");
+            throw new UserFriendlyException($"销售产品{SalesSpuId}光度 {skuAttributes?.ToSignature()} 已存在");
         }
 
-        var salesSku = new BulkOrderItemSalesSku(SalesSpuId, salesSkuId, skuAttributes, otherAttributes, qty);
+        var salesSku = new BulkOrderItemSalesSku(SalesSpuId, skuAttributes, otherAttributes, qty);
         _bulkOrderItemSalesSkus.Add(salesSku);
         UpdateQtyTotal();
     }
@@ -363,11 +362,12 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <summary>
     /// 判断销售SKU行是否存在(未删除)
     /// </summary>
-    /// <param name="salesSkuId">销售SkuId</param>
+    /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <returns>存在返回 true</returns>
-    private bool IsExistSalesSku(long salesSkuId)
+    private bool IsExistSalesSku(SpecAttributeVO? skuAttributes)
     {
-        return _bulkOrderItemSalesSkus.Any(x => x.SalesSkuId == salesSkuId && !x.IsDeleted);
+        string signature = skuAttributes?.ToSignature() ?? string.Empty;
+        return _bulkOrderItemSalesSkus.Any(x => (x.SpecAttributes?.ToSignature() ?? string.Empty) == signature && !x.IsDeleted);
     }
 
     /// <summary>

@@ -1,4 +1,4 @@
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockBatches;

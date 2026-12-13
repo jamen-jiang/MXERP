@@ -1,6 +1,6 @@
 namespace MXERP.Application.Skus.Queries;
 
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using Snow.Application.Dtos;
 
 /// <summary>

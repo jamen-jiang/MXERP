@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Cronos" />
     <PackageReference Include="SharpZipLib" />
     <PackageReference Include="Snow.AspNetCore.Authentication" />
     <PackageReference Include="Snow.DistributedLocking" />

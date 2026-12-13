@@ -784,12 +784,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in Set<BulkOrderItemRange>()
                 from b in BulkOrderItem.Where(x => x.Id == a.BulkOrderItemId).DefaultIfEmpty()
-                from c in SalesSku.Where(x => x.Id == a.SalesSkuId).DefaultIfEmpty()
-                from d in SalesSpu.Where(x => x.Id == c.SalesSpuId).DefaultIfEmpty()
+                from d in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 select new BulkOrderItemSkuView
                 {
                     BulkOrderItemSku = a,
-                    SalesSku = c,
                     SalesSpu = d,
                     BulkOrderId = b.BulkOrderId,
                     PendingLeaveStockQty = LeaveStockBatch.Where(x =>

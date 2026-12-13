@@ -1,5 +1,5 @@
 using Snow.Excel;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Stocks.Queries;
 using MXERP.Common.Compression;

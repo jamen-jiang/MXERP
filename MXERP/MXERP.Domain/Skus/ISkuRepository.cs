@@ -32,6 +32,14 @@ public interface ISkuRepository : IRepository<Sku>
     Task<List<Sku>> GetListBySpuIdAsync(long spuId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 按SpuId集合批量查询
+    /// </summary>
+    /// <param name="spuIds">SpuId集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>SKU列表</returns>
+    Task<List<Sku>> GetListBySpuIdsAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 判断属性标识码是否存在
     /// </summary>
     /// <param name="attributesSignature">属性标识码</param>

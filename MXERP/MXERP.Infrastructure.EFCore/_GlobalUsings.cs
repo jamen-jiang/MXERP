@@ -9,7 +9,7 @@ global using MXERP.Domain.BulkOrders;
 global using MXERP.Domain.CommandLogs;
 global using MXERP.Domain.Common;
 global using MXERP.Domain.Common.Aggregates;
-global using MXERP.Domain.Common.Contracts;
+global using MXERP.Domain.Common.Dtos;
 global using MXERP.Domain.Common.Enums;
 global using MXERP.Domain.Common.ValueObjects;
 global using MXERP.Domain.Companies;

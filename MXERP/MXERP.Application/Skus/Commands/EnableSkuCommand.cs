@@ -7,7 +7,7 @@ using Snow.Messaging;
 namespace MXERP.Application.Skus.Commands;
 
 /// <summary>
-/// 启用SKU命令
+/// 恢复订购SKU命令
 /// </summary>
 public sealed class EnableSkuCommand : ICommand
 {
@@ -34,7 +34,7 @@ public sealed class EnableSkuCommand : ICommand
 }
 
 /// <summary>
-/// 启用SKU命令处理器
+/// 恢复订购SKU命令处理器
 /// </summary>
 public sealed class EnableSkuCommandHandler : ICommandHandler<EnableSkuCommand>
 {

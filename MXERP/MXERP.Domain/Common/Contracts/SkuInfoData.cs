@@ -1,4 +1,4 @@
-namespace MXERP.Domain.Common.Contracts;
+namespace MXERP.Domain.Common.Dtos;
 
 /// <summary>
 /// SKU信息数据

@@ -104,11 +104,11 @@ public sealed class SkuController : ApiControllerBase
     }
 
     /// <summary>
-    /// SKU启用
+    /// 恢复SKU订购
     /// </summary>
     /// <param name="ids">Id列表</param>
     /// <returns>任务</returns>
-    [EndpointSummary("SKU启用")]
+    [EndpointSummary("恢复SKU订购")]
     [Permission("System_Sku_Modify")]
     [HttpPut]
     [OperationLog]
@@ -116,7 +116,7 @@ public sealed class SkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要启用的Sku");
+            throw new UserFriendlyException("请选择要恢复订购的Sku");
         }
 
         foreach (long id in ids)
@@ -126,11 +126,11 @@ public sealed class SkuController : ApiControllerBase
     }
 
     /// <summary>
-    /// SKU禁用
+    /// SKU停订
     /// </summary>
     /// <param name="ids">Id列表</param>
     /// <returns>任务</returns>
-    [EndpointSummary("SKU禁用")]
+    [EndpointSummary("SKU停订")]
     [Permission("System_Sku_Modify")]
     [HttpPut]
     [OperationLog]
@@ -138,7 +138,7 @@ public sealed class SkuController : ApiControllerBase
     {
         if (ids is null || ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要禁用的Sku");
+            throw new UserFriendlyException("请选择要停订的Sku");
         }
 
         foreach (long id in ids)

@@ -20,7 +20,6 @@ public sealed class BulkOrderItemSalesSkuConfiguration : IEntityTypeConfiguratio
         builder.ToTable("BulkOrderItemRange");
         builder.Property(x => x.BulkOrderItemId).IsRequired(false);
         builder.Property(x => x.SalesSpuId);
-        builder.Property(x => x.SalesSkuId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.DeductQty);
         builder.Property(x => x.CustomizedQty);

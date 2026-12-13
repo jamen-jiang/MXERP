@@ -1,7 +1,7 @@
 using System.Data;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.EndProductStockActionLogStatistics.Queries;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;

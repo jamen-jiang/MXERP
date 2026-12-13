@@ -116,7 +116,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
                 query.FinishedTimeStart,
                 query.FinishedTimeEnd);
 
-            List<Common.Contracts.SkuInfoDto> skuInfos = await _queryService.GetSkuInfosAsync(skuQuery, cancellationToken);
+            List<Common.Dtos.SkuInfoDto> skuInfos = await _queryService.GetSkuInfosAsync(skuQuery, cancellationToken);
             if (skuInfos.Count == 0)
             {
                 continue;

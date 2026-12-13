@@ -1,6 +1,6 @@
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Common.Attributes;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Diameters.Queries;

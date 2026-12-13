@@ -1,5 +1,5 @@
 using MXERP.Application.Common.Attributes;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Diameters.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Domain.Common.Enums;

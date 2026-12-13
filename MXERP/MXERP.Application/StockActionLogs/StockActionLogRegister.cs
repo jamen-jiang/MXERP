@@ -1,5 +1,5 @@
 using Mapster;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.StockActionLogs.Queries;
 using MXERP.Application.Views;
 using StockActionLogView = MXERP.Application.Views.StockActionLogView;

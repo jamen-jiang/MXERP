@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Mapster;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Dictionaries.Queries;
 using MXERP.Domain.Dictionaries;
 using Snow.Application.Dtos;

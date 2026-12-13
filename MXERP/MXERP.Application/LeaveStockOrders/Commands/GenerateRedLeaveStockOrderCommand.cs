@@ -1,7 +1,7 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockOrders;
 using Snow.Messaging;
 using Snow.Users;

@@ -1,5 +1,5 @@
 using MXERP.Application.Common.Commands;
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.EnterStockOrders;
 using Snow.Messaging;
 using Snow.Users;

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Views;
 using MXERP.Domain.SalesSpus;

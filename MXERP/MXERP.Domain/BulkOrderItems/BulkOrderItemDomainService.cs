@@ -1,5 +1,5 @@
 using MXERP.Domain.BulkOrders;
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.LeaveStockBatches;
@@ -186,20 +186,52 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     }
 
     /// <inheritdoc />
-    public Task SyncSalesSkusAsync(BulkOrderItem item, IReadOnlyCollection<BulkOrderItemSalesSkuData>? salesSkus, CancellationToken cancellationToken = default)
+    public async Task SyncSalesSkusAsync(BulkOrderItem item, IReadOnlyCollection<BulkOrderItemSalesSkuData>? salesSkus, CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<BulkOrderItemSalesSkuData> target = salesSkus ?? new List<BulkOrderItemSalesSkuData>();
-        HashSet<long> targetSkuIds = target.Select(x => x.SalesSkuId).ToHashSet();
+
+        SalesSpu? salesSpu = await _salesSpuRepository.GetWithDetailsAsync(item.SalesSpuId, cancellationToken);
+        if (salesSpu is null)
+        {
+            throw new UserFriendlyException($"销售产品:{item.SalesSpuCode}不存在!");
+        }
+
+        long[] spuIds = salesSpu.SalesSpuAssignItems.Where(x => !x.IsDeleted).Select(x => x.SpuId).Distinct().ToArray();
+        List<Spu> spus = spuIds.Length == 0
+            ? new List<Spu>()
+            : await _spuRepository.GetByIdsAsync(spuIds, cancellationToken);
+        List<Sku> skus = spuIds.Length == 0
+            ? new List<Sku>()
+            : await _skuRepository.GetListBySpuIdsAsync(spuIds, cancellationToken);
+        var signaturesBySpuId = spus.ToDictionary(
+            spu => spu.Id,
+            spu => skus.Where(sku => sku.SpuId == spu.Id).Select(sku => sku.AttributesSignature).ToHashSet(StringComparer.Ordinal));
+
+        HashSet<string> targetSignatures = new(StringComparer.Ordinal);
+        foreach (BulkOrderItemSalesSkuData data in target)
+        {
+            string signature = data.SpecAttributes?.ToSignature() ?? string.Empty;
+            if (!targetSignatures.Add(signature))
+            {
+                throw new UserFriendlyException($"销售产品:{salesSpu.Code} 存在重复光度:{signature}!");
+            }
+
+            bool exists = spus.Any(spu => signaturesBySpuId[spu.Id].Contains(Sku.CalculateSignature(spu.Code, data.SpecAttributes)));
+            if (!exists)
+            {
+                throw new UserFriendlyException($"销售产品:{salesSpu.Code} 的关联产品中不存在光度:{data.SpecAttributes?.ToSignature()}!");
+            }
+        }
 
         List<BulkOrderItemSalesSku> toRemoves = item.BulkOrderItemSalesSkus
-            .Where(x => !targetSkuIds.Contains(x.SalesSkuId))
+            .Where(x => !targetSignatures.Contains(x.SpecAttributes?.ToSignature() ?? string.Empty))
             .ToList();
         foreach (BulkOrderItemSalesSku salesSku in toRemoves)
         {
             item.DeleteLine(salesSku.Id);
         }
 
-        var existingMap = new Dictionary<long, BulkOrderItemSalesSku>();
+        var existingMap = new Dictionary<string, BulkOrderItemSalesSku>(StringComparer.Ordinal);
         foreach (BulkOrderItemSalesSku salesSku in item.BulkOrderItemSalesSkus)
         {
             if (salesSku.IsDeleted)
@@ -207,32 +239,21 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
                 continue;
             }
 
-            existingMap[salesSku.SalesSkuId] = salesSku;
+            existingMap[salesSku.SpecAttributes?.ToSignature() ?? string.Empty] = salesSku;
         }
 
         foreach (BulkOrderItemSalesSkuData data in target)
         {
-            BulkOrderItemSalesSku? existing;
-            if (existingMap.TryGetValue(data.SalesSkuId, out BulkOrderItemSalesSku? found))
-            {
-                existing = found;
-            }
-            else
-            {
-                existing = null;
-            }
-
-            if (existing is not null)
+            string signature = data.SpecAttributes?.ToSignature() ?? string.Empty;
+            if (existingMap.TryGetValue(signature, out BulkOrderItemSalesSku? existing))
             {
                 item.ModifyLine(existing.Id, data.OtherAttributes, data.Qty);
             }
             else
             {
-                item.AddLine(data.SalesSkuId, data.SpecAttributes, data.OtherAttributes, data.Qty);
+                item.AddLine(data.SpecAttributes, data.OtherAttributes, data.Qty);
             }
         }
-
-        return Task.CompletedTask;
     }
 
     /// <inheritdoc />

@@ -28,7 +28,7 @@ public sealed class SpuConfiguration : IEntityTypeConfiguration<Spu>
         builder.Property(x => x.UnitId);
         builder.Property(x => x.TaxRateId).IsRequired(false);
         builder.Property(x => x.Moq).HasPrecision(18, 2).IsRequired(false);
-        builder.Property(x => x.Disabled);
+        builder.Property(x => x.IsDisabled);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes").IsRequired(false);
 

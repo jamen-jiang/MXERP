@@ -1,6 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
-using MXERP.Domain.Common.Contracts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.PurchaseOrders;
 using Snow.Exceptions;
 using Snow.Messaging;

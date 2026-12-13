@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Cronos" />
     <PackageReference Include="Snow.Application" />
     <PackageReference Include="Snow.Caching" />
     <PackageReference Include="Snow.Domain" />

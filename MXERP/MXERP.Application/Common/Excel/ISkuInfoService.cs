@@ -1,5 +1,5 @@
 using Snow.Excel;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Domain.Common.Enums;
 
 namespace MXERP.Application.Common.Excel;

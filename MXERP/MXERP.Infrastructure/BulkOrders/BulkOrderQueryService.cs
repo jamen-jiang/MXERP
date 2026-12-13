@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.BulkOrders.Queries;
@@ -637,7 +637,6 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
             Id = salesSku.Id,
             BulkOrderId = shape.BulkOrderItem?.BulkOrderId ?? 0L,
             BulkOrderItemId = salesSku.BulkOrderItemId,
-            SalesSkuId = salesSku.SalesSkuId,
             SalesSpuId = salesSku.SalesSpuId,
             SalesSpuCode = shape.SalesSpu?.Code,
             SalesSpuName = shape.SalesSpu?.Name,

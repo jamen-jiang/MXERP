@@ -1,5 +1,5 @@
 using Mapster;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.SalesSkus.Queries;
 using MXERP.Application.Views;
 using Snow.DependencyInjection;

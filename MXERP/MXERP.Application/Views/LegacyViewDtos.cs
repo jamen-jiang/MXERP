@@ -8,7 +8,6 @@ public class BulkOrderItemRange
     public long Id { get; set; }
     public long? BulkOrderItemId { get; set; }
     public long SalesSpuId { get; set; }
-    public long SalesSkuId { get; set; }
     public double Qty { get; set; }
     public double DeductQty { get; set; }
     public double CustomizedQty { get; set; }

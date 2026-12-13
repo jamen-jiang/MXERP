@@ -3,7 +3,6 @@ using MXERP.Application.Common.Commands;
 using Snow.Excel;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
-using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
@@ -21,19 +20,16 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
 {
     private readonly IStoreRepository _storeRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
-    private readonly ISalesSkuRepository _salesSkuRepository;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
-    /// <param name="salesSkuRepository">销售SKU仓储</param>
-    public DefaultSemiProductParser(IStoreRepository storeRepository, ISalesSpuRepository salesSpuRepository, ISalesSkuRepository salesSkuRepository)
+    public DefaultSemiProductParser(IStoreRepository storeRepository, ISalesSpuRepository salesSpuRepository)
     {
         _storeRepository = storeRepository;
         _salesSpuRepository = salesSpuRepository;
-        _salesSkuRepository = salesSkuRepository;
     }
 
     /// <inheritdoc />
@@ -166,17 +162,17 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
             {
                 if (item.RlQty > 0)
                 {
-                    skus.Add(await BuildSkuAsync(salesSpu.Code, item, nameof(EyeTypeEnum.RL), item.RlQty, cancellationToken));
+                    skus.Add(BuildSku(item, nameof(EyeTypeEnum.RL), item.RlQty));
                 }
 
                 if (item.RQty > 0)
                 {
-                    skus.Add(await BuildSkuAsync(salesSpu.Code, item, nameof(EyeTypeEnum.R), item.RQty, cancellationToken));
+                    skus.Add(BuildSku(item, nameof(EyeTypeEnum.R), item.RQty));
                 }
 
                 if (item.LQty > 0)
                 {
-                    skus.Add(await BuildSkuAsync(salesSpu.Code, item, nameof(EyeTypeEnum.L), item.LQty, cancellationToken));
+                    skus.Add(BuildSku(item, nameof(EyeTypeEnum.L), item.LQty));
                 }
             }
 
@@ -216,13 +212,11 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
     /// <summary>
     /// 按眼睛类型构造一个 SKU 载荷
     /// </summary>
-    /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="item">范围行</param>
     /// <param name="eyeType">眼睛类型编码</param>
     /// <param name="qty">数量</param>
-    /// <param name="cancellationToken">取消令牌</param>
     /// <returns>SKU 载荷</returns>
-    private async Task<BulkOrderItemSalesSkuPayload> BuildSkuAsync(string salesSpuCode, RangeItem item, string eyeType, int qty, CancellationToken cancellationToken)
+    private static BulkOrderItemSalesSkuPayload BuildSku(RangeItem item, string eyeType, int qty)
     {
         var skuAttrs = new SpecAttributesPayload
         {
@@ -235,14 +229,7 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
         var otherAttrs = new SortedDictionary<string, object?>(StringComparer.Ordinal);
         otherAttrs["CustomerOrderCode"] = item.CustomerOrderCode;
 
-        string signature = SalesSku.CalculateSignature(salesSpuCode, skuAttrs.ToValueObject());
-        SalesSku? salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken);
-        if (salesSku is null)
-        {
-            throw new UserFriendlyException($"销售Sku {skuAttrs.ToValueObject()?.ToSignature()}不存在");
-        }
-
-        return new BulkOrderItemSalesSkuPayload(salesSku.Id, skuAttrs, otherAttrs, qty);
+        return new BulkOrderItemSalesSkuPayload(skuAttrs, otherAttrs, qty);
     }
 
     /// <summary>

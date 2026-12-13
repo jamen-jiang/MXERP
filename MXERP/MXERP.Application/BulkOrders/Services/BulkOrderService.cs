@@ -6,7 +6,6 @@ using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Diameters;
-using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
@@ -26,7 +25,6 @@ public sealed class BulkOrderService
     private readonly IDiameterRepository _diameterRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly ICustomerSpuRepository _customerSpuRepository;
-    private readonly ISalesSkuRepository _salesSkuRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly IReadOnlyList<IBulkOrderFormatParser> _formatParsers;
 
@@ -38,17 +36,15 @@ public sealed class BulkOrderService
     /// <param name="diameterRepository">直径仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="customerSpuRepository">客人产品仓储</param>
-    /// <param name="salesSkuRepository">销售SKU仓储</param>
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="formatParsers">订单格式解析器集合(按注册顺序试探)</param>
-    public BulkOrderService(ICommandBus commandBus, IExcelReader excelReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, ISalesSkuRepository salesSkuRepository, IStoreRepository storeRepository, IEnumerable<IBulkOrderFormatParser> formatParsers)
+    public BulkOrderService(ICommandBus commandBus, IExcelReader excelReader, IDiameterRepository diameterRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository, IStoreRepository storeRepository, IEnumerable<IBulkOrderFormatParser> formatParsers)
     {
         _commandBus = commandBus;
         _excelReader = excelReader;
         _diameterRepository = diameterRepository;
         _salesSpuRepository = salesSpuRepository;
         _customerSpuRepository = customerSpuRepository;
-        _salesSkuRepository = salesSkuRepository;
         _storeRepository = storeRepository;
         _formatParsers = formatParsers.ToArray();
     }
@@ -136,11 +132,7 @@ public sealed class BulkOrderService
                     specAttributes.EyeType = range.EyeType;
                 }
 
-                string signature = SalesSku.CalculateSignature(salesSpu.Code, specAttributes.ToValueObject());
-                SalesSku salesSku = await _salesSkuRepository.GetByAttributesSignatureAsync(signature, cancellationToken)
-                    ?? throw new UserFriendlyException($"销售产品:{detail.SalesLensCode}销售Sku:{specAttributes.ToValueObject()?.ToSignature()}不存在!");
-
-                salesSkus.Add(new BulkOrderItemSalesSkuPayload(salesSku.Id, specAttributes, otherAttributes, range.Qty));
+                salesSkus.Add(new BulkOrderItemSalesSkuPayload(specAttributes, otherAttributes, range.Qty));
             }
 
             bulkOrderItems.Add(new BulkOrderItemPayload(

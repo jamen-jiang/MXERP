@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.SalesSpus.Commands;
 using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.SalesSpus.Services;

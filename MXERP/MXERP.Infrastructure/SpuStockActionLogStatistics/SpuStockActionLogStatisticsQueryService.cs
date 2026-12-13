@@ -1,6 +1,6 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.Common.Contracts;
+using MXERP.Application.Common.Dtos;
 using MXERP.Application.SpuStockActionLogStatistics.Queries;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;

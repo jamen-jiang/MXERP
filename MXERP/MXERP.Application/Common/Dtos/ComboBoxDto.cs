@@ -1,4 +1,4 @@
-namespace MXERP.Application.Common.Contracts;
+namespace MXERP.Application.Common.Dtos;
 
 /// <summary>
 /// 下拉框响应(对应 Java 的 ComboBoxResponse)
