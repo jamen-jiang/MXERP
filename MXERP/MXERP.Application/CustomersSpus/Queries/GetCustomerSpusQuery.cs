@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.CustomersSpus.Queries;
@@ -12,6 +13,7 @@ public sealed class GetCustomerSpusQuery : IQuery<List<CustomerSpuDto>>
 /// <summary>
 /// 查询客人产品基础资料列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetCustomerSpusQueryHandler : IQueryHandler<GetCustomerSpusQuery, List<CustomerSpuDto>>
 {
     private readonly ICustomerSpuQueryService _queryService;

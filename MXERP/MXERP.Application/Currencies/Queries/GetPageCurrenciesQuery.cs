@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageCurrenciesQuery : PagedResultRequestDto, IQuery<Paged
 /// <summary>
 /// 分页查询币种处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageCurrenciesQueryHandler : IQueryHandler<GetPageCurrenciesQuery, PagedResultDto<CurrencyDto>>
 {
     private readonly ICurrencyQueryService _queryService;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Employees;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Employees.Commands;
@@ -71,6 +72,7 @@ public sealed class ModifyEmployeeCommand : ICommand<long>
 /// <summary>
 /// 修改员工命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyEmployeeCommandHandler : ICommandHandler<ModifyEmployeeCommand, long>
 {
     private readonly IEmployeeDomainService _domainService;

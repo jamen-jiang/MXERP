@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Queries;
@@ -27,6 +28,7 @@ public sealed class GetPageRoutingsQuery : PagedResultRequestDto, IQuery<PagedRe
 /// <summary>
 /// 分页查询工艺路线列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageRoutingsQueryHandler : IQueryHandler<GetPageRoutingsQuery, PagedResultDto<RoutingDto>>
 {
     private readonly IRoutingQueryService _queryService;

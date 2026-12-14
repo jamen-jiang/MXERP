@@ -6,6 +6,7 @@ using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -15,6 +16,7 @@ namespace MXERP.Application.BulkOrders.Events;
 /// 批量订单事件处理器: 维护批量订单的扣减数量 / 定制数量 / 出库数量
 /// <para>项级维护见 <see cref="BulkOrderItems.Events.BulkOrderItemEventHandler"/>, 此处维护订单聚合上的汇总值。</para>
 /// </summary>
+[TransientService]
 public sealed class BulkOrderEventHandler :
     IEventHandler<LeaveStockPlanItemAddedEvent>,
     IEventHandler<LeaveStockPlanItemDeletedEvent>,

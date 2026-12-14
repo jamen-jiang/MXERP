@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.ExpressOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class RemoveExpressOrderCommand : ICommand
 /// <summary>
 /// 删除快递单命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveExpressOrderCommandHandler : ICommandHandler<RemoveExpressOrderCommand>
 {
     private readonly IExpressOrderRepository _repository;

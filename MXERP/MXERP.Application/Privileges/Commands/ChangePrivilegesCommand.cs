@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using MXERP.Application.Config;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Privileges;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -56,6 +57,7 @@ public sealed class ChangePrivilegesCommand : ICommand
 /// Java 侧删除时用 MasterEnum.name()(大写) 去匹配存进去的 code(首字母大写), 实际删不到旧数据;
 /// 这里统一用枚举名称匹配, 与 <see cref="Privilege"/> 存储的值一致。
 /// </remarks>
+[TransientService]
 public sealed class ChangePrivilegesCommandHandler : ICommandHandler<ChangePrivilegesCommand>
 {
     private readonly IPrivilegeRepository _privilegeRepository;

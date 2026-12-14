@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetCustomerSpuByIdQuery : IQuery<CustomerSpuDto>
 /// <summary>
 /// 按Id查询客人产品处理器
 /// </summary>
+[TransientService]
 public sealed class GetCustomerSpuByIdQueryHandler : IQueryHandler<GetCustomerSpuByIdQuery, CustomerSpuDto>
 {
     private readonly ICustomerSpuQueryService _queryService;

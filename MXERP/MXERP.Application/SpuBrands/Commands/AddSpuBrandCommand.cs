@@ -1,4 +1,5 @@
 using MXERP.Domain.SpuBrands;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuBrands.Commands;
@@ -40,6 +41,7 @@ public class AddSpuBrandCommand : ICommand<long>
 /// <summary>
 /// 添加产品品牌命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddSpuBrandCommandHandler : ICommandHandler<AddSpuBrandCommand, long>
 {
     private readonly ISpuBrandFactory _factory;

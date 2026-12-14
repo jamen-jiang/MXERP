@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Queries;
@@ -22,6 +23,7 @@ public sealed class GetDepartmentsQuery : IQuery<List<DepartmentDto>>
 /// <summary>
 /// 获取部门列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetDepartmentsQueryHandler : IQueryHandler<GetDepartmentsQuery, List<DepartmentDto>>
 {
     private readonly IDepartmentQueryService _queryService;

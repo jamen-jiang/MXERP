@@ -1,4 +1,5 @@
 using MXERP.Domain.Stores;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stores.Commands;
@@ -182,6 +183,7 @@ public class AddStoreCommand : ICommand<long>
 /// <summary>
 /// 添加门店处理器: 建聚合 -> 同步联系人 -> 落库, 与 Java 侧 AddStoreCommandHandler 一致
 /// </summary>
+[TransientService]
 public sealed class AddStoreCommandHandler : ICommandHandler<AddStoreCommand, long>
 {
     private readonly IStoreFactory _factory;

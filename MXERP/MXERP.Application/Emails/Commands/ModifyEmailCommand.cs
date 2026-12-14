@@ -1,6 +1,7 @@
 using MXERP.Domain.Emails;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -71,6 +72,7 @@ public sealed class ModifyEmailCommand : ICommand
 /// <summary>
 /// 修改邮件处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyEmailCommandHandler : ICommandHandler<ModifyEmailCommand>
 {
     private readonly IEmailRepository _repository;

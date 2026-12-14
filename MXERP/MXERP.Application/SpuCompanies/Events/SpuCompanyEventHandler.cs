@@ -1,5 +1,6 @@
 using MXERP.Domain.SpuCompanies;
 using MXERP.Domain.Spus;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 
 namespace MXERP.Application.SpuCompanies.Events;
@@ -11,6 +12,7 @@ namespace MXERP.Application.SpuCompanies.Events;
 /// 对应 Java 侧 Spu_CompanyEventHandler 的 on(SpuSavedEvent)。
 /// 领域服务已经把"该删的"和"该加的"算好, 这里只负责落库。
 /// </remarks>
+[TransientService]
 public sealed class SpuCompanyEventHandler : IEventHandler<SpuSavedEvent>
 {
     private readonly ISpuCompanyDomainService _spuCompanyDomainService;

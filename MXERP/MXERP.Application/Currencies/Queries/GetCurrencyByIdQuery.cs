@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetCurrencyByIdQuery : IQuery<CurrencyDto>
 /// <summary>
 /// 按Id取币种查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetCurrencyByIdQueryHandler : IQueryHandler<GetCurrencyByIdQuery, CurrencyDto>
 {
     private readonly ICurrencyQueryService _queryService;

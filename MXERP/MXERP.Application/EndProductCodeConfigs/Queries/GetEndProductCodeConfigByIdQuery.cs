@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetEndProductCodeConfigByIdQuery : IQuery<EndProductCodeConf
 /// <summary>
 /// 按Id查询成品代码配置处理器
 /// </summary>
+[TransientService]
 public sealed class GetEndProductCodeConfigByIdQueryHandler : IQueryHandler<GetEndProductCodeConfigByIdQuery, EndProductCodeConfigDto>
 {
     private readonly IEndProductCodeConfigQueryService _queryService;

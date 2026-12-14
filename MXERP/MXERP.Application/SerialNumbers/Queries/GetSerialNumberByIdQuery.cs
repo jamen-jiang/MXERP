@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetSerialNumberByIdQuery : IQuery<SerialNumberDto>
 /// <summary>
 /// 按Id查询流水号处理器
 /// </summary>
+[TransientService]
 public sealed class GetSerialNumberByIdQueryHandler : IQueryHandler<GetSerialNumberByIdQuery, SerialNumberDto>
 {
     private readonly ISerialNumberQueryService _queryService;

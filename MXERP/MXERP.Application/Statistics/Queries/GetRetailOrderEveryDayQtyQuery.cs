@@ -1,4 +1,5 @@
 using MXERP.Application.RetailOrders.Queries;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Statistics.Queries;
@@ -13,6 +14,7 @@ public sealed class GetRetailOrderEveryDayQtyQuery : IQuery<List<EveryDayOrderQt
 /// <summary>
 /// 获取散镜订单每日来单量处理器
 /// </summary>
+[TransientService]
 public sealed class GetRetailOrderEveryDayQtyQueryHandler : IQueryHandler<GetRetailOrderEveryDayQtyQuery, List<EveryDayOrderQtyDto>>
 {
     private readonly IRetailOrderQueryService _retailOrderQueryService;

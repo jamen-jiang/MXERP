@@ -1,4 +1,5 @@
 using MXERP.Domain.Ranks;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Ranks.Commands;
@@ -53,6 +54,7 @@ public class AddRankCommand : ICommand<long>
 /// <remarks>
 /// 领域服务内部算 level 并递归子职级, 这里把主职级与子职级一起落库, 与 Java 的 AddRankCommandHandler 一致。
 /// </remarks>
+[TransientService]
 public sealed class AddRankCommandHandler : ICommandHandler<AddRankCommand, long>
 {
     private readonly IRankDomainService _domainService;

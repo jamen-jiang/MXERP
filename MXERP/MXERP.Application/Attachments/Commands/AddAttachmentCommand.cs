@@ -1,5 +1,6 @@
 using MXERP.Application.Attachments.Queries;
 using MXERP.Domain.Attachments;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Ftping;
 using Snow.Messaging;
@@ -57,6 +58,7 @@ public sealed class AddAttachmentCommand : ICommand<AttachmentDto>
 /// <summary>
 /// 添加附件命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddAttachmentCommandHandler : ICommandHandler<AddAttachmentCommand, AttachmentDto>
 {
     /// <summary>

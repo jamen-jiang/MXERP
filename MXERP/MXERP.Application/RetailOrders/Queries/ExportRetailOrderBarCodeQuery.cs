@@ -2,6 +2,7 @@ using MXERP.Application.Abstractions.Integration.Mddb;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Application.Dtos;
@@ -39,6 +40,7 @@ public sealed class ExportRetailOrderBarCodeQuery : IQuery<FileDto>
 /// 导出散镜订单条码贴纸处理器
 /// <para>与 Java 一致: 按类型组装模板行, 用 FastReport 渲染为 .fpx; JINS/JINS_174/TW_JINS/RODEN_STOCK 的镜种基础资料只做校验, 行为空(Java 侧 toJinsBill/toRodenstockBill 即返回空对象)。</para>
 /// </summary>
+[TransientService]
 public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportRetailOrderBarCodeQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

@@ -2,6 +2,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.LeaveStockOrders;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Users;
@@ -18,6 +19,7 @@ namespace MXERP.Application.LeaveStockOrders.Events;
 /// <item>红冲出库单完成 -> 把冲销数量回写到原出库单项。</item>
 /// </list>
 /// </remarks>
+[TransientService]
 public sealed class LeaveStockOrderEventHandler :
     IEventHandler<InventoryOrderCheckedEvent>,
     IEventHandler<LeaveStockOrderFinishedEvent>

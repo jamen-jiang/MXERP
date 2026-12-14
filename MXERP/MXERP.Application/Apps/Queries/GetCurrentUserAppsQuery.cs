@@ -1,6 +1,7 @@
 using MXERP.Application.Security;
 using MXERP.Domain.Apps;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -20,6 +21,7 @@ public sealed class GetCurrentUserAppsQuery : IQuery<CurrentUserPermissionDto>
 /// 对应 Java 侧 GetCurrentUserAppsQueryHandler: 取当前用户可见的应用Id, 过滤掉资源类型, 再带上权限标识。
 /// Snow 的 ICurrentUser 不带应用与权限集合, 只能经 IUserPermissionLoader 从用户 -> 岗位 -> 部门/职级 逐层展开。
 /// </remarks>
+[TransientService]
 public sealed class GetCurrentUserAppsQueryHandler : IQueryHandler<GetCurrentUserAppsQuery, CurrentUserPermissionDto>
 {
     private readonly IAppQueryService _queryService;

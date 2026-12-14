@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveWarehouseOrders.Queries;
@@ -25,6 +26,7 @@ public sealed class GetLeaveWarehouseOrderItemsQuery : IQuery<List<LeaveWarehous
 /// <summary>
 /// 获取出仓单项列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetLeaveWarehouseOrderItemsQueryHandler : IQueryHandler<GetLeaveWarehouseOrderItemsQuery, List<LeaveWarehouseOrderItemDto>>
 {
     private readonly ILeaveWarehouseOrderQueryService _queryService;

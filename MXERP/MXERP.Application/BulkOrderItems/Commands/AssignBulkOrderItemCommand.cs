@@ -5,6 +5,7 @@ using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Commands;
@@ -53,6 +54,7 @@ public sealed class AssignBulkOrderItemCommand : ICommand
 /// <summary>
 /// 分配批量订单项命令处理器
 /// </summary>
+[TransientService]
 public sealed class AssignBulkOrderItemCommandHandler : ICommandHandler<AssignBulkOrderItemCommand>
 {
     private readonly IBulkOrderItemDomainService _bulkOrderItemDomainService;

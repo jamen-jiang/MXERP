@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetBrandByIdQuery : IQuery<BrandDto>
 /// <summary>
 /// 按Id取品牌查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetBrandByIdQueryHandler : IQueryHandler<GetBrandByIdQuery, BrandDto>
 {
     private readonly IBrandQueryService _queryService;

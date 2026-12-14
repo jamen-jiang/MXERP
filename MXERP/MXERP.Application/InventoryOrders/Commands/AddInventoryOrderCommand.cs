@@ -1,6 +1,7 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.InventoryOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.InventoryOrders.Commands;
@@ -45,6 +46,7 @@ public class AddInventoryOrderCommand : ICommand<long>
 /// <summary>
 /// 添加盘点单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddInventoryOrderCommandHandler : ICommandHandler<AddInventoryOrderCommand, long>
 {
     private readonly IInventoryOrderFactory _factory;

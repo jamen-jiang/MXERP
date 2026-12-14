@@ -1,4 +1,5 @@
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -12,6 +13,7 @@ namespace MXERP.Application.SerialNumbers.Events;
 /// 单据新增时校验流水号类型是否已配置。
 /// Java 侧的 increment() 已被注释, 这里同样只做校验与保存, 不改动流水号。
 /// </remarks>
+[TransientService]
 public sealed class SerialNumberEventHandler : IEventHandler<OrderAddedEvent>
 {
     private readonly ISerialNumberRepository _serialNumberRepository;

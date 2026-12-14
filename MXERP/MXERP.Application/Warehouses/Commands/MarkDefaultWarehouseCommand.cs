@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Warehouses;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Warehouses.Commands;
@@ -29,6 +30,7 @@ public sealed class MarkDefaultWarehouseCommand : ICommand
 /// 标记默认仓库命令处理器
 /// <para>领域服务已经清掉旧默认并标记新默认, 这里只负责把两个聚合都落库。</para>
 /// </summary>
+[TransientService]
 public sealed class MarkDefaultWarehouseCommandHandler : ICommandHandler<MarkDefaultWarehouseCommand>
 {
     private readonly IWarehouseDomainService _domainService;

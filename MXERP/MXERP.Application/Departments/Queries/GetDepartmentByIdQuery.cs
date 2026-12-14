@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetDepartmentByIdQuery : IQuery<DepartmentDto>
 /// <summary>
 /// 按Id取部门查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetDepartmentByIdQueryHandler : IQueryHandler<GetDepartmentByIdQuery, DepartmentDto>
 {
     private readonly IDepartmentQueryService _queryService;

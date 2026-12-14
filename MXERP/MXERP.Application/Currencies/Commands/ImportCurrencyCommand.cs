@@ -1,4 +1,5 @@
 using MXERP.Domain.Currencies;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Commands;
@@ -68,6 +69,7 @@ public sealed class ImportCurrencyCommand : ICommand
 /// <summary>
 /// 导入币种处理器: 走领域服务的 importGenerate 语义
 /// </summary>
+[TransientService]
 public sealed class ImportCurrencyCommandHandler : ICommandHandler<ImportCurrencyCommand>
 {
     private readonly ICurrencyDomainService _domainService;

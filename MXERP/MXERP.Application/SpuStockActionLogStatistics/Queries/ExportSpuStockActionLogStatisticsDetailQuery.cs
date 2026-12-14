@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -21,6 +22,7 @@ public sealed class ExportSpuStockActionLogStatisticsDetailQuery
 /// <summary>
 /// 导出出入库统计明细处理器
 /// </summary>
+[TransientService]
 public sealed class ExportSpuStockActionLogStatisticsDetailQueryHandler
     : IQueryHandler<ExportSpuStockActionLogStatisticsDetailQuery, FileDto>
 {

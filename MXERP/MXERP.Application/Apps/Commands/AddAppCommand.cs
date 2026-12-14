@@ -1,4 +1,5 @@
 using MXERP.Domain.Apps;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Apps.Commands;
@@ -85,6 +86,7 @@ public class AddAppCommand : ICommand<long>
 /// <summary>
 /// 添加应用命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddAppCommandHandler : ICommandHandler<AddAppCommand, long>
 {
     private readonly IAppDomainService _domainService;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Ranks;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Ranks.Commands;
@@ -31,6 +32,7 @@ public sealed class RemoveRankCommand : ICommand
 /// <remarks>
 /// 领域服务把自身与所有子孙职级都标了删除, 这里逐个 UpdateAsync(不能 DeleteAsync, 否则软删标记丢失)。
 /// </remarks>
+[TransientService]
 public sealed class RemoveRankCommandHandler : ICommandHandler<RemoveRankCommand>
 {
     private readonly IRankDomainService _domainService;

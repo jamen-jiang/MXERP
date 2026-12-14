@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Queries;
@@ -12,6 +13,7 @@ public sealed class GetDiametersQuery : IQuery<List<DiameterDto>>
 /// <summary>
 /// 查询所有直径列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetDiametersQueryHandler : IQueryHandler<GetDiametersQuery, List<DiameterDto>>
 {
     private readonly IDiameterQueryService _queryService;

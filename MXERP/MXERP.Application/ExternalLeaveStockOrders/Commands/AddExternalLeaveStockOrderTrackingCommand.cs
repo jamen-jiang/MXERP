@@ -3,6 +3,7 @@ using MXERP.Common.Responses;
 using MXERP.Domain.Employees;
 using MXERP.Domain.ExternalLeaveStockOrders;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -48,6 +49,7 @@ public sealed class AddExternalLeaveStockOrderTrackingCommand : ICommand
 /// <remarks>
 /// 入部门取当前用户关联的第一个部门; 领域异常直接冒泡。
 /// </remarks>
+[TransientService]
 public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandHandler<AddExternalLeaveStockOrderTrackingCommand>
 {
     private readonly IExternalLeaveStockOrderDomainService _domainService;

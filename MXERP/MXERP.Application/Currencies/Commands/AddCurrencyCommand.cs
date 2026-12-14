@@ -1,4 +1,5 @@
 using MXERP.Domain.Currencies;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Commands;
@@ -75,6 +76,7 @@ public class AddCurrencyCommand : ICommand<long>
 /// <summary>
 /// 添加币种处理器
 /// </summary>
+[TransientService]
 public sealed class AddCurrencyCommandHandler : ICommandHandler<AddCurrencyCommand, long>
 {
     private readonly ICurrencyFactory _factory;

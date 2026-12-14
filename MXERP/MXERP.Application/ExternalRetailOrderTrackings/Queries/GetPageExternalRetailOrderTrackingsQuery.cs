@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalRetailOrderTrackings.Queries;
@@ -52,6 +53,7 @@ public sealed class GetPageExternalRetailOrderTrackingsQuery : PagedResultReques
 /// <summary>
 /// 分页查询外部散镜订单跟踪处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageExternalRetailOrderTrackingsQueryHandler : IQueryHandler<GetPageExternalRetailOrderTrackingsQuery, PagedResultDto<ExternalRetailOrderTrackingDto>>
 {
     private readonly IExternalRetailOrderTrackingQueryService _queryService;

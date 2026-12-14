@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -50,6 +51,7 @@ public sealed class ModifyBulkOrderDeliveryOnCommand : ICommand
 /// <summary>
 /// 修改批量订单运输方式与预出货时间命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyBulkOrderDeliveryOnCommandHandler : ICommandHandler<ModifyBulkOrderDeliveryOnCommand>
 {
     private readonly IBulkOrderRepository _bulkOrderRepository;

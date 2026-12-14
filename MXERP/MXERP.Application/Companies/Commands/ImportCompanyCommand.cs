@@ -1,5 +1,6 @@
 using MXERP.Domain.Companies;
 using MXERP.Domain.Currencies;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -152,6 +153,7 @@ public sealed class ImportCompanyCommand : ICommand
 /// <summary>
 /// 导入公司处理器: 币种代码换Id, 走领域服务的 importGenerate 语义
 /// </summary>
+[TransientService]
 public sealed class ImportCompanyCommandHandler : ICommandHandler<ImportCompanyCommand>
 {
     private readonly ICompanyDomainService _domainService;

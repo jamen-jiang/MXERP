@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.ExternalLeaveStockOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -37,6 +38,7 @@ public sealed class CancelExternalLeaveStockOrderCommand : ICommand
 /// <summary>
 /// 取消外部出库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CancelExternalLeaveStockOrderCommandHandler : ICommandHandler<CancelExternalLeaveStockOrderCommand>
 {
     private readonly IExternalLeaveStockOrderRepository _repository;

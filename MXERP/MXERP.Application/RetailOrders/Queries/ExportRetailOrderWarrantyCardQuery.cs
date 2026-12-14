@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -39,6 +40,7 @@ public sealed class ExportRetailOrderWarrantyCardQuery : IQuery<FileDto>
 /// <summary>
 /// 导出散镜订单质保卡处理器
 /// </summary>
+[TransientService]
 public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<ExportRetailOrderWarrantyCardQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

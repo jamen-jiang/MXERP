@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Queries;
@@ -12,6 +13,7 @@ public sealed class GetSuppliersQuery : IQuery<List<SupplierDto>>
 /// <summary>
 /// 查询供应商列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetSuppliersQueryHandler : IQueryHandler<GetSuppliersQuery, List<SupplierDto>>
 {
     private readonly ISupplierQueryService _queryService;

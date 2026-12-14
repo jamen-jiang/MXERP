@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Roles.Queries;
@@ -12,6 +13,7 @@ public sealed class GetRolesQuery : IQuery<List<RoleDto>>
 /// <summary>
 /// 查询所有角色列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetRolesQueryHandler : IQueryHandler<GetRolesQuery, List<RoleDto>>
 {
     private readonly IRoleQueryService _queryService;

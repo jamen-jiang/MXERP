@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using System.Data;
 using System.IO.Compression;
 using MXERP.Application.Common.Attributes;
@@ -51,6 +52,7 @@ public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
 /// <summary>
 /// 导出批量订单眼镜袋处理器
 /// </summary>
+[TransientService]
 public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkOrderYjjdkQuery, FileDto>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;

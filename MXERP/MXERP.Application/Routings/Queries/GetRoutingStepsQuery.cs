@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Queries;
@@ -32,6 +33,7 @@ public sealed class GetRoutingStepsQuery : IQuery<List<RoutingStepDto>>
 /// <summary>
 /// 按路线Id查询工序行列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetRoutingStepsQueryHandler : IQueryHandler<GetRoutingStepsQuery, List<RoutingStepDto>>
 {
     private readonly IRoutingQueryService _queryService;

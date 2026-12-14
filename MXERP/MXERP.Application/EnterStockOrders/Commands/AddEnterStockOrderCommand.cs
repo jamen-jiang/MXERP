@@ -1,6 +1,7 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.EnterStockOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EnterStockOrders.Commands;
@@ -52,6 +53,7 @@ public class AddEnterStockOrderCommand : ICommand<string>
 /// <summary>
 /// 添加入库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddEnterStockOrderCommandHandler : ICommandHandler<AddEnterStockOrderCommand, string>
 {
     private readonly IEnterStockOrderFactory _factory;

@@ -1,4 +1,5 @@
 using MXERP.Application.ExternalLeaveStockOrders.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportExternalLeaveStockOrderImportTemplateQuery : IQuery<Fi
 /// <summary>
 /// 导出外部出库单导入模版处理器
 /// </summary>
+[TransientService]
 public sealed class ExportExternalLeaveStockOrderImportTemplateQueryHandler : IQueryHandler<ExportExternalLeaveStockOrderImportTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

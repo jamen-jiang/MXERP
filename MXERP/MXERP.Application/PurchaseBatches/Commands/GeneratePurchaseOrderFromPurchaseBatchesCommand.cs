@@ -1,6 +1,7 @@
 using MXERP.Application.PurchaseBatches.Commands;
 using MXERP.Application.PurchaseOrders.Commands;
 using MXERP.Domain.PurchaseOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -85,6 +86,7 @@ public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommand : ICommand
 /// <summary>
 /// 从采购批次生成采购单处理器
 /// </summary>
+[TransientService]
 public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommandHandler : ICommandHandler<GeneratePurchaseOrderFromPurchaseBatchesCommand>
 {
     private readonly IPurchaseOrderDomainService _domainService;

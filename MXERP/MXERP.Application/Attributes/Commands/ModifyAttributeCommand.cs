@@ -2,6 +2,7 @@ using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -46,6 +47,7 @@ public sealed class ModifyAttributeCommand : AddAttributeCommand
 /// <summary>
 /// 修改属性命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyAttributeCommandHandler : ICommandHandler<ModifyAttributeCommand, long>
 {
     private readonly IAttributeDomainService _domainService;

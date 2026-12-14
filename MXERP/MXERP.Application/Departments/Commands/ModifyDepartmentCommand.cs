@@ -1,6 +1,7 @@
 using MXERP.Domain.Departments;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Commands;
@@ -52,6 +53,7 @@ public sealed class ModifyDepartmentCommand : AddDepartmentCommand
 /// <summary>
 /// 修改部门处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyDepartmentCommandHandler : ICommandHandler<ModifyDepartmentCommand, long>
 {
     private readonly IDepartmentDomainService _domainService;

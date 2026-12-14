@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
@@ -32,6 +33,7 @@ public sealed class ModifyPurchaseRequisitionOrderCommand : AddPurchaseRequisiti
 /// <summary>
 /// 修改申购单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandler<ModifyPurchaseRequisitionOrderCommand, long>
 {
     private readonly IPurchaseRequisitionOrderDomainService _domainService;

@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stocks.Queries;
@@ -57,6 +58,7 @@ public sealed class GetPageStocksQuery : PagedResultRequestDto, IQuery<PagedResu
 /// <summary>
 /// 分页获取库存处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageStocksQueryHandler : IQueryHandler<GetPageStocksQuery, PagedResultDto<StockDto>>
 {
     private readonly IStockQueryService _stockQueryService;

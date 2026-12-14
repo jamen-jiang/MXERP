@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetExternalLeaveStockOrderByIdQuery : IQuery<ExternalLeaveSt
 /// <summary>
 /// 查询外部出库单详情处理器
 /// </summary>
+[TransientService]
 public sealed class GetExternalLeaveStockOrderByIdQueryHandler : IQueryHandler<GetExternalLeaveStockOrderByIdQuery, ExternalLeaveStockOrderDto>
 {
     private readonly IExternalLeaveStockOrderQueryService _queryService;

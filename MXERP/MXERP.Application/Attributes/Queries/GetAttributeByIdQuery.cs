@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetAttributeByIdQuery : IQuery<AttributeDto>
 /// <summary>
 /// 按Id查询属性处理器
 /// </summary>
+[TransientService]
 public sealed class GetAttributeByIdQueryHandler : IQueryHandler<GetAttributeByIdQuery, AttributeDto>
 {
     private readonly IAttributeQueryService _queryService;

@@ -1,4 +1,5 @@
 using MXERP.Domain.Attributes;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Attributes.Commands;
@@ -113,6 +114,7 @@ public class AddAttributeCommand : ICommand<long>
 /// <summary>
 /// 添加属性命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddAttributeCommandHandler : ICommandHandler<AddAttributeCommand, long>
 {
     private readonly IAttributeFactory _factory;

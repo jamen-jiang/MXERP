@@ -6,6 +6,7 @@ using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.PurchaseBatches;
 using MXERP.Domain.PurchaseOrders;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.EventBus;
 using Snow.Exceptions;
@@ -19,6 +20,7 @@ namespace MXERP.Application.PurchaseBatches.Events;
 /// 对齐 Java 侧 PurchaseBatchEventHandler: 批量订单项确认 / 申购单采购审核 / 采购单新增 / 采购单取消 / 出库批次完成
 /// 五类事件驱动采购批次的生成与已采购数量回写。
 /// </remarks>
+[TransientService]
 public sealed class PurchaseBatchEventHandler :
     IEventHandler<BulkOrderItemConfirmedEvent>,
     IEventHandler<PurchaseRequisitionOrderPurchaseCheckedEvent>,

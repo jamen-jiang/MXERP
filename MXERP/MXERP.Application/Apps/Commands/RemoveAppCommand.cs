@@ -1,6 +1,7 @@
 using MXERP.Domain.Apps;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Apps.Commands;
@@ -30,6 +31,7 @@ public sealed class RemoveAppCommand : ICommand
 /// </summary>
 /// <remarks>领域服务已对每个聚合调用 Delete(), 所以这里走 Update 让软删标记落库 ——
 /// EfCoreRepository.DeleteAsync(TEntity) 只是 DbSet.Remove, 不会触发领域对象上的 Delete()。</remarks>
+[TransientService]
 public sealed class RemoveAppCommandHandler : ICommandHandler<RemoveAppCommand>
 {
     private readonly IAppDomainService _domainService;

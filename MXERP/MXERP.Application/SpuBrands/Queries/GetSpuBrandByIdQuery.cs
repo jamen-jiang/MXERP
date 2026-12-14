@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetSpuBrandByIdQuery : IQuery<SpuBrandDto>
 /// <summary>
 /// 按Id查询产品品牌处理器
 /// </summary>
+[TransientService]
 public sealed class GetSpuBrandByIdQueryHandler : IQueryHandler<GetSpuBrandByIdQuery, SpuBrandDto>
 {
     private readonly ISpuBrandQueryService _queryService;

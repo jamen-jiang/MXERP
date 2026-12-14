@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.RetailOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -152,6 +153,7 @@ public sealed class ModifyRetailOrderCommand : AddRetailOrderCommand
 /// <summary>
 /// 修改散镜订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyRetailOrderCommandHandler : ICommandHandler<ModifyRetailOrderCommand, string>
 {
     private readonly IRetailOrderDomainService _retailOrderDomainService;

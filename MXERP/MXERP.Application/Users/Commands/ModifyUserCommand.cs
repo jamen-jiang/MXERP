@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Users.Commands;
@@ -36,6 +37,7 @@ public sealed class ModifyUserCommand : AddUserCommand
 /// <summary>
 /// 修改用户处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyUserCommandHandler : ICommandHandler<ModifyUserCommand, long>
 {
     private readonly IUserDomainService _domainService;

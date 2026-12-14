@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Queries;
@@ -112,6 +113,7 @@ public sealed class GetPageExternalLeaveStockOrdersQuery : PagedResultRequestDto
 /// <summary>
 /// 分页查询外部出库单处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageExternalLeaveStockOrdersQueryHandler : IQueryHandler<GetPageExternalLeaveStockOrdersQuery, PagedResultDto<ExternalLeaveStockOrderDto>>
 {
     private readonly IExternalLeaveStockOrderQueryService _queryService;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.CustomersSpus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -30,6 +31,7 @@ public sealed class RemoveCustomerSpuCommand : ICommand
 /// 删除客人产品处理器(对应 Java RemoveCustomerSpuCommandHandler)
 /// <para>实体 Delete() 是软删, 必须走 UpdateAsync 才会落库。</para>
 /// </summary>
+[TransientService]
 public sealed class RemoveCustomerSpuCommandHandler : ICommandHandler<RemoveCustomerSpuCommand>
 {
     private readonly ICustomerSpuRepository _repository;

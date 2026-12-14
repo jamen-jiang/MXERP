@@ -7,6 +7,7 @@ using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -24,6 +25,7 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Events;
 /// <item>出库单完成 -> 把出库数量回写到申购单项。</item>
 /// </list>
 /// </remarks>
+[TransientService]
 public sealed class PurchaseRequisitionOrderEventHandler :
     IEventHandler<WorkLogAddedEvent>,
     IEventHandler<LeaveStockPlanItemAddedEvent>,

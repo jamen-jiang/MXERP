@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Roles.Queries;
@@ -23,6 +24,7 @@ public sealed class GetPageRolesQuery : PagedResultRequestDto, IQuery<PagedResul
 /// <summary>
 /// 分页查询角色列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageRolesQueryHandler : IQueryHandler<GetPageRolesQuery, PagedResultDto<RoleDto>>
 {
     private readonly IRoleQueryService _queryService;

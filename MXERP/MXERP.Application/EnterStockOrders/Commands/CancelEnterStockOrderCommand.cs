@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.EnterStockOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -37,6 +38,7 @@ public sealed class CancelEnterStockOrderCommand : ICommand
 /// <summary>
 /// 取消入库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CancelEnterStockOrderCommandHandler : ICommandHandler<CancelEnterStockOrderCommand>
 {
     private readonly IEnterStockOrderRepository _repository;

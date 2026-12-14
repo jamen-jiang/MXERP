@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpuOtherAssignItems.Queries;
@@ -12,6 +13,7 @@ public sealed class GetSalesSpuOtherAssignItemsQuery : IQuery<List<SalesSpuOther
 /// <summary>
 /// 获取销售产品其他分配项列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetSalesSpuOtherAssignItemsQueryHandler : IQueryHandler<GetSalesSpuOtherAssignItemsQuery, List<SalesSpuOtherAssignItemDto>>
 {
     private readonly ISalesSpuOtherAssignItemQueryService _queryService;

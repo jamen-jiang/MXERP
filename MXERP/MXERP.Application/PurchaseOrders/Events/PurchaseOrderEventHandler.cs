@@ -3,6 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.PurchaseOrders;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -15,6 +16,7 @@ namespace MXERP.Application.PurchaseOrders.Events;
 /// 对应 Java 侧 PurchaseOrderEventHandler 的 @DomainEventHandler:
 /// 入库单完成后, 把入库数量回写到关联的采购单项。
 /// </remarks>
+[TransientService]
 public sealed class PurchaseOrderEventHandler : IEventHandler<EnterStockOrderFinishedEvent>
 {
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;

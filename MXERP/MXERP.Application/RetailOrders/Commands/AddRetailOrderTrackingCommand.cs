@@ -3,6 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.Posts;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -53,6 +54,7 @@ public sealed class AddRetailOrderTrackingCommand : ICommand
 /// <summary>
 /// 新增散镜订单跟踪命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddRetailOrderTrackingCommandHandler : ICommandHandler<AddRetailOrderTrackingCommand>
 {
     private readonly IRetailOrderDomainService _retailOrderDomainService;

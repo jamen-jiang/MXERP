@@ -1,6 +1,7 @@
 using MXERP.Domain.Units;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveUnitCommand : ICommand
 /// <summary>
 /// 删除单位处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveUnitCommandHandler : ICommandHandler<RemoveUnitCommand>
 {
     private readonly IUnitRepository _repository;

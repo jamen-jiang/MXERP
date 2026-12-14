@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SerialNumbers.Commands;
@@ -48,6 +49,7 @@ public sealed class ModifySerialNumberCommand : AddSerialNumberCommand
 /// 修改流水号处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddSerialNumberCommand"/>, 因此也带返回值, 返回被修改的流水号Id。</remarks>
+[TransientService]
 public sealed class ModifySerialNumberCommandHandler : ICommandHandler<ModifySerialNumberCommand, long>
 {
     private readonly ISerialNumberDomainService _domainService;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetRankByIdQuery : IQuery<RankDto>
 /// <summary>
 /// 按Id查询职级处理器
 /// </summary>
+[TransientService]
 public sealed class GetRankByIdQueryHandler : IQueryHandler<GetRankByIdQuery, RankDto>
 {
     private readonly IRankQueryService _queryService;

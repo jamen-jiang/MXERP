@@ -3,6 +3,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.InventoryOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -35,6 +36,7 @@ public sealed class ModifyInventoryOrderCommand : AddInventoryOrderCommand
 /// <summary>
 /// 修改盘点单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyInventoryOrderCommandHandler : ICommandHandler<ModifyInventoryOrderCommand, long>
 {
     private readonly IInventoryOrderDomainService _domainService;

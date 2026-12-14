@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesSpuOtherAssignItems;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveSalesSpuOtherAssignItemCommand : ICommand
 /// <summary>
 /// 删除销售产品其他分配项命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSalesSpuOtherAssignItemCommandHandler : ICommandHandler<RemoveSalesSpuOtherAssignItemCommand>
 {
     private readonly ISalesSpuOtherAssignItemRepository _repository;

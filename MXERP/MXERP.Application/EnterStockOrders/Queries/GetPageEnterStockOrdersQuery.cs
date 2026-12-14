@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EnterStockOrders.Queries;
@@ -72,6 +73,7 @@ public sealed class GetPageEnterStockOrdersQuery : PagedResultRequestDto, IQuery
 /// <summary>
 /// 分页获取入库单列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageEnterStockOrdersQueryHandler : IQueryHandler<GetPageEnterStockOrdersQuery, PagedResultDto<EnterStockOrderDto>>
 {
     private readonly IEnterStockOrderQueryService _queryService;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SpuBrands;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveSpuBrandCommand : ICommand
 /// <summary>
 /// 删除产品品牌命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSpuBrandCommandHandler : ICommandHandler<RemoveSpuBrandCommand>
 {
     private readonly ISpuBrandRepository _repository;

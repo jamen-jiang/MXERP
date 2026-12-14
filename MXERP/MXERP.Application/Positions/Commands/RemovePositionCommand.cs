@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Positions;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemovePositionCommand : ICommand
 /// <summary>
 /// 删除仓位处理器
 /// </summary>
+[TransientService]
 public sealed class RemovePositionCommandHandler : ICommandHandler<RemovePositionCommand>
 {
     private readonly IPositionRepository _repository;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PackingSlips;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Commands;
@@ -31,6 +32,7 @@ public sealed class RemovePackingSlipCommand : ICommand
 /// <summary>
 /// 删除装箱单命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemovePackingSlipCommandHandler : ICommandHandler<RemovePackingSlipCommand>
 {
     private readonly IPackingSlipRepository _packingSlipRepository;

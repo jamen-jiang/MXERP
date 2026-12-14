@@ -1,6 +1,7 @@
 using MXERP.Application.LeaveStockPlans.Queries;
 using MXERP.Application.PurchasePlans.Queries;
 using MXERP.Domain.Common.Enums;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
@@ -50,6 +51,7 @@ public sealed class PurchaseRequisitionOrderPlanDto
 /// <summary>
 /// 查询申购单关联计划处理器
 /// </summary>
+[TransientService]
 public sealed class GetPurchaseRequisitionOrderPlanByIdQueryHandler
     : IQueryHandler<GetPurchaseRequisitionOrderPlanByIdQuery, PurchaseRequisitionOrderPlanDto>
 {

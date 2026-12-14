@@ -1,4 +1,5 @@
 using MXERP.Domain.Routings;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Commands;
@@ -54,6 +55,7 @@ public class AddRoutingCommand : ICommand<long>
 /// <summary>
 /// 添加工艺路线命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddRoutingCommandHandler : ICommandHandler<AddRoutingCommand, long>
 {
     private readonly IRoutingDomainService _domainService;

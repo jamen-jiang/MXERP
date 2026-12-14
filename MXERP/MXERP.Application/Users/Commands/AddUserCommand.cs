@@ -1,4 +1,5 @@
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Users.Commands;
@@ -71,6 +72,7 @@ public class AddUserCommand : ICommand<long>
 /// <summary>
 /// 添加用户处理器
 /// </summary>
+[TransientService]
 public sealed class AddUserCommandHandler : ICommandHandler<AddUserCommand, long>
 {
     private readonly IUserFactory _factory;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Queries;
@@ -57,6 +58,7 @@ public sealed class GetRetailOrderQuery : IQuery<RetailOrderDto?>
 /// <summary>
 /// 查询散镜订单详情处理器
 /// </summary>
+[TransientService]
 public sealed class GetRetailOrderQueryHandler : IQueryHandler<GetRetailOrderQuery, RetailOrderDto?>
 {
     private readonly IRetailOrderQueryService _queryService;

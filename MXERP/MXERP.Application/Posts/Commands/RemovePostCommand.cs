@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Posts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemovePostCommand : ICommand
 /// <summary>
 /// 删除岗位处理器
 /// </summary>
+[TransientService]
 public sealed class RemovePostCommandHandler : ICommandHandler<RemovePostCommand>
 {
     private readonly IPostRepository _repository;

@@ -1,4 +1,5 @@
 using MXERP.Application.Diameters.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportDiameterImportTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出直径导入模版处理器
 /// </summary>
+[TransientService]
 public sealed class ExportDiameterImportTemplateQueryHandler : IQueryHandler<ExportDiameterImportTemplateQuery, FileDto>
 {
     private readonly IExcelWriter _excelWriter;

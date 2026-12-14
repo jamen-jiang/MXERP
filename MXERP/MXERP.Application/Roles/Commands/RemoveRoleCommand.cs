@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Roles;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveRoleCommand : ICommand
 /// <summary>
 /// 删除角色处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveRoleCommandHandler : ICommandHandler<RemoveRoleCommand>
 {
     private readonly IRoleRepository _repository;

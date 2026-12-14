@@ -1,4 +1,5 @@
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Works.Commands;
@@ -33,6 +34,7 @@ public sealed class TerminateWorkCommand : ICommand
 /// <summary>
 /// 终止工作命令处理器
 /// </summary>
+[TransientService]
 public sealed class TerminateWorkCommandHandler : ICommandHandler<TerminateWorkCommand>
 {
     private readonly IWorkRepository _workRepository;

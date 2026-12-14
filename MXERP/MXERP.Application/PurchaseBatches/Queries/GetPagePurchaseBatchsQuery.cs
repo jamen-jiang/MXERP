@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Queries;
@@ -112,6 +113,7 @@ public sealed class GetPagePurchaseBatchsQuery : PagedResultRequestDto, IQuery<P
 /// <summary>
 /// 采购批次分页查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPagePurchaseBatchsQueryHandler : IQueryHandler<GetPagePurchaseBatchsQuery, PagedResultDto<PurchaseBatchDto>>
 {
     private readonly IPurchaseBatchQueryService _queryService;

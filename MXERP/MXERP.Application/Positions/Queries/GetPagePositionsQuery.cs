@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Positions.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPagePositionsQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页查询仓位列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPagePositionsQueryHandler : IQueryHandler<GetPagePositionsQuery, PagedResultDto<PositionDto>>
 {
     private readonly IPositionQueryService _queryService;

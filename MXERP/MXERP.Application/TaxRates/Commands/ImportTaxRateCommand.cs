@@ -1,4 +1,5 @@
 using MXERP.Domain.TaxRates;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.TaxRates.Commands;
@@ -54,6 +55,7 @@ public sealed class ImportTaxRateCommand : ICommand
 /// <summary>
 /// 导入税率处理器: 按代码做 upsert
 /// </summary>
+[TransientService]
 public sealed class ImportTaxRateCommandHandler : ICommandHandler<ImportTaxRateCommand>
 {
     private readonly ITaxRateFactory _factory;

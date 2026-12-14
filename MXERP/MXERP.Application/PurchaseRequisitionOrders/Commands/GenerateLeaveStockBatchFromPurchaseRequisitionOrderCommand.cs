@@ -1,4 +1,5 @@
 using MXERP.Application.Common.Commands;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
@@ -36,6 +37,7 @@ public sealed class GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommand :
 /// <remarks>
 /// 与 Java 一致: Handler 为空操作(Java 侧 handle 方法体整段被注释)。
 /// </remarks>
+[TransientService]
 public sealed class GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommandHandler
     : ICommandHandler<GenerateLeaveStockBatchFromPurchaseRequisitionOrderCommand>
 {

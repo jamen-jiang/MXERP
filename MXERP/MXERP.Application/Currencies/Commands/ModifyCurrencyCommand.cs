@@ -1,6 +1,7 @@
 using MXERP.Domain.Currencies;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -39,6 +40,7 @@ public sealed class ModifyCurrencyCommand : AddCurrencyCommand
 /// 修改币种处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddCurrencyCommand"/>, 因此也带返回值, 返回被修改的币种Id。</remarks>
+[TransientService]
 public sealed class ModifyCurrencyCommandHandler : ICommandHandler<ModifyCurrencyCommand, long>
 {
     private readonly ICurrencyRepository _repository;

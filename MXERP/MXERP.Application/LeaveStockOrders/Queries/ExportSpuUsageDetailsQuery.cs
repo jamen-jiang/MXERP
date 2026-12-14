@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Dtos;
@@ -74,6 +75,7 @@ public sealed class ExportSpuUsageDetailsQuery : IQuery<FileDto>
 /// 成品: 每个 (仓库, 产品) 一份 xlsx, 内部按 SPH/CYL 度数矩阵铺 12 个月;
 /// 半成品: 每个月一份 xlsx, 每个 (仓库, 产品) 一个 sheet。与 Java 侧一致。
 /// </remarks>
+[TransientService]
 public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuUsageDetailsQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

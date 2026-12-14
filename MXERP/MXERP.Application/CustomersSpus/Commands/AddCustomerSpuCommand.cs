@@ -1,4 +1,5 @@
 using MXERP.Domain.CustomersSpus;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.CustomersSpus.Commands;
@@ -71,6 +72,7 @@ public class AddCustomerSpuCommand : ICommand
 /// <summary>
 /// 添加客人产品处理器(对应 Java AddCustomerSpuCommandHandler)
 /// </summary>
+[TransientService]
 public sealed class AddCustomerSpuCommandHandler : ICommandHandler<AddCustomerSpuCommand>
 {
     private readonly ICustomerSpuFactory _factory;

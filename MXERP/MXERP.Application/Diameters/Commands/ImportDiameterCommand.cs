@@ -1,4 +1,5 @@
 using MXERP.Domain.Diameters;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -40,6 +41,7 @@ public sealed class ImportDiameterCommand : ICommand
 /// <summary>
 /// 导入直径处理器
 /// </summary>
+[TransientService]
 public sealed class ImportDiameterCommandHandler : ICommandHandler<ImportDiameterCommand>
 {
     private readonly IDiameterDomainService _domainService;

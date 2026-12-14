@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetJobByIdQuery : IQuery<JobDto>
 /// <summary>
 /// 按Id查询定时任务处理器(对应 Java GetJobByIdQueryHandler)
 /// </summary>
+[TransientService]
 public sealed class GetJobByIdQueryHandler : IQueryHandler<GetJobByIdQuery, JobDto>
 {
     private readonly IJobQueryService _queryService;

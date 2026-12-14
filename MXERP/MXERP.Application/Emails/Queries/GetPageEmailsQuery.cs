@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Emails.Queries;
@@ -52,6 +53,7 @@ public sealed class GetPageEmailsQuery : PagedResultRequestDto, IQuery<PagedResu
 /// <summary>
 /// 分页获取邮件列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageEmailsQueryHandler : IQueryHandler<GetPageEmailsQuery, PagedResultDto<EmailDto>>
 {
     private readonly IEmailQueryService _queryService;

@@ -1,4 +1,5 @@
 using MXERP.Domain.Companies;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Companies.Commands;
@@ -158,6 +159,7 @@ public class AddCompanyCommand : ICommand<long>
 /// <summary>
 /// 添加公司处理器: 建聚合 -> 同步联系人 -> 落库, 与 Java 侧 AddCompanyCommandHandler 一致
 /// </summary>
+[TransientService]
 public sealed class AddCompanyCommandHandler : ICommandHandler<AddCompanyCommand, long>
 {
     private readonly ICompanyFactory _factory;

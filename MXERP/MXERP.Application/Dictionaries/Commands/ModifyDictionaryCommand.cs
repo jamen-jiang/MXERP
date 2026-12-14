@@ -1,6 +1,7 @@
 using MXERP.Domain.Dictionaries;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -35,6 +36,7 @@ public sealed class ModifyDictionaryCommand : AddDictionaryCommand
 /// <summary>
 /// 修改字典处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyDictionaryCommandHandler : ICommandHandler<ModifyDictionaryCommand>
 {
     private readonly IDictionaryDomainService _domainService;

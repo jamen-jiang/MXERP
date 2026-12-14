@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Routings;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -43,6 +44,7 @@ public sealed class SyncRoutingStepsCommand : ICommand
 /// <summary>
 /// 同步工艺路线工序行命令处理器
 /// </summary>
+[TransientService]
 public sealed class SyncRoutingStepsCommandHandler : ICommandHandler<SyncRoutingStepsCommand>
 {
     private readonly IRoutingDomainService _domainService;

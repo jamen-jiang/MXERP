@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetLeaveWarehouseOrderQuery : IQuery<LeaveWarehouseOrderDto>
 /// <summary>
 /// 获取出仓单详情查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetLeaveWarehouseOrderQueryHandler : IQueryHandler<GetLeaveWarehouseOrderQuery, LeaveWarehouseOrderDto>
 {
     private readonly ILeaveWarehouseOrderQueryService _queryService;

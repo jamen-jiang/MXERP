@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductRequisitions.Queries;
@@ -32,6 +33,7 @@ public sealed class GetPageEndProductRequisitionsQuery : PagedResultRequestDto, 
 /// <summary>
 /// 分页查询成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageEndProductRequisitionsQueryHandler : IQueryHandler<GetPageEndProductRequisitionsQuery, PagedResultDto<EndProductRequisitionDto>>
 {
     private readonly IEndProductRequisitionQueryService _queryService;
@@ -48,6 +50,7 @@ public sealed record GetEndProductRequisitionByIdQuery(long Id) : IQuery<EndProd
 /// <summary>
 /// 按Id查询成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class GetEndProductRequisitionByIdQueryHandler : IQueryHandler<GetEndProductRequisitionByIdQuery, EndProductRequisitionDto?>
 {
     private readonly IEndProductRequisitionQueryService _queryService;

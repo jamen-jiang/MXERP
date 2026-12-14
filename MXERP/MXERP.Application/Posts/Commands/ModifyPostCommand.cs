@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Posts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Posts.Commands;
@@ -36,6 +37,7 @@ public sealed class ModifyPostCommand : AddPostCommand
 /// 修改岗位处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddPostCommand"/>, 因此也带返回值, 返回被修改的岗位Id。</remarks>
+[TransientService]
 public sealed class ModifyPostCommandHandler : ICommandHandler<ModifyPostCommand, long>
 {
     private readonly IPostDomainService _domainService;

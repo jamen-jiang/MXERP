@@ -3,6 +3,7 @@ using MXERP.Application.Common.Reports;
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Companies.Queries;
 using MXERP.Domain.Companies;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -38,6 +39,7 @@ public sealed class ExportPurchaseOrderBillQuery : IQuery<FileDto>
 /// Java 侧走 ReportGateway.exportFastReport 渲染 .frx; .NET 侧用 FastReportRenderer 渲染同一套模板,
 /// 文件名与异常文案保持一致(采购单+时间戳+.fpx / 采购单生成失败!)。
 /// </remarks>
+[TransientService]
 public sealed class ExportPurchaseOrderBillQueryHandler : IQueryHandler<ExportPurchaseOrderBillQuery, FileDto>
 {
     /// <summary>

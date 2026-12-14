@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -43,6 +44,7 @@ public sealed class CancelBulkOrderCommand : ICommand
 /// <summary>
 /// 取消批量订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CancelBulkOrderCommandHandler : ICommandHandler<CancelBulkOrderCommand>
 {
     private readonly IBulkOrderDomainService _bulkOrderDomainService;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using System.Text;
 using MXERP.Domain.Brands;
 using MXERP.Domain.Companies;
@@ -75,6 +76,7 @@ public sealed class ImportCustomerSpuCommand : ICommand
 /// 导入客人产品处理器(对应 Java ImportCustomerSpuCommandHandler)
 /// <para>公司 / 销售产品 / 品牌任一找不到就把错误拼成一句话抛出去, 与 Java 侧 StringUtils.strip(errors, ",") 一致。</para>
 /// </summary>
+[TransientService]
 public sealed class ImportCustomerSpuCommandHandler : ICommandHandler<ImportCustomerSpuCommand>
 {
     private readonly ICompanyRepository _companyRepository;

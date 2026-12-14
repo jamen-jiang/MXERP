@@ -1,4 +1,5 @@
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -63,6 +64,7 @@ public sealed class AddWorkLogCommand : ICommand
 /// <summary>
 /// 添加工作日志命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddWorkLogCommandHandler : ICommandHandler<AddWorkLogCommand>
 {
     private readonly IWorkRepository _workRepository;

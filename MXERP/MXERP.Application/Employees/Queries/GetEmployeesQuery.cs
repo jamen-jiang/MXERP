@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Employees.Queries;
@@ -12,6 +13,7 @@ public sealed class GetEmployeesQuery : IQuery<List<EmployeeDto>>
 /// <summary>
 /// 查询员工列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetEmployeesQueryHandler : IQueryHandler<GetEmployeesQuery, List<EmployeeDto>>
 {
     private readonly IEmployeeQueryService _queryService;

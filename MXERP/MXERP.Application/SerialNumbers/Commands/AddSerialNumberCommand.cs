@@ -1,4 +1,5 @@
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SerialNumbers.Commands;
@@ -88,6 +89,7 @@ public class AddSerialNumberCommand : ICommand<long>
 /// <summary>
 /// 添加流水号处理器
 /// </summary>
+[TransientService]
 public sealed class AddSerialNumberCommandHandler : ICommandHandler<AddSerialNumberCommand, long>
 {
     private readonly ISerialNumberFactory _factory;

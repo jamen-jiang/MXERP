@@ -1,6 +1,7 @@
 using MXERP.Domain.TaxRates;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -37,6 +38,7 @@ public sealed class ModifyTaxRateCommand : AddTaxRateCommand
 /// 修改税率处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddTaxRateCommand"/>, 因此也带返回值, 返回被修改的税率Id。</remarks>
+[TransientService]
 public sealed class ModifyTaxRateCommandHandler : ICommandHandler<ModifyTaxRateCommand, long>
 {
     private readonly ITaxRateRepository _repository;

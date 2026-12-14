@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Jobs.Queries;
@@ -17,6 +18,7 @@ public sealed class GetPageJobsQuery : PagedResultRequestDto, IQuery<PagedResult
 /// <summary>
 /// 分页查询定时任务处理器(对应 Java GetPageJobsQueryHandler)
 /// </summary>
+[TransientService]
 public sealed class GetPageJobsQueryHandler : IQueryHandler<GetPageJobsQuery, PagedResultDto<JobDto>>
 {
     private readonly IJobQueryService _queryService;

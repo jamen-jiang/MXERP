@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseOrders.Commands;
@@ -128,6 +129,7 @@ public class AddPurchaseOrderCommand : ICommand<long>
 /// <summary>
 /// 新增采购单命令处理器: 与 Java 一致, 方法体为空实现(Java 侧整段被注释, 直接 return 0L)
 /// </summary>
+[TransientService]
 public sealed class AddPurchaseOrderCommandHandler : ICommandHandler<AddPurchaseOrderCommand, long>
 {
     /// <inheritdoc />

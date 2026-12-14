@@ -1,4 +1,5 @@
 using MXERP.Domain.OrderEvents;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.OrderEvents.Commands;
@@ -58,6 +59,7 @@ public class AddOrderEventCommand : ICommand<long>
 /// 新增订单事件处理器: 对应 Java 侧 AddOrderEventCommandHandler
 /// <para>工厂创建聚合(含订单类型+订单状态唯一性校验) → 同步事件项 → 落库。</para>
 /// </summary>
+[TransientService]
 public sealed class AddOrderEventCommandHandler : ICommandHandler<AddOrderEventCommand, long>
 {
     private readonly IOrderEventFactory _orderEventFactory;

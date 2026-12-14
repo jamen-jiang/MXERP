@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stores.Queries;
@@ -69,6 +70,7 @@ public sealed class GetStoresQuery : PagedResultRequestDto, IQuery<List<StoreDto
 /// <summary>
 /// 查询门店列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetStoresQueryHandler : IQueryHandler<GetStoresQuery, List<StoreDto>>
 {
     private readonly IStoreQueryService _queryService;

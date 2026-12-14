@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Ranks.Queries;
@@ -12,6 +13,7 @@ public sealed class GetRanksQuery : IQuery<List<RankDto>>
 /// <summary>
 /// 查询所有职级列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetRanksQueryHandler : IQueryHandler<GetRanksQuery, List<RankDto>>
 {
     private readonly IRankQueryService _queryService;

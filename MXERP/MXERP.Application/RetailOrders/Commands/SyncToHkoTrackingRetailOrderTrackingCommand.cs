@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.RetailOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Commands;
@@ -35,6 +36,7 @@ public sealed class SyncToHkoTrackingRetailOrderTrackingCommand : ICommand
 /// <summary>
 /// 同步散镜订单跟踪到 HKO Tracking 命令处理器
 /// </summary>
+[TransientService]
 public sealed class SyncToHkoTrackingRetailOrderTrackingCommandHandler : ICommandHandler<SyncToHkoTrackingRetailOrderTrackingCommand>
 {
     private readonly IRetailOrderRepository _retailOrderRepository;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetPostByIdQuery : IQuery<PostDto>
 /// <summary>
 /// 按Id查询岗位处理器
 /// </summary>
+[TransientService]
 public sealed class GetPostByIdQueryHandler : IQueryHandler<GetPostByIdQuery, PostDto>
 {
     private readonly IPostQueryService _queryService;

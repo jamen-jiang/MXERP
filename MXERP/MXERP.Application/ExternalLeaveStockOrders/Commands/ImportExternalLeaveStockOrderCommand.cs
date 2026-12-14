@@ -1,6 +1,7 @@
 using MXERP.Domain.ExternalLeaveStockOrders;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Stores;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -193,6 +194,7 @@ public sealed class ImportExternalLeaveStockOrderCommand : ICommand
 /// <summary>
 /// 导入外部出库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportExternalLeaveStockOrderCommandHandler : ICommandHandler<ImportExternalLeaveStockOrderCommand>
 {
     private readonly IStoreRepository _storeRepository;

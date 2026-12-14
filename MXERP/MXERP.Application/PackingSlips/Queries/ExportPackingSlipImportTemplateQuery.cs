@@ -1,4 +1,5 @@
 using MXERP.Application.PackingSlips.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportPackingSlipImportTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出装箱单导入模版处理器
 /// </summary>
+[TransientService]
 public sealed class ExportPackingSlipImportTemplateQueryHandler : IQueryHandler<ExportPackingSlipImportTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

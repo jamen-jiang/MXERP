@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Warehouses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -72,6 +73,7 @@ public sealed class ModifyWarehouseCommand : ICommand
 /// <summary>
 /// 修改仓库命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyWarehouseCommandHandler : ICommandHandler<ModifyWarehouseCommand>
 {
     private readonly IWarehouseRepository _repository;

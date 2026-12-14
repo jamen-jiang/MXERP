@@ -1,4 +1,5 @@
 using MXERP.Domain.RetailOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -387,6 +388,7 @@ public class AddRetailOrderCommand : ICommand<string>
 /// <summary>
 /// 新增散镜订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddRetailOrderCommandHandler : ICommandHandler<AddRetailOrderCommand, string>
 {
     private readonly IRetailOrderDomainService _retailOrderDomainService;

@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageSuppliersQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页查询供应商处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSuppliersQueryHandler : IQueryHandler<GetPageSuppliersQuery, PagedResultDto<SupplierDto>>
 {
     private readonly ISupplierQueryService _queryService;

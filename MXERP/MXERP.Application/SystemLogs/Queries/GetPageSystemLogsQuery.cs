@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SystemLogs.Queries;
@@ -27,6 +28,7 @@ public sealed class GetPageSystemLogsQuery : PagedResultRequestDto, IQuery<Paged
 /// <summary>
 /// 分页获取系统日志列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSystemLogsQueryHandler : IQueryHandler<GetPageSystemLogsQuery, PagedResultDto<SystemLogDto>>
 {
     private readonly ISystemLogQueryService _queryService;

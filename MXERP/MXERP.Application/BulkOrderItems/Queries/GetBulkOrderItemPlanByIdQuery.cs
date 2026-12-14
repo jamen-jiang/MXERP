@@ -1,6 +1,7 @@
 using MXERP.Application.LeaveStockPlans.Queries;
 using MXERP.Application.PurchasePlans.Queries;
 using MXERP.Domain.Common.Enums;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Queries;
@@ -51,6 +52,7 @@ public sealed class BulkOrderItemPlanDto
 /// <summary>
 /// 查询批量订单项关联计划处理器
 /// </summary>
+[TransientService]
 public sealed class GetBulkOrderItemPlanByIdQueryHandler : IQueryHandler<GetBulkOrderItemPlanByIdQuery, BulkOrderItemPlanDto>
 {
     private readonly ILeaveStockPlanQueryService _leaveStockPlanQueryService;

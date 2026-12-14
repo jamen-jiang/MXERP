@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveSerialNumberCommand : ICommand
 /// <summary>
 /// 删除流水号处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSerialNumberCommandHandler : ICommandHandler<RemoveSerialNumberCommand>
 {
     private readonly ISerialNumberRepository _repository;

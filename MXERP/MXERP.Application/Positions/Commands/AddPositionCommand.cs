@@ -1,4 +1,5 @@
 using MXERP.Domain.Positions;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Positions.Commands;
@@ -78,6 +79,7 @@ public class AddPositionCommand : ICommand<long>
 /// <summary>
 /// 添加仓位处理器
 /// </summary>
+[TransientService]
 public sealed class AddPositionCommandHandler : ICommandHandler<AddPositionCommand, long>
 {
     private readonly IPositionFactory _factory;

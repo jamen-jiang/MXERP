@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetDiameterByIdQuery : IQuery<DiameterDto>
 /// <summary>
 /// 按Id查询直径处理器
 /// </summary>
+[TransientService]
 public sealed class GetDiameterByIdQueryHandler : IQueryHandler<GetDiameterByIdQuery, DiameterDto>
 {
     private readonly IDiameterQueryService _queryService;

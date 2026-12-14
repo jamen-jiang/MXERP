@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetPositionByIdQuery : IQuery<PositionDto>
 /// <summary>
 /// 按Id查询仓位处理器
 /// </summary>
+[TransientService]
 public sealed class GetPositionByIdQueryHandler : IQueryHandler<GetPositionByIdQuery, PositionDto>
 {
     private readonly IPositionQueryService _queryService;

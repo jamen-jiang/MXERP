@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Privileges.Queries;
@@ -39,6 +40,7 @@ public sealed class GetPrivilegesByMasterQuery : IQuery<List<PrivilegeDto>>
 /// <summary>
 /// 按主账号查询权限处理器
 /// </summary>
+[TransientService]
 public sealed class GetPrivilegesByMasterQueryHandler : IQueryHandler<GetPrivilegesByMasterQuery, List<PrivilegeDto>>
 {
     private readonly IPrivilegeQueryService _queryService;

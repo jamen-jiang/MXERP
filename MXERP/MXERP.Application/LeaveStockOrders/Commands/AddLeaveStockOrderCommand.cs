@@ -1,6 +1,7 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockOrders.Commands;
@@ -52,6 +53,7 @@ public class AddLeaveStockOrderCommand : ICommand<string>
 /// <summary>
 /// 添加出库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddLeaveStockOrderCommandHandler : ICommandHandler<AddLeaveStockOrderCommand, string>
 {
     private readonly ILeaveStockOrderFactory _factory;

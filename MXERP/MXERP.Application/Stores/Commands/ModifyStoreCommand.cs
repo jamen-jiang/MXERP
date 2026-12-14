@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Stores;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stores.Commands;
@@ -71,6 +72,7 @@ public sealed class ModifyStoreCommand : AddStoreCommand
 /// <summary>
 /// 修改门店处理器: 走领域服务改聚合 -> 同步联系人 -> 落库
 /// </summary>
+[TransientService]
 public sealed class ModifyStoreCommandHandler : ICommandHandler<ModifyStoreCommand, long>
 {
     private readonly IStoreDomainService _domainService;

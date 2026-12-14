@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Positions.Queries;
@@ -12,6 +13,7 @@ public sealed class GetPositionsQuery : IQuery<List<PositionDto>>
 /// <summary>
 /// 查询所有仓位列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPositionsQueryHandler : IQueryHandler<GetPositionsQuery, List<PositionDto>>
 {
     private readonly IPositionQueryService _queryService;

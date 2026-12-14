@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Currencies.Queries;
@@ -13,6 +14,7 @@ public sealed class GetCurrenciesQuery : IQuery<List<CurrencyDto>>
 /// 全部币种查询处理器
 /// <para>缓存挂在控制器动作上(对应 Java 侧 @Cacheable 的位置), 这一层不缓存。</para>
 /// </summary>
+[TransientService]
 public sealed class GetCurrenciesQueryHandler : IQueryHandler<GetCurrenciesQuery, List<CurrencyDto>>
 {
     private readonly ICurrencyQueryService _queryService;

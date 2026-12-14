@@ -3,6 +3,7 @@ using MXERP.Domain.CustomerInvoiceTitleNumbers;
 using MXERP.Domain.Stores;
 using MXERP.Domain.TripleInvoices;
 using Microsoft.Extensions.Options;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -15,6 +16,7 @@ namespace MXERP.Application.CustomerInvoiceTitleNumbers.Events;
 /// 对应 Java 侧 CustomerInvoiceTitleNumberEventHandler.on(TripleInvoiceAddedEvent)。
 /// 票号不存在时按配置的补充数字新建一条, 然后再自增(与 Java 一致, 新建也走 increment)。
 /// </remarks>
+[TransientService]
 public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<TripleInvoiceAddedEvent>
 {
     private readonly IStoreRepository _storeRepository;

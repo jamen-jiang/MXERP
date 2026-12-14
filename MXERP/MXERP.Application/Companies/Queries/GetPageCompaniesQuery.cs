@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Companies.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageCompaniesQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页查询公司处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageCompaniesQueryHandler : IQueryHandler<GetPageCompaniesQuery, PagedResultDto<CompanyDto>>
 {
     private readonly ICompanyQueryService _queryService;

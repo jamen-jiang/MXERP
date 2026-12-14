@@ -1,4 +1,5 @@
 using MXERP.Application.Common.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductStockActionLogStatistics.Queries;
@@ -61,6 +62,7 @@ public sealed class GetEndProductStockActionLogStatisticsSkuInfosQuery : IQuery<
 /// <summary>
 /// 获取成品出入库记录统计 SKU 明细处理器
 /// </summary>
+[TransientService]
 public sealed class GetEndProductStockActionLogStatisticsSkuInfosQueryHandler
     : IQueryHandler<GetEndProductStockActionLogStatisticsSkuInfosQuery, List<SkuInfoDto>>
 {

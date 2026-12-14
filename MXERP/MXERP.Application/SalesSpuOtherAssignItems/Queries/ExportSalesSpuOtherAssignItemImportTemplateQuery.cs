@@ -1,4 +1,5 @@
 using MXERP.Application.SalesSpuOtherAssignItems.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportSalesSpuOtherAssignItemImportTemplateQuery : IQuery<Fi
 /// <summary>
 /// 导出销售产品其他分配项导入模板查询处理器
 /// </summary>
+[TransientService]
 public sealed class ExportSalesSpuOtherAssignItemImportTemplateQueryHandler : IQueryHandler<ExportSalesSpuOtherAssignItemImportTemplateQuery, FileDto>
 {
     private readonly IExcelWriter _excelWriter;

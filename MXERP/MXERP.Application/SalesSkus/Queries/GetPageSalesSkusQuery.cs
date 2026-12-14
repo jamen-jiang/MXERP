@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSkus.Queries;
@@ -32,6 +33,7 @@ public sealed class GetPageSalesSkusQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页获取销售SKU列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSalesSkusQueryHandler : IQueryHandler<GetPageSalesSkusQuery, PagedResultDto<SalesSkuDto>>
 {
     private readonly ISalesSkuQueryService _queryService;

@@ -1,4 +1,5 @@
 using MXERP.Domain.SalesSpus;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpus.Commands;
@@ -130,6 +131,7 @@ public class AddSalesSpuCommand : ICommand
 /// <summary>
 /// 新增销售产品命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddSalesSpuCommandHandler : ICommandHandler<AddSalesSpuCommand>
 {
     private readonly ISalesSpuDomainService _domainService;

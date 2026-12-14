@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.CustomersSpus.Queries;
@@ -37,6 +38,7 @@ public sealed class GetPageCustomerSpusQuery : PagedResultRequestDto, IQuery<Pag
 /// <summary>
 /// 分页查询客人产品列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageCustomerSpusQueryHandler : IQueryHandler<GetPageCustomerSpusQuery, PagedResultDto<CustomerSpuDto>>
 {
     private readonly ICustomerSpuQueryService _queryService;

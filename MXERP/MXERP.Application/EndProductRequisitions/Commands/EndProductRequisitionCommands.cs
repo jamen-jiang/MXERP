@@ -2,6 +2,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.EndProductRequisitions;
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -48,6 +49,7 @@ public class AddEndProductRequisitionCommand : ICommand<long>
 /// <summary>
 /// 添加成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<AddEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -116,6 +118,7 @@ public sealed class ModifyEndProductRequisitionCommand : AddEndProductRequisitio
 /// <summary>
 /// 修改成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<ModifyEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -161,6 +164,7 @@ public sealed class CommitEndProductRequisitionCommand(long id) : ICommand
 /// <summary>
 /// 提交成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class CommitEndProductRequisitionCommandHandler : ICommandHandler<CommitEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -191,6 +195,7 @@ public sealed class CancelEndProductRequisitionCommand(long id) : ICommand
 /// <summary>
 /// 取消成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class CancelEndProductRequisitionCommandHandler : ICommandHandler<CancelEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;
@@ -221,6 +226,7 @@ public sealed class RemoveEndProductRequisitionCommand(long id) : ICommand
 /// <summary>
 /// 删除成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveEndProductRequisitionCommandHandler : ICommandHandler<RemoveEndProductRequisitionCommand>
 {
     private readonly IEndProductRequisitionRepository _repository;

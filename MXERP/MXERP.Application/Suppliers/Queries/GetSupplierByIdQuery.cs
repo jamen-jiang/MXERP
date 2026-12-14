@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetSupplierByIdQuery : IQuery<SupplierDto>
 /// <summary>
 /// 按Id取供应商查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetSupplierByIdQueryHandler : IQueryHandler<GetSupplierByIdQuery, SupplierDto>
 {
     private readonly ISupplierQueryService _queryService;

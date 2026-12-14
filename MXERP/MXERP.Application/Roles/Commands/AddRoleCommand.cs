@@ -1,4 +1,5 @@
 using MXERP.Domain.Roles;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Roles.Commands;
@@ -36,6 +37,7 @@ public class AddRoleCommand : ICommand<long>
 /// <summary>
 /// 添加角色处理器
 /// </summary>
+[TransientService]
 public sealed class AddRoleCommandHandler : ICommandHandler<AddRoleCommand, long>
 {
     private readonly IRoleFactory _factory;

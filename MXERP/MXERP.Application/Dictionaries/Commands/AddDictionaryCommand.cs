@@ -1,4 +1,5 @@
 using MXERP.Domain.Dictionaries;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Dictionaries.Commands;
@@ -51,6 +52,7 @@ public class AddDictionaryCommand : ICommand
 /// <summary>
 /// 添加字典处理器
 /// </summary>
+[TransientService]
 public sealed class AddDictionaryCommandHandler : ICommandHandler<AddDictionaryCommand>
 {
     private readonly IDictionaryFactory _factory;

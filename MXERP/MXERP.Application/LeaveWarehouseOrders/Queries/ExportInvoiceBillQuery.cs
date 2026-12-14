@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -38,6 +39,7 @@ public class ExportInvoiceBillQuery : IQuery<FileDto>
 /// <summary>
 /// 导出发票查询处理器
 /// </summary>
+[TransientService]
 public sealed class ExportInvoiceBillQueryHandler : IQueryHandler<ExportInvoiceBillQuery, FileDto>
 {
     /// <summary>

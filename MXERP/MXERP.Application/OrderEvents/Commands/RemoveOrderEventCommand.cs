@@ -1,4 +1,5 @@
 using MXERP.Domain.OrderEvents;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.OrderEvents.Commands;
@@ -27,6 +28,7 @@ public sealed class RemoveOrderEventCommand : ICommand
 /// 删除订单事件处理器: 对应 Java 侧 RemoveOrderEventCommandHandler
 /// <para>Java 逐个 get, 找不到就跳过; 找到则 delete() 后 save。C# 侧实体 Delete() 置 IsDeleted=true, 再 UpdateAsync 落库(软删)。</para>
 /// </summary>
+[TransientService]
 public sealed class RemoveOrderEventCommandHandler : ICommandHandler<RemoveOrderEventCommand>
 {
     private readonly IOrderEventRepository _orderEventRepository;

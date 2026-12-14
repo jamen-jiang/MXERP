@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.InventoryOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -32,6 +33,7 @@ public sealed class CheckInventoryOrderCommand : ICommand
 /// <summary>
 /// 审核盘点单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CheckInventoryOrderCommandHandler : ICommandHandler<CheckInventoryOrderCommand>
 {
     private readonly IInventoryOrderDomainService _domainService;

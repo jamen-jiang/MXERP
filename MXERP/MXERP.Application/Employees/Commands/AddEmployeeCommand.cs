@@ -1,4 +1,5 @@
 using MXERP.Domain.Employees;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Employees.Commands;
@@ -69,6 +70,7 @@ public class AddEmployeeCommand : ICommand<long>
 /// <summary>
 /// 添加员工命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddEmployeeCommandHandler : ICommandHandler<AddEmployeeCommand, long>
 {
     private readonly IEmployeeFactory _factory;

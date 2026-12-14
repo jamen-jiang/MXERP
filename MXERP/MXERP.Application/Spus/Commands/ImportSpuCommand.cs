@@ -5,6 +5,7 @@ using MXERP.Domain.Spus;
 using MXERP.Domain.SpuBrands;
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.TaxRates;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using MXERP.Domain.Units;
 using Snow.Exceptions;
@@ -155,6 +156,7 @@ public sealed class ImportSpuCommand : ICommand
 /// <summary>
 /// 导入产品命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
 {
     private readonly ISupplierRepository _supplierRepository;

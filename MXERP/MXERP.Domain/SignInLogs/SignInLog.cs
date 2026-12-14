@@ -20,7 +20,7 @@ public class SignInLog : LogAggregateRoot
     public string? UserCode { get; private set; }
 
     /// <summary>
-    /// 令牌(可空)
+    /// 访问令牌摘要(可空; 新记录保存 SHA-256, 不保存可登录原文)
     /// </summary>
     public string? Token { get; private set; }
 

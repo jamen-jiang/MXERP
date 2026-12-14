@@ -14,7 +14,7 @@ namespace MXERP.Application;
 
 /// <summary>
 /// 应用层模块: 承载命令/查询与处理器(对应 Java 的 mxerp-application)
-/// <para>处理器由 Snow.Messaging 的约定扫描自动收集, 不需要手写登记。</para>
+/// <para>命令、查询和事件处理器使用生命周期注解显式注册, 由 Snow 在 DI 注册回调中收集。</para>
 /// <para>管道行为必须写在 <c>PreConfigureServices</c>: 消息模块在它的 <c>ConfigureServices</c> 里就取选项快照,
 /// 而本模块依赖它(拓扑序在后面), 写进 <c>ConfigureServices</c> 就晚了。</para>
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class ApplicationModule : SnowModule
         // 邮件发送配置(对应 Java 侧 mxerp.email-send): 统计报表定时邮件的收件人/标题/正文。
         Configure<EmailSendOptions>(context.Configuration.GetSection("EmailSend"));
 
-        // 消息模块的处理器由 Snow 在注册阶段自动收集; 这里只登记管道行为。
+        // 消息模块只收集已进入 DI 的处理器; 这里只登记管道行为。
         Configure<SnowMessagingOptions>(options =>
         {
             // 管道行为: 一行登记一个开放泛型行为, 对所有命令/查询生效(默认瞬态)。

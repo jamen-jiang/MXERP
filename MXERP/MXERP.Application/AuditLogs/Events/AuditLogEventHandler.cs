@@ -1,4 +1,5 @@
 using MXERP.Domain.AuditLogs;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 
 namespace MXERP.Application.AuditLogs.Events;
@@ -11,6 +12,7 @@ namespace MXERP.Application.AuditLogs.Events;
 /// 实体类型取聚合根的类型名(Java 用 getClass().getSimpleName()), 所以两边都是 Brand/TaxRate 这种短名。
 /// 事件由 SnowDbContext 在写库之后派发, 这里必须显式落库。
 /// </remarks>
+[TransientService]
 public sealed class AuditLogEventHandler : IEventHandler<AddAuditLogEvent>
 {
     private readonly IAuditLogRepository _auditLogRepository;

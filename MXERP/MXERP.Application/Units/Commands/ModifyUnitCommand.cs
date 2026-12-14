@@ -1,6 +1,7 @@
 using MXERP.Domain.Units;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using UnitEntity = MXERP.Domain.Units.Unit;
@@ -37,6 +38,7 @@ public sealed class ModifyUnitCommand : AddUnitCommand
 /// 修改单位处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddUnitCommand"/>, 因此也带返回值, 返回被修改的单位Id。</remarks>
+[TransientService]
 public sealed class ModifyUnitCommandHandler : ICommandHandler<ModifyUnitCommand, long>
 {
     private readonly IUnitRepository _repository;

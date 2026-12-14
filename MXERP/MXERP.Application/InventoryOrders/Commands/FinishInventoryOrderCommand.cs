@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.InventoryOrders.Commands;
@@ -31,6 +32,7 @@ public sealed class FinishInventoryOrderCommand : ICommand
 /// 与 Java 侧一致: 方法体被注释掉, 是空操作。
 /// Java 的 InventoryOrderController.Check 发的正是本命令, 所以审核入口实际不落任何数据变更。
 /// </remarks>
+[TransientService]
 public sealed class FinishInventoryOrderCommandHandler : ICommandHandler<FinishInventoryOrderCommand>
 {
     /// <inheritdoc />

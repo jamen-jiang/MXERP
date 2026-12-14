@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Queries;
@@ -28,6 +29,7 @@ public sealed class GetPurchaseRequisitionOrderItemsByIdQuery : IQuery<List<Purc
 /// <summary>
 /// 查询申购单项列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPurchaseRequisitionOrderItemsByIdQueryHandler
     : IQueryHandler<GetPurchaseRequisitionOrderItemsByIdQuery, List<PurchaseRequisitionOrderItemDto>>
 {

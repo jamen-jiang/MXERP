@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuBrands.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageSpuBrandsQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页查询产品品牌列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSpuBrandsQueryHandler : IQueryHandler<GetPageSpuBrandsQuery, PagedResultDto<SpuBrandDto>>
 {
     private readonly ISpuBrandQueryService _queryService;

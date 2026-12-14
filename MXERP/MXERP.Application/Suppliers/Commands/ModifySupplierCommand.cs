@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Suppliers;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Commands;
@@ -72,6 +73,7 @@ public sealed class ModifySupplierCommand : AddSupplierCommand
 /// <summary>
 /// 修改供应商处理器: 领域服务改聚合 -> 落库
 /// </summary>
+[TransientService]
 public sealed class ModifySupplierCommandHandler : ICommandHandler<ModifySupplierCommand, long>
 {
     private readonly ISupplierDomainService _domainService;

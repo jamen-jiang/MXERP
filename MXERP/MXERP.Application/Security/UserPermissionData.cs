@@ -9,7 +9,7 @@ namespace MXERP.Application.Security;
 /// <param name="PostIds">可见岗位Id集合</param>
 /// <param name="RankIds">可见职级Id集合(含子级)</param>
 /// <param name="AppIds">可见应用Id集合(已排除资源类型)</param>
-/// <param name="Licenses">权限标识集合(写入令牌的 permission 声明)</param>
+/// <param name="Licenses">权限标识集合(供服务端鉴权与当前用户应用查询使用)</param>
 public sealed record UserPermissionData(
     bool SuperAdmin,
     IReadOnlyCollection<long> CompanyIds,

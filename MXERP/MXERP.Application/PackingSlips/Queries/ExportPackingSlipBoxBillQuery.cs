@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Queries;
@@ -15,6 +16,7 @@ public sealed class ExportPackingSlipBoxBillQuery : PackingSlipQueryRequest, IQu
 /// <summary>
 /// 导出 AS501 盒子贴纸处理器
 /// </summary>
+[TransientService]
 public sealed class ExportPackingSlipBoxBillQueryHandler : IQueryHandler<ExportPackingSlipBoxBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

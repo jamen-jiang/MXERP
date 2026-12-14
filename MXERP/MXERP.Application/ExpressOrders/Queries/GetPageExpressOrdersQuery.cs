@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExpressOrders.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageExpressOrdersQuery : PagedResultRequestDto, IQuery<Pa
 /// <summary>
 /// 分页获取快递单列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageExpressOrdersQueryHandler : IQueryHandler<GetPageExpressOrdersQuery, PagedResultDto<ExpressOrderDto>>
 {
     private readonly IExpressOrderQueryService _queryService;

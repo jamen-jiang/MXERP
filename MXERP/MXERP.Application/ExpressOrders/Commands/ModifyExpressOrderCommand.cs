@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.ExpressOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExpressOrders.Commands;
@@ -41,6 +42,7 @@ public sealed class ModifyExpressOrderCommand : AddExpressOrderCommand
 /// <remarks>
 /// Java 侧的 modify(id, customerCode) 只改客户代码, 快递单号不参与修改; 这里保持一致。
 /// </remarks>
+[TransientService]
 public sealed class ModifyExpressOrderCommandHandler : ICommandHandler<ModifyExpressOrderCommand, long>
 {
     private readonly IExpressOrderDomainService _domainService;

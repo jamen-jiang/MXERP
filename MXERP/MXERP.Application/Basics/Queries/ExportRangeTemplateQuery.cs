@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
@@ -39,6 +40,7 @@ public sealed class ExportRangeTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出范围模版处理器
 /// </summary>
+[TransientService]
 public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";

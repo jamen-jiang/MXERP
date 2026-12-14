@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockBatches.Queries;
@@ -125,6 +126,7 @@ public sealed class GetPageLeaveStockBatchsQuery : PagedResultRequestDto, IQuery
 /// <summary>
 /// 分页查询出库批次处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageLeaveStockBatchsQueryHandler : IQueryHandler<GetPageLeaveStockBatchsQuery, PagedResultDto<LeaveStockBatchDto>>
 {
     private readonly ILeaveStockBatchQueryService _queryService;

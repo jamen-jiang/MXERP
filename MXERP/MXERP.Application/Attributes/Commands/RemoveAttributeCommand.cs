@@ -2,6 +2,7 @@ using MXERP.Domain.Attributes;
 using AttributeEntity = MXERP.Domain.Attributes.Attribute;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -30,6 +31,7 @@ public sealed class RemoveAttributeCommand : ICommand
 /// <summary>
 /// 删除属性命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveAttributeCommandHandler : ICommandHandler<RemoveAttributeCommand>
 {
     private readonly IAttributeRepository _repository;

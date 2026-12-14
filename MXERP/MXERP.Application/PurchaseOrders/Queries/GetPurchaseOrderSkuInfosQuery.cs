@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseOrders.Queries;
@@ -25,6 +26,7 @@ public sealed class GetPurchaseOrderSkuInfosQuery : IQuery<List<PurchaseOrderIte
 /// <summary>
 /// 按采购单Id查询产品项处理器
 /// </summary>
+[TransientService]
 public sealed class GetPurchaseOrderSkuInfosQueryHandler : IQueryHandler<GetPurchaseOrderSkuInfosQuery, List<PurchaseOrderItemDto>>
 {
     private readonly IPurchaseOrderQueryService _queryService;

@@ -1,6 +1,7 @@
 using MXERP.Domain.Apps;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Apps.Commands;
@@ -38,6 +39,7 @@ public sealed class ModifyAppCommand : AddAppCommand
 /// <summary>
 /// 修改应用命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyAppCommandHandler : ICommandHandler<ModifyAppCommand, long>
 {
     private readonly IAppDomainService _domainService;

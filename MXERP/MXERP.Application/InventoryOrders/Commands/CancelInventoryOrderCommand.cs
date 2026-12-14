@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.InventoryOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -37,6 +38,7 @@ public sealed class CancelInventoryOrderCommand : ICommand
 /// <summary>
 /// 取消盘点单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CancelInventoryOrderCommandHandler : ICommandHandler<CancelInventoryOrderCommand>
 {
     private readonly IInventoryOrderRepository _repository;

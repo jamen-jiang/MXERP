@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
@@ -14,6 +15,7 @@ public sealed class GetPageSpuStockActionLogStatisticsQuery
 /// <summary>
 /// 分页查询出入库统计处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSpuStockActionLogStatisticsQueryHandler
     : IQueryHandler<GetPageSpuStockActionLogStatisticsQuery, PagedResultDto<SpuStockActionLogStatisticsDto>>
 {

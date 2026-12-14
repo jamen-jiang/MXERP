@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.RetailOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -30,6 +31,7 @@ public sealed class CheckRetailOrderCommand : ICommand
 /// <summary>
 /// 审核散镜订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CheckRetailOrderCommandHandler : ICommandHandler<CheckRetailOrderCommand>
 {
     private readonly IRetailOrderRepository _retailOrderRepository;

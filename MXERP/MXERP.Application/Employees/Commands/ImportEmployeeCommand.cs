@@ -1,5 +1,6 @@
 using MXERP.Domain.Departments;
 using MXERP.Domain.Employees;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -71,6 +72,7 @@ public sealed class ImportEmployeeCommand : ICommand
 /// <summary>
 /// 导入员工命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportEmployeeCommandHandler : ICommandHandler<ImportEmployeeCommand>
 {
     private readonly IEmployeeDomainService _domainService;

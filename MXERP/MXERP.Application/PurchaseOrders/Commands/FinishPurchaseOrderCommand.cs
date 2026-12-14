@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseOrders.Commands;
@@ -27,6 +28,7 @@ public sealed class FinishPurchaseOrderCommand : ICommand
 /// <summary>
 /// 完成采购单命令处理器: 与 Java 一致, Java 侧 handle 方法体整段被注释, 此处保持空操作
 /// </summary>
+[TransientService]
 public sealed class FinishPurchaseOrderCommandHandler : ICommandHandler<FinishPurchaseOrderCommand>
 {
     /// <inheritdoc />

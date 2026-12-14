@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpuOtherAssignItems.Queries;
@@ -37,6 +38,7 @@ public sealed class GetPageSalesSpuOtherAssignItemsQuery : PagedResultRequestDto
 /// <summary>
 /// 分页获取销售产品其他分配项列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSalesSpuOtherAssignItemsQueryHandler : IQueryHandler<GetPageSalesSpuOtherAssignItemsQuery, PagedResultDto<SalesSpuOtherAssignItemDto>>
 {
     private readonly ISalesSpuOtherAssignItemQueryService _queryService;

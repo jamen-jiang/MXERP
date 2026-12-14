@@ -1,4 +1,5 @@
 using MXERP.Domain.PackingSlips;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Commands;
@@ -31,6 +32,7 @@ public sealed class AddPackingSlipCommand : ICommand<long>
 /// <summary>
 /// 新增装箱单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddPackingSlipCommandHandler : ICommandHandler<AddPackingSlipCommand, long>
 {
     private readonly IPackingSlipDomainService _packingSlipDomainService;

@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SemiProductRequisitions.Queries;
@@ -34,6 +35,7 @@ public sealed class GetPageSemiProductRequisitionsQuery : PagedResultRequestDto,
 /// <summary>
 /// 分页查询半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSemiProductRequisitionsQueryHandler : IQueryHandler<GetPageSemiProductRequisitionsQuery, PagedResultDto<SemiProductRequisitionDto>>
 {
     private readonly ISemiProductRequisitionQueryService _queryService;
@@ -50,6 +52,7 @@ public sealed record GetSemiProductRequisitionByIdQuery(long Id) : IQuery<SemiPr
 /// <summary>
 /// 按Id查询半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class GetSemiProductRequisitionByIdQueryHandler : IQueryHandler<GetSemiProductRequisitionByIdQuery, SemiProductRequisitionDto?>
 {
     private readonly ISemiProductRequisitionQueryService _queryService;

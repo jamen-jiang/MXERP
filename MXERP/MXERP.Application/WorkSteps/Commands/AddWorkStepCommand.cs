@@ -1,4 +1,5 @@
 using MXERP.Domain.WorkSteps;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.WorkSteps.Commands;
@@ -66,6 +67,7 @@ public class AddWorkStepCommand : ICommand<long>
 /// 添加工作步骤处理器
 /// <para>对应 Java AddWorkStepCommandHandler: 领域服务算出主步骤与需要重排的步骤, 这里先插主步骤再更新被挤动的步骤。</para>
 /// </summary>
+[TransientService]
 public sealed class AddWorkStepCommandHandler : ICommandHandler<AddWorkStepCommand, long>
 {
     private readonly IWorkStepDomainService _domainService;

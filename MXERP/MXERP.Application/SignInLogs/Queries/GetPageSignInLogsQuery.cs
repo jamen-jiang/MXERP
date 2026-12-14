@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SignInLogs.Queries;
@@ -42,6 +43,7 @@ public sealed class GetPageSignInLogsQuery : PagedResultRequestDto, IQuery<Paged
 /// <summary>
 /// 分页查询登录日志列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSignInLogsQueryHandler : IQueryHandler<GetPageSignInLogsQuery, PagedResultDto<SignInLogDto>>
 {
     private readonly ISignInLogQueryService _queryService;

@@ -3,6 +3,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Application.Jobs.Services;
 using MXERP.Common.Consts;
 using MXERP.Domain.Jobs;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Hangfire;
 using Snow.Messaging;
@@ -38,6 +39,7 @@ public sealed class ModifyJobCommand : AddJobCommand
 /// <summary>
 /// 修改定时任务处理器(对应 Java ModifyJobCommandHandler)
 /// </summary>
+[TransientService]
 public sealed class ModifyJobCommandHandler : ICommandHandler<ModifyJobCommand, long>
 {
     private readonly IJobDomainService _domainService;

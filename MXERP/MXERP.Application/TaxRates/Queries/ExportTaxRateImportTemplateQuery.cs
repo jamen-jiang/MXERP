@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using MXERP.Application.TaxRates.Services;
 using Snow.Http;
@@ -16,6 +17,7 @@ public sealed class ExportTaxRateImportTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出税率导入模板处理器: 文件名带时间戳, 与其他导入模板一致
 /// </summary>
+[TransientService]
 public sealed class ExportTaxRateImportTemplateQueryHandler : IQueryHandler<ExportTaxRateImportTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

@@ -1,4 +1,5 @@
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -34,6 +35,7 @@ public sealed class FinishWorkCommand : ICommand
 /// <summary>
 /// 完成工作命令处理器
 /// </summary>
+[TransientService]
 public sealed class FinishWorkCommandHandler : ICommandHandler<FinishWorkCommand>
 {
     private readonly IWorkRepository _workRepository;

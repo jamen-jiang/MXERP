@@ -9,6 +9,7 @@ using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
 using MXERP.Domain.Stocks;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 
@@ -17,6 +18,7 @@ namespace MXERP.Application.Stocks.Events;
 /// <summary>
 /// 库存领域事件处理器: 对齐 Java 侧 StockEventHandler
 /// </summary>
+[TransientService]
 public sealed class StockEventHandler :
     IEventHandler<SkuDeletedEvent>,
     IEventHandler<BulkOrderItemUnConfirmedEvent>,

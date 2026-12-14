@@ -1,6 +1,7 @@
 using MXERP.Application.Skus.Commands;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Hangfire;
 using Snow.Messaging;
@@ -17,6 +18,7 @@ namespace MXERP.Application.Skus.Events;
 /// <item>产品删除 -> 逻辑删除该产品下的全部Sku。</item>
 /// </list>
 /// </remarks>
+[TransientService]
 public sealed class SkuEventHandler :
     IEventHandler<SpuSavedEvent>,
     IEventHandler<SpuDeletedEvent>

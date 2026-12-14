@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Queries;
@@ -25,6 +26,7 @@ public sealed class GetRetailOrderCanLeaveStockByNumberQuery : IQuery<RetailOrde
 /// <summary>
 /// 按单号查询可出库的散镜订单处理器
 /// </summary>
+[TransientService]
 public sealed class GetRetailOrderCanLeaveStockByNumberQueryHandler : IQueryHandler<GetRetailOrderCanLeaveStockByNumberQuery, RetailOrderDto?>
 {
     private readonly IRetailOrderQueryService _queryService;

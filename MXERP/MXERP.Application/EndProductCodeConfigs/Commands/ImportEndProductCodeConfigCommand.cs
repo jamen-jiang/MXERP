@@ -1,4 +1,5 @@
 using MXERP.Domain.EndProductCodeConfigs;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Commands;
@@ -47,6 +48,7 @@ public sealed class ImportEndProductCodeConfigCommand : ICommand
 /// <summary>
 /// 导入成品代码配置处理器: 走领域服务的 importGenerate 语义
 /// </summary>
+[TransientService]
 public sealed class ImportEndProductCodeConfigCommandHandler : ICommandHandler<ImportEndProductCodeConfigCommand>
 {
     private readonly IEndProductCodeConfigDomainService _domainService;

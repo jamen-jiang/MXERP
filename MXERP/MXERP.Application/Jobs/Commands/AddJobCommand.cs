@@ -1,5 +1,6 @@
 using Cronos;
 using MXERP.Domain.Jobs;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -59,6 +60,7 @@ public class AddJobCommand : ICommand<long>
 /// <summary>
 /// 添加定时任务处理器(对应 Java AddJobCommandHandler)
 /// </summary>
+[TransientService]
 public sealed class AddJobCommandHandler : ICommandHandler<AddJobCommand, long>
 {
     private readonly IJobFactory _factory;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Companies.Queries;
@@ -13,6 +14,7 @@ public sealed class GetCompaniesQuery : IQuery<List<CompanyDto>>
 /// 全部公司查询处理器
 /// <para>缓存注解挂在控制器动作上, 不挂在这里: 处理器由 Messaging 的登记器按接口裸登记, 拿不到 Castle 拦截器。</para>
 /// </summary>
+[TransientService]
 public sealed class GetCompaniesQueryHandler : IQueryHandler<GetCompaniesQuery, List<CompanyDto>>
 {
     private readonly ICompanyQueryService _queryService;

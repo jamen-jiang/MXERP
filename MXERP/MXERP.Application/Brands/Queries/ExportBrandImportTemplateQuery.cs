@@ -1,4 +1,5 @@
 using MXERP.Application.Brands.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportBrandImportTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出品牌导入模板处理器: 文件名带时间戳, 与 Java 侧一致
 /// </summary>
+[TransientService]
 public sealed class ExportBrandImportTemplateQueryHandler : IQueryHandler<ExportBrandImportTemplateQuery, FileDto>
 {
     private readonly IExcelWriter _excelWriter;

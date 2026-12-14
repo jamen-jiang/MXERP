@@ -2,6 +2,7 @@ using MXERP.Application.Common.Commands;
 using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -72,6 +73,7 @@ public sealed class ImportSalesSkuCommand : ICommand
 /// <summary>
 /// 导入销售SKU命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSkuCommand>
 {
     private readonly ICompanyRepository _companyRepository;

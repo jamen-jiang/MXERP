@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrders.Queries;
@@ -104,6 +105,7 @@ public sealed class GetPageBulkOrdersQuery : PagedResultRequestDto, IQuery<Paged
 /// <summary>
 /// 分页查询批量订单处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageBulkOrdersQueryHandler : IQueryHandler<GetPageBulkOrdersQuery, PagedResultDto<BulkOrderDto>>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;

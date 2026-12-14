@@ -1,4 +1,5 @@
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -45,6 +46,7 @@ public sealed class ChangeCurrentTaskWorkCommand : ICommand
 /// <summary>
 /// 修改当前任务命令处理器
 /// </summary>
+[TransientService]
 public sealed class ChangeCurrentTaskWorkCommandHandler : ICommandHandler<ChangeCurrentTaskWorkCommand>
 {
     private readonly IWorkRepository _workRepository;

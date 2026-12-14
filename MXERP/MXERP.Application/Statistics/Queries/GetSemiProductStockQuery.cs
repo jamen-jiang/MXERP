@@ -1,5 +1,6 @@
 using MXERP.Application.Stocks.Queries;
 using MXERP.Domain.Common.Enums;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Statistics.Queries;
@@ -18,6 +19,7 @@ public sealed class GetSemiProductStockQuery : IQuery<List<EveryDayStockDto>>
 /// <summary>
 /// 获取半成品每日库存统计处理器
 /// </summary>
+[TransientService]
 public sealed class GetSemiProductStockQueryHandler : IQueryHandler<GetSemiProductStockQuery, List<EveryDayStockDto>>
 {
     private readonly IStockQueryService _stockQueryService;

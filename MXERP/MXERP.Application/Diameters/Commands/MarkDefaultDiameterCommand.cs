@@ -1,6 +1,7 @@
 using MXERP.Domain.Diameters;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -28,6 +29,7 @@ public sealed class MarkDefaultDiameterCommand : ICommand
 /// <summary>
 /// 标记默认直径处理器
 /// </summary>
+[TransientService]
 public sealed class MarkDefaultDiameterCommandHandler : ICommandHandler<MarkDefaultDiameterCommand>
 {
     private readonly IDiameterDomainService _domainService;

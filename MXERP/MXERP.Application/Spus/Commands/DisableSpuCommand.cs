@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Spus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class DisableSpuCommand : ICommand
 /// <summary>
 /// 停订产品命令处理器
 /// </summary>
+[TransientService]
 public sealed class DisableSpuCommandHandler : ICommandHandler<DisableSpuCommand>
 {
     private readonly ISpuRepository _repository;

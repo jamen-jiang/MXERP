@@ -1,4 +1,5 @@
 using MXERP.Domain.TripleInvoices;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.TripleInvoices.Commands;
@@ -39,6 +40,7 @@ public sealed class AddTripleInvoiceCommand : ICommand
 /// <remarks>
 /// 领域服务内部会发布 TripleInvoiceAddedEvent, 发票编号由 CustomerInvoiceTitleNumberEventHandler 递增维护。
 /// </remarks>
+[TransientService]
 public sealed class AddTripleInvoiceCommandHandler : ICommandHandler<AddTripleInvoiceCommand>
 {
     private readonly ITripleInvoiceDomainService _tripleInvoiceDomainService;

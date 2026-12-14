@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetBulkOrderItemByIdQuery : IQuery<BulkOrderItemViewResponse
 /// <summary>
 /// 按Id查询批量订单项处理器
 /// </summary>
+[TransientService]
 public sealed class GetBulkOrderItemByIdQueryHandler : IQueryHandler<GetBulkOrderItemByIdQuery, BulkOrderItemViewResponse>
 {
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;

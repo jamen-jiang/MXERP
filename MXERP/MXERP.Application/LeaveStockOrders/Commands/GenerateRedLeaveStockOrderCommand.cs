@@ -3,6 +3,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -45,6 +46,7 @@ public sealed class GenerateRedLeaveStockOrderCommand : ICommand<long>
 /// <summary>
 /// 生成红冲出库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class GenerateRedLeaveStockOrderCommandHandler : ICommandHandler<GenerateRedLeaveStockOrderCommand, long>
 {
     private readonly ILeaveStockOrderDomainService _domainService;

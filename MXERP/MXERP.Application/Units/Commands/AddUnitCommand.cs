@@ -1,4 +1,5 @@
 using MXERP.Domain.Units;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using UnitEntity = MXERP.Domain.Units.Unit;
 
@@ -51,6 +52,7 @@ public class AddUnitCommand : ICommand<long>
 /// <summary>
 /// 添加单位处理器
 /// </summary>
+[TransientService]
 public sealed class AddUnitCommandHandler : ICommandHandler<AddUnitCommand, long>
 {
     private readonly IUnitFactory _factory;

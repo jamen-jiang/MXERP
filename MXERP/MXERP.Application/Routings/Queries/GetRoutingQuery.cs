@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetRoutingQuery : IQuery<RoutingDto>
 /// <summary>
 /// 按Id查询工艺路线查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetRoutingQueryHandler : IQueryHandler<GetRoutingQuery, RoutingDto>
 {
     private readonly IRoutingQueryService _queryService;

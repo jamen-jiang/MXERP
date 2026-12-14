@@ -1,4 +1,5 @@
 using MXERP.Application.Attachments.Queries;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Attachments.Queries;
@@ -33,6 +34,7 @@ public sealed class GetAttachmentsByIdsQuery : IQuery<List<AttachmentDto>>
 /// <summary>
 /// 按Ids获取附件列表查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetAttachmentsByIdsQueryHandler : IQueryHandler<GetAttachmentsByIdsQuery, List<AttachmentDto>>
 {
     private readonly IAttachmentQueryService _queryService;

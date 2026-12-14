@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Templating;
 using MXERP.Application.Common.Dtos;
@@ -50,6 +51,7 @@ public sealed class SendEmailCommand : ICommand
 /// <para>收件人 = 订单事件指定收件人 + 订单事件部门下所有岗位的人员邮箱;
 /// 抄送人 = 订单事件指定抄送人 + 命中本单公司的订单事件项的收件人与抄送人。</para>
 /// </remarks>
+[TransientService]
 public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
 {
     /// <summary>

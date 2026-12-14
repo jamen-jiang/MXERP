@@ -10,6 +10,7 @@ using MXERP.Domain.PurchaseRequisitionOrders;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Users;
@@ -19,6 +20,7 @@ namespace MXERP.Application.LeaveStockBatches.Events;
 /// <summary>
 /// 出库批次领域事件处理器: 对齐 Java 侧 LeaveStockBatchEventHandler
 /// </summary>
+[TransientService]
 public sealed class LeaveStockBatchEventHandler :
     IEventHandler<RetailOrderCheckedEvent>,
     IEventHandler<BulkOrderItemConfirmedEvent>,

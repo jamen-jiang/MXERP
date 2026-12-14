@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetTaxRateByIdQuery : IQuery<TaxRateDto>
 /// <summary>
 /// 按Id取税率查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetTaxRateByIdQueryHandler : IQueryHandler<GetTaxRateByIdQuery, TaxRateDto>
 {
     private readonly ITaxRateQueryService _queryService;

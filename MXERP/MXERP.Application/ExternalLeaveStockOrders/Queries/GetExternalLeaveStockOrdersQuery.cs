@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Queries;
@@ -12,6 +13,7 @@ public sealed class GetExternalLeaveStockOrdersQuery : IQuery<List<ExternalLeave
 /// <summary>
 /// 查询外部出库单列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetExternalLeaveStockOrdersQueryHandler : IQueryHandler<GetExternalLeaveStockOrdersQuery, List<ExternalLeaveStockOrderDto>>
 {
     private readonly IExternalLeaveStockOrderQueryService _queryService;

@@ -1,4 +1,5 @@
 using MXERP.Domain.SalesSpuOtherAssignItems;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpuOtherAssignItems.Commands;
@@ -47,6 +48,7 @@ public class AddSalesSpuOtherAssignItemCommand : ICommand<long>
 /// <summary>
 /// 添加销售产品其他分配项命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddSalesSpuOtherAssignItemCommandHandler : ICommandHandler<AddSalesSpuOtherAssignItemCommand, long>
 {
     private readonly ISalesSpuOtherAssignItemFactory _factory;

@@ -1,6 +1,7 @@
 using MXERP.Domain.Diameters;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Commands;
@@ -34,6 +35,7 @@ public sealed class ModifyDiameterCommand : AddDiameterCommand
 /// 修改直径处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddDiameterCommand"/>, 因此也带返回值, 返回被修改的直径Id。</remarks>
+[TransientService]
 public sealed class ModifyDiameterCommandHandler : ICommandHandler<ModifyDiameterCommand, long>
 {
     private readonly IDiameterDomainService _domainService;

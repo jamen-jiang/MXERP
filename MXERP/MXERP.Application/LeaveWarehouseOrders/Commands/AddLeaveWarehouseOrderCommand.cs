@@ -1,4 +1,5 @@
 using MXERP.Domain.LeaveWarehouseOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -118,6 +119,7 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
 /// <summary>
 /// 添加出仓单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLeaveWarehouseOrderCommand, long>
 {
     private readonly ILeaveWarehouseOrderFactory _factory;

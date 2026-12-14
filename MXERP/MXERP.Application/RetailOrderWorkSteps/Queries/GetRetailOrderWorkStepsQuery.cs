@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrderWorkSteps.Queries;
@@ -12,6 +13,7 @@ public sealed class GetRetailOrderWorkStepsQuery : IQuery<List<RetailOrderWorkSt
 /// <summary>
 /// 查询所有散镜订单工作步骤列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetRetailOrderWorkStepsQueryHandler : IQueryHandler<GetRetailOrderWorkStepsQuery, List<RetailOrderWorkStepDto>>
 {
     private readonly IRetailOrderWorkStepQueryService _queryService;

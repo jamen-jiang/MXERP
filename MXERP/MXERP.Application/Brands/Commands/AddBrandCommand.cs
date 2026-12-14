@@ -1,4 +1,5 @@
 using MXERP.Domain.Brands;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Brands.Commands;
@@ -43,6 +44,7 @@ public class AddBrandCommand : ICommand<long>
 /// <summary>
 /// 添加品牌处理器
 /// </summary>
+[TransientService]
 public sealed class AddBrandCommandHandler : ICommandHandler<AddBrandCommand, long>
 {
     private readonly IBrandFactory _factory;

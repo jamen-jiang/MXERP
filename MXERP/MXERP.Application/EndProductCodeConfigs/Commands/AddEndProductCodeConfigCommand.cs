@@ -1,4 +1,5 @@
 using MXERP.Domain.EndProductCodeConfigs;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Commands;
@@ -50,6 +51,7 @@ public class AddEndProductCodeConfigCommand : ICommand<long>
 /// <summary>
 /// 添加成品代码配置处理器
 /// </summary>
+[TransientService]
 public sealed class AddEndProductCodeConfigCommandHandler : ICommandHandler<AddEndProductCodeConfigCommand, long>
 {
     private readonly IEndProductCodeConfigFactory _factory;

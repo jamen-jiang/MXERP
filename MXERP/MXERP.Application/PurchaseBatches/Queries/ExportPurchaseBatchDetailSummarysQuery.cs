@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
@@ -44,6 +45,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQuery : IQuery<FileDto>
 /// <summary>
 /// 导出采购批次明细汇总列表处理器
 /// </summary>
+[TransientService]
 public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandler<ExportPurchaseBatchDetailSummarysQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

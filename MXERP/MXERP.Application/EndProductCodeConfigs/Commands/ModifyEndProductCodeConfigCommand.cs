@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.EndProductCodeConfigs;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Commands;
@@ -35,6 +36,7 @@ public sealed class ModifyEndProductCodeConfigCommand : AddEndProductCodeConfigC
 /// 修改成品代码配置处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddEndProductCodeConfigCommand"/>, 因此也带返回值, 返回被修改的配置Id。</remarks>
+[TransientService]
 public sealed class ModifyEndProductCodeConfigCommandHandler : ICommandHandler<ModifyEndProductCodeConfigCommand, long>
 {
     private readonly IEndProductCodeConfigDomainService _domainService;

@@ -1,6 +1,7 @@
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.Posts;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -51,6 +52,7 @@ public sealed class AddLeaveStockBatchTrackingCommand : ICommand
 /// <summary>
 /// 添加出库批次跟踪命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddLeaveStockBatchTrackingCommandHandler : ICommandHandler<AddLeaveStockBatchTrackingCommand>
 {
     private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;

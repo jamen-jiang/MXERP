@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetRoleByIdQuery : IQuery<RoleDto>
 /// <summary>
 /// 按Id查询角色处理器
 /// </summary>
+[TransientService]
 public sealed class GetRoleByIdQueryHandler : IQueryHandler<GetRoleByIdQuery, RoleDto>
 {
     private readonly IRoleQueryService _queryService;

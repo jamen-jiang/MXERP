@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
@@ -59,6 +60,7 @@ public sealed class ExportSpuStockDetailsQuery : IQuery<FileDto>
 /// <para>成品: 每个 产品+仓库 出一份成品矩阵 xlsx(负散 + 正散两张 sheet), 整体打成 zip, 条目名为 仓库代码/产品代码.xlsx。</para>
 /// <para>半成品: 按仓库分 sheet 出单个 xlsx, sheet 名取仓库代码。</para>
 /// </remarks>
+[TransientService]
 public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuStockDetailsQuery, FileDto>
 {
     /// <summary>

@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.OrderEvents.Queries;
@@ -13,6 +14,7 @@ public sealed class GetPageOrderEventsQuery : PagedResultRequestDto, IQuery<Page
 /// <summary>
 /// 分页查询订单事件处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageOrderEventsQueryHandler : IQueryHandler<GetPageOrderEventsQuery, PagedResultDto<OrderEventDto>>
 {
     private readonly IOrderEventQueryService _queryService;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseBatches;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Commands;
@@ -38,6 +39,7 @@ public sealed class UnCheckPurchaseBatchCommand : ICommand
 /// <summary>
 /// 弃审采购批次命令处理器
 /// </summary>
+[TransientService]
 public sealed class UnCheckPurchaseBatchCommandHandler : ICommandHandler<UnCheckPurchaseBatchCommand>
 {
     private readonly IPurchaseBatchRepository _repository;

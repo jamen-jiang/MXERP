@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Suppliers;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveSupplierCommand : ICommand
 /// <summary>
 /// 删除供应商处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSupplierCommandHandler : ICommandHandler<RemoveSupplierCommand>
 {
     private readonly ISupplierRepository _repository;

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesSpuOtherAssignItems;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpuOtherAssignItems.Commands;
@@ -33,6 +34,7 @@ public sealed class ModifySalesSpuOtherAssignItemCommand : AddSalesSpuOtherAssig
 /// <summary>
 /// 修改销售产品其他分配项命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifySalesSpuOtherAssignItemCommandHandler : ICommandHandler<ModifySalesSpuOtherAssignItemCommand, long>
 {
     private readonly ISalesSpuOtherAssignItemDomainService _domainService;

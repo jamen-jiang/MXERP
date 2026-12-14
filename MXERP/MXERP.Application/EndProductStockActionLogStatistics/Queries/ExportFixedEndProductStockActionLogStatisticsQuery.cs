@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.EndProductCodeConfigs.Queries;
@@ -24,6 +25,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQuery
 /// <summary>
 /// 导出指定成品出入库记录统计处理器
 /// </summary>
+[TransientService]
 public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
     : IQueryHandler<ExportFixedEndProductStockActionLogStatisticsQuery, FileDto>
 {

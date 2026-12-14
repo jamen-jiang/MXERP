@@ -390,9 +390,17 @@ dist-ssr
 *.db-shm
 *.db-wal
 
-# App_Data 入库: 开发用的 SQLite 库随仓库走(含 Elsa / Hangfire 的建表结果), 上面的 *.db 规则在这里作废
+# App_Data 入库: 除本地 Elsa / Hangfire 运行库外，其他开发用 SQLite 库可随仓库走
 !**/App_Data/**
 
-# WAL / SHM 是进程运行期的伴生文件(退出即重建), 一并入库会让每次启动都产生改动, 仍然忽略
+# Elsa / Hangfire 是各环境自己的运行数据，不提交库文件或其伴生文件
+**/App_Data/elsa.db
+**/App_Data/elsa.db-wal
+**/App_Data/elsa.db-shm
+**/App_Data/hangfire.db
+**/App_Data/hangfire.db-wal
+**/App_Data/hangfire.db-shm
+
+# 其他 App_Data 数据库的 WAL / SHM 是进程运行期的伴生文件(退出即重建)，仍然忽略
 **/App_Data/*.db-wal
 **/App_Data/*.db-shm

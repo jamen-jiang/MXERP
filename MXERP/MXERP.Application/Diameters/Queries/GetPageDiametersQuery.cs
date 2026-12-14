@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Diameters.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageDiametersQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页查询直径列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageDiametersQueryHandler : IQueryHandler<GetPageDiametersQuery, PagedResultDto<DiameterDto>>
 {
     private readonly IDiameterQueryService _queryService;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Units.Queries;
@@ -12,6 +13,7 @@ public sealed class GetUnitsQuery : IQuery<List<UnitDto>>
 /// <summary>
 /// 查询所有单位列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetUnitsQueryHandler : IQueryHandler<GetUnitsQuery, List<UnitDto>>
 {
     private readonly IUnitQueryService _queryService;

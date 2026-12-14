@@ -1,4 +1,5 @@
 using MXERP.Application.Common.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpus.Queries;
@@ -13,6 +14,7 @@ public sealed class GetSalesSpuComboBoxItemsQuery : IQuery<List<ComboBoxItemDto>
 /// <summary>
 /// 获取销售产品下拉框项处理器
 /// </summary>
+[TransientService]
 public sealed class GetSalesSpuComboBoxItemsQueryHandler : IQueryHandler<GetSalesSpuComboBoxItemsQuery, List<ComboBoxItemDto>>
 {
     private readonly ISalesSpuQueryService _queryService;

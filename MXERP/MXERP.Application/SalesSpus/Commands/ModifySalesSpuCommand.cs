@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesSpus;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSpus.Commands;
@@ -63,6 +64,7 @@ public sealed class ModifySalesSpuCommand : AddSalesSpuCommand
 /// <summary>
 /// 修改销售产品命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifySalesSpuCommandHandler : ICommandHandler<ModifySalesSpuCommand>
 {
     private readonly ISalesSpuDomainService _domainService;

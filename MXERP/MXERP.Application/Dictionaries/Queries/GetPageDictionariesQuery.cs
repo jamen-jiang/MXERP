@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Dictionaries.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageDictionariesQuery : PagedResultRequestDto, IQuery<Pag
 /// <summary>
 /// 分页获取字典列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageDictionariesQueryHandler : IQueryHandler<GetPageDictionariesQuery, PagedResultDto<DictionaryDto>>
 {
     private readonly IDictionaryQueryService _queryService;

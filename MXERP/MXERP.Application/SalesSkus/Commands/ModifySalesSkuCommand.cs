@@ -2,6 +2,7 @@ using MXERP.Application.Common.Commands;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesSkus;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SalesSkus.Commands;
@@ -42,6 +43,7 @@ public sealed class ModifySalesSkuCommand : AddSalesSkuCommand
 /// <summary>
 /// 修改销售SKU命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifySalesSkuCommandHandler : ICommandHandler<ModifySalesSkuCommand>
 {
     private readonly ISalesSkuDomainService _domainService;

@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SerialNumbers.Queries;
@@ -17,6 +18,7 @@ public sealed class GetPageSerialNumbersQuery : PagedResultRequestDto, IQuery<Pa
 /// <summary>
 /// 分页查询流水号处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageSerialNumbersQueryHandler : IQueryHandler<GetPageSerialNumbersQuery, PagedResultDto<SerialNumberDto>>
 {
     private readonly ISerialNumberQueryService _queryService;

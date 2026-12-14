@@ -13,6 +13,7 @@ using MXERP.Application.Warehouses.Queries;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Common.Enums;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -52,6 +53,7 @@ public sealed class ExportBulkOrderBillQuery : IQuery<FileDto>
 /// <summary>
 /// 导出批量订单捡料单查询处理器
 /// </summary>
+[TransientService]
 public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOrderBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

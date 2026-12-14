@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using MXERP.Web.ExceptionHandling;
 using Snow.Json;
 using Snow.Modules;
+using Snow.Timing;
 
 namespace MXERP.Web;
 
@@ -21,6 +22,12 @@ public sealed class WebModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
+        // 应用统一使用本地时间，Snow 的模型绑定与 JSON 转换器按此基准自动归一化日期时间。
+        Configure<SnowClockOptions>(options =>
+        {
+            options.Kind = DateTimeKind.Local;
+        });
+
         // 前端按 camelCase 属性名读取 data.status / data.message, 必须显式配置命名策略。
         // Snow 的 AddSnowJson 只配了转换器, 没有命名策略。
         // 注意: 这里只配 PropertyNamingPolicy, 不配 DictionaryKeyPolicy —— 字典键是业务属性 Code

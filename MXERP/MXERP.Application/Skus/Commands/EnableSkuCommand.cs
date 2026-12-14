@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Skus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class EnableSkuCommand : ICommand
 /// <summary>
 /// 恢复订购SKU命令处理器
 /// </summary>
+[TransientService]
 public sealed class EnableSkuCommandHandler : ICommandHandler<EnableSkuCommand>
 {
     private readonly ISkuRepository _repository;

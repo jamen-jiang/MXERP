@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetOperationLogByIdQuery : IQuery<OperationLogDto>
 /// <summary>
 /// 按Id查询操作日志查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetOperationLogByIdQueryHandler : IQueryHandler<GetOperationLogByIdQuery, OperationLogDto>
 {
     private readonly IOperationLogQueryService _queryService;

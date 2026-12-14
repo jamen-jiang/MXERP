@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.TripleInvoices.Queries;
@@ -32,6 +33,7 @@ public sealed class GetTripleInvoiceByRetailOrderIdQuery : IQuery<TripleInvoiceD
 /// <summary>
 /// 按零售单Id查询三联发票处理器
 /// </summary>
+[TransientService]
 public sealed class GetTripleInvoiceByRetailOrderIdQueryHandler : IQueryHandler<GetTripleInvoiceByRetailOrderIdQuery, TripleInvoiceDto?>
 {
     private readonly ITripleInvoiceQueryService _queryService;

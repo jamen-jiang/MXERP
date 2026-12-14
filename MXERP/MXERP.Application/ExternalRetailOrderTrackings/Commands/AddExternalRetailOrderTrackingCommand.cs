@@ -1,6 +1,7 @@
 using MXERP.Application.Security;
 using MXERP.Domain.ExternalRetailOrderTrackings;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 using Snow.Exceptions;
@@ -55,6 +56,7 @@ public sealed class AddExternalRetailOrderTrackingCommand : ICommand
 /// 对应 Java 侧 AddExternalRetailOrderTrackingCommandHandler: 入部门取当前用户关联的第一个部门,
 /// 领域服务返回 null(工序与原因都没提供)时什么也不做。
 /// </remarks>
+[TransientService]
 public sealed class AddExternalRetailOrderTrackingCommandHandler : ICommandHandler<AddExternalRetailOrderTrackingCommand>
 {
     private readonly IExternalRetailOrderTrackingDomainService _domainService;

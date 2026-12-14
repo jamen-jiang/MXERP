@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Ranks;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Ranks.Commands;
@@ -35,6 +36,7 @@ public sealed class ModifyRankCommand : AddRankCommand
 /// 修改职级处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddRankCommand"/>, 因此也带返回值, 返回被修改的职级Id。</remarks>
+[TransientService]
 public sealed class ModifyRankCommandHandler : ICommandHandler<ModifyRankCommand, long>
 {
     private readonly IRankDomainService _domainService;

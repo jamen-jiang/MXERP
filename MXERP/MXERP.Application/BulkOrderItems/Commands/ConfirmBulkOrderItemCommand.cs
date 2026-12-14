@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class ConfirmBulkOrderItemCommand : ICommand
 /// <summary>
 /// 确认批量订单项命令处理器
 /// </summary>
+[TransientService]
 public sealed class ConfirmBulkOrderItemCommandHandler : ICommandHandler<ConfirmBulkOrderItemCommand>
 {
     private readonly IBulkOrderItemRepository _bulkOrderItemRepository;

@@ -3,7 +3,6 @@ using Elsa.Features.Services;
 using Elsa.Persistence.Dapper.Extensions;
 using Elsa.Persistence.Dapper.Services;
 using Elsa.Workflows.Runtime;
-using FluentMigrator.Runner;
 using Hangfire;
 using Hangfire.Storage.SQLite;
 using Medallion.Threading;
@@ -18,6 +17,7 @@ using MXERP.Application.Workflows;
 using MXERP.Infrastructure;
 using MXERP.Infrastructure.Core;
 using MXERP.Infrastructure.Core.Jobs;
+using MXERP.Infrastructure.Security;
 using MXERP.Web;
 using Serilog;
 using Serilog.Sinks.MSSqlServer;
@@ -26,6 +26,7 @@ using Snow.AspNetCore.Authentication;
 using Snow.AspNetCore.Middleware;
 using Snow.AspNetCore.Serilog;
 using Snow.Authorization;
+using Snow.Authorization.Permissions;
 using Snow.Caching.StackExchangeRedis;
 using Snow.Castle;
 using Snow.DistributedLocking;
@@ -42,6 +43,7 @@ using Snow.Modules;
 using Snow.ObjectMapping;
 using Snow.OpenApi;
 using Snow.Security;
+using Snow.Security.Claims;
 using Snow.Timing;
 using Snow.Uow;
 using StackExchange.Redis;
@@ -84,6 +86,14 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
+        // 使用短声明名, 避免默认 XML URI 把身份声明膨胀到数百字符; 旧令牌需在部署后重新登录。
+        SnowClaimTypes.UserId = "sub";
+        SnowClaimTypes.UserName = "userName";
+        SnowClaimTypes.Name = "name";
+
+        // 权限不写入 JWT; 在 SnowAspNetCoreModule 的 TryAddSingleton 之前登记服务端 Scoped 检查器。
+        context.Services.AddScoped<IPermissionChecker, UserPermissionChecker>();
+
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
         // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
@@ -171,7 +181,7 @@ public sealed class MXERPModule : SnowModule
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         // Elsa 引擎: 由宿主直接注册(Snow.Workflows 已不再引用), 先挂最小内置特性, 再按需替换存储。
-        // 持久化走 Dapper 而不是 EF Core: Elsa 3.10.2 的 EF 存储调 EF Core 10 的 API, 与基座的 EF Core 11 不兼容(GetQueryFilter 已删)。
+        // 持久化走 Dapper 而不是 EF Core: Elsa 的 EF 存储与基座 EF Core 11 不兼容。
         string elsaConnectionString = context.Configuration.GetConnectionString("Elsa")
             ?? throw new InvalidOperationException(
                 "缺少配置 ConnectionStrings:Elsa: Elsa 需要持久化存储的位置(文件路径或连接串)。"
@@ -209,20 +219,11 @@ public sealed class MXERPModule : SnowModule
                 runtime.AddWorkflow<PurchaseRequisitionApproval>();
             });
 
-            // ② Dapper 存储: 连接提供者 + 启动即迁移(表结构与包版本对不上时先建/补)。
+            // ② Dapper 存储: 只配置 SQLite 连接；表结构由部署流程预先准备，不在应用启动时迁移。
             elsa.UseDapper(dapper =>
             {
                 dapper.DbConnectionProvider = _ => new SqliteDbConnectionProvider(
                     elsaDatabase.ToString()
-                );
-                dapper.UseMigrations(migrations =>
-                    migrations.ConfigureRunner = runner =>
-                        runner
-                            .AddSQLite()
-                            .WithGlobalConnectionString(elsaDatabase.ToString())
-                            .WithMigrationsIn(
-                                typeof(Elsa.Persistence.Dapper.Migrations.Identity.Initial).Assembly
-                            )
                 );
             });
 
@@ -253,12 +254,9 @@ public sealed class MXERPModule : SnowModule
         // 业务库表结构不再由应用自动迁移: 按 Migrations/Sql/01..09 的顺序人工执行。
 
         // 流程定义导入: 代码方式定义的流程要先写进 Elsa 的存储才能按标识启动(已导入的版本会跳过)。
+        // 表结构由部署流程预先准备；这里只创建流程导入所需的作用域，不运行数据库迁移。
         using (IServiceScope workflowScope = context.ServiceProvider.CreateScope())
         {
-            // Elsa 的 SQLite 表结构平时由 RunMigrationsStartupTask 在首个 HTTP 请求时创建;
-            // 这里只留引擎本体、没有 Elsa 的中间件, 所以自己在导入定义前跑一次迁移。
-            workflowScope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
-
             workflowScope.ServiceProvider
                 .GetRequiredService<IWorkflowDefinitionStorePopulator>()
                 .PopulateStoreAsync(true)

@@ -1,5 +1,6 @@
 using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSpus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -56,6 +57,7 @@ public sealed class ModifySalesSpuPriceCommand : ICommand
 /// <summary>
 /// 修改销售产品价格命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifySalesSpuPriceCommandHandler : ICommandHandler<ModifySalesSpuPriceCommand>
 {
     private readonly ICompanyRepository _companyRepository;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using System.Text;
 using MXERP.Domain.Companies;
 using MXERP.Domain.SalesSpus;
@@ -112,6 +113,7 @@ public sealed class ImportSalesSpuCommand : ICommand
 /// <summary>
 /// 导入销售产品命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportSalesSpuCommandHandler : ICommandHandler<ImportSalesSpuCommand>
 {
     private readonly ICompanyRepository _companyRepository;

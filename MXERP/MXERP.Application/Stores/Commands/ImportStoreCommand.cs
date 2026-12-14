@@ -1,5 +1,6 @@
 using MXERP.Domain.Companies;
 using MXERP.Domain.Stores;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -176,6 +177,7 @@ public sealed class ImportStoreCommand : ICommand
 /// <summary>
 /// 导入门店处理器: 公司代码换Id -> 不存在则建, 存在则改 -> 落库
 /// </summary>
+[TransientService]
 public sealed class ImportStoreCommandHandler : ICommandHandler<ImportStoreCommand>
 {
     private readonly ICompanyRepository _companyRepository;

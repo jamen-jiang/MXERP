@@ -1,4 +1,5 @@
 using MXERP.Domain.Warehouses;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Warehouses.Commands;
@@ -61,6 +62,7 @@ public class AddWarehouseCommand : ICommand<long>
 /// <summary>
 /// 添加仓库命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddWarehouseCommandHandler : ICommandHandler<AddWarehouseCommand, long>
 {
     private readonly IWarehouseFactory _factory;

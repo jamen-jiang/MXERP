@@ -1,4 +1,5 @@
 using MXERP.Application.Processes.Queries;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Processes.Queries;
@@ -13,6 +14,7 @@ public sealed class GetProcessesQuery : IQuery<List<ProcessDto>>
 /// <summary>
 /// 查询所有工序列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetProcessesQueryHandler : IQueryHandler<GetProcessesQuery, List<ProcessDto>>
 {
     private readonly IProcessQueryService _queryService;

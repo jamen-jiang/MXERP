@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrders.Queries;
@@ -32,6 +33,7 @@ public sealed class GetBulkOrderItemSalesSkusByBulkOrderIdQuery : IQuery<List<Bu
 /// <summary>
 /// 按批量订单Id查询销售Sku信息处理器
 /// </summary>
+[TransientService]
 public sealed class GetBulkOrderItemSalesSkusByBulkOrderIdQueryHandler : IQueryHandler<GetBulkOrderItemSalesSkusByBulkOrderIdQuery, List<BulkOrderItemSalesSkuInfoDto>>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;

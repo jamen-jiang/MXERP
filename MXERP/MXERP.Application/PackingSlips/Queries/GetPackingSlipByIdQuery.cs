@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetPackingSlipByIdQuery : IQuery<PackingSlipDto>
 /// <summary>
 /// 按Id取装箱单查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetPackingSlipByIdQueryHandler : IQueryHandler<GetPackingSlipByIdQuery, PackingSlipDto>
 {
     private readonly IPackingSlipQueryService _packingSlipQueryService;

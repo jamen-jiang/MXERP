@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PackingSlips;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -38,6 +39,7 @@ public sealed class ImportPackingSlipCommand : ICommand<long>
 /// Java 侧先用已存在的装箱单 Id 拼锁键, 不存在则用客户单号; .NET 侧统一按客户单号加锁,
 /// 因为客户单号是装箱单的业务唯一键(IsExistCustomerOrderNumberAsync 校验的就是它)。
 /// </remarks>
+[TransientService]
 public sealed class ImportPackingSlipCommandHandler : ICommandHandler<ImportPackingSlipCommand, long>
 {
     private readonly IPackingSlipDomainService _packingSlipDomainService;

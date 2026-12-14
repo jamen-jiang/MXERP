@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.ExternalOrderLogs;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExternalOrderLogs.Commands;
@@ -221,6 +222,7 @@ public sealed class AddExternalOrderLogCommand : ICommand, INoLogCommand
 /// <summary>
 /// 添加外部订单日志处理器
 /// </summary>
+[TransientService]
 public sealed class AddExternalOrderLogCommandHandler : ICommandHandler<AddExternalOrderLogCommand>
 {
     private readonly IExternalOrderLogRepository _repository;

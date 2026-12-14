@@ -1,4 +1,5 @@
 using MXERP.Domain.Posts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Posts.Commands;
@@ -57,6 +58,7 @@ public class AddPostCommand : ICommand<long>
 /// <summary>
 /// 添加岗位处理器
 /// </summary>
+[TransientService]
 public sealed class AddPostCommandHandler : ICommandHandler<AddPostCommand, long>
 {
     private readonly IPostFactory _factory;

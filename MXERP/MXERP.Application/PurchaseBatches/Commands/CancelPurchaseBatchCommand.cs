@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseBatches;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -37,6 +38,7 @@ public sealed class CancelPurchaseBatchCommand : ICommand
 /// <summary>
 /// 取消采购批次命令处理器
 /// </summary>
+[TransientService]
 public sealed class CancelPurchaseBatchCommandHandler : ICommandHandler<CancelPurchaseBatchCommand>
 {
     private readonly IPurchaseBatchRepository _repository;

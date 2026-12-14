@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetExternalRetailOrderTrackingByIdQuery : IQuery<ExternalRet
 /// <summary>
 /// 按Id查询外部散镜订单跟踪处理器
 /// </summary>
+[TransientService]
 public sealed class GetExternalRetailOrderTrackingByIdQueryHandler : IQueryHandler<GetExternalRetailOrderTrackingByIdQuery, ExternalRetailOrderTrackingDto>
 {
     private readonly IExternalRetailOrderTrackingQueryService _queryService;

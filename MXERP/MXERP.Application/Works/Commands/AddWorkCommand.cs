@@ -1,4 +1,5 @@
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Works.Commands;
@@ -61,6 +62,7 @@ public sealed class AddWorkCommand : ICommand<long>
 /// <summary>
 /// 添加工作命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddWorkCommandHandler : ICommandHandler<AddWorkCommand, long>
 {
     private readonly IWorkRepository _workRepository;

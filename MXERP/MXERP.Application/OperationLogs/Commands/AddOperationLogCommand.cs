@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.OperationLogs;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.OperationLogs.Commands;
@@ -182,6 +183,7 @@ public sealed class AddOperationLogCommand : ICommand, INoLogCommand
 /// <summary>
 /// 添加操作日志处理器
 /// </summary>
+[TransientService]
 public sealed class AddOperationLogCommandHandler : ICommandHandler<AddOperationLogCommand>
 {
     private readonly IOperationLogRepository _repository;

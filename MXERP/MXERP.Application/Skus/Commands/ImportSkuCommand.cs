@@ -4,6 +4,7 @@ using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
 using MXERP.Domain.TaxRates;
 using MXERP.Domain.Units;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Unit = MXERP.Domain.Units.Unit;
 using Snow.Messaging;
@@ -103,6 +104,7 @@ public sealed class ImportSkuCommand : ICommand
 /// <summary>
 /// 导入SKU命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
 {
     private readonly ISpuRepository _spuRepository;

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetProcessByIdQuery : IQuery<ProcessDto>
 /// <summary>
 /// 按Id查询工序处理器
 /// </summary>
+[TransientService]
 public sealed class GetProcessByIdQueryHandler : IQueryHandler<GetProcessByIdQuery, ProcessDto>
 {
     private readonly IProcessQueryService _queryService;

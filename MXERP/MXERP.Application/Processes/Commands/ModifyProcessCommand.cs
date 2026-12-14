@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Processes;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Processes.Commands;
@@ -37,6 +38,7 @@ public sealed class ModifyProcessCommand : AddProcessCommand
 /// <summary>
 /// 修改工序命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyProcessCommandHandler : ICommandHandler<ModifyProcessCommand, long>
 {
     private readonly IProcessDomainService _domainService;

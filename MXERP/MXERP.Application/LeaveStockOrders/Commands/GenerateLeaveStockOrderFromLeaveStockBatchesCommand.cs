@@ -1,5 +1,6 @@
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 
@@ -28,6 +29,7 @@ public sealed class GenerateLeaveStockOrderFromLeaveStockBatchesCommand : IComma
 /// <summary>
 /// 按出库批次批量生成出库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class GenerateLeaveStockOrderFromLeaveStockBatchesCommandHandler
     : ICommandHandler<GenerateLeaveStockOrderFromLeaveStockBatchesCommand, long>
 {

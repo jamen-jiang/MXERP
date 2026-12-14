@@ -1,4 +1,5 @@
 using MXERP.Application.SalesSpus.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportSalesSpuPriceImportTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出销售产品价格导入模板查询处理器
 /// </summary>
+[TransientService]
 public sealed class ExportSalesSpuPriceImportTemplateQueryHandler : IQueryHandler<ExportSalesSpuPriceImportTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";

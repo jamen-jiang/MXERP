@@ -1,6 +1,7 @@
 using MXERP.Domain.Currencies;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveCurrencyCommand : ICommand
 /// <summary>
 /// 删除币种处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveCurrencyCommandHandler : ICommandHandler<RemoveCurrencyCommand>
 {
     private readonly ICurrencyRepository _repository;

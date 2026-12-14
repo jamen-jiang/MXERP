@@ -3,6 +3,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class ModifyLeaveStockOrderCommand : AddLeaveStockOrderCommand
 /// <summary>
 /// 修改出库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyLeaveStockOrderCommandHandler : ICommandHandler<ModifyLeaveStockOrderCommand, string>
 {
     private readonly ILeaveStockOrderDomainService _domainService;

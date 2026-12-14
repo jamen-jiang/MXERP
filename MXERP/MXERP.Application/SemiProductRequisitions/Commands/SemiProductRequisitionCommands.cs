@@ -3,6 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.SalesForecasts;
 using MXERP.Domain.SemiProductRequisitions;
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -40,6 +41,7 @@ public class AddSemiProductRequisitionCommand : ICommand<long>
 /// <summary>
 /// 添加半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<AddSemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -106,6 +108,7 @@ public sealed class ModifySemiProductRequisitionCommand : AddSemiProductRequisit
 /// <summary>
 /// 修改半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler<ModifySemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -156,6 +159,7 @@ public sealed class CommitSemiProductRequisitionCommand(long id) : ICommand
 /// <summary>
 /// 提交半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class CommitSemiProductRequisitionCommandHandler : ICommandHandler<CommitSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -186,6 +190,7 @@ public sealed class CancelSemiProductRequisitionCommand(long id) : ICommand
 /// <summary>
 /// 取消半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class CancelSemiProductRequisitionCommandHandler : ICommandHandler<CancelSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;
@@ -216,6 +221,7 @@ public sealed class RemoveSemiProductRequisitionCommand(long id) : ICommand
 /// <summary>
 /// 删除半成品备货申请处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSemiProductRequisitionCommandHandler : ICommandHandler<RemoveSemiProductRequisitionCommand>
 {
     private readonly ISemiProductRequisitionRepository _repository;

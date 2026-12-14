@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetEmailByIdQuery : IQuery<EmailDto>
 /// <summary>
 /// 按Id获取邮件处理器
 /// </summary>
+[TransientService]
 public sealed class GetEmailByIdQueryHandler : IQueryHandler<GetEmailByIdQuery, EmailDto>
 {
     private readonly IEmailQueryService _queryService;

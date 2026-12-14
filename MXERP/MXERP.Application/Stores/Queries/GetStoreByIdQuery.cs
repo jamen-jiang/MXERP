@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetStoreByIdQuery : IQuery<StoreDto>
 /// <summary>
 /// 按Id取门店查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetStoreByIdQueryHandler : IQueryHandler<GetStoreByIdQuery, StoreDto>
 {
     private readonly IStoreQueryService _queryService;

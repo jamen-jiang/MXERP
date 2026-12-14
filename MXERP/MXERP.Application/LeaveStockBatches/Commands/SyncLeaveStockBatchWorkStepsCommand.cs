@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.LeaveStockBatches;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockBatches.Commands;
@@ -28,6 +29,7 @@ public sealed class SyncLeaveStockBatchWorkStepsCommand : ICommand
 /// <summary>
 /// 同步出库批次工序命令处理器
 /// </summary>
+[TransientService]
 public sealed class SyncLeaveStockBatchWorkStepsCommandHandler : ICommandHandler<SyncLeaveStockBatchWorkStepsCommand>
 {
     private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;

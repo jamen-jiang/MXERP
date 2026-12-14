@@ -1,5 +1,6 @@
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.EnterStockOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 using Snow.Users;
 using MXERP.Application.Common.Commands;
@@ -36,6 +37,7 @@ public sealed class GenerateEnterStockOrderFromPurchaseOrderCommand : ICommand<l
 /// <summary>
 /// 从采购单生成入库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class GenerateEnterStockOrderFromPurchaseOrderCommandHandler : ICommandHandler<GenerateEnterStockOrderFromPurchaseOrderCommand, long>
 {
     private readonly IEnterStockOrderDomainService _domainService;

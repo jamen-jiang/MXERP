@@ -1,6 +1,7 @@
 using MXERP.Domain.Departments;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Commands;
@@ -32,6 +33,7 @@ public sealed class RemoveDepartmentCommand : ICommand
 /// 领域服务已经对每个部门调过 <c>Delete()</c>(软删除只置 IsDeleted), 所以这里必须走 Update。
 /// 仓储的 DeleteAsync 只会把实体标记成 Deleted, 不会触发领域对象重写的 Delete()。
 /// </remarks>
+[TransientService]
 public sealed class RemoveDepartmentCommandHandler : ICommandHandler<RemoveDepartmentCommand>
 {
     private readonly IDepartmentDomainService _domainService;

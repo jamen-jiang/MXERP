@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.InventoryOrders.Queries;
@@ -28,6 +29,7 @@ public sealed class GetInventoryOrderByIdQuery : IQuery<InventoryOrderDto?>
 /// <remarks>
 /// 与 Java 一致: 查不到返回 null, 不抛异常。
 /// </remarks>
+[TransientService]
 public sealed class GetInventoryOrderByIdQueryHandler : IQueryHandler<GetInventoryOrderByIdQuery, InventoryOrderDto?>
 {
     private readonly IInventoryOrderQueryService _queryService;

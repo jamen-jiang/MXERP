@@ -1,6 +1,7 @@
 using MXERP.Application.Workflows;
 using MXERP.Domain.PurchaseRequisitionOrders;
 using MXERP.Domain.Works;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 
 namespace MXERP.Application.Works.Events;
@@ -11,6 +12,7 @@ namespace MXERP.Application.Works.Events;
 /// <remarks>
 /// 申购单提交后启动审批流程, Work 记录由 AddWorkCommand 统一创建。
 /// </remarks>
+[TransientService]
 public sealed class WorkEventHandler : IEventHandler<PurchaseRequisitionOrderCommittedEvent>
 {
     private readonly IApprovalWorkflowService _approvalWorkflowService;

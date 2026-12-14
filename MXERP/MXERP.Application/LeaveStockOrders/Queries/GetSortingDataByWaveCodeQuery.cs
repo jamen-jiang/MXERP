@@ -3,6 +3,7 @@ using MXERP.Application.Abstractions.Integration.Mddb;
 using MXERP.Application.Abstractions.Integration.Oms;
 using MXERP.Application.Stores.Queries;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Application.Dtos;
@@ -33,6 +34,7 @@ public sealed class GetSortingDataByWaveCodeQuery : IQuery<List<SortingDataDto>>
 /// 按波次号取分拣数据处理器
 /// 与 Java 一致: 依次尝试 门店波次号 / 快递单号 / 出库批次号, 取不到再兜底 OMS 分单信息, 最后回落 MDDB 原始单
 /// </summary>
+[TransientService]
 public sealed class GetSortingDataByWaveCodeQueryHandler : IQueryHandler<GetSortingDataByWaveCodeQuery, List<SortingDataDto>>
 {
     private readonly ILeaveStockOrderQueryService _queryService;

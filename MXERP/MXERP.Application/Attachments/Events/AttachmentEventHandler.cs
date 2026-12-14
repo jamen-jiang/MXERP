@@ -3,6 +3,7 @@ using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Spus;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Ftping;
@@ -16,6 +17,7 @@ namespace MXERP.Application.Attachments.Events;
 /// 对应 Java 侧 AttachmentEventHandler 的 4 个 @DomainEventHandler。
 /// 保存事件由 SnowDbContext 在写库之后派发, 处理器自己改的实体必须显式落库。
 /// </remarks>
+[TransientService]
 public sealed class AttachmentEventHandler :
     IEventHandler<BulkOrderItemSavedEvent>,
     IEventHandler<SpuSavedEvent>,

@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -37,6 +38,7 @@ public sealed class FinishBulkOrderCommand : ICommand
 /// <summary>
 /// 完成批量订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class FinishBulkOrderCommandHandler : ICommandHandler<FinishBulkOrderCommand>
 {
     private readonly IBulkOrderRepository _bulkOrderRepository;

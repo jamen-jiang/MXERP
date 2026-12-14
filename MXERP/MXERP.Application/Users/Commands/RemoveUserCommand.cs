@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Users;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveUserCommand : ICommand
 /// <summary>
 /// 删除用户处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveUserCommandHandler : ICommandHandler<RemoveUserCommand>
 {
     private readonly IUserRepository _repository;

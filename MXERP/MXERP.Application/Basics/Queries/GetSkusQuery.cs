@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Skus.Queries;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Basics.Queries;
@@ -26,6 +27,7 @@ public sealed class GetSkusQuery : IQuery<List<SkuRangeDto>>
 /// <summary>
 /// 取 Sku 度数区间处理器
 /// </summary>
+[TransientService]
 public sealed class GetSkusQueryHandler : IQueryHandler<GetSkusQuery, List<SkuRangeDto>>
 {
     private readonly ISkuQueryService _skuQueryService;

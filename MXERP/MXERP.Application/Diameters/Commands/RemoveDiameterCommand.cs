@@ -1,6 +1,7 @@
 using MXERP.Domain.Diameters;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveDiameterCommand : ICommand
 /// <summary>
 /// 删除直径处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveDiameterCommandHandler : ICommandHandler<RemoveDiameterCommand>
 {
     private readonly IDiameterRepository _repository;

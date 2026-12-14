@@ -1,6 +1,7 @@
 using MXERP.Domain.TaxRates;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveTaxRateCommand : ICommand
 /// <summary>
 /// 删除税率处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveTaxRateCommandHandler : ICommandHandler<RemoveTaxRateCommand>
 {
     private readonly ITaxRateRepository _repository;

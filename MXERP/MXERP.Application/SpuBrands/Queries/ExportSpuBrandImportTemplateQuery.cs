@@ -1,4 +1,5 @@
 using MXERP.Application.SpuBrands.Services;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -16,6 +17,7 @@ public sealed class ExportSpuBrandImportTemplateQuery : IQuery<FileDto>
 /// <summary>
 /// 导出产品品牌导入模板处理器
 /// </summary>
+[TransientService]
 public sealed class ExportSpuBrandImportTemplateQueryHandler : IQueryHandler<ExportSpuBrandImportTemplateQuery, FileDto>
 {
     private readonly IExcelWriter _excelWriter;

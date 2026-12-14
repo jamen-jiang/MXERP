@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Warehouses.Queries;
@@ -12,6 +13,7 @@ public sealed class GetWarehousesQuery : IQuery<List<WarehouseDto>>
 /// <summary>
 /// 查询仓库列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetWarehousesQueryHandler : IQueryHandler<GetWarehousesQuery, List<WarehouseDto>>
 {
     private readonly IWarehouseQueryService _queryService;

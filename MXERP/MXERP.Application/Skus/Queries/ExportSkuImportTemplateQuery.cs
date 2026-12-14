@@ -1,6 +1,7 @@
 using MXERP.Application.Attributes.Queries;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Skus.Services;
+using Snow.DependencyInjection;
 using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Attributes;
@@ -27,6 +28,7 @@ public sealed class ExportSkuImportTemplateQuery : IQuery<FileDto>
 /// 对应 Java 侧 writeTemplateExcel(SkuImportFormat.class, productType): 固定列由 <see cref="SkuImportFormat"/>
 /// 的 ExcelProperty 声明, 属性列由 ExcelAttributeColumns 按「产品类型 + Sku 范围」展开, 列顺序与导入侧单行表头对齐。
 /// </remarks>
+[TransientService]
 public sealed class ExportSkuImportTemplateQueryHandler : IQueryHandler<ExportSkuImportTemplateQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";

@@ -2,6 +2,7 @@ using MXERP.Application.Jobs.Services;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Jobs;
+using Snow.DependencyInjection;
 using Snow.Hangfire;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -31,6 +32,7 @@ public sealed class StartJobCommand : ICommand
 /// <summary>
 /// 启用定时任务处理器(对应 Java StartJobCommandHandler)
 /// </summary>
+[TransientService]
 public sealed class StartJobCommandHandler : ICommandHandler<StartJobCommand>
 {
     private readonly IJobRepository _repository;

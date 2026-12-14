@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetRetailOrderWorkStepByIdQuery : IQuery<RetailOrderWorkStep
 /// <summary>
 /// 按Id查询散镜订单工作步骤处理器
 /// </summary>
+[TransientService]
 public sealed class GetRetailOrderWorkStepByIdQueryHandler : IQueryHandler<GetRetailOrderWorkStepByIdQuery, RetailOrderWorkStepDto>
 {
     private readonly IRetailOrderWorkStepQueryService _queryService;

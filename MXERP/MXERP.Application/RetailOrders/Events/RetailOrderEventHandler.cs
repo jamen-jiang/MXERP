@@ -4,6 +4,7 @@ using MXERP.Domain.Common.Enums;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.RetailOrders;
+using Snow.DependencyInjection;
 using Snow.EventBus;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
@@ -13,6 +14,7 @@ namespace MXERP.Application.RetailOrders.Events;
 /// <summary>
 /// 散镜订单领域事件处理器: 对齐 Java 侧 RetailOrderEventHandler
 /// </summary>
+[TransientService]
 public sealed class RetailOrderEventHandler : IEventHandler<LeaveStockOrderFinishedEvent>
 {
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;

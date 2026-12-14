@@ -1,4 +1,5 @@
 using MXERP.Domain.Suppliers;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Suppliers.Commands;
@@ -134,6 +135,7 @@ public class AddSupplierCommand : ICommand<long>
 /// <summary>
 /// 添加供应商处理器: 建聚合 -> 落库, 与 Java 侧 AddSupplierCommandHandler 一致
 /// </summary>
+[TransientService]
 public sealed class AddSupplierCommandHandler : ICommandHandler<AddSupplierCommand, long>
 {
     private readonly ISupplierFactory _factory;

@@ -1,6 +1,7 @@
 using MXERP.Common.Responses;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Abstractions.Reports;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -35,6 +36,7 @@ public sealed class ExportPurchaseRequisitionOrderBillQuery : IQuery<FileDto>
 /// <remarks>
 /// 文件名与异常文案对齐 Java: 申购单+时间戳+.fpx / 申购单生成失败! / 申购单模板不存在!。
 /// </remarks>
+[TransientService]
 public sealed class ExportPurchaseRequisitionOrderBillQueryHandler : IQueryHandler<ExportPurchaseRequisitionOrderBillQuery, FileDto>
 {
     /// <summary>

@@ -1,4 +1,5 @@
 using MXERP.Domain.OrderEvents;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.OrderEvents.Commands;
@@ -62,6 +63,7 @@ public sealed class ModifyOrderEventCommand : ICommand
 /// <summary>
 /// 修改订单事件处理器: 对应 Java 侧 ModifyOrderEventCommandHandler
 /// </summary>
+[TransientService]
 public sealed class ModifyOrderEventCommandHandler : ICommandHandler<ModifyOrderEventCommand>
 {
     private readonly IOrderEventDomainService _orderEventDomainService;

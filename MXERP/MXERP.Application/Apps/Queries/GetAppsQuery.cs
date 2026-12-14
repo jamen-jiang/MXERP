@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Apps.Queries;
@@ -12,6 +13,7 @@ public sealed class GetAppsQuery : IQuery<List<AppDto>>
 /// <summary>
 /// 全部应用查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetAppsQueryHandler : IQueryHandler<GetAppsQuery, List<AppDto>>
 {
     private readonly IAppQueryService _queryService;

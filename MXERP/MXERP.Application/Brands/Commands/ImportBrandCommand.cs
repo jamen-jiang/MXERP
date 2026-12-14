@@ -1,4 +1,5 @@
 using MXERP.Domain.Brands;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Brands.Commands;
@@ -40,6 +41,7 @@ public sealed class ImportBrandCommand : ICommand
 /// <summary>
 /// 导入品牌处理器: 走领域服务的 importGenerate 语义
 /// </summary>
+[TransientService]
 public sealed class ImportBrandCommandHandler : ICommandHandler<ImportBrandCommand>
 {
     private readonly IBrandDomainService _domainService;

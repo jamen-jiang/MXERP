@@ -1,4 +1,5 @@
 using MXERP.Domain.Processes;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Processes.Commands;
@@ -76,6 +77,7 @@ public sealed class ImportProcessCommand : ICommand
 /// <summary>
 /// 导入工序命令处理器
 /// </summary>
+[TransientService]
 public sealed class ImportProcessCommandHandler : ICommandHandler<ImportProcessCommand>
 {
     private readonly IProcessDomainService _domainService;

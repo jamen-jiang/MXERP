@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Units.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageUnitsQuery : PagedResultRequestDto, IQuery<PagedResul
 /// <summary>
 /// 分页查询单位列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageUnitsQueryHandler : IQueryHandler<GetPageUnitsQuery, PagedResultDto<UnitDto>>
 {
     private readonly IUnitQueryService _queryService;

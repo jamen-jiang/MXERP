@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.LeaveWarehouseOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveLeaveWarehouseOrderCommand : ICommand
 /// <summary>
 /// 删除出仓单命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveLeaveWarehouseOrderCommandHandler : ICommandHandler<RemoveLeaveWarehouseOrderCommand>
 {
     private readonly ILeaveWarehouseOrderRepository _repository;

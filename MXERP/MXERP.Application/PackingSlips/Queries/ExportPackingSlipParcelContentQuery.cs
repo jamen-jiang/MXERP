@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using System.IO.Compression;
 using System.Text;
 using Snow.Http;
@@ -20,6 +21,7 @@ public sealed class ExportPackingSlipParcelContentQuery : PackingSlipQueryReques
 /// <summary>
 /// 导出包裹内容处理器
 /// </summary>
+[TransientService]
 public sealed class ExportPackingSlipParcelContentQueryHandler : IQueryHandler<ExportPackingSlipParcelContentQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

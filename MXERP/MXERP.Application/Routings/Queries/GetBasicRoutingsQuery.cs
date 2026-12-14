@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Queries;
@@ -12,6 +13,7 @@ public sealed class GetBasicRoutingsQuery : IQuery<List<RoutingDto>>
 /// <summary>
 /// 查询所有工艺路线列表查询处理器(下拉框用)
 /// </summary>
+[TransientService]
 public sealed class GetBasicRoutingsQueryHandler : IQueryHandler<GetBasicRoutingsQuery, List<RoutingDto>>
 {
     private readonly IRoutingQueryService _queryService;

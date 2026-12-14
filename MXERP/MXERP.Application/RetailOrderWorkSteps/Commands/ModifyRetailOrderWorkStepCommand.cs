@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.RetailOrderWorkSteps;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrderWorkSteps.Commands;
@@ -34,6 +35,7 @@ public sealed class ModifyRetailOrderWorkStepCommand : AddRetailOrderWorkStepCom
 /// <summary>
 /// 修改散镜订单工作步骤处理器(对应 Java ModifyRetailOrderWorkStepCommandHandler)
 /// </summary>
+[TransientService]
 public sealed class ModifyRetailOrderWorkStepCommandHandler : ICommandHandler<ModifyRetailOrderWorkStepCommand, long>
 {
     private readonly IRetailOrderWorkStepDomainService _domainService;

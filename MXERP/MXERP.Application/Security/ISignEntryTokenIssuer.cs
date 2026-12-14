@@ -1,5 +1,3 @@
-using MXERP.Application.SignEntry.Queries;
-
 namespace MXERP.Application.Security;
 
 /// <summary>
@@ -13,8 +11,8 @@ public interface ISignEntryTokenIssuer
     /// <param name="userName">账号</param>
     /// <param name="password">密码</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>访问令牌</returns>
-    Task<SignInDto> IssueAsync(string userName, string password, CancellationToken cancellationToken = default);
+    /// <returns>令牌与登录用户信息</returns>
+    Task<SignEntryTokenResult> IssueAsync(string userName, string password, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 登出: 吊销当前访问令牌(删掉服务端会话, 令牌立刻失效; 重复调用无副作用)

@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetCompanyByIdQuery : IQuery<CompanyDto>
 /// <summary>
 /// 按Id取公司查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetCompanyByIdQueryHandler : IQueryHandler<GetCompanyByIdQuery, CompanyDto>
 {
     private readonly ICompanyQueryService _queryService;

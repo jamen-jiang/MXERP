@@ -58,11 +58,9 @@
     <PackageReference Include="DistributedLock.Redis" />
   </ItemGroup>
 
-  <!-- Elsa 持久化: 用 Dapper 而不是 EF Core —— Elsa 3.10.2 的 EF 存储调用 EF10 的 API, 与基座的 EF11 不兼容 -->
+  <!-- Elsa 持久化: 使用 Dapper + SQLite；表结构由部署流程预先准备，不启用自动迁移 -->
   <ItemGroup>
     <PackageReference Include="Elsa.Persistence.Dapper" />
-    <PackageReference Include="Elsa.Persistence.Dapper.Migrations" />
-    <PackageReference Include="FluentMigrator.Runner.SQLite" />
   </ItemGroup>
 
 

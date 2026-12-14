@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PurchaseOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Users;
@@ -30,6 +31,7 @@ public sealed class CheckPurchaseOrderCommand : ICommand
 /// <summary>
 /// 审核采购单命令处理器
 /// </summary>
+[TransientService]
 public sealed class CheckPurchaseOrderCommandHandler : ICommandHandler<CheckPurchaseOrderCommand>
 {
     private readonly IPurchaseOrderRepository _repository;

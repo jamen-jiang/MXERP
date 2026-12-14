@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.PackingSlips;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class ModifyPackingSlipDeliveredOnCommand : ICommand
 /// <summary>
 /// 修改装箱单出货时间命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyPackingSlipDeliveredOnCommandHandler : ICommandHandler<ModifyPackingSlipDeliveredOnCommand>
 {
     private readonly IPackingSlipRepository _packingSlipRepository;

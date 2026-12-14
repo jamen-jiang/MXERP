@@ -1,4 +1,5 @@
 using MXERP.Domain.Jobs;
+using Snow.DependencyInjection;
 using Snow.Hangfire;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -31,6 +32,7 @@ public sealed class ExecuteJobCommand : ICommand
 /// <remarks>
 /// 只触发一次, 不改任务状态、不动周期调度。
 /// </remarks>
+[TransientService]
 public sealed class ExecuteJobCommandHandler : ICommandHandler<ExecuteJobCommand>
 {
     private readonly IJobRepository _repository;

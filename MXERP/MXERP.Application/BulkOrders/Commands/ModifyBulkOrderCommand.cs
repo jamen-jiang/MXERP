@@ -2,6 +2,7 @@ using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.SalesSpus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -49,6 +50,7 @@ public sealed class ModifyBulkOrderCommand : AddBulkOrderCommand
 /// <summary>
 /// 修改批量订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyBulkOrderCommandHandler : ICommandHandler<ModifyBulkOrderCommand, string>
 {
     private readonly IBulkOrderDomainService _bulkOrderDomainService;

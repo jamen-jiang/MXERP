@@ -1,6 +1,7 @@
 using MXERP.Domain.Brands;
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -35,6 +36,7 @@ public sealed class ModifyBrandCommand : AddBrandCommand
 /// 修改品牌处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddBrandCommand"/>, 因此也带返回值, 返回被修改的品牌Id。</remarks>
+[TransientService]
 public sealed class ModifyBrandCommandHandler : ICommandHandler<ModifyBrandCommand, long>
 {
     private readonly IBrandRepository _repository;

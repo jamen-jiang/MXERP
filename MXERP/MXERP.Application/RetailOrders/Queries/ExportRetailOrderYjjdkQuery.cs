@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using System.Data;
 using System.Text.RegularExpressions;
 using MXERP.Application.Common.Excel;
@@ -34,6 +35,7 @@ public sealed partial class ExportRetailOrderYjjdkQuery : IQuery<FileDto>
 /// <summary>
 /// 导出散镜订单 Yjjdk 格式处理器
 /// </summary>
+[TransientService]
 public sealed partial class ExportRetailOrderYjjdkQueryHandler
     : IQueryHandler<ExportRetailOrderYjjdkQuery, FileDto>
 {

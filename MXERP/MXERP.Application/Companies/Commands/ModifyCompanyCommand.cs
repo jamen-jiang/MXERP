@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Companies;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Companies.Commands;
@@ -66,6 +67,7 @@ public sealed class ModifyCompanyCommand : AddCompanyCommand
 /// 修改公司处理器: 走领域服务改聚合 -> 同步联系人 -> 落库
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddCompanyCommand"/>, 因此也带返回值, 返回被修改的公司Id。</remarks>
+[TransientService]
 public sealed class ModifyCompanyCommandHandler : ICommandHandler<ModifyCompanyCommand, long>
 {
     private readonly ICompanyDomainService _domainService;

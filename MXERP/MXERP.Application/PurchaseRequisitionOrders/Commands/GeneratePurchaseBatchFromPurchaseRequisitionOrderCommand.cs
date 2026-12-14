@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.PurchaseBatches;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -48,6 +49,7 @@ public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommand : I
 /// <remarks>
 /// Java 侧未判空直接 save, 这里对 null 返回 0 表示未生成批次(采购计划为空时领域服务返回 null)。
 /// </remarks>
+[TransientService]
 public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommandHandler
     : ICommandHandler<GeneratePurchaseBatchFromPurchaseRequisitionOrderCommand, long>
 {

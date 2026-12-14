@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Jobs;
+using Snow.DependencyInjection;
 using Snow.Hangfire;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -31,6 +32,7 @@ public sealed class RemoveJobCommand : ICommand
 /// 删除定时任务处理器(对应 Java RemoveJobCommandHandler)
 /// </summary>
 /// <remarks>实体 <c>Delete()</c> 只置软删标记, 所以保存必须走 Update 而不是物理删除。</remarks>
+[TransientService]
 public sealed class RemoveJobCommandHandler : ICommandHandler<RemoveJobCommand>
 {
     private readonly IJobRepository _repository;

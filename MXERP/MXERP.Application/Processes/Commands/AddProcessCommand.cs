@@ -1,4 +1,5 @@
 using MXERP.Domain.Processes;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Processes.Commands;
@@ -78,6 +79,7 @@ public class AddProcessCommand : ICommand<long>
 /// <summary>
 /// 添加工序命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddProcessCommandHandler : ICommandHandler<AddProcessCommand, long>
 {
     private readonly IProcessFactory _factory;

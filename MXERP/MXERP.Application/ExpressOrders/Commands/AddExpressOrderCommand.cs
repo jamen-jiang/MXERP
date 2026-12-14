@@ -1,4 +1,5 @@
 using MXERP.Domain.ExpressOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.ExpressOrders.Commands;
@@ -40,6 +41,7 @@ public class AddExpressOrderCommand : ICommand<long>
 /// <summary>
 /// 添加快递单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddExpressOrderCommandHandler : ICommandHandler<AddExpressOrderCommand, long>
 {
     private readonly IExpressOrderFactory _factory;

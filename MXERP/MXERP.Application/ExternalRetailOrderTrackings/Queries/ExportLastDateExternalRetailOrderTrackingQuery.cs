@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Http;
 using MXERP.Common.Responses;
@@ -15,6 +16,7 @@ public sealed class ExportLastDateExternalRetailOrderTrackingQuery : IQuery<File
 /// <summary>
 /// 导出最新时间外部散镜订单跟踪处理器
 /// </summary>
+[TransientService]
 public sealed class ExportLastDateExternalRetailOrderTrackingQueryHandler : IQueryHandler<ExportLastDateExternalRetailOrderTrackingQuery, FileDto>
 {
     private readonly IExternalRetailOrderTrackingQueryService _queryService;

@@ -3,6 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrderItems.Commands;
@@ -37,6 +38,7 @@ public sealed class AllCustomizedBulkOrderItemCommand : ICommand
 /// <summary>
 /// 全订购分配批量订单项命令处理器
 /// </summary>
+[TransientService]
 public sealed class AllCustomizedBulkOrderItemCommandHandler : ICommandHandler<AllCustomizedBulkOrderItemCommand>
 {
     private readonly IBulkOrderItemDomainService _bulkOrderItemDomainService;

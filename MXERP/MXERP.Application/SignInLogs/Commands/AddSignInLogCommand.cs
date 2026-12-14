@@ -1,12 +1,13 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.SignInLogs;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SignInLogs.Commands;
 
 /// <summary>
 /// 添加登录日志命令(对应 Java 的 AddSignInLogCommand)
-/// <para>Java 侧实现 NoLogCommand(写日志的命令本身不再被日志拦截器记录), C# 侧没有对应的拦截器, 不声明。</para>
+/// <para>实现 INoLogCommand, 避免写日志命令再次进入通用命令日志行为。</para>
 /// <para>Java 在命令构造器里做 <c>Objects.requireNonNullElse(isSuccess, false)</c>, C# 用非空 bool 参数代替。</para>
 /// </summary>
 public sealed class AddSignInLogCommand : ICommand, INoLogCommand
@@ -21,7 +22,7 @@ public sealed class AddSignInLogCommand : ICommand, INoLogCommand
     /// <param name="startedTime">开始时间</param>
     /// <param name="endedTime">结束时间</param>
     /// <param name="elapsedMilliseconds">耗时(毫秒)</param>
-    /// <param name="token">令牌(可空)</param>
+    /// <param name="token">访问令牌摘要(可空)</param>
     /// <param name="refreshToken">刷新令牌(可空)</param>
     /// <param name="oldRefreshToken">旧刷新令牌(可空)</param>
     /// <param name="ip">IP地址(可空)</param>
@@ -108,7 +109,7 @@ public sealed class AddSignInLogCommand : ICommand, INoLogCommand
     public long ElapsedMilliseconds { get; private set; }
 
     /// <summary>
-    /// 令牌(可空)
+    /// 访问令牌摘要(可空)
     /// </summary>
     public string? Token { get; private set; }
 
@@ -166,6 +167,7 @@ public sealed class AddSignInLogCommand : ICommand, INoLogCommand
 /// <summary>
 /// 添加登录日志处理器
 /// </summary>
+[TransientService]
 public sealed class AddSignInLogCommandHandler : ICommandHandler<AddSignInLogCommand>
 {
     private readonly ISignInLogRepository _repository;
@@ -205,4 +207,3 @@ public sealed class AddSignInLogCommandHandler : ICommandHandler<AddSignInLogCom
         await _repository.InsertAsync(model, autoSave: true, cancellationToken: cancellationToken);
     }
 }
-

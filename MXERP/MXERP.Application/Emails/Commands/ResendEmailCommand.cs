@@ -1,4 +1,5 @@
 using MXERP.Domain.Emails;
+using Snow.DependencyInjection;
 using Snow.Emailing;
 using Snow.Messaging;
 using DomainEmailAttachment = MXERP.Domain.Emails.EmailAttachment;
@@ -31,6 +32,7 @@ public sealed class ResendEmailCommand : ICommand
 /// <remarks>
 /// 与 Java 的 ResendEmailCommandHandler 一致: 逐封重发, 单封失败只把异常记到该封邮件上, 不影响其余邮件。
 /// </remarks>
+[TransientService]
 public sealed class ResendEmailCommandHandler : ICommandHandler<ResendEmailCommand>
 {
     private readonly IEmailRepository _repository;

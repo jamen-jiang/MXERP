@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.WorkSteps;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.WorkSteps.Commands;
@@ -35,6 +36,7 @@ public sealed class ModifyWorkStepCommand : AddWorkStepCommand
 /// <summary>
 /// 修改工作步骤处理器(对应 Java ModifyWorkStepCommandHandler)
 /// </summary>
+[TransientService]
 public sealed class ModifyWorkStepCommandHandler : ICommandHandler<ModifyWorkStepCommand, long>
 {
     private readonly IWorkStepDomainService _domainService;

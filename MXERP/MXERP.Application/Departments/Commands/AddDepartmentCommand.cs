@@ -1,4 +1,5 @@
 using MXERP.Domain.Departments;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Departments.Commands;
@@ -111,6 +112,7 @@ public class AddDepartmentCommand : ICommand<long>
 /// 添加部门处理器
 /// <para>对应 Java AddDepartmentCommandHandler: 领域服务算层级并返回主部门 + 需要同步层级的子部门, 这里逐个落库。</para>
 /// </summary>
+[TransientService]
 public sealed class AddDepartmentCommandHandler : ICommandHandler<AddDepartmentCommand, long>
 {
     private readonly IDepartmentDomainService _domainService;

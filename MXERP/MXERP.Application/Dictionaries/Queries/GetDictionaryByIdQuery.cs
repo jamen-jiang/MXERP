@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetDictionaryByIdQuery : IQuery<DictionaryDto>
 /// <summary>
 /// 按Id查询字典处理器
 /// </summary>
+[TransientService]
 public sealed class GetDictionaryByIdQueryHandler : IQueryHandler<GetDictionaryByIdQuery, DictionaryDto>
 {
     private readonly IDictionaryQueryService _queryService;

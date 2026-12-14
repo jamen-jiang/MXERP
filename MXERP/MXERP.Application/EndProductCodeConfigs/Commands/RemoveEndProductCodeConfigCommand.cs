@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.EndProductCodeConfigs;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -39,6 +40,7 @@ public sealed class RemoveEndProductCodeConfigCommand : ICommand
 /// <remarks>
 /// Java 侧是 model.delete() 逻辑删除, 这里同样只标记 IsDeleted 后 Update, 不做物理删除。
 /// </remarks>
+[TransientService]
 public sealed class RemoveEndProductCodeConfigCommandHandler : ICommandHandler<RemoveEndProductCodeConfigCommand>
 {
     private readonly IEndProductCodeConfigRepository _repository;

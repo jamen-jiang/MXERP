@@ -1,5 +1,6 @@
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.TaxRates;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -136,6 +137,7 @@ public sealed class ImportSupplierCommand : ICommand
 /// <summary>
 /// 导入供应商处理器: 税率代码换Id -> 不存在则建, 存在则改 -> 落库
 /// </summary>
+[TransientService]
 public sealed class ImportSupplierCommandHandler : ICommandHandler<ImportSupplierCommand>
 {
     private readonly ITaxRateRepository _taxRateRepository;

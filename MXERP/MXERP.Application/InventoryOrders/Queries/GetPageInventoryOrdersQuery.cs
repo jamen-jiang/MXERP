@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.InventoryOrders.Queries;
@@ -57,6 +58,7 @@ public sealed class GetPageInventoryOrdersQuery : PagedResultRequestDto, IQuery<
 /// <summary>
 /// 分页获取盘点单列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageInventoryOrdersQueryHandler : IQueryHandler<GetPageInventoryOrdersQuery, PagedResultDto<InventoryOrderDto>>
 {
     private readonly IInventoryOrderQueryService _queryService;

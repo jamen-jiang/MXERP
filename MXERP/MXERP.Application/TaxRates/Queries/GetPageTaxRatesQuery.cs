@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.TaxRates.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageTaxRatesQuery : PagedResultRequestDto, IQuery<PagedRe
 /// <summary>
 /// 分页查询税率处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageTaxRatesQueryHandler : IQueryHandler<GetPageTaxRatesQuery, PagedResultDto<TaxRateDto>>
 {
     private readonly ITaxRateQueryService _queryService;

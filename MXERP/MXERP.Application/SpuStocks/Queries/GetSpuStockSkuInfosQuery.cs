@@ -1,4 +1,5 @@
 using MXERP.Application.Stocks.Queries;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.SpuStocks.Queries;
@@ -51,6 +52,7 @@ public sealed class GetSpuStockSkuInfosQuery : IQuery<List<StockDto>>
 /// <summary>
 /// 按产品+仓库获取SKU库存列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetSpuStockSkuInfosQueryHandler : IQueryHandler<GetSpuStockSkuInfosQuery, List<StockDto>>
 {
     private readonly IStockQueryService _stockQueryService;

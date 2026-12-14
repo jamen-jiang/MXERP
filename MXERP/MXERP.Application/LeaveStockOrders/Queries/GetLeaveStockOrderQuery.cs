@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockOrders.Queries;
@@ -32,6 +33,7 @@ public sealed class GetLeaveStockOrderQuery : IQuery<LeaveStockOrderDto?>
 /// <summary>
 /// 按Id或单号获取出库单处理器
 /// </summary>
+[TransientService]
 public sealed class GetLeaveStockOrderQueryHandler : IQueryHandler<GetLeaveStockOrderQuery, LeaveStockOrderDto?>
 {
     private readonly ILeaveStockOrderQueryService _queryService;

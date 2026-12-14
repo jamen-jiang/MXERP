@@ -2,6 +2,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesForecasts;
 using MXERP.Domain.SerialNumbers;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -40,6 +41,7 @@ public class AddSalesForecastCommand : ICommand<long>
 /// <summary>
 /// 添加销售预测处理器
 /// </summary>
+[TransientService]
 public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesForecastCommand, long>
 {
     private readonly ISalesForecastRepository _repository;
@@ -98,6 +100,7 @@ public sealed class ModifySalesForecastCommand : AddSalesForecastCommand
 /// <summary>
 /// 修改销售预测处理器
 /// </summary>
+[TransientService]
 public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySalesForecastCommand, long>
 {
     private readonly ISalesForecastRepository _repository;
@@ -133,6 +136,7 @@ public sealed class CommitSalesForecastCommand(long id) : ICommand
 /// <summary>
 /// 提交销售预测处理器
 /// </summary>
+[TransientService]
 public sealed class CommitSalesForecastCommandHandler : ICommandHandler<CommitSalesForecastCommand>
 {
     private readonly ISalesForecastRepository _repository;
@@ -163,6 +167,7 @@ public sealed class CancelSalesForecastCommand(long id) : ICommand
 /// <summary>
 /// 取消销售预测处理器
 /// </summary>
+[TransientService]
 public sealed class CancelSalesForecastCommandHandler : ICommandHandler<CancelSalesForecastCommand>
 {
     private readonly ISalesForecastRepository _repository;
@@ -193,6 +198,7 @@ public sealed class RemoveSalesForecastCommand(long id) : ICommand
 /// <summary>
 /// 删除销售预测处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSalesForecastCommandHandler : ICommandHandler<RemoveSalesForecastCommand>
 {
     private readonly ISalesForecastRepository _repository;

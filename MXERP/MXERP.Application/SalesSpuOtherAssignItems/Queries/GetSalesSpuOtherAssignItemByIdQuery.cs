@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetSalesSpuOtherAssignItemByIdQuery : IQuery<SalesSpuOtherAs
 /// <summary>
 /// 按Id获取销售产品其他分配项查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetSalesSpuOtherAssignItemByIdQueryHandler : IQueryHandler<GetSalesSpuOtherAssignItemByIdQuery, SalesSpuOtherAssignItemDto>
 {
     private readonly ISalesSpuOtherAssignItemQueryService _queryService;

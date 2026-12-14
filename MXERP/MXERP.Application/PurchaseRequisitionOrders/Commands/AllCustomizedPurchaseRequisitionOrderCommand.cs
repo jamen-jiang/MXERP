@@ -3,6 +3,7 @@ using MXERP.Common.Consts;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
@@ -30,6 +31,7 @@ public sealed class AllCustomizedPurchaseRequisitionOrderCommand : ICommand
 /// <summary>
 /// 申购单全部定制命令处理器
 /// </summary>
+[TransientService]
 public sealed class AllCustomizedPurchaseRequisitionOrderCommandHandler : ICommandHandler<AllCustomizedPurchaseRequisitionOrderCommand>
 {
     private readonly IPurchaseRequisitionOrderDomainService _domainService;

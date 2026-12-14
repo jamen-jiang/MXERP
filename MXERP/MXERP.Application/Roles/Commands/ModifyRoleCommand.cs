@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Roles;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Roles.Commands;
@@ -33,6 +34,7 @@ public sealed class ModifyRoleCommand : AddRoleCommand
 /// 修改角色处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddRoleCommand"/>, 因此也带返回值, 返回被修改的角色Id。</remarks>
+[TransientService]
 public sealed class ModifyRoleCommandHandler : ICommandHandler<ModifyRoleCommand, long>
 {
     private readonly IRoleDomainService _domainService;

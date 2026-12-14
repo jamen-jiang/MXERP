@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetExpressOrderNumberByCustomerPONumberQuery : IQuery<List<s
 /// <summary>
 /// 按客户PO号获取快递单号查询处理器
 /// </summary>
+[TransientService]
 public sealed class GetExpressOrderNumberByCustomerPONumberQueryHandler : IQueryHandler<GetExpressOrderNumberByCustomerPONumberQuery, List<string>>
 {
     private readonly IExpressOrderQueryService _queryService;

@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.Skus;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Skus.Commands;
@@ -97,6 +98,7 @@ public class AddSkuCommand : ICommand
 /// <summary>
 /// 新增SKU命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddSkuCommandHandler : ICommandHandler<AddSkuCommand>
 {
     private readonly ISkuDomainService _domainService;

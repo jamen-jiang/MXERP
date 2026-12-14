@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Brands.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageBrandsQuery : PagedResultRequestDto, IQuery<PagedResu
 /// <summary>
 /// 分页查询品牌处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageBrandsQueryHandler : IQueryHandler<GetPageBrandsQuery, PagedResultDto<BrandDto>>
 {
     private readonly IBrandQueryService _queryService;

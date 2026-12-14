@@ -1,4 +1,5 @@
 using MXERP.Domain.RetailOrderWorkSteps;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrderWorkSteps.Commands;
@@ -58,6 +59,7 @@ public class AddRetailOrderWorkStepCommand : ICommand<long>
 /// 添加散镜订单工作步骤处理器
 /// <para>对应 Java AddRetailOrderWorkStepCommandHandler: 领域服务算出主步骤与需要重排的步骤, 这里先插主步骤再更新被挤动的步骤。</para>
 /// </summary>
+[TransientService]
 public sealed class AddRetailOrderWorkStepCommandHandler : ICommandHandler<AddRetailOrderWorkStepCommand, long>
 {
     private readonly IRetailOrderWorkStepDomainService _domainService;

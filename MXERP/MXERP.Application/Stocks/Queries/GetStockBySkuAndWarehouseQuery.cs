@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Stocks.Queries;
@@ -43,6 +44,7 @@ public sealed class GetStockBySkuAndWarehouseQuery : IQuery<StockDto?>
 /// <summary>
 /// 根据产品类型、Sku、仓库获取库存处理器
 /// </summary>
+[TransientService]
 public sealed class GetStockBySkuAndWarehouseQueryHandler : IQueryHandler<GetStockBySkuAndWarehouseQuery, StockDto?>
 {
     private readonly IStockQueryService _stockQueryService;

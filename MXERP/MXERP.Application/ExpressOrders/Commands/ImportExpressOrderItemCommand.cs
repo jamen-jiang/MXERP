@@ -1,4 +1,5 @@
 using MXERP.Domain.ExpressOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -32,6 +33,7 @@ public sealed class ImportExpressOrderItemCommand : ICommand
 /// C# 的 ExpressOrder 聚合带 ExpressOrderItems 集合, 这里必须走带 Include 的查询,
 /// 否则集合为空会让 addOrModifyItem 每次都新增而无法累加。
 /// </remarks>
+[TransientService]
 public sealed class ImportExpressOrderItemCommandHandler : ICommandHandler<ImportExpressOrderItemCommand>
 {
     private readonly IExpressOrderRepository _repository;

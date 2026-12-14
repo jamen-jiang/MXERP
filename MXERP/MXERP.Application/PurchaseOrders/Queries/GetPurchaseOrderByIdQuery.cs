@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -26,6 +27,7 @@ public sealed class GetPurchaseOrderByIdQuery : IQuery<PurchaseOrderDto>
 /// <summary>
 /// 按Id查询采购单处理器
 /// </summary>
+[TransientService]
 public sealed class GetPurchaseOrderByIdQueryHandler : IQueryHandler<GetPurchaseOrderByIdQuery, PurchaseOrderDto>
 {
     private readonly IPurchaseOrderQueryService _queryService;

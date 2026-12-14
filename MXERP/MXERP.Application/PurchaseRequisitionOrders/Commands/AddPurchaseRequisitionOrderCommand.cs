@@ -1,6 +1,7 @@
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.Departments;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -46,6 +47,7 @@ public class AddPurchaseRequisitionOrderCommand : ICommand<long>
 /// <summary>
 /// 添加申购单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<AddPurchaseRequisitionOrderCommand, long>
 {
     private readonly IPurchaseRequisitionOrderFactory _factory;

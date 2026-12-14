@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Positions;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Positions.Commands;
@@ -39,6 +40,7 @@ public sealed class ModifyPositionCommand : AddPositionCommand
 /// 修改仓位处理器
 /// </summary>
 /// <remarks>命令继承自 <see cref="AddPositionCommand"/>, 因此也带返回值, 返回被修改的仓位Id。</remarks>
+[TransientService]
 public sealed class ModifyPositionCommandHandler : ICommandHandler<ModifyPositionCommand, long>
 {
     private readonly IPositionDomainService _domainService;

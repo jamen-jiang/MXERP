@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class ExportTripleInvoiceBillQuery : IQuery<FileDto>
 /// <summary>
 /// 导出三联发票单据处理器
 /// </summary>
+[TransientService]
 public sealed class ExportTripleInvoiceBillQueryHandler : IQueryHandler<ExportTripleInvoiceBillQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";

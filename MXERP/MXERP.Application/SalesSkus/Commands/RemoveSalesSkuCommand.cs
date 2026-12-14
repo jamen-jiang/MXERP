@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.SalesSkus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class RemoveSalesSkuCommand : ICommand
 /// <summary>
 /// 删除销售SKU命令处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveSalesSkuCommandHandler : ICommandHandler<RemoveSalesSkuCommand>
 {
     private readonly ISalesSkuRepository _repository;

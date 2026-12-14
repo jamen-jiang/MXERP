@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.WorkSteps;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.WorkSteps.Commands;
@@ -31,6 +32,7 @@ public sealed class RemoveWorkStepCommand : ICommand
 /// <remarks>
 /// 领域服务已经对每个步骤调过 <c>Delete()</c>(软删除只置 IsDeleted), 所以这里必须走 Update。
 /// </remarks>
+[TransientService]
 public sealed class RemoveWorkStepCommandHandler : ICommandHandler<RemoveWorkStepCommand>
 {
     private readonly IWorkStepDomainService _domainService;

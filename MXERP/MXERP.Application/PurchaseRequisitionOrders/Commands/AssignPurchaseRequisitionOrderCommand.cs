@@ -5,6 +5,7 @@ using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockPlans;
 using MXERP.Domain.PurchasePlans;
 using MXERP.Domain.PurchaseRequisitionOrders;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
@@ -49,6 +50,7 @@ public sealed class AssignPurchaseRequisitionOrderCommand : ICommand
 /// <summary>
 /// 申购单手动分配命令处理器
 /// </summary>
+[TransientService]
 public sealed class AssignPurchaseRequisitionOrderCommandHandler : ICommandHandler<AssignPurchaseRequisitionOrderCommand>
 {
     private readonly IPurchaseRequisitionOrderDomainService _domainService;

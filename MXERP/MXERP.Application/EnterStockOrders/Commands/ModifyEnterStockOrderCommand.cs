@@ -3,6 +3,7 @@ using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.EnterStockOrders;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -36,6 +37,7 @@ public sealed class ModifyEnterStockOrderCommand : AddEnterStockOrderCommand
 /// <summary>
 /// 修改入库单命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyEnterStockOrderCommandHandler : ICommandHandler<ModifyEnterStockOrderCommand, string>
 {
     private readonly IEnterStockOrderDomainService _domainService;

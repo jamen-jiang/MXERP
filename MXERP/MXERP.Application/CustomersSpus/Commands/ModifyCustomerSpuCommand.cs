@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.CustomersSpus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -38,6 +39,7 @@ public sealed class ModifyCustomerSpuCommand : AddCustomerSpuCommand
 /// 修改客人产品处理器(对应 Java ModifyCustomerSpuCommandHandler)
 /// <para>Java 侧只改名称、镜袋编号、销售产品、品牌与附件, 产品类型与代码不可改。</para>
 /// </summary>
+[TransientService]
 public sealed class ModifyCustomerSpuCommandHandler : ICommandHandler<ModifyCustomerSpuCommand>
 {
     private readonly ICustomerSpuRepository _repository;

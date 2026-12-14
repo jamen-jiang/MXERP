@@ -1,4 +1,5 @@
 using MXERP.Application.Abstractions.Reports;
+using Snow.DependencyInjection;
 using Snow.Http;
 using MXERP.Common.Responses;
 using Snow.Exceptions;
@@ -26,6 +27,7 @@ public sealed class ExportStatementBillExcelQuery : ExportStatementBillQuery
 /// <summary>
 /// 导出对账单(Excel)查询处理器: 与 FastReport 版同源取数, 但走 Excel 模板 StatementBill.xlsx, 单文件不打包
 /// </summary>
+[TransientService]
 public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportStatementBillExcelQuery, FileDto>
 {
     /// <summary>

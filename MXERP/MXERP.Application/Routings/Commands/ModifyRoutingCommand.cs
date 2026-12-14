@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Routings;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Routings.Commands;
@@ -40,6 +41,7 @@ public sealed class ModifyRoutingCommand : AddRoutingCommand
 /// <summary>
 /// 修改工艺路线命令处理器
 /// </summary>
+[TransientService]
 public sealed class ModifyRoutingCommandHandler : ICommandHandler<ModifyRoutingCommand, long>
 {
     private readonly IRoutingDomainService _domainService;

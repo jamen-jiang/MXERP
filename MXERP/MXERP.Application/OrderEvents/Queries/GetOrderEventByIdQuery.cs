@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -33,6 +34,7 @@ public sealed class GetOrderEventByIdQuery : IQuery<OrderEventDto>
 /// <summary>
 /// 按Id查询订单事件处理器: 不存在时抛「订单事件不存在!」
 /// </summary>
+[TransientService]
 public sealed class GetOrderEventByIdQueryHandler : IQueryHandler<GetOrderEventByIdQuery, OrderEventDto>
 {
     private readonly IOrderEventQueryService _queryService;

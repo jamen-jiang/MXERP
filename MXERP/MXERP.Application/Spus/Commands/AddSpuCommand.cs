@@ -1,4 +1,5 @@
 using MXERP.Domain.Spus;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Spus.Commands;
@@ -154,6 +155,7 @@ public class AddSpuCommand : ICommand
 /// <summary>
 /// 新增产品命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddSpuCommandHandler : ICommandHandler<AddSpuCommand>
 {
     private readonly ISpuDomainService _domainService;

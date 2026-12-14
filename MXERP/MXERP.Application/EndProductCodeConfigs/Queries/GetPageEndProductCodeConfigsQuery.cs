@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Queries;
@@ -27,6 +28,7 @@ public sealed class GetPageEndProductCodeConfigsQuery : PagedResultRequestDto, I
 /// <summary>
 /// 分页查询成品代码配置处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageEndProductCodeConfigsQueryHandler : IQueryHandler<GetPageEndProductCodeConfigsQuery, PagedResultDto<EndProductCodeConfigDto>>
 {
     private readonly IEndProductCodeConfigQueryService _queryService;

@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.PackingSlips.Queries;
@@ -13,6 +14,7 @@ public sealed class GetPagePackingSlipsQuery : PackingSlipQueryRequest, IQuery<P
 /// <summary>
 /// 分页查询装箱单处理器
 /// </summary>
+[TransientService]
 public sealed class GetPagePackingSlipsQueryHandler : IQueryHandler<GetPagePackingSlipsQuery, PagedResultDto<PackingSlipDto>>
 {
     private readonly IPackingSlipQueryService _packingSlipQueryService;

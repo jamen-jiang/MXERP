@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.WorkSteps.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageWorkStepsQuery : PagedResultRequestDto, IQuery<PagedR
 /// <summary>
 /// 分页查询工作步骤列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageWorkStepsQueryHandler : IQueryHandler<GetPageWorkStepsQuery, PagedResultDto<WorkStepDto>>
 {
     private readonly IWorkStepQueryService _queryService;

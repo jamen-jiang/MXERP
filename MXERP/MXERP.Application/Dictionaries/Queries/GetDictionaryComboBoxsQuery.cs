@@ -1,4 +1,5 @@
 using MXERP.Application.Common.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Dictionaries.Queries;
@@ -13,6 +14,7 @@ public sealed class GetDictionaryComboBoxsQuery : IQuery<List<ComboBoxDto>>
 /// <summary>
 /// 获取所有字典下拉框列表处理器
 /// </summary>
+[TransientService]
 public sealed class GetDictionaryComboBoxsQueryHandler : IQueryHandler<GetDictionaryComboBoxsQuery, List<ComboBoxDto>>
 {
     private readonly IDictionaryQueryService _queryService;

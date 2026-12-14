@@ -1,4 +1,5 @@
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.Warehouses.Queries;
@@ -22,6 +23,7 @@ public sealed class GetPageWarehousesQuery : PagedResultRequestDto, IQuery<Paged
 /// <summary>
 /// 分页查询仓库处理器
 /// </summary>
+[TransientService]
 public sealed class GetPageWarehousesQueryHandler : IQueryHandler<GetPageWarehousesQuery, PagedResultDto<WarehouseDto>>
 {
     private readonly IWarehouseQueryService _queryService;

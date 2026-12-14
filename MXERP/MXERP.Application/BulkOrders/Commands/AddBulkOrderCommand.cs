@@ -2,6 +2,7 @@ using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SalesSpus;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -110,6 +111,7 @@ public class AddBulkOrderCommand : ICommand<string>
 /// <summary>
 /// 新增批量订单命令处理器
 /// </summary>
+[TransientService]
 public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCommand, string>
 {
     private readonly IBulkOrderDomainService _bulkOrderDomainService;

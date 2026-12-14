@@ -1,5 +1,6 @@
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -32,6 +33,7 @@ public sealed class GetSkuInfosQuery : IQuery<List<SkuInfoDto>>
 /// <summary>
 /// Excel 转 SKU 明细处理器
 /// </summary>
+[TransientService]
 public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, List<SkuInfoDto>>
 {
     private readonly ISkuInfoService _skuInfoService;

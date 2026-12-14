@@ -2,6 +2,7 @@ using MXERP.Application.Common.Excel;
 using MXERP.Application.Warehouses.Queries;
 using MXERP.Common.Compression;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Exceptions;
 using Snow.Http;
@@ -35,6 +36,7 @@ public sealed class ExportPurchaseOrderDetailsQuery : IQuery<FileDto>
 /// <summary>
 /// 导出采购单明细列表处理器
 /// </summary>
+[TransientService]
 public sealed class ExportPurchaseOrderDetailsQueryHandler : IQueryHandler<ExportPurchaseOrderDetailsQuery, FileDto>
 {
     private readonly IPurchaseOrderQueryService _queryService;

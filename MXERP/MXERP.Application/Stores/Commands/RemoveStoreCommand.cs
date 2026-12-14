@@ -1,6 +1,7 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
 using MXERP.Domain.Stores;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -29,6 +30,7 @@ public sealed class RemoveStoreCommand : ICommand
 /// <summary>
 /// 删除门店处理器
 /// </summary>
+[TransientService]
 public sealed class RemoveStoreCommandHandler : ICommandHandler<RemoveStoreCommand>
 {
     private readonly IStoreRepository _repository;

@@ -1,6 +1,7 @@
 using MXERP.Application.Common.Commands;
 using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.LeaveStockBatches;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -43,6 +44,7 @@ public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommand : ICommand
 /// <summary>
 /// 从采购批次生成出库批次处理器
 /// </summary>
+[TransientService]
 public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommandHandler : ICommandHandler<GenerateLeaveStockBatchFromPurchaseBatchCommand>
 {
     private readonly ILeaveStockBatchDomainService _domainService;

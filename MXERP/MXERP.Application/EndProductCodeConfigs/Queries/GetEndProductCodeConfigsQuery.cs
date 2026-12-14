@@ -1,3 +1,4 @@
+using Snow.DependencyInjection;
 using Snow.Messaging;
 
 namespace MXERP.Application.EndProductCodeConfigs.Queries;
@@ -12,6 +13,7 @@ public sealed class GetEndProductCodeConfigsQuery : IQuery<List<EndProductCodeCo
 /// <summary>
 /// 查询全部成品代码配置处理器
 /// </summary>
+[TransientService]
 public sealed class GetEndProductCodeConfigsQueryHandler : IQueryHandler<GetEndProductCodeConfigsQuery, List<EndProductCodeConfigDto>>
 {
     private readonly IEndProductCodeConfigQueryService _queryService;

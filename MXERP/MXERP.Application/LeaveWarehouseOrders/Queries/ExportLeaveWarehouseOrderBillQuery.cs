@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -31,6 +32,7 @@ public sealed class ExportLeaveWarehouseOrderBillQuery : IQuery<FileDto>
 /// <summary>
 /// 导出出仓单查询处理器
 /// </summary>
+[TransientService]
 public sealed class ExportLeaveWarehouseOrderBillQueryHandler : IQueryHandler<ExportLeaveWarehouseOrderBillQuery, FileDto>
 {
     private const string TemplateName = "LeaveWarehouseOrderBill";
