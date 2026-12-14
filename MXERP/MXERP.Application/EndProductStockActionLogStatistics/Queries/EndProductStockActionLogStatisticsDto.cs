@@ -1,5 +1,4 @@
 using System.Data;
-using System.Text.Json.Serialization;
 
 namespace MXERP.Application.EndProductStockActionLogStatistics.Queries;
 
@@ -41,7 +40,6 @@ public sealed class EndProductStockActionLogStatisticsDto
     /// <summary>
     /// 动态列: 业务类型(字典值) -> 数量
     /// </summary>
-    [JsonConverter(typeof(RawKeyDictionaryConverter))]
     public Dictionary<string, double> Dynamics { get; set; } = [];
 }
 

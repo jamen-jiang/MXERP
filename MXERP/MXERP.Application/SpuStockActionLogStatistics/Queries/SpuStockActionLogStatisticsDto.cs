@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
 
 /// <summary>
@@ -64,6 +62,5 @@ public class SpuStockActionLogStatisticsDto
     /// <summary>
     /// 动态列: 入库业务类型 / 客户代码 / 出库业务类型 的字典值 -> 数量
     /// </summary>
-    [JsonConverter(typeof(RawKeyIntDictionaryConverter))]
     public Dictionary<string, int> Dynamics { get; set; } = [];
 }

@@ -198,9 +198,24 @@ public sealed class SkuInfoService : ISkuInfoService
                 x => x.First().SpuCode ?? x.First().SalesSpuCode ?? string.Empty
             );
 
+        static (
+            string SpuCode,
+            string? EyeType,
+            int Diameter,
+            int Base,
+            int Add
+        ) ToSemiKey(string spuCode, SpecAttributesDto? spec) =>
+            (
+                spuCode,
+                spec?.EyeType,
+                spec?.Diameter ?? 0,
+                spec?.Base ?? 0,
+                spec?.Add ?? 0
+            );
+
         // 2. 聚合: 明细按所属产品代码与规格键累加(超区间的键没人读, 自然无效)
         Dictionary<
-            (string? SpuCode, string? EyeType, int Diameter, int Base, int Add),
+            (string SpuCode, string? EyeType, int Diameter, int Base, int Add),
             double
         > qtyByKey = [];
 
@@ -824,20 +839,5 @@ public sealed class SkuInfoService : ISkuInfoService
             _ => skuInfo.Qty,
         };
     }
-
-    private static (
-        string? SpuCode,
-        string? EyeType,
-        int Diameter,
-        int Base,
-        int Add
-    ) ToSemiKey(string spuCode, SpecAttributesDto? spec) =>
-        (
-            spuCode,
-            spec?.EyeType,
-            spec?.Diameter ?? 0,
-            spec?.Base ?? 0,
-            spec?.Add ?? 0
-        );
 
 }
