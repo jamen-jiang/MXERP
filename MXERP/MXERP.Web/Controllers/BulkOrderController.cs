@@ -4,7 +4,7 @@ using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.BulkOrders.Services;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

@@ -1,7 +1,7 @@
 using MXERP.Application.SalesForecasts.Queries;
 using MXERP.Application.SalesForecasts.Commands;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using MXERP.Web.Loggings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

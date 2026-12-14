@@ -1,20 +1,11 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Queries;
+using MXERP.Application.Views;
 using MXERP.Domain.Attachments;
-using MXERP.Domain.Brands;
-using MXERP.Domain.BulkOrderItems;
-using MXERP.Domain.BulkOrders;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Companies;
-using MXERP.Domain.CustomersSpus;
-using MXERP.Domain.LeaveStockBatches;
-using MXERP.Domain.SalesSpus;
-using MXERP.Domain.Spus;
-using MXERP.Domain.Stores;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Warehouses;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -28,12 +19,11 @@ namespace MXERP.Infrastructure.BulkOrderItems;
 [ScopedService]
 public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 {
-    /// <summary>
-    /// 分配判定容差(与 Java mapper 的 0.000000001 一致)
-    /// </summary>
-    private const double AssignEpsilon = 0.000000001;
-
     private readonly MXERPReadOnlyDbContext _context;
+    private readonly TypeAdapterConfig _mapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
+    {
+        fork.ForType<BulkOrderItemExpandedSummary, BulkOrderItemViewResponse>().Ignore(dest => dest.SkuInfos);
+    });
 
     /// <summary>
     /// 构造器
@@ -47,11 +37,11 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// <inheritdoc />
     public async Task<List<BulkOrderItemResponse>> GetListByBulkOrderIdAsync(long bulkOrderId, CancellationToken cancellationToken = default)
     {
-        IQueryable<BulkOrderItemViewShape> queryable = (await BuildViewQueryableAsync(cancellationToken)).Where(x => x.Item.BulkOrderId == bulkOrderId).OrderBy(x => x.Item.Id);
-        List<BulkOrderItemViewShape> shapes = await queryable.ToListAsync(cancellationToken);
-        List<BulkOrderItemViewModel> models = await FillDetailsAsync(shapes, cancellationToken);
+        IQueryable<BulkOrderItemExpandedSummary> queryable = _context.BulkOrderItemExpandedSummary.Where(x => x.BulkOrderItem.BulkOrderId == bulkOrderId).OrderBy(x => x.BulkOrderItem.Id);
+        List<BulkOrderItemViewResponse> items = await queryable.ProjectToType<BulkOrderItemViewResponse>().ToListAsync(cancellationToken);
+        await FillAttachmentsAsync(items, cancellationToken);
 
-        return models.Select(x => (BulkOrderItemResponse)x.View).ToList();
+        return items.Select(x => (BulkOrderItemResponse)x).ToList();
     }
 
     /// <inheritdoc />
@@ -62,31 +52,29 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             .Select(x => x.Id)
             .ToListAsync(cancellationToken);
 
-        return await GetSkuListAsync(itemIds, bulkOrderId, cancellationToken);
+        return await GetSkuListAsync(itemIds, cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<List<BulkOrderItemSalesSkuInfoDto>> GetItemListAsync(long bulkOrderItemId, CancellationToken cancellationToken = default)
     {
-        long? bulkOrderId = await _context.BulkOrderItem
-            .Where(x => x.Id == bulkOrderItemId)
-            .Select(x => (long?)x.BulkOrderId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        return await GetSkuListAsync([bulkOrderItemId], bulkOrderId ?? 0L, cancellationToken);
+        return await GetSkuListAsync([bulkOrderItemId], cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<BulkOrderItemViewResponse?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        BulkOrderItemViewShape? shape = await (await BuildViewQueryableAsync(cancellationToken)).FirstOrDefaultAsync(x => x.Item.Id == id, cancellationToken);
-        if (shape == null)
+        BulkOrderItemViewResponse? item = await _context.BulkOrderItemExpandedSummary
+            .Where(x => x.BulkOrderItem.Id == id)
+            .ProjectToType<BulkOrderItemViewResponse>()
+            .FirstOrDefaultAsync(cancellationToken);
+        if (item == null)
         {
             return null;
         }
 
-        List<BulkOrderItemViewModel> models = await FillDetailsAsync([shape], cancellationToken);
-        return models[0].View;
+        await FillAttachmentsAsync([item], cancellationToken);
+        return item;
     }
 
     /// <inheritdoc />
@@ -98,40 +86,38 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         }
 
         List<long> idList = ids.Distinct().ToList();
-        List<BulkOrderItemViewShape> shapes = await (await BuildViewQueryableAsync(cancellationToken))
-            .Where(x => idList.Contains(x.Item.Id))
-            .OrderBy(x => x.Item.Id)
+        List<BulkOrderItemViewResponse> items = await _context.BulkOrderItemExpandedSummary
+            .Where(x => idList.Contains(x.BulkOrderItem.Id))
+            .OrderBy(x => x.BulkOrderItem.Id)
+            .ProjectToType<BulkOrderItemViewResponse>()
             .ToListAsync(cancellationToken);
 
-        List<BulkOrderItemViewModel> models = await FillDetailsAsync(shapes, cancellationToken);
-        return models.Select(x => x.View).ToList();
+        await FillAttachmentsAsync(items, cancellationToken);
+        return items;
     }
 
     /// <inheritdoc />
     public async Task<PagedResultDto<BulkOrderItemViewResponse>> GetPageAsync(GetPageBulkOrderItemsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<BulkOrderItemViewShape> filtered = ApplyFilter(await BuildViewQueryableAsync(cancellationToken), query);
+        IQueryable<BulkOrderItemExpandedSummary> filtered = ApplyFilter(_context.BulkOrderItemExpandedSummary, query);
 
         long totalCount = await filtered.LongCountAsync(cancellationToken);
-        List<BulkOrderItemViewShape> shapes = await filtered
+        List<BulkOrderItemViewResponse> items = await filtered
             .OrderByDescending(x => x.BulkOrder.CreationTime)
-            .ThenByDescending(x => x.Item.Id)
+            .ThenByDescending(x => x.BulkOrderItem.Id)
             .PageBy(query)
+            .ProjectToType<BulkOrderItemViewResponse>(_mapsterConfig)
             .ToListAsync(cancellationToken);
 
-        List<BulkOrderItemViewModel> models = await FillDetailsAsync(shapes, cancellationToken);
+        await FillDetailsAsync(items, cancellationToken);
 
-        return new PagedResultDto<BulkOrderItemViewResponse>(totalCount, models.Select(x => x.View).ToList());
+        return new PagedResultDto<BulkOrderItemViewResponse>(totalCount, items);
     }
 
     /// <summary>
     /// 按订单项Id集合查询销售Sku列表
     /// </summary>
-    /// <param name="itemIds">批量订单项Id集合</param>
-    /// <param name="bulkOrderId">批量订单Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>销售Sku列表</returns>
-    private async Task<List<BulkOrderItemSalesSkuInfoDto>> GetSkuListAsync(IReadOnlyCollection<long> itemIds, long bulkOrderId, CancellationToken cancellationToken)
+    private async Task<List<BulkOrderItemSalesSkuInfoDto>> GetSkuListAsync(IReadOnlyCollection<long> itemIds, CancellationToken cancellationToken)
     {
         if (itemIds.Count == 0)
         {
@@ -139,79 +125,11 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         }
 
         List<long> ids = itemIds.Distinct().ToList();
-        IQueryable<BulkOrderItemSalesSku> skuQueryable = _context.BulkOrderItemSalesSku;
-        IQueryable<BulkOrderItem> itemQueryable = _context.BulkOrderItem;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-
-        List<BulkOrderItemSalesSkuShape> shapes = await (
-            from salesSku in skuQueryable
-            where salesSku.BulkOrderItemId != null && ids.Contains(salesSku.BulkOrderItemId.Value)
-            join item in itemQueryable on salesSku.BulkOrderItemId equals (long?)item.Id into itemGroup
-            from item in itemGroup.DefaultIfEmpty()
-            join salesSpu in salesSpuQueryable on salesSku.SalesSpuId equals salesSpu.Id into salesSpuGroup
-            from salesSpu in salesSpuGroup.DefaultIfEmpty()
-            orderby salesSku.Id
-            select new BulkOrderItemSalesSkuShape
-            {
-                SalesSku = salesSku,
-                BulkOrderItem = item,
-                SalesSpu = salesSpu,
-            })
+        return await _context.BulkOrderItemSkuSummary
+            .Where(x => x.BulkOrderItemSku.BulkOrderItemId != null && ids.Contains(x.BulkOrderItemSku.BulkOrderItemId.Value))
+            .OrderBy(x => x.BulkOrderItemSku.Id)
+            .ProjectToType<BulkOrderItemSalesSkuInfoDto>()
             .ToListAsync(cancellationToken);
-
-        Dictionary<long, double> pendingLookup = await BuildSkuPendingLookupAsync([bulkOrderId], cancellationToken);
-        return shapes.Select(x => ToSalesSkuDto(x, pendingLookup.GetValueOrDefault(x.SalesSku.Id))).ToList();
-    }
-
-    /// <summary>
-    /// 构建订单项视图查询(订单项 INNER JOIN 批量订单, 其余左连)
-    /// </summary>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>查询</returns>
-    private async Task<IQueryable<BulkOrderItemViewShape>> BuildViewQueryableAsync(CancellationToken cancellationToken)
-    {
-        IQueryable<BulkOrderItem> itemQueryable = _context.BulkOrderItem;
-        IQueryable<BulkOrder> bulkOrderQueryable = _context.BulkOrder;
-        IQueryable<Store> storeQueryable = _context.Store;
-        IQueryable<Company> companyQueryable = _context.Company;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<Brand> brandQueryable = _context.Brand;
-        IQueryable<Supplier> supplierQueryable = _context.Supplier;
-        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
-
-        return from item in itemQueryable
-               join bulkOrder in bulkOrderQueryable on item.BulkOrderId equals bulkOrder.Id
-               join store in storeQueryable on bulkOrder.StoreId equals store.Id into storeGroup
-               from store in storeGroup.DefaultIfEmpty()
-               join company in companyQueryable on bulkOrder.CompanyId equals company.Id into companyGroup
-               from company in companyGroup.DefaultIfEmpty()
-               join salesSpu in salesSpuQueryable on item.SalesSpuId equals salesSpu.Id into salesSpuGroup
-               from salesSpu in salesSpuGroup.DefaultIfEmpty()
-               join customerSpu in customerSpuQueryable on (item.CustomerSpuId ?? 0L) equals customerSpu.Id into customerSpuGroup
-               from customerSpu in customerSpuGroup.DefaultIfEmpty()
-               join spu in spuQueryable on item.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join brand in brandQueryable on (spu == null ? 0L : spu.BrandId) equals brand.Id into brandGroup
-               from brand in brandGroup.DefaultIfEmpty()
-               join supplier in supplierQueryable on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierGroup
-               from supplier in supplierGroup.DefaultIfEmpty()
-               join warehouse in warehouseQueryable on item.WarehouseId equals warehouse.Id into warehouseGroup
-               from warehouse in warehouseGroup.DefaultIfEmpty()
-               select new BulkOrderItemViewShape
-               {
-                   Item = item,
-                   BulkOrder = bulkOrder,
-                   Store = store,
-                   Company = company,
-                   SalesSpu = salesSpu,
-                   CustomerSpu = customerSpu,
-                   Spu = spu,
-                   Brand = brand,
-                   Supplier = supplier,
-                   Warehouse = warehouse,
-               };
     }
 
     /// <summary>
@@ -220,11 +138,11 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// <param name="queryable">查询</param>
     /// <param name="query">分页查询条件</param>
     /// <returns>过滤后的查询</returns>
-    private static IQueryable<BulkOrderItemViewShape> ApplyFilter(IQueryable<BulkOrderItemViewShape> queryable, GetPageBulkOrderItemsQuery query)
+    private static IQueryable<BulkOrderItemExpandedSummary> ApplyFilter(IQueryable<BulkOrderItemExpandedSummary> queryable, GetPageBulkOrderItemsQuery query)
     {
-        queryable = queryable.WhereIf(query.Id != null, x => x.Item.Id == query.Id);
+        queryable = queryable.WhereIf(query.Id != null, x => x.BulkOrderItem.Id == query.Id);
 
-        queryable = queryable.WhereIf(query.IsConfirm != null, x => x.Item.IsConfirm == query.IsConfirm);
+        queryable = queryable.WhereIf(query.IsConfirm != null, x => x.BulkOrderItem.IsConfirm == query.IsConfirm);
 
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.BulkOrder.ProductType == query.ProductType);
 
@@ -242,17 +160,17 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         queryable = queryable.WhereIf(query.CompanyId != null, x => x.BulkOrder.CompanyId == query.CompanyId);
 
-        queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.Item.SalesSpuCode == query.SalesSpuCode);
+        queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.BulkOrderItem.SalesSpuCode == query.SalesSpuCode);
 
-        queryable = queryable.WhereIf(!query.CustomerSpuCode.IsNullOrWhiteSpace(), x => x.Item.CustomerSpuCode != null && x.Item.CustomerSpuCode.Contains(query.CustomerSpuCode!));
+        queryable = queryable.WhereIf(!query.CustomerSpuCode.IsNullOrWhiteSpace(), x => x.BulkOrderItem.CustomerSpuCode != null && x.BulkOrderItem.CustomerSpuCode.Contains(query.CustomerSpuCode!));
 
         queryable = queryable.WhereIf(!query.CustomerSpuBagNumber.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber != null && x.CustomerSpu.BagNumber.Contains(query.CustomerSpuBagNumber!));
 
-        queryable = queryable.WhereIf(query.SpuId != null, x => x.Item.SpuId == query.SpuId);
+        queryable = queryable.WhereIf(query.SpuId != null, x => x.BulkOrderItem.SpuId == query.SpuId);
 
         queryable = queryable.WhereIf(query.SupplierId != null, x => x.Supplier != null && x.Supplier.Id == query.SupplierId);
 
-        queryable = queryable.WhereIf(query.WarehouseId != null, x => x.Item.WarehouseId == query.WarehouseId);
+        queryable = queryable.WhereIf(query.WarehouseId != null, x => x.BulkOrderItem.WarehouseId == query.WarehouseId);
 
         queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.BulkOrder.Creator != null && x.BulkOrder.Creator.Contains(query.Creator!));
 
@@ -264,7 +182,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
 
         queryable = queryable.WhereIf(query.DeliveryOnEnd != null, x => x.BulkOrder.DeliveryOn != null && x.BulkOrder.DeliveryOn <= query.DeliveryOnEnd);
 
-        queryable = queryable.WhereIf(query.BulkOrderId != null, x => x.Item.BulkOrderId == query.BulkOrderId);
+        queryable = queryable.WhereIf(query.BulkOrderId != null, x => x.BulkOrderItem.BulkOrderId == query.BulkOrderId);
 
         queryable = queryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.BulkOrder.Status == query.Status!);
 
@@ -272,241 +190,52 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     }
 
     /// <summary>
-    /// 回填销售Sku与附件Id
+    /// 回填分页所需的销售Sku与附件Id
     /// </summary>
-    /// <param name="shapes">订单项视图行</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>订单项视图模型列表</returns>
-    private async Task<List<BulkOrderItemViewModel>> FillDetailsAsync(List<BulkOrderItemViewShape> shapes, CancellationToken cancellationToken)
+    private async Task FillDetailsAsync(List<BulkOrderItemViewResponse> items, CancellationToken cancellationToken)
     {
-        if (shapes.Count == 0)
+        if (items.Count == 0)
         {
-            return [];
+            return;
         }
 
-        List<long> itemIds = shapes.Select(x => x.Item.Id).ToList();
-        List<long> bulkOrderIds = shapes.Select(x => x.Item.BulkOrderId).Distinct().ToList();
-
-        Dictionary<(long, long), double> itemPendingLookup = await BuildItemPendingLookupAsync(bulkOrderIds, cancellationToken);
-
-        IQueryable<BulkOrderItemSalesSku> skuQueryable = _context.BulkOrderItemSalesSku;
-        IQueryable<BulkOrderItem> itemQueryable = _context.BulkOrderItem;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-
-        List<BulkOrderItemSalesSkuShape> skuShapes = await (
-            from salesSku in skuQueryable
-            where salesSku.BulkOrderItemId != null && itemIds.Contains(salesSku.BulkOrderItemId.Value)
-            join item in itemQueryable on salesSku.BulkOrderItemId equals (long?)item.Id into itemGroup
-            from item in itemGroup.DefaultIfEmpty()
-            join salesSpu in salesSpuQueryable on salesSku.SalesSpuId equals salesSpu.Id into salesSpuGroup
-            from salesSpu in salesSpuGroup.DefaultIfEmpty()
-            orderby salesSku.Id
-            select new BulkOrderItemSalesSkuShape
-            {
-                SalesSku = salesSku,
-                BulkOrderItem = item,
-                SalesSpu = salesSpu,
-            })
+        List<long> itemIds = items.Select(x => x.Id).ToList();
+        List<BulkOrderItemSalesSkuInfoDto> skuList = await _context.BulkOrderItemSkuSummary
+            .Where(x => x.BulkOrderItemSku.BulkOrderItemId != null && itemIds.Contains(x.BulkOrderItemSku.BulkOrderItemId.Value))
+            .OrderBy(x => x.BulkOrderItemSku.Id)
+            .ProjectToType<BulkOrderItemSalesSkuInfoDto>()
             .ToListAsync(cancellationToken);
 
-        Dictionary<long, double> skuPendingLookup = await BuildSkuPendingLookupAsync(bulkOrderIds, cancellationToken);
-        List<BulkOrderItemSalesSkuInfoDto> skuList = skuShapes.Select(x => ToSalesSkuDto(x, skuPendingLookup.GetValueOrDefault(x.SalesSku.Id))).ToList();
         ILookup<long?, BulkOrderItemSalesSkuInfoDto> skuLookup = skuList.ToLookup(x => x.BulkOrderItemId);
+        foreach (BulkOrderItemViewResponse item in items)
+        {
+            item.SkuInfos = skuLookup[item.Id].ToList();
+        }
 
-        IQueryable<Attachment> attachmentQueryable = _context.Attachment;
+        await FillAttachmentsAsync(items, cancellationToken);
+    }
+
+    /// <summary>
+    /// 回填附件Id
+    /// </summary>
+    private async Task FillAttachmentsAsync(List<BulkOrderItemViewResponse> items, CancellationToken cancellationToken)
+    {
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        List<long> itemIds = items.Select(x => x.Id).ToList();
         string ownerType = nameof(AttachmentOwnerTypeEnum.BulkOrderItem);
-        List<Attachment> attachments = await attachmentQueryable
+        List<Attachment> attachments = await _context.Attachment
             .Where(x => x.OwnerType == ownerType && x.OwnerId != null && itemIds.Contains(x.OwnerId.Value))
             .OrderBy(x => x.Id)
             .ToListAsync(cancellationToken);
+
         ILookup<long, long> attachmentLookup = attachments.ToLookup(x => x.OwnerId!.Value, x => x.Id);
-
-        List<BulkOrderItemViewModel> models = [];
-        foreach (BulkOrderItemViewShape shape in shapes)
+        foreach (BulkOrderItemViewResponse item in items)
         {
-            double pending = itemPendingLookup.GetValueOrDefault((shape.Item.Id, shape.Item.SalesSpuId));
-            BulkOrderItemViewResponse view = ToViewDto(shape, pending);
-            view.SkuInfos = skuLookup[shape.Item.Id].ToList();
-            view.AttachmentIds = attachmentLookup[shape.Item.Id].ToList();
-            models.Add(new BulkOrderItemViewModel(view));
+            item.AttachmentIds = attachmentLookup[item.Id].ToList();
         }
-
-        return models;
     }
-
-    /// <summary>
-    /// 构建订单项维度的待出库数量(键: 订单项Id + 销售产品Id)
-    /// </summary>
-    /// <param name="bulkOrderIds">批量订单Id集合</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>字典</returns>
-    private async Task<Dictionary<(long, long), double>> BuildItemPendingLookupAsync(IReadOnlyCollection<long> bulkOrderIds, CancellationToken cancellationToken)
-    {
-        List<PendingRow> rows = await BuildPendingRowsAsync(bulkOrderIds, cancellationToken);
-        Dictionary<(long, long), double> lookup = [];
-        foreach (PendingRow row in rows)
-        {
-            if (row.RelationItemId == null || row.SalesSpuId == null)
-            {
-                continue;
-            }
-
-            (long, long) key = (row.RelationItemId.Value, row.SalesSpuId.Value);
-            lookup[key] = lookup.GetValueOrDefault(key) + row.Qty;
-        }
-
-        return lookup;
-    }
-
-    /// <summary>
-    /// 构建销售Sku维度的待出库数量(键: 销售Sku行Id)
-    /// </summary>
-    /// <param name="bulkOrderIds">批量订单Id集合</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>字典</returns>
-    private async Task<Dictionary<long, double>> BuildSkuPendingLookupAsync(IReadOnlyCollection<long> bulkOrderIds, CancellationToken cancellationToken)
-    {
-        List<PendingRow> rows = await BuildPendingRowsAsync(bulkOrderIds, cancellationToken);
-        Dictionary<long, double> lookup = [];
-        foreach (PendingRow row in rows)
-        {
-            lookup[row.RelationSkuId] = lookup.GetValueOrDefault(row.RelationSkuId) + row.Qty;
-        }
-
-        return lookup;
-    }
-
-    /// <summary>
-    /// 查询待出库的批次项数据
-    /// </summary>
-    /// <param name="bulkOrderIds">批量订单Id集合</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>待出库数据</returns>
-    private async Task<List<PendingRow>> BuildPendingRowsAsync(IReadOnlyCollection<long> bulkOrderIds, CancellationToken cancellationToken)
-    {
-        if (bulkOrderIds.Count == 0)
-        {
-            return [];
-        }
-
-        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
-        IQueryable<LeaveStockBatchItem> itemQueryable = _context.LeaveStockBatchItem;
-        string pendingStatus = nameof(LeaveStockBatchStatusEnum.Pending);
-        string relationType = nameof(BusinessOrderTypeEnum.BulkOrder);
-        List<long> ids = bulkOrderIds.Distinct().ToList();
-
-        return await (
-            from batch in batchQueryable
-            where batch.Status == pendingStatus && batch.RelationType == relationType && ids.Contains(batch.RelationId)
-            join item in itemQueryable on batch.Id equals item.LeaveStockBatchId!.Value
-            select new PendingRow(batch.RelationId, batch.RelationItemId, item.SalesSpuId, item.RelationItemId, item.Qty))
-            .ToListAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// 视图行转 DTO
-    /// </summary>
-    /// <param name="shape">视图行</param>
-    /// <param name="pendingLeaveStockQty">待出库数量</param>
-    /// <returns>批量订单项视图</returns>
-    private static BulkOrderItemViewResponse ToViewDto(BulkOrderItemViewShape shape, double pendingLeaveStockQty)
-    {
-        BulkOrderItem item = shape.Item;
-        BulkOrder bulkOrder = shape.BulkOrder;
-        string? packetInfo = item.PacketInfo.IsNullOrWhiteSpace() ? shape.SalesSpu?.BulkOrderPacketInfo : item.PacketInfo;
-
-        return new BulkOrderItemViewResponse
-        {
-            Id = item.Id,
-            IsAssign = Math.Abs(item.DeductQty + item.CustomizedQty - item.Qty) < AssignEpsilon,
-            IsConfirm = item.IsConfirm,
-            BulkOrderId = item.BulkOrderId,
-            SalesSpuId = item.SalesSpuId,
-            SalesSpuCode = item.SalesSpuCode,
-            SalesSpuName = shape.SalesSpu?.Name ?? string.Empty,
-            SalesSpuDescription = shape.SalesSpu?.Description,
-            CustomerSpuId = item.CustomerSpuId,
-            CustomerSpuCode = item.CustomerSpuCode,
-            CustomerSpuBagNumber = shape.CustomerSpu?.BagNumber,
-            BrandId = shape.Spu?.BrandId,
-            BrandCode = shape.Brand?.Code,
-            BrandName = shape.Brand?.Name,
-            SpuId = item.SpuId,
-            SpuCode = shape.Spu?.Code ?? string.Empty,
-            SpuName = shape.Spu?.Name ?? string.Empty,
-            SupplierId = shape.Spu?.SupplierId ?? 0L,
-            SupplierCode = shape.Supplier?.Code ?? string.Empty,
-            WarehouseId = item.WarehouseId,
-            WarehouseCode = shape.Warehouse?.Code ?? string.Empty,
-            Qty = item.Qty,
-            DeductQty = item.DeductQty,
-            CustomizedQty = item.CustomizedQty,
-            LeaveStockQty = item.LeaveStockQty,
-            PendingLeaveStockQty = pendingLeaveStockQty,
-            PacketInfo = packetInfo,
-            Remark = item.Remark,
-            ProductType = bulkOrder.ProductType,
-            Number = bulkOrder.Number,
-            CustomerOrderNumber = bulkOrder.CustomerOrderNumber,
-            CustomerPONumber = bulkOrder.CustomerPONumber,
-            OrderRef = bulkOrder.OrderRef,
-            CustomerSerialNumber = bulkOrder.CustomerSerialNumber,
-            StoreId = bulkOrder.StoreId,
-            StoreCode = shape.Store?.Code ?? string.Empty,
-            StoreName = shape.Store?.Name ?? string.Empty,
-            CompanyId = bulkOrder.CompanyId,
-            CompanyCode = shape.Company?.Code ?? string.Empty,
-            CompanyName = shape.Company?.Name ?? string.Empty,
-            TransportWay = bulkOrder.TransportWay,
-            DeliveryOn = bulkOrder.DeliveryOn,
-            FinishedTime = bulkOrder.FinishedTime,
-            Status = bulkOrder.Status,
-            BulkOrderRemark = bulkOrder.Remark,
-        };
-    }
-
-    /// <summary>
-    /// 销售Sku行转 DTO
-    /// </summary>
-    /// <param name="shape">销售Sku行</param>
-    /// <param name="pendingLeaveStockQty">待出库数量</param>
-    /// <returns>销售Sku信息</returns>
-    private static BulkOrderItemSalesSkuInfoDto ToSalesSkuDto(BulkOrderItemSalesSkuShape shape, double pendingLeaveStockQty)
-    {
-        BulkOrderItemSalesSku salesSku = shape.SalesSku;
-        return new BulkOrderItemSalesSkuInfoDto
-        {
-            Id = salesSku.Id,
-            BulkOrderId = shape.BulkOrderItem?.BulkOrderId ?? 0L,
-            BulkOrderItemId = salesSku.BulkOrderItemId,
-            SalesSpuId = salesSku.SalesSpuId,
-            SalesSpuCode = shape.SalesSpu?.Code,
-            SalesSpuName = shape.SalesSpu?.Name,
-            SalesSpuDescription = shape.SalesSpu?.Description,
-            Qty = salesSku.Qty,
-            DeductQty = salesSku.DeductQty,
-            CustomizedQty = salesSku.CustomizedQty,
-            LeaveStockQty = salesSku.LeaveStockQty,
-            OweQty = salesSku.Qty - salesSku.LeaveStockQty,
-            PendingLeaveStockQty = pendingLeaveStockQty,
-            SpecAttributes = SpecAttributesDto.From(salesSku.SpecAttributes),
-            OtherAttributes = salesSku.OtherAttributes,
-        };
-    }
-
-    /// <summary>
-    /// 待出库批次项数据
-    /// </summary>
-    /// <param name="RelationId">批量订单Id</param>
-    /// <param name="RelationItemId">批量订单项Id(可空)</param>
-    /// <param name="SalesSpuId">销售产品Id(可空)</param>
-    /// <param name="RelationSkuId">销售Sku行Id</param>
-    /// <param name="Qty">数量</param>
-    private sealed record PendingRow(long RelationId, long? RelationItemId, long? SalesSpuId, long RelationSkuId, double Qty);
-
-    /// <summary>
-    /// 订单项视图模型(内部包装)
-    /// </summary>
-    /// <param name="View">视图</param>
-    private sealed record BulkOrderItemViewModel(BulkOrderItemViewResponse View);
 }

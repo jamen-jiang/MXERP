@@ -1,6 +1,6 @@
 using MXERP.Application.InventoryOrders.Commands;
 using MXERP.Application.InventoryOrders.Queries;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;

@@ -3,7 +3,7 @@ using MXERP.Application.Warehouses.Queries;
 using MXERP.Application.Warehouses.Services;
 using MXERP.Common.Consts;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;

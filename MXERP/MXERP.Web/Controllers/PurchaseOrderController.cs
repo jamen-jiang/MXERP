@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.PurchaseOrders.Commands;
 using MXERP.Application.PurchaseOrders.Queries;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

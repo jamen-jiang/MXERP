@@ -40,5 +40,10 @@ namespace MXERP.Application.Views
         /// 产品列表
         /// </summary>
         public string SkuItems { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 关联单号
+        /// </summary>
+        public string? RelationNumber { get; set; }
     }
 }

@@ -6,7 +6,7 @@ using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.SalesSpus.Services;
 using MXERP.Common.Consts;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

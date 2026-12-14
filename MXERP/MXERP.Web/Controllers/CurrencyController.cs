@@ -3,7 +3,7 @@ using MXERP.Application.Currencies.Queries;
 using MXERP.Application.Currencies.Services;
 using MXERP.Common.Consts;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;

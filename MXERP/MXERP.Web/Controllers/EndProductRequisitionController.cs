@@ -1,7 +1,7 @@
 using MXERP.Application.EndProductRequisitions.Queries;
 using MXERP.Application.EndProductRequisitions.Commands;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using MXERP.Web.Loggings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

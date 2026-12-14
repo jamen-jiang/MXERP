@@ -4,7 +4,7 @@ using MXERP.Application.Stores.Commands;
 using MXERP.Application.Stores.Queries;
 using MXERP.Application.Stores.Services;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

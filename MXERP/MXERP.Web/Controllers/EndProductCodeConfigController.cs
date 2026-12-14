@@ -5,7 +5,7 @@ using MXERP.Application.EndProductCodeConfigs.Queries;
 using MXERP.Application.EndProductCodeConfigs.Services;
 using MXERP.Common.Consts;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

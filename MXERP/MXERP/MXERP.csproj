@@ -13,7 +13,6 @@
     <PackageReference Include="Snow.AspNetCore" />
     <PackageReference Include="Snow.AspNetCore.Authentication" />
     <PackageReference Include="Snow.AspNetCore.Serilog" />
-    <PackageReference Include="Snow.Authorization" />
     <PackageReference Include="Snow.Caching.StackExchangeRedis" />
     <PackageReference Include="Snow.Castle" />
     <PackageReference Include="Snow.DistributedLocking" />

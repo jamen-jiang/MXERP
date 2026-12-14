@@ -1,48 +1,44 @@
 using Mapster;
+using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.PurchaseOrders.Queries;
-using MXERP.Domain.Common.Enums;
-using CompanyEntity = MXERP.Domain.Companies.Company;
-using PositionEntity = MXERP.Domain.Positions.Position;
-using PurchaseOrderEntity = MXERP.Domain.PurchaseOrders.PurchaseOrder;
-using PurchaseOrderItemEntity = MXERP.Domain.PurchaseOrders.PurchaseOrderItem;
-using SupplierEntity = MXERP.Domain.Suppliers.Supplier;
-using SpuEntity = MXERP.Domain.Spus.Spu;
-using UnitEntity = MXERP.Domain.Units.Unit;
-using WarehouseEntity = MXERP.Domain.Warehouses.Warehouse;
+using MXERP.Application.Views;
+using AuditLogEntity = MXERP.Domain.AuditLogs.AuditLog;
 
 namespace MXERP.Application.PurchaseOrders;
 
 /// <summary>
-/// 采购单映射: 对应 Java 侧 PurchaseOrderQueryMapper.xml 的列映射
+/// 采购单 Summary 到响应 DTO 的映射。
 /// </summary>
-/// <remarks>
-/// 与 Java 的差异: 流水号(SerialNumber)里的序号是相关子查询, 无法在 LINQ 里翻译,
-/// 因此不在这里映射, 由 <c>PurchaseOrderQueryService</c> 在内存里补齐。
-/// </remarks>
 public sealed class PurchaseOrderRegister : IRegister
 {
-    /// <summary>
-    /// 注册映射
-    /// </summary>
-    /// <param name="config">映射配置</param>
+    /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PurchaseOrderJoinShape, PurchaseOrderDto>()
+        config.ForType<PurchaseOrderSummary, PurchaseOrderDto>()
             .Map(dest => dest.Id, src => src.PurchaseOrder.Id)
             .Map(dest => dest.ProductType, src => src.PurchaseOrder.ProductType)
             .Map(dest => dest.Number, src => src.PurchaseOrder.Number)
+            .Map(dest => dest.SerialNumber, src => src.SerialNumber)
             .Map(dest => dest.RelationType, src => src.PurchaseOrder.RelationType)
+            .Map(dest => dest.RelationNumber, src => src.RelationNumber)
             .Map(dest => dest.CompanyId, src => src.PurchaseOrder.CompanyId)
+            .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
+            .Map(dest => dest.CompanyName, src => src.Company == null ? string.Empty : src.Company.Name)
+            .Map(dest => dest.CompanyShortName, src => src.Company == null || src.Company.ShortName == null ? string.Empty : src.Company.ShortName)
+            .Map(dest => dest.CompanyTelephone, src => src.Company == null || src.Company.Telephone == null ? string.Empty : src.Company.Telephone)
+            .Map(dest => dest.CompanyFax, src => src.Company == null || src.Company.Fax == null ? string.Empty : src.Company.Fax)
+            .Map(dest => dest.CompanyAddress, src => src.Company == null || src.Company.Address == null ? string.Empty : src.Company.Address)
             .Map(dest => dest.PositionId, src => src.PurchaseOrder.PositionId)
             .Map(dest => dest.PositionCategory, src => src.Position == null ? null : src.Position.Category)
-            .Map(dest => dest.PositionCode, src => src.Position == null
-                ? null
-                : src.PurchaseOrder.ProductType == nameof(ProductTypeEnum.EndProduct)
-                    ? src.Position.EndProductCode
-                    : src.PurchaseOrder.ProductType == nameof(ProductTypeEnum.SemiProduct)
-                        ? src.Position.SemiProductCode
-                        : null)
+            .Map(dest => dest.PositionCode, src => src.PositionCode)
             .Map(dest => dest.SupplierId, src => src.PurchaseOrder.SupplierId)
+            .Map(dest => dest.SupplierCode, src => src.Supplier == null ? string.Empty : src.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.Supplier == null ? string.Empty : src.Supplier.Name)
+            .Map(dest => dest.SupplierTelephone, src => src.Supplier == null ? null : src.Supplier.Telephone)
+            .Map(dest => dest.SupplierFax, src => src.Supplier == null ? null : src.Supplier.Fax)
+            .Map(dest => dest.SupplierContactPerson, src => src.Supplier == null ? null : src.Supplier.ContactPerson)
+            .Map(dest => dest.SupplierAddress, src => src.Supplier == null ? null : src.Supplier.Address)
+            .Map(dest => dest.SkuItems, src => src.SkuItems)
             .Map(dest => dest.Qty, src => src.PurchaseOrder.Qty)
             .Map(dest => dest.EnterStockQty, src => src.PurchaseOrder.EnterStockQty)
             .Map(dest => dest.OweQty, src => src.PurchaseOrder.Qty - src.PurchaseOrder.EnterStockQty)
@@ -57,18 +53,8 @@ public sealed class PurchaseOrderRegister : IRegister
             .Map(dest => dest.Status, src => src.PurchaseOrder.Status)
             .Map(dest => dest.Purpose, src => src.PurchaseOrder.Purpose)
             .Map(dest => dest.Remark, src => src.PurchaseOrder.Remark)
-            .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.Company == null ? string.Empty : src.Company.Name)
-            .Map(dest => dest.CompanyShortName, src => src.Company == null || src.Company.ShortName == null ? string.Empty : src.Company.ShortName)
-            .Map(dest => dest.CompanyTelephone, src => src.Company == null || src.Company.Telephone == null ? string.Empty : src.Company.Telephone)
-            .Map(dest => dest.CompanyFax, src => src.Company == null || src.Company.Fax == null ? string.Empty : src.Company.Fax)
-            .Map(dest => dest.CompanyAddress, src => src.Company == null || src.Company.Address == null ? string.Empty : src.Company.Address)
-            .Map(dest => dest.SupplierCode, src => src.Supplier == null ? string.Empty : src.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.Supplier == null ? string.Empty : src.Supplier.Name)
-            .Map(dest => dest.SupplierTelephone, src => src.Supplier == null ? null : src.Supplier.Telephone)
-            .Map(dest => dest.SupplierFax, src => src.Supplier == null ? null : src.Supplier.Fax)
-            .Map(dest => dest.SupplierContactPerson, src => src.Supplier == null ? null : src.Supplier.ContactPerson)
-            .Map(dest => dest.SupplierAddress, src => src.Supplier == null ? null : src.Supplier.Address)
+            .Map(dest => dest.SkuInfos, src => src.PurchaseOrderItemViews)
+            .Map(dest => dest.AuditLogs, src => src.AuditLogs)
             .Map(dest => dest.CreatorId, src => src.PurchaseOrder.CreatorId)
             .Map(dest => dest.Creator, src => src.PurchaseOrder.Creator)
             .Map(dest => dest.CreationTime, src => src.PurchaseOrder.CreationTime)
@@ -76,30 +62,40 @@ public sealed class PurchaseOrderRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.PurchaseOrder.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.PurchaseOrder.LastModificationTime);
 
-        config.ForType<PurchaseOrderItemJoinShape, PurchaseOrderItemDto>()
-            .Map(dest => dest.Id, src => src.Item.Id)
-            .Map(dest => dest.PurchaseOrderId, src => src.Item.PurchaseOrderId == null ? 0L : src.Item.PurchaseOrderId.Value)
-            .Map(dest => dest.SpuId, src => src.Item.SpuId)
-            .Map(dest => dest.SkuId, src => src.Item.SkuId)
-            .Map(dest => dest.WarehouseId, src => src.Item.WarehouseId)
-            .Map(dest => dest.Qty, src => src.Item.Qty)
-            .Map(dest => dest.EnterStockQty, src => src.Item.EnterStockQty)
-            .Map(dest => dest.OweQty, src => src.Item.Qty - src.Item.EnterStockQty)
-            .Map(dest => dest.Price, src => src.Item.Price == null ? 0m : src.Item.Price.Value)
-            .Map(dest => dest.TaxRate, src => src.Item.TaxRate)
-            .Map(dest => dest.Discount, src => src.Item.Discount)
-            .Map(dest => dest.Money, src => src.Item.Money)
-            .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.Spu == null ? null : src.Spu.Description)
-            .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes)
-            .Map(dest => dest.SupplierId, src => src.Supplier == null ? (long?)null : src.Supplier.Id)
-            .Map(dest => dest.SupplierCode, src => src.Supplier == null ? null : src.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.Supplier == null ? null : src.Supplier.Name)
+        config.ForType<PurchaseOrderItemSummary, PurchaseOrderItemDto>()
+            .Map(dest => dest.Id, src => src.PurchaseOrderItem.Id)
+            .Map(dest => dest.PurchaseOrderId, src => src.PurchaseOrderItem.PurchaseOrderId ?? 0L)
+            .Map(dest => dest.SpuId, src => src.PurchaseOrderItem.SpuId)
+            .Map(dest => dest.SkuId, src => src.PurchaseOrderItem.SkuId)
+            .Map(dest => dest.WarehouseId, src => src.PurchaseOrderItem.WarehouseId)
+            .Map(dest => dest.Qty, src => src.PurchaseOrderItem.Qty)
+            .Map(dest => dest.EnterStockQty, src => src.PurchaseOrderItem.EnterStockQty)
+            .Map(dest => dest.OweQty, src => src.PurchaseOrderItem.Qty - src.PurchaseOrderItem.EnterStockQty)
+            .Map(dest => dest.Price, src => src.PurchaseOrderItem.Price ?? 0m)
+            .Map(dest => dest.TaxRate, src => src.PurchaseOrderItem.TaxRate)
+            .Map(dest => dest.Discount, src => src.PurchaseOrderItem.Discount)
+            .Map(dest => dest.Money, src => src.PurchaseOrderItem.Money)
+            .Map(dest => dest.SpuCode, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Description)
+            .Map(dest => dest.SpuAttributes, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Attributes)
+            .Map(dest => dest.SupplierId, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? (long?)null : src.SkuSummary.Supplier.Id)
+            .Map(dest => dest.SupplierCode, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Name)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
-            .Map(dest => dest.Unit, src => src.Unit == null ? null : src.Unit.Code)
-            .Map(dest => dest.SpecAttributes, src => src.Item.SpecAttributes)
-            .Map(dest => dest.OtherAttributes, src => src.Item.OtherAttributes);
+            .Map(dest => dest.Unit, src => src.SkuSummary == null || src.SkuSummary.Unit == null ? null : src.SkuSummary.Unit.Code)
+            .Map(dest => dest.SpecAttributes, src => src.PurchaseOrderItem.SpecAttributes)
+            .Map(dest => dest.OtherAttributes, src => src.PurchaseOrderItem.OtherAttributes);
+
+        config.ForType<AuditLogEntity, AuditLogDto>()
+            .Map(dest => dest.Id, src => src.Id)
+            .Map(dest => dest.EntityType, src => src.EntityType)
+            .Map(dest => dest.EntityId, src => src.EntityId)
+            .Map(dest => dest.Action, src => src.Action)
+            .Map(dest => dest.Remark, src => src.Remark)
+            .Map(dest => dest.CreatorId, src => src.CreatorId)
+            .Map(dest => dest.Creator, src => src.Creator)
+            .Map(dest => dest.CreationTime, src => src.CreationTime);
     }
 }

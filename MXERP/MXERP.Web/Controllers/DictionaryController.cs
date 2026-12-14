@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Dictionaries.Commands;
 using MXERP.Application.Dictionaries.Queries;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

@@ -7,6 +7,7 @@ namespace MXERP.Application.Views
         public Company Company { get; set; } = default!;
         public Work Work { get; set; } = default!;
         public IEnumerable<PurchaseRequisitionOrderItemSummary> PurchaseRequisitionOrderItemViews { get; set; } = [];
+        public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>
         /// 当前序列
@@ -20,12 +21,21 @@ namespace MXERP.Application.Views
         {
             get
             {
-                return CurrentSeq == 0
-                    ? ""
-                    : Department.Code
-                        + "-"
-                        + PurchaseRequisitionOrder.CreationTime.ToString("yyMM")
-                        + CurrentSeq.ToString().PadLeft(3, '0');
+                if (CurrentSeq == 0)
+                {
+                    return string.Empty;
+                }
+
+                string sequencePart = CurrentSeq.ToString().PadLeft(3, '0');
+                if (sequencePart.Length > 3)
+                {
+                    sequencePart = sequencePart[^3..];
+                }
+
+                return (Department?.NumberCode ?? string.Empty)
+                    + "-"
+                    + PurchaseRequisitionOrder.CreationTime.ToString("yyMM")
+                    + sequencePart;
             }
         }
 

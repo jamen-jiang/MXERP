@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Privileges.Commands;
 using MXERP.Application.Privileges.Queries;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 

@@ -3,12 +3,12 @@ namespace MXERP.Application.Views
     public class BulkOrderItemSummary
     {
         public BulkOrderItem BulkOrderItem { get; set; } = default!;
-        public SalesSpu SalesSpu { get; set; } = default!;
-        public CustomerSpu CustomerSpu { get; set; } = default!;
-        public Brand Brand { get; set; } = default!;
-        public Spu Spu { get; set; } = default!;
-        public Supplier Supplier { get; set; } = default!;
-        public Warehouse Warehouse { get; set; } = default!;
+        public SalesSpu? SalesSpu { get; set; }
+        public CustomerSpu? CustomerSpu { get; set; }
+        public Brand? Brand { get; set; }
+        public Spu? Spu { get; set; }
+        public Supplier? Supplier { get; set; }
+        public Warehouse? Warehouse { get; set; }
         public IEnumerable<BulkOrderItemSkuSummary> BulkOrderItemSkuViews { get; set; } = [];
         public IEnumerable<long>? AttachmentIds { get; set; }
 

@@ -17,7 +17,6 @@ using MXERP.Application.Workflows;
 using MXERP.Infrastructure;
 using MXERP.Infrastructure.Core;
 using MXERP.Infrastructure.Core.Jobs;
-using MXERP.Infrastructure.Security;
 using MXERP.Web;
 using Serilog;
 using Serilog.Sinks.MSSqlServer;
@@ -25,8 +24,6 @@ using Snow.AspNetCore;
 using Snow.AspNetCore.Authentication;
 using Snow.AspNetCore.Middleware;
 using Snow.AspNetCore.Serilog;
-using Snow.Authorization;
-using Snow.Authorization.Permissions;
 using Snow.Caching.StackExchangeRedis;
 using Snow.Castle;
 using Snow.DistributedLocking;
@@ -63,7 +60,6 @@ namespace MXERP;
     typeof(SnowAspNetCoreModule),
     typeof(SnowAspNetCoreSerilogModule),
     typeof(SnowAuthenticationModule),
-    typeof(SnowAuthorizationModule),
     typeof(SnowHangfireModule),
     typeof(SnowCachingStackExchangeRedisModule),
     typeof(SnowDistributedLockingModule),
@@ -86,13 +82,10 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
-        // 使用短声明名, 避免默认 XML URI 把身份声明膨胀到数百字符; 旧令牌需在部署后重新登录。
+        // Snow 从服务端会话恢复身份时使用这些声明名。
         SnowClaimTypes.UserId = "sub";
         SnowClaimTypes.UserName = "userName";
         SnowClaimTypes.Name = "name";
-
-        // 权限不写入 JWT; 在 SnowAspNetCoreModule 的 TryAddSingleton 之前登记服务端 Scoped 检查器。
-        context.Services.AddScoped<IPermissionChecker, UserPermissionChecker>();
 
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
         // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。

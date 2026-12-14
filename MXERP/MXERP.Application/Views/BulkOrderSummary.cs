@@ -3,8 +3,8 @@ namespace MXERP.Application.Views
     public class BulkOrderSummary
     {
         public BulkOrder BulkOrder { get; set; } = default!;
-        public Store Store { get; set; } = default!;
-        public Company Company { get; set; } = default!;
+        public Store? Store { get; set; }
+        public Company? Company { get; set; }
         public IEnumerable<BulkOrderItemSummary> BulkOrderItemViews { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 

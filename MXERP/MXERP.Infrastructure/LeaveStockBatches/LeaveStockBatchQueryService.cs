@@ -1,80 +1,59 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.AuditLogs.Queries;
-using MXERP.Application.Common.Dtos;
 using MXERP.Application.LeaveStockBatches.Queries;
-using MXERP.Domain.Brands;
+using MXERP.Application.Views;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Departments;
-using MXERP.Domain.Employees;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.SalesSpus;
-using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
 using MXERP.Domain.Stores;
-using MXERP.Domain.Suppliers;
-using MXERP.Domain.Warehouses;
-using MXERP.Domain.WorkSteps;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Exceptions;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.LeaveStockBatches;
 
 /// <summary>
-/// 出库批次查询服务实现: 对齐 Java 侧 LeaveStockBatchQueryServiceImpl + 三个 QueryMapper 的语义
+/// 出库批次查询服务。
 /// </summary>
 [ScopedService]
-public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
+public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context) : ILeaveStockBatchQueryService
 {
-    private readonly MXERPReadOnlyDbContext _context;
-    private readonly IAuditLogQueryService _auditLogQueryService;
+    private readonly MXERPReadOnlyDbContext _context = context;
 
     /// <summary>
-    /// 构造器
+    /// 分页和关联列表投影：保留工序与跟踪，不加载明细集合和审计日志。
     /// </summary>
-    /// <param name="auditLogQueryService">操作日志查询服务</param>
-    /// <param name="context">只读数据库上下文</param>
-    public LeaveStockBatchQueryService(
-        MXERPReadOnlyDbContext context,
-        IAuditLogQueryService auditLogQueryService)
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
     {
-        _context = context;
-        _auditLogQueryService = auditLogQueryService;
-    }
+        fork.ForType<LeaveStockBatchSummary, LeaveStockBatchDto>()
+            .Ignore(dest => dest.SkuInfos)
+            .Ignore(dest => dest.AuditLogs);
+    });
 
     /// <inheritdoc />
     public async Task<LeaveStockBatchDto> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        LeaveStockBatchJoinShape? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Id == id, cancellationToken);
-        if (row is null)
-        {
-            throw new UserFriendlyException("出库批次不存在!");
-        }
-
-        LeaveStockBatchDto dto = ToDto(row);
-        await FillDetailsAsync([dto], cancellationToken);
-        return dto;
+        LeaveStockBatchDto? dto = await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .ProjectToType<LeaveStockBatchDto>()
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        return dto ?? throw new UserFriendlyException("出库批次不存在!");
     }
 
     /// <inheritdoc />
     public async Task<LeaveStockBatchDto> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        LeaveStockBatchJoinShape? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Number == number, cancellationToken);
-        if (row is null)
-        {
-            throw new UserFriendlyException("出库批次不存在!");
-        }
-
-        LeaveStockBatchDto dto = ToDto(row);
-        await FillDetailsAsync([dto], cancellationToken);
-        return dto;
+        LeaveStockBatchDto? dto = await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .ProjectToType<LeaveStockBatchDto>()
+            .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
+        return dto ?? throw new UserFriendlyException("出库批次不存在!");
     }
 
     /// <inheritdoc />
@@ -86,92 +65,116 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
             return [];
         }
 
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        List<LeaveStockBatchJoinShape> rows = await rowQueryable
-            .Where(x => idList.Contains(x.Batch.Id))
-            .OrderBy(x => x.Batch.RelationItemId)
-            .ThenByDescending(x => x.Batch.CreationTime)
+        return await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .Where(x => idList.Contains(x.LeaveStockBatch.Id))
+            .OrderBy(x => x.LeaveStockBatch.RelationItemId)
+            .ThenByDescending(x => x.LeaveStockBatch.CreationTime)
+            .ProjectToType<LeaveStockBatchDto>()
             .ToListAsync(cancellationToken);
-        List<LeaveStockBatchDto> list = rows.Select(ToDto).ToList();
-        await FillDetailsAsync(list, cancellationToken);
-        return list;
     }
 
     /// <inheritdoc />
     public async Task<List<LeaveStockBatchDto>> GetByNumberOrCustomerPONumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        LeaveStockBatchJoinShape? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Number == number, cancellationToken);
-        if (row is not null)
+        LeaveStockBatchDto? dto = await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .ProjectToType<LeaveStockBatchDto>()
+            .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
+        if (dto is not null)
         {
-            LeaveStockBatchDto model = ToDto(row);
-            await FillDetailsAsync([model], cancellationToken);
-            return [model];
+            return [dto];
         }
 
-        List<LeaveStockBatchJoinShape> rows = await rowQueryable
-            .Where(x => x.Batch.RelationCustomerPONumber == number && x.Batch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
-            .OrderByDescending(x => x.Batch.CreationTime)
+        return await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .Where(x => x.LeaveStockBatch.RelationCustomerPONumber == number)
+            .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
+            .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
+            .ProjectToType<LeaveStockBatchDto>()
             .ToListAsync(cancellationToken);
-        List<LeaveStockBatchDto> list = rows.Select(ToDto).ToList();
-        await FillDetailsAsync(list, cancellationToken);
-        return list;
     }
 
     /// <inheritdoc />
     public async Task<List<LeaveStockBatchItemDto>> GetItemListAsync(long leaveStockBatchId, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockBatchItemJoinShape> itemQueryable = await BuildItemQueryableAsync([leaveStockBatchId], cancellationToken);
-        return await itemQueryable.ProjectToType<LeaveStockBatchItemDto>().ToListAsync(cancellationToken);
+        return await _context.LeaveStockBatchItemSummary
+            .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == leaveStockBatchId)
+            .OrderBy(x => x.LeaveStockBatchItem.Id)
+            .ProjectToType<LeaveStockBatchItemDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<List<LeaveStockBatchDto>> GetListByRelationAsync(string relationType, long relationId, long? relationItemId, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        IQueryable<LeaveStockBatchJoinShape> filtered = rowQueryable.Where(x => x.Batch.RelationType == relationType && x.Batch.RelationId == relationId);
-        filtered = relationItemId == null
-            ? filtered.Where(x => x.Batch.RelationItemId == null)
-            : filtered.Where(x => x.Batch.RelationItemId == relationItemId);
-        List<LeaveStockBatchJoinShape> rows = await filtered
-            .Where(x => x.Batch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
-            .OrderByDescending(x => x.Batch.CreationTime)
+        return await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .Where(x => x.LeaveStockBatch.RelationType == relationType)
+            .Where(x => x.LeaveStockBatch.RelationId == relationId)
+            .Where(x => x.LeaveStockBatch.RelationItemId == relationItemId)
+            .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
+            .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
+            .ProjectToType<LeaveStockBatchDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
-        List<LeaveStockBatchDto> list = rows.Select(ToDto).ToList();
-        await FillWorkStepsAndTrackingsAsync(list, cancellationToken);
-        return list;
     }
 
     /// <inheritdoc />
     public async Task<List<LeaveStockBatchDto>> GetListByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        LeaveStockBatchJoinShape? row = await rowQueryable.FirstOrDefaultAsync(x => x.Batch.Number == number && x.Batch.Status != nameof(LeaveStockBatchStatusEnum.Canceled), cancellationToken);
-        List<LeaveStockBatchDto> list;
-        if (row is not null)
+        LeaveStockBatchDto? dto = await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .ProjectToType<LeaveStockBatchDto>()
+            .FirstOrDefaultAsync(x => x.Number == number && x.Status != nameof(LeaveStockBatchStatusEnum.Canceled), cancellationToken);
+        if (dto is not null)
         {
-            list = [ToDto(row)];
-        }
-        else
-        {
-            List<LeaveStockBatchJoinShape> rows = await rowQueryable
-                .Where(x => x.Batch.RelationNumber == number
-                    && x.Batch.RelationType == nameof(BusinessOrderTypeEnum.RetailOrder)
-                    && x.Batch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
-                .OrderByDescending(x => x.Batch.CreationTime)
-                .ToListAsync(cancellationToken);
-            list = rows.Select(ToDto).ToList();
+            return [dto];
         }
 
-        if (list.Count == 0)
-        {
-            throw new UserFriendlyException("出库批次不存在!");
-        }
-
-        await FillDetailsAsync(list, cancellationToken);
-        return list;
+        List<LeaveStockBatchDto> list = await _context.LeaveStockBatchSummary
+            .AsSplitQuery()
+            .Where(x => x.LeaveStockBatch.RelationNumber == number)
+            .Where(x => x.LeaveStockBatch.RelationType == nameof(BusinessOrderTypeEnum.RetailOrder))
+            .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
+            .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
+            .ProjectToType<LeaveStockBatchDto>()
+            .ToListAsync(cancellationToken);
+        return list.Count > 0 ? list : throw new UserFriendlyException("出库批次不存在!");
     }
 
+    /// <inheritdoc />
+    public async Task<PagedResultDto<LeaveStockBatchDto>> GetPageAsync(GetPageLeaveStockBatchsQuery query, CancellationToken cancellationToken = default)
+    {
+        IQueryable<LeaveStockBatchSummary> filtered = _context.LeaveStockBatchSummary.AsSplitQuery();
+        filtered = filtered.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.ProductType == query.ProductType);
+        filtered = filtered.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.Number.Contains(query.Number!));
+        filtered = filtered.WhereIf(!query.PurchaseBatchNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.PurchaseBatchNumber!.Contains(query.PurchaseBatchNumber!));
+        filtered = filtered.WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.RelationType == query.RelationType);
+        filtered = filtered.WhereIf(query.RelationItemId is not null, x => x.LeaveStockBatch.RelationItemId == query.RelationItemId);
+        filtered = filtered.WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!));
+        filtered = filtered.WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.RelationCustomerOrderNumber!.Contains(query.RelationCustomerOrderNumber!));
+        filtered = filtered.WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.RelationCustomerPONumber!.Contains(query.RelationCustomerPONumber!));
+        filtered = filtered.WhereIf(!query.RelationOrderRef.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.RelationOrderRef!.Contains(query.RelationOrderRef!));
+        filtered = filtered.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.Creator.Contains(query.Creator!));
+        filtered = filtered.WhereIf(query.CreationTimeStart is not null, x => x.LeaveStockBatch.CreationTime >= query.CreationTimeStart);
+        filtered = filtered.WhereIf(query.CreationTimeEnd is not null, x => x.LeaveStockBatch.CreationTime <= query.CreationTimeEnd);
+        filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.LeaveStockBatch.FinishedTime >= query.FinishedTimeStart);
+        filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.LeaveStockBatch.FinishedTime <= query.FinishedTimeEnd);
+        filtered = filtered.WhereIf(query.IsPrinted is not null, x => x.LeaveStockBatch.IsPrinted == query.IsPrinted);
+        filtered = filtered.WhereIf(query.StoreId is not null, x => x.LeaveStockBatch.StoreId == query.StoreId);
+        filtered = filtered.WhereIf(query.CompanyId is not null, x => x.LeaveStockBatch.CompanyId == query.CompanyId);
+        filtered = filtered.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.Status == query.Status);
+        filtered = filtered.WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled));
+
+        int totalCount = await filtered.CountAsync(cancellationToken);
+        List<LeaveStockBatchDto> list = await filtered
+            .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
+            .ThenByDescending(x => x.LeaveStockBatch.Number)
+            .PageBy(query)
+            .ProjectToType<LeaveStockBatchDto>(_pageMapsterConfig)
+            .ToListAsync(cancellationToken);
+        return new PagedResultDto<LeaveStockBatchDto>(totalCount, list);
+    }
     /// <inheritdoc />
     public async Task<List<LeaveStockBatchBillDto>> GetBillsByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
@@ -229,88 +232,6 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
         return new PagedResultDto<LeaveStockBatchBillDto>(totalCount, rows.Select(ToBillDto).ToList());
     }
 
-    /// <inheritdoc />
-    public async Task<PagedResultDto<LeaveStockBatchDto>> GetPageAsync(GetPageLeaveStockBatchsQuery query, CancellationToken cancellationToken = default)
-    {
-        IQueryable<LeaveStockBatchJoinShape> rowQueryable = await BuildRowQueryableAsync(cancellationToken);
-        IQueryable<LeaveStockBatchJoinShape> filtered = rowQueryable;
-        filtered = filtered.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Batch.ProductType == query.ProductType);
-        filtered = filtered.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Batch.Number.Contains(query.Number!));
-        filtered = filtered.WhereIf(!query.PurchaseBatchNumber.IsNullOrWhiteSpace(), x => x.Batch.PurchaseBatchNumber!.Contains(query.PurchaseBatchNumber!));
-        filtered = filtered.WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.Batch.RelationType == query.RelationType);
-        filtered = filtered.WhereIf(query.RelationItemId is not null, x => x.Batch.RelationItemId == query.RelationItemId);
-        filtered = filtered.WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.Batch.RelationNumber.Contains(query.RelationNumber!));
-        filtered = filtered.WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.Batch.RelationCustomerOrderNumber!.Contains(query.RelationCustomerOrderNumber!));
-        filtered = filtered.WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.Batch.RelationCustomerPONumber!.Contains(query.RelationCustomerPONumber!));
-        filtered = filtered.WhereIf(!query.RelationOrderRef.IsNullOrWhiteSpace(), x => x.Batch.RelationOrderRef!.Contains(query.RelationOrderRef!));
-        filtered = filtered.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Batch.Creator.Contains(query.Creator!));
-        filtered = filtered.WhereIf(query.CreationTimeStart is not null, x => x.Batch.CreationTime >= query.CreationTimeStart);
-        filtered = filtered.WhereIf(query.CreationTimeEnd is not null, x => x.Batch.CreationTime <= query.CreationTimeEnd);
-        filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.Batch.FinishedTime >= query.FinishedTimeStart);
-        filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.Batch.FinishedTime <= query.FinishedTimeEnd);
-        filtered = filtered.WhereIf(query.IsPrinted is not null, x => x.Batch.IsPrinted == query.IsPrinted);
-        filtered = filtered.WhereIf(query.StoreId is not null, x => x.Batch.StoreId == query.StoreId);
-        filtered = filtered.WhereIf(query.CompanyId is not null, x => x.Batch.CompanyId == query.CompanyId);
-        filtered = filtered.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Batch.Status == query.Status);
-        filtered = filtered.WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Batch.Status != nameof(LeaveStockBatchStatusEnum.Canceled));
-
-        int totalCount = await filtered.CountAsync(cancellationToken);
-        List<LeaveStockBatchJoinShape> rows = await filtered
-            .OrderByDescending(x => x.Batch.CreationTime)
-            .ThenByDescending(x => x.Batch.Number)
-            .PageBy(query)
-            .ToListAsync(cancellationToken);
-        List<LeaveStockBatchDto> list = rows.Select(ToDto).ToList();
-        await FillWorkStepsAndTrackingsAsync(list, cancellationToken);
-        return new PagedResultDto<LeaveStockBatchDto>(totalCount, list);
-    }
-
-    /// <summary>
-    /// 出库批次主体查询(联表投影: 主表 + 首条明细 + 部门/门店/公司/销售产品/客人产品/产品/仓库)
-    /// </summary>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>查询</returns>
-    private async Task<IQueryable<LeaveStockBatchJoinShape>> BuildRowQueryableAsync(CancellationToken cancellationToken)
-    {
-        IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch.IgnoreAutoIncludes();
-        IQueryable<Department> departmentQueryable = _context.Department;
-        IQueryable<Store> storeQueryable = _context.Store;
-        IQueryable<Company> companyQueryable = _context.Company;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
-
-        return from batch in batchQueryable
-               from firstItem in batch.LeaveStockBatchItems.OrderBy(x => x.Id).Take(1).DefaultIfEmpty()
-               join department in departmentQueryable on batch.DepartmentId equals department.Id into departmentGroup
-               from department in departmentGroup.DefaultIfEmpty()
-               join store in storeQueryable on batch.StoreId equals store.Id into storeGroup
-               from store in storeGroup.DefaultIfEmpty()
-               join company in companyQueryable on batch.CompanyId equals company.Id into companyGroup
-               from company in companyGroup.DefaultIfEmpty()
-               join salesSpu in salesSpuQueryable on (firstItem == null ? 0L : (firstItem.SalesSpuId ?? 0L)) equals salesSpu.Id into salesSpuGroup
-               from salesSpu in salesSpuGroup.DefaultIfEmpty()
-               join customerSpu in customerSpuQueryable on (firstItem == null ? 0L : (firstItem.CustomerSpuId ?? 0L)) equals customerSpu.Id into customerSpuGroup
-               from customerSpu in customerSpuGroup.DefaultIfEmpty()
-               join spu in spuQueryable on (firstItem == null ? 0L : firstItem.SpuId) equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join warehouse in warehouseQueryable on (firstItem == null ? 0L : firstItem.WarehouseId) equals warehouse.Id into warehouseGroup
-               from warehouse in warehouseGroup.DefaultIfEmpty()
-               select new LeaveStockBatchJoinShape
-               {
-                   Batch = batch,
-                   FirstItem = firstItem,
-                   Department = department,
-                   Store = store,
-                   Company = company,
-                   SalesSpu = salesSpu,
-                   CustomerSpu = customerSpu,
-                   Spu = spu,
-                   Warehouse = warehouse,
-               };
-    }
-
     /// <summary>
     /// 可开单查询(明细按 出库批次/销售产品/客人产品/产品 分组求和 未开单数量)
     /// </summary>
@@ -364,173 +285,6 @@ public sealed class LeaveStockBatchQueryService : ILeaveStockBatchQueryService
                    CustomerSpu = customerSpu,
                    Spu = spu,
                };
-    }
-
-    /// <summary>
-    /// 明细查询(左连销售产品/客人产品/品牌/产品/供应商/仓库/Sku)
-    /// </summary>
-    /// <param name="leaveStockBatchIds">出库批次Id集合</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>查询</returns>
-    private async Task<IQueryable<LeaveStockBatchItemJoinShape>> BuildItemQueryableAsync(IReadOnlyCollection<long> leaveStockBatchIds, CancellationToken cancellationToken)
-    {
-        IQueryable<LeaveStockBatchItem> itemQueryable = _context.LeaveStockBatchItem;
-        IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
-        IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
-        IQueryable<Brand> brandQueryable = _context.Brand;
-        IQueryable<Spu> spuQueryable = _context.Spu;
-        IQueryable<Supplier> supplierQueryable = _context.Supplier;
-        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
-        IQueryable<Sku> skuQueryable = _context.Sku;
-
-        return from item in itemQueryable
-               where item.LeaveStockBatchId != null && leaveStockBatchIds.Contains(item.LeaveStockBatchId.Value)
-               join salesSpu in salesSpuQueryable on (item.SalesSpuId ?? 0L) equals salesSpu.Id into salesSpuGroup
-               from salesSpu in salesSpuGroup.DefaultIfEmpty()
-               join customerSpu in customerSpuQueryable on (item.CustomerSpuId ?? 0L) equals customerSpu.Id into customerSpuGroup
-               from customerSpu in customerSpuGroup.DefaultIfEmpty()
-               join brand in brandQueryable on (customerSpu == null ? 0L : customerSpu.BrandId) equals brand.Id into brandGroup
-               from brand in brandGroup.DefaultIfEmpty()
-               join spu in spuQueryable on item.SpuId equals spu.Id into spuGroup
-               from spu in spuGroup.DefaultIfEmpty()
-               join supplier in supplierQueryable on (spu == null ? 0L : spu.SupplierId) equals supplier.Id into supplierGroup
-               from supplier in supplierGroup.DefaultIfEmpty()
-               join warehouse in warehouseQueryable on item.WarehouseId equals warehouse.Id into warehouseGroup
-               from warehouse in warehouseGroup.DefaultIfEmpty()
-               join sku in skuQueryable on item.SkuId equals sku.Id into skuGroup
-               from sku in skuGroup.DefaultIfEmpty()
-               orderby item.Id
-               select new LeaveStockBatchItemJoinShape
-               {
-                   Item = item,
-                   SalesSpu = salesSpu,
-                   CustomerSpu = customerSpu,
-                   Brand = brand,
-                   Spu = spu,
-                   Supplier = supplier,
-                   Warehouse = warehouse,
-                   Sku = sku,
-               };
-    }
-
-    /// <summary>
-    /// 回填明细/工序/跟踪/操作日志
-    /// </summary>
-    /// <param name="list">出库批次列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>任务</returns>
-    private async Task FillDetailsAsync(List<LeaveStockBatchDto> list, CancellationToken cancellationToken)
-    {
-        if (list.Count == 0)
-        {
-            return;
-        }
-
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-        IQueryable<LeaveStockBatchItemJoinShape> itemQueryable = await BuildItemQueryableAsync(ids, cancellationToken);
-        List<LeaveStockBatchItemDto> itemList = await itemQueryable.ProjectToType<LeaveStockBatchItemDto>().ToListAsync(cancellationToken);
-        ILookup<long, LeaveStockBatchItemDto> itemLookup = itemList.ToLookup(x => x.LeaveStockBatchId);
-
-        await FillWorkStepsAndTrackingsAsync(list, cancellationToken);
-
-        foreach (LeaveStockBatchDto dto in list)
-        {
-            dto.SkuInfos = itemLookup[dto.Id].ToList();
-            dto.AuditLogs = await _auditLogQueryService.GetListByAggregateAsync(nameof(LeaveStockBatch), dto.Id, cancellationToken);
-        }
-    }
-
-    /// <summary>
-    /// 回填工序与跟踪
-    /// </summary>
-    /// <param name="list">出库批次列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>任务</returns>
-    private async Task FillWorkStepsAndTrackingsAsync(List<LeaveStockBatchDto> list, CancellationToken cancellationToken)
-    {
-        if (list.Count == 0)
-        {
-            return;
-        }
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-        List<LeaveStockBatchWorkStepDto> workSteps = await _context.LeaveStockBatchWorkStepSummary
-            .Where(x => x.LeaveStockBatchWorkStep.LeaveStockBatchId.HasValue && ids.Contains(x.LeaveStockBatchWorkStep.LeaveStockBatchId.GetValueOrDefault()))
-            .OrderBy(x => x.WorkStep == null ? 0 : x.WorkStep.Sequence)
-            .ProjectToType<LeaveStockBatchWorkStepDto>()
-            .ToListAsync(cancellationToken);
-        ILookup<long, LeaveStockBatchWorkStepDto> workStepLookup = workSteps.ToLookup(x => x.LeaveStockBatchId);
-
-        List<LeaveStockBatchTrackingDto> trackings = await _context.LeaveStockBatchTrackingSummary
-            .Where(x => x.LeaveStockBatchTracking.LeaveStockBatchId.HasValue && ids.Contains(x.LeaveStockBatchTracking.LeaveStockBatchId.GetValueOrDefault()))
-            .OrderBy(x => x.LeaveStockBatchTracking.CreationTime)
-            .ProjectToType<LeaveStockBatchTrackingDto>()
-            .ToListAsync(cancellationToken);
-        ILookup<long, LeaveStockBatchTrackingDto> trackingLookup = trackings.ToLookup(x => x.LeaveStockBatchId);
-
-        foreach (LeaveStockBatchDto dto in list)
-        {
-            dto.LeaveStockBatchWorkSteps = workStepLookup[dto.Id].ToList();
-            dto.LeaveStockBatchTrackings = trackingLookup[dto.Id].ToList();
-        }
-    }
-
-    /// <summary>
-    /// 行 -> 出库批次
-    /// </summary>
-    /// <param name="row">联表行</param>
-    /// <returns>出库批次</returns>
-    private static LeaveStockBatchDto ToDto(LeaveStockBatchJoinShape row)
-    {
-        LeaveStockBatch batch = row.Batch;
-        return new LeaveStockBatchDto
-        {
-            Id = batch.Id,
-            ProductType = batch.ProductType,
-            LeaveStockPlanId = batch.LeaveStockPlanId,
-            Number = batch.Number,
-            PurchaseBatchId = batch.PurchaseBatchId,
-            PurchaseBatchNumber = batch.PurchaseBatchNumber,
-            RelationType = batch.RelationType,
-            RelationId = batch.RelationId,
-            RelationItemId = batch.RelationItemId,
-            RelationNumber = batch.RelationNumber,
-            RelationCustomerOrderNumber = batch.RelationCustomerOrderNumber,
-            RelationCustomerPONumber = batch.RelationCustomerPONumber,
-            RelationOrderRef = batch.RelationOrderRef,
-            DepartmentId = batch.DepartmentId,
-            DepartmentCode = row.Department?.Code,
-            DepartmentName = row.Department?.Name,
-            StoreId = batch.StoreId,
-            StoreCode = row.Store?.Code,
-            StoreName = row.Store?.Name,
-            CompanyId = batch.CompanyId,
-            CompanyCode = row.Company?.Code,
-            CompanyName = row.Company?.Name,
-            SalesSpuId = row.SalesSpu?.Id,
-            SalesSpuCode = row.SalesSpu?.Code,
-            SalesSpuName = row.SalesSpu?.Name,
-            SalesSpuDescription = row.SalesSpu?.Description,
-            SalesSpuPacketInfo = row.SalesSpu?.BulkOrderPacketInfo,
-            CustomerSpuId = row.CustomerSpu?.Id,
-            CustomerSpuCode = row.CustomerSpu?.Code,
-            CustomerSpuBagNumber = row.CustomerSpu?.BagNumber,
-            SpuCode = row.Spu?.Code,
-            WarehouseCode = row.Warehouse?.Code,
-            Qty = batch.Qty,
-            LeaveStockQty = batch.LeaveStockQty,
-            BillingQty = batch.BillingQty,
-            Status = batch.Status,
-            IsPrinted = batch.IsPrinted,
-            Remark = batch.Remark,
-            Finisher = batch.Finisher,
-            FinishedTime = batch.FinishedTime,
-            CreationTime = batch.CreationTime,
-            Creator = batch.Creator,
-            LastModificationTime = batch.LastModificationTime,
-            LastModifier = batch.LastModifier,
-        };
     }
 
     /// <summary>

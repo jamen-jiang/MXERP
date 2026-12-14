@@ -1,22 +1,6 @@
 namespace MXERP.Application.Views;
 
 /// <summary>
-/// 旧项目批量订单项镜种范围的视图占位类型。
-/// </summary>
-public class BulkOrderItemRange
-{
-    public long Id { get; set; }
-    public long? BulkOrderItemId { get; set; }
-    public long SalesSpuId { get; set; }
-    public double Qty { get; set; }
-    public double DeductQty { get; set; }
-    public double CustomizedQty { get; set; }
-    public double LeaveStockQty { get; set; }
-    public IDictionary<string, object?>? SpecAttributes { get; set; }
-    public IDictionary<string, object?>? OtherAttributes { get; set; }
-}
-
-/// <summary>
 /// 旧项目错误事件视图的占位类型。
 /// </summary>
 public class ErrorEvent

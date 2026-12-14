@@ -23,6 +23,11 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
 
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
+    {
+        fork.ForType<EnterStockOrderSummary, EnterStockOrderDto>().Ignore(dest => dest.SkuInfos).Ignore(dest => dest.AuditLogs);
+    });
+
     /// <summary>
     /// 构造器
     /// </summary>
@@ -125,7 +130,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
         List<EnterStockOrderDto> list = await queryable
             .OrderByDescending(x => x.EnterStockOrder.CreationTime)
             .PageBy(query)
-            .ProjectToType<EnterStockOrderDto>()
+            .ProjectToType<EnterStockOrderDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
 
         await FillRelationNumbersAsync(list, cancellationToken);

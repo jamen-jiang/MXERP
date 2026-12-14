@@ -2,7 +2,7 @@ using MXERP.Application.Common.Commands;
 using MXERP.Application.PurchaseRequisitionOrders.Commands;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Application.Dtos;

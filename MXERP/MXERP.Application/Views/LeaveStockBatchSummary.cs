@@ -10,7 +10,7 @@ namespace MXERP.Application.Views
         public IEnumerable<LeaveStockBatchWorkStepSummary> LeaveStockBatchWorkStepViews = [];
         public List<LeaveStockBatchTrackingSummary> LeaveStockBatchTrackingViews { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
-        public LeaveStockBatchItemSummary LeaveStockBatchItemSummary { get; set; } = default!;
+        public LeaveStockBatchItemSummary? LeaveStockBatchItemSummary { get; set; }
 
         /// <summary>
         /// 产品列表

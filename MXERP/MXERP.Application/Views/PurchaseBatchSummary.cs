@@ -8,7 +8,7 @@ namespace MXERP.Application.Views
         public Company Company { get; set; } = default!;
         public List<PurchaseBatchItemSummary> PurchaseBatchItemViews { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
-        public PurchaseBatchItemSummary PurchaseBatchItemSummary { get; set; } = default!;
+        public PurchaseBatchItemSummary? PurchaseBatchItemSummary { get; set; }
 
         /// <summary>
         /// 产品列表

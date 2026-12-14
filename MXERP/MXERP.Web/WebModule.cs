@@ -1,10 +1,7 @@
 using System.Text.Json;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using MXERP.Web.ExceptionHandling;
 using Snow.Json;
 using Snow.Modules;
 using Snow.Timing;
@@ -13,7 +10,7 @@ namespace MXERP.Web;
 
 /// <summary>
 /// Web 层模块: 统一响应由 Snow ApiResultFilter 负责, JSON 命名策略在此配置。
-/// <para>异常由管道最外层的 Snow ExceptionHandlingMiddleware 负责, 授权失败由 ApiResultAuthorizationMiddlewareResultHandler 输出 ApiResult。</para>
+/// <para>异常由管道最外层的 Snow ExceptionHandlingMiddleware 负责。</para>
 /// <para>MVC 服务(AddControllers + Snow JSON 约定 + 校验失败统一信封)由 SnowAspNetCoreModule 注册, 模块程序集由框架在启动期自动登记;
 /// 这里不再调用 AddControllers / AddApplicationPart, 宿主只负责 MapControllers。</para>
 /// </summary>
@@ -45,13 +42,4 @@ public sealed class WebModule : SnowModule
         });
     }
 
-    /// <inheritdoc />
-    public override void ConfigureServices(ServiceConfigurationContext context)
-    {
-        // 403 也用 Snow ApiResult 输出; 401 交给默认处理器, 保持真 401 让前端 tokenRefresher 能触发刷新。
-        context.Services.AddSingleton<
-            IAuthorizationMiddlewareResultHandler,
-            ApiResultAuthorizationMiddlewareResultHandler
-        >();
-    }
 }

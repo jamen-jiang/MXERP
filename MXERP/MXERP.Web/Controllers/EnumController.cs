@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Enums;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 
 namespace MXERP.Web.Controllers;
 

@@ -21,6 +21,13 @@ public class OrderEventQueryService : IOrderEventQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
 
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
+        fork =>
+        {
+            fork.ForType<OrderEventSummary, OrderEventDto>().Ignore(dest => dest.OrderEventItems);
+        }
+    );
+
     /// <summary>
     /// 构造器
     /// </summary>
@@ -31,16 +38,22 @@ public class OrderEventQueryService : IOrderEventQueryService
     }
 
     /// <inheritdoc />
-    public async Task<OrderEventDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<OrderEventDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.OrderEventSummary
-            .Where(x => x.OrderEvent.Id == id)
+        return await _context
+            .OrderEventSummary.Where(x => x.OrderEvent.Id == id)
             .ProjectToType<OrderEventDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<OrderEventDto>> GetPageAsync(GetPageOrderEventsQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<OrderEventDto>> GetPageAsync(
+        GetPageOrderEventsQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<OrderEventSummary> orderEvents = _context.OrderEventSummary;
 
@@ -51,7 +64,7 @@ public class OrderEventQueryService : IOrderEventQueryService
             .OrderByDescending(x => x.OrderEvent.CreationTime)
             .ThenByDescending(x => x.OrderEvent.Id)
             .PageBy(query)
-            .ProjectToType<OrderEventDto>()
+            .ProjectToType<OrderEventDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<OrderEventDto>(totalCount, items);

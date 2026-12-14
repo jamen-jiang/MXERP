@@ -5,7 +5,7 @@ using MXERP.Application.SpuBrands.Queries;
 using MXERP.Application.SpuBrands.Services;
 using MXERP.Common.Consts;
 using MXERP.Common.Responses;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using MXERP.Web.Loggings;

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.Ranks.Commands;
 using MXERP.Application.Ranks.Queries;
 using MXERP.Common.Consts;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;

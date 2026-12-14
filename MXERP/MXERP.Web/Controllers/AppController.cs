@@ -1,7 +1,7 @@
 using MXERP.Application.Apps.Commands;
 using MXERP.Application.Apps.Queries;
 using MXERP.Common.Consts;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Snow.Messaging;

@@ -1,27 +1,22 @@
 using Mapster;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
+using MXERP.Application.Views;
+using MXERP.Domain.Works;
 
 namespace MXERP.Application.PurchaseRequisitionOrders;
 
 /// <summary>
-/// 申购单映射: 对应 Java 侧 PurchaseRequisitionOrderQueryMapper.xml 与 PurchaseRequisitionOrderItemQueryMapper.xml 的列映射
+/// 申购单 Summary 到响应 DTO 的映射。
 /// </summary>
-/// <remarks>
-/// 与 Java 的差异: 流水号(SerialNumber)里的序号是相关子查询, 无法在 LINQ 里翻译,
-/// 因此不在这里映射, 由 <c>PurchaseRequisitionOrderQueryService</c> 在内存里补齐;
-/// 待出库批次数量(PendingLeaveStockQty)同样在查询服务里补齐。
-/// </remarks>
 public sealed class PurchaseRequisitionOrderRegister : IRegister
 {
-    /// <summary>
-    /// 注册映射
-    /// </summary>
-    /// <param name="config">映射配置</param>
+    /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PurchaseRequisitionOrderJoinShape, PurchaseRequisitionOrderDto>()
+        config.ForType<PurchaseRequisitionOrderSummary, PurchaseRequisitionOrderDto>()
             .Map(dest => dest.Id, src => src.PurchaseRequisitionOrder.Id)
             .Map(dest => dest.Number, src => src.PurchaseRequisitionOrder.Number)
+            .Map(dest => dest.SerialNumber, src => src.SerialNumber)
             .Map(dest => dest.DepartmentId, src => src.PurchaseRequisitionOrder.DepartmentId)
             .Map(dest => dest.DepartmentCode, src => src.Department == null ? string.Empty : src.Department.Code)
             .Map(dest => dest.DepartmentNumberCode, src => src.Department == null ? null : src.Department.NumberCode)
@@ -34,8 +29,12 @@ public sealed class PurchaseRequisitionOrderRegister : IRegister
             .Map(dest => dest.CustomizedQty, src => src.PurchaseRequisitionOrder.CustomizedQty)
             .Map(dest => dest.LeaveStockQty, src => src.PurchaseRequisitionOrder.LeaveStockQty)
             .Map(dest => dest.OweQty, src => src.PurchaseRequisitionOrder.Qty - src.PurchaseRequisitionOrder.LeaveStockQty)
+            .Map(dest => dest.PendingLeaveStockQty, src => src.PendingLeaveStockQty)
             .Map(dest => dest.Status, src => src.PurchaseRequisitionOrder.Status)
             .Map(dest => dest.Remark, src => src.PurchaseRequisitionOrder.Remark)
+            .Map(dest => dest.PurchaseRequisitionOrderItems, src => src.PurchaseRequisitionOrderItemViews)
+            .Map(dest => dest.Work, src => src.Work)
+            .Map(dest => dest.AuditLogs, src => src.AuditLogs)
             .Map(dest => dest.CreatorId, src => src.PurchaseRequisitionOrder.CreatorId)
             .Map(dest => dest.Creator, src => src.PurchaseRequisitionOrder.Creator)
             .Map(dest => dest.CreationTime, src => src.PurchaseRequisitionOrder.CreationTime)
@@ -43,31 +42,34 @@ public sealed class PurchaseRequisitionOrderRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.PurchaseRequisitionOrder.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.PurchaseRequisitionOrder.LastModificationTime);
 
-        config.ForType<PurchaseRequisitionOrderItemJoinShape, PurchaseRequisitionOrderItemDto>()
-            .Map(dest => dest.Id, src => src.Item.Id)
-            .Map(dest => dest.PurchaseRequisitionOrderId, src => src.Item.PurchaseRequisitionOrderId == null ? 0L : src.Item.PurchaseRequisitionOrderId.Value)
-            .Map(dest => dest.SpuId, src => src.Item.SpuId)
-            .Map(dest => dest.SkuId, src => src.Item.SkuId)
-            .Map(dest => dest.IsFirst, src => src.Item.IsFirst)
-            .Map(dest => dest.Qty, src => src.Item.Qty)
-            .Map(dest => dest.DeductQty, src => src.Item.DeductQty)
-            .Map(dest => dest.CustomizedQty, src => src.Item.CustomizedQty)
-            .Map(dest => dest.LeaveStockQty, src => src.Item.LeaveStockQty)
-            .Map(dest => dest.OweQty, src => src.Item.Qty - src.Item.LeaveStockQty)
-            .Map(dest => dest.WeeklyUsage, src => src.Item.WeeklyUsage)
-            .Map(dest => dest.CurrentQty, src => src.Item.CurrentQty)
-            .Map(dest => dest.Purpose, src => src.Item.Purpose)
-            .Map(dest => dest.MustDeliveryOn, src => src.Item.MustDeliveryOn)
-            .Map(dest => dest.DeliveryAddress, src => src.Item.DeliveryAddress)
-            .Map(dest => dest.DeliveryOn, src => src.Item.DeliveryOn)
-            .Map(dest => dest.Remark, src => src.Item.Remark)
-            .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.Spu == null ? null : src.Spu.Description)
-            .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes)
-            .Map(dest => dest.SupplierId, src => src.Supplier == null ? (long?)null : src.Supplier.Id)
-            .Map(dest => dest.SupplierCode, src => src.Supplier == null ? null : src.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.Supplier == null ? null : src.Supplier.Name)
+        config.ForType<PurchaseRequisitionOrderItemSummary, PurchaseRequisitionOrderItemDto>()
+            .Map(dest => dest.Id, src => src.PurchaseRequisitionOrderItem.Id)
+            .Map(dest => dest.PurchaseRequisitionOrderId, src => src.PurchaseRequisitionOrderItem.PurchaseRequisitionOrderId ?? 0L)
+            .Map(dest => dest.SpuId, src => src.PurchaseRequisitionOrderItem.SpuId)
+            .Map(dest => dest.SkuId, src => src.PurchaseRequisitionOrderItem.SkuId)
+            .Map(dest => dest.IsFirst, src => src.PurchaseRequisitionOrderItem.IsFirst)
+            .Map(dest => dest.Qty, src => src.PurchaseRequisitionOrderItem.Qty)
+            .Map(dest => dest.DeductQty, src => src.PurchaseRequisitionOrderItem.DeductQty)
+            .Map(dest => dest.CustomizedQty, src => src.PurchaseRequisitionOrderItem.CustomizedQty)
+            .Map(dest => dest.LeaveStockQty, src => src.PurchaseRequisitionOrderItem.LeaveStockQty)
+            .Map(dest => dest.OweQty, src => src.PurchaseRequisitionOrderItem.Qty - src.PurchaseRequisitionOrderItem.LeaveStockQty)
+            .Map(dest => dest.WeeklyUsage, src => src.PurchaseRequisitionOrderItem.WeeklyUsage)
+            .Map(dest => dest.CurrentQty, src => src.PurchaseRequisitionOrderItem.CurrentQty)
+            .Map(dest => dest.Purpose, src => src.PurchaseRequisitionOrderItem.Purpose)
+            .Map(dest => dest.MustDeliveryOn, src => src.PurchaseRequisitionOrderItem.MustDeliveryOn)
+            .Map(dest => dest.DeliveryAddress, src => src.PurchaseRequisitionOrderItem.DeliveryAddress)
+            .Map(dest => dest.DeliveryOn, src => src.PurchaseRequisitionOrderItem.DeliveryOn)
+            .Map(dest => dest.Remark, src => src.PurchaseRequisitionOrderItem.Remark)
+            .Map(dest => dest.SpuCode, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
+            .Map(dest => dest.SpuDescription, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Description)
+            .Map(dest => dest.SpuAttributes, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Attributes)
+            .Map(dest => dest.SupplierId, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? (long?)null : src.SkuSummary.Supplier.Id)
+            .Map(dest => dest.SupplierCode, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Code)
+            .Map(dest => dest.SupplierName, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Name)
             .Map(dest => dest.Price, src => 0m);
+
+        config.ForType<Work, PurchaseRequisitionOrderWorkDto>()
+            .Map(dest => dest.WorkLogs, src => src.WorkLogs.OrderBy(x => x.Id));
     }
 }

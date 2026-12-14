@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.SerialNumbers.Commands;
 using MXERP.Application.SerialNumbers.Queries;
 using Snow.Application.Dtos;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Messaging;
 using MXERP.Web.Loggings;
 using Snow.Exceptions;

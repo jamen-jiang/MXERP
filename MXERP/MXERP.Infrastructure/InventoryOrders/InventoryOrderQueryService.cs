@@ -4,9 +4,9 @@ using MXERP.Application.InventoryOrders.Queries;
 using MXERP.Application.Views;
 using MXERP.Domain.InventoryOrders;
 using MXERP.Domain.Spus;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.InventoryOrders;
 
@@ -22,6 +22,15 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
 
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
+        fork =>
+        {
+            fork.ForType<InventoryOrderSummary, InventoryOrderDto>()
+                .Ignore(dest => dest.SkuInfos)
+                .Ignore(dest => dest.AuditLogs);
+        }
+    );
+
     /// <summary>
     /// 构造器
     /// </summary>
@@ -32,16 +41,22 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<InventoryOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<InventoryOrderDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.InventoryOrderSummary
-            .Where(x => x.InventoryOrder.Id == id)
+        return await _context
+            .InventoryOrderSummary.Where(x => x.InventoryOrder.Id == id)
             .ProjectToType<InventoryOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<InventoryOrderDto>> GetPageAsync(GetPageInventoryOrdersQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<InventoryOrderDto>> GetPageAsync(
+        GetPageInventoryOrdersQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<InventoryOrderSummary> queryable = _context.InventoryOrderSummary;
 
@@ -50,24 +65,49 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
         if (query.SupplierId is > 0)
         {
             IQueryable<Spu> spus = _context.Spu;
-            matchedSpuIds = await spus
-                .Where(x => x.SupplierId == query.SupplierId!.Value)
+            matchedSpuIds = await spus.Where(x => x.SupplierId == query.SupplierId!.Value)
                 .Select(x => x.Id)
                 .ToListAsync(cancellationToken);
         }
 
         queryable = queryable
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.InventoryOrder.ProductType == query.ProductType)
-            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.InventoryOrder.Number.Contains(query.Number!))
-            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.InventoryOrder.Creator.Contains(query.Creator!))
-            .WhereIf(query.CreationTimeStart is not null, x => x.InventoryOrder.CreationTime >= query.CreationTimeStart!.Value)
-            .WhereIf(query.CreationTimeEnd is not null, x => x.InventoryOrder.CreationTime <= query.CreationTimeEnd!.Value)
-            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.InventoryOrder.Status == query.Status)
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x =>
+                x.InventoryOrder.ProductType == query.ProductType
+            )
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x =>
+                x.InventoryOrder.Number.Contains(query.Number!)
+            )
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x =>
+                x.InventoryOrder.Creator.Contains(query.Creator!)
+            )
+            .WhereIf(query.CreationTimeStart is not null, x =>
+                x.InventoryOrder.CreationTime >= query.CreationTimeStart!.Value
+            )
+            .WhereIf(query.CreationTimeEnd is not null, x =>
+                x.InventoryOrder.CreationTime <= query.CreationTimeEnd!.Value
+            )
+            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x =>
+                x.InventoryOrder.Status == query.Status
+            )
             // Java 用 choose: 传了 status 就等值, 没传就排除 Canceled
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.InventoryOrder.Status != nameof(InventoryOrderStatusEnum.Canceled))
-            .WhereIf(query.SpuId is > 0, x => x.InventoryOrderItemViews.Any(item => item.InventoryOrderItem.SpuId == query.SpuId!.Value))
-            .WhereIf(query.WarehouseId is > 0, x => x.InventoryOrderItemViews.Any(item => item.InventoryOrderItem.WarehouseId == query.WarehouseId!.Value))
-            .WhereIf(query.SupplierId is > 0, x => x.InventoryOrderItemViews.Any(item => matchedSpuIds.Contains(item.InventoryOrderItem.SpuId)));
+            .WhereIf(query.Status.IsNullOrWhiteSpace(), x =>
+                x.InventoryOrder.Status != nameof(InventoryOrderStatusEnum.Canceled)
+            )
+            .WhereIf(query.SpuId is > 0, x =>
+                x.InventoryOrderItemViews.Any(item =>
+                    item.InventoryOrderItem.SpuId == query.SpuId!.Value
+                )
+            )
+            .WhereIf(query.WarehouseId is > 0, x =>
+                x.InventoryOrderItemViews.Any(item =>
+                    item.InventoryOrderItem.WarehouseId == query.WarehouseId!.Value
+                )
+            )
+            .WhereIf(query.SupplierId is > 0, x =>
+                x.InventoryOrderItemViews.Any(item =>
+                    matchedSpuIds.Contains(item.InventoryOrderItem.SpuId)
+                )
+            );
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
@@ -75,17 +115,22 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
         List<InventoryOrderDto> list = await queryable
             .OrderByDescending(x => x.InventoryOrder.CreationTime)
             .PageBy(query)
-            .ProjectToType<InventoryOrderDto>()
+            .ProjectToType<InventoryOrderDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<InventoryOrderDto>(totalCount, list);
     }
 
     /// <inheritdoc />
-    public async Task<List<InventoryOrderItemDto>> GetItemListAsync(long inventoryOrderId, CancellationToken cancellationToken = default)
+    public async Task<List<InventoryOrderItemDto>> GetItemListAsync(
+        long inventoryOrderId,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.InventoryOrderItemSummary
-            .Where(x => x.InventoryOrderItem.InventoryOrderId == inventoryOrderId)
+        return await _context
+            .InventoryOrderItemSummary.Where(x =>
+                x.InventoryOrderItem.InventoryOrderId == inventoryOrderId
+            )
             .OrderBy(x => x.InventoryOrderItem.Id)
             .ProjectToType<InventoryOrderItemDto>()
             .ToListAsync(cancellationToken);

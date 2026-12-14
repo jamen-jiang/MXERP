@@ -4,7 +4,7 @@ using MXERP.Application.Works.Commands;
 using MXERP.Application.Works.Queries;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Works;
-using MXERP.Web.Filters;
+using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
 using Snow.Users;

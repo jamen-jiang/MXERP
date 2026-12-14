@@ -12,7 +12,6 @@
     <PackageVersion Include="Snow.AspNetCore" Version="0.1.0" />
     <PackageVersion Include="Snow.AspNetCore.Authentication" Version="0.1.0" />
     <PackageVersion Include="Snow.AspNetCore.Serilog" Version="0.1.0" />
-    <PackageVersion Include="Snow.Authorization" Version="0.1.0" />
     <PackageVersion Include="Snow.Caching" Version="0.1.0" />
     <PackageVersion Include="Snow.Caching.StackExchangeRedis" Version="0.1.0" />
     <PackageVersion Include="Snow.Castle" Version="0.1.0" />
