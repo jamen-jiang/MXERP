@@ -10,7 +10,7 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 出仓单Id
     /// </summary>
-    public long? LeaveWarehouseOrderId { get; private set; }
+    public long LeaveWarehouseOrderId { get; private set; }
 
     /// <summary>
     /// 出库批次Id
@@ -51,6 +51,7 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
     /// 备注(可空)
     /// </summary>
     public string? Remark { get; private set; }
+
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
@@ -70,7 +71,16 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="price">价格</param>
     /// <param name="remark">备注(可空)</param>
-    internal LeaveWarehouseOrderItem(long leaveStockBatchId, string leaveStockBatchNumber, long? salesSpuId, string? salesSpuCode, long spuId, double qty, decimal price, string? remark)
+    internal LeaveWarehouseOrderItem(
+        long leaveStockBatchId,
+        string leaveStockBatchNumber,
+        long? salesSpuId,
+        string? salesSpuCode,
+        long spuId,
+        double qty,
+        decimal price,
+        string? remark
+    )
     {
         LeaveStockBatchId = leaveStockBatchId;
         LeaveStockBatchNumber = leaveStockBatchNumber;

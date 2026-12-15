@@ -10,27 +10,33 @@ public class RetailOrderTracking : CreationAuditedEntity
     /// <summary>
     /// 散镜订单Id
     /// </summary>
-    public long? RetailOrderId { get; private set; }
+    public long RetailOrderId { get; private set; }
+
     /// <summary>
     /// 原因(可空)
     /// </summary>
     public string? Reason { get; private set; }
+
     /// <summary>
     /// 工序Id(可空)
     /// </summary>
     public long? WorkStepId { get; private set; }
+
     /// <summary>
     /// 员工Id(可空)
     /// </summary>
     public long? EmployeeId { get; private set; }
+
     /// <summary>
     /// 出部门Id(可空)
     /// </summary>
     public long? OutDepartmentId { get; private set; }
+
     /// <summary>
     /// 入部门Id(可空)
     /// </summary>
     public long? InDepartmentId { get; private set; }
+
     /// <summary>
     /// 是否同步到HkoTracking
     /// </summary>
@@ -39,9 +45,7 @@ public class RetailOrderTracking : CreationAuditedEntity
     /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected RetailOrderTracking()
-    {
-    }
+    protected RetailOrderTracking() { }
 
     /// <summary>
     /// 构造器(按工序)
@@ -50,7 +54,12 @@ public class RetailOrderTracking : CreationAuditedEntity
     /// <param name="employeeId">员工Id</param>
     /// <param name="outDepartmentId">出部门Id</param>
     /// <param name="inDepartmentId">入部门Id</param>
-    internal RetailOrderTracking(long workStepId, long employeeId, long outDepartmentId, long inDepartmentId)
+    internal RetailOrderTracking(
+        long workStepId,
+        long employeeId,
+        long outDepartmentId,
+        long inDepartmentId
+    )
     {
         WorkStepId = workStepId;
         EmployeeId = employeeId;
@@ -65,7 +74,12 @@ public class RetailOrderTracking : CreationAuditedEntity
     /// <param name="employeeId">员工Id</param>
     /// <param name="outDepartmentId">出部门Id</param>
     /// <param name="inDepartmentId">入部门Id</param>
-    internal RetailOrderTracking(string? reason, long employeeId, long outDepartmentId, long inDepartmentId)
+    internal RetailOrderTracking(
+        string? reason,
+        long employeeId,
+        long outDepartmentId,
+        long inDepartmentId
+    )
     {
         Reason = reason;
         EmployeeId = employeeId;

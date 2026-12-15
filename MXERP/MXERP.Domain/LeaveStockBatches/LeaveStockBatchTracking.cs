@@ -10,7 +10,7 @@ public class LeaveStockBatchTracking : CreationAuditedEntity
     /// <summary>
     /// 出库批次Id
     /// </summary>
-    public long? LeaveStockBatchId { get; private set; }
+    public long LeaveStockBatchId { get; private set; }
 
     /// <summary>
     /// 原因（可空）
@@ -40,9 +40,7 @@ public class LeaveStockBatchTracking : CreationAuditedEntity
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
-    protected LeaveStockBatchTracking()
-    {
-    }
+    protected LeaveStockBatchTracking() { }
 
     /// <summary>
     /// 构造器（按工序）
@@ -51,7 +49,12 @@ public class LeaveStockBatchTracking : CreationAuditedEntity
     /// <param name="employeeId">员工Id</param>
     /// <param name="outDepartmentId">出部门Id</param>
     /// <param name="inDepartmentId">入部门Id</param>
-    internal LeaveStockBatchTracking(long workStepId, long employeeId, long outDepartmentId, long inDepartmentId)
+    internal LeaveStockBatchTracking(
+        long workStepId,
+        long employeeId,
+        long outDepartmentId,
+        long inDepartmentId
+    )
     {
         WorkStepId = workStepId;
         EmployeeId = employeeId;
@@ -66,7 +69,12 @@ public class LeaveStockBatchTracking : CreationAuditedEntity
     /// <param name="employeeId">员工Id</param>
     /// <param name="outDepartmentId">出部门Id</param>
     /// <param name="inDepartmentId">入部门Id</param>
-    internal LeaveStockBatchTracking(string? reason, long employeeId, long outDepartmentId, long inDepartmentId)
+    internal LeaveStockBatchTracking(
+        string? reason,
+        long employeeId,
+        long outDepartmentId,
+        long inDepartmentId
+    )
     {
         Reason = reason;
         EmployeeId = employeeId;

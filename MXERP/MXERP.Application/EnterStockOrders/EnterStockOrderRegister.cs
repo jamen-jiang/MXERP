@@ -19,7 +19,8 @@ public sealed class EnterStockOrderRegister : IRegister
     {
         config.ForType<EnterStockOrder, EnterStockOrderDto>();
 
-        config.ForType<EnterStockOrderSummary, EnterStockOrderDto>()
+        config
+            .ForType<EnterStockOrderSummary, EnterStockOrderDto>()
             .Map(dest => dest.Id, src => src.EnterStockOrder.Id)
             .Map(dest => dest.ProductType, src => src.EnterStockOrder.ProductType)
             .Map(dest => dest.Number, src => src.EnterStockOrder.Number)
@@ -37,17 +38,24 @@ public sealed class EnterStockOrderRegister : IRegister
             .Map(dest => dest.CanceledTime, src => src.EnterStockOrder.CanceledTime)
             .Map(dest => dest.Remark, src => src.EnterStockOrder.Remark)
             .Map(dest => dest.SkuInfos, src => src.EnterStockOrderItemViews)
-            .Map(dest => dest.AuditLogs, src => src.AuditLogs.OrderByDescending(x => x.CreationTime))
+            .Map(
+                dest => dest.AuditLogs,
+                src => src.AuditLogs.OrderByDescending(x => x.CreationTime)
+            )
             .Map(dest => dest.CreatorId, src => src.EnterStockOrder.CreatorId)
             .Map(dest => dest.Creator, src => src.EnterStockOrder.Creator)
             .Map(dest => dest.CreationTime, src => src.EnterStockOrder.CreationTime)
             .Map(dest => dest.LastModifierId, src => src.EnterStockOrder.LastModifierId)
             .Map(dest => dest.LastModifier, src => src.EnterStockOrder.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.EnterStockOrder.LastModificationTime);
+            .Map(
+                dest => dest.LastModificationTime,
+                src => src.EnterStockOrder.LastModificationTime
+            );
 
-        config.ForType<EnterStockOrderItemSummary, EnterStockOrderItemDto>()
+        config
+            .ForType<EnterStockOrderItemSummary, EnterStockOrderItemDto>()
             .Map(dest => dest.Id, src => src.EnterStockOrderItem.Id)
-            .Map(dest => dest.EnterStockOrderId, src => src.EnterStockOrderItem.EnterStockOrderId ?? 0)
+            .Map(dest => dest.EnterStockOrderId, src => src.EnterStockOrderItem.EnterStockOrderId)
             .Map(dest => dest.SpuId, src => src.EnterStockOrderItem.SpuId)
             .Map(dest => dest.SkuId, src => src.EnterStockOrderItem.SkuId)
             .Map(dest => dest.WarehouseId, src => src.EnterStockOrderItem.WarehouseId)
@@ -56,13 +64,55 @@ public sealed class EnterStockOrderRegister : IRegister
             .Map(dest => dest.Price, src => src.EnterStockOrderItem.Price)
             .Map(dest => dest.SpecAttributes, src => src.EnterStockOrderItem.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.EnterStockOrderItem.OtherAttributes)
-            .Map(dest => dest.SpuCode, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.SkuSummary == null || src.SkuSummary.Spu == null ? (long?)null : src.SkuSummary.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.SkuSummary == null || src.SkuSummary.Supplier == null ? null : src.SkuSummary.Supplier.Name)
-            .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? null : src.Warehouse.Code)
-            .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name);
+            .Map(
+                dest => dest.SpuCode,
+                src =>
+                    src.SkuSummary == null || src.SkuSummary.Spu == null
+                        ? null
+                        : src.SkuSummary.Spu.Code
+            )
+            .Map(
+                dest => dest.SpuName,
+                src =>
+                    src.SkuSummary == null || src.SkuSummary.Spu == null
+                        ? null
+                        : src.SkuSummary.Spu.Name
+            )
+            .Map(
+                dest => dest.SpuDescription,
+                src =>
+                    src.SkuSummary == null || src.SkuSummary.Spu == null
+                        ? null
+                        : src.SkuSummary.Spu.Description
+            )
+            .Map(
+                dest => dest.SupplierId,
+                src =>
+                    src.SkuSummary == null || src.SkuSummary.Spu == null
+                        ? (long?)null
+                        : src.SkuSummary.Spu.SupplierId
+            )
+            .Map(
+                dest => dest.SupplierCode,
+                src =>
+                    src.SkuSummary == null || src.SkuSummary.Supplier == null
+                        ? null
+                        : src.SkuSummary.Supplier.Code
+            )
+            .Map(
+                dest => dest.SupplierName,
+                src =>
+                    src.SkuSummary == null || src.SkuSummary.Supplier == null
+                        ? null
+                        : src.SkuSummary.Supplier.Name
+            )
+            .Map(
+                dest => dest.WarehouseCode,
+                src => src.Warehouse == null ? null : src.Warehouse.Code
+            )
+            .Map(
+                dest => dest.WarehouseName,
+                src => src.Warehouse == null ? null : src.Warehouse.Name
+            );
     }
 }

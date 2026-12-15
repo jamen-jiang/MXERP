@@ -1,5 +1,5 @@
-using Snow.Domain.Entities;
 using MXERP.Domain.Common.Enums;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.Works;
 
@@ -11,7 +11,7 @@ public class WorkLog : DeletionAuditedEntity
     /// <summary>
     /// 工作Id
     /// </summary>
-    public long? WorkId { get; private set; }
+    public long WorkId { get; private set; }
 
     /// <summary>
     /// 任务名称
@@ -42,6 +42,7 @@ public class WorkLog : DeletionAuditedEntity
     /// 处理时间
     /// </summary>
     public DateTime? HandledTime { get; private set; }
+
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
@@ -59,7 +60,13 @@ public class WorkLog : DeletionAuditedEntity
     /// <param name="handlerName">处理人名称</param>
     /// <param name="status">审批状态</param>
     /// <param name="remark">备注(可空)</param>
-    internal WorkLog(string taskName, long handlerId, string handlerName, string status, string? remark)
+    internal WorkLog(
+        string taskName,
+        long handlerId,
+        string handlerName,
+        string status,
+        string? remark
+    )
     {
         TaskName = taskName.ToEnumName<TaskEnum>("任务名称");
         HandlerId = handlerId;

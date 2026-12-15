@@ -11,7 +11,7 @@ public class SalesSpuAssignItem : DeletionAuditedEntity
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long? SalesSpuId { get; private set; }
+    public long SalesSpuId { get; private set; }
 
     /// <summary>
     /// 序列
@@ -36,9 +36,7 @@ public class SalesSpuAssignItem : DeletionAuditedEntity
     /// <summary>
     /// 供EF使用的无参构造器
     /// </summary>
-    protected SalesSpuAssignItem()
-    {
-    }
+    protected SalesSpuAssignItem() { }
 
     /// <summary>
     /// 构造器
@@ -47,7 +45,12 @@ public class SalesSpuAssignItem : DeletionAuditedEntity
     /// <param name="warehouseId">仓库Id</param>
     /// <param name="sequence">序列</param>
     /// <param name="isPriorityCustomized">是否优先订购</param>
-    internal SalesSpuAssignItem(long spuId, long warehouseId, int sequence, bool? isPriorityCustomized)
+    internal SalesSpuAssignItem(
+        long spuId,
+        long warehouseId,
+        int sequence,
+        bool? isPriorityCustomized
+    )
     {
         SpuId = spuId;
         WarehouseId = warehouseId;

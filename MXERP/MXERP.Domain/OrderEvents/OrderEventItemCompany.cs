@@ -10,7 +10,7 @@ public class OrderEventItemCompany : DeletionAuditedEntity
     /// <summary>
     /// 订单事件项Id
     /// </summary>
-    public long? OrderEventItemId { get; private set; }
+    public long OrderEventItemId { get; private set; }
 
     /// <summary>
     /// 公司Id
@@ -20,9 +20,7 @@ public class OrderEventItemCompany : DeletionAuditedEntity
     /// <summary>
     /// 构造器
     /// </summary>
-    protected OrderEventItemCompany()
-    {
-    }
+    protected OrderEventItemCompany() { }
 
     /// <summary>
     /// 构造器

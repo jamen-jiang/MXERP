@@ -1,7 +1,6 @@
+using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
-
-using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.PurchaseBatches;
 
@@ -13,55 +12,68 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <summary>
     /// 采购批次Id
     /// </summary>
-    public long? PurchaseBatchId { get; private set; }
+    public long PurchaseBatchId { get; private set; }
+
     /// <summary>
     /// 关联项Id（可空）
     /// </summary>
     public long? RelationItemId { get; private set; }
+
     /// <summary>
     /// 销售产品Id（可空）
     /// </summary>
     public long? SalesSpuId { get; private set; }
+
     /// <summary>
     /// 销售产品Code（可空）
     /// </summary>
     public string? SalesSpuCode { get; private set; }
+
     /// <summary>
     /// 客人产品Id（可空）
     /// </summary>
     public long? CustomerSpuId { get; private set; }
+
     /// <summary>
     /// 客人产品Code（可空）
     /// </summary>
     public string? CustomerSpuCode { get; private set; }
+
     /// <summary>
     /// 产品Id
     /// </summary>
     public long SpuId { get; private set; }
+
     /// <summary>
     /// 产品SkuId
     /// </summary>
     public long SkuId { get; private set; }
+
     /// <summary>
     /// 仓库Id
     /// </summary>
     public long WarehouseId { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 采购数量
     /// </summary>
     public double PurchaseQty { get; private set; }
+
     /// <summary>
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
+
     /// <summary>
     /// Sku属性值（可空）
     /// </summary>
     public SpecAttributeVO? SpecAttributes { get; private set; }
+
     /// <summary>
     /// 非关键属性值（可空）
     /// </summary>
@@ -70,9 +82,7 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <summary>
     /// 构造器（供 EF 使用）
     /// </summary>
-    protected PurchaseBatchItem()
-    {
-    }
+    protected PurchaseBatchItem() { }
 
     /// <summary>
     /// 构造器（无销售产品）
@@ -84,7 +94,15 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal PurchaseBatchItem(long? relationItemId, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal PurchaseBatchItem(
+        long? relationItemId,
+        long spuId,
+        long skuId,
+        long warehouseId,
+        double qty,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes
+    )
     {
         RelationItemId = relationItemId;
         SpuId = spuId;
@@ -109,7 +127,19 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal PurchaseBatchItem(long? relationItemId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal PurchaseBatchItem(
+        long? relationItemId,
+        long salesSpuId,
+        string salesSpuCode,
+        long? customerSpuId,
+        string? customerSpuCode,
+        long spuId,
+        long skuId,
+        long warehouseId,
+        double qty,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes
+    )
         : this(relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes)
     {
         SalesSpuId = salesSpuId;

@@ -10,7 +10,7 @@ public class SalesSpuWorkStep : DeletionAuditedEntity
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long? SalesSpuId { get; private set; }
+    public long SalesSpuId { get; private set; }
 
     /// <summary>
     /// 工序Id
@@ -20,9 +20,7 @@ public class SalesSpuWorkStep : DeletionAuditedEntity
     /// <summary>
     /// 供EF使用的无参构造器
     /// </summary>
-    protected SalesSpuWorkStep()
-    {
-    }
+    protected SalesSpuWorkStep() { }
 
     /// <summary>
     /// 构造器

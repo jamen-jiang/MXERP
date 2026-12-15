@@ -262,58 +262,76 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         IQueryable<LeaveStockOrderSummary> queryable = _context.LeaveStockOrderSummary;
 
         queryable = queryable
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.ProductType == query.ProductType
+            .WhereIf(
+                !query.ProductType.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.ProductType == query.ProductType
             )
-            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.Number.Contains(query.Number!)
+            .WhereIf(
+                !query.Number.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.Number.Contains(query.Number!)
             )
-            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.RelationType == query.RelationType
+            .WhereIf(
+                !query.RelationType.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.RelationType == query.RelationType
             )
-            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.BusinessType == query.BusinessType
+            .WhereIf(
+                !query.BusinessType.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.BusinessType == query.BusinessType
             )
-            .WhereIf(query.CreationTimeStart is not null, x =>
-                x.LeaveStockOrder.CreationTime >= query.CreationTimeStart
+            .WhereIf(
+                query.CreationTimeStart is not null,
+                x => x.LeaveStockOrder.CreationTime >= query.CreationTimeStart
             )
-            .WhereIf(query.CreationTimeEnd is not null, x =>
-                x.LeaveStockOrder.CreationTime <= query.CreationTimeEnd
+            .WhereIf(
+                query.CreationTimeEnd is not null,
+                x => x.LeaveStockOrder.CreationTime <= query.CreationTimeEnd
             )
-            .WhereIf(query.FinishedTimeStart is not null, x =>
-                x.LeaveStockOrder.FinishedTime >= query.FinishedTimeStart
+            .WhereIf(
+                query.FinishedTimeStart is not null,
+                x => x.LeaveStockOrder.FinishedTime >= query.FinishedTimeStart
             )
-            .WhereIf(query.FinishedTimeEnd is not null, x =>
-                x.LeaveStockOrder.FinishedTime <= query.FinishedTimeEnd
+            .WhereIf(
+                query.FinishedTimeEnd is not null,
+                x => x.LeaveStockOrder.FinishedTime <= query.FinishedTimeEnd
             )
-            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.Creator.Contains(query.Creator!)
+            .WhereIf(
+                !query.Creator.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.Creator.Contains(query.Creator!)
             );
 
         // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
         queryable = queryable
-            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.Status == query.Status
+            .WhereIf(
+                !query.Status.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.Status == query.Status
             )
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrder.Status != nameof(LeaveStockOrderStatusEnum.Canceled)
+            .WhereIf(
+                query.Status.IsNullOrWhiteSpace(),
+                x => x.LeaveStockOrder.Status != nameof(LeaveStockOrderStatusEnum.Canceled)
             )
-            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x =>
-                x.LeaveStockOrderItemViews.Any(item =>
-                    item.LeaveStockOrderItem.LeaveStockOrderRelations.Any(relation =>
-                        relation.RelationNumber.Contains(query.RelationNumber!)
+            .WhereIf(
+                !query.RelationNumber.IsNullOrWhiteSpace(),
+                x =>
+                    x.LeaveStockOrderItemViews.Any(item =>
+                        item.LeaveStockOrderItem.LeaveStockOrderRelations.Any(relation =>
+                            relation.RelationNumber.Contains(query.RelationNumber!)
+                        )
                     )
-                )
             )
-            .WhereIf(query.SpuId is not null, x =>
-                x.LeaveStockOrderItemViews.Any(item =>
-                    item.LeaveStockOrderItem.SpuId == query.SpuId.GetValueOrDefault()
-                )
+            .WhereIf(
+                query.SpuId is not null,
+                x =>
+                    x.LeaveStockOrderItemViews.Any(item =>
+                        item.LeaveStockOrderItem.SpuId == query.SpuId.GetValueOrDefault()
+                    )
             )
-            .WhereIf(query.WarehouseId is not null, x =>
-                x.LeaveStockOrderItemViews.Any(item =>
-                    item.LeaveStockOrderItem.WarehouseId == query.WarehouseId.GetValueOrDefault()
-                )
+            .WhereIf(
+                query.WarehouseId is not null,
+                x =>
+                    x.LeaveStockOrderItemViews.Any(item =>
+                        item.LeaveStockOrderItem.WarehouseId
+                        == query.WarehouseId.GetValueOrDefault()
+                    )
             );
 
         int totalCount = await queryable.CountAsync(cancellationToken);
@@ -415,11 +433,11 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         List<RelationNumberRow> rows = await (
             from item in itemQueryable
             join relation in relationQueryable on item.Id equals relation.LeaveStockOrderItemId
-            where item.LeaveStockOrderId != null && ids.Contains(item.LeaveStockOrderId.Value)
+            where ids.Contains(item.LeaveStockOrderId)
             where !string.IsNullOrEmpty(relation.RelationNumber)
             select new RelationNumberRow
             {
-                LeaveStockOrderId = item.LeaveStockOrderId!.Value,
+                LeaveStockOrderId = item.LeaveStockOrderId,
                 RelationNumber = relation.RelationNumber,
             }
         ).ToListAsync(cancellationToken);
@@ -518,7 +536,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
 
         List<long> batchIds = batches.Select(x => x.Id).ToList();
         List<LeaveStockBatchItem> items = await batchItemQueryable
-            .Where(x => x.LeaveStockBatchId != null && batchIds.Contains(x.LeaveStockBatchId.Value))
+            .Where(x => batchIds.Contains(x.LeaveStockBatchId))
             .ToListAsync(cancellationToken);
 
         if (items.Count == 0)
@@ -537,9 +555,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             throw new UserFriendlyException($"门店{storeCode}不存在!");
         }
 
-        ILookup<long, LeaveStockBatchItem> itemLookup = items
-            .Where(x => x.LeaveStockBatchId is not null)
-            .ToLookup(x => x.LeaveStockBatchId!.Value);
+        ILookup<long, LeaveStockBatchItem> itemLookup = items.ToLookup(x => x.LeaveStockBatchId);
 
         List<SortingDataDto> result = [];
 
@@ -605,9 +621,9 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
     private async Task<string> GetStoreCodeAsync(long storeId, CancellationToken cancellationToken)
     {
         return await _context
-            .Store.Where(x => x.Id == storeId)
-            .Select(x => x.Code)
-            .FirstOrDefaultAsync(cancellationToken)
+                .Store.Where(x => x.Id == storeId)
+                .Select(x => x.Code)
+                .FirstOrDefaultAsync(cancellationToken)
             ?? string.Empty;
     }
 

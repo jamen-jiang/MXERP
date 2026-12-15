@@ -48,10 +48,13 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<RetailOrderDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        RetailOrderSummary? view = await _context.RetailOrderSummary
-            .IgnoreAutoIncludes()
+        RetailOrderSummary? view = await _context
+            .RetailOrderSummary.IgnoreAutoIncludes()
             .FirstOrDefaultAsync(x => x.RetailOrder.Id == id, cancellationToken);
         if (view is null)
         {
@@ -62,10 +65,13 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrderDto?> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
+    public async Task<RetailOrderDto?> GetByNumberAsync(
+        string number,
+        CancellationToken cancellationToken = default
+    )
     {
-        RetailOrderSummary? view = await _context.RetailOrderSummary
-            .IgnoreAutoIncludes()
+        RetailOrderSummary? view = await _context
+            .RetailOrderSummary.IgnoreAutoIncludes()
             .FirstOrDefaultAsync(x => x.RetailOrder.Number == number, cancellationToken);
         if (view is null)
         {
@@ -76,10 +82,13 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrderDto?> GetCanLeaveStockByNumberAsync(string number, CancellationToken cancellationToken = default)
+    public async Task<RetailOrderDto?> GetCanLeaveStockByNumberAsync(
+        string number,
+        CancellationToken cancellationToken = default
+    )
     {
-        RetailOrderSummary? view = await _context.RetailOrderSummary
-            .IgnoreAutoIncludes()
+        RetailOrderSummary? view = await _context
+            .RetailOrderSummary.IgnoreAutoIncludes()
             .FirstOrDefaultAsync(x => x.RetailOrder.Number == number, cancellationToken);
         if (view is null)
         {
@@ -95,7 +104,10 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<RetailOrderDto>> GetListByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken = default)
+    public async Task<List<RetailOrderDto>> GetListByIdsAsync(
+        IEnumerable<long> ids,
+        CancellationToken cancellationToken = default
+    )
     {
         List<long> idList = ids.Distinct().ToList();
         if (idList.Count == 0)
@@ -103,8 +115,8 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             return [];
         }
 
-        List<RetailOrderSummary> views = await _context.RetailOrderSummary
-            .IgnoreAutoIncludes()
+        List<RetailOrderSummary> views = await _context
+            .RetailOrderSummary.IgnoreAutoIncludes()
             .Where(x => idList.Contains(x.RetailOrder.Id))
             .OrderByDescending(x => x.RetailOrder.CreationTime)
             .ToListAsync(cancellationToken);
@@ -112,48 +124,113 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<RetailOrderDto>> GetPageAsync(GetPageRetailOrdersQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<RetailOrderDto>> GetPageAsync(
+        GetPageRetailOrdersQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<RetailOrderSummary> filtered = _context.RetailOrderSummary.IgnoreAutoIncludes();
-        filtered = filtered.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.RetailOrder.Number.Contains(query.Number!));
+        filtered = filtered.WhereIf(
+            !query.Number.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.Number.Contains(query.Number!)
+        );
         if (!query.Group.IsNullOrWhiteSpace())
         {
             filtered = filtered.Where(x => x.RetailOrder.CompanyId != SmdCompanyId);
-            filtered = string.Equals(query.Group, nameof(CompanyGroupEnum.Other), StringComparison.Ordinal)
-                ? filtered.Where(x => x.Company.Group != null
+            filtered = string.Equals(
+                query.Group,
+                nameof(CompanyGroupEnum.Other),
+                StringComparison.Ordinal
+            )
+                ? filtered.Where(x =>
+                    x.Company.Group != null
                     && x.Company.Group != nameof(CompanyGroupEnum.Overseas)
-                    && x.Company.Group != nameof(CompanyGroupEnum.Sea))
+                    && x.Company.Group != nameof(CompanyGroupEnum.Sea)
+                )
                 : filtered.Where(x => x.Company.Group == query.Group);
         }
 
-        filtered = filtered.WhereIf(!query.OutArea.IsNullOrWhiteSpace(), x => x.RetailOrder.OutArea == query.OutArea);
-        filtered = filtered.WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.RetailOrder.CustomerOrderNumber.Contains(query.CustomerOrderNumber!));
-        filtered = filtered.WhereIf(!query.CustomerPONumber.IsNullOrWhiteSpace(), x => x.RetailOrder.CustomerPONumber!.Contains(query.CustomerPONumber!));
-        filtered = filtered.WhereIf(!query.DocumentaryBarCode.IsNullOrWhiteSpace(), x => x.RetailOrder.DocumentaryBarCode!.Contains(query.DocumentaryBarCode!));
-        filtered = filtered.WhereIf(query.StoreId is not null, x => x.RetailOrder.StoreId == query.StoreId);
-        filtered = filtered.WhereIf(!query.StoreCityCode.IsNullOrWhiteSpace(), x => x.Store.CityCode == query.StoreCityCode);
-        filtered = filtered.WhereIf(query.CompanyId is not null, x => x.RetailOrder.CompanyId == query.CompanyId);
-        filtered = filtered.WhereIf(!query.Coating.IsNullOrWhiteSpace(), x => x.RetailOrder.Process.Coating == query.Coating);
-        filtered = filtered.WhereIf(query.IsPrinted is not null, x => x.RetailOrder.IsPrinted == query.IsPrinted);
-        filtered = filtered.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.RetailOrder.Status == query.Status);
-        filtered = filtered.WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.RetailOrder.Status != nameof(RetailOrderStatusEnum.Canceled));
-        filtered = filtered.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.RetailOrder.Creator.Contains(query.Creator!));
-        filtered = filtered.WhereIf(query.CreationTimeStart is not null, x => x.RetailOrder.CreationTime >= query.CreationTimeStart);
-        filtered = filtered.WhereIf(query.CreationTimeEnd is not null, x => x.RetailOrder.CreationTime <= query.CreationTimeEnd);
-        filtered = filtered.WhereIf(query.FinishedTimeStart is not null, x => x.RetailOrder.FinishedTime >= query.FinishedTimeStart);
-        filtered = filtered.WhereIf(query.FinishedTimeEnd is not null, x => x.RetailOrder.FinishedTime <= query.FinishedTimeEnd);
-        filtered = filtered.WhereIf(query.NotInIds.Count > 0, x => !query.NotInIds.Contains(x.RetailOrder.Id));
+        filtered = filtered.WhereIf(
+            !query.OutArea.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.OutArea == query.OutArea
+        );
+        filtered = filtered.WhereIf(
+            !query.CustomerOrderNumber.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.CustomerOrderNumber.Contains(query.CustomerOrderNumber!)
+        );
+        filtered = filtered.WhereIf(
+            !query.CustomerPONumber.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.CustomerPONumber!.Contains(query.CustomerPONumber!)
+        );
+        filtered = filtered.WhereIf(
+            !query.DocumentaryBarCode.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.DocumentaryBarCode!.Contains(query.DocumentaryBarCode!)
+        );
+        filtered = filtered.WhereIf(
+            query.StoreId is not null,
+            x => x.RetailOrder.StoreId == query.StoreId
+        );
+        filtered = filtered.WhereIf(
+            !query.StoreCityCode.IsNullOrWhiteSpace(),
+            x => x.Store.CityCode == query.StoreCityCode
+        );
+        filtered = filtered.WhereIf(
+            query.CompanyId is not null,
+            x => x.RetailOrder.CompanyId == query.CompanyId
+        );
+        filtered = filtered.WhereIf(
+            !query.Coating.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.Process.Coating == query.Coating
+        );
+        filtered = filtered.WhereIf(
+            query.IsPrinted is not null,
+            x => x.RetailOrder.IsPrinted == query.IsPrinted
+        );
+        filtered = filtered.WhereIf(
+            !query.Status.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.Status == query.Status
+        );
+        filtered = filtered.WhereIf(
+            query.Status.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.Status != nameof(RetailOrderStatusEnum.Canceled)
+        );
+        filtered = filtered.WhereIf(
+            !query.Creator.IsNullOrWhiteSpace(),
+            x => x.RetailOrder.Creator.Contains(query.Creator!)
+        );
+        filtered = filtered.WhereIf(
+            query.CreationTimeStart is not null,
+            x => x.RetailOrder.CreationTime >= query.CreationTimeStart
+        );
+        filtered = filtered.WhereIf(
+            query.CreationTimeEnd is not null,
+            x => x.RetailOrder.CreationTime <= query.CreationTimeEnd
+        );
+        filtered = filtered.WhereIf(
+            query.FinishedTimeStart is not null,
+            x => x.RetailOrder.FinishedTime >= query.FinishedTimeStart
+        );
+        filtered = filtered.WhereIf(
+            query.FinishedTimeEnd is not null,
+            x => x.RetailOrder.FinishedTime <= query.FinishedTimeEnd
+        );
+        filtered = filtered.WhereIf(
+            query.NotInIds.Count > 0,
+            x => !query.NotInIds.Contains(x.RetailOrder.Id)
+        );
 
         IQueryable<RetailOrderItemSummary> itemQueryable = _context.RetailOrderItemSummary;
         if (HasEyeFilter(query, EyeTypeR))
         {
-            IQueryable<long?> matchedR = BuildEyeQueryable(itemQueryable, query, EyeTypeR).Select(x => x.RetailOrderItem.RetailOrderId);
+            IQueryable<long> matchedR = BuildEyeQueryable(itemQueryable, query, EyeTypeR)
+                .Select(x => x.RetailOrderItem.RetailOrderId);
             filtered = filtered.Where(x => matchedR.Contains(x.RetailOrder.Id));
         }
 
         if (HasEyeFilter(query, EyeTypeL))
         {
-            IQueryable<long?> matchedL = BuildEyeQueryable(itemQueryable, query, EyeTypeL).Select(x => x.RetailOrderItem.RetailOrderId);
+            IQueryable<long> matchedL = BuildEyeQueryable(itemQueryable, query, EyeTypeL)
+                .Select(x => x.RetailOrderItem.RetailOrderId);
             filtered = filtered.Where(x => matchedL.Contains(x.RetailOrder.Id));
         }
 
@@ -161,29 +238,67 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         if (!query.Reason.IsNullOrWhiteSpace())
         {
             IQueryable<LatestTrackingRow> latestQueryable = trackingQueryable
-                .Where(x => x.RetailOrderId != null)
                 .GroupBy(x => x.RetailOrderId)
-                .Select(g => new LatestTrackingRow { RetailOrderId = g.Key, CreationTime = g.Max(x => x.CreationTime) });
-            IQueryable<long?> reasonMatched = from tracking in trackingQueryable
-                                              join latest in latestQueryable on new { tracking.RetailOrderId, tracking.CreationTime } equals new { latest.RetailOrderId, latest.CreationTime }
-                                              where tracking.Reason == query.Reason
-                                              select tracking.RetailOrderId;
+                .Select(g => new LatestTrackingRow
+                {
+                    RetailOrderId = g.Key,
+                    CreationTime = g.Max(x => x.CreationTime),
+                });
+            IQueryable<long> reasonMatched =
+                from tracking in trackingQueryable
+                join latest in latestQueryable
+                    on new { tracking.RetailOrderId, tracking.CreationTime } equals new
+                    {
+                        latest.RetailOrderId,
+                        latest.CreationTime,
+                    }
+                where tracking.Reason == query.Reason
+                select tracking.RetailOrderId;
             filtered = filtered.Where(x => reasonMatched.Contains(x.RetailOrder.Id));
         }
 
-        filtered = filtered.WhereIf(query.NoInputWorkStepId is not null, x => !trackingQueryable.Any(t => t.RetailOrderId == x.RetailOrder.Id && t.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()));
+        filtered = filtered.WhereIf(
+            query.NoInputWorkStepId is not null,
+            x =>
+                !trackingQueryable.Any(t =>
+                    t.RetailOrderId == x.RetailOrder.Id
+                    && t.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()
+                )
+        );
 
-        filtered = filtered.WhereIf(query.InputWorkStepId is not null, x => trackingQueryable.Any(t => t.RetailOrderId == x.RetailOrder.Id && t.WorkStepId == query.InputWorkStepId.GetValueOrDefault()));
+        filtered = filtered.WhereIf(
+            query.InputWorkStepId is not null,
+            x =>
+                trackingQueryable.Any(t =>
+                    t.RetailOrderId == x.RetailOrder.Id
+                    && t.WorkStepId == query.InputWorkStepId.GetValueOrDefault()
+                )
+        );
 
         IQueryable<LeaveStockBatch> batchQueryable = _context.LeaveStockBatch;
         string relationType = nameof(BusinessOrderTypeEnum.RetailOrder);
         filtered = filtered
-            .WhereIf(query.IsBilling == true, x => batchQueryable.Any(b => b.RelationId == x.RetailOrder.Id
-                && b.RelationType == relationType
-                && b.Status == nameof(LeaveStockBatchStatusEnum.BillIssued)))
-            .WhereIf(query.IsBilling == false, x => batchQueryable.Any(b => b.RelationId == x.RetailOrder.Id
-                && b.RelationType == relationType
-                && (b.Status == nameof(LeaveStockBatchStatusEnum.Pending) || b.Status == nameof(LeaveStockBatchStatusEnum.Finished))));
+            .WhereIf(
+                query.IsBilling == true,
+                x =>
+                    batchQueryable.Any(b =>
+                        b.RelationId == x.RetailOrder.Id
+                        && b.RelationType == relationType
+                        && b.Status == nameof(LeaveStockBatchStatusEnum.BillIssued)
+                    )
+            )
+            .WhereIf(
+                query.IsBilling == false,
+                x =>
+                    batchQueryable.Any(b =>
+                        b.RelationId == x.RetailOrder.Id
+                        && b.RelationType == relationType
+                        && (
+                            b.Status == nameof(LeaveStockBatchStatusEnum.Pending)
+                            || b.Status == nameof(LeaveStockBatchStatusEnum.Finished)
+                        )
+                    )
+            );
 
         int totalCount = await filtered.CountAsync(cancellationToken);
         List<RetailOrderSummary> views = await filtered
@@ -195,27 +310,93 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<EveryDayOrderQtyDto>> GetEveryDayQtyAsync(CancellationToken cancellationToken = default)
+    public async Task<List<EveryDayOrderQtyDto>> GetEveryDayQtyAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         DateTime start = DateTime.Today;
         DateTime end = start.AddDays(1);
         IQueryable<RetailOrder> orderQueryable = _context.RetailOrder.IgnoreAutoIncludes();
         IQueryable<Company> companyQueryable = _context.Company;
 
-        double overseas = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Overseas), start, end, cancellationToken);
-        double sea = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Sea), start, end, cancellationToken);
-        double other = await SumQtyExcludeGroupsAsync(orderQueryable, companyQueryable, [nameof(CompanyGroupEnum.Overseas), nameof(CompanyGroupEnum.Sea)], start, end, cancellationToken);
-        double smd = await SumQtyByCompanyAsync(orderQueryable, SmdCompanyId, start, end, cancellationToken);
-        double domestic = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Domestic), start, end, cancellationToken);
-        string smdName = await companyQueryable.Where(x => x.Id == SmdCompanyId).Select(x => x.Code).FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+        double overseas = await SumQtyByGroupAsync(
+            orderQueryable,
+            companyQueryable,
+            nameof(CompanyGroupEnum.Overseas),
+            start,
+            end,
+            cancellationToken
+        );
+        double sea = await SumQtyByGroupAsync(
+            orderQueryable,
+            companyQueryable,
+            nameof(CompanyGroupEnum.Sea),
+            start,
+            end,
+            cancellationToken
+        );
+        double other = await SumQtyExcludeGroupsAsync(
+            orderQueryable,
+            companyQueryable,
+            [nameof(CompanyGroupEnum.Overseas), nameof(CompanyGroupEnum.Sea)],
+            start,
+            end,
+            cancellationToken
+        );
+        double smd = await SumQtyByCompanyAsync(
+            orderQueryable,
+            SmdCompanyId,
+            start,
+            end,
+            cancellationToken
+        );
+        double domestic = await SumQtyByGroupAsync(
+            orderQueryable,
+            companyQueryable,
+            nameof(CompanyGroupEnum.Domestic),
+            start,
+            end,
+            cancellationToken
+        );
+        string smdName =
+            await companyQueryable
+                .Where(x => x.Id == SmdCompanyId)
+                .Select(x => x.Code)
+                .FirstOrDefaultAsync(cancellationToken)
+            ?? string.Empty;
 
         return
         [
-            new EveryDayOrderQtyDto { Name = "海外", Group = nameof(CompanyGroupEnum.Overseas), Value = overseas },
-            new EveryDayOrderQtyDto { Name = "东南亚", Group = nameof(CompanyGroupEnum.Sea), Value = sea },
-            new EveryDayOrderQtyDto { Name = "其他分工厂", Group = nameof(CompanyGroupEnum.Other), Value = other },
-            new EveryDayOrderQtyDto { Name = smdName, CompanyId = SmdCompanyId, Value = smd },
-            new EveryDayOrderQtyDto { Name = "国内", Group = nameof(CompanyGroupEnum.Domestic), Value = domestic },
+            new EveryDayOrderQtyDto
+            {
+                Name = "海外",
+                Group = nameof(CompanyGroupEnum.Overseas),
+                Value = overseas,
+            },
+            new EveryDayOrderQtyDto
+            {
+                Name = "东南亚",
+                Group = nameof(CompanyGroupEnum.Sea),
+                Value = sea,
+            },
+            new EveryDayOrderQtyDto
+            {
+                Name = "其他分工厂",
+                Group = nameof(CompanyGroupEnum.Other),
+                Value = other,
+            },
+            new EveryDayOrderQtyDto
+            {
+                Name = smdName,
+                CompanyId = SmdCompanyId,
+                Value = smd,
+            },
+            new EveryDayOrderQtyDto
+            {
+                Name = "国内",
+                Group = nameof(CompanyGroupEnum.Domestic),
+                Value = domestic,
+            },
         ];
     }
 
@@ -228,15 +409,19 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         string groupName,
         DateTime start,
         DateTime end,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
-        double? value = await (from order in orderQueryable
-                               join company in companyQueryable on order.CompanyId equals company.Id
-                               where order.CreationTime >= start
-                                   && order.CreationTime <= end
-                                   && company.Group == groupName
-                                   && company.Id != SmdCompanyId
-                               select (double?)order.Qty).SumAsync(cancellationToken);
+        double? value = await (
+            from order in orderQueryable
+            join company in companyQueryable on order.CompanyId equals company.Id
+            where
+                order.CreationTime >= start
+                && order.CreationTime <= end
+                && company.Group == groupName
+                && company.Id != SmdCompanyId
+            select (double?)order.Qty
+        ).SumAsync(cancellationToken);
         return value ?? 0;
     }
 
@@ -249,17 +434,21 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         IReadOnlyCollection<string> excludeGroups,
         DateTime start,
         DateTime end,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         List<string> groups = excludeGroups.ToList();
-        double? value = await (from order in orderQueryable
-                               join company in companyQueryable on order.CompanyId equals company.Id
-                               where order.CreationTime >= start
-                                   && order.CreationTime <= end
-                                   && company.Id != SmdCompanyId
-                                   && company.Group != null
-                                   && !groups.Contains(company.Group)
-                               select (double?)order.Qty).SumAsync(cancellationToken);
+        double? value = await (
+            from order in orderQueryable
+            join company in companyQueryable on order.CompanyId equals company.Id
+            where
+                order.CreationTime >= start
+                && order.CreationTime <= end
+                && company.Id != SmdCompanyId
+                && company.Group != null
+                && !groups.Contains(company.Group)
+            select (double?)order.Qty
+        ).SumAsync(cancellationToken);
         return value ?? 0;
     }
 
@@ -271,10 +460,13 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         long companyId,
         DateTime start,
         DateTime end,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         double? value = await orderQueryable
-            .Where(x => x.CreationTime >= start && x.CreationTime <= end && x.CompanyId == companyId)
+            .Where(x =>
+                x.CreationTime >= start && x.CreationTime <= end && x.CompanyId == companyId
+            )
             .Select(x => (double?)x.Qty)
             .SumAsync(cancellationToken);
         return value ?? 0;
@@ -303,26 +495,72 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     /// <summary>
     /// 按眼别组装明细过滤条件
     /// </summary>
-    private static IQueryable<RetailOrderItemSummary> BuildEyeQueryable(IQueryable<RetailOrderItemSummary> itemQueryable, GetPageRetailOrdersQuery query, string eyeType)
+    private static IQueryable<RetailOrderItemSummary> BuildEyeQueryable(
+        IQueryable<RetailOrderItemSummary> itemQueryable,
+        GetPageRetailOrdersQuery query,
+        string eyeType
+    )
     {
-        IQueryable<RetailOrderItemSummary> eyeQueryable = itemQueryable.Where(x => x.RetailOrderItem.EyeType == eyeType);
+        IQueryable<RetailOrderItemSummary> eyeQueryable = itemQueryable.Where(x =>
+            x.RetailOrderItem.EyeType == eyeType
+        );
         if (eyeType == EyeTypeR)
         {
-            eyeQueryable = eyeQueryable.WhereIf(!query.SalesSpuCodeR.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCodeR);
-            eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuCodeR.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.Code!.Contains(query.CustomerSpuCodeR!));
-            eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuBagNumberR.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumberR!));
-            eyeQueryable = eyeQueryable.WhereIf(query.SpuIdR is not null, x => x.RetailOrderItem.SpuId == query.SpuIdR);
-            eyeQueryable = eyeQueryable.WhereIf(query.SupplierIdR is not null, x => x.SpuSummary.Spu.SupplierId == query.SupplierIdR);
-            eyeQueryable = eyeQueryable.WhereIf(query.WarehouseIdR is not null, x => x.RetailOrderItem.WarehouseId == query.WarehouseIdR);
+            eyeQueryable = eyeQueryable.WhereIf(
+                !query.SalesSpuCodeR.IsNullOrWhiteSpace(),
+                x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCodeR
+            );
+            eyeQueryable = eyeQueryable.WhereIf(
+                !query.CustomerSpuCodeR.IsNullOrWhiteSpace(),
+                x => x.CustomerSpu != null && x.CustomerSpu.Code!.Contains(query.CustomerSpuCodeR!)
+            );
+            eyeQueryable = eyeQueryable.WhereIf(
+                !query.CustomerSpuBagNumberR.IsNullOrWhiteSpace(),
+                x =>
+                    x.CustomerSpu != null
+                    && x.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumberR!)
+            );
+            eyeQueryable = eyeQueryable.WhereIf(
+                query.SpuIdR is not null,
+                x => x.RetailOrderItem.SpuId == query.SpuIdR
+            );
+            eyeQueryable = eyeQueryable.WhereIf(
+                query.SupplierIdR is not null,
+                x => x.SpuSummary.Spu.SupplierId == query.SupplierIdR
+            );
+            eyeQueryable = eyeQueryable.WhereIf(
+                query.WarehouseIdR is not null,
+                x => x.RetailOrderItem.WarehouseId == query.WarehouseIdR
+            );
             return eyeQueryable;
         }
 
-        eyeQueryable = eyeQueryable.WhereIf(!query.SalesSpuCodeL.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCodeL);
-        eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuCodeL.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.Code!.Contains(query.CustomerSpuCodeL!));
-        eyeQueryable = eyeQueryable.WhereIf(!query.CustomerSpuBagNumberL.IsNullOrWhiteSpace(), x => x.CustomerSpu != null && x.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumberL!));
-        eyeQueryable = eyeQueryable.WhereIf(query.SpuIdL is not null, x => x.RetailOrderItem.SpuId == query.SpuIdL);
-        eyeQueryable = eyeQueryable.WhereIf(query.SupplierIdL is not null, x => x.SpuSummary.Spu.SupplierId == query.SupplierIdL);
-        eyeQueryable = eyeQueryable.WhereIf(query.WarehouseIdL is not null, x => x.RetailOrderItem.WarehouseId == query.WarehouseIdL);
+        eyeQueryable = eyeQueryable.WhereIf(
+            !query.SalesSpuCodeL.IsNullOrWhiteSpace(),
+            x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCodeL
+        );
+        eyeQueryable = eyeQueryable.WhereIf(
+            !query.CustomerSpuCodeL.IsNullOrWhiteSpace(),
+            x => x.CustomerSpu != null && x.CustomerSpu.Code!.Contains(query.CustomerSpuCodeL!)
+        );
+        eyeQueryable = eyeQueryable.WhereIf(
+            !query.CustomerSpuBagNumberL.IsNullOrWhiteSpace(),
+            x =>
+                x.CustomerSpu != null
+                && x.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumberL!)
+        );
+        eyeQueryable = eyeQueryable.WhereIf(
+            query.SpuIdL is not null,
+            x => x.RetailOrderItem.SpuId == query.SpuIdL
+        );
+        eyeQueryable = eyeQueryable.WhereIf(
+            query.SupplierIdL is not null,
+            x => x.SpuSummary.Spu.SupplierId == query.SupplierIdL
+        );
+        eyeQueryable = eyeQueryable.WhereIf(
+            query.WarehouseIdL is not null,
+            x => x.RetailOrderItem.WarehouseId == query.WarehouseIdL
+        );
         return eyeQueryable;
     }
 
@@ -391,12 +629,12 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
 
         ApplyRightEye(dto, view.RetailOrderItemViewR);
         ApplyLeftEye(dto, view.RetailOrderItemViewL);
-        dto.RetailOrderTrackings = view.RetailOrderTrackingViews
-            .OrderBy(x => x.RetailOrderTracking.CreationTime)
+        dto.RetailOrderTrackings = view
+            .RetailOrderTrackingViews.OrderBy(x => x.RetailOrderTracking.CreationTime)
             .Select(ToTrackingDto)
             .ToList();
-        dto.AuditLogs = view.AuditLogs
-            .OrderByDescending(x => x.CreationTime)
+        dto.AuditLogs = view
+            .AuditLogs.OrderByDescending(x => x.CreationTime)
             .Select(x => x.Adapt<AuditLogDto>())
             .ToList();
         return dto;
@@ -412,11 +650,16 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         {
             Id = tracking.Id,
             OutDepartmentId = tracking.OutDepartmentId,
-            OutDepartmentName = trackingView.OutDepartment == null ? null : trackingView.OutDepartment.Name,
+            OutDepartmentName =
+                trackingView.OutDepartment == null ? null : trackingView.OutDepartment.Name,
             InDepartmentId = tracking.InDepartmentId,
-            InDepartmentName = trackingView.InDepartment == null ? null : trackingView.InDepartment.Name,
+            InDepartmentName =
+                trackingView.InDepartment == null ? null : trackingView.InDepartment.Name,
             WorkStepId = tracking.WorkStepId,
-            WorkStepName = trackingView.RetailOrderWorkStep == null ? null : trackingView.RetailOrderWorkStep.Name,
+            WorkStepName =
+                trackingView.RetailOrderWorkStep == null
+                    ? null
+                    : trackingView.RetailOrderWorkStep.Name,
             Reason = tracking.Reason,
             CreationTime = tracking.CreationTime,
             EmployeeId = tracking.EmployeeId,
@@ -436,21 +679,41 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         dto.SalesSpuCodeR = itemView.SalesSpu == null ? string.Empty : itemView.SalesSpu.Code;
         dto.SalesSpuNameR = itemView.SalesSpu == null ? string.Empty : itemView.SalesSpu.Name;
         dto.SalesSpuDescriptionR = itemView.SalesSpu == null ? null : itemView.SalesSpu.Description;
-        dto.SalesSpuPacketInfoR = itemView.SalesSpu == null ? null : itemView.SalesSpu.RetailOrderPacketInfo;
+        dto.SalesSpuPacketInfoR =
+            itemView.SalesSpu == null ? null : itemView.SalesSpu.RetailOrderPacketInfo;
         dto.CustomerSpuIdR = item.CustomerSpuId;
         dto.CustomerSpuCodeR = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.Code;
-        dto.CustomerSpuBagNumberR = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.BagNumber;
+        dto.CustomerSpuBagNumberR =
+            itemView.CustomerSpu == null ? null : itemView.CustomerSpu.BagNumber;
         dto.BrandIdR = spu == null ? null : spu.BrandId;
-        dto.BrandCodeR = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Code;
-        dto.BrandNameR = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Name;
+        dto.BrandCodeR =
+            itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null
+                ? null
+                : itemView.SpuSummary.SpuBrand.Code;
+        dto.BrandNameR =
+            itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null
+                ? null
+                : itemView.SpuSummary.SpuBrand.Name;
         dto.SpuIdR = item.SpuId;
         dto.SpuCodeR = spu == null ? string.Empty : spu.Code;
         dto.SpuNameR = spu == null ? string.Empty : spu.Name;
         dto.SpuDescriptionR = spu == null ? null : spu.Description;
-        dto.SupplierIdR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Id;
-        dto.SupplierCodeR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Code;
-        dto.SupplierNameR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Name;
-        dto.SupplierNumberR = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Number;
+        dto.SupplierIdR =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? null
+                : itemView.SpuSummary.Supplier.Id;
+        dto.SupplierCodeR =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? string.Empty
+                : itemView.SpuSummary.Supplier.Code;
+        dto.SupplierNameR =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? string.Empty
+                : itemView.SpuSummary.Supplier.Name;
+        dto.SupplierNumberR =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? null
+                : itemView.SpuSummary.Supplier.Number;
         dto.WarehouseIdR = item.WarehouseId;
         dto.WarehouseCodeR = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Code;
         dto.WarehouseNameR = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Name;
@@ -483,21 +746,41 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         dto.SalesSpuCodeL = itemView.SalesSpu == null ? string.Empty : itemView.SalesSpu.Code;
         dto.SalesSpuNameL = itemView.SalesSpu == null ? string.Empty : itemView.SalesSpu.Name;
         dto.SalesSpuDescriptionL = itemView.SalesSpu == null ? null : itemView.SalesSpu.Description;
-        dto.SalesSpuPacketInfoL = itemView.SalesSpu == null ? null : itemView.SalesSpu.RetailOrderPacketInfo;
+        dto.SalesSpuPacketInfoL =
+            itemView.SalesSpu == null ? null : itemView.SalesSpu.RetailOrderPacketInfo;
         dto.CustomerSpuIdL = item.CustomerSpuId;
         dto.CustomerSpuCodeL = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.Code;
-        dto.CustomerSpuBagNumberL = itemView.CustomerSpu == null ? null : itemView.CustomerSpu.BagNumber;
+        dto.CustomerSpuBagNumberL =
+            itemView.CustomerSpu == null ? null : itemView.CustomerSpu.BagNumber;
         dto.BrandIdL = spu == null ? null : spu.BrandId;
-        dto.BrandCodeL = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Code;
-        dto.BrandNameL = itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null ? null : itemView.SpuSummary.SpuBrand.Name;
+        dto.BrandCodeL =
+            itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null
+                ? null
+                : itemView.SpuSummary.SpuBrand.Code;
+        dto.BrandNameL =
+            itemView.SpuSummary == null || itemView.SpuSummary.SpuBrand == null
+                ? null
+                : itemView.SpuSummary.SpuBrand.Name;
         dto.SpuIdL = item.SpuId;
         dto.SpuCodeL = spu == null ? string.Empty : spu.Code;
         dto.SpuNameL = spu == null ? string.Empty : spu.Name;
         dto.SpuDescriptionL = spu == null ? null : spu.Description;
-        dto.SupplierIdL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Id;
-        dto.SupplierCodeL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Code;
-        dto.SupplierNameL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? string.Empty : itemView.SpuSummary.Supplier.Name;
-        dto.SupplierNumberL = itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null ? null : itemView.SpuSummary.Supplier.Number;
+        dto.SupplierIdL =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? null
+                : itemView.SpuSummary.Supplier.Id;
+        dto.SupplierCodeL =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? string.Empty
+                : itemView.SpuSummary.Supplier.Code;
+        dto.SupplierNameL =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? string.Empty
+                : itemView.SpuSummary.Supplier.Name;
+        dto.SupplierNumberL =
+            itemView.SpuSummary == null || itemView.SpuSummary.Supplier == null
+                ? null
+                : itemView.SpuSummary.Supplier.Number;
         dto.WarehouseIdL = item.WarehouseId;
         dto.WarehouseCodeL = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Code;
         dto.WarehouseNameL = itemView.Warehouse == null ? string.Empty : itemView.Warehouse.Name;
@@ -539,7 +822,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         /// <summary>
         /// 散镜订单Id
         /// </summary>
-        public long? RetailOrderId { get; set; }
+        public long RetailOrderId { get; set; }
 
         /// <summary>
         /// 最新创建时间

@@ -4,10 +4,10 @@ using MXERP.Application.EnterStockOrders.Queries;
 using MXERP.Application.Views;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.Spus;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.EnterStockOrders;
 
@@ -23,10 +23,14 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
 
-    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
-    {
-        fork.ForType<EnterStockOrderSummary, EnterStockOrderDto>().Ignore(dest => dest.SkuInfos).Ignore(dest => dest.AuditLogs);
-    });
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
+        fork =>
+        {
+            fork.ForType<EnterStockOrderSummary, EnterStockOrderDto>()
+                .Ignore(dest => dest.SkuInfos)
+                .Ignore(dest => dest.AuditLogs);
+        }
+    );
 
     /// <summary>
     /// 构造器
@@ -38,14 +42,20 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<EnterStockOrderDto?> GetByIdOrNumberAsync(long? id, string? number, CancellationToken cancellationToken = default)
+    public async Task<EnterStockOrderDto?> GetByIdOrNumberAsync(
+        long? id,
+        string? number,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<EnterStockOrderSummary> queryable = _context.EnterStockOrderSummary;
 
         // 与 Java 的 choose 一致: 两个都传时命中任一即可, 都没传时返回空
         if (id is > 0 && !number.IsNullOrWhiteSpace())
         {
-            queryable = queryable.Where(x => x.EnterStockOrder.Id == id!.Value || x.EnterStockOrder.Number == number);
+            queryable = queryable.Where(x =>
+                x.EnterStockOrder.Id == id!.Value || x.EnterStockOrder.Number == number
+            );
         }
         else if (id is > 0)
         {
@@ -73,7 +83,10 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<EnterStockOrderDto>> GetListByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken = default)
+    public async Task<List<EnterStockOrderDto>> GetListByIdsAsync(
+        IEnumerable<long> ids,
+        CancellationToken cancellationToken = default
+    )
     {
         List<long> idList = ids?.ToList() ?? [];
         if (idList.Count == 0)
@@ -81,8 +94,8 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             return [];
         }
 
-        List<EnterStockOrderDto> list = await _context.EnterStockOrderSummary
-            .Where(x => idList.Contains(x.EnterStockOrder.Id))
+        List<EnterStockOrderDto> list = await _context
+            .EnterStockOrderSummary.Where(x => idList.Contains(x.EnterStockOrder.Id))
             .OrderByDescending(x => x.EnterStockOrder.CreationTime)
             .ProjectToType<EnterStockOrderDto>()
             .ToListAsync(cancellationToken);
@@ -93,7 +106,10 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<EnterStockOrderDto>> GetPageAsync(GetPageEnterStockOrdersQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<EnterStockOrderDto>> GetPageAsync(
+        GetPageEnterStockOrdersQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<EnterStockOrderSummary> queryable = _context.EnterStockOrderSummary;
 
@@ -102,27 +118,79 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
         if (query.SupplierId is > 0)
         {
             IQueryable<Spu> spus = _context.Spu;
-            matchedSpuIds = await spus
-                .Where(x => x.SupplierId == query.SupplierId!.Value)
+            matchedSpuIds = await spus.Where(x => x.SupplierId == query.SupplierId!.Value)
                 .Select(x => x.Id)
                 .ToListAsync(cancellationToken);
         }
 
         queryable = queryable
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.ProductType == query.ProductType)
-            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Number.Contains(query.Number!))
-            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.RelationType == query.RelationType)
-            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.EnterStockOrderRelations.Any(relation => relation.RelationNumber == query.RelationNumber)))
-            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.EnterStockOrder.BusinessType == query.BusinessType)
-            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Creator.Contains(query.Creator!))
-            .WhereIf(query.CreationTimeStart is not null, x => x.EnterStockOrder.CreationTime >= query.CreationTimeStart!.Value)
-            .WhereIf(query.CreationTimeEnd is not null, x => x.EnterStockOrder.CreationTime <= query.CreationTimeEnd!.Value)
-            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Status == query.Status)
+            .WhereIf(
+                !query.ProductType.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.ProductType == query.ProductType
+            )
+            .WhereIf(
+                !query.Number.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.Number.Contains(query.Number!)
+            )
+            .WhereIf(
+                !query.RelationType.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.RelationType == query.RelationType
+            )
+            .WhereIf(
+                !query.RelationNumber.IsNullOrWhiteSpace(),
+                x =>
+                    x.EnterStockOrderItemViews.Any(item =>
+                        item.EnterStockOrderItem.EnterStockOrderRelations.Any(relation =>
+                            relation.RelationNumber == query.RelationNumber
+                        )
+                    )
+            )
+            .WhereIf(
+                !query.BusinessType.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.BusinessType == query.BusinessType
+            )
+            .WhereIf(
+                !query.Creator.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.Creator.Contains(query.Creator!)
+            )
+            .WhereIf(
+                query.CreationTimeStart is not null,
+                x => x.EnterStockOrder.CreationTime >= query.CreationTimeStart!.Value
+            )
+            .WhereIf(
+                query.CreationTimeEnd is not null,
+                x => x.EnterStockOrder.CreationTime <= query.CreationTimeEnd!.Value
+            )
+            .WhereIf(
+                !query.Status.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.Status == query.Status
+            )
             // Java 用 choose: 传了 status 就等值, 没传就排除 Canceled
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.EnterStockOrder.Status != nameof(EnterStockOrderStatusEnum.Canceled))
-            .WhereIf(query.SpuId is > 0, x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.SpuId == query.SpuId!.Value))
-            .WhereIf(query.WarehouseId is > 0, x => x.EnterStockOrderItemViews.Any(item => item.EnterStockOrderItem.WarehouseId == query.WarehouseId!.Value))
-            .WhereIf(query.SupplierId is > 0, x => x.EnterStockOrderItemViews.Any(item => matchedSpuIds.Contains(item.EnterStockOrderItem.SpuId)));
+            .WhereIf(
+                query.Status.IsNullOrWhiteSpace(),
+                x => x.EnterStockOrder.Status != nameof(EnterStockOrderStatusEnum.Canceled)
+            )
+            .WhereIf(
+                query.SpuId is > 0,
+                x =>
+                    x.EnterStockOrderItemViews.Any(item =>
+                        item.EnterStockOrderItem.SpuId == query.SpuId!.Value
+                    )
+            )
+            .WhereIf(
+                query.WarehouseId is > 0,
+                x =>
+                    x.EnterStockOrderItemViews.Any(item =>
+                        item.EnterStockOrderItem.WarehouseId == query.WarehouseId!.Value
+                    )
+            )
+            .WhereIf(
+                query.SupplierId is > 0,
+                x =>
+                    x.EnterStockOrderItemViews.Any(item =>
+                        matchedSpuIds.Contains(item.EnterStockOrderItem.SpuId)
+                    )
+            );
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);
@@ -139,10 +207,15 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<EnterStockOrderItemDto>> GetItemListAsync(long enterStockOrderId, CancellationToken cancellationToken = default)
+    public async Task<List<EnterStockOrderItemDto>> GetItemListAsync(
+        long enterStockOrderId,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.EnterStockOrderItemSummary
-            .Where(x => x.EnterStockOrderItem.EnterStockOrderId == enterStockOrderId)
+        return await _context
+            .EnterStockOrderItemSummary.Where(x =>
+                x.EnterStockOrderItem.EnterStockOrderId == enterStockOrderId
+            )
             .OrderBy(x => x.EnterStockOrderItem.Id)
             .ProjectToType<EnterStockOrderItemDto>()
             .ToListAsync(cancellationToken);
@@ -153,7 +226,10 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// </summary>
     /// <param name="list">入库单列表</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillRelationNumbersAsync(List<EnterStockOrderDto> list, CancellationToken cancellationToken)
+    private async Task FillRelationNumbersAsync(
+        List<EnterStockOrderDto> list,
+        CancellationToken cancellationToken
+    )
     {
         if (list.Count == 0)
         {
@@ -161,7 +237,10 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
         }
 
         List<long> ids = list.Select(x => x.Id).ToList();
-        ILookup<long, string> relationNumbers = await BuildRelationNumberLookupAsync(ids, cancellationToken);
+        ILookup<long, string> relationNumbers = await BuildRelationNumberLookupAsync(
+            ids,
+            cancellationToken
+        );
 
         foreach (EnterStockOrderDto dto in list)
         {
@@ -176,10 +255,14 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
     /// <param name="ids">入库单Id列表</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>入库单Id → 关联号集合</returns>
-    private async Task<ILookup<long, string>> BuildRelationNumberLookupAsync(List<long> ids, CancellationToken cancellationToken)
+    private async Task<ILookup<long, string>> BuildRelationNumberLookupAsync(
+        List<long> ids,
+        CancellationToken cancellationToken
+    )
     {
-        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem
-            .Where(x => x.EnterStockOrderId.HasValue && ids.Contains(x.EnterStockOrderId.Value));
+        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem.Where(x =>
+            ids.Contains(x.EnterStockOrderId)
+        );
 
         IQueryable<EnterStockOrderRelation> relations = _context.EnterStockOrderRelation;
 
@@ -189,12 +272,12 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             where !string.IsNullOrEmpty(relation.RelationNumber)
             select new RelationNumberRow
             {
-                EnterStockOrderId = item.EnterStockOrderId!.Value,
+                EnterStockOrderId = item.EnterStockOrderId,
                 RelationNumber = relation.RelationNumber,
-            }).ToListAsync(cancellationToken);
+            }
+        ).ToListAsync(cancellationToken);
 
-        return rows
-            .DistinctBy(x => (x.EnterStockOrderId, x.RelationNumber))
+        return rows.DistinctBy(x => (x.EnterStockOrderId, x.RelationNumber))
             .ToLookup(x => x.EnterStockOrderId, x => x.RelationNumber);
     }
 

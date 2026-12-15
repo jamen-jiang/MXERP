@@ -111,6 +111,18 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     }
 
     /// <inheritdoc />
+    public async Task<List<LeaveStockBatchSpuDto>> GetSpuListAsync(
+        long leaveStockBatchId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await _context
+            .LeaveStockBatchSpuSummary.Where(x => x.LeaveStockBatchId == leaveStockBatchId)
+            .ProjectToType<LeaveStockBatchSpuDto>()
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<List<LeaveStockBatchItemDto>> GetItemListAsync(
         long leaveStockBatchId,
         CancellationToken cancellationToken = default
@@ -422,7 +434,6 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         IQueryable<Spu> spuQueryable = _context.Spu;
 
         IQueryable<BillGroup> groupQueryable = itemQueryable
-            .Where(x => x.LeaveStockBatchId != null)
             .GroupBy(x => new
             {
                 x.LeaveStockBatchId,
@@ -432,7 +443,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             })
             .Select(g => new BillGroup
             {
-                LeaveStockBatchId = g.Key.LeaveStockBatchId!.Value,
+                LeaveStockBatchId = g.Key.LeaveStockBatchId,
                 SalesSpuId = g.Key.SalesSpuId,
                 CustomerSpuId = g.Key.CustomerSpuId,
                 SpuId = g.Key.SpuId,

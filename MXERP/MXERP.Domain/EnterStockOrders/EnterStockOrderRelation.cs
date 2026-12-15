@@ -1,5 +1,5 @@
-using Snow.Domain.Entities;
 using MXERP.Domain.Common.Enums;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.EnterStockOrders;
 
@@ -11,7 +11,7 @@ public class EnterStockOrderRelation : DeletionAuditedEntity
     /// <summary>
     /// 入库单项Id
     /// </summary>
-    public long? EnterStockOrderItemId { get; private set; }
+    public long EnterStockOrderItemId { get; private set; }
 
     /// <summary>
     /// 关联类型
@@ -37,6 +37,7 @@ public class EnterStockOrderRelation : DeletionAuditedEntity
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
@@ -53,7 +54,13 @@ public class EnterStockOrderRelation : DeletionAuditedEntity
     /// <param name="relationItemId">关联项Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="qty">数量</param>
-    public EnterStockOrderRelation(string relationType, long relationId, long relationItemId, string relationNumber, double qty)
+    public EnterStockOrderRelation(
+        string relationType,
+        long relationId,
+        long relationItemId,
+        string relationNumber,
+        double qty
+    )
     {
         RelationType = relationType;
         RelationId = relationId;

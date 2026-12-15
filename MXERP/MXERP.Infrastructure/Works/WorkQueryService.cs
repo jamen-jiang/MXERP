@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Works.Queries;
 using MXERP.Domain.Works;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using Snow.Users;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Works;
 
@@ -28,16 +28,17 @@ public sealed class WorkQueryService : IWorkQueryService
     /// </summary>
     /// <param name="currentUser">当前用户</param>
     /// <param name="context">只读数据库上下文</param>
-    public WorkQueryService(
-        MXERPReadOnlyDbContext context,
-        ICurrentUser currentUser)
+    public WorkQueryService(MXERPReadOnlyDbContext context, ICurrentUser currentUser)
     {
         _context = context;
         _currentUser = currentUser;
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<WorkDto>> GetPageAsync(GetPageWorksQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<WorkDto>> GetPageAsync(
+        GetPageWorksQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         long userId = _currentUser.Id ?? 0L;
         string userIdText = userId.ToString();
@@ -46,23 +47,46 @@ public sealed class WorkQueryService : IWorkQueryService
 
         if (string.Equals(query.Type, "ToDo", StringComparison.Ordinal))
         {
-            workQueryable = workQueryable.Where(x => x.CurrentTaskAssigner != null && ("," + x.CurrentTaskAssigner + ",").Contains("," + userIdText + ","));
+            workQueryable = workQueryable.Where(x =>
+                x.CurrentTaskAssigner != null
+                && ("," + x.CurrentTaskAssigner + ",").Contains("," + userIdText + ",")
+            );
         }
         else if (string.Equals(query.Type, "Done", StringComparison.Ordinal))
         {
-            workQueryable = workQueryable.Where(x => _context.WorkLog.Any(log => log.WorkId == x.Id && log.HandlerId == userId));
+            workQueryable = workQueryable.Where(x =>
+                _context.WorkLog.Any(log => log.WorkId == x.Id && log.HandlerId == userId)
+            );
         }
         else
         {
             workQueryable = workQueryable.Where(x => x.CreatorId == userId);
         }
 
-        workQueryable = workQueryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!);
-        workQueryable = workQueryable.WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
-        workQueryable = workQueryable.WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x => x.BusinessType == query.BusinessType!);
-        workQueryable = workQueryable.WhereIf(!query.BusinessNumber.IsNullOrWhiteSpace(), x => x.BusinessNumber.Contains(query.BusinessNumber!));
-        workQueryable = workQueryable.WhereIf(query.CreationTimeStart.HasValue, x => x.CreationTime >= query.CreationTimeStart!.Value);
-        workQueryable = workQueryable.WhereIf(query.CreationTimeEnd.HasValue, x => x.CreationTime <= query.CreationTimeEnd!.Value);
+        workQueryable = workQueryable.WhereIf(
+            !query.Status.IsNullOrWhiteSpace(),
+            x => x.Status == query.Status!
+        );
+        workQueryable = workQueryable.WhereIf(
+            !query.Name.IsNullOrWhiteSpace(),
+            x => x.Name.Contains(query.Name!)
+        );
+        workQueryable = workQueryable.WhereIf(
+            !query.BusinessType.IsNullOrWhiteSpace(),
+            x => x.BusinessType == query.BusinessType!
+        );
+        workQueryable = workQueryable.WhereIf(
+            !query.BusinessNumber.IsNullOrWhiteSpace(),
+            x => x.BusinessNumber.Contains(query.BusinessNumber!)
+        );
+        workQueryable = workQueryable.WhereIf(
+            query.CreationTimeStart.HasValue,
+            x => x.CreationTime >= query.CreationTimeStart!.Value
+        );
+        workQueryable = workQueryable.WhereIf(
+            query.CreationTimeEnd.HasValue,
+            x => x.CreationTime <= query.CreationTimeEnd!.Value
+        );
 
         int totalCount = await workQueryable.CountAsync(cancellationToken);
 
@@ -93,25 +117,29 @@ public sealed class WorkQueryService : IWorkQueryService
         if (items.Count > 0)
         {
             List<long> workIds = [.. items.Select(x => x.Id)];
-            List<WorkLog> logs = await _context.WorkLog
-                .Where(x => x.WorkId != null && workIds.Contains(x.WorkId.Value))
+            List<WorkLog> logs = await _context
+                .WorkLog.Where(x => workIds.Contains(x.WorkId))
                 .OrderByDescending(x => x.HandledTime)
                 .ToListAsync(cancellationToken);
 
-            ILookup<long, WorkLog> lookup = logs.ToLookup(x => x.WorkId!.Value);
+            ILookup<long, WorkLog> lookup = logs.ToLookup(x => x.WorkId);
             foreach (WorkDto item in items)
             {
-                item.WorkLogs = [.. lookup[item.Id].Select(log => new WorkLogDto
-                {
-                    Id = log.Id,
-                    WorkId = log.WorkId,
-                    TaskName = log.TaskName,
-                    HandlerId = log.HandlerId,
-                    Handler = log.Handler,
-                    Status = log.Status,
-                    Remark = log.Remark,
-                    HandledTime = log.HandledTime,
-                })];
+                item.WorkLogs =
+                [
+                    .. lookup[item.Id]
+                        .Select(log => new WorkLogDto
+                        {
+                            Id = log.Id,
+                            WorkId = log.WorkId,
+                            TaskName = log.TaskName,
+                            HandlerId = log.HandlerId,
+                            Handler = log.Handler,
+                            Status = log.Status,
+                            Remark = log.Remark,
+                            HandledTime = log.HandledTime,
+                        }),
+                ];
             }
         }
 

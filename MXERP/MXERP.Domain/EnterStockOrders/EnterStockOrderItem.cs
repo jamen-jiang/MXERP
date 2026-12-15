@@ -1,7 +1,6 @@
 using MXERP.Domain.Common.Enums;
-using Snow.Domain.Entities;
-
 using MXERP.Domain.Common.ValueObjects;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.EnterStockOrders;
 
@@ -13,7 +12,7 @@ public class EnterStockOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 入库单Id
     /// </summary>
-    public long? EnterStockOrderId { get; private set; }
+    public long EnterStockOrderId { get; private set; }
 
     /// <summary>
     /// 入出库单项Id（可空）
@@ -72,6 +71,7 @@ public class EnterStockOrderItem : DeletionAuditedEntity
     /// 入库单项关联列表
     /// </summary>
     private readonly List<EnterStockOrderRelation> _enterStockOrderRelations;
+
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
@@ -91,7 +91,16 @@ public class EnterStockOrderItem : DeletionAuditedEntity
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal EnterStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal EnterStockOrderItem(
+        long? originalId,
+        long spuId,
+        long skuId,
+        long warehouseId,
+        double qty,
+        decimal price,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes
+    )
         : this()
     {
         OriginalId = originalId;
@@ -139,8 +148,22 @@ public class EnterStockOrderItem : DeletionAuditedEntity
     /// <param name="relationItemId">关联项Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="qty">数量</param>
-    internal void AddEnterStockOrderRelation(string relationType, long relationId, long relationItemId, string relationNumber, double qty)
+    internal void AddEnterStockOrderRelation(
+        string relationType,
+        long relationId,
+        long relationItemId,
+        string relationNumber,
+        double qty
+    )
     {
-        _enterStockOrderRelations.Add(new EnterStockOrderRelation(relationType, relationId, relationItemId, relationNumber, qty));
+        _enterStockOrderRelations.Add(
+            new EnterStockOrderRelation(
+                relationType,
+                relationId,
+                relationItemId,
+                relationNumber,
+                qty
+            )
+        );
     }
 }

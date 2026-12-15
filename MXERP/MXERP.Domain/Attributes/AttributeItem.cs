@@ -11,7 +11,7 @@ public class AttributeItem : DeletionAuditedEntity
     /// <summary>
     /// 属性Id
     /// </summary>
-    public long? AttributeId { get; private set; }
+    public long AttributeId { get; private set; }
 
     /// <summary>
     /// 属性值
@@ -36,9 +36,7 @@ public class AttributeItem : DeletionAuditedEntity
     /// <summary>
     /// 供EF使用的无参构造器
     /// </summary>
-    protected AttributeItem()
-    {
-    }
+    protected AttributeItem() { }
 
     /// <summary>
     /// 构造器

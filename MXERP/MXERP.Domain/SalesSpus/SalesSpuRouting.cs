@@ -11,7 +11,7 @@ public class SalesSpuRouting : DeletionAuditedEntity
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long? SalesSpuId { get; private set; }
+    public long SalesSpuId { get; private set; }
 
     /// <summary>
     /// 产品Id
@@ -26,9 +26,7 @@ public class SalesSpuRouting : DeletionAuditedEntity
     /// <summary>
     /// 供EF使用的无参构造器
     /// </summary>
-    protected SalesSpuRouting()
-    {
-    }
+    protected SalesSpuRouting() { }
 
     /// <summary>
     /// 构造器

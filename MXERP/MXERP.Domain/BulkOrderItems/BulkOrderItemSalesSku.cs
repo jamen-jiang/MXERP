@@ -1,6 +1,5 @@
-using Snow.Domain.Entities;
-
 using MXERP.Domain.Common.ValueObjects;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.BulkOrderItems;
 
@@ -12,31 +11,38 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// <summary>
     /// 批量订单项Id
     /// </summary>
-    public long? BulkOrderItemId { get; private set; }
+    public long BulkOrderItemId { get; private set; }
+
     /// <summary>
     /// 销售产品Id
     /// </summary>
     public long SalesSpuId { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 抽仓数量
     /// </summary>
     public double DeductQty { get; private set; }
+
     /// <summary>
     /// 订购数量
     /// </summary>
     public double CustomizedQty { get; private set; }
+
     /// <summary>
     /// 已出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
+
     /// <summary>
     /// Sku关键属性值(可空)
     /// </summary>
     public SpecAttributeVO? SpecAttributes { get; private set; }
+
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -45,9 +51,7 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected BulkOrderItemSalesSku()
-    {
-    }
+    protected BulkOrderItemSalesSku() { }
 
     /// <summary>
     /// 构造器
@@ -56,7 +60,12 @@ public class BulkOrderItemSalesSku : DeletionAuditedEntity
     /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    internal BulkOrderItemSalesSku(long salesSpuId, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    internal BulkOrderItemSalesSku(
+        long salesSpuId,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes,
+        double qty
+    )
     {
         SalesSpuId = salesSpuId;
         SpecAttributes = skuAttributes;

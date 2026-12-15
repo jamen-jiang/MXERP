@@ -11,59 +11,73 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 申购单Id
     /// </summary>
-    public long? PurchaseRequisitionOrderId { get; private set; }
+    public long PurchaseRequisitionOrderId { get; private set; }
+
     /// <summary>
     /// 产品Id
     /// </summary>
     public long SpuId { get; private set; }
+
     /// <summary>
     /// SkuId
     /// </summary>
     public long SkuId { get; private set; }
+
     /// <summary>
     /// 是否首次采购
     /// </summary>
     public bool IsFirst { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 抽仓数量
     /// </summary>
     public double DeductQty { get; private set; }
+
     /// <summary>
     /// 订购数量
     /// </summary>
     public double CustomizedQty { get; private set; }
+
     /// <summary>
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
+
     /// <summary>
     /// 周用量
     /// </summary>
     public double WeeklyUsage { get; private set; }
+
     /// <summary>
     /// 现有库存
     /// </summary>
     public double CurrentQty { get; private set; }
+
     /// <summary>
     /// 用途
     /// </summary>
     public string Purpose { get; private set; } = string.Empty;
+
     /// <summary>
     /// 要求交期时间
     /// </summary>
     public DateTime MustDeliveryOn { get; private set; }
+
     /// <summary>
     /// 交货地址（可空）
     /// </summary>
     public string? DeliveryAddress { get; private set; }
+
     /// <summary>
     /// 预计交期时间（可空）
     /// </summary>
     public DateTime? DeliveryOn { get; private set; }
+
     /// <summary>
     /// 备注（可空）
     /// </summary>
@@ -72,9 +86,7 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 构造器（供 EF 使用）
     /// </summary>
-    protected PurchaseRequisitionOrderItem()
-    {
-    }
+    protected PurchaseRequisitionOrderItem() { }
 
     /// <summary>
     /// 构造器
@@ -101,7 +113,8 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
         DateTime mustDeliveryOn,
         string? deliveryAddress,
         DateTime? deliveryOn,
-        string? remark)
+        string? remark
+    )
     {
         SpuId = spuId;
         SkuId = skuId;
@@ -137,7 +150,8 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
         DateTime mustDeliveryOn,
         string? deliveryAddress,
         DateTime? deliveryOn,
-        string? remark)
+        string? remark
+    )
     {
         IsFirst = isFirst;
         Qty = qty;

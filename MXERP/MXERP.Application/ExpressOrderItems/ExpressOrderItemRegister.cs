@@ -14,16 +14,36 @@ public sealed class ExpressOrderItemRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<ExpressOrderItemSummary, ExpressOrderItemDto>()
+        config
+            .ForType<ExpressOrderItemSummary, ExpressOrderItemDto>()
             .Map(dest => dest.Id, src => src.ExpressOrderItem == null ? 0 : src.ExpressOrderItem.Id)
-            .Map(dest => dest.ExpressOrderId, src => src.ExpressOrderItem == null ? null : src.ExpressOrderItem.ExpressOrderId)
+            .Map(dest => dest.ExpressOrderId, src => src.ExpressOrderItem.ExpressOrderId)
             .Map(dest => dest.Number, src => src.ExpressOrder.Number)
             .Map(dest => dest.CustomerCode, src => src.ExpressOrder.CustomerCode)
-            .Map(dest => dest.Grid, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.Grid)
-            .Map(dest => dest.OrderNumber, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.OrderNumber)
-            .Map(dest => dest.CustomerPONumber, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.CustomerPONumber)
-            .Map(dest => dest.LensName, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.LensName)
-            .Map(dest => dest.Qty, src => src.ExpressOrderItem == null ? 0 : src.ExpressOrderItem.Qty)
+            .Map(
+                dest => dest.Grid,
+                src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.Grid
+            )
+            .Map(
+                dest => dest.OrderNumber,
+                src =>
+                    src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.OrderNumber
+            )
+            .Map(
+                dest => dest.CustomerPONumber,
+                src =>
+                    src.ExpressOrderItem == null
+                        ? string.Empty
+                        : src.ExpressOrderItem.CustomerPONumber
+            )
+            .Map(
+                dest => dest.LensName,
+                src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.LensName
+            )
+            .Map(
+                dest => dest.Qty,
+                src => src.ExpressOrderItem == null ? 0 : src.ExpressOrderItem.Qty
+            )
             .Map(dest => dest.CreatorId, src => src.ExpressOrder.CreatorId)
             .Map(dest => dest.Creator, src => src.ExpressOrder.Creator)
             .Map(dest => dest.CreationTime, src => src.ExpressOrder.CreationTime)

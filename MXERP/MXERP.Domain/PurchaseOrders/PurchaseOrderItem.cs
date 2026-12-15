@@ -1,10 +1,9 @@
-using MXERP.Domain.Common.Enums;
 using System.Collections.Generic;
 using System.Linq;
+using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
-
-using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.PurchaseOrders;
 
@@ -16,51 +15,63 @@ public class PurchaseOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 采购单Id
     /// </summary>
-    public long? PurchaseOrderId { get; private set; }
+    public long PurchaseOrderId { get; private set; }
+
     /// <summary>
     /// 产品Id
     /// </summary>
     public long SpuId { get; private set; }
+
     /// <summary>
     /// 产品SkuId
     /// </summary>
     public long SkuId { get; private set; }
+
     /// <summary>
     /// 仓库Id
     /// </summary>
     public long WarehouseId { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 入库数量
     /// </summary>
     public double EnterStockQty { get; private set; }
+
     /// <summary>
     /// 单价(可空)
     /// </summary>
     public decimal? Price { get; private set; }
+
     /// <summary>
     /// 税率(可空)
     /// </summary>
     public decimal? TaxRate { get; private set; }
+
     /// <summary>
     /// 打折(可空)
     /// </summary>
     public double? Discount { get; private set; }
+
     /// <summary>
     /// 金额
     /// </summary>
     public decimal Money { get; private set; }
+
     /// <summary>
     /// Sku属性值(可空)
     /// </summary>
     public SpecAttributeVO? SpecAttributes { get; private set; }
+
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
     public SortedDictionary<string, object?>? OtherAttributes { get; private set; }
+
     /// <summary>
     /// 采购单项关联列表
     /// </summary>
@@ -103,7 +114,8 @@ public class PurchaseOrderItem : DeletionAuditedEntity
         decimal? taxRate,
         double? discount,
         SpecAttributeVO? skuAttributes,
-        SortedDictionary<string, object?>? otherAttributes)
+        SortedDictionary<string, object?>? otherAttributes
+    )
         : this()
     {
         SpuId = spuId;
@@ -162,9 +174,17 @@ public class PurchaseOrderItem : DeletionAuditedEntity
     /// <param name="relationItemId">关联项Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="qty">数量</param>
-    internal void AddPurchaseOrderRelation(string relationType, long relationId, long relationItemId, string relationNumber, double qty)
+    internal void AddPurchaseOrderRelation(
+        string relationType,
+        long relationId,
+        long relationItemId,
+        string relationNumber,
+        double qty
+    )
     {
-        _purchaseOrderRelations.Add(new PurchaseOrderRelation(relationType, relationId, relationItemId, relationNumber, qty));
+        _purchaseOrderRelations.Add(
+            new PurchaseOrderRelation(relationType, relationId, relationItemId, relationNumber, qty)
+        );
     }
 
     /// <summary>

@@ -10,12 +10,12 @@ using MXERP.Domain.Companies;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.RetailOrderWorkSteps;
 using MXERP.Domain.Stores;
-using Snow.Exceptions;
+using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Emailing;
+using Snow.Exceptions;
 using Snow.Messaging;
 using Snow.Templating;
-using Snow.Application.Dtos;
 
 namespace MXERP.Application.Jobs.Services;
 
@@ -100,7 +100,8 @@ public sealed class JobService
         IRetailOrderWorkStepRepository workStepRepository,
         ICompanyRepository companyRepository,
         IStoreRepository storeRepository,
-        IHkoTrackingClient hkoTrackingClient)
+        IHkoTrackingClient hkoTrackingClient
+    )
     {
         _queryBus = queryBus;
         _commandBus = commandBus;
@@ -130,7 +131,9 @@ public sealed class JobService
 
         FileDto result = await _queryBus.QueryAsync<FileDto>(query);
 
-        EmailSendItemOptions config = _emailSendOptions.Value.EndProductStockActionLogStatisticsEmailConfig;
+        EmailSendItemOptions config = _emailSendOptions
+            .Value
+            .EndProductStockActionLogStatisticsEmailConfig;
         string title = config.Title + yesterday.ToString(DateFormat);
         string content = RenderContent(config.Content, yesterday);
 
@@ -149,18 +152,29 @@ public sealed class JobService
         {
             ProductType = nameof(ProductTypeEnum.SemiProduct),
             // 报表区间: 昨天所在月的 1 号 00:00:00 ~ 昨天当前时刻(月累计到昨天, 对齐 Java 逻辑)
-            FinishedTimeStart = new DateTime(yesterday.Year, yesterday.Month, 1, 0, 0, 0, DateTimeKind.Unspecified),
+            FinishedTimeStart = new DateTime(
+                yesterday.Year,
+                yesterday.Month,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Unspecified
+            ),
             FinishedTimeEnd = date,
         };
 
         FileDto result = await _queryBus.QueryAsync<FileDto>(query);
 
-        EmailSendItemOptions config = _emailSendOptions.Value.SemiProductStockActionLogStatisticsEmailConfig;
+        EmailSendItemOptions config = _emailSendOptions
+            .Value
+            .SemiProductStockActionLogStatisticsEmailConfig;
         string title = config.Title + yesterday.ToString(DateFormat);
         string content = RenderContent(config.Content, yesterday);
 
         await SendEmailAsync(config, title, content, title + ExcelExtension, result.Buffer);
     }
+
     /// <summary>
     /// 同步散镜订单与流转记录到 HkoTracking(对应 Java syncRetailOrderToHkoTracking)
     /// </summary>
@@ -189,7 +203,8 @@ public sealed class JobService
         foreach (List<BomOrderRequest> batch in Paging(requests, HkoBatchSize))
         {
             ApiResult<object> response = await _hkoTrackingClient.BulkAddBomOrderAsync(
-                new BomOrderBatchRequest { BomOrders = batch });
+                new BomOrderBatchRequest { BomOrders = batch }
+            );
 
             if (!response.IsSuccess)
             {
@@ -201,7 +216,9 @@ public sealed class JobService
             {
                 try
                 {
-                    await _commandBus.SendAsync(new SyncToHkoTrackingRetailOrderCommand(request.Id));
+                    await _commandBus.SendAsync(
+                        new SyncToHkoTrackingRetailOrderCommand(request.Id)
+                    );
                 }
                 catch (Exception)
                 {
@@ -213,20 +230,18 @@ public sealed class JobService
 
     private async Task SyncTrackingsAsync()
     {
-        List<RetailOrderTracking> trackings = await _retailOrderRepository.GetUnsyncedTrackingListAsync(HkoTrackingLimit);
+        List<RetailOrderTracking> trackings =
+            await _retailOrderRepository.GetUnsyncedTrackingListAsync(HkoTrackingLimit);
         if (trackings.Count == 0)
         {
             return;
         }
 
         // 批量查订单
-        List<long> orderIds = trackings
-            .Where(x => x.RetailOrderId.HasValue)
-            .Select(x => x.RetailOrderId!.Value)
-            .Distinct()
-            .ToList();
-        Dictionary<long, RetailOrder> orderMap = (await _retailOrderRepository.GetListByIdsAsync(orderIds))
-            .ToDictionary(x => x.Id);
+        List<long> orderIds = trackings.Select(x => x.RetailOrderId).Distinct().ToList();
+        Dictionary<long, RetailOrder> orderMap = (
+            await _retailOrderRepository.GetListByIdsAsync(orderIds)
+        ).ToDictionary(x => x.Id);
 
         // 批量查工序
         List<long> workStepIds = trackings
@@ -234,9 +249,12 @@ public sealed class JobService
             .Select(x => x.WorkStepId!.Value)
             .Distinct()
             .ToList();
-        Dictionary<long, RetailOrderWorkStep> workStepMap = workStepIds.Count == 0
-            ? new Dictionary<long, RetailOrderWorkStep>()
-            : (await _workStepRepository.GetListByIdsAsync(workStepIds)).ToDictionary(x => x.Id);
+        Dictionary<long, RetailOrderWorkStep> workStepMap =
+            workStepIds.Count == 0
+                ? new Dictionary<long, RetailOrderWorkStep>()
+                : (await _workStepRepository.GetListByIdsAsync(workStepIds)).ToDictionary(x =>
+                    x.Id
+                );
 
         List<BomOrderFlowPathRequest> requests = trackings
             .Select(x => ToBomOrderFlowPathRequest(x, orderMap, workStepMap))
@@ -245,7 +263,8 @@ public sealed class JobService
         foreach (List<BomOrderFlowPathRequest> batch in Paging(requests, HkoBatchSize))
         {
             ApiResult<object> response = await _hkoTrackingClient.BulkAddBomOrderFlowPathAsync(
-                new BomOrderFlowPathBatchRequest { BomOrderFlowPaths = batch });
+                new BomOrderFlowPathBatchRequest { BomOrderFlowPaths = batch }
+            );
 
             if (!response.IsSuccess)
             {
@@ -257,7 +276,11 @@ public sealed class JobService
                 try
                 {
                     await _commandBus.SendAsync(
-                        new SyncToHkoTrackingRetailOrderTrackingCommand(request.Id, request.RetailOrderId));
+                        new SyncToHkoTrackingRetailOrderTrackingCommand(
+                            request.Id,
+                            request.RetailOrderId
+                        )
+                    );
                 }
                 catch (Exception)
                 {
@@ -270,7 +293,8 @@ public sealed class JobService
     private static BomOrderRequest ToBomOrderRequest(
         RetailOrder order,
         IReadOnlyDictionary<long, Company> companyMap,
-        IReadOnlyDictionary<long, Store> storeMap)
+        IReadOnlyDictionary<long, Store> storeMap
+    )
     {
         RetailOrderItem? itemR = FindItemByEyeType(order, EyeTypeEnum.R);
         RetailOrderItem? itemL = FindItemByEyeType(order, EyeTypeEnum.L);
@@ -292,9 +316,10 @@ public sealed class JobService
         // PD: 左右一致取一个, 否则 R/L 拼接
         if (itemR is not null && itemL is not null)
         {
-            request.Pd = itemR.Pd == itemL.Pd
-                ? FormatDouble(itemR.Pd)
-                : FormatDouble(itemR.Pd) + "/" + FormatDouble(itemL.Pd);
+            request.Pd =
+                itemR.Pd == itemL.Pd
+                    ? FormatDouble(itemR.Pd)
+                    : FormatDouble(itemR.Pd) + "/" + FormatDouble(itemL.Pd);
         }
 
         if (itemR is not null)
@@ -343,7 +368,9 @@ public sealed class JobService
 
         // 其他
         request.Gorp = order.Material ?? string.Empty;
-        request.BarCode = order.DocumentaryBarCode.IsNullOrWhiteSpace() ? number : order.DocumentaryBarCode;
+        request.BarCode = order.DocumentaryBarCode.IsNullOrWhiteSpace()
+            ? number
+            : order.DocumentaryBarCode;
         request.Remark = order.Remark;
         request.RefOrderNumber = order.CustomerPONumber;
 
@@ -353,13 +380,15 @@ public sealed class JobService
     private static BomOrderFlowPathRequest ToBomOrderFlowPathRequest(
         RetailOrderTracking tracking,
         IReadOnlyDictionary<long, RetailOrder> orderMap,
-        IReadOnlyDictionary<long, RetailOrderWorkStep> workStepMap)
+        IReadOnlyDictionary<long, RetailOrderWorkStep> workStepMap
+    )
     {
         var request = new BomOrderFlowPathRequest()
         {
             Id = tracking.Id,
-            RetailOrderId = tracking.RetailOrderId ?? 0,
-            FullSequenceNumber = MxmePrefix
+            RetailOrderId = tracking.RetailOrderId,
+            FullSequenceNumber =
+                MxmePrefix
                 + DateTime.Now.ToString(DateFormat)
                 + "-"
                 + tracking.Id.ToString().PadLeft(11, '0'),
@@ -379,10 +408,12 @@ public sealed class JobService
         request.ProcessContent = workStep?.Name ?? tracking.Reason ?? string.Empty;
 
         // 从订单 Map 拿流水号和条码
-        if (tracking.RetailOrderId.HasValue && orderMap.TryGetValue(tracking.RetailOrderId.Value, out RetailOrder? order))
+        if (orderMap.TryGetValue(tracking.RetailOrderId, out RetailOrder? order))
         {
             request.SequenceNumber = order.Number;
-            request.BarCode = order.DocumentaryBarCode.IsNullOrWhiteSpace() ? order.Number : order.DocumentaryBarCode;
+            request.BarCode = order.DocumentaryBarCode.IsNullOrWhiteSpace()
+                ? order.Number
+                : order.DocumentaryBarCode;
         }
 
         request.LastUpdateDate = tracking.CreationTime;
@@ -413,7 +444,8 @@ public sealed class JobService
         string subject,
         string content,
         string attachmentFileName,
-        byte[] attachmentData)
+        byte[] attachmentData
+    )
     {
         string from = _emailOptions.Value.UserName ?? string.Empty;
         string name = _emailOptions.Value.DefaultFromDisplayName ?? string.Empty;
@@ -436,7 +468,9 @@ public sealed class JobService
             message.Cc.Add(EmailAddress.Parse(address));
         }
 
-        message.Attachments.Add(new Snow.Emailing.EmailAttachment(attachmentFileName, attachmentData));
+        message.Attachments.Add(
+            new Snow.Emailing.EmailAttachment(attachmentFileName, attachmentData)
+        );
 
         await _emailSender.SendAsync(message);
     }
@@ -445,7 +479,9 @@ public sealed class JobService
     {
         return addresses.IsNullOrWhiteSpace()
             ? []
-            : addresses.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            : addresses
+                .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
     }
 
     private string RenderContent(string template, DateTime date)

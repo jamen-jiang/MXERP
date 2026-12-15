@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Snow.Domain.Entities;
-
 using MXERP.Domain.Common.ValueObjects;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.InventoryOrders;
 
@@ -14,35 +13,43 @@ public class InventoryOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 盘点单Id
     /// </summary>
-    public long? InventoryOrderId { get; private set; }
+    public long InventoryOrderId { get; private set; }
+
     /// <summary>
     /// 产品Id
     /// </summary>
     public long SpuId { get; private set; }
+
     /// <summary>
     /// 产品SkuId
     /// </summary>
     public long SkuId { get; private set; }
+
     /// <summary>
     /// 仓库Id
     /// </summary>
     public long WarehouseId { get; private set; }
+
     /// <summary>
     /// 盘点数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 盘盈数量
     /// </summary>
     public double ProfitQty { get; private set; }
+
     /// <summary>
     /// 盘亏数量
     /// </summary>
     public double LossQty { get; private set; }
+
     /// <summary>
     /// Sku属性值(可空)
     /// </summary>
     public SpecAttributeVO? SpecAttributes { get; private set; }
+
     /// <summary>
     /// 非关键属性值(可空)
     /// </summary>
@@ -51,9 +58,7 @@ public class InventoryOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 构造器
     /// </summary>
-    protected InventoryOrderItem()
-    {
-    }
+    protected InventoryOrderItem() { }
 
     /// <summary>
     /// 构造器
@@ -70,7 +75,8 @@ public class InventoryOrderItem : DeletionAuditedEntity
         long warehouseId,
         double qty,
         SpecAttributeVO? skuAttributes,
-        SortedDictionary<string, object?>? otherAttributes)
+        SortedDictionary<string, object?>? otherAttributes
+    )
     {
         SpuId = spuId;
         SkuId = skuId;

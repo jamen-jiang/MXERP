@@ -11,7 +11,7 @@ public class AttributeValidateRule : DeletionAuditedEntity
     /// <summary>
     /// 属性Id
     /// </summary>
-    public long? AttributeId { get; private set; }
+    public long AttributeId { get; private set; }
 
     /// <summary>
     /// 表达式
@@ -31,9 +31,7 @@ public class AttributeValidateRule : DeletionAuditedEntity
     /// <summary>
     /// 供EF使用的无参构造器
     /// </summary>
-    protected AttributeValidateRule()
-    {
-    }
+    protected AttributeValidateRule() { }
 
     /// <summary>
     /// 构造器

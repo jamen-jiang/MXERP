@@ -10,7 +10,7 @@ public class DictionaryItem : DeletionAuditedEntity
     /// <summary>
     /// 字典Id
     /// </summary>
-    public long? DictionaryId { get; private set; }
+    public long DictionaryId { get; private set; }
 
     /// <summary>
     /// 字典值
@@ -35,9 +35,7 @@ public class DictionaryItem : DeletionAuditedEntity
     /// <summary>
     /// 构造器
     /// </summary>
-    protected DictionaryItem()
-    {
-    }
+    protected DictionaryItem() { }
 
     /// <summary>
     /// 构造器

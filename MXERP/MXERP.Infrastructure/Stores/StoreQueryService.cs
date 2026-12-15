@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Stores.Queries;
 using MXERP.Application.Views;
 using MXERP.Common.Responses;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Stores;
 
@@ -29,10 +29,13 @@ public class StoreQueryService : IStoreQueryService
     }
 
     /// <inheritdoc />
-    public async Task<StoreDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<StoreDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        StoreDto? dto = await _context.StoreSummary
-            .Where(x => x.Store.Id == id)
+        StoreDto? dto = await _context
+            .StoreSummary.Where(x => x.Store.Id == id)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -46,7 +49,10 @@ public class StoreQueryService : IStoreQueryService
     }
 
     /// <inheritdoc />
-    public async Task<StoreDto?> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
+    public async Task<StoreDto?> GetByCodeAsync(
+        string code,
+        CancellationToken cancellationToken = default
+    )
     {
         if (code.IsNullOrWhiteSpace())
         {
@@ -55,8 +61,8 @@ public class StoreQueryService : IStoreQueryService
 
         string trimmedCode = code.Trim();
 
-        StoreDto? dto = await _context.StoreSummary
-            .Where(x => x.Store.Code == trimmedCode)
+        StoreDto? dto = await _context
+            .StoreSummary.Where(x => x.Store.Code == trimmedCode)
             .ProjectToType<StoreDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -74,7 +80,10 @@ public class StoreQueryService : IStoreQueryService
     /// Java 侧排序: 先按 uniqueValues 里命中的 Id, 再按命中的代码, 最后按代码升序。
     /// <para>Java 那边 getList 用的是不分页的 Page(借排序), 所以这里只取排序结果, 不截断。</para>
     /// </remarks>
-    public async Task<List<StoreDto>> GetListAsync(GetStoresQuery query, CancellationToken cancellationToken = default)
+    public async Task<List<StoreDto>> GetListAsync(
+        GetStoresQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
@@ -85,7 +94,11 @@ public class StoreQueryService : IStoreQueryService
         if (!query.Code.IsNullOrWhiteSpace())
         {
             string code = query.Code!.Trim();
-            queryable = queryable.Where(x => x.Store.Code.Contains(code) || ids.Contains(x.Store.Id) || codes.Contains(x.Store.Code));
+            queryable = queryable.Where(x =>
+                x.Store.Code.Contains(code)
+                || ids.Contains(x.Store.Id)
+                || codes.Contains(x.Store.Code)
+            );
         }
 
         // Java: ORDER BY CASE WHEN s.Id IN (ids) THEN 0 ELSE 1 END, CASE WHEN s.Code IN (codes) THEN 0 ELSE 1 END, s.Code
@@ -102,13 +115,19 @@ public class StoreQueryService : IStoreQueryService
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<StoreDto>> GetPageAsync(GetPageStoresQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<StoreDto>> GetPageAsync(
+        GetPageStoresQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<StoreSummary> queryable = _context.StoreSummary;
 
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         queryable = queryable
-            .WhereIf(query.CompanyId.HasValue && query.CompanyId!.Value > 0, x => x.Store.CompanyId == query.CompanyId!.Value)
+            .WhereIf(
+                query.CompanyId.HasValue && query.CompanyId!.Value > 0,
+                x => x.Store.CompanyId == query.CompanyId!.Value
+            )
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Store.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Store.Name.Contains(query.Name!));
 
@@ -156,15 +175,18 @@ public class StoreQueryService : IStoreQueryService
     /// <param name="storeIds">门店Id集合</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>联系人列表</returns>
-    private async Task<List<StoreContactDto>> GetContactsAsync(List<long> storeIds, CancellationToken cancellationToken)
+    private async Task<List<StoreContactDto>> GetContactsAsync(
+        List<long> storeIds,
+        CancellationToken cancellationToken
+    )
     {
         if (storeIds.Count == 0)
         {
             return [];
         }
 
-        return await _context.StoreContactSummary
-            .Where(x => x.StoreContact.StoreId.HasValue && storeIds.Contains(x.StoreContact.StoreId!.Value))
+        return await _context
+            .StoreContactSummary.Where(x => storeIds.Contains(x.StoreContact.StoreId))
             .OrderBy(x => x.StoreContact.Id)
             .ProjectToType<StoreContactDto>()
             .ToListAsync(cancellationToken);

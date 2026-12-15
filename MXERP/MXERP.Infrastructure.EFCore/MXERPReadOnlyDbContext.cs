@@ -1,4 +1,5 @@
 #nullable enable
+using DocumentFormat.OpenXml.InkML;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Views;
 using Snow.Domain.Entities;
@@ -998,6 +999,63 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     }
     #endregion
 
+    #region 出库批次产品视图
+    /// <summary>
+    /// 出库批次产品视图
+    /// </summary>
+    public IQueryable<LeaveStockBatchSpuSummary> LeaveStockBatchSpuSummary
+    {
+        get
+        {
+            var query =
+                from a in LeaveStockBatchItem
+                    .GroupBy(s => new
+                    {
+                        s.LeaveStockBatchId,
+                        s.SalesSpuId,
+                        s.CustomerSpuId,
+                        s.SpuId,
+                        s.WarehouseId,
+                    })
+                    .Select(s => new
+                    {
+                        LeaveStockBatchId = s.Key.LeaveStockBatchId,
+                        SalesSpuId = s.Key.SalesSpuId,
+                        CustomerSpuId = s.Key.CustomerSpuId,
+                        SpuId = s.Key.SpuId,
+                        WarehouseId = s.Key.WarehouseId,
+                        Qty = s.Sum(sum => sum.Qty),
+                        LeaveStockQty = s.Sum(sum => sum.LeaveStockQty),
+                        BillingQty = s.Sum(sum => sum.BillingQty),
+                    })
+                from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
+                from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
+                from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
+                from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
+                select new LeaveStockBatchSpuSummary
+                {
+                    LeaveStockBatchId = a.LeaveStockBatchId,
+                    SalesSpuId = a.SalesSpuId,
+                    CustomerSpuId = a.CustomerSpuId,
+                    SpuId = a.SpuId,
+                    WarehouseId = a.WarehouseId,
+                    Qty = a.Qty,
+                    LeaveStockQty = a.LeaveStockQty,
+                    BillingQty = a.BillingQty,
+                    SalesSpu = b,
+                    CustomerSpu = c,
+                    Brand = d,
+                    Spu = e,
+                    Supplier = f,
+                    Warehouse = g,
+                };
+            return query;
+        }
+    }
+    #endregion
+
     #region 出库计划项视图
     public IQueryable<LeaveStockPlanItemSummary> LeaveStockPlanItemSummary
     {
@@ -1153,7 +1211,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         + a.SalesSpuId.ToString()
                         + "|"
                         + a.SpuId.ToString(),
-                    LeaveStockBatchId = a.LeaveStockBatchId!.Value,
+                    LeaveStockBatchId = a.LeaveStockBatchId,
                     SalesSpuId = a.SalesSpuId,
                     CustomerSpuId = a.CustomerSpuId,
                     SpuId = a.SpuId,
@@ -1212,7 +1270,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from j in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new LeaveStockBatchItemExpandedSummary
                 {
-                    LeaveStockBatchId = a.LeaveStockBatchId!.Value,
+                    LeaveStockBatchId = a.LeaveStockBatchId,
                     SalesSpuId = a.SalesSpuId,
                     CustomerSpuId = a.CustomerSpuId,
                     SpuId = a.SpuId,
@@ -1450,17 +1508,17 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 join b in Store on a.StoreId equals b.Id
                 join c in Company on a.CompanyId equals c.Id
                 join r in RetailOrderItemSummary
-                    on new
+                    on new { RetailOrderId = a.Id, EyeType = EyeTypeEnum.R.ToString() } equals new
                     {
-                        RetailOrderId = (long?)a.Id,
-                        EyeType = EyeTypeEnum.R.ToString(),
-                    } equals new { r.RetailOrderItem.RetailOrderId, r.RetailOrderItem.EyeType }
+                        r.RetailOrderItem.RetailOrderId,
+                        r.RetailOrderItem.EyeType,
+                    }
                 join l in RetailOrderItemSummary
-                    on new
+                    on new { RetailOrderId = a.Id, EyeType = EyeTypeEnum.L.ToString() } equals new
                     {
-                        RetailOrderId = (long?)a.Id,
-                        EyeType = EyeTypeEnum.L.ToString(),
-                    } equals new { l.RetailOrderItem.RetailOrderId, l.RetailOrderItem.EyeType }
+                        l.RetailOrderItem.RetailOrderId,
+                        l.RetailOrderItem.EyeType,
+                    }
                 select new RetailOrderSummary
                 {
                     RetailOrder = a,

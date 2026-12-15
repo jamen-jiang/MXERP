@@ -1,7 +1,6 @@
 using MXERP.Domain.Common.Enums;
-using Snow.Domain.Entities;
-
 using MXERP.Domain.Common.ValueObjects;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.LeaveStockOrders;
 
@@ -13,7 +12,7 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 出库单Id
     /// </summary>
-    public long? LeaveStockOrderId { get; private set; }
+    public long LeaveStockOrderId { get; private set; }
 
     /// <summary>
     /// 原出库单项Id（可空）
@@ -72,6 +71,7 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// 出库单项关联列表
     /// </summary>
     private readonly List<LeaveStockOrderRelation> _leaveStockOrderRelations;
+
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
@@ -91,7 +91,16 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// <param name="price">价格</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal LeaveStockOrderItem(long? originalId, long spuId, long skuId, long warehouseId, double qty, decimal price, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal LeaveStockOrderItem(
+        long? originalId,
+        long spuId,
+        long skuId,
+        long warehouseId,
+        double qty,
+        decimal price,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes
+    )
         : this()
     {
         OriginalId = originalId;
@@ -139,8 +148,22 @@ public class LeaveStockOrderItem : DeletionAuditedEntity
     /// <param name="relationItemId">关联项Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="qty">数量</param>
-    internal void AddLeaveStockOrderRelation(string relationType, long relationId, long relationItemId, string relationNumber, double qty)
+    internal void AddLeaveStockOrderRelation(
+        string relationType,
+        long relationId,
+        long relationItemId,
+        string relationNumber,
+        double qty
+    )
     {
-        _leaveStockOrderRelations.Add(new LeaveStockOrderRelation(relationType, relationId, relationItemId, relationNumber, qty));
+        _leaveStockOrderRelations.Add(
+            new LeaveStockOrderRelation(
+                relationType,
+                relationId,
+                relationItemId,
+                relationNumber,
+                qty
+            )
+        );
     }
 }

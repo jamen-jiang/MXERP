@@ -10,7 +10,8 @@ public class PostRole : DeletionAuditedEntity
     /// <summary>
     /// 岗位Id
     /// </summary>
-    public long? PostId { get; private set; }
+    public long PostId { get; private set; }
+
     /// <summary>
     /// 角色Id
     /// </summary>
@@ -19,9 +20,7 @@ public class PostRole : DeletionAuditedEntity
     /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected PostRole()
-    {
-    }
+    protected PostRole() { }
 
     /// <summary>
     /// 构造器

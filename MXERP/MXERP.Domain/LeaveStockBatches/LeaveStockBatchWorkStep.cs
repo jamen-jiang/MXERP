@@ -10,7 +10,7 @@ public class LeaveStockBatchWorkStep : DeletionAuditedEntity
     /// <summary>
     /// 出库批次Id
     /// </summary>
-    public long? LeaveStockBatchId { get; private set; }
+    public long LeaveStockBatchId { get; private set; }
 
     /// <summary>
     /// 工序Id
@@ -20,9 +20,7 @@ public class LeaveStockBatchWorkStep : DeletionAuditedEntity
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
-    protected LeaveStockBatchWorkStep()
-    {
-    }
+    protected LeaveStockBatchWorkStep() { }
 
     /// <summary>
     /// 构造器

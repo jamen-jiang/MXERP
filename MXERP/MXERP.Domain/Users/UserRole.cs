@@ -10,7 +10,8 @@ public class UserRole : DeletionAuditedEntity
     /// <summary>
     /// 用户Id
     /// </summary>
-    public long? UserId { get; private set; }
+    public long UserId { get; private set; }
+
     /// <summary>
     /// 角色Id
     /// </summary>
@@ -19,9 +20,7 @@ public class UserRole : DeletionAuditedEntity
     /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected UserRole()
-    {
-    }
+    protected UserRole() { }
 
     /// <summary>
     /// 构造器

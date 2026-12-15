@@ -1,7 +1,6 @@
+using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
-
-using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.LeaveStockBatches;
 
@@ -13,7 +12,7 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
     /// <summary>
     /// 出库批次Id
     /// </summary>
-    public long? LeaveStockBatchId { get; private set; }
+    public long LeaveStockBatchId { get; private set; }
 
     /// <summary>
     /// 采购批次项Id（可空）
@@ -88,9 +87,7 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
     /// <summary>
     /// 供 EF 使用的无参构造器
     /// </summary>
-    protected LeaveStockBatchItem()
-    {
-    }
+    protected LeaveStockBatchItem() { }
 
     /// <summary>
     /// 构造器（无销售产品）
@@ -103,7 +100,16 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal LeaveStockBatchItem(long? purchaseBatchItemId, long relationItemId, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal LeaveStockBatchItem(
+        long? purchaseBatchItemId,
+        long relationItemId,
+        long spuId,
+        long skuId,
+        long warehouseId,
+        double qty,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes
+    )
     {
         PurchaseBatchItemId = purchaseBatchItemId;
         RelationItemId = relationItemId;
@@ -130,8 +136,30 @@ public class LeaveStockBatchItem : DeletionAuditedEntity
     /// <param name="qty">数量</param>
     /// <param name="skuAttributes">Sku 属性值（可空）</param>
     /// <param name="otherAttributes">非关键属性值（可空）</param>
-    internal LeaveStockBatchItem(long? purchaseBatchItemId, long relationItemId, long? salesSpuId, string? salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long skuId, long warehouseId, double qty, SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes)
-        : this(purchaseBatchItemId, relationItemId, spuId, skuId, warehouseId, qty, skuAttributes, otherAttributes)
+    internal LeaveStockBatchItem(
+        long? purchaseBatchItemId,
+        long relationItemId,
+        long? salesSpuId,
+        string? salesSpuCode,
+        long? customerSpuId,
+        string? customerSpuCode,
+        long spuId,
+        long skuId,
+        long warehouseId,
+        double qty,
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes
+    )
+        : this(
+            purchaseBatchItemId,
+            relationItemId,
+            spuId,
+            skuId,
+            warehouseId,
+            qty,
+            skuAttributes,
+            otherAttributes
+        )
     {
         SalesSpuId = salesSpuId;
         SalesSpuCode = salesSpuCode;

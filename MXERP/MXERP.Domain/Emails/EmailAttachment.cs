@@ -10,7 +10,7 @@ public class EmailAttachment : DeletionAuditedEntity
     /// <summary>
     /// 邮件Id
     /// </summary>
-    public long? EmailId { get; private set; }
+    public long EmailId { get; private set; }
 
     /// <summary>
     /// 附件名
@@ -25,9 +25,7 @@ public class EmailAttachment : DeletionAuditedEntity
     /// <summary>
     /// 构造器
     /// </summary>
-    protected EmailAttachment()
-    {
-    }
+    protected EmailAttachment() { }
 
     /// <summary>
     /// 构造器

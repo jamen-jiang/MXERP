@@ -93,6 +93,20 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     }
 
     /// <summary>
+    /// 获取SPU列表
+    /// </summary>
+    /// <param name="query">出库批次产品查询</param>
+    /// <returns>SPU明细列表</returns>
+    [EndpointSummary("获取SPU列表")]
+    [Permission("System_LeaveStockBatch_View")]
+    [OperationLog(false)]
+    [HttpGet]
+    public Task<List<LeaveStockBatchSpuDto>> GetSpus([FromQuery] GetLeaveStockBatchSpusQuery query)
+    {
+        return _queryBus.QueryAsync(query);
+    }
+
+    /// <summary>
     /// 出库批次生成出库单
     /// </summary>
     /// <param name="request">生成明细</param>
