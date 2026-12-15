@@ -38,7 +38,7 @@ public sealed class InventoryOrderRegister : IRegister
             .Map(dest => dest.Remark, src => src.InventoryOrder.Remark)
             .Map(
                 dest => dest.SkuInfos,
-                src => src.InventoryOrderItemViews.OrderBy(x => x.InventoryOrderItem.Id)
+                src => src.InventoryOrderItemSummarys.OrderBy(x => x.InventoryOrderItem.Id)
             )
             .Map(
                 dest => dest.AuditLogs,

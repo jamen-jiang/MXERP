@@ -186,8 +186,8 @@ public class AddStoreCommand : ICommand<long>
 [TransientService]
 public sealed class AddStoreCommandHandler : ICommandHandler<AddStoreCommand, long>
 {
-    private readonly IStoreFactory _factory;
-    private readonly IStoreDomainService _domainService;
+    private readonly StoreFactory _factory;
+    private readonly StoreDomainService _domainService;
     private readonly IStoreRepository _repository;
 
     /// <summary>
@@ -196,7 +196,7 @@ public sealed class AddStoreCommandHandler : ICommandHandler<AddStoreCommand, lo
     /// <param name="factory">门店工厂</param>
     /// <param name="domainService">门店领域服务</param>
     /// <param name="repository">门店仓储</param>
-    public AddStoreCommandHandler(IStoreFactory factory, IStoreDomainService domainService, IStoreRepository repository)
+    public AddStoreCommandHandler(StoreFactory factory, StoreDomainService domainService, IStoreRepository repository)
     {
         _factory = factory;
         _domainService = domainService;

@@ -7,7 +7,7 @@ namespace MXERP.Domain.RetailOrders;
 /// 散镜订单工厂
 /// </summary>
 [ScopedService]
-public class RetailOrderFactory : IRetailOrderFactory
+public class RetailOrderFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;
 

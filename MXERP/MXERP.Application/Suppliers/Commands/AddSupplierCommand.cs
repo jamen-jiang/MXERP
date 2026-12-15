@@ -138,7 +138,7 @@ public class AddSupplierCommand : ICommand<long>
 [TransientService]
 public sealed class AddSupplierCommandHandler : ICommandHandler<AddSupplierCommand, long>
 {
-    private readonly ISupplierFactory _factory;
+    private readonly SupplierFactory _factory;
     private readonly ISupplierRepository _repository;
 
     /// <summary>
@@ -146,7 +146,7 @@ public sealed class AddSupplierCommandHandler : ICommandHandler<AddSupplierComma
     /// </summary>
     /// <param name="factory">供应商工厂</param>
     /// <param name="repository">供应商仓储</param>
-    public AddSupplierCommandHandler(ISupplierFactory factory, ISupplierRepository repository)
+    public AddSupplierCommandHandler(SupplierFactory factory, ISupplierRepository repository)
     {
         _factory = factory;
         _repository = repository;

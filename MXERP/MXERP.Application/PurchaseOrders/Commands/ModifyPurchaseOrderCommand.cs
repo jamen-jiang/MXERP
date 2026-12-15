@@ -63,14 +63,14 @@ public sealed class ModifyPurchaseOrderCommand : AddPurchaseOrderCommand
 public sealed class ModifyPurchaseOrderCommandHandler : ICommandHandler<ModifyPurchaseOrderCommand, long>
 {
     private readonly IPurchaseOrderRepository _repository;
-    private readonly IPurchaseOrderDomainService _domainService;
+    private readonly PurchaseOrderDomainService _domainService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">采购单仓储</param>
     /// <param name="domainService">采购单领域服务</param>
-    public ModifyPurchaseOrderCommandHandler(IPurchaseOrderRepository repository, IPurchaseOrderDomainService domainService)
+    public ModifyPurchaseOrderCommandHandler(IPurchaseOrderRepository repository, PurchaseOrderDomainService domainService)
     {
         _repository = repository;
         _domainService = domainService;

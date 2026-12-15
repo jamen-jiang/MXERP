@@ -11,7 +11,7 @@ namespace MXERP.Domain.PurchaseOrders;
 /// 采购单工厂
 /// </summary>
 [ScopedService]
-public class PurchaseOrderFactory : IPurchaseOrderFactory
+public class PurchaseOrderFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;
 

@@ -47,7 +47,7 @@ public sealed class SyncRoutingStepsCommand : ICommand
 [TransientService]
 public sealed class SyncRoutingStepsCommandHandler : ICommandHandler<SyncRoutingStepsCommand>
 {
-    private readonly IRoutingDomainService _domainService;
+    private readonly RoutingDomainService _domainService;
     private readonly IRoutingRepository _repository;
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class SyncRoutingStepsCommandHandler : ICommandHandler<SyncRouting
     /// </summary>
     /// <param name="domainService">路线领域服务</param>
     /// <param name="repository">路线仓储</param>
-    public SyncRoutingStepsCommandHandler(IRoutingDomainService domainService, IRoutingRepository repository)
+    public SyncRoutingStepsCommandHandler(RoutingDomainService domainService, IRoutingRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

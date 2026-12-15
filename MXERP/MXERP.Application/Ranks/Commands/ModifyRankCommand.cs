@@ -39,7 +39,7 @@ public sealed class ModifyRankCommand : AddRankCommand
 [TransientService]
 public sealed class ModifyRankCommandHandler : ICommandHandler<ModifyRankCommand, long>
 {
-    private readonly IRankDomainService _domainService;
+    private readonly RankDomainService _domainService;
     private readonly IRankRepository _repository;
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class ModifyRankCommandHandler : ICommandHandler<ModifyRankCommand
     /// </summary>
     /// <param name="domainService">职级领域服务</param>
     /// <param name="repository">职级仓储</param>
-    public ModifyRankCommandHandler(IRankDomainService domainService, IRankRepository repository)
+    public ModifyRankCommandHandler(RankDomainService domainService, IRankRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

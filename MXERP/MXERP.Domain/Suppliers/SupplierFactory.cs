@@ -7,7 +7,7 @@ namespace MXERP.Domain.Suppliers;
 /// 供应商工厂(对应 Java SupplierFactory): 创建前校验代码唯一
 /// </summary>
 [ScopedService]
-public class SupplierFactory : ISupplierFactory
+public class SupplierFactory
 {
     private readonly ISupplierRepository _repository;
 

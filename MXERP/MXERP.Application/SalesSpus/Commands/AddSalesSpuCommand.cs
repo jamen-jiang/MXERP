@@ -134,7 +134,7 @@ public class AddSalesSpuCommand : ICommand
 [TransientService]
 public sealed class AddSalesSpuCommandHandler : ICommandHandler<AddSalesSpuCommand>
 {
-    private readonly ISalesSpuDomainService _domainService;
+    private readonly SalesSpuDomainService _domainService;
     private readonly ISalesSpuRepository _repository;
 
     /// <summary>
@@ -142,7 +142,7 @@ public sealed class AddSalesSpuCommandHandler : ICommandHandler<AddSalesSpuComma
     /// </summary>
     /// <param name="domainService">销售产品领域服务</param>
     /// <param name="repository">销售产品仓储</param>
-    public AddSalesSpuCommandHandler(ISalesSpuDomainService domainService, ISalesSpuRepository repository)
+    public AddSalesSpuCommandHandler(SalesSpuDomainService domainService, ISalesSpuRepository repository)
     {
         _domainService = domainService;
         _repository = repository;
@@ -181,7 +181,7 @@ public sealed class AddSalesSpuCommandHandler : ICommandHandler<AddSalesSpuComma
     /// <param name="routings">路线载荷</param>
     /// <param name="cancellationToken">取消令牌</param>
     internal static async Task SyncChildrenAsync(
-        ISalesSpuDomainService domainService,
+        SalesSpuDomainService domainService,
         SalesSpu model,
         IReadOnlyCollection<SalesSpuAssignItemPayload>? assignItems,
         IReadOnlyCollection<long>? workStepIds,

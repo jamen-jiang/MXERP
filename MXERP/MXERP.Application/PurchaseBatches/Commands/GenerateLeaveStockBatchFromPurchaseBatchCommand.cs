@@ -47,7 +47,7 @@ public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommand : ICommand
 [TransientService]
 public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommandHandler : ICommandHandler<GenerateLeaveStockBatchFromPurchaseBatchCommand>
 {
-    private readonly ILeaveStockBatchDomainService _domainService;
+    private readonly LeaveStockBatchDomainService _domainService;
     private readonly ILeaveStockBatchRepository _repository;
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class GenerateLeaveStockBatchFromPurchaseBatchCommandHandler : ICo
     /// </summary>
     /// <param name="domainService">出库批次领域服务</param>
     /// <param name="repository">出库批次仓储</param>
-    public GenerateLeaveStockBatchFromPurchaseBatchCommandHandler(ILeaveStockBatchDomainService domainService, ILeaveStockBatchRepository repository)
+    public GenerateLeaveStockBatchFromPurchaseBatchCommandHandler(LeaveStockBatchDomainService domainService, ILeaveStockBatchRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

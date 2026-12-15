@@ -4,9 +4,9 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Employees;
 
 [ScopedService]
-public class EmployeeDomainService : IEmployeeDomainService
+public class EmployeeDomainService
 {
-    private readonly IEmployeeFactory _factory;
+    private readonly EmployeeFactory _factory;
     private readonly IEmployeeRepository _repository;
 
     /// <summary>
@@ -14,7 +14,7 @@ public class EmployeeDomainService : IEmployeeDomainService
     /// </summary>
     /// <param name="factory">员工工厂</param>
     /// <param name="repository">仓储</param>
-    public EmployeeDomainService(IEmployeeFactory factory, IEmployeeRepository repository)
+    public EmployeeDomainService(EmployeeFactory factory, IEmployeeRepository repository)
     {
         _factory = factory ?? throw new ArgumentNullException(nameof(factory));
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));

@@ -42,7 +42,7 @@ public sealed class ModifyAppCommand : AddAppCommand
 [TransientService]
 public sealed class ModifyAppCommandHandler : ICommandHandler<ModifyAppCommand, long>
 {
-    private readonly IAppDomainService _domainService;
+    private readonly AppDomainService _domainService;
     private readonly IAppRepository _repository;
 
     /// <summary>
@@ -50,7 +50,7 @@ public sealed class ModifyAppCommandHandler : ICommandHandler<ModifyAppCommand, 
     /// </summary>
     /// <param name="domainService">应用领域服务</param>
     /// <param name="repository">应用仓储</param>
-    public ModifyAppCommandHandler(IAppDomainService domainService, IAppRepository repository)
+    public ModifyAppCommandHandler(AppDomainService domainService, IAppRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

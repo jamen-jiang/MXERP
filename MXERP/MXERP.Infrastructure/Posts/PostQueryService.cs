@@ -50,10 +50,8 @@ public sealed class PostQueryService : IPostQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<PostDto>> GetPageAsync(GetPagePostsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<PostSummary> queryable = _context.PostSummary;
-
         // Java: companyId > 0 时按 d.CompanyId 过滤(公司来自部门), departmentId / rankId 同理
-        queryable = queryable
+        var queryable = _context.PostSummary
             .WhereIf(query.CompanyId is > 0, x => x.DepartmentSummary != null && x.DepartmentSummary.Company != null && x.DepartmentSummary.Company.Id == query.CompanyId!.Value)
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Post.Name.Contains(query.Name!))
             .WhereIf(query.DepartmentId is > 0, x => x.Post.DepartmentId == query.DepartmentId!.Value)

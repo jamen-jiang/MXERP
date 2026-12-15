@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Users;
 
 [ScopedService]
-public class UserFactory : IUserFactory
+public class UserFactory
 {
     private readonly IUserRepository _repository;
 

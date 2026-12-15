@@ -9,7 +9,7 @@ namespace MXERP.Domain.LeaveStockPlans;
 /// 出库计划领域服务
 /// </summary>
 [ScopedService]
-public class LeaveStockPlanDomainService : ILeaveStockPlanDomainService
+public class LeaveStockPlanDomainService
 {
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;

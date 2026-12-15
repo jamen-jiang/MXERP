@@ -46,7 +46,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .ProjectToType<LeaveStockBatchDto>()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         return dto ?? throw new UserFriendlyException("出库批次不存在!");
@@ -59,7 +59,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .ProjectToType<LeaveStockBatchDto>()
             .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
         return dto ?? throw new UserFriendlyException("出库批次不存在!");
@@ -78,7 +78,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         }
 
         return await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .Where(x => idList.Contains(x.LeaveStockBatch.Id))
             .OrderBy(x => x.LeaveStockBatch.RelationItemId)
             .ThenByDescending(x => x.LeaveStockBatch.CreationTime)
@@ -93,7 +93,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .ProjectToType<LeaveStockBatchDto>()
             .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
         if (dto is not null)
@@ -102,7 +102,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         }
 
         return await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .Where(x => x.LeaveStockBatch.RelationCustomerPONumber == number)
             .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
             .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
@@ -146,7 +146,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         return await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .Where(x => x.LeaveStockBatch.RelationType == relationType)
             .Where(x => x.LeaveStockBatch.RelationId == relationId)
             .Where(x => x.LeaveStockBatch.RelationItemId == relationItemId)
@@ -163,7 +163,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .ProjectToType<LeaveStockBatchDto>()
             .FirstOrDefaultAsync(
                 x => x.Number == number && x.Status != nameof(LeaveStockBatchStatusEnum.Canceled),
@@ -175,7 +175,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         }
 
         List<LeaveStockBatchDto> list = await _context
-            .LeaveStockBatchSummary.AsSplitQuery()
+            .LeaveStockBatchSummary
             .Where(x => x.LeaveStockBatch.RelationNumber == number)
             .Where(x => x.LeaveStockBatch.RelationType == nameof(BusinessOrderTypeEnum.RetailOrder))
             .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
@@ -192,7 +192,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         IQueryable<LeaveStockBatchSummary> filtered =
-            _context.LeaveStockBatchSummary.AsSplitQuery();
+            _context.LeaveStockBatchSummary;
         filtered = filtered.WhereIf(
             !query.ProductType.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.ProductType == query.ProductType

@@ -53,7 +53,7 @@ public sealed class PurchaseRequisitionOrderRegister : IRegister
             .Map(dest => dest.Remark, src => src.PurchaseRequisitionOrder.Remark)
             .Map(
                 dest => dest.PurchaseRequisitionOrderItems,
-                src => src.PurchaseRequisitionOrderItemViews
+                src => src.PurchaseRequisitionOrderItemSummarys
             )
             .Map(dest => dest.Work, src => src.Work)
             .Map(dest => dest.AuditLogs, src => src.AuditLogs)

@@ -48,21 +48,14 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
         GetPageSemiProductRequisitionsQuery query,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<SemiProductRequisition> queryable = _context.SemiProductRequisition;
-
-        queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!));
-
-        queryable = queryable.WhereIf(query.SalesForecastId is > 0, x => x.SalesForecastId == query.SalesForecastId.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(!query.Applicant.IsNullOrWhiteSpace(), x => x.Applicant.Contains(query.Applicant!));
-
-        queryable = queryable.WhereIf(!query.ApplicationRegion.IsNullOrWhiteSpace(), x => x.ApplicationRegion.Contains(query.ApplicationRegion!));
-
-        queryable = queryable.WhereIf(!query.StorageRegion.IsNullOrWhiteSpace(), x => x.StorageRegion.Contains(query.StorageRegion!));
-
-        queryable = queryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!)
+        var queryable = _context.SemiProductRequisition
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
+            .WhereIf(query.SalesForecastId is > 0, x => x.SalesForecastId == query.SalesForecastId.GetValueOrDefault())
+            .WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault())
+            .WhereIf(!query.Applicant.IsNullOrWhiteSpace(), x => x.Applicant.Contains(query.Applicant!))
+            .WhereIf(!query.ApplicationRegion.IsNullOrWhiteSpace(), x => x.ApplicationRegion.Contains(query.ApplicationRegion!))
+            .WhereIf(!query.StorageRegion.IsNullOrWhiteSpace(), x => x.StorageRegion.Contains(query.StorageRegion!))
+            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!)
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(SemiProductRequisitionStatusEnum.Canceled));
 
         List<long> forecastIds = query.SalesForecastNumber.IsNullOrWhiteSpace()

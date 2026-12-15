@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Positions;
 
 [ScopedService]
-public class PositionDomainService : IPositionDomainService
+public class PositionDomainService
 {
     private readonly PositionFactory _factory;
     private readonly IPositionRepository _repository;

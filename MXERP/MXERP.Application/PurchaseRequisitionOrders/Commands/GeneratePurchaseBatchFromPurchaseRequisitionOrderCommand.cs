@@ -53,7 +53,7 @@ public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommand : I
 public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommandHandler
     : ICommandHandler<GeneratePurchaseBatchFromPurchaseRequisitionOrderCommand, long>
 {
-    private readonly IPurchaseBatchDomainService _domainService;
+    private readonly PurchaseBatchDomainService _domainService;
     private readonly IPurchaseBatchRepository _repository;
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class GeneratePurchaseBatchFromPurchaseRequisitionOrderCommandHand
     /// <param name="domainService">采购批次领域服务</param>
     /// <param name="repository">采购批次仓储</param>
     public GeneratePurchaseBatchFromPurchaseRequisitionOrderCommandHandler(
-        IPurchaseBatchDomainService domainService,
+        PurchaseBatchDomainService domainService,
         IPurchaseBatchRepository repository)
     {
         _domainService = domainService;

@@ -48,7 +48,6 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         return await _context.PurchaseRequisitionOrderSummary
             .Where(x => x.PurchaseRequisitionOrder.Id == id)
             .ProjectToType<PurchaseRequisitionOrderDto>()
-            .AsSplitQuery()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -64,7 +63,6 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         return await _context.PurchaseRequisitionOrderSummary
             .Where(x => idList.Contains(x.PurchaseRequisitionOrder.Id))
             .ProjectToType<PurchaseRequisitionOrderDto>()
-            .AsSplitQuery()
             .ToListAsync(cancellationToken);
     }
 
@@ -108,7 +106,6 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
             .OrderByDescending(x => x.PurchaseRequisitionOrder.CreationTime)
             .PageBy(query)
             .ProjectToType<PurchaseRequisitionOrderDto>(_pageMapsterConfig)
-            .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<PurchaseRequisitionOrderDto>(totalCount, list);

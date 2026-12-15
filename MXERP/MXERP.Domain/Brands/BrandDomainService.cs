@@ -7,7 +7,7 @@ namespace MXERP.Domain.Brands;
 /// <para>不负责保存, 由调用方(应用服务/控制器)统一提交, 便于组合多个聚合根的同一事务。</para>
 /// </summary>
 [ScopedService]
-public class BrandDomainService : IBrandDomainService
+public class BrandDomainService
 {
     private readonly BrandFactory _factory;
     private readonly IBrandRepository _repository;

@@ -11,7 +11,7 @@ namespace MXERP.Domain.BulkOrders;
 /// 批量订单领域服务, 负责跨聚合编排
 /// </summary>
 [ScopedService]
-public class BulkOrderDomainService : IBulkOrderDomainService
+public class BulkOrderDomainService
 {
     /// <summary>
     /// 公司仓储

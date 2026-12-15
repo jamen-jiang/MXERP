@@ -48,7 +48,7 @@ public sealed class ModifyLeaveWarehouseOrderCommand : AddLeaveWarehouseOrderCom
 [TransientService]
 public sealed class ModifyLeaveWarehouseOrderCommandHandler : ICommandHandler<ModifyLeaveWarehouseOrderCommand, long>
 {
-    private readonly ILeaveWarehouseOrderDomainService _domainService;
+    private readonly LeaveWarehouseOrderDomainService _domainService;
     private readonly ILeaveWarehouseOrderRepository _repository;
 
     /// <summary>
@@ -56,7 +56,7 @@ public sealed class ModifyLeaveWarehouseOrderCommandHandler : ICommandHandler<Mo
     /// </summary>
     /// <param name="domainService">出仓单领域服务</param>
     /// <param name="repository">出仓单仓储</param>
-    public ModifyLeaveWarehouseOrderCommandHandler(ILeaveWarehouseOrderDomainService domainService, ILeaveWarehouseOrderRepository repository)
+    public ModifyLeaveWarehouseOrderCommandHandler(LeaveWarehouseOrderDomainService domainService, ILeaveWarehouseOrderRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

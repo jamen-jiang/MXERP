@@ -54,7 +54,7 @@ public sealed class GenerateEnterStockOrderFromLeaveStockBatchCommand : ICommand
 [TransientService]
 public sealed class GenerateEnterStockOrderFromLeaveStockBatchCommandHandler : ICommandHandler<GenerateEnterStockOrderFromLeaveStockBatchCommand, long>
 {
-    private readonly IEnterStockOrderDomainService _domainService;
+    private readonly EnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
 
@@ -65,7 +65,7 @@ public sealed class GenerateEnterStockOrderFromLeaveStockBatchCommandHandler : I
     /// <param name="repository">入库单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public GenerateEnterStockOrderFromLeaveStockBatchCommandHandler(
-        IEnterStockOrderDomainService domainService,
+        EnterStockOrderDomainService domainService,
         IEnterStockOrderRepository repository,
         ICurrentUser currentUser)
     {

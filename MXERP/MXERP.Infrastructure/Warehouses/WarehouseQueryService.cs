@@ -51,10 +51,8 @@ public class WarehouseQueryService : IWarehouseQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<WarehouseDto>> GetPageAsync(GetPageWarehousesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Warehouse> queryable = _context.Warehouse;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.Warehouse
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 

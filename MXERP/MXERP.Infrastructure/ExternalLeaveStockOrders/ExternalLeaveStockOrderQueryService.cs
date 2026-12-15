@@ -86,9 +86,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalLeaveStockOrderDto>> GetPageAsync(GetPageExternalLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalLeaveStockOrderSummary> queryable = _context.ExternalLeaveStockOrderSummary;
-
-        queryable = queryable
+        var queryable = _context.ExternalLeaveStockOrderSummary
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
             .WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
@@ -105,20 +103,16 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart)
             .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd)
             .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
-            .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd);
-
-        // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
-        queryable = queryable
+            .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd)
+            // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status)
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled));
-
-        // 未录入工序: 跟踪里不存在该工序
-        queryable = queryable.WhereIf(query.NoInputWorkStepId is not null, order => !_context.ExternalLeaveStockOrderTracking.Any(tracking =>
-tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()));
-
-        // 已录入工序: 跟踪里存在该工序
-        queryable = queryable.WhereIf(query.InputWorkStepId is not null, order => _context.ExternalLeaveStockOrderTracking.Any(tracking =>
-tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.InputWorkStepId.GetValueOrDefault()));
+            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled))
+            // 未录入工序: 跟踪里不存在该工序
+            .WhereIf(query.NoInputWorkStepId is not null, order => !_context.ExternalLeaveStockOrderTracking.Any(tracking =>
+                tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()))
+            // 已录入工序: 跟踪里存在该工序
+            .WhereIf(query.InputWorkStepId is not null, order => _context.ExternalLeaveStockOrderTracking.Any(tracking =>
+                tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.InputWorkStepId.GetValueOrDefault()));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 

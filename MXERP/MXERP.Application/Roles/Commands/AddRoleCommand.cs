@@ -40,7 +40,7 @@ public class AddRoleCommand : ICommand<long>
 [TransientService]
 public sealed class AddRoleCommandHandler : ICommandHandler<AddRoleCommand, long>
 {
-    private readonly IRoleFactory _factory;
+    private readonly RoleFactory _factory;
     private readonly IRoleRepository _repository;
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class AddRoleCommandHandler : ICommandHandler<AddRoleCommand, long
     /// </summary>
     /// <param name="factory">角色工厂</param>
     /// <param name="repository">角色仓储</param>
-    public AddRoleCommandHandler(IRoleFactory factory, IRoleRepository repository)
+    public AddRoleCommandHandler(RoleFactory factory, IRoleRepository repository)
     {
         _factory = factory;
         _repository = repository;

@@ -32,7 +32,7 @@ public sealed class MarkDefaultDiameterCommand : ICommand
 [TransientService]
 public sealed class MarkDefaultDiameterCommandHandler : ICommandHandler<MarkDefaultDiameterCommand>
 {
-    private readonly IDiameterDomainService _domainService;
+    private readonly DiameterDomainService _domainService;
     private readonly IDiameterRepository _repository;
 
     /// <summary>
@@ -40,7 +40,7 @@ public sealed class MarkDefaultDiameterCommandHandler : ICommandHandler<MarkDefa
     /// </summary>
     /// <param name="domainService">直径领域服务</param>
     /// <param name="repository">直径仓储</param>
-    public MarkDefaultDiameterCommandHandler(IDiameterDomainService domainService, IDiameterRepository repository)
+    public MarkDefaultDiameterCommandHandler(DiameterDomainService domainService, IDiameterRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

@@ -40,7 +40,7 @@ public sealed class PurchasePlanRegister : IRegister
             .Map(dest => dest.LastModifierId, src => src.PurchasePlan.LastModifierId)
             .Map(dest => dest.LastModifier, src => src.PurchasePlan.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.PurchasePlan.LastModificationTime)
-            .Map(dest => dest.SkuInfos, src => src.PurchasePlanItemViews.OrderBy(x => x.PurchasePlanItem.Id));
+            .Map(dest => dest.SkuInfos, src => src.PurchasePlanItemSummarys.OrderBy(x => x.PurchasePlanItem.Id));
 
         config.ForType<PurchasePlanItemSummary, PurchasePlanItemDto>()
             .Map(dest => dest.Id, src => src.PurchasePlanItem.Id)

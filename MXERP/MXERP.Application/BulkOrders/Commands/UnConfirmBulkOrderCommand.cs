@@ -39,7 +39,7 @@ public sealed class UnConfirmBulkOrderCommand : ICommand
 [TransientService]
 public sealed class UnConfirmBulkOrderCommandHandler : ICommandHandler<UnConfirmBulkOrderCommand>
 {
-    private readonly IBulkOrderItemDomainService _bulkOrderItemDomainService;
+    private readonly BulkOrderItemDomainService _bulkOrderItemDomainService;
     private readonly IBulkOrderItemRepository _bulkOrderItemRepository;
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class UnConfirmBulkOrderCommandHandler : ICommandHandler<UnConfirm
     /// </summary>
     /// <param name="bulkOrderItemDomainService">批量订单项领域服务</param>
     /// <param name="bulkOrderItemRepository">批量订单项仓储</param>
-    public UnConfirmBulkOrderCommandHandler(IBulkOrderItemDomainService bulkOrderItemDomainService, IBulkOrderItemRepository bulkOrderItemRepository)
+    public UnConfirmBulkOrderCommandHandler(BulkOrderItemDomainService bulkOrderItemDomainService, IBulkOrderItemRepository bulkOrderItemRepository)
     {
         _bulkOrderItemDomainService = bulkOrderItemDomainService;
         _bulkOrderItemRepository = bulkOrderItemRepository;

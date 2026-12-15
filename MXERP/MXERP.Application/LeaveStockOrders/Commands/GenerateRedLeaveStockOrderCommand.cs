@@ -49,7 +49,7 @@ public sealed class GenerateRedLeaveStockOrderCommand : ICommand<long>
 [TransientService]
 public sealed class GenerateRedLeaveStockOrderCommandHandler : ICommandHandler<GenerateRedLeaveStockOrderCommand, long>
 {
-    private readonly ILeaveStockOrderDomainService _domainService;
+    private readonly LeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
 
@@ -60,7 +60,7 @@ public sealed class GenerateRedLeaveStockOrderCommandHandler : ICommandHandler<G
     /// <param name="repository">出库单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public GenerateRedLeaveStockOrderCommandHandler(
-        ILeaveStockOrderDomainService domainService,
+        LeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository repository,
         ICurrentUser currentUser)
     {

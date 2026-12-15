@@ -7,9 +7,9 @@ namespace MXERP.Domain.ExpressOrders;
 /// 快递单领域服务, 负责跨聚合编排和项同步
 /// </summary>
 [ScopedService]
-public class ExpressOrderDomainService : IExpressOrderDomainService
+public class ExpressOrderDomainService
 {
-    private readonly IExpressOrderFactory _expressOrderFactory;
+    private readonly ExpressOrderFactory _expressOrderFactory;
     private readonly IExpressOrderRepository _expressOrderRepository;
 
     /// <summary>
@@ -17,7 +17,7 @@ public class ExpressOrderDomainService : IExpressOrderDomainService
     /// </summary>
     /// <param name="expressOrderFactory">快递单工厂</param>
     /// <param name="expressOrderRepository">快递单仓储</param>
-    public ExpressOrderDomainService(IExpressOrderFactory expressOrderFactory, IExpressOrderRepository expressOrderRepository)
+    public ExpressOrderDomainService(ExpressOrderFactory expressOrderFactory, IExpressOrderRepository expressOrderRepository)
     {
         _expressOrderFactory = expressOrderFactory;
         _expressOrderRepository = expressOrderRepository;

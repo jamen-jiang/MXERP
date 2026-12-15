@@ -53,8 +53,8 @@ public sealed class ModifyBulkOrderCommand : AddBulkOrderCommand
 [TransientService]
 public sealed class ModifyBulkOrderCommandHandler : ICommandHandler<ModifyBulkOrderCommand, string>
 {
-    private readonly IBulkOrderDomainService _bulkOrderDomainService;
-    private readonly IBulkOrderItemDomainService _bulkOrderItemDomainService;
+    private readonly BulkOrderDomainService _bulkOrderDomainService;
+    private readonly BulkOrderItemDomainService _bulkOrderItemDomainService;
     private readonly IBulkOrderRepository _bulkOrderRepository;
     private readonly IBulkOrderItemRepository _bulkOrderItemRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
@@ -69,7 +69,7 @@ public sealed class ModifyBulkOrderCommandHandler : ICommandHandler<ModifyBulkOr
     /// <param name="bulkOrderItemRepository">批量订单项仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="customerSpuRepository">客人产品仓储</param>
-    public ModifyBulkOrderCommandHandler(IBulkOrderDomainService bulkOrderDomainService, IBulkOrderItemDomainService bulkOrderItemDomainService, IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository)
+    public ModifyBulkOrderCommandHandler(BulkOrderDomainService bulkOrderDomainService, BulkOrderItemDomainService bulkOrderItemDomainService, IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ISalesSpuRepository salesSpuRepository, ICustomerSpuRepository customerSpuRepository)
     {
         _bulkOrderDomainService = bulkOrderDomainService;
         _bulkOrderItemDomainService = bulkOrderItemDomainService;

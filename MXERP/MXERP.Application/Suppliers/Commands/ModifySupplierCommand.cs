@@ -76,7 +76,7 @@ public sealed class ModifySupplierCommand : AddSupplierCommand
 [TransientService]
 public sealed class ModifySupplierCommandHandler : ICommandHandler<ModifySupplierCommand, long>
 {
-    private readonly ISupplierDomainService _domainService;
+    private readonly SupplierDomainService _domainService;
     private readonly ISupplierRepository _repository;
 
     /// <summary>
@@ -84,7 +84,7 @@ public sealed class ModifySupplierCommandHandler : ICommandHandler<ModifySupplie
     /// </summary>
     /// <param name="domainService">供应商领域服务</param>
     /// <param name="repository">供应商仓储</param>
-    public ModifySupplierCommandHandler(ISupplierDomainService domainService, ISupplierRepository repository)
+    public ModifySupplierCommandHandler(SupplierDomainService domainService, ISupplierRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

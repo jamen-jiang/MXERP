@@ -44,7 +44,7 @@ public class AddExpressOrderCommand : ICommand<long>
 [TransientService]
 public sealed class AddExpressOrderCommandHandler : ICommandHandler<AddExpressOrderCommand, long>
 {
-    private readonly IExpressOrderFactory _factory;
+    private readonly ExpressOrderFactory _factory;
     private readonly IExpressOrderRepository _repository;
 
     /// <summary>
@@ -52,7 +52,7 @@ public sealed class AddExpressOrderCommandHandler : ICommandHandler<AddExpressOr
     /// </summary>
     /// <param name="factory">快递单工厂</param>
     /// <param name="repository">快递单仓储</param>
-    public AddExpressOrderCommandHandler(IExpressOrderFactory factory, IExpressOrderRepository repository)
+    public AddExpressOrderCommandHandler(ExpressOrderFactory factory, IExpressOrderRepository repository)
     {
         _factory = factory;
         _repository = repository;

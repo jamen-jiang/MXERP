@@ -32,7 +32,7 @@ public sealed class SyncLeaveStockBatchWorkStepsCommand : ICommand
 [TransientService]
 public sealed class SyncLeaveStockBatchWorkStepsCommandHandler : ICommandHandler<SyncLeaveStockBatchWorkStepsCommand>
 {
-    private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;
+    private readonly LeaveStockBatchDomainService _leaveStockBatchDomainService;
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
 
     /// <summary>
@@ -40,7 +40,7 @@ public sealed class SyncLeaveStockBatchWorkStepsCommandHandler : ICommandHandler
     /// </summary>
     /// <param name="leaveStockBatchDomainService">出库批次领域服务</param>
     /// <param name="leaveStockBatchRepository">出库批次仓储</param>
-    public SyncLeaveStockBatchWorkStepsCommandHandler(ILeaveStockBatchDomainService leaveStockBatchDomainService, ILeaveStockBatchRepository leaveStockBatchRepository)
+    public SyncLeaveStockBatchWorkStepsCommandHandler(LeaveStockBatchDomainService leaveStockBatchDomainService, ILeaveStockBatchRepository leaveStockBatchRepository)
     {
         _leaveStockBatchDomainService = leaveStockBatchDomainService;
         _leaveStockBatchRepository = leaveStockBatchRepository;

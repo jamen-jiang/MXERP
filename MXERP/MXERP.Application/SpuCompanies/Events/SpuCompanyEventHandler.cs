@@ -15,7 +15,7 @@ namespace MXERP.Application.SpuCompanies.Events;
 [TransientService]
 public sealed class SpuCompanyEventHandler : IEventHandler<SpuSavedEvent>
 {
-    private readonly ISpuCompanyDomainService _spuCompanyDomainService;
+    private readonly SpuCompanyDomainService _spuCompanyDomainService;
     private readonly ISpuCompanyRepository _spuCompanyRepository;
 
     /// <summary>
@@ -23,7 +23,7 @@ public sealed class SpuCompanyEventHandler : IEventHandler<SpuSavedEvent>
     /// </summary>
     /// <param name="spuCompanyDomainService">产品公司关联领域服务</param>
     /// <param name="spuCompanyRepository">产品公司关联仓储</param>
-    public SpuCompanyEventHandler(ISpuCompanyDomainService spuCompanyDomainService, ISpuCompanyRepository spuCompanyRepository)
+    public SpuCompanyEventHandler(SpuCompanyDomainService spuCompanyDomainService, ISpuCompanyRepository spuCompanyRepository)
     {
         _spuCompanyDomainService = spuCompanyDomainService;
         _spuCompanyRepository = spuCompanyRepository;

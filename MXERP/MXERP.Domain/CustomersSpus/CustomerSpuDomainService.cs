@@ -7,7 +7,7 @@ namespace MXERP.Domain.CustomersSpus;
 /// 客人镜种领域服务
 /// </summary>
 [ScopedService]
-public class CustomerSpuDomainService : ICustomerSpuDomainService
+public class CustomerSpuDomainService
 {
     private readonly CustomerSpuFactory _customerSpuFactory;
     private readonly ICustomerSpuRepository _customerSpuRepository;

@@ -50,7 +50,7 @@ public sealed class ModifyAttributeCommand : AddAttributeCommand
 [TransientService]
 public sealed class ModifyAttributeCommandHandler : ICommandHandler<ModifyAttributeCommand, long>
 {
-    private readonly IAttributeDomainService _domainService;
+    private readonly AttributeDomainService _domainService;
     private readonly IAttributeRepository _repository;
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class ModifyAttributeCommandHandler : ICommandHandler<ModifyAttrib
     /// </summary>
     /// <param name="domainService">属性领域服务</param>
     /// <param name="repository">属性仓储</param>
-    public ModifyAttributeCommandHandler(IAttributeDomainService domainService, IAttributeRepository repository)
+    public ModifyAttributeCommandHandler(AttributeDomainService domainService, IAttributeRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

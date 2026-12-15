@@ -4,6 +4,6 @@ namespace MXERP.Application.Views
     {
         public User User { get; set; } = default!;
         public IEnumerable<Role> Roles { get; set; } = [];
-        public IEnumerable<PostSummary> PostViews { get; set; } = [];
+        public IEnumerable<PostSummary> PostSummarys { get; set; } = [];
     }
 }

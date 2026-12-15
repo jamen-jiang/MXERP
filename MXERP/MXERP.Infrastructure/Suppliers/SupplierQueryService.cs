@@ -52,10 +52,8 @@ public class SupplierQueryService : ISupplierQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SupplierDto>> GetPageAsync(GetPageSuppliersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SupplierSummary> queryable = _context.SupplierSummary;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.SupplierSummary
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Supplier.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Supplier.Name.Contains(query.Name!));
 

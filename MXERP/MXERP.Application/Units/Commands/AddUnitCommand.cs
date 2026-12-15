@@ -55,7 +55,7 @@ public class AddUnitCommand : ICommand<long>
 [TransientService]
 public sealed class AddUnitCommandHandler : ICommandHandler<AddUnitCommand, long>
 {
-    private readonly IUnitFactory _factory;
+    private readonly UnitFactory _factory;
     private readonly IUnitRepository _repository;
 
     /// <summary>
@@ -63,7 +63,7 @@ public sealed class AddUnitCommandHandler : ICommandHandler<AddUnitCommand, long
     /// </summary>
     /// <param name="factory">单位工厂</param>
     /// <param name="repository">单位仓储</param>
-    public AddUnitCommandHandler(IUnitFactory factory, IUnitRepository repository)
+    public AddUnitCommandHandler(UnitFactory factory, IUnitRepository repository)
     {
         _factory = factory;
         _repository = repository;

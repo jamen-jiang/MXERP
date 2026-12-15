@@ -118,33 +118,31 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderDto>> GetPageAsync(GetPageLeaveWarehouseOrdersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrderSummary> queryable = _context.LeaveWarehouseOrderSummary;
-
-        queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType);
-        queryable = queryable.WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type);
-        queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!));
-        queryable = queryable.WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault());
-        queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!));
-        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
-        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
-        queryable = queryable.WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(!query.LeaveStockBatchNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemViews.Any(item =>
-item.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!)));
-        queryable = queryable.WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemViews.Any(item =>
-item.LeaveStockBatch != null && item.LeaveStockBatch.RelationType == query.RelationType!));
-        queryable = queryable.WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemViews.Any(item =>
-item.LeaveStockBatch != null
-&& item.LeaveStockBatch.RelationNumber != null
-&& item.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!)));
-        queryable = queryable.WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemViews.Any(item =>
-item.LeaveStockBatch != null
-&& item.LeaveStockBatch.RelationCustomerOrderNumber != null
-&& item.LeaveStockBatch.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber!)));
-        queryable = queryable.WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemViews.Any(item =>
-item.LeaveStockBatch != null
-&& item.LeaveStockBatch.RelationCustomerPONumber != null
-&& item.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!)));
+        var queryable = _context.LeaveWarehouseOrderSummary
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType)
+            .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type)
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!))
+            .WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault())
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!))
+            .WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault())
+            .WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault())
+            .WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault())
+            .WhereIf(!query.LeaveStockBatchNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemSummarys.Any(item =>
+            item.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!)))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemSummarys.Any(item =>
+            item.LeaveStockBatch != null && item.LeaveStockBatch.RelationType == query.RelationType!))
+            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemSummarys.Any(item =>
+            item.LeaveStockBatch != null
+            && item.LeaveStockBatch.RelationNumber != null
+            && item.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!)))
+            .WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemSummarys.Any(item =>
+            item.LeaveStockBatch != null
+            && item.LeaveStockBatch.RelationCustomerOrderNumber != null
+            && item.LeaveStockBatch.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber!)))
+            .WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItemSummarys.Any(item =>
+            item.LeaveStockBatch != null
+            && item.LeaveStockBatch.RelationCustomerPONumber != null
+            && item.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!)));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<LeaveWarehouseOrderDto> list = await queryable
@@ -216,27 +214,26 @@ item.LeaveStockBatch != null
     /// <returns>分页结果</returns>
     public async Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<LeaveWarehouseOrderItemExpandedSummary> queryable = _context.LeaveWarehouseOrderItemExpandedSummary;
-
-        queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType!);
-        queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!));
-        queryable = queryable.WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type!);
-        queryable = queryable.WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault());
-        queryable = queryable.WhereIf(!query.LeaveStockBatchNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!));
-        queryable = queryable.WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null && x.LeaveStockBatch.RelationType == query.RelationType!);
-        queryable = queryable.WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null
-&& x.LeaveStockBatch.RelationNumber != null
-&& x.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!));
-        queryable = queryable.WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null
-&& x.LeaveStockBatch.RelationCustomerOrderNumber != null
-&& x.LeaveStockBatch.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber!));
-        queryable = queryable.WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null
-&& x.LeaveStockBatch.RelationCustomerPONumber != null
-&& x.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!));
-        queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!));
-        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
-        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
-        queryable = queryable.WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
+        var queryable = _context.LeaveWarehouseOrderItemExpandedSummary
+            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType!)
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!))
+            .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type!)
+            .WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault())
+            .WhereIf(!query.LeaveStockBatchNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!))
+            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null && x.LeaveStockBatch.RelationType == query.RelationType!)
+            .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null
+            && x.LeaveStockBatch.RelationNumber != null
+            && x.LeaveStockBatch.RelationNumber.Contains(query.RelationNumber!))
+            .WhereIf(!query.RelationCustomerOrderNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null
+            && x.LeaveStockBatch.RelationCustomerOrderNumber != null
+            && x.LeaveStockBatch.RelationCustomerOrderNumber.Contains(query.RelationCustomerOrderNumber!))
+            .WhereIf(!query.RelationCustomerPONumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null
+            && x.LeaveStockBatch.RelationCustomerPONumber != null
+            && x.LeaveStockBatch.RelationCustomerPONumber.Contains(query.RelationCustomerPONumber!))
+            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!))
+            .WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault())
+            .WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault())
+            .WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<LeaveWarehouseOrderItemQueryDto> list = await queryable

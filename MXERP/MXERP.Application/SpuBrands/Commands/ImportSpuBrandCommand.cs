@@ -44,7 +44,7 @@ public sealed class ImportSpuBrandCommand : ICommand
 [TransientService]
 public sealed class ImportSpuBrandCommandHandler : ICommandHandler<ImportSpuBrandCommand>
 {
-    private readonly ISpuBrandFactory _factory;
+    private readonly SpuBrandFactory _factory;
     private readonly ISpuBrandRepository _repository;
 
     /// <summary>
@@ -52,7 +52,7 @@ public sealed class ImportSpuBrandCommandHandler : ICommandHandler<ImportSpuBran
     /// </summary>
     /// <param name="factory">品牌工厂</param>
     /// <param name="repository">品牌仓储</param>
-    public ImportSpuBrandCommandHandler(ISpuBrandFactory factory, ISpuBrandRepository repository)
+    public ImportSpuBrandCommandHandler(SpuBrandFactory factory, ISpuBrandRepository repository)
     {
         _factory = factory;
         _repository = repository;

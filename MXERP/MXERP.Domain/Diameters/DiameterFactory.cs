@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Diameters;
 
 [ScopedService]
-public class DiameterFactory : IDiameterFactory
+public class DiameterFactory
 {
     private readonly IDiameterRepository _repository;
 

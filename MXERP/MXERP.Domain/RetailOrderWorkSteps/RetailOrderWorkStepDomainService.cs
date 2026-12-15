@@ -7,7 +7,7 @@ namespace MXERP.Domain.RetailOrderWorkSteps;
 /// 散镜订单工作步骤领域服务，负责跨聚合的序列编排
 /// </summary>
 [ScopedService]
-public class RetailOrderWorkStepDomainService : IRetailOrderWorkStepDomainService
+public class RetailOrderWorkStepDomainService
 {
     private readonly IRetailOrderWorkStepRepository _repository;
 

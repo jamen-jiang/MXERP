@@ -2,12 +2,12 @@ using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Messaging;
 
-namespace MXERP.Application.ExpressOrderItems.Queries;
+namespace MXERP.Application.ExpressOrders.Queries;
 
 /// <summary>
 /// 分页获取快递单项列表: 分页字段来自 <see cref="PagedResultRequestDto"/>(pageIndex / pageSize, 页码从 1 开始)
 /// </summary>
-public sealed class GetPageExpressOrderItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<ExpressOrderItemDto>>
+public sealed class GetPageExpressOrderItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<ExpressOrderItemQueryDto>>
 {
     /// <summary>
     /// 快递单号(可空, 模糊匹配)
@@ -44,22 +44,22 @@ public sealed class GetPageExpressOrderItemsQuery : PagedResultRequestDto, IQuer
 /// 分页获取快递单项列表查询处理器
 /// </summary>
 [TransientService]
-public sealed class GetPageExpressOrderItemsQueryHandler : IQueryHandler<GetPageExpressOrderItemsQuery, PagedResultDto<ExpressOrderItemDto>>
+public sealed class GetPageExpressOrderItemsQueryHandler : IQueryHandler<GetPageExpressOrderItemsQuery, PagedResultDto<ExpressOrderItemQueryDto>>
 {
-    private readonly IExpressOrderItemQueryService _queryService;
+    private readonly IExpressOrderQueryService _queryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="queryService">快递单项查询服务</param>
-    public GetPageExpressOrderItemsQueryHandler(IExpressOrderItemQueryService queryService)
+    /// <param name="queryService">快递单查询服务</param>
+    public GetPageExpressOrderItemsQueryHandler(IExpressOrderQueryService queryService)
     {
         _queryService = queryService;
     }
 
     /// <inheritdoc />
-    public Task<PagedResultDto<ExpressOrderItemDto>> HandleAsync(GetPageExpressOrderItemsQuery query, CancellationToken cancellationToken)
+    public Task<PagedResultDto<ExpressOrderItemQueryDto>> HandleAsync(GetPageExpressOrderItemsQuery query, CancellationToken cancellationToken)
     {
-        return _queryService.GetPageAsync(query, cancellationToken);
+        return _queryService.GetPageItemsAsync(query, cancellationToken);
     }
 }

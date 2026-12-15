@@ -43,7 +43,7 @@ public sealed class ModifyPositionCommand : AddPositionCommand
 [TransientService]
 public sealed class ModifyPositionCommandHandler : ICommandHandler<ModifyPositionCommand, long>
 {
-    private readonly IPositionDomainService _domainService;
+    private readonly PositionDomainService _domainService;
     private readonly IPositionRepository _repository;
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class ModifyPositionCommandHandler : ICommandHandler<ModifyPositio
     /// </summary>
     /// <param name="domainService">仓位领域服务</param>
     /// <param name="repository">仓位仓储</param>
-    public ModifyPositionCommandHandler(IPositionDomainService domainService, IPositionRepository repository)
+    public ModifyPositionCommandHandler(PositionDomainService domainService, IPositionRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

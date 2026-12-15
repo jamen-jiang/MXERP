@@ -53,7 +53,7 @@ public sealed class AssignPurchaseRequisitionOrderCommand : ICommand
 [TransientService]
 public sealed class AssignPurchaseRequisitionOrderCommandHandler : ICommandHandler<AssignPurchaseRequisitionOrderCommand>
 {
-    private readonly IPurchaseRequisitionOrderDomainService _domainService;
+    private readonly PurchaseRequisitionOrderDomainService _domainService;
     private readonly ILeaveStockPlanRepository _leaveStockPlanRepository;
     private readonly IPurchasePlanRepository _purchasePlanRepository;
 
@@ -64,7 +64,7 @@ public sealed class AssignPurchaseRequisitionOrderCommandHandler : ICommandHandl
     /// <param name="leaveStockPlanRepository">出库计划仓储</param>
     /// <param name="purchasePlanRepository">采购计划仓储</param>
     public AssignPurchaseRequisitionOrderCommandHandler(
-        IPurchaseRequisitionOrderDomainService domainService,
+        PurchaseRequisitionOrderDomainService domainService,
         ILeaveStockPlanRepository leaveStockPlanRepository,
         IPurchasePlanRepository purchasePlanRepository)
     {

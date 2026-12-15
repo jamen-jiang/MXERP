@@ -39,7 +39,7 @@ public sealed class ModifyEndProductCodeConfigCommand : AddEndProductCodeConfigC
 [TransientService]
 public sealed class ModifyEndProductCodeConfigCommandHandler : ICommandHandler<ModifyEndProductCodeConfigCommand, long>
 {
-    private readonly IEndProductCodeConfigDomainService _domainService;
+    private readonly EndProductCodeConfigDomainService _domainService;
     private readonly IEndProductCodeConfigRepository _repository;
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class ModifyEndProductCodeConfigCommandHandler : ICommandHandler<M
     /// </summary>
     /// <param name="domainService">成品代码配置领域服务</param>
     /// <param name="repository">成品代码配置仓储</param>
-    public ModifyEndProductCodeConfigCommandHandler(IEndProductCodeConfigDomainService domainService, IEndProductCodeConfigRepository repository)
+    public ModifyEndProductCodeConfigCommandHandler(EndProductCodeConfigDomainService domainService, IEndProductCodeConfigRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

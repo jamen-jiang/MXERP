@@ -35,7 +35,7 @@ public sealed class RemoveRankCommand : ICommand
 [TransientService]
 public sealed class RemoveRankCommandHandler : ICommandHandler<RemoveRankCommand>
 {
-    private readonly IRankDomainService _domainService;
+    private readonly RankDomainService _domainService;
     private readonly IRankRepository _repository;
 
     /// <summary>
@@ -43,7 +43,7 @@ public sealed class RemoveRankCommandHandler : ICommandHandler<RemoveRankCommand
     /// </summary>
     /// <param name="domainService">职级领域服务</param>
     /// <param name="repository">职级仓储</param>
-    public RemoveRankCommandHandler(IRankDomainService domainService, IRankRepository repository)
+    public RemoveRankCommandHandler(RankDomainService domainService, IRankRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

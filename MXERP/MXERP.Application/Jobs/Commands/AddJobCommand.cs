@@ -63,7 +63,7 @@ public class AddJobCommand : ICommand<long>
 [TransientService]
 public sealed class AddJobCommandHandler : ICommandHandler<AddJobCommand, long>
 {
-    private readonly IJobFactory _factory;
+    private readonly JobFactory _factory;
     private readonly IJobRepository _repository;
 
     /// <summary>
@@ -71,7 +71,7 @@ public sealed class AddJobCommandHandler : ICommandHandler<AddJobCommand, long>
     /// </summary>
     /// <param name="factory">任务工厂</param>
     /// <param name="repository">任务仓储</param>
-    public AddJobCommandHandler(IJobFactory factory, IJobRepository repository)
+    public AddJobCommandHandler(JobFactory factory, IJobRepository repository)
     {
         _factory = factory;
         _repository = repository;

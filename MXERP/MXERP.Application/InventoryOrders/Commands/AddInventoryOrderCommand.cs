@@ -49,8 +49,8 @@ public class AddInventoryOrderCommand : ICommand<long>
 [TransientService]
 public sealed class AddInventoryOrderCommandHandler : ICommandHandler<AddInventoryOrderCommand, long>
 {
-    private readonly IInventoryOrderFactory _factory;
-    private readonly IInventoryOrderDomainService _domainService;
+    private readonly InventoryOrderFactory _factory;
+    private readonly InventoryOrderDomainService _domainService;
     private readonly IInventoryOrderRepository _repository;
 
     /// <summary>
@@ -60,8 +60,8 @@ public sealed class AddInventoryOrderCommandHandler : ICommandHandler<AddInvento
     /// <param name="domainService">盘点单领域服务</param>
     /// <param name="repository">盘点单仓储</param>
     public AddInventoryOrderCommandHandler(
-        IInventoryOrderFactory factory,
-        IInventoryOrderDomainService domainService,
+        InventoryOrderFactory factory,
+        InventoryOrderDomainService domainService,
         IInventoryOrderRepository repository)
     {
         _factory = factory;

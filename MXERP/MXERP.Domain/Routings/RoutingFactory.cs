@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Routings;
 
 [ScopedService]
-public class RoutingFactory : IRoutingFactory
+public class RoutingFactory
 {
     private readonly IRoutingRepository _repository;
 

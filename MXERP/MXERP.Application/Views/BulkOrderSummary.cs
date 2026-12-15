@@ -5,7 +5,7 @@ namespace MXERP.Application.Views
         public BulkOrder BulkOrder { get; set; } = default!;
         public Store? Store { get; set; }
         public Company? Company { get; set; }
-        public IEnumerable<BulkOrderItemSummary> BulkOrderItemViews { get; set; } = [];
+        public IEnumerable<BulkOrderItemSummary> BulkOrderItemSummarys { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>

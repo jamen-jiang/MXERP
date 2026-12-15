@@ -21,7 +21,7 @@ public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<Tripl
 {
     private readonly IStoreRepository _storeRepository;
     private readonly ICustomerInvoiceTitleNumberRepository _customerInvoiceTitleNumberRepository;
-    private readonly ICustomerInvoiceTitleNumberFactory _customerInvoiceTitleNumberFactory;
+    private readonly CustomerInvoiceTitleNumberFactory _customerInvoiceTitleNumberFactory;
     private readonly MXERPOptions _options;
 
     /// <summary>
@@ -30,7 +30,7 @@ public sealed class CustomerInvoiceTitleNumberEventHandler : IEventHandler<Tripl
     public CustomerInvoiceTitleNumberEventHandler(
         IStoreRepository storeRepository,
         ICustomerInvoiceTitleNumberRepository customerInvoiceTitleNumberRepository,
-        ICustomerInvoiceTitleNumberFactory customerInvoiceTitleNumberFactory,
+        CustomerInvoiceTitleNumberFactory customerInvoiceTitleNumberFactory,
         IOptions<MXERPOptions> options)
     {
         _storeRepository = storeRepository;

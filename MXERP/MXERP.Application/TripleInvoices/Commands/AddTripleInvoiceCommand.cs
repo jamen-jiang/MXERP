@@ -43,7 +43,7 @@ public sealed class AddTripleInvoiceCommand : ICommand
 [TransientService]
 public sealed class AddTripleInvoiceCommandHandler : ICommandHandler<AddTripleInvoiceCommand>
 {
-    private readonly ITripleInvoiceDomainService _tripleInvoiceDomainService;
+    private readonly TripleInvoiceDomainService _tripleInvoiceDomainService;
     private readonly ITripleInvoiceRepository _tripleInvoiceRepository;
     private readonly Config.MXERPOptions _options;
 
@@ -54,7 +54,7 @@ public sealed class AddTripleInvoiceCommandHandler : ICommandHandler<AddTripleIn
     /// <param name="tripleInvoiceRepository">三联发票仓储</param>
     /// <param name="options">系统配置</param>
     public AddTripleInvoiceCommandHandler(
-        ITripleInvoiceDomainService tripleInvoiceDomainService,
+        TripleInvoiceDomainService tripleInvoiceDomainService,
         ITripleInvoiceRepository tripleInvoiceRepository,
         Microsoft.Extensions.Options.IOptions<Config.MXERPOptions> options)
     {

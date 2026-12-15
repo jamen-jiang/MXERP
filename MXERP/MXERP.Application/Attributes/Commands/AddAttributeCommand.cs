@@ -117,8 +117,8 @@ public class AddAttributeCommand : ICommand<long>
 [TransientService]
 public sealed class AddAttributeCommandHandler : ICommandHandler<AddAttributeCommand, long>
 {
-    private readonly IAttributeFactory _factory;
-    private readonly IAttributeDomainService _domainService;
+    private readonly AttributeFactory _factory;
+    private readonly AttributeDomainService _domainService;
     private readonly IAttributeRepository _repository;
 
     /// <summary>
@@ -127,7 +127,7 @@ public sealed class AddAttributeCommandHandler : ICommandHandler<AddAttributeCom
     /// <param name="factory">属性工厂</param>
     /// <param name="domainService">属性领域服务</param>
     /// <param name="repository">属性仓储</param>
-    public AddAttributeCommandHandler(IAttributeFactory factory, IAttributeDomainService domainService, IAttributeRepository repository)
+    public AddAttributeCommandHandler(AttributeFactory factory, AttributeDomainService domainService, IAttributeRepository repository)
     {
         _factory = factory;
         _domainService = domainService;

@@ -43,14 +43,14 @@ public sealed class UnCheckPurchaseBatchCommand : ICommand
 public sealed class UnCheckPurchaseBatchCommandHandler : ICommandHandler<UnCheckPurchaseBatchCommand>
 {
     private readonly IPurchaseBatchRepository _repository;
-    private readonly IPurchaseBatchDomainService _domainService;
+    private readonly PurchaseBatchDomainService _domainService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">采购批次仓储</param>
     /// <param name="domainService">采购批次领域服务</param>
-    public UnCheckPurchaseBatchCommandHandler(IPurchaseBatchRepository repository, IPurchaseBatchDomainService domainService)
+    public UnCheckPurchaseBatchCommandHandler(IPurchaseBatchRepository repository, PurchaseBatchDomainService domainService)
     {
         _repository = repository;
         _domainService = domainService;

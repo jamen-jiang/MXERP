@@ -35,7 +35,7 @@ public sealed class RemoveRetailOrderWorkStepCommand : ICommand
 [TransientService]
 public sealed class RemoveRetailOrderWorkStepCommandHandler : ICommandHandler<RemoveRetailOrderWorkStepCommand>
 {
-    private readonly IRetailOrderWorkStepDomainService _domainService;
+    private readonly RetailOrderWorkStepDomainService _domainService;
     private readonly IRetailOrderWorkStepRepository _repository;
 
     /// <summary>
@@ -43,7 +43,7 @@ public sealed class RemoveRetailOrderWorkStepCommandHandler : ICommandHandler<Re
     /// </summary>
     /// <param name="domainService">散镜订单工作步骤领域服务</param>
     /// <param name="repository">散镜订单工作步骤仓储</param>
-    public RemoveRetailOrderWorkStepCommandHandler(IRetailOrderWorkStepDomainService domainService, IRetailOrderWorkStepRepository repository)
+    public RemoveRetailOrderWorkStepCommandHandler(RetailOrderWorkStepDomainService domainService, IRetailOrderWorkStepRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

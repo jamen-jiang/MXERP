@@ -37,7 +37,7 @@ public sealed class EnterStockOrderRegister : IRegister
             .Map(dest => dest.Canceler, src => src.EnterStockOrder.Canceler)
             .Map(dest => dest.CanceledTime, src => src.EnterStockOrder.CanceledTime)
             .Map(dest => dest.Remark, src => src.EnterStockOrder.Remark)
-            .Map(dest => dest.SkuInfos, src => src.EnterStockOrderItemViews)
+            .Map(dest => dest.SkuInfos, src => src.EnterStockOrderItemSummarys)
             .Map(
                 dest => dest.AuditLogs,
                 src => src.AuditLogs.OrderByDescending(x => x.CreationTime)

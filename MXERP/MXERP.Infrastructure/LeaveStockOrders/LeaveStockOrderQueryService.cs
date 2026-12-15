@@ -259,9 +259,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         CancellationToken cancellationToken = default
     )
     {
-        IQueryable<LeaveStockOrderSummary> queryable = _context.LeaveStockOrderSummary;
-
-        queryable = queryable
+        var queryable = _context.LeaveStockOrderSummary
             .WhereIf(
                 !query.ProductType.IsNullOrWhiteSpace(),
                 x => x.LeaveStockOrder.ProductType == query.ProductType
@@ -297,10 +295,8 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .WhereIf(
                 !query.Creator.IsNullOrWhiteSpace(),
                 x => x.LeaveStockOrder.Creator.Contains(query.Creator!)
-            );
-
-        // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
-        queryable = queryable
+            )
+            // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
             .WhereIf(
                 !query.Status.IsNullOrWhiteSpace(),
                 x => x.LeaveStockOrder.Status == query.Status
@@ -312,7 +308,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .WhereIf(
                 !query.RelationNumber.IsNullOrWhiteSpace(),
                 x =>
-                    x.LeaveStockOrderItemViews.Any(item =>
+                    x.LeaveStockOrderItemSummarys.Any(item =>
                         item.LeaveStockOrderItem.LeaveStockOrderRelations.Any(relation =>
                             relation.RelationNumber.Contains(query.RelationNumber!)
                         )
@@ -321,14 +317,14 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .WhereIf(
                 query.SpuId is not null,
                 x =>
-                    x.LeaveStockOrderItemViews.Any(item =>
+                    x.LeaveStockOrderItemSummarys.Any(item =>
                         item.LeaveStockOrderItem.SpuId == query.SpuId.GetValueOrDefault()
                     )
             )
             .WhereIf(
                 query.WarehouseId is not null,
                 x =>
-                    x.LeaveStockOrderItemViews.Any(item =>
+                    x.LeaveStockOrderItemSummarys.Any(item =>
                         item.LeaveStockOrderItem.WarehouseId
                         == query.WarehouseId.GetValueOrDefault()
                     )

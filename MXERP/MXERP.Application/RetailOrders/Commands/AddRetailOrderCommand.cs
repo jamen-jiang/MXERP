@@ -391,7 +391,7 @@ public class AddRetailOrderCommand : ICommand<string>
 [TransientService]
 public sealed class AddRetailOrderCommandHandler : ICommandHandler<AddRetailOrderCommand, string>
 {
-    private readonly IRetailOrderDomainService _retailOrderDomainService;
+    private readonly RetailOrderDomainService _retailOrderDomainService;
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly ICurrentUser _currentUser;
 
@@ -399,7 +399,7 @@ public sealed class AddRetailOrderCommandHandler : ICommandHandler<AddRetailOrde
     /// 构造器
     /// </summary>
     public AddRetailOrderCommandHandler(
-        IRetailOrderDomainService retailOrderDomainService,
+        RetailOrderDomainService retailOrderDomainService,
         IRetailOrderRepository retailOrderRepository,
         ICurrentUser currentUser)
     {

@@ -7,7 +7,7 @@ namespace MXERP.Domain.Suppliers;
 /// 供应商领域服务(对应 Java SupplierDomainService)
 /// </summary>
 [ScopedService]
-public class SupplierDomainService : ISupplierDomainService
+public class SupplierDomainService
 {
     private readonly SupplierFactory _factory;
     private readonly ISupplierRepository _repository;

@@ -35,7 +35,7 @@ public sealed class AddPackingSlipCommand : ICommand<long>
 [TransientService]
 public sealed class AddPackingSlipCommandHandler : ICommandHandler<AddPackingSlipCommand, long>
 {
-    private readonly IPackingSlipDomainService _packingSlipDomainService;
+    private readonly PackingSlipDomainService _packingSlipDomainService;
     private readonly IPackingSlipRepository _packingSlipRepository;
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed class AddPackingSlipCommandHandler : ICommandHandler<AddPackingSli
     /// <param name="packingSlipDomainService">装箱单领域服务</param>
     /// <param name="packingSlipRepository">装箱单仓储</param>
     public AddPackingSlipCommandHandler(
-        IPackingSlipDomainService packingSlipDomainService,
+        PackingSlipDomainService packingSlipDomainService,
         IPackingSlipRepository packingSlipRepository)
     {
         _packingSlipDomainService = packingSlipDomainService;

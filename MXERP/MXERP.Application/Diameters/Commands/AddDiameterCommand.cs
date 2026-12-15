@@ -47,7 +47,7 @@ public class AddDiameterCommand : ICommand<long>
 [TransientService]
 public sealed class AddDiameterCommandHandler : ICommandHandler<AddDiameterCommand, long>
 {
-    private readonly IDiameterFactory _factory;
+    private readonly DiameterFactory _factory;
     private readonly IDiameterRepository _repository;
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class AddDiameterCommandHandler : ICommandHandler<AddDiameterComma
     /// </summary>
     /// <param name="factory">直径工厂</param>
     /// <param name="repository">直径仓储</param>
-    public AddDiameterCommandHandler(IDiameterFactory factory, IDiameterRepository repository)
+    public AddDiameterCommandHandler(DiameterFactory factory, IDiameterRepository repository)
     {
         _factory = factory;
         _repository = repository;

@@ -103,7 +103,7 @@ public sealed class PurchaseOrderRegister : IRegister
             .Map(dest => dest.Status, src => src.PurchaseOrder.Status)
             .Map(dest => dest.Purpose, src => src.PurchaseOrder.Purpose)
             .Map(dest => dest.Remark, src => src.PurchaseOrder.Remark)
-            .Map(dest => dest.SkuInfos, src => src.PurchaseOrderItemViews)
+            .Map(dest => dest.SkuInfos, src => src.PurchaseOrderItemSummarys)
             .Map(dest => dest.AuditLogs, src => src.AuditLogs)
             .Map(dest => dest.CreatorId, src => src.PurchaseOrder.CreatorId)
             .Map(dest => dest.Creator, src => src.PurchaseOrder.Creator)

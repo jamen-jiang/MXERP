@@ -8,7 +8,7 @@ namespace MXERP.Domain.LeaveStockOrders;
 /// 出库单工厂
 /// </summary>
 [ScopedService]
-public class LeaveStockOrderFactory : ILeaveStockOrderFactory
+public class LeaveStockOrderFactory
 {
     private readonly ISerialNumberGenerator _serialNumberGenerator;
 

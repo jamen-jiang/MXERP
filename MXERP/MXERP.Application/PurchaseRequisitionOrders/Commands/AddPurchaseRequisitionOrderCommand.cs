@@ -50,8 +50,8 @@ public class AddPurchaseRequisitionOrderCommand : ICommand<long>
 [TransientService]
 public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<AddPurchaseRequisitionOrderCommand, long>
 {
-    private readonly IPurchaseRequisitionOrderFactory _factory;
-    private readonly IPurchaseRequisitionOrderDomainService _domainService;
+    private readonly PurchaseRequisitionOrderFactory _factory;
+    private readonly PurchaseRequisitionOrderDomainService _domainService;
     private readonly IPurchaseRequisitionOrderRepository _repository;
     private readonly IDepartmentRepository _departmentRepository;
 
@@ -63,8 +63,8 @@ public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<
     /// <param name="repository">申购单仓储</param>
     /// <param name="departmentRepository">部门仓储</param>
     public AddPurchaseRequisitionOrderCommandHandler(
-        IPurchaseRequisitionOrderFactory factory,
-        IPurchaseRequisitionOrderDomainService domainService,
+        PurchaseRequisitionOrderFactory factory,
+        PurchaseRequisitionOrderDomainService domainService,
         IPurchaseRequisitionOrderRepository repository,
         IDepartmentRepository departmentRepository)
     {

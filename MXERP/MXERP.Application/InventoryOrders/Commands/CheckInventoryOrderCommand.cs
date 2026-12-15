@@ -36,7 +36,7 @@ public sealed class CheckInventoryOrderCommand : ICommand
 [TransientService]
 public sealed class CheckInventoryOrderCommandHandler : ICommandHandler<CheckInventoryOrderCommand>
 {
-    private readonly IInventoryOrderDomainService _domainService;
+    private readonly InventoryOrderDomainService _domainService;
     private readonly IInventoryOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
 
@@ -47,7 +47,7 @@ public sealed class CheckInventoryOrderCommandHandler : ICommandHandler<CheckInv
     /// <param name="repository">盘点单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public CheckInventoryOrderCommandHandler(
-        IInventoryOrderDomainService domainService,
+        InventoryOrderDomainService domainService,
         IInventoryOrderRepository repository,
         ICurrentUser currentUser)
     {

@@ -75,7 +75,7 @@ public sealed class ModifyEmployeeCommand : ICommand<long>
 [TransientService]
 public sealed class ModifyEmployeeCommandHandler : ICommandHandler<ModifyEmployeeCommand, long>
 {
-    private readonly IEmployeeDomainService _domainService;
+    private readonly EmployeeDomainService _domainService;
     private readonly IEmployeeRepository _repository;
 
     /// <summary>
@@ -83,7 +83,7 @@ public sealed class ModifyEmployeeCommandHandler : ICommandHandler<ModifyEmploye
     /// </summary>
     /// <param name="domainService">员工领域服务</param>
     /// <param name="repository">员工仓储</param>
-    public ModifyEmployeeCommandHandler(IEmployeeDomainService domainService, IEmployeeRepository repository)
+    public ModifyEmployeeCommandHandler(EmployeeDomainService domainService, IEmployeeRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

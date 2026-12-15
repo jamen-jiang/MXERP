@@ -52,7 +52,7 @@ public sealed class ModifySerialNumberCommand : AddSerialNumberCommand
 [TransientService]
 public sealed class ModifySerialNumberCommandHandler : ICommandHandler<ModifySerialNumberCommand, long>
 {
-    private readonly ISerialNumberDomainService _domainService;
+    private readonly SerialNumberDomainService _domainService;
     private readonly ISerialNumberRepository _repository;
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed class ModifySerialNumberCommandHandler : ICommandHandler<ModifySer
     /// </summary>
     /// <param name="domainService">流水号领域服务: 负责存在性与类型/前缀唯一性校验</param>
     /// <param name="repository">流水号仓储</param>
-    public ModifySerialNumberCommandHandler(ISerialNumberDomainService domainService, ISerialNumberRepository repository)
+    public ModifySerialNumberCommandHandler(SerialNumberDomainService domainService, ISerialNumberRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

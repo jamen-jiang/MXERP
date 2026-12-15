@@ -32,6 +32,14 @@ public interface IExpressOrderQueryService
     Task<PagedResultDto<ExpressOrderDto>> GetPageAsync(GetPageExpressOrdersQuery query, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// 分页查询快递单项
+    /// </summary>
+    /// <param name="query">分页查询条件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分页结果</returns>
+    Task<PagedResultDto<ExpressOrderItemQueryDto>> GetPageItemsAsync(GetPageExpressOrderItemsQuery query, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// 按客户PO号查询快递单号列表
     /// </summary>
     /// <param name="customerPONumber">客户PO号</param>

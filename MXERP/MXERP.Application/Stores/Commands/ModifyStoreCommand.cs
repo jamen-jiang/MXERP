@@ -75,7 +75,7 @@ public sealed class ModifyStoreCommand : AddStoreCommand
 [TransientService]
 public sealed class ModifyStoreCommandHandler : ICommandHandler<ModifyStoreCommand, long>
 {
-    private readonly IStoreDomainService _domainService;
+    private readonly StoreDomainService _domainService;
     private readonly IStoreRepository _repository;
 
     /// <summary>
@@ -83,7 +83,7 @@ public sealed class ModifyStoreCommandHandler : ICommandHandler<ModifyStoreComma
     /// </summary>
     /// <param name="domainService">门店领域服务</param>
     /// <param name="repository">门店仓储</param>
-    public ModifyStoreCommandHandler(IStoreDomainService domainService, IStoreRepository repository)
+    public ModifyStoreCommandHandler(StoreDomainService domainService, IStoreRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

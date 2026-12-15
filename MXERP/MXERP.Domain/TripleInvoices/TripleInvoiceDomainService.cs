@@ -11,13 +11,13 @@ namespace MXERP.Domain.TripleInvoices;
 /// 三联发票领域服务
 /// </summary>
 [ScopedService]
-public class TripleInvoiceDomainService : ITripleInvoiceDomainService
+public class TripleInvoiceDomainService
 {
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly ITripleInvoiceRepository _tripleInvoiceRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly ICustomerInvoiceTitleNumberRepository _customerInvoiceTitleNumberRepository;
-    private readonly ITripleInvoiceFactory _tripleInvoiceFactory;
+    private readonly TripleInvoiceFactory _tripleInvoiceFactory;
 
     /// <summary>
     /// 构造器
@@ -27,7 +27,7 @@ public class TripleInvoiceDomainService : ITripleInvoiceDomainService
     /// <param name="storeRepository">门店仓储</param>
     /// <param name="customerInvoiceTitleNumberRepository">客户抬头发票号仓储</param>
     /// <param name="tripleInvoiceFactory">三联发票工厂</param>
-    public TripleInvoiceDomainService(IRetailOrderRepository retailOrderRepository, ITripleInvoiceRepository tripleInvoiceRepository, IStoreRepository storeRepository, ICustomerInvoiceTitleNumberRepository customerInvoiceTitleNumberRepository, ITripleInvoiceFactory tripleInvoiceFactory)
+    public TripleInvoiceDomainService(IRetailOrderRepository retailOrderRepository, ITripleInvoiceRepository tripleInvoiceRepository, IStoreRepository storeRepository, ICustomerInvoiceTitleNumberRepository customerInvoiceTitleNumberRepository, TripleInvoiceFactory tripleInvoiceFactory)
     {
         _retailOrderRepository = retailOrderRepository;
         _tripleInvoiceRepository = tripleInvoiceRepository;

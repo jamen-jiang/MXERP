@@ -52,7 +52,7 @@ public sealed class AddExternalLeaveStockOrderTrackingCommand : ICommand
 [TransientService]
 public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandHandler<AddExternalLeaveStockOrderTrackingCommand>
 {
-    private readonly IExternalLeaveStockOrderDomainService _domainService;
+    private readonly ExternalLeaveStockOrderDomainService _domainService;
     private readonly IExternalLeaveStockOrderRepository _repository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ICurrentUser _currentUser;
@@ -69,7 +69,7 @@ public sealed class AddExternalLeaveStockOrderTrackingCommandHandler : ICommandH
     /// <param name="userRepository">用户仓储</param>
     /// <param name="permissionLoader">用户权限加载器</param>
     public AddExternalLeaveStockOrderTrackingCommandHandler(
-        IExternalLeaveStockOrderDomainService domainService,
+        ExternalLeaveStockOrderDomainService domainService,
         IExternalLeaveStockOrderRepository repository,
         IEmployeeRepository employeeRepository,
         ICurrentUser currentUser,

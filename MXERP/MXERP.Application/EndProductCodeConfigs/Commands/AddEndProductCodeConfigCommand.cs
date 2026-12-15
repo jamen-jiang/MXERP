@@ -54,7 +54,7 @@ public class AddEndProductCodeConfigCommand : ICommand<long>
 [TransientService]
 public sealed class AddEndProductCodeConfigCommandHandler : ICommandHandler<AddEndProductCodeConfigCommand, long>
 {
-    private readonly IEndProductCodeConfigFactory _factory;
+    private readonly EndProductCodeConfigFactory _factory;
     private readonly IEndProductCodeConfigRepository _repository;
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class AddEndProductCodeConfigCommandHandler : ICommandHandler<AddE
     /// </summary>
     /// <param name="factory">成品代码配置工厂</param>
     /// <param name="repository">成品代码配置仓储</param>
-    public AddEndProductCodeConfigCommandHandler(IEndProductCodeConfigFactory factory, IEndProductCodeConfigRepository repository)
+    public AddEndProductCodeConfigCommandHandler(EndProductCodeConfigFactory factory, IEndProductCodeConfigRepository repository)
     {
         _factory = factory;
         _repository = repository;

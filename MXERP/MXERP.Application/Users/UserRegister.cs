@@ -42,6 +42,6 @@ public sealed class UserRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.User.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.User.LastModificationTime)
             .Map(dest => dest.Roles, src => src.Roles)
-            .Map(dest => dest.Posts, src => src.PostViews);
+            .Map(dest => dest.Posts, src => src.PostSummarys);
     }
 }

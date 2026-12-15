@@ -8,7 +8,7 @@ namespace MXERP.Domain.PurchaseBatches;
 /// 采购批次工厂
 /// </summary>
 [ScopedService]
-public class PurchaseBatchFactory : IPurchaseBatchFactory
+public class PurchaseBatchFactory
 {
     /// <summary>
     /// 流水号生成器

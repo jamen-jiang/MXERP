@@ -38,7 +38,7 @@ public sealed class ModifyRetailOrderWorkStepCommand : AddRetailOrderWorkStepCom
 [TransientService]
 public sealed class ModifyRetailOrderWorkStepCommandHandler : ICommandHandler<ModifyRetailOrderWorkStepCommand, long>
 {
-    private readonly IRetailOrderWorkStepDomainService _domainService;
+    private readonly RetailOrderWorkStepDomainService _domainService;
     private readonly IRetailOrderWorkStepRepository _repository;
 
     /// <summary>
@@ -46,7 +46,7 @@ public sealed class ModifyRetailOrderWorkStepCommandHandler : ICommandHandler<Mo
     /// </summary>
     /// <param name="domainService">散镜订单工作步骤领域服务</param>
     /// <param name="repository">散镜订单工作步骤仓储</param>
-    public ModifyRetailOrderWorkStepCommandHandler(IRetailOrderWorkStepDomainService domainService, IRetailOrderWorkStepRepository repository)
+    public ModifyRetailOrderWorkStepCommandHandler(RetailOrderWorkStepDomainService domainService, IRetailOrderWorkStepRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

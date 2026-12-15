@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Users;
 
 [ScopedService]
-public class UserDomainService : IUserDomainService
+public class UserDomainService
 {
     private readonly IUserRepository _repository;
 
@@ -13,7 +13,7 @@ public class UserDomainService : IUserDomainService
     /// </summary>
     /// <param name="factory">用户工厂</param>
     /// <param name="repository">仓储</param>
-    public UserDomainService(IUserFactory factory, IUserRepository repository)
+    public UserDomainService(UserFactory factory, IUserRepository repository)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }

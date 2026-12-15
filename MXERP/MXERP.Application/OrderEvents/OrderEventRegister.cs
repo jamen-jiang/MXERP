@@ -42,6 +42,6 @@ public sealed class OrderEventRegister : IRegister
             .Map(dest => dest.LastModifier, src => src.OrderEvent.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.OrderEvent.LastModificationTime)
             .Map(dest => dest.Departments, src => src.Departments)
-            .Map(dest => dest.OrderEventItems, src => src.OrderEventItemViews.OrderBy(x => x.OrderEventItem.Id));
+            .Map(dest => dest.OrderEventItems, src => src.OrderEventItemSummarys.OrderBy(x => x.OrderEventItem.Id));
     }
 }

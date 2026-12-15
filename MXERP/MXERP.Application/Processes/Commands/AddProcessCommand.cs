@@ -82,7 +82,7 @@ public class AddProcessCommand : ICommand<long>
 [TransientService]
 public sealed class AddProcessCommandHandler : ICommandHandler<AddProcessCommand, long>
 {
-    private readonly IProcessFactory _factory;
+    private readonly ProcessFactory _factory;
     private readonly IProcessRepository _repository;
 
     /// <summary>
@@ -90,7 +90,7 @@ public sealed class AddProcessCommandHandler : ICommandHandler<AddProcessCommand
     /// </summary>
     /// <param name="factory">工序工厂</param>
     /// <param name="repository">工序仓储</param>
-    public AddProcessCommandHandler(IProcessFactory factory, IProcessRepository repository)
+    public AddProcessCommandHandler(ProcessFactory factory, IProcessRepository repository)
     {
         _factory = factory;
         _repository = repository;

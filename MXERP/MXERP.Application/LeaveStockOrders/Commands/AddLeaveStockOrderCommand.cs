@@ -56,8 +56,8 @@ public class AddLeaveStockOrderCommand : ICommand<string>
 [TransientService]
 public sealed class AddLeaveStockOrderCommandHandler : ICommandHandler<AddLeaveStockOrderCommand, string>
 {
-    private readonly ILeaveStockOrderFactory _factory;
-    private readonly ILeaveStockOrderDomainService _domainService;
+    private readonly LeaveStockOrderFactory _factory;
+    private readonly LeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _repository;
 
     /// <summary>
@@ -67,8 +67,8 @@ public sealed class AddLeaveStockOrderCommandHandler : ICommandHandler<AddLeaveS
     /// <param name="domainService">出库单领域服务</param>
     /// <param name="repository">出库单仓储</param>
     public AddLeaveStockOrderCommandHandler(
-        ILeaveStockOrderFactory factory,
-        ILeaveStockOrderDomainService domainService,
+        LeaveStockOrderFactory factory,
+        LeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository repository)
     {
         _factory = factory;

@@ -37,7 +37,7 @@ public sealed class ModifyRoleCommand : AddRoleCommand
 [TransientService]
 public sealed class ModifyRoleCommandHandler : ICommandHandler<ModifyRoleCommand, long>
 {
-    private readonly IRoleDomainService _domainService;
+    private readonly RoleDomainService _domainService;
     private readonly IRoleRepository _repository;
 
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class ModifyRoleCommandHandler : ICommandHandler<ModifyRoleCommand
     /// </summary>
     /// <param name="domainService">角色领域服务</param>
     /// <param name="repository">角色仓储</param>
-    public ModifyRoleCommandHandler(IRoleDomainService domainService, IRoleRepository repository)
+    public ModifyRoleCommandHandler(RoleDomainService domainService, IRoleRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

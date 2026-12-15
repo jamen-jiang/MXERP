@@ -30,8 +30,8 @@ public sealed class LeaveStockBatchEventHandler :
     IEventHandler<LeaveWarehouseOrderItemDeletedEvent>
 {
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
-    private readonly ILeaveStockBatchFactory _leaveStockBatchFactory;
-    private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;
+    private readonly LeaveStockBatchFactory _leaveStockBatchFactory;
+    private readonly LeaveStockBatchDomainService _leaveStockBatchDomainService;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;
@@ -51,8 +51,8 @@ public sealed class LeaveStockBatchEventHandler :
     /// <param name="distributedLockManager">分布式锁管理器</param>
     public LeaveStockBatchEventHandler(
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        ILeaveStockBatchFactory leaveStockBatchFactory,
-        ILeaveStockBatchDomainService leaveStockBatchDomainService,
+        LeaveStockBatchFactory leaveStockBatchFactory,
+        LeaveStockBatchDomainService leaveStockBatchDomainService,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         ISkuRepository skuRepository,
         ISpuRepository spuRepository,

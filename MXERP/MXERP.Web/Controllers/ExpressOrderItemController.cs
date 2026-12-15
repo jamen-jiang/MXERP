@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
-using MXERP.Application.ExpressOrderItems.Queries;
+using MXERP.Application.ExpressOrders.Queries;
 using Snow.AspNetCore.Security;
 using Snow.Application.Dtos;
 using Snow.Messaging;
@@ -36,7 +36,7 @@ public sealed class ExpressOrderItemController : ApiControllerBase
     [Permission("System_ExpressOrderItem_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<ExpressOrderItemDto>> Query([FromQuery] GetPageExpressOrderItemsQuery query)
+    public Task<PagedResultDto<ExpressOrderItemQueryDto>> Query([FromQuery] GetPageExpressOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);
     }

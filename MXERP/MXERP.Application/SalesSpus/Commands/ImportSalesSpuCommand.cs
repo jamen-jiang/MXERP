@@ -120,7 +120,7 @@ public sealed class ImportSalesSpuCommandHandler : ICommandHandler<ImportSalesSp
     private readonly ISpuRepository _spuRepository;
     private readonly IWarehouseRepository _warehouseRepository;
     private readonly IWorkStepRepository _workStepRepository;
-    private readonly ISalesSpuDomainService _domainService;
+    private readonly SalesSpuDomainService _domainService;
     private readonly ISalesSpuRepository _repository;
 
     /// <summary>
@@ -137,7 +137,7 @@ public sealed class ImportSalesSpuCommandHandler : ICommandHandler<ImportSalesSp
         ISpuRepository spuRepository,
         IWarehouseRepository warehouseRepository,
         IWorkStepRepository workStepRepository,
-        ISalesSpuDomainService domainService,
+        SalesSpuDomainService domainService,
         ISalesSpuRepository repository)
     {
         _companyRepository = companyRepository;

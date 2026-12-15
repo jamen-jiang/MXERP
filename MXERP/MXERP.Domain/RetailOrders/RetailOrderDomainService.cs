@@ -17,7 +17,7 @@ namespace MXERP.Domain.RetailOrders;
 /// 散镜订单领域服务
 /// </summary>
 [ScopedService]
-public class RetailOrderDomainService : IRetailOrderDomainService
+public class RetailOrderDomainService
 {
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly IStoreRepository _storeRepository;
@@ -29,7 +29,7 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
-    private readonly IRetailOrderFactory _retailOrderFactory;
+    private readonly RetailOrderFactory _retailOrderFactory;
 
     /// <summary>
     /// 构造器
@@ -56,7 +56,7 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         IDepartmentRepository departmentRepository,
         ISalesSpuRepository salesSpuRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        IRetailOrderFactory retailOrderFactory
+        RetailOrderFactory retailOrderFactory
     )
     {
         _retailOrderRepository = retailOrderRepository;

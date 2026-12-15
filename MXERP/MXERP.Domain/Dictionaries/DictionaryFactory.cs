@@ -7,7 +7,7 @@ namespace MXERP.Domain.Dictionaries;
 /// 字典工厂: 负责创建前的类型/名称唯一性校验
 /// </summary>
 [ScopedService]
-public class DictionaryFactory : IDictionaryFactory
+public class DictionaryFactory
 {
     private readonly IDictionaryRepository _repository;
 

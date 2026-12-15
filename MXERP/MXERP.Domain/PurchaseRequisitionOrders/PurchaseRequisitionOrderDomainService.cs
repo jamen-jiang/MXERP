@@ -19,7 +19,7 @@ namespace MXERP.Domain.PurchaseRequisitionOrders;
 /// 申购单领域服务
 /// </summary>
 [ScopedService]
-public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDomainService
+public class PurchaseRequisitionOrderDomainService
 {
     /// <summary>
     /// 自动分配默认仓库Id
@@ -33,10 +33,10 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;
     private readonly IStockRepository _stockRepository;
-    private readonly ILeaveStockPlanDomainService _leaveStockPlanDomainService;
-    private readonly IPurchasePlanDomainService _purchasePlanDomainService;
-    private readonly ILeaveStockPlanFactory _leaveStockPlanFactory;
-    private readonly IPurchasePlanFactory _purchasePlanFactory;
+    private readonly LeaveStockPlanDomainService _leaveStockPlanDomainService;
+    private readonly PurchasePlanDomainService _purchasePlanDomainService;
+    private readonly LeaveStockPlanFactory _leaveStockPlanFactory;
+    private readonly PurchasePlanFactory _purchasePlanFactory;
 
     /// <summary>
     /// 构造器
@@ -60,10 +60,10 @@ public class PurchaseRequisitionOrderDomainService : IPurchaseRequisitionOrderDo
         ISkuRepository skuRepository,
         ISpuRepository spuRepository,
         IStockRepository stockRepository,
-        ILeaveStockPlanDomainService leaveStockPlanDomainService,
-        IPurchasePlanDomainService purchasePlanDomainService,
-        ILeaveStockPlanFactory leaveStockPlanFactory,
-        IPurchasePlanFactory purchasePlanFactory)
+        LeaveStockPlanDomainService leaveStockPlanDomainService,
+        PurchasePlanDomainService purchasePlanDomainService,
+        LeaveStockPlanFactory leaveStockPlanFactory,
+        PurchasePlanFactory purchasePlanFactory)
     {
         _purchaseRequisitionOrderRepository = purchaseRequisitionOrderRepository;
         _departmentRepository = departmentRepository;

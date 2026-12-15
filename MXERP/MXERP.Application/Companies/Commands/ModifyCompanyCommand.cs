@@ -70,7 +70,7 @@ public sealed class ModifyCompanyCommand : AddCompanyCommand
 [TransientService]
 public sealed class ModifyCompanyCommandHandler : ICommandHandler<ModifyCompanyCommand, long>
 {
-    private readonly ICompanyDomainService _domainService;
+    private readonly CompanyDomainService _domainService;
     private readonly ICompanyRepository _repository;
 
     /// <summary>
@@ -78,7 +78,7 @@ public sealed class ModifyCompanyCommandHandler : ICommandHandler<ModifyCompanyC
     /// </summary>
     /// <param name="domainService">公司领域服务</param>
     /// <param name="repository">公司仓储</param>
-    public ModifyCompanyCommandHandler(ICompanyDomainService domainService, ICompanyRepository repository)
+    public ModifyCompanyCommandHandler(CompanyDomainService domainService, ICompanyRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

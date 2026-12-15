@@ -19,7 +19,7 @@ namespace MXERP.Domain.BulkOrderItems;
 /// 批量订单项领域服务, 负责批量订单项的增删改和销售SKU行同步
 /// </summary>
 [ScopedService]
-public class BulkOrderItemDomainService : IBulkOrderItemDomainService
+public class BulkOrderItemDomainService
 {
     /// <summary>
     /// 批量订单仓储
@@ -40,19 +40,19 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <summary>
     /// 出库计划工厂
     /// </summary>
-    private readonly ILeaveStockPlanFactory _leaveStockPlanFactory;
+    private readonly LeaveStockPlanFactory _leaveStockPlanFactory;
     /// <summary>
     /// 采购计划工厂
     /// </summary>
-    private readonly IPurchasePlanFactory _purchasePlanFactory;
+    private readonly PurchasePlanFactory _purchasePlanFactory;
     /// <summary>
     /// 出库计划领域服务
     /// </summary>
-    private readonly ILeaveStockPlanDomainService _leaveStockPlanDomainService;
+    private readonly LeaveStockPlanDomainService _leaveStockPlanDomainService;
     /// <summary>
     /// 采购计划领域服务
     /// </summary>
-    private readonly IPurchasePlanDomainService _purchasePlanDomainService;
+    private readonly PurchasePlanDomainService _purchasePlanDomainService;
     /// <summary>
     /// 出库批次仓储
     /// </summary>
@@ -95,7 +95,7 @@ public class BulkOrderItemDomainService : IBulkOrderItemDomainService
     /// <param name="skuRepository">SKU仓储</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="stockRepository">库存仓储</param>
-    public BulkOrderItemDomainService(IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IPurchasePlanRepository purchasePlanRepository, ILeaveStockPlanFactory leaveStockPlanFactory, IPurchasePlanFactory purchasePlanFactory, ILeaveStockPlanDomainService leaveStockPlanDomainService, IPurchasePlanDomainService purchasePlanDomainService, ILeaveStockBatchRepository leaveStockBatchRepository, IPurchaseBatchRepository purchaseBatchRepository, ISalesSpuRepository salesSpuRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, IStockRepository stockRepository)
+    public BulkOrderItemDomainService(IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IPurchasePlanRepository purchasePlanRepository, LeaveStockPlanFactory leaveStockPlanFactory, PurchasePlanFactory purchasePlanFactory, LeaveStockPlanDomainService leaveStockPlanDomainService, PurchasePlanDomainService purchasePlanDomainService, ILeaveStockBatchRepository leaveStockBatchRepository, IPurchaseBatchRepository purchaseBatchRepository, ISalesSpuRepository salesSpuRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, IStockRepository stockRepository)
     {
         _bulkOrderRepository = bulkOrderRepository;
         _bulkOrderItemRepository = bulkOrderItemRepository;

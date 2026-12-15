@@ -45,7 +45,7 @@ public sealed class ModifyExpressOrderCommand : AddExpressOrderCommand
 [TransientService]
 public sealed class ModifyExpressOrderCommandHandler : ICommandHandler<ModifyExpressOrderCommand, long>
 {
-    private readonly IExpressOrderDomainService _domainService;
+    private readonly ExpressOrderDomainService _domainService;
     private readonly IExpressOrderRepository _repository;
 
     /// <summary>
@@ -53,7 +53,7 @@ public sealed class ModifyExpressOrderCommandHandler : ICommandHandler<ModifyExp
     /// </summary>
     /// <param name="domainService">快递单领域服务</param>
     /// <param name="repository">快递单仓储</param>
-    public ModifyExpressOrderCommandHandler(IExpressOrderDomainService domainService, IExpressOrderRepository repository)
+    public ModifyExpressOrderCommandHandler(ExpressOrderDomainService domainService, IExpressOrderRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

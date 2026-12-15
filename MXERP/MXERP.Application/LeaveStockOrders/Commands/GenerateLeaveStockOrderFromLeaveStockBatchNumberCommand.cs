@@ -32,7 +32,7 @@ public sealed class GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand : IC
 public sealed class GenerateLeaveStockOrderFromLeaveStockBatchNumberCommandHandler
     : ICommandHandler<GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand, long>
 {
-    private readonly ILeaveStockOrderDomainService _domainService;
+    private readonly LeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
 
@@ -43,7 +43,7 @@ public sealed class GenerateLeaveStockOrderFromLeaveStockBatchNumberCommandHandl
     /// <param name="repository">出库单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public GenerateLeaveStockOrderFromLeaveStockBatchNumberCommandHandler(
-        ILeaveStockOrderDomainService domainService,
+        LeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository repository,
         ICurrentUser currentUser)
     {

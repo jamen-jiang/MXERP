@@ -55,8 +55,8 @@ public class AddDictionaryCommand : ICommand
 [TransientService]
 public sealed class AddDictionaryCommandHandler : ICommandHandler<AddDictionaryCommand>
 {
-    private readonly IDictionaryFactory _factory;
-    private readonly IDictionaryDomainService _domainService;
+    private readonly DictionaryFactory _factory;
+    private readonly DictionaryDomainService _domainService;
     private readonly IDictionaryRepository _repository;
 
     /// <summary>
@@ -65,7 +65,7 @@ public sealed class AddDictionaryCommandHandler : ICommandHandler<AddDictionaryC
     /// <param name="factory">字典工厂</param>
     /// <param name="domainService">字典领域服务</param>
     /// <param name="repository">字典仓储</param>
-    public AddDictionaryCommandHandler(IDictionaryFactory factory, IDictionaryDomainService domainService, IDictionaryRepository repository)
+    public AddDictionaryCommandHandler(DictionaryFactory factory, DictionaryDomainService domainService, IDictionaryRepository repository)
     {
         _factory = factory;
         _domainService = domainService;

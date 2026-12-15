@@ -42,9 +42,7 @@ public sealed class ExternalRetailOrderTrackingQueryService : IExternalRetailOrd
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalRetailOrderTrackingDto>> GetPageAsync(GetPageExternalRetailOrderTrackingsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalRetailOrderTrackingSummary> queryable = _context.ExternalRetailOrderTrackingSummary;
-
-        queryable = queryable
+        var queryable = _context.ExternalRetailOrderTrackingSummary
             .WhereIf(!query.ExternalRetailOrderNumber.IsNullOrWhiteSpace(), x => x.ExternalRetailOrderTracking.ExternalRetailOrderNumber.Contains(query.ExternalRetailOrderNumber!))
             .WhereIf(query.EmployeeId.HasValue, x => x.ExternalRetailOrderTracking.EmployeeId == query.EmployeeId)
             .WhereIf(query.OutDepartmentId.HasValue, x => x.ExternalRetailOrderTracking.OutDepartmentId == query.OutDepartmentId)

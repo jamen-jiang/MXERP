@@ -44,7 +44,7 @@ public sealed class ImportBrandCommand : ICommand
 [TransientService]
 public sealed class ImportBrandCommandHandler : ICommandHandler<ImportBrandCommand>
 {
-    private readonly IBrandDomainService _domainService;
+    private readonly BrandDomainService _domainService;
     private readonly IBrandRepository _repository;
 
     /// <summary>
@@ -52,7 +52,7 @@ public sealed class ImportBrandCommandHandler : ICommandHandler<ImportBrandComma
     /// </summary>
     /// <param name="domainService">品牌领域服务</param>
     /// <param name="repository">品牌仓储</param>
-    public ImportBrandCommandHandler(IBrandDomainService domainService, IBrandRepository repository)
+    public ImportBrandCommandHandler(BrandDomainService domainService, IBrandRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

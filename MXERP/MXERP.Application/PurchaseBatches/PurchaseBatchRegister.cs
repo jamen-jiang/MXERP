@@ -96,7 +96,7 @@ public sealed class PurchaseBatchRegister : IRegister
             .Map(dest => dest.LastModificationTime, src => src.PurchaseBatch.LastModificationTime)
             .Map(
                 dest => dest.SkuInfos,
-                src => src.PurchaseBatchItemViews.OrderBy(x => x.PurchaseBatchItem.Id)
+                src => src.PurchaseBatchItemSummarys.OrderBy(x => x.PurchaseBatchItem.Id)
             )
             .Map(dest => dest.AuditLogs, src => src.AuditLogs.OrderByDescending(x => x.Id));
 

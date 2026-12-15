@@ -61,7 +61,7 @@ public class AddTaxRateCommand : ICommand<long>
 [TransientService]
 public sealed class AddTaxRateCommandHandler : ICommandHandler<AddTaxRateCommand, long>
 {
-    private readonly ITaxRateFactory _factory;
+    private readonly TaxRateFactory _factory;
     private readonly ITaxRateRepository _repository;
 
     /// <summary>
@@ -69,7 +69,7 @@ public sealed class AddTaxRateCommandHandler : ICommandHandler<AddTaxRateCommand
     /// </summary>
     /// <param name="factory">税率工厂</param>
     /// <param name="repository">税率仓储</param>
-    public AddTaxRateCommandHandler(ITaxRateFactory factory, ITaxRateRepository repository)
+    public AddTaxRateCommandHandler(TaxRateFactory factory, ITaxRateRepository repository)
     {
         _factory = factory;
         _repository = repository;

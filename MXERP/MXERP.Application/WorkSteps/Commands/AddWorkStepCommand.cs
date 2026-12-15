@@ -70,7 +70,7 @@ public class AddWorkStepCommand : ICommand<long>
 [TransientService]
 public sealed class AddWorkStepCommandHandler : ICommandHandler<AddWorkStepCommand, long>
 {
-    private readonly IWorkStepDomainService _domainService;
+    private readonly WorkStepDomainService _domainService;
     private readonly IWorkStepRepository _repository;
 
     /// <summary>
@@ -78,7 +78,7 @@ public sealed class AddWorkStepCommandHandler : ICommandHandler<AddWorkStepComma
     /// </summary>
     /// <param name="domainService">工作步骤领域服务</param>
     /// <param name="repository">工作步骤仓储</param>
-    public AddWorkStepCommandHandler(IWorkStepDomainService domainService, IWorkStepRepository repository)
+    public AddWorkStepCommandHandler(WorkStepDomainService domainService, IWorkStepRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

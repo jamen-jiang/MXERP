@@ -32,10 +32,8 @@ public class ExternalOrderLogQueryService : IExternalOrderLogQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<ExternalOrderLogDto>> GetPageAsync(GetPageExternalOrderLogsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalOrderLog> queryable = _context.ExternalOrderLog;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.ExternalOrderLog
             .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.Type == query.Type)
             .WhereIf(!query.UserName.IsNullOrWhiteSpace(), x => x.UserName!.Contains(query.UserName!))
             .WhereIf(!query.HKNumber.IsNullOrWhiteSpace(), x => x.HKNumber!.Contains(query.HKNumber!))

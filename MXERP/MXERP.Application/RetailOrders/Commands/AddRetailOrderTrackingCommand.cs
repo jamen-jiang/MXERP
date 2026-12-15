@@ -57,7 +57,7 @@ public sealed class AddRetailOrderTrackingCommand : ICommand
 [TransientService]
 public sealed class AddRetailOrderTrackingCommandHandler : ICommandHandler<AddRetailOrderTrackingCommand>
 {
-    private readonly IRetailOrderDomainService _retailOrderDomainService;
+    private readonly RetailOrderDomainService _retailOrderDomainService;
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly IUserRepository _userRepository;
     private readonly IPostRepository _postRepository;
@@ -67,7 +67,7 @@ public sealed class AddRetailOrderTrackingCommandHandler : ICommandHandler<AddRe
     /// 构造器
     /// </summary>
     public AddRetailOrderTrackingCommandHandler(
-        IRetailOrderDomainService retailOrderDomainService,
+        RetailOrderDomainService retailOrderDomainService,
         IRetailOrderRepository retailOrderRepository,
         IUserRepository userRepository,
         IPostRepository postRepository,

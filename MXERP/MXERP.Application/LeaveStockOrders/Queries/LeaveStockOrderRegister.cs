@@ -37,7 +37,7 @@ public sealed class LeaveStockOrderRegister : IRegister
             .Map(dest => dest.Canceler, src => src.LeaveStockOrder.Canceler)
             .Map(dest => dest.CanceledTime, src => src.LeaveStockOrder.CanceledTime)
             .Map(dest => dest.Remark, src => src.LeaveStockOrder.Remark)
-            .Map(dest => dest.SkuInfos, src => src.LeaveStockOrderItemViews)
+            .Map(dest => dest.SkuInfos, src => src.LeaveStockOrderItemSummarys)
             .Map(
                 dest => dest.AuditLogs,
                 src => src.AuditLogs.OrderByDescending(x => x.CreationTime)

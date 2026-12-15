@@ -38,7 +38,7 @@ public sealed class ModifyDiameterCommand : AddDiameterCommand
 [TransientService]
 public sealed class ModifyDiameterCommandHandler : ICommandHandler<ModifyDiameterCommand, long>
 {
-    private readonly IDiameterDomainService _domainService;
+    private readonly DiameterDomainService _domainService;
     private readonly IDiameterRepository _repository;
 
     /// <summary>
@@ -46,7 +46,7 @@ public sealed class ModifyDiameterCommandHandler : ICommandHandler<ModifyDiamete
     /// </summary>
     /// <param name="domainService">直径领域服务</param>
     /// <param name="repository">直径仓储</param>
-    public ModifyDiameterCommandHandler(IDiameterDomainService domainService, IDiameterRepository repository)
+    public ModifyDiameterCommandHandler(DiameterDomainService domainService, IDiameterRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

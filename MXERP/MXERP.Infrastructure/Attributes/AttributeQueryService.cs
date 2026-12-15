@@ -85,10 +85,8 @@ public class AttributeQueryService : IAttributeQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<AttributeDto>> GetPageAsync(GetPageAttributesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<AttributeEntity> queryable = _context.Attribute;
-
         // productType / scope 精确, code / name 模糊(与 Java XML 一致)
-        queryable = queryable
+        var queryable = _context.Attribute
             .Where(x => x.ProductType == query.ProductType)
             .WhereIf(!query.Scope.IsNullOrWhiteSpace(), x => x.Scope == query.Scope!)
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))

@@ -51,7 +51,7 @@ public sealed class ImportEndProductCodeConfigCommand : ICommand
 [TransientService]
 public sealed class ImportEndProductCodeConfigCommandHandler : ICommandHandler<ImportEndProductCodeConfigCommand>
 {
-    private readonly IEndProductCodeConfigDomainService _domainService;
+    private readonly EndProductCodeConfigDomainService _domainService;
     private readonly IEndProductCodeConfigRepository _repository;
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed class ImportEndProductCodeConfigCommandHandler : ICommandHandler<I
     /// </summary>
     /// <param name="domainService">成品代码配置领域服务</param>
     /// <param name="repository">成品代码配置仓储</param>
-    public ImportEndProductCodeConfigCommandHandler(IEndProductCodeConfigDomainService domainService, IEndProductCodeConfigRepository repository)
+    public ImportEndProductCodeConfigCommandHandler(EndProductCodeConfigDomainService domainService, IEndProductCodeConfigRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

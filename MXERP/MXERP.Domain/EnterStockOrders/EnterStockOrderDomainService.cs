@@ -14,7 +14,7 @@ namespace MXERP.Domain.EnterStockOrders;
 /// 入库单领域服务
 /// </summary>
 [ScopedService]
-public class EnterStockOrderDomainService : IEnterStockOrderDomainService
+public class EnterStockOrderDomainService
 {
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;
     private readonly IPurchaseOrderRepository _purchaseOrderRepository;
@@ -22,7 +22,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
     private readonly IInventoryOrderRepository _inventoryOrderRepository;
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;
-    private readonly IEnterStockOrderFactory _enterStockOrderFactory;
+    private readonly EnterStockOrderFactory _enterStockOrderFactory;
 
     /// <summary>
     /// 构造器
@@ -34,7 +34,7 @@ public class EnterStockOrderDomainService : IEnterStockOrderDomainService
     /// <param name="skuRepository">产品Sku仓储</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="enterStockOrderFactory">入库单工厂</param>
-    public EnterStockOrderDomainService(IEnterStockOrderRepository enterStockOrderRepository, IPurchaseOrderRepository purchaseOrderRepository, ILeaveStockBatchRepository leaveStockBatchRepository, IInventoryOrderRepository inventoryOrderRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, IEnterStockOrderFactory enterStockOrderFactory)
+    public EnterStockOrderDomainService(IEnterStockOrderRepository enterStockOrderRepository, IPurchaseOrderRepository purchaseOrderRepository, ILeaveStockBatchRepository leaveStockBatchRepository, IInventoryOrderRepository inventoryOrderRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, EnterStockOrderFactory enterStockOrderFactory)
     {
         _enterStockOrderRepository = enterStockOrderRepository;
         _purchaseOrderRepository = purchaseOrderRepository;

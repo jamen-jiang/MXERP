@@ -8,7 +8,8 @@ namespace MXERP.Application.Views
         public Company Company { get; set; } = default!;
         public IEnumerable<LeaveStockBatchItemSummary> LeaveStockBatchItemSummarys { get; set; } =
         [];
-        public IEnumerable<LeaveStockBatchWorkStepSummary> LeaveStockBatchWorkStepSummarys = [];
+        public IEnumerable<LeaveStockBatchWorkStepSummary> LeaveStockBatchWorkStepSummarys { get; set; } =
+        [];
         public IEnumerable<LeaveStockBatchTrackingSummary> LeaveStockBatchTrackingSummarys { get; set; } =
         [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];

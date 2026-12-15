@@ -37,7 +37,7 @@ public sealed class ModifySalesSpuOtherAssignItemCommand : AddSalesSpuOtherAssig
 [TransientService]
 public sealed class ModifySalesSpuOtherAssignItemCommandHandler : ICommandHandler<ModifySalesSpuOtherAssignItemCommand, long>
 {
-    private readonly ISalesSpuOtherAssignItemDomainService _domainService;
+    private readonly SalesSpuOtherAssignItemDomainService _domainService;
     private readonly ISalesSpuOtherAssignItemRepository _repository;
 
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class ModifySalesSpuOtherAssignItemCommandHandler : ICommandHandle
     /// </summary>
     /// <param name="domainService">销售产品其他分配项领域服务</param>
     /// <param name="repository">销售产品其他分配项仓储</param>
-    public ModifySalesSpuOtherAssignItemCommandHandler(ISalesSpuOtherAssignItemDomainService domainService, ISalesSpuOtherAssignItemRepository repository)
+    public ModifySalesSpuOtherAssignItemCommandHandler(SalesSpuOtherAssignItemDomainService domainService, ISalesSpuOtherAssignItemRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

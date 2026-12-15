@@ -10,7 +10,7 @@ namespace MXERP.Domain.ExternalLeaveStockOrders;
 /// 外部出库单领域服务
 /// </summary>
 [ScopedService]
-public class ExternalLeaveStockOrderDomainService : IExternalLeaveStockOrderDomainService
+public class ExternalLeaveStockOrderDomainService
 {
     /// <summary>
     /// 外部出库单仓储

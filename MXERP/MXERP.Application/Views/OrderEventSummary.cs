@@ -4,6 +4,6 @@ namespace MXERP.Application.Views
     {
         public OrderEvent OrderEvent { get; set; } = default!;
         public List<DepartmentSummary> Departments { get; set; } = [];
-        public List<OrderEventItemSummary> OrderEventItemViews { get; set; } = [];
+        public List<OrderEventItemSummary> OrderEventItemSummarys { get; set; } = [];
     }
 }

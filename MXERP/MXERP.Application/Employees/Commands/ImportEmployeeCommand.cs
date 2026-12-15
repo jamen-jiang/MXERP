@@ -75,7 +75,7 @@ public sealed class ImportEmployeeCommand : ICommand
 [TransientService]
 public sealed class ImportEmployeeCommandHandler : ICommandHandler<ImportEmployeeCommand>
 {
-    private readonly IEmployeeDomainService _domainService;
+    private readonly EmployeeDomainService _domainService;
     private readonly IEmployeeRepository _repository;
     private readonly IDepartmentRepository _departmentRepository;
 
@@ -85,7 +85,7 @@ public sealed class ImportEmployeeCommandHandler : ICommandHandler<ImportEmploye
     /// <param name="domainService">员工领域服务</param>
     /// <param name="repository">员工仓储</param>
     /// <param name="departmentRepository">部门仓储</param>
-    public ImportEmployeeCommandHandler(IEmployeeDomainService domainService, IEmployeeRepository repository, IDepartmentRepository departmentRepository)
+    public ImportEmployeeCommandHandler(EmployeeDomainService domainService, IEmployeeRepository repository, IDepartmentRepository departmentRepository)
     {
         _domainService = domainService;
         _repository = repository;

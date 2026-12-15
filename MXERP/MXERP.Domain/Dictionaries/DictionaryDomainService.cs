@@ -7,7 +7,7 @@ namespace MXERP.Domain.Dictionaries;
 /// 字典领域服务
 /// </summary>
 [ScopedService]
-public class DictionaryDomainService : IDictionaryDomainService
+public class DictionaryDomainService
 {
     private readonly DictionaryFactory _factory;
     private readonly IDictionaryRepository _repository;

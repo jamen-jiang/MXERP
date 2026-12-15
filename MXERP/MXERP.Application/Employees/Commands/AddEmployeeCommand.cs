@@ -73,7 +73,7 @@ public class AddEmployeeCommand : ICommand<long>
 [TransientService]
 public sealed class AddEmployeeCommandHandler : ICommandHandler<AddEmployeeCommand, long>
 {
-    private readonly IEmployeeFactory _factory;
+    private readonly EmployeeFactory _factory;
     private readonly IEmployeeRepository _repository;
 
     /// <summary>
@@ -81,7 +81,7 @@ public sealed class AddEmployeeCommandHandler : ICommandHandler<AddEmployeeComma
     /// </summary>
     /// <param name="factory">员工工厂</param>
     /// <param name="repository">员工仓储</param>
-    public AddEmployeeCommandHandler(IEmployeeFactory factory, IEmployeeRepository repository)
+    public AddEmployeeCommandHandler(EmployeeFactory factory, IEmployeeRepository repository)
     {
         _factory = factory;
         _repository = repository;

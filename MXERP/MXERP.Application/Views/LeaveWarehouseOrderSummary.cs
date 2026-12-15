@@ -7,7 +7,7 @@ namespace MXERP.Application.Views
         public Company SendCompany { get; set; } = default!;
         public Company DeliveryCompany { get; set; } = default!;
         public Currency Currency { get; set; } = default!;
-        public IEnumerable<LeaveWarehouseOrderItemSummary> LeaveWarehouseOrderItemViews { get; set; } = [];
+        public IEnumerable<LeaveWarehouseOrderItemSummary> LeaveWarehouseOrderItemSummarys { get; set; } = [];
 
         ///// <summary>
         ///// 当前序列

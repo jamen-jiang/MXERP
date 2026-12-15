@@ -4,9 +4,9 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Posts;
 
 [ScopedService]
-public class PostDomainService : IPostDomainService
+public class PostDomainService
 {
-    private readonly IPostFactory _factory;
+    private readonly PostFactory _factory;
     private readonly IPostRepository _repository;
 
     /// <summary>
@@ -14,7 +14,7 @@ public class PostDomainService : IPostDomainService
     /// </summary>
     /// <param name="factory">岗位工厂</param>
     /// <param name="repository">仓储</param>
-    public PostDomainService(IPostFactory factory, IPostRepository repository)
+    public PostDomainService(PostFactory factory, IPostRepository repository)
     {
         _factory = factory ?? throw new ArgumentNullException(nameof(factory));
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));

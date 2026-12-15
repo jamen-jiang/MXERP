@@ -58,7 +58,7 @@ public class RetailOrderWorkStepRepository : EfRepository<MXERPDbContext, Retail
     public async Task<List<RetailOrderWorkStep>> GetListExcludeIdsAsync(IEnumerable<long> excludeIds, CancellationToken cancellationToken = default)
     {
         List<long> idList = excludeIds.ToList();
-        IQueryable<RetailOrderWorkStep> queryable = await GetQueryableAsync();
+        var queryable = await GetQueryableAsync();
         if (idList.Count == 0)
         {
             return await queryable.OrderBy(x => x.Sequence).ToListAsync(cancellationToken);

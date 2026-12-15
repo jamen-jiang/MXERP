@@ -58,7 +58,7 @@ public class AddRoutingCommand : ICommand<long>
 [TransientService]
 public sealed class AddRoutingCommandHandler : ICommandHandler<AddRoutingCommand, long>
 {
-    private readonly IRoutingDomainService _domainService;
+    private readonly RoutingDomainService _domainService;
     private readonly IRoutingRepository _repository;
 
     /// <summary>
@@ -66,7 +66,7 @@ public sealed class AddRoutingCommandHandler : ICommandHandler<AddRoutingCommand
     /// </summary>
     /// <param name="domainService">路线领域服务</param>
     /// <param name="repository">路线仓储</param>
-    public AddRoutingCommandHandler(IRoutingDomainService domainService, IRoutingRepository repository)
+    public AddRoutingCommandHandler(RoutingDomainService domainService, IRoutingRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

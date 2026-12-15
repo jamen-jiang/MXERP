@@ -39,7 +39,7 @@ public sealed class ModifyDictionaryCommand : AddDictionaryCommand
 [TransientService]
 public sealed class ModifyDictionaryCommandHandler : ICommandHandler<ModifyDictionaryCommand>
 {
-    private readonly IDictionaryDomainService _domainService;
+    private readonly DictionaryDomainService _domainService;
     private readonly IDictionaryRepository _repository;
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class ModifyDictionaryCommandHandler : ICommandHandler<ModifyDicti
     /// </summary>
     /// <param name="domainService">字典领域服务</param>
     /// <param name="repository">字典仓储</param>
-    public ModifyDictionaryCommandHandler(IDictionaryDomainService domainService, IDictionaryRepository repository)
+    public ModifyDictionaryCommandHandler(DictionaryDomainService domainService, IDictionaryRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

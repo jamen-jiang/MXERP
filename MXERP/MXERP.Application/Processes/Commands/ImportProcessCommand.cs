@@ -80,7 +80,7 @@ public sealed class ImportProcessCommand : ICommand
 [TransientService]
 public sealed class ImportProcessCommandHandler : ICommandHandler<ImportProcessCommand>
 {
-    private readonly IProcessDomainService _domainService;
+    private readonly ProcessDomainService _domainService;
     private readonly IProcessRepository _repository;
 
     /// <summary>
@@ -88,7 +88,7 @@ public sealed class ImportProcessCommandHandler : ICommandHandler<ImportProcessC
     /// </summary>
     /// <param name="domainService">工序领域服务</param>
     /// <param name="repository">工序仓储</param>
-    public ImportProcessCommandHandler(IProcessDomainService domainService, IProcessRepository repository)
+    public ImportProcessCommandHandler(ProcessDomainService domainService, IProcessRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

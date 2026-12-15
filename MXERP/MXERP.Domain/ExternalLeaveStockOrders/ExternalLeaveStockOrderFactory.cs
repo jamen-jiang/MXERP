@@ -8,7 +8,7 @@ namespace MXERP.Domain.ExternalLeaveStockOrders;
 /// 外部出库单工厂
 /// </summary>
 [ScopedService]
-public class ExternalLeaveStockOrderFactory : IExternalLeaveStockOrderFactory
+public class ExternalLeaveStockOrderFactory
 {
     /// <summary>
     /// 流水号生成器

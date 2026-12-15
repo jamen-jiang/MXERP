@@ -7,6 +7,6 @@ namespace MXERP.Application.Views
         public CompanySummary? CompanySummary { get; set; }
         public SpuSummary? SpuSummary { get; set; }
         public Warehouse? Warehouse { get; set; }
-        public IEnumerable<SalesSpuWorkStepSummary> SalesSpuWorkStepViews { get; set; } = [];
+        public IEnumerable<SalesSpuWorkStepSummary> SalesSpuWorkStepSummarys { get; set; } = [];
     }
 }

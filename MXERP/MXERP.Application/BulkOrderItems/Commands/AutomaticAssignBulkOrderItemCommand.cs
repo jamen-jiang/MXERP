@@ -41,7 +41,7 @@ public sealed class AutomaticAssignBulkOrderItemCommand : ICommand
 [TransientService]
 public sealed class AutomaticAssignBulkOrderItemCommandHandler : ICommandHandler<AutomaticAssignBulkOrderItemCommand>
 {
-    private readonly IBulkOrderItemDomainService _bulkOrderItemDomainService;
+    private readonly BulkOrderItemDomainService _bulkOrderItemDomainService;
     private readonly ILeaveStockPlanRepository _leaveStockPlanRepository;
     private readonly IPurchasePlanRepository _purchasePlanRepository;
 
@@ -51,7 +51,7 @@ public sealed class AutomaticAssignBulkOrderItemCommandHandler : ICommandHandler
     /// <param name="bulkOrderItemDomainService">批量订单项领域服务</param>
     /// <param name="leaveStockPlanRepository">出库计划仓储</param>
     /// <param name="purchasePlanRepository">采购计划仓储</param>
-    public AutomaticAssignBulkOrderItemCommandHandler(IBulkOrderItemDomainService bulkOrderItemDomainService, ILeaveStockPlanRepository leaveStockPlanRepository, IPurchasePlanRepository purchasePlanRepository)
+    public AutomaticAssignBulkOrderItemCommandHandler(BulkOrderItemDomainService bulkOrderItemDomainService, ILeaveStockPlanRepository leaveStockPlanRepository, IPurchasePlanRepository purchasePlanRepository)
     {
         _bulkOrderItemDomainService = bulkOrderItemDomainService;
         _leaveStockPlanRepository = leaveStockPlanRepository;

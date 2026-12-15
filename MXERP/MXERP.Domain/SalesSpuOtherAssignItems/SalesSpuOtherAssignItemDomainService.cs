@@ -12,9 +12,9 @@ namespace MXERP.Domain.SalesSpuOtherAssignItems;
 /// 销售产品其他分配项领域服务
 /// </summary>
 [ScopedService]
-public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDomainService
+public class SalesSpuOtherAssignItemDomainService
 {
-    private readonly ISalesSpuOtherAssignItemFactory _salesSpuOtherAssignItemFactory;
+    private readonly SalesSpuOtherAssignItemFactory _salesSpuOtherAssignItemFactory;
     private readonly ISalesSpuOtherAssignItemRepository _salesSpuOtherAssignItemRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly ICompanyRepository _companyRepository;
@@ -30,7 +30,7 @@ public class SalesSpuOtherAssignItemDomainService : ISalesSpuOtherAssignItemDoma
     /// <param name="companyRepository">公司仓储</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="warehouseRepository">仓库仓储</param>
-    public SalesSpuOtherAssignItemDomainService(ISalesSpuOtherAssignItemFactory salesSpuOtherAssignItemFactory, ISalesSpuOtherAssignItemRepository salesSpuOtherAssignItemRepository, ISalesSpuRepository salesSpuRepository, ICompanyRepository companyRepository, ISpuRepository spuRepository, IWarehouseRepository warehouseRepository)
+    public SalesSpuOtherAssignItemDomainService(SalesSpuOtherAssignItemFactory salesSpuOtherAssignItemFactory, ISalesSpuOtherAssignItemRepository salesSpuOtherAssignItemRepository, ISalesSpuRepository salesSpuRepository, ICompanyRepository companyRepository, ISpuRepository spuRepository, IWarehouseRepository warehouseRepository)
     {
         _salesSpuOtherAssignItemFactory = salesSpuOtherAssignItemFactory;
         _salesSpuOtherAssignItemRepository = salesSpuOtherAssignItemRepository;

@@ -37,7 +37,7 @@ public class AddSkuFromSpuCommand : ICommand
 [TransientService]
 public sealed class AddSkuFromSpuCommandHandler : ICommandHandler<AddSkuFromSpuCommand>
 {
-    private readonly ISkuDomainService _domainService;
+    private readonly SkuDomainService _domainService;
     private readonly ISkuRepository _repository;
 
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class AddSkuFromSpuCommandHandler : ICommandHandler<AddSkuFromSpuC
     /// </summary>
     /// <param name="domainService">SKU领域服务</param>
     /// <param name="repository">SKU仓储</param>
-    public AddSkuFromSpuCommandHandler(ISkuDomainService domainService, ISkuRepository repository)
+    public AddSkuFromSpuCommandHandler(SkuDomainService domainService, ISkuRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

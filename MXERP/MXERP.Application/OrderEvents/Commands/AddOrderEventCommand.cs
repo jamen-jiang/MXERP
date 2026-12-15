@@ -62,8 +62,8 @@ public class AddOrderEventCommand : ICommand<long>
 [TransientService]
 public sealed class AddOrderEventCommandHandler : ICommandHandler<AddOrderEventCommand, long>
 {
-    private readonly IOrderEventFactory _orderEventFactory;
-    private readonly IOrderEventDomainService _orderEventDomainService;
+    private readonly OrderEventFactory _orderEventFactory;
+    private readonly OrderEventDomainService _orderEventDomainService;
     private readonly IOrderEventRepository _orderEventRepository;
 
     /// <summary>
@@ -73,8 +73,8 @@ public sealed class AddOrderEventCommandHandler : ICommandHandler<AddOrderEventC
     /// <param name="orderEventDomainService">订单事件领域服务</param>
     /// <param name="orderEventRepository">订单事件仓储</param>
     public AddOrderEventCommandHandler(
-        IOrderEventFactory orderEventFactory,
-        IOrderEventDomainService orderEventDomainService,
+        OrderEventFactory orderEventFactory,
+        OrderEventDomainService orderEventDomainService,
         IOrderEventRepository orderEventRepository)
     {
         _orderEventFactory = orderEventFactory;

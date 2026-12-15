@@ -24,7 +24,7 @@ public sealed class LeaveStockOrderEventHandler :
     IEventHandler<InventoryOrderCheckedEvent>,
     IEventHandler<LeaveStockOrderFinishedEvent>
 {
-    private readonly ILeaveStockOrderDomainService _domainService;
+    private readonly LeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly IDistributedLockManager _distributedLockManager;
     private readonly ICurrentUser _currentUser;
@@ -37,7 +37,7 @@ public sealed class LeaveStockOrderEventHandler :
     /// <param name="distributedLockManager">分布式锁管理器</param>
     /// <param name="currentUser">当前用户</param>
     public LeaveStockOrderEventHandler(
-        ILeaveStockOrderDomainService domainService,
+        LeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository leaveStockOrderRepository,
         IDistributedLockManager distributedLockManager,
         ICurrentUser currentUser)

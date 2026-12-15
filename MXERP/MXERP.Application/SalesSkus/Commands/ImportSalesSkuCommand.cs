@@ -78,7 +78,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
 {
     private readonly ICompanyRepository _companyRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
-    private readonly ISalesSkuDomainService _domainService;
+    private readonly SalesSkuDomainService _domainService;
     private readonly ISalesSkuRepository _repository;
 
     /// <summary>
@@ -91,7 +91,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
     public ImportSalesSkuCommandHandler(
         ICompanyRepository companyRepository,
         ISalesSpuRepository salesSpuRepository,
-        ISalesSkuDomainService domainService,
+        SalesSkuDomainService domainService,
         ISalesSkuRepository repository)
     {
         _companyRepository = companyRepository;

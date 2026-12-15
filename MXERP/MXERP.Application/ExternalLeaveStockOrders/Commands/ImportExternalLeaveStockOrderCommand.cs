@@ -199,7 +199,7 @@ public sealed class ImportExternalLeaveStockOrderCommandHandler : ICommandHandle
 {
     private readonly IStoreRepository _storeRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
-    private readonly IExternalLeaveStockOrderFactory _factory;
+    private readonly ExternalLeaveStockOrderFactory _factory;
     private readonly IExternalLeaveStockOrderRepository _repository;
 
     /// <summary>
@@ -212,7 +212,7 @@ public sealed class ImportExternalLeaveStockOrderCommandHandler : ICommandHandle
     public ImportExternalLeaveStockOrderCommandHandler(
         IStoreRepository storeRepository,
         ISalesSpuRepository salesSpuRepository,
-        IExternalLeaveStockOrderFactory factory,
+        ExternalLeaveStockOrderFactory factory,
         IExternalLeaveStockOrderRepository repository)
     {
         _storeRepository = storeRepository;

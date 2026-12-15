@@ -43,30 +43,19 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
         GetPageSalesForecastsQuery query,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<SalesForecast> queryable = _context.SalesForecast;
-
-        queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!));
-
-        queryable = queryable.WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(!query.ProjectName.IsNullOrWhiteSpace(), x => x.ProjectName != null && x.ProjectName.Contains(query.ProjectName!));
-
-        queryable = queryable.WhereIf(!query.SalesRegion.IsNullOrWhiteSpace(), x => x.SalesRegion.Contains(query.SalesRegion!));
-
-        queryable = queryable.WhereIf(!query.Salesperson.IsNullOrWhiteSpace(), x => x.Salesperson.Contains(query.Salesperson!));
-
-        queryable = queryable.WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!)
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(SalesForecastStatusEnum.Canceled));
-
-        queryable = queryable.WhereIf(!query.SalesCode.IsNullOrWhiteSpace(), x => x.SalesForecastItems.Any(item => item.SalesCode.Contains(query.SalesCode!)));
-
-        queryable = queryable.WhereIf(query.LaunchDateStart is not null, x => x.LaunchDate >= query.LaunchDateStart.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(query.LaunchDateEnd is not null, x => x.LaunchDate <= query.LaunchDateEnd.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
-
-        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
+        var queryable = _context.SalesForecast
+            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
+            .WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault())
+            .WhereIf(!query.ProjectName.IsNullOrWhiteSpace(), x => x.ProjectName != null && x.ProjectName.Contains(query.ProjectName!))
+            .WhereIf(!query.SalesRegion.IsNullOrWhiteSpace(), x => x.SalesRegion.Contains(query.SalesRegion!))
+            .WhereIf(!query.Salesperson.IsNullOrWhiteSpace(), x => x.Salesperson.Contains(query.Salesperson!))
+            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!)
+            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(SalesForecastStatusEnum.Canceled))
+            .WhereIf(!query.SalesCode.IsNullOrWhiteSpace(), x => x.SalesForecastItems.Any(item => item.SalesCode.Contains(query.SalesCode!)))
+            .WhereIf(query.LaunchDateStart is not null, x => x.LaunchDate >= query.LaunchDateStart.GetValueOrDefault())
+            .WhereIf(query.LaunchDateEnd is not null, x => x.LaunchDate <= query.LaunchDateEnd.GetValueOrDefault())
+            .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart.GetValueOrDefault())
+            .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd.GetValueOrDefault());
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
         List<SalesForecast> models = await queryable

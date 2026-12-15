@@ -33,7 +33,7 @@ public sealed class FinishRetailOrderCommand : ICommand
 [TransientService]
 public sealed class FinishRetailOrderCommandHandler : ICommandHandler<FinishRetailOrderCommand>
 {
-    private readonly IRetailOrderDomainService _retailOrderDomainService;
+    private readonly RetailOrderDomainService _retailOrderDomainService;
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly ICurrentUser _currentUser;
 
@@ -41,7 +41,7 @@ public sealed class FinishRetailOrderCommandHandler : ICommandHandler<FinishReta
     /// 构造器
     /// </summary>
     public FinishRetailOrderCommandHandler(
-        IRetailOrderDomainService retailOrderDomainService,
+        RetailOrderDomainService retailOrderDomainService,
         IRetailOrderRepository retailOrderRepository,
         ICurrentUser currentUser)
     {

@@ -1,12 +1,12 @@
 using Snow.Application.Dtos;
 
-namespace MXERP.Application.ExpressOrderItems.Queries;
+namespace MXERP.Application.ExpressOrders.Queries;
 
 /// <summary>
-/// 快递单项响应: 与 Java 侧 ExpressOrderItemQueryResponse 字段一致
+/// 快递单项分页响应: 与 Java 侧 ExpressOrderItemQueryResponse 字段一致
 /// <para>继承 <see cref="AuditedEntityDto"/>: 审计字段对应 CreatorId/Creator/CreationTime/LastModifierId/LastModifier/LastModificationTime。</para>
 /// </summary>
-public sealed class ExpressOrderItemDto : AuditedEntityDto
+public sealed class ExpressOrderItemQueryDto : AuditedEntityDto
 {
     /// <summary>
     /// 快递单Id

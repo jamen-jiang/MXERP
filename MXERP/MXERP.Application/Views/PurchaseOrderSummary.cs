@@ -6,7 +6,7 @@ namespace MXERP.Application.Views
         public Position Position { get; set; } = default!;
         public Company Company { get; set; } = default!;
         public Supplier Supplier { get; set; } = default!;
-        public IEnumerable<PurchaseOrderItemSummary> PurchaseOrderItemViews { get; set; } = [];
+        public IEnumerable<PurchaseOrderItemSummary> PurchaseOrderItemSummarys { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>

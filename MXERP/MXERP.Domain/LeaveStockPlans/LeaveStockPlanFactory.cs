@@ -8,7 +8,7 @@ namespace MXERP.Domain.LeaveStockPlans;
 /// 出库计划工厂
 /// </summary>
 [ScopedService]
-public class LeaveStockPlanFactory : ILeaveStockPlanFactory
+public class LeaveStockPlanFactory
 {
     private readonly ILeaveStockPlanRepository _leaveStockPlanRepository;
 

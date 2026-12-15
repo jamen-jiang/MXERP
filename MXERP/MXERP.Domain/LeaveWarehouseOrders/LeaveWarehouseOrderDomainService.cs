@@ -10,7 +10,7 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 /// 出仓单领域服务
 /// </summary>
 [ScopedService]
-public class LeaveWarehouseOrderDomainService : ILeaveWarehouseOrderDomainService
+public class LeaveWarehouseOrderDomainService
 {
     /// <summary>
     /// 出仓单仓储

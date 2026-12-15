@@ -9,7 +9,7 @@ namespace MXERP.Application.Views
         public Spu? Spu { get; set; }
         public Supplier? Supplier { get; set; }
         public Warehouse? Warehouse { get; set; }
-        public IEnumerable<BulkOrderItemSkuSummary> BulkOrderItemSkuViews { get; set; } = [];
+        public IEnumerable<BulkOrderItemSkuSummary> BulkOrderItemSkuSummarys { get; set; } = [];
         public IEnumerable<long>? AttachmentIds { get; set; }
 
         /// <summary>

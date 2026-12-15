@@ -6,7 +6,7 @@ namespace MXERP.Application.Views
         public CompanySummary? CompanySummary { get; set; }
         public IEnumerable<long>? AttachmentIds { get; set; }
         public IEnumerable<long>? MarkingAttachmentIds { get; set; }
-        public IEnumerable<SalesSpuAssignItemSummary> SalesSpuAssignItemViews { get; set; } = [];
-        public IEnumerable<SalesSpuWorkStepSummary> SalesSpuWorkStepViews { get; set; } = [];
+        public IEnumerable<SalesSpuAssignItemSummary> SalesSpuAssignItemSummarys { get; set; } = [];
+        public IEnumerable<SalesSpuWorkStepSummary> SalesSpuWorkStepSummarys { get; set; } = [];
     }
 }

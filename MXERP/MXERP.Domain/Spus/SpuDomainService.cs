@@ -10,7 +10,7 @@ namespace MXERP.Domain.Spus;
 /// 产品领域服务
 /// </summary>
 [ScopedService]
-public class SpuDomainService : ISpuDomainService
+public class SpuDomainService
 {
     private readonly ISpuRepository _spuRepository;
     private readonly IAttributeRepository _attributeRepository;

@@ -630,7 +630,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         ApplyRightEye(dto, view.RetailOrderItemViewR);
         ApplyLeftEye(dto, view.RetailOrderItemViewL);
         dto.RetailOrderTrackings = view
-            .RetailOrderTrackingViews.OrderBy(x => x.RetailOrderTracking.CreationTime)
+            .RetailOrderTrackingSummarys.OrderBy(x => x.RetailOrderTracking.CreationTime)
             .Select(ToTrackingDto)
             .ToList();
         dto.AuditLogs = view

@@ -6,7 +6,7 @@ namespace MXERP.Application.Views
         public Department Department { get; set; } = default!;
         public Store Store { get; set; } = default!;
         public Company Company { get; set; } = default!;
-        public List<LeaveStockPlanItemSummary> LeaveStockPlanItemViews { get; set; } = [];
+        public List<LeaveStockPlanItemSummary> LeaveStockPlanItemSummarys { get; set; } = [];
 
         /// <summary>
         /// 产品列表

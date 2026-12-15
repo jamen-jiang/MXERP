@@ -41,7 +41,7 @@ public sealed class ModifyProcessCommand : AddProcessCommand
 [TransientService]
 public sealed class ModifyProcessCommandHandler : ICommandHandler<ModifyProcessCommand, long>
 {
-    private readonly IProcessDomainService _domainService;
+    private readonly ProcessDomainService _domainService;
     private readonly IProcessRepository _repository;
 
     /// <summary>
@@ -49,7 +49,7 @@ public sealed class ModifyProcessCommandHandler : ICommandHandler<ModifyProcessC
     /// </summary>
     /// <param name="domainService">工序领域服务</param>
     /// <param name="repository">工序仓储</param>
-    public ModifyProcessCommandHandler(IProcessDomainService domainService, IProcessRepository repository)
+    public ModifyProcessCommandHandler(ProcessDomainService domainService, IProcessRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

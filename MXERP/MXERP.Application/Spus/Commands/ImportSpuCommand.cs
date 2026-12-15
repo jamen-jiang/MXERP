@@ -165,7 +165,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
     private readonly IUnitRepository _unitRepository;
     private readonly ITaxRateRepository _taxRateRepository;
     private readonly ICompanyRepository _companyRepository;
-    private readonly ISpuDomainService _domainService;
+    private readonly SpuDomainService _domainService;
     private readonly ISpuRepository _repository;
 
     /// <summary>
@@ -186,7 +186,7 @@ public sealed class ImportSpuCommandHandler : ICommandHandler<ImportSpuCommand>
         IUnitRepository unitRepository,
         ITaxRateRepository taxRateRepository,
         ICompanyRepository companyRepository,
-        ISpuDomainService domainService,
+        SpuDomainService domainService,
         ISpuRepository repository)
     {
         _supplierRepository = supplierRepository;

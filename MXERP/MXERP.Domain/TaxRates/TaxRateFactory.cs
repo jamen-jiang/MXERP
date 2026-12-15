@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.TaxRates;
 
 [ScopedService]
-public class TaxRateFactory : ITaxRateFactory
+public class TaxRateFactory
 {
     private readonly ITaxRateRepository _repository;
 

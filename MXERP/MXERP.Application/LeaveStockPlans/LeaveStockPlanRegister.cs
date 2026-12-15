@@ -37,7 +37,7 @@ public sealed class LeaveStockPlanRegister : IRegister
             .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
             .Map(dest => dest.Qty, src => src.LeaveStockPlan.Qty)
             .Map(dest => dest.Remark, src => src.LeaveStockPlan.Remark)
-            .Map(dest => dest.SkuInfos, src => src.LeaveStockPlanItemViews.OrderBy(x => x.LeaveStockPlanItem.Id))
+            .Map(dest => dest.SkuInfos, src => src.LeaveStockPlanItemSummarys.OrderBy(x => x.LeaveStockPlanItem.Id))
             .Map(dest => dest.CreatorId, src => src.LeaveStockPlan.CreatorId)
             .Map(dest => dest.Creator, src => src.LeaveStockPlan.Creator)
             .Map(dest => dest.CreationTime, src => src.LeaveStockPlan.CreationTime)

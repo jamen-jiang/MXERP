@@ -59,7 +59,7 @@ public sealed class AddExternalRetailOrderTrackingCommand : ICommand
 [TransientService]
 public sealed class AddExternalRetailOrderTrackingCommandHandler : ICommandHandler<AddExternalRetailOrderTrackingCommand>
 {
-    private readonly IExternalRetailOrderTrackingDomainService _domainService;
+    private readonly ExternalRetailOrderTrackingDomainService _domainService;
     private readonly IExternalRetailOrderTrackingRepository _repository;
     private readonly ICurrentUser _currentUser;
     private readonly IUserRepository _userRepository;
@@ -73,7 +73,7 @@ public sealed class AddExternalRetailOrderTrackingCommandHandler : ICommandHandl
     /// <param name="currentUser">当前用户</param>
     /// <param name="userRepository">用户仓储</param>
     /// <param name="permissionLoader">用户权限加载器</param>
-    public AddExternalRetailOrderTrackingCommandHandler(IExternalRetailOrderTrackingDomainService domainService, IExternalRetailOrderTrackingRepository repository, ICurrentUser currentUser, IUserRepository userRepository, IUserPermissionLoader permissionLoader)
+    public AddExternalRetailOrderTrackingCommandHandler(ExternalRetailOrderTrackingDomainService domainService, IExternalRetailOrderTrackingRepository repository, ICurrentUser currentUser, IUserRepository userRepository, IUserPermissionLoader permissionLoader)
     {
         _domainService = domainService;
         _repository = repository;

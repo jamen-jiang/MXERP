@@ -15,7 +15,7 @@ namespace MXERP.Domain.InventoryOrders;
 /// 盘点单领域服务
 /// </summary>
 [ScopedService]
-public class InventoryOrderDomainService : IInventoryOrderDomainService
+public class InventoryOrderDomainService
 {
     private readonly IInventoryOrderRepository _inventoryOrderRepository;
     private readonly ISkuRepository _skuRepository;

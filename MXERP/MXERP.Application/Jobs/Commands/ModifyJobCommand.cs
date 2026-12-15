@@ -42,7 +42,7 @@ public sealed class ModifyJobCommand : AddJobCommand
 [TransientService]
 public sealed class ModifyJobCommandHandler : ICommandHandler<ModifyJobCommand, long>
 {
-    private readonly IJobDomainService _domainService;
+    private readonly JobDomainService _domainService;
     private readonly IJobRepository _repository;
     private readonly IBackgroundJobScheduler _scheduler;
 
@@ -52,7 +52,7 @@ public sealed class ModifyJobCommandHandler : ICommandHandler<ModifyJobCommand, 
     /// <param name="domainService">任务领域服务</param>
     /// <param name="repository">任务仓储</param>
     /// <param name="scheduler">后台任务调度器</param>
-    public ModifyJobCommandHandler(IJobDomainService domainService, IJobRepository repository, IBackgroundJobScheduler scheduler)
+    public ModifyJobCommandHandler(JobDomainService domainService, IJobRepository repository, IBackgroundJobScheduler scheduler)
     {
         _domainService = domainService;
         _repository = repository;

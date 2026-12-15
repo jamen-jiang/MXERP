@@ -42,7 +42,7 @@ public sealed class ImportPackingSlipCommand : ICommand<long>
 [TransientService]
 public sealed class ImportPackingSlipCommandHandler : ICommandHandler<ImportPackingSlipCommand, long>
 {
-    private readonly IPackingSlipDomainService _packingSlipDomainService;
+    private readonly PackingSlipDomainService _packingSlipDomainService;
     private readonly IPackingSlipRepository _packingSlipRepository;
     private readonly ICurrentUser _currentUser;
 
@@ -53,7 +53,7 @@ public sealed class ImportPackingSlipCommandHandler : ICommandHandler<ImportPack
     /// <param name="packingSlipRepository">装箱单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public ImportPackingSlipCommandHandler(
-        IPackingSlipDomainService packingSlipDomainService,
+        PackingSlipDomainService packingSlipDomainService,
         IPackingSlipRepository packingSlipRepository,
         ICurrentUser currentUser)
     {

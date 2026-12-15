@@ -47,7 +47,7 @@ public class AddBrandCommand : ICommand<long>
 [TransientService]
 public sealed class AddBrandCommandHandler : ICommandHandler<AddBrandCommand, long>
 {
-    private readonly IBrandFactory _factory;
+    private readonly BrandFactory _factory;
     private readonly IBrandRepository _repository;
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class AddBrandCommandHandler : ICommandHandler<AddBrandCommand, lo
     /// </summary>
     /// <param name="factory">品牌工厂</param>
     /// <param name="repository">品牌仓储</param>
-    public AddBrandCommandHandler(IBrandFactory factory, IBrandRepository repository)
+    public AddBrandCommandHandler(BrandFactory factory, IBrandRepository repository)
     {
         _factory = factory;
         _repository = repository;

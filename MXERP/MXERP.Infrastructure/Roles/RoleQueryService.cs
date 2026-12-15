@@ -54,10 +54,9 @@ public class RoleQueryService : IRoleQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<RoleDto>> GetPageAsync(GetPageRolesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Role> queryable = _context.Role;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable.WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+        var queryable = _context.Role
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);

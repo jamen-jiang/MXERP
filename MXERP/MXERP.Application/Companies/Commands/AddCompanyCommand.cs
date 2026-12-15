@@ -162,8 +162,8 @@ public class AddCompanyCommand : ICommand<long>
 [TransientService]
 public sealed class AddCompanyCommandHandler : ICommandHandler<AddCompanyCommand, long>
 {
-    private readonly ICompanyFactory _factory;
-    private readonly ICompanyDomainService _domainService;
+    private readonly CompanyFactory _factory;
+    private readonly CompanyDomainService _domainService;
     private readonly ICompanyRepository _repository;
 
     /// <summary>
@@ -172,7 +172,7 @@ public sealed class AddCompanyCommandHandler : ICommandHandler<AddCompanyCommand
     /// <param name="factory">公司工厂</param>
     /// <param name="domainService">公司领域服务</param>
     /// <param name="repository">公司仓储</param>
-    public AddCompanyCommandHandler(ICompanyFactory factory, ICompanyDomainService domainService, ICompanyRepository repository)
+    public AddCompanyCommandHandler(CompanyFactory factory, CompanyDomainService domainService, ICompanyRepository repository)
     {
         _factory = factory;
         _domainService = domainService;

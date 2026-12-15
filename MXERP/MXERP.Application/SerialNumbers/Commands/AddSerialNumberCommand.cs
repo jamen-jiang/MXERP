@@ -92,7 +92,7 @@ public class AddSerialNumberCommand : ICommand<long>
 [TransientService]
 public sealed class AddSerialNumberCommandHandler : ICommandHandler<AddSerialNumberCommand, long>
 {
-    private readonly ISerialNumberFactory _factory;
+    private readonly SerialNumberFactory _factory;
     private readonly ISerialNumberRepository _repository;
 
     /// <summary>
@@ -100,7 +100,7 @@ public sealed class AddSerialNumberCommandHandler : ICommandHandler<AddSerialNum
     /// </summary>
     /// <param name="factory">流水号工厂: 负责类型/前缀唯一性校验</param>
     /// <param name="repository">流水号仓储</param>
-    public AddSerialNumberCommandHandler(ISerialNumberFactory factory, ISerialNumberRepository repository)
+    public AddSerialNumberCommandHandler(SerialNumberFactory factory, ISerialNumberRepository repository)
     {
         _factory = factory;
         _repository = repository;

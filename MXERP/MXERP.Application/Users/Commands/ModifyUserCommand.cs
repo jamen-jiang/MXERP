@@ -40,7 +40,7 @@ public sealed class ModifyUserCommand : AddUserCommand
 [TransientService]
 public sealed class ModifyUserCommandHandler : ICommandHandler<ModifyUserCommand, long>
 {
-    private readonly IUserDomainService _domainService;
+    private readonly UserDomainService _domainService;
     private readonly IUserRepository _repository;
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class ModifyUserCommandHandler : ICommandHandler<ModifyUserCommand
     /// </summary>
     /// <param name="domainService">用户领域服务</param>
     /// <param name="repository">用户仓储</param>
-    public ModifyUserCommandHandler(IUserDomainService domainService, IUserRepository repository)
+    public ModifyUserCommandHandler(UserDomainService domainService, IUserRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

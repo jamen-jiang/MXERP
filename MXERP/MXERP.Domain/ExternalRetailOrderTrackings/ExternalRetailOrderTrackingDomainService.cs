@@ -12,7 +12,7 @@ namespace MXERP.Domain.ExternalRetailOrderTrackings;
 /// 外部散镜订单跟踪领域服务
 /// </summary>
 [ScopedService]
-public class ExternalRetailOrderTrackingDomainService : IExternalRetailOrderTrackingDomainService
+public class ExternalRetailOrderTrackingDomainService
 {
     private readonly IExternalRetailOrderTrackingRepository _externalRetailOrderTrackingRepository;
     private readonly IEmployeeRepository _employeeRepository;

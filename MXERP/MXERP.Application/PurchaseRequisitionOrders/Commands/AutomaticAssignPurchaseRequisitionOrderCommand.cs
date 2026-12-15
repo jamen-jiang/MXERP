@@ -34,7 +34,7 @@ public sealed class AutomaticAssignPurchaseRequisitionOrderCommand : ICommand
 [TransientService]
 public sealed class AutomaticAssignPurchaseRequisitionOrderCommandHandler : ICommandHandler<AutomaticAssignPurchaseRequisitionOrderCommand>
 {
-    private readonly IPurchaseRequisitionOrderDomainService _domainService;
+    private readonly PurchaseRequisitionOrderDomainService _domainService;
     private readonly ILeaveStockPlanRepository _leaveStockPlanRepository;
     private readonly IPurchasePlanRepository _purchasePlanRepository;
 
@@ -45,7 +45,7 @@ public sealed class AutomaticAssignPurchaseRequisitionOrderCommandHandler : ICom
     /// <param name="leaveStockPlanRepository">出库计划仓储</param>
     /// <param name="purchasePlanRepository">采购计划仓储</param>
     public AutomaticAssignPurchaseRequisitionOrderCommandHandler(
-        IPurchaseRequisitionOrderDomainService domainService,
+        PurchaseRequisitionOrderDomainService domainService,
         ILeaveStockPlanRepository leaveStockPlanRepository,
         IPurchasePlanRepository purchasePlanRepository)
     {

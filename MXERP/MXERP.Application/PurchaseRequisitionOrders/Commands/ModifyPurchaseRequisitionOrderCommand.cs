@@ -36,7 +36,7 @@ public sealed class ModifyPurchaseRequisitionOrderCommand : AddPurchaseRequisiti
 [TransientService]
 public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandler<ModifyPurchaseRequisitionOrderCommand, long>
 {
-    private readonly IPurchaseRequisitionOrderDomainService _domainService;
+    private readonly PurchaseRequisitionOrderDomainService _domainService;
     private readonly IPurchaseRequisitionOrderRepository _repository;
 
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandl
     /// <param name="domainService">申购单领域服务</param>
     /// <param name="repository">申购单仓储</param>
     public ModifyPurchaseRequisitionOrderCommandHandler(
-        IPurchaseRequisitionOrderDomainService domainService,
+        PurchaseRequisitionOrderDomainService domainService,
         IPurchaseRequisitionOrderRepository repository)
     {
         _domainService = domainService;

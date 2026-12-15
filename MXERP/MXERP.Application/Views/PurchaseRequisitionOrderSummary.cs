@@ -6,7 +6,7 @@ namespace MXERP.Application.Views
         public Department Department { get; set; } = default!;
         public Company Company { get; set; } = default!;
         public Work Work { get; set; } = default!;
-        public IEnumerable<PurchaseRequisitionOrderItemSummary> PurchaseRequisitionOrderItemViews { get; set; } = [];
+        public IEnumerable<PurchaseRequisitionOrderItemSummary> PurchaseRequisitionOrderItemSummarys { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>

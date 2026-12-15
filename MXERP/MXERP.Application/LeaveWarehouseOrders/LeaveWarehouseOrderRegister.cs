@@ -72,7 +72,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             )
             .Map(
                 dest => dest.LeaveWarehouseOrderItems,
-                src => src.LeaveWarehouseOrderItemViews.OrderBy(x => x.LeaveWarehouseOrderItem.Id)
+                src => src.LeaveWarehouseOrderItemSummarys.OrderBy(x => x.LeaveWarehouseOrderItem.Id)
             )
             .Ignore(dest => dest.AuditLogs);
 

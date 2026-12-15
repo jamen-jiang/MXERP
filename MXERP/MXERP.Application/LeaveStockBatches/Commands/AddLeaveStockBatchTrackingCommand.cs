@@ -55,7 +55,7 @@ public sealed class AddLeaveStockBatchTrackingCommand : ICommand
 [TransientService]
 public sealed class AddLeaveStockBatchTrackingCommandHandler : ICommandHandler<AddLeaveStockBatchTrackingCommand>
 {
-    private readonly ILeaveStockBatchDomainService _leaveStockBatchDomainService;
+    private readonly LeaveStockBatchDomainService _leaveStockBatchDomainService;
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
     private readonly IUserRepository _userRepository;
     private readonly IPostRepository _postRepository;
@@ -69,7 +69,7 @@ public sealed class AddLeaveStockBatchTrackingCommandHandler : ICommandHandler<A
     /// <param name="userRepository">用户仓储</param>
     /// <param name="postRepository">岗位仓储</param>
     /// <param name="currentUser">当前用户</param>
-    public AddLeaveStockBatchTrackingCommandHandler(ILeaveStockBatchDomainService leaveStockBatchDomainService, ILeaveStockBatchRepository leaveStockBatchRepository, IUserRepository userRepository, IPostRepository postRepository, ICurrentUser currentUser)
+    public AddLeaveStockBatchTrackingCommandHandler(LeaveStockBatchDomainService leaveStockBatchDomainService, ILeaveStockBatchRepository leaveStockBatchRepository, IUserRepository userRepository, IPostRepository postRepository, ICurrentUser currentUser)
     {
         _leaveStockBatchDomainService = leaveStockBatchDomainService;
         _leaveStockBatchRepository = leaveStockBatchRepository;

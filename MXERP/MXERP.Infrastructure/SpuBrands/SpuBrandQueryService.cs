@@ -47,11 +47,9 @@ public sealed class SpuBrandQueryService : ISpuBrandQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SpuBrandDto>> GetPageAsync(GetPageSpuBrandsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SpuBrand> queryable = _context.SpuBrand;
-
-        queryable = queryable.WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!));
-
-        queryable = queryable.WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+        var queryable = _context.SpuBrand
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
         List<SpuBrandDto> items = await queryable

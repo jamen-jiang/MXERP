@@ -33,7 +33,7 @@ public sealed class MarkDefaultWarehouseCommand : ICommand
 [TransientService]
 public sealed class MarkDefaultWarehouseCommandHandler : ICommandHandler<MarkDefaultWarehouseCommand>
 {
-    private readonly IWarehouseDomainService _domainService;
+    private readonly WarehouseDomainService _domainService;
     private readonly IWarehouseRepository _repository;
 
     /// <summary>
@@ -41,7 +41,7 @@ public sealed class MarkDefaultWarehouseCommandHandler : ICommandHandler<MarkDef
     /// </summary>
     /// <param name="domainService">仓库领域服务</param>
     /// <param name="repository">仓库仓储</param>
-    public MarkDefaultWarehouseCommandHandler(IWarehouseDomainService domainService, IWarehouseRepository repository)
+    public MarkDefaultWarehouseCommandHandler(WarehouseDomainService domainService, IWarehouseRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

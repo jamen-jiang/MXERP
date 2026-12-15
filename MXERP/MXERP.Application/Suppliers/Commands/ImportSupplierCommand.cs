@@ -141,7 +141,7 @@ public sealed class ImportSupplierCommand : ICommand
 public sealed class ImportSupplierCommandHandler : ICommandHandler<ImportSupplierCommand>
 {
     private readonly ITaxRateRepository _taxRateRepository;
-    private readonly ISupplierDomainService _domainService;
+    private readonly SupplierDomainService _domainService;
     private readonly ISupplierRepository _repository;
 
     /// <summary>
@@ -152,7 +152,7 @@ public sealed class ImportSupplierCommandHandler : ICommandHandler<ImportSupplie
     /// <param name="repository">供应商仓储</param>
     public ImportSupplierCommandHandler(
         ITaxRateRepository taxRateRepository,
-        ISupplierDomainService domainService,
+        SupplierDomainService domainService,
         ISupplierRepository repository)
     {
         _taxRateRepository = taxRateRepository;

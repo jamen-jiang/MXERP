@@ -5,7 +5,7 @@ using MXERP.Domain.Common.Enums;
 namespace MXERP.Domain.SerialNumbers;
 
 [ScopedService]
-public class SerialNumberDomainService : ISerialNumberDomainService
+public class SerialNumberDomainService
 {
     private readonly ISerialNumberRepository _repository;
 

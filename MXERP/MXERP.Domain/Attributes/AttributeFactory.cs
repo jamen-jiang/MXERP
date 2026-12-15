@@ -8,7 +8,7 @@ namespace MXERP.Domain.Attributes;
 /// 属性工厂, 负责创建属性
 /// </summary>
 [ScopedService]
-public class AttributeFactory : IAttributeFactory
+public class AttributeFactory
 {
     private readonly IAttributeRepository _attributeRepository;
 

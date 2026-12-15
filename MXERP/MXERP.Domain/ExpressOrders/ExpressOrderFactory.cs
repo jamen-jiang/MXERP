@@ -7,7 +7,7 @@ namespace MXERP.Domain.ExpressOrders;
 /// 快递单工厂
 /// </summary>
 [ScopedService]
-public class ExpressOrderFactory : IExpressOrderFactory
+public class ExpressOrderFactory
 {
     private readonly IExpressOrderRepository _expressOrderRepository;
 

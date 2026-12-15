@@ -16,7 +16,7 @@ namespace MXERP.Application.Stocks.Services;
 [ScopedService]
 public sealed class StockService : IStockService
 {
-    private readonly IStockDomainService _stockDomainService;
+    private readonly StockDomainService _stockDomainService;
     private readonly IStockRepository _stockRepository;
 
     /// <summary>
@@ -24,7 +24,7 @@ public sealed class StockService : IStockService
     /// </summary>
     /// <param name="stockDomainService">库存领域服务</param>
     /// <param name="stockRepository">库存仓储</param>
-    public StockService(IStockDomainService stockDomainService, IStockRepository stockRepository)
+    public StockService(StockDomainService stockDomainService, IStockRepository stockRepository)
     {
         _stockDomainService = stockDomainService;
         _stockRepository = stockRepository;

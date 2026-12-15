@@ -61,7 +61,7 @@ public class AddPostCommand : ICommand<long>
 [TransientService]
 public sealed class AddPostCommandHandler : ICommandHandler<AddPostCommand, long>
 {
-    private readonly IPostFactory _factory;
+    private readonly PostFactory _factory;
     private readonly IPostRepository _repository;
 
     /// <summary>
@@ -69,7 +69,7 @@ public sealed class AddPostCommandHandler : ICommandHandler<AddPostCommand, long
     /// </summary>
     /// <param name="factory">岗位工厂</param>
     /// <param name="repository">岗位仓储</param>
-    public AddPostCommandHandler(IPostFactory factory, IPostRepository repository)
+    public AddPostCommandHandler(PostFactory factory, IPostRepository repository)
     {
         _factory = factory;
         _repository = repository;

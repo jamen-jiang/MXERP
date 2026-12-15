@@ -33,7 +33,7 @@ public sealed class ModifyExternalLeaveStockOrderCommand : AddExternalLeaveStock
 public sealed class ModifyExternalLeaveStockOrderCommandHandler : ICommandHandler<ModifyExternalLeaveStockOrderCommand>
 {
     private readonly ISalesSpuRepository _salesSpuRepository;
-    private readonly IExternalLeaveStockOrderDomainService _domainService;
+    private readonly ExternalLeaveStockOrderDomainService _domainService;
     private readonly IExternalLeaveStockOrderRepository _repository;
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed class ModifyExternalLeaveStockOrderCommandHandler : ICommandHandle
     /// <param name="repository">外部出库单仓储</param>
     public ModifyExternalLeaveStockOrderCommandHandler(
         ISalesSpuRepository salesSpuRepository,
-        IExternalLeaveStockOrderDomainService domainService,
+        ExternalLeaveStockOrderDomainService domainService,
         IExternalLeaveStockOrderRepository repository)
     {
         _salesSpuRepository = salesSpuRepository;

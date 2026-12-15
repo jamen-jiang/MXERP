@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Roles;
 
 [ScopedService]
-public class RoleFactory : IRoleFactory
+public class RoleFactory
 {
     private readonly IRoleRepository _repository;
 

@@ -56,8 +56,8 @@ public class AddEnterStockOrderCommand : ICommand<string>
 [TransientService]
 public sealed class AddEnterStockOrderCommandHandler : ICommandHandler<AddEnterStockOrderCommand, string>
 {
-    private readonly IEnterStockOrderFactory _factory;
-    private readonly IEnterStockOrderDomainService _domainService;
+    private readonly EnterStockOrderFactory _factory;
+    private readonly EnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _repository;
 
     /// <summary>
@@ -67,8 +67,8 @@ public sealed class AddEnterStockOrderCommandHandler : ICommandHandler<AddEnterS
     /// <param name="domainService">入库单领域服务</param>
     /// <param name="repository">入库单仓储</param>
     public AddEnterStockOrderCommandHandler(
-        IEnterStockOrderFactory factory,
-        IEnterStockOrderDomainService domainService,
+        EnterStockOrderFactory factory,
+        EnterStockOrderDomainService domainService,
         IEnterStockOrderRepository repository)
     {
         _factory = factory;

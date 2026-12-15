@@ -10,7 +10,7 @@ namespace MXERP.Domain.SalesSpus;
 /// 销售产品领域服务
 /// </summary>
 [ScopedService]
-public class SalesSpuDomainService : ISalesSpuDomainService
+public class SalesSpuDomainService
 {
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly IAttributeRepository _attributeRepository;

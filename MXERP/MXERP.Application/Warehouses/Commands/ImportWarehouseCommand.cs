@@ -66,7 +66,7 @@ public sealed class ImportWarehouseCommand : ICommand
 [TransientService]
 public sealed class ImportWarehouseCommandHandler : ICommandHandler<ImportWarehouseCommand>
 {
-    private readonly IWarehouseFactory _factory;
+    private readonly WarehouseFactory _factory;
     private readonly IWarehouseRepository _repository;
 
     /// <summary>
@@ -74,7 +74,7 @@ public sealed class ImportWarehouseCommandHandler : ICommandHandler<ImportWareho
     /// </summary>
     /// <param name="factory">仓库工厂</param>
     /// <param name="repository">仓库仓储</param>
-    public ImportWarehouseCommandHandler(IWarehouseFactory factory, IWarehouseRepository repository)
+    public ImportWarehouseCommandHandler(WarehouseFactory factory, IWarehouseRepository repository)
     {
         _factory = factory;
         _repository = repository;

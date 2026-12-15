@@ -44,7 +44,7 @@ public sealed class ImportDiameterCommand : ICommand
 [TransientService]
 public sealed class ImportDiameterCommandHandler : ICommandHandler<ImportDiameterCommand>
 {
-    private readonly IDiameterDomainService _domainService;
+    private readonly DiameterDomainService _domainService;
     private readonly IDiameterRepository _repository;
 
     /// <summary>
@@ -52,7 +52,7 @@ public sealed class ImportDiameterCommandHandler : ICommandHandler<ImportDiamete
     /// </summary>
     /// <param name="domainService">直径领域服务</param>
     /// <param name="repository">直径仓储</param>
-    public ImportDiameterCommandHandler(IDiameterDomainService domainService, IDiameterRepository repository)
+    public ImportDiameterCommandHandler(DiameterDomainService domainService, IDiameterRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

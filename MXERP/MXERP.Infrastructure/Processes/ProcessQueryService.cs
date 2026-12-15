@@ -51,10 +51,8 @@ public class ProcessQueryService : IProcessQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<ProcessDto>> GetPageAsync(GetPageProcessesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Process> queryable = _context.Process;
-
         // Java 侧 Type 是等值过滤, Code/Name 是 LIKE
-        queryable = queryable
+        var queryable = _context.Process
             .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.Type == query.Type)
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));

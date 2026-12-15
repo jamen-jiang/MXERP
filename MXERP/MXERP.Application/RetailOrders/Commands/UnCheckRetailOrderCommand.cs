@@ -39,14 +39,14 @@ public sealed class UnCheckRetailOrderCommand : ICommand
 [TransientService]
 public sealed class UnCheckRetailOrderCommandHandler : ICommandHandler<UnCheckRetailOrderCommand>
 {
-    private readonly IRetailOrderDomainService _retailOrderDomainService;
+    private readonly RetailOrderDomainService _retailOrderDomainService;
     private readonly IRetailOrderRepository _retailOrderRepository;
 
     /// <summary>
     /// 构造器
     /// </summary>
     public UnCheckRetailOrderCommandHandler(
-        IRetailOrderDomainService retailOrderDomainService,
+        RetailOrderDomainService retailOrderDomainService,
         IRetailOrderRepository retailOrderRepository)
     {
         _retailOrderDomainService = retailOrderDomainService;

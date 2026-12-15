@@ -139,7 +139,7 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .WhereIf(
                 !query.RelationNumber.IsNullOrWhiteSpace(),
                 x =>
-                    x.EnterStockOrderItemViews.Any(item =>
+                    x.EnterStockOrderItemSummarys.Any(item =>
                         item.EnterStockOrderItem.EnterStockOrderRelations.Any(relation =>
                             relation.RelationNumber == query.RelationNumber
                         )
@@ -173,21 +173,21 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .WhereIf(
                 query.SpuId is > 0,
                 x =>
-                    x.EnterStockOrderItemViews.Any(item =>
+                    x.EnterStockOrderItemSummarys.Any(item =>
                         item.EnterStockOrderItem.SpuId == query.SpuId!.Value
                     )
             )
             .WhereIf(
                 query.WarehouseId is > 0,
                 x =>
-                    x.EnterStockOrderItemViews.Any(item =>
+                    x.EnterStockOrderItemSummarys.Any(item =>
                         item.EnterStockOrderItem.WarehouseId == query.WarehouseId!.Value
                     )
             )
             .WhereIf(
                 query.SupplierId is > 0,
                 x =>
-                    x.EnterStockOrderItemViews.Any(item =>
+                    x.EnterStockOrderItemSummarys.Any(item =>
                         matchedSpuIds.Contains(item.EnterStockOrderItem.SpuId)
                     )
             );

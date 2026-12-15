@@ -56,7 +56,7 @@ public sealed class BulkOrderRegister : IRegister
             .Map(dest => dest.LastModifierId, src => src.BulkOrder.LastModifierId)
             .Map(dest => dest.LastModifier, src => src.BulkOrder.LastModifier)
             .Map(dest => dest.LastModificationTime, src => src.BulkOrder.LastModificationTime)
-            .Map(dest => dest.BulkOrderItems, src => src.BulkOrderItemViews)
+            .Map(dest => dest.BulkOrderItems, src => src.BulkOrderItemSummarys)
             .Map(dest => dest.AuditLogs, src => src.AuditLogs);
 
         config.ForType<BulkOrderItemSummary, BulkOrderItemDto>()
@@ -91,7 +91,7 @@ public sealed class BulkOrderRegister : IRegister
                 ? src.SalesSpu == null ? null : src.SalesSpu.BulkOrderPacketInfo
                 : src.BulkOrderItem.PacketInfo)
             .Map(dest => dest.Remark, src => src.BulkOrderItem.Remark)
-            .Map(dest => dest.SkuInfos, src => src.BulkOrderItemSkuViews)
+            .Map(dest => dest.SkuInfos, src => src.BulkOrderItemSkuSummarys)
             .Map(dest => dest.AttachmentIds, src => src.AttachmentIds == null ? new List<long>() : src.AttachmentIds.ToList());
 
         config.ForType<BulkOrderItemSkuSummary, BulkOrderItemSalesSkuInfoDto>()

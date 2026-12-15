@@ -47,7 +47,7 @@ public sealed class CancelBulkOrderCommand : ICommand
 [TransientService]
 public sealed class CancelBulkOrderCommandHandler : ICommandHandler<CancelBulkOrderCommand>
 {
-    private readonly IBulkOrderDomainService _bulkOrderDomainService;
+    private readonly BulkOrderDomainService _bulkOrderDomainService;
     private readonly IBulkOrderRepository _bulkOrderRepository;
     private readonly ICurrentUser _currentUser;
 
@@ -57,7 +57,7 @@ public sealed class CancelBulkOrderCommandHandler : ICommandHandler<CancelBulkOr
     /// <param name="bulkOrderDomainService">批量订单领域服务</param>
     /// <param name="bulkOrderRepository">批量订单仓储</param>
     /// <param name="currentUser">当前用户</param>
-    public CancelBulkOrderCommandHandler(IBulkOrderDomainService bulkOrderDomainService, IBulkOrderRepository bulkOrderRepository, ICurrentUser currentUser)
+    public CancelBulkOrderCommandHandler(BulkOrderDomainService bulkOrderDomainService, IBulkOrderRepository bulkOrderRepository, ICurrentUser currentUser)
     {
         _bulkOrderDomainService = bulkOrderDomainService;
         _bulkOrderRepository = bulkOrderRepository;

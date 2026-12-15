@@ -181,7 +181,7 @@ public sealed class ImportStoreCommand : ICommand
 public sealed class ImportStoreCommandHandler : ICommandHandler<ImportStoreCommand>
 {
     private readonly ICompanyRepository _companyRepository;
-    private readonly IStoreDomainService _domainService;
+    private readonly StoreDomainService _domainService;
     private readonly IStoreRepository _repository;
 
     /// <summary>
@@ -190,7 +190,7 @@ public sealed class ImportStoreCommandHandler : ICommandHandler<ImportStoreComma
     /// <param name="companyRepository">公司仓储</param>
     /// <param name="domainService">门店领域服务</param>
     /// <param name="repository">门店仓储</param>
-    public ImportStoreCommandHandler(ICompanyRepository companyRepository, IStoreDomainService domainService, IStoreRepository repository)
+    public ImportStoreCommandHandler(ICompanyRepository companyRepository, StoreDomainService domainService, IStoreRepository repository)
     {
         _companyRepository = companyRepository;
         _domainService = domainService;

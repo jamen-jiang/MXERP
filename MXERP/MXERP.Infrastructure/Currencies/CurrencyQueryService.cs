@@ -55,10 +55,8 @@ public class CurrencyQueryService : ICurrencyQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CurrencyDto>> GetPageAsync(GetPageCurrenciesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Currency> queryable = _context.Currency;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.Currency
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 

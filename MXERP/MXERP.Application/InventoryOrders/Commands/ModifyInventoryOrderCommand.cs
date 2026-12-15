@@ -39,7 +39,7 @@ public sealed class ModifyInventoryOrderCommand : AddInventoryOrderCommand
 [TransientService]
 public sealed class ModifyInventoryOrderCommandHandler : ICommandHandler<ModifyInventoryOrderCommand, long>
 {
-    private readonly IInventoryOrderDomainService _domainService;
+    private readonly InventoryOrderDomainService _domainService;
     private readonly IInventoryOrderRepository _repository;
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class ModifyInventoryOrderCommandHandler : ICommandHandler<ModifyI
     /// </summary>
     /// <param name="domainService">盘点单领域服务</param>
     /// <param name="repository">盘点单仓储</param>
-    public ModifyInventoryOrderCommandHandler(IInventoryOrderDomainService domainService, IInventoryOrderRepository repository)
+    public ModifyInventoryOrderCommandHandler(InventoryOrderDomainService domainService, IInventoryOrderRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

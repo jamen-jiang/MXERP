@@ -40,7 +40,7 @@ public sealed class ModifyEnterStockOrderCommand : AddEnterStockOrderCommand
 [TransientService]
 public sealed class ModifyEnterStockOrderCommandHandler : ICommandHandler<ModifyEnterStockOrderCommand, string>
 {
-    private readonly IEnterStockOrderDomainService _domainService;
+    private readonly EnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _repository;
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class ModifyEnterStockOrderCommandHandler : ICommandHandler<Modify
     /// </summary>
     /// <param name="domainService">入库单领域服务</param>
     /// <param name="repository">入库单仓储</param>
-    public ModifyEnterStockOrderCommandHandler(IEnterStockOrderDomainService domainService, IEnterStockOrderRepository repository)
+    public ModifyEnterStockOrderCommandHandler(EnterStockOrderDomainService domainService, IEnterStockOrderRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

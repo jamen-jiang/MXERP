@@ -27,7 +27,7 @@ public class ExternalLeaveStockOrderRepository : EfRepository<MXERPDbContext, Ex
     /// <inheritdoc />
     public async Task<ExternalLeaveStockOrder?> GetByNumberAsync(string number, CancellationToken cancellationToken = default)
     {
-        IQueryable<ExternalLeaveStockOrder> queryable = await GetQueryableAsync();
+        var queryable = await GetQueryableAsync();
         return await queryable
             .Include(x => x.ExternalLeaveStockOrderTrackings)
             .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);

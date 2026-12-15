@@ -14,7 +14,7 @@ namespace MXERP.Domain.PurchaseBatches;
 /// 采购批次领域服务, 负责按业务单据生成采购批次与弃审
 /// </summary>
 [ScopedService]
-public class PurchaseBatchDomainService : IPurchaseBatchDomainService
+public class PurchaseBatchDomainService
 {
     /// <summary>
     /// 批量订单仓储
@@ -47,7 +47,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
     /// <summary>
     /// 采购批次工厂
     /// </summary>
-    private readonly IPurchaseBatchFactory _purchaseBatchFactory;
+    private readonly PurchaseBatchFactory _purchaseBatchFactory;
 
     /// <summary>
     /// 构造器
@@ -60,7 +60,7 @@ public class PurchaseBatchDomainService : IPurchaseBatchDomainService
     /// <param name="purchasePlanRepository">采购计划仓储</param>
     /// <param name="purchaseRequisitionOrderRepository">申购单仓储</param>
     /// <param name="purchaseBatchFactory">采购批次工厂</param>
-    public PurchaseBatchDomainService(IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ILeaveStockBatchRepository leaveStockBatchRepository, IPurchaseBatchRepository purchaseBatchRepository, ISkuRepository skuRepository, IPurchasePlanRepository purchasePlanRepository, IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository, IPurchaseBatchFactory purchaseBatchFactory)
+    public PurchaseBatchDomainService(IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository, ILeaveStockBatchRepository leaveStockBatchRepository, IPurchaseBatchRepository purchaseBatchRepository, ISkuRepository skuRepository, IPurchasePlanRepository purchasePlanRepository, IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository, PurchaseBatchFactory purchaseBatchFactory)
     {
         _bulkOrderRepository = bulkOrderRepository;
         _bulkOrderItemRepository = bulkOrderItemRepository;

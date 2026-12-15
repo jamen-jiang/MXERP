@@ -24,7 +24,7 @@ public sealed class EnterStockOrderEventHandler :
     IEventHandler<InventoryOrderCheckedEvent>,
     IEventHandler<EnterStockOrderFinishedEvent>
 {
-    private readonly IEnterStockOrderDomainService _domainService;
+    private readonly EnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _enterStockOrderRepository;
     private readonly IDistributedLockManager _distributedLockManager;
     private readonly ICurrentUser _currentUser;
@@ -37,7 +37,7 @@ public sealed class EnterStockOrderEventHandler :
     /// <param name="distributedLockManager">分布式锁管理器</param>
     /// <param name="currentUser">当前用户</param>
     public EnterStockOrderEventHandler(
-        IEnterStockOrderDomainService domainService,
+        EnterStockOrderDomainService domainService,
         IEnterStockOrderRepository enterStockOrderRepository,
         IDistributedLockManager distributedLockManager,
         ICurrentUser currentUser)

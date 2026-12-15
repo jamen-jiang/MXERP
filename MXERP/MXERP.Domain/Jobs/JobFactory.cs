@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Jobs;
 
 [ScopedService]
-public class JobFactory : IJobFactory
+public class JobFactory
 {
     private readonly IJobRepository _repository;
 

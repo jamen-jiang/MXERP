@@ -27,7 +27,7 @@ public class PackingSlipRepository : EfRepository<MXERPDbContext, PackingSlip>, 
     /// <inheritdoc />
     public async Task<int?> GetMaxCartonNoAsync(long storeId, CancellationToken cancellationToken = default)
     {
-        IQueryable<PackingSlip> queryable = await GetQueryableAsync();
+        var queryable = await GetQueryableAsync();
         return await queryable.Where(x => x.StoreId == storeId).MaxAsync(x => (int?)x.CartonNo, cancellationToken);
     }
 

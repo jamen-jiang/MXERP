@@ -50,10 +50,8 @@ public class DiameterQueryService : IDiameterQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<DiameterDto>> GetPageAsync(GetPageDiametersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Diameter> queryable = _context.Diameter;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.Diameter
             .WhereIf(query.Size.HasValue, x => x.Size == query.Size!.Value)
             .WhereIf(!query.Color.IsNullOrWhiteSpace(), x => x.Color.Contains(query.Color!));
 

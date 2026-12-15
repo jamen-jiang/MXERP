@@ -82,7 +82,7 @@ public class AddPositionCommand : ICommand<long>
 [TransientService]
 public sealed class AddPositionCommandHandler : ICommandHandler<AddPositionCommand, long>
 {
-    private readonly IPositionFactory _factory;
+    private readonly PositionFactory _factory;
     private readonly IPositionRepository _repository;
 
     /// <summary>
@@ -90,7 +90,7 @@ public sealed class AddPositionCommandHandler : ICommandHandler<AddPositionComma
     /// </summary>
     /// <param name="factory">仓位工厂</param>
     /// <param name="repository">仓位仓储</param>
-    public AddPositionCommandHandler(IPositionFactory factory, IPositionRepository repository)
+    public AddPositionCommandHandler(PositionFactory factory, IPositionRepository repository)
     {
         _factory = factory;
         _repository = repository;

@@ -10,7 +10,7 @@ namespace MXERP.Domain.Stocks;
 /// 库存领域服务, 负责库存增减、冻结、解冻
 /// </summary>
 [ScopedService]
-public class StockDomainService : IStockDomainService
+public class StockDomainService
 {
     private readonly IStockRepository _stockRepository;
     private readonly ISkuRepository _skuRepository;

@@ -33,7 +33,7 @@ public sealed class GenerateLeaveStockOrderFromLeaveStockBatchesCommand : IComma
 public sealed class GenerateLeaveStockOrderFromLeaveStockBatchesCommandHandler
     : ICommandHandler<GenerateLeaveStockOrderFromLeaveStockBatchesCommand, long>
 {
-    private readonly ILeaveStockOrderDomainService _domainService;
+    private readonly LeaveStockOrderDomainService _domainService;
     private readonly ILeaveStockOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
 
@@ -44,7 +44,7 @@ public sealed class GenerateLeaveStockOrderFromLeaveStockBatchesCommandHandler
     /// <param name="repository">出库单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public GenerateLeaveStockOrderFromLeaveStockBatchesCommandHandler(
-        ILeaveStockOrderDomainService domainService,
+        LeaveStockOrderDomainService domainService,
         ILeaveStockOrderRepository repository,
         ICurrentUser currentUser)
     {

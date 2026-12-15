@@ -9,7 +9,7 @@ namespace MXERP.Domain.PurchasePlans;
 /// 采购计划领域服务
 /// </summary>
 [ScopedService]
-public class PurchasePlanDomainService : IPurchasePlanDomainService
+public class PurchasePlanDomainService
 {
     /// <summary>
     /// SKU仓储

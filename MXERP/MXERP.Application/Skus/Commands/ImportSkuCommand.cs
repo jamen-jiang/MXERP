@@ -111,7 +111,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
     private readonly ICurrencyRepository _currencyRepository;
     private readonly IUnitRepository _unitRepository;
     private readonly ITaxRateRepository _taxRateRepository;
-    private readonly ISkuDomainService _domainService;
+    private readonly SkuDomainService _domainService;
     private readonly ISkuRepository _repository;
 
     /// <summary>
@@ -128,7 +128,7 @@ public sealed class ImportSkuCommandHandler : ICommandHandler<ImportSkuCommand>
         ICurrencyRepository currencyRepository,
         IUnitRepository unitRepository,
         ITaxRateRepository taxRateRepository,
-        ISkuDomainService domainService,
+        SkuDomainService domainService,
         ISkuRepository repository)
     {
         _spuRepository = spuRepository;

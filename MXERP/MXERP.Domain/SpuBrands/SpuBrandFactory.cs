@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.SpuBrands;
 
 [ScopedService]
-public class SpuBrandFactory : ISpuBrandFactory
+public class SpuBrandFactory
 {
     private readonly ISpuBrandRepository _repository;
 

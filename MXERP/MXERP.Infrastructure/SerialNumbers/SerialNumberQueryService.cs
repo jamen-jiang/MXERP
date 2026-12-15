@@ -39,10 +39,9 @@ public class SerialNumberQueryService : ISerialNumberQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<SerialNumberDto>> GetPageAsync(GetPageSerialNumbersQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<SerialNumber> queryable = _context.SerialNumber;
-
         // Java 侧 type 是精确匹配(AND s.Type = #{query.type}), 不是模糊
-        queryable = queryable.WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.Type == query.Type);
+        var queryable = _context.SerialNumber
+            .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.Type == query.Type);
 
         // 总数要在分页之前取
         int totalCount = await queryable.CountAsync(cancellationToken);

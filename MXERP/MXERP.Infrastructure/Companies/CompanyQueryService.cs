@@ -58,10 +58,8 @@ public class CompanyQueryService : ICompanyQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CompanyDto>> GetPageAsync(GetPageCompaniesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<CompanySummary> queryable = _context.CompanySummary;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.CompanySummary
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Company.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Company.Name.Contains(query.Name!));
 

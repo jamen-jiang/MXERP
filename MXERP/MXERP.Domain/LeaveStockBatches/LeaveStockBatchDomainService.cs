@@ -19,13 +19,13 @@ namespace MXERP.Domain.LeaveStockBatches;
 /// 出库批次领域服务
 /// </summary>
 [ScopedService]
-public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
+public class LeaveStockBatchDomainService
 {
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IWorkStepRepository _workStepRepository;
-    private readonly ILeaveStockBatchFactory _leaveStockBatchFactory;
+    private readonly LeaveStockBatchFactory _leaveStockBatchFactory;
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;
     private readonly ISkuRepository _skuRepository;
     private readonly IPurchaseRequisitionOrderRepository _purchaseRequisitionOrderRepository;
@@ -47,7 +47,7 @@ public class LeaveStockBatchDomainService : ILeaveStockBatchDomainService
     /// <param name="leaveStockPlanRepository">出库计划仓储</param>
     /// <param name="bulkOrderRepository">批量订单仓储</param>
     /// <param name="bulkOrderItemRepository">批量订单项仓储</param>
-    public LeaveStockBatchDomainService(ILeaveStockBatchRepository leaveStockBatchRepository, ISalesSpuRepository salesSpuRepository, IEmployeeRepository employeeRepository, IWorkStepRepository workStepRepository, ILeaveStockBatchFactory leaveStockBatchFactory, IPurchaseBatchRepository purchaseBatchRepository, ISkuRepository skuRepository, IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository)
+    public LeaveStockBatchDomainService(ILeaveStockBatchRepository leaveStockBatchRepository, ISalesSpuRepository salesSpuRepository, IEmployeeRepository employeeRepository, IWorkStepRepository workStepRepository, LeaveStockBatchFactory leaveStockBatchFactory, IPurchaseBatchRepository purchaseBatchRepository, ISkuRepository skuRepository, IPurchaseRequisitionOrderRepository purchaseRequisitionOrderRepository, ILeaveStockPlanRepository leaveStockPlanRepository, IBulkOrderRepository bulkOrderRepository, IBulkOrderItemRepository bulkOrderItemRepository)
     {
         _leaveStockBatchRepository = leaveStockBatchRepository;
         _salesSpuRepository = salesSpuRepository;

@@ -39,10 +39,8 @@ public class EmailQueryService : IEmailQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<EmailDto>> GetPageAsync(GetPageEmailsQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Email> queryable = _context.Email;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.Email
             .WhereIf(!query.To.IsNullOrWhiteSpace(), x => x.To.Contains(query.To!))
             .WhereIf(!query.Cc.IsNullOrWhiteSpace(), x => x.Cc != null && x.Cc.Contains(query.Cc!))
             .WhereIf(!query.Subject.IsNullOrWhiteSpace(), x => x.Subject.Contains(query.Subject!))

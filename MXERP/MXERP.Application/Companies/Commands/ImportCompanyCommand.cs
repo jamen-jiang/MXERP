@@ -156,7 +156,7 @@ public sealed class ImportCompanyCommand : ICommand
 [TransientService]
 public sealed class ImportCompanyCommandHandler : ICommandHandler<ImportCompanyCommand>
 {
-    private readonly ICompanyDomainService _domainService;
+    private readonly CompanyDomainService _domainService;
     private readonly ICompanyRepository _repository;
     private readonly ICurrencyRepository _currencyRepository;
 
@@ -166,7 +166,7 @@ public sealed class ImportCompanyCommandHandler : ICommandHandler<ImportCompanyC
     /// <param name="domainService">公司领域服务</param>
     /// <param name="repository">公司仓储</param>
     /// <param name="currencyRepository">币种仓储</param>
-    public ImportCompanyCommandHandler(ICompanyDomainService domainService, ICompanyRepository repository, ICurrencyRepository currencyRepository)
+    public ImportCompanyCommandHandler(CompanyDomainService domainService, ICompanyRepository repository, ICurrencyRepository currencyRepository)
     {
         _domainService = domainService;
         _repository = repository;

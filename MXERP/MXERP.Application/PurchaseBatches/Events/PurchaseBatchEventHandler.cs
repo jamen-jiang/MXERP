@@ -28,7 +28,7 @@ public sealed class PurchaseBatchEventHandler :
     IEventHandler<PurchaseOrderCanceledEvent>,
     IEventHandler<LeaveStockBatchFinishedEvent>
 {
-    private readonly IPurchaseBatchDomainService _purchaseBatchDomainService;
+    private readonly PurchaseBatchDomainService _purchaseBatchDomainService;
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;
     private readonly IReadOnlyRepository<PurchaseOrder> _purchaseOrderRepository;
     private readonly IDistributedLockManager _distributedLockManager;
@@ -41,7 +41,7 @@ public sealed class PurchaseBatchEventHandler :
     /// <param name="purchaseOrderRepository">采购单仓储</param>
     /// <param name="distributedLockManager">分布式锁管理器</param>
     public PurchaseBatchEventHandler(
-        IPurchaseBatchDomainService purchaseBatchDomainService,
+        PurchaseBatchDomainService purchaseBatchDomainService,
         IPurchaseBatchRepository purchaseBatchRepository,
         IReadOnlyRepository<PurchaseOrder> purchaseOrderRepository,
         IDistributedLockManager distributedLockManager)

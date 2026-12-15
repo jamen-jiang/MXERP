@@ -8,7 +8,7 @@ namespace MXERP.Domain.PurchasePlans;
 /// 采购计划工厂
 /// </summary>
 [ScopedService]
-public class PurchasePlanFactory : IPurchasePlanFactory
+public class PurchasePlanFactory
 {
     /// <summary>
     /// 采购计划仓储

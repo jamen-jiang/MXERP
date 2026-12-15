@@ -75,7 +75,7 @@ public class AddCustomerSpuCommand : ICommand
 [TransientService]
 public sealed class AddCustomerSpuCommandHandler : ICommandHandler<AddCustomerSpuCommand>
 {
-    private readonly ICustomerSpuFactory _factory;
+    private readonly CustomerSpuFactory _factory;
     private readonly ICustomerSpuRepository _repository;
 
     /// <summary>
@@ -83,7 +83,7 @@ public sealed class AddCustomerSpuCommandHandler : ICommandHandler<AddCustomerSp
     /// </summary>
     /// <param name="factory">客人产品工厂</param>
     /// <param name="repository">客人产品仓储</param>
-    public AddCustomerSpuCommandHandler(ICustomerSpuFactory factory, ICustomerSpuRepository repository)
+    public AddCustomerSpuCommandHandler(CustomerSpuFactory factory, ICustomerSpuRepository repository)
     {
         _factory = factory;
         _repository = repository;

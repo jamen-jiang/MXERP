@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Warehouses;
 
 [ScopedService]
-public class WarehouseFactory : IWarehouseFactory
+public class WarehouseFactory
 {
     private readonly IWarehouseRepository _repository;
 

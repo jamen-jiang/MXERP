@@ -7,7 +7,7 @@ namespace MXERP.Domain.OrderEvents;
 /// 订单事件工厂
 /// </summary>
 [ScopedService]
-public class OrderEventFactory : IOrderEventFactory
+public class OrderEventFactory
 {
     private readonly IOrderEventRepository _orderEventRepository;
 

@@ -7,7 +7,7 @@ namespace MXERP.Application.Views
         public Company Company { get; set; } = default!;
         public RetailOrderItemSummary RetailOrderItemViewR { get; set; } = default!;
         public RetailOrderItemSummary RetailOrderItemViewL { get; set; } = default!;
-        public IEnumerable<RetailOrderTrackingMainSummary> RetailOrderTrackingViews { get; set; } = [];
+        public IEnumerable<RetailOrderTrackingMainSummary> RetailOrderTrackingSummarys { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
     }
 }

@@ -7,7 +7,7 @@ namespace MXERP.Domain.Brands;
 /// 品牌工厂(对应 Java 的 BrandFactory): 负责创建前的代码唯一性校验
 /// </summary>
 [ScopedService]
-public class BrandFactory : IBrandFactory
+public class BrandFactory
 {
     private readonly IBrandRepository _repository;
 

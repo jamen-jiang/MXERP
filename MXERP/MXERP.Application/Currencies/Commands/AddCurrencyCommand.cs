@@ -79,7 +79,7 @@ public class AddCurrencyCommand : ICommand<long>
 [TransientService]
 public sealed class AddCurrencyCommandHandler : ICommandHandler<AddCurrencyCommand, long>
 {
-    private readonly ICurrencyFactory _factory;
+    private readonly CurrencyFactory _factory;
     private readonly ICurrencyRepository _repository;
 
     /// <summary>
@@ -87,7 +87,7 @@ public sealed class AddCurrencyCommandHandler : ICommandHandler<AddCurrencyComma
     /// </summary>
     /// <param name="factory">币种工厂</param>
     /// <param name="repository">币种仓储</param>
-    public AddCurrencyCommandHandler(ICurrencyFactory factory, ICurrencyRepository repository)
+    public AddCurrencyCommandHandler(CurrencyFactory factory, ICurrencyRepository repository)
     {
         _factory = factory;
         _repository = repository;

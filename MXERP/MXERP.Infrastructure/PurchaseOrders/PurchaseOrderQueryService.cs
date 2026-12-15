@@ -45,7 +45,6 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
         return await _context.PurchaseOrderSummary
             .Where(x => x.PurchaseOrder.Id == id)
             .ProjectToType<PurchaseOrderDto>()
-            .AsSplitQuery()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -62,7 +61,6 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
             .Where(x => idList.Contains(x.PurchaseOrder.Id))
             .OrderByDescending(x => x.PurchaseOrder.CreationTime)
             .ProjectToType<PurchaseOrderDto>()
-            .AsSplitQuery()
             .ToListAsync(cancellationToken);
     }
 

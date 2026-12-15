@@ -40,10 +40,8 @@ public class DictionaryQueryService : IDictionaryQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<DictionaryDto>> GetPageAsync(GetPageDictionariesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<Dictionary> queryable = _context.Dictionary;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.Dictionary
             .WhereIf(!query.Category.IsNullOrWhiteSpace(), x => x.Category.Contains(query.Category!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 

@@ -120,10 +120,8 @@ public class StoreQueryService : IStoreQueryService
         CancellationToken cancellationToken = default
     )
     {
-        IQueryable<StoreSummary> queryable = _context.StoreSummary;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.StoreSummary
             .WhereIf(
                 query.CompanyId.HasValue && query.CompanyId!.Value > 0,
                 x => x.Store.CompanyId == query.CompanyId!.Value

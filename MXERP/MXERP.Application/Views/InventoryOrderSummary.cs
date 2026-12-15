@@ -3,7 +3,7 @@ namespace MXERP.Application.Views
     public class InventoryOrderSummary
     {
         public InventoryOrder InventoryOrder { get; set; } = default!;
-        public IEnumerable<InventoryOrderItemSummary> InventoryOrderItemViews { get; set; } = [];
+        public IEnumerable<InventoryOrderItemSummary> InventoryOrderItemSummarys { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>

@@ -272,10 +272,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         )
                         .Select(s => s.Id)
                         .ToList(),
-                    SalesSpuAssignItemViews = SalesSpuAssignItemSummary
+                    SalesSpuAssignItemSummarys = SalesSpuAssignItemSummary
                         .Where(x => x.SalesSpuAssignItem.SalesSpuId == a.Id)
                         .ToList(),
-                    SalesSpuWorkStepViews = SalesSpuWorkStepSummary
+                    SalesSpuWorkStepSummarys = SalesSpuWorkStepSummary
                         .Where(x => x.SalesSpuWorkStep.SalesSpuId == a.Id)
                         .ToList(),
                 };
@@ -360,7 +360,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     CompanySummary = c,
                     SpuSummary = d,
                     Warehouse = e,
-                    SalesSpuWorkStepViews = SalesSpuWorkStepSummary
+                    SalesSpuWorkStepSummarys = SalesSpuWorkStepSummary
                         .Where(x => x.SalesSpuWorkStep.SalesSpuId == a.Id)
                         .ToList(),
                 };
@@ -457,7 +457,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         orderby d.CreationTime descending
                         select d
                     ).ToList(),
-                    PostViews = (
+                    PostSummarys = (
                         from e in PostSummary
                         from f in UserPost.Where(x => x.PostId == e.Post.Id).DefaultIfEmpty()
                         where f.UserId == a.Id
@@ -702,7 +702,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 select new BulkOrderSummary
                 {
                     BulkOrder = a,
-                    BulkOrderItemViews = BulkOrderItemSummary
+                    BulkOrderItemSummarys = BulkOrderItemSummary
                         .Where(x => x.BulkOrderItem.BulkOrderId == a.Id)
                         .OrderBy(x => x.BulkOrderItem.Id)
                         .ToList(),
@@ -768,7 +768,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Spu = e,
                     Supplier = f,
                     Warehouse = g,
-                    BulkOrderItemSkuViews = BulkOrderItemSkuSummary
+                    BulkOrderItemSkuSummarys = BulkOrderItemSkuSummary
                         .Where(x => x.BulkOrderItemSku.BulkOrderItemId == a.Id)
                         .OrderBy(x => x.BulkOrderItemSku.Id)
                         .ToList(),
@@ -974,7 +974,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Department = b,
                     Store = c,
                     Company = d,
-                    LeaveStockPlanItemViews = LeaveStockPlanItemSummary
+                    LeaveStockPlanItemSummarys = LeaveStockPlanItemSummary
                         .Where(x => x.LeaveStockPlanItem.LeaveStockPlanId == a.Id)
                         .ToList(),
                     SkuItems = string.Join(
@@ -1336,7 +1336,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Department = b,
                     Store = c,
                     Company = d,
-                    PurchasePlanItemViews = PurchasePlanItemSummary
+                    PurchasePlanItemSummarys = PurchasePlanItemSummary
                         .Where(x => x.PurchasePlanItem.PurchasePlanId == a.Id)
                         .ToList(),
                     SkuItems = string.Join(
@@ -1414,7 +1414,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Department = b,
                     Store = c,
                     Company = d,
-                    PurchaseBatchItemViews = PurchaseBatchItemSummary
+                    PurchaseBatchItemSummarys = PurchaseBatchItemSummary
                         .Where(x => x.PurchaseBatchItem.PurchaseBatchId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1526,7 +1526,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Company = c,
                     RetailOrderItemViewR = r,
                     RetailOrderItemViewL = l,
-                    RetailOrderTrackingViews = RetailOrderTrackingMainSummary
+                    RetailOrderTrackingSummarys = RetailOrderTrackingMainSummary
                         .Where(x => x.RetailOrderTracking.RetailOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1659,7 +1659,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 select new LeaveStockOrderSummary
                 {
                     LeaveStockOrder = a,
-                    LeaveStockOrderItemViews = LeaveStockOrderItemSummary
+                    LeaveStockOrderItemSummarys = LeaveStockOrderItemSummary
                         .Where(x => x.LeaveStockOrderItem.LeaveStockOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1724,7 +1724,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 select new EnterStockOrderSummary
                 {
                     EnterStockOrder = a,
-                    EnterStockOrderItemViews = EnterStockOrderItemSummary
+                    EnterStockOrderItemSummarys = EnterStockOrderItemSummary
                         .Where(x => x.EnterStockOrderItem.EnterStockOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1788,7 +1788,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 select new InventoryOrderSummary
                 {
                     InventoryOrder = a,
-                    InventoryOrderItemViews = InventoryOrderItemSummary
+                    InventoryOrderItemSummarys = InventoryOrderItemSummary
                         .Where(x => x.InventoryOrderItem.InventoryOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1858,7 +1858,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Position = b,
                     Company = c,
                     Supplier = d,
-                    PurchaseOrderItemViews = PurchaseOrderItemSummary
+                    PurchaseOrderItemSummarys = PurchaseOrderItemSummary
                         .Where(x => x.PurchaseOrderItem.PurchaseOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1962,7 +1962,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Department = b,
                     Company = c,
                     Work = d,
-                    PurchaseRequisitionOrderItemViews = PurchaseRequisitionOrderItemSummary
+                    PurchaseRequisitionOrderItemSummarys = PurchaseRequisitionOrderItemSummary
                         .Where(x =>
                             x.PurchaseRequisitionOrderItem.PurchaseRequisitionOrderId == a.Id
                         )
@@ -2087,7 +2087,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     SendCompany = c,
                     DeliveryCompany = d,
                     Currency = e,
-                    LeaveWarehouseOrderItemViews = LeaveWarehouseOrderItemSummary
+                    LeaveWarehouseOrderItemSummarys = LeaveWarehouseOrderItemSummary
                         .Where(x => x.LeaveWarehouseOrderItem.LeaveWarehouseOrderId == a.Id)
                         .ToList(),
                     //CurrentSeq =
@@ -2415,7 +2415,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                                 .Contains(x.Department.Id)
                         )
                         .ToList(),
-                    OrderEventItemViews = OrderEventItemSummary
+                    OrderEventItemSummarys = OrderEventItemSummary
                         .Where(x => x.OrderEventItem.OrderEventId == a.Id)
                         .ToList(),
                 };

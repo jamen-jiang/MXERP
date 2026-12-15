@@ -122,8 +122,8 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
 [TransientService]
 public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLeaveWarehouseOrderCommand, long>
 {
-    private readonly ILeaveWarehouseOrderFactory _factory;
-    private readonly ILeaveWarehouseOrderDomainService _domainService;
+    private readonly LeaveWarehouseOrderFactory _factory;
+    private readonly LeaveWarehouseOrderDomainService _domainService;
     private readonly ILeaveWarehouseOrderRepository _repository;
 
     /// <summary>
@@ -132,7 +132,7 @@ public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLe
     /// <param name="factory">出仓单工厂</param>
     /// <param name="domainService">出仓单领域服务</param>
     /// <param name="repository">出仓单仓储</param>
-    public AddLeaveWarehouseOrderCommandHandler(ILeaveWarehouseOrderFactory factory, ILeaveWarehouseOrderDomainService domainService, ILeaveWarehouseOrderRepository repository)
+    public AddLeaveWarehouseOrderCommandHandler(LeaveWarehouseOrderFactory factory, LeaveWarehouseOrderDomainService domainService, ILeaveWarehouseOrderRepository repository)
     {
         _factory = factory;
         _domainService = domainService;

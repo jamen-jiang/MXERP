@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.CustomerInvoiceTitleNumbers;
 
 [ScopedService]
-public class CustomerInvoiceTitleNumberFactory : ICustomerInvoiceTitleNumberFactory
+public class CustomerInvoiceTitleNumberFactory
 {
     private readonly ICustomerInvoiceTitleNumberRepository _repository;
 

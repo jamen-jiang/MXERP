@@ -49,7 +49,7 @@ public sealed class GenerateRedEnterStockOrderCommand : ICommand<long>
 [TransientService]
 public sealed class GenerateRedEnterStockOrderCommandHandler : ICommandHandler<GenerateRedEnterStockOrderCommand, long>
 {
-    private readonly IEnterStockOrderDomainService _domainService;
+    private readonly EnterStockOrderDomainService _domainService;
     private readonly IEnterStockOrderRepository _repository;
     private readonly ICurrentUser _currentUser;
 
@@ -60,7 +60,7 @@ public sealed class GenerateRedEnterStockOrderCommandHandler : ICommandHandler<G
     /// <param name="repository">入库单仓储</param>
     /// <param name="currentUser">当前用户</param>
     public GenerateRedEnterStockOrderCommandHandler(
-        IEnterStockOrderDomainService domainService,
+        EnterStockOrderDomainService domainService,
         IEnterStockOrderRepository repository,
         ICurrentUser currentUser)
     {

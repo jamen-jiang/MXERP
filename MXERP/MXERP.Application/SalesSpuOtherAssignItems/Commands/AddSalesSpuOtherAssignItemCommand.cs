@@ -51,7 +51,7 @@ public class AddSalesSpuOtherAssignItemCommand : ICommand<long>
 [TransientService]
 public sealed class AddSalesSpuOtherAssignItemCommandHandler : ICommandHandler<AddSalesSpuOtherAssignItemCommand, long>
 {
-    private readonly ISalesSpuOtherAssignItemFactory _factory;
+    private readonly SalesSpuOtherAssignItemFactory _factory;
     private readonly ISalesSpuOtherAssignItemRepository _repository;
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed class AddSalesSpuOtherAssignItemCommandHandler : ICommandHandler<A
     /// </summary>
     /// <param name="factory">销售产品其他分配项工厂</param>
     /// <param name="repository">销售产品其他分配项仓储</param>
-    public AddSalesSpuOtherAssignItemCommandHandler(ISalesSpuOtherAssignItemFactory factory, ISalesSpuOtherAssignItemRepository repository)
+    public AddSalesSpuOtherAssignItemCommandHandler(SalesSpuOtherAssignItemFactory factory, ISalesSpuOtherAssignItemRepository repository)
     {
         _factory = factory;
         _repository = repository;

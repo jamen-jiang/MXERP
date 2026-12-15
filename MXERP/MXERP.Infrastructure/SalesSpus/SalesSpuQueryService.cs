@@ -90,7 +90,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<SalesSpuSummary> queryable = _context.SalesSpuSummary;
+        var queryable = _context.SalesSpuSummary;
         IQueryable<SalesSpuSummary> filtered = queryable
             .WhereIf(
                 !query.ProductType.IsNullOrWhiteSpace(),
@@ -145,7 +145,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         List<long> ids = query.ParseIds();
         List<string> codes = query.ParseCodes();
 
-        IQueryable<SalesSpuSummary> queryable = _context.SalesSpuSummary;
+        var queryable = _context.SalesSpuSummary;
         IQueryable<SalesSpuSummary> filtered = queryable
             .WhereIf(
                 !query.ProductType.IsNullOrWhiteSpace(),

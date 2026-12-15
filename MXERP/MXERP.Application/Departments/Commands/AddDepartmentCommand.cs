@@ -115,7 +115,7 @@ public class AddDepartmentCommand : ICommand<long>
 [TransientService]
 public sealed class AddDepartmentCommandHandler : ICommandHandler<AddDepartmentCommand, long>
 {
-    private readonly IDepartmentDomainService _domainService;
+    private readonly DepartmentDomainService _domainService;
     private readonly IDepartmentRepository _repository;
 
     /// <summary>
@@ -123,7 +123,7 @@ public sealed class AddDepartmentCommandHandler : ICommandHandler<AddDepartmentC
     /// </summary>
     /// <param name="domainService">部门领域服务</param>
     /// <param name="repository">部门仓储</param>
-    public AddDepartmentCommandHandler(IDepartmentDomainService domainService, IDepartmentRepository repository)
+    public AddDepartmentCommandHandler(DepartmentDomainService domainService, IDepartmentRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

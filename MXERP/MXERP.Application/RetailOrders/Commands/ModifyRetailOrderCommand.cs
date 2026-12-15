@@ -156,14 +156,14 @@ public sealed class ModifyRetailOrderCommand : AddRetailOrderCommand
 [TransientService]
 public sealed class ModifyRetailOrderCommandHandler : ICommandHandler<ModifyRetailOrderCommand, string>
 {
-    private readonly IRetailOrderDomainService _retailOrderDomainService;
+    private readonly RetailOrderDomainService _retailOrderDomainService;
     private readonly IRetailOrderRepository _retailOrderRepository;
 
     /// <summary>
     /// 构造器
     /// </summary>
     public ModifyRetailOrderCommandHandler(
-        IRetailOrderDomainService retailOrderDomainService,
+        RetailOrderDomainService retailOrderDomainService,
         IRetailOrderRepository retailOrderRepository)
     {
         _retailOrderDomainService = retailOrderDomainService;

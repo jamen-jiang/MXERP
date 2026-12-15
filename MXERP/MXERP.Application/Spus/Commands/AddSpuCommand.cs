@@ -158,7 +158,7 @@ public class AddSpuCommand : ICommand
 [TransientService]
 public sealed class AddSpuCommandHandler : ICommandHandler<AddSpuCommand>
 {
-    private readonly ISpuDomainService _domainService;
+    private readonly SpuDomainService _domainService;
     private readonly ISpuRepository _repository;
 
     /// <summary>
@@ -166,7 +166,7 @@ public sealed class AddSpuCommandHandler : ICommandHandler<AddSpuCommand>
     /// </summary>
     /// <param name="domainService">产品领域服务</param>
     /// <param name="repository">产品仓储</param>
-    public AddSpuCommandHandler(ISpuDomainService domainService, ISpuRepository repository)
+    public AddSpuCommandHandler(SpuDomainService domainService, ISpuRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

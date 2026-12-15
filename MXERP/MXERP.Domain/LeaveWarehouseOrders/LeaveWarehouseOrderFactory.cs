@@ -8,7 +8,7 @@ namespace MXERP.Domain.LeaveWarehouseOrders;
 /// 出仓单工厂
 /// </summary>
 [ScopedService]
-public class LeaveWarehouseOrderFactory : ILeaveWarehouseOrderFactory
+public class LeaveWarehouseOrderFactory
 {
     /// <summary>
     /// 流水号生成器

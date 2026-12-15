@@ -72,7 +72,7 @@ public sealed class ImportCurrencyCommand : ICommand
 [TransientService]
 public sealed class ImportCurrencyCommandHandler : ICommandHandler<ImportCurrencyCommand>
 {
-    private readonly ICurrencyDomainService _domainService;
+    private readonly CurrencyDomainService _domainService;
     private readonly ICurrencyRepository _repository;
 
     /// <summary>
@@ -80,7 +80,7 @@ public sealed class ImportCurrencyCommandHandler : ICommandHandler<ImportCurrenc
     /// </summary>
     /// <param name="domainService">币种领域服务</param>
     /// <param name="repository">币种仓储</param>
-    public ImportCurrencyCommandHandler(ICurrencyDomainService domainService, ICurrencyRepository repository)
+    public ImportCurrencyCommandHandler(CurrencyDomainService domainService, ICurrencyRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

@@ -94,17 +94,17 @@ public sealed class InventoryOrderQueryService : IInventoryOrderQueryService
                 x.InventoryOrder.Status != nameof(InventoryOrderStatusEnum.Canceled)
             )
             .WhereIf(query.SpuId is > 0, x =>
-                x.InventoryOrderItemViews.Any(item =>
+                x.InventoryOrderItemSummarys.Any(item =>
                     item.InventoryOrderItem.SpuId == query.SpuId!.Value
                 )
             )
             .WhereIf(query.WarehouseId is > 0, x =>
-                x.InventoryOrderItemViews.Any(item =>
+                x.InventoryOrderItemSummarys.Any(item =>
                     item.InventoryOrderItem.WarehouseId == query.WarehouseId!.Value
                 )
             )
             .WhereIf(query.SupplierId is > 0, x =>
-                x.InventoryOrderItemViews.Any(item =>
+                x.InventoryOrderItemSummarys.Any(item =>
                     matchedSpuIds.Contains(item.InventoryOrderItem.SpuId)
                 )
             );

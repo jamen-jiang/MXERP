@@ -36,7 +36,7 @@ public sealed class RemoveDepartmentCommand : ICommand
 [TransientService]
 public sealed class RemoveDepartmentCommandHandler : ICommandHandler<RemoveDepartmentCommand>
 {
-    private readonly IDepartmentDomainService _domainService;
+    private readonly DepartmentDomainService _domainService;
     private readonly IDepartmentRepository _repository;
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed class RemoveDepartmentCommandHandler : ICommandHandler<RemoveDepar
     /// </summary>
     /// <param name="domainService">部门领域服务</param>
     /// <param name="repository">部门仓储</param>
-    public RemoveDepartmentCommandHandler(IDepartmentDomainService domainService, IDepartmentRepository repository)
+    public RemoveDepartmentCommandHandler(DepartmentDomainService domainService, IDepartmentRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

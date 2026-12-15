@@ -15,7 +15,7 @@ namespace MXERP.Domain.LeaveStockOrders;
 /// 出库单领域服务
 /// </summary>
 [ScopedService]
-public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
+public class LeaveStockOrderDomainService
 {
     private readonly ILeaveStockOrderRepository _leaveStockOrderRepository;
     private readonly ILeaveStockBatchRepository _leaveStockBatchRepository;
@@ -23,7 +23,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
     private readonly IInventoryOrderRepository _inventoryOrderRepository;
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;
-    private readonly ILeaveStockOrderFactory _leaveStockOrderFactory;
+    private readonly LeaveStockOrderFactory _leaveStockOrderFactory;
 
     /// <summary>
     /// 构造器
@@ -35,7 +35,7 @@ public class LeaveStockOrderDomainService : ILeaveStockOrderDomainService
     /// <param name="skuRepository">产品Sku仓储</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="leaveStockOrderFactory">出库单工厂</param>
-    public LeaveStockOrderDomainService(ILeaveStockOrderRepository leaveStockOrderRepository, ILeaveStockBatchRepository leaveStockBatchRepository, IRetailOrderRepository retailOrderRepository, IInventoryOrderRepository inventoryOrderRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, ILeaveStockOrderFactory leaveStockOrderFactory)
+    public LeaveStockOrderDomainService(ILeaveStockOrderRepository leaveStockOrderRepository, ILeaveStockBatchRepository leaveStockBatchRepository, IRetailOrderRepository retailOrderRepository, IInventoryOrderRepository inventoryOrderRepository, ISkuRepository skuRepository, ISpuRepository spuRepository, LeaveStockOrderFactory leaveStockOrderFactory)
     {
         _leaveStockOrderRepository = leaveStockOrderRepository;
         _leaveStockBatchRepository = leaveStockBatchRepository;

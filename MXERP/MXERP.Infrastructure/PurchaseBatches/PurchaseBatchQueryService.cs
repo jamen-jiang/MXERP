@@ -46,7 +46,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
     )
     {
         return await _context
-            .PurchaseBatchSummary.AsSplitQuery()
+            .PurchaseBatchSummary
             .Where(x => x.PurchaseBatch.Id == id)
             .ProjectToType<PurchaseBatchDto>()
             .FirstOrDefaultAsync(cancellationToken);
@@ -89,7 +89,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         }
 
         return await _context
-            .PurchaseBatchSummary.AsSplitQuery()
+            .PurchaseBatchSummary
             .Where(x => idList.Contains(x.PurchaseBatch.Id))
             .OrderByDescending(x => x.PurchaseBatch.CreationTime)
             .ProjectToType<PurchaseBatchDto>()
@@ -117,7 +117,7 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
         CancellationToken cancellationToken = default
     )
     {
-        IQueryable<PurchaseBatchSummary> queryable = _context.PurchaseBatchSummary;
+        var queryable = _context.PurchaseBatchSummary;
 
         // 关联出库批次时，关联项以出库批次上的关联项为准。
         IQueryable<long> leaveStockBatchIdQueryable = _context

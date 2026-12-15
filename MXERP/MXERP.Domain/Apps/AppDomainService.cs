@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Apps;
 
 [ScopedService]
-public class AppDomainService : IAppDomainService
+public class AppDomainService
 {
     private readonly IAppRepository _repository;
 

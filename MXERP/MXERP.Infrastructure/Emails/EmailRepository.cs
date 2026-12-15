@@ -27,7 +27,7 @@ public class EmailRepository : EfRepository<MXERPDbContext, Email>, IEmailReposi
     /// <inheritdoc />
     public async Task<Email?> GetWithAttachmentsAsync(long id, CancellationToken cancellationToken = default)
     {
-        IQueryable<Email> queryable = await GetQueryableAsync();
+        var queryable = await GetQueryableAsync();
 
         return await queryable
             .Include(x => x.EmailAttachments)

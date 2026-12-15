@@ -4,7 +4,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Processes;
 
 [ScopedService]
-public class ProcessFactory : IProcessFactory
+public class ProcessFactory
 {
     private readonly IProcessRepository _repository;
 

@@ -89,7 +89,7 @@ public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommand : ICommand
 [TransientService]
 public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommandHandler : ICommandHandler<GeneratePurchaseOrderFromPurchaseBatchesCommand>
 {
-    private readonly IPurchaseOrderDomainService _domainService;
+    private readonly PurchaseOrderDomainService _domainService;
     private readonly IPurchaseOrderRepository _repository;
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed class GeneratePurchaseOrderFromPurchaseBatchesCommandHandler : ICo
     /// </summary>
     /// <param name="domainService">采购单领域服务</param>
     /// <param name="repository">采购单仓储</param>
-    public GeneratePurchaseOrderFromPurchaseBatchesCommandHandler(IPurchaseOrderDomainService domainService, IPurchaseOrderRepository repository)
+    public GeneratePurchaseOrderFromPurchaseBatchesCommandHandler(PurchaseOrderDomainService domainService, IPurchaseOrderRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

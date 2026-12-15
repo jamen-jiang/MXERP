@@ -4,9 +4,9 @@ using Snow.Exceptions;
 namespace MXERP.Domain.Routings;
 
 [ScopedService]
-public class RoutingDomainService : IRoutingDomainService
+public class RoutingDomainService
 {
-    private readonly IRoutingFactory _factory;
+    private readonly RoutingFactory _factory;
     private readonly IRoutingRepository _repository;
 
     /// <summary>
@@ -14,7 +14,7 @@ public class RoutingDomainService : IRoutingDomainService
     /// </summary>
     /// <param name="factory">路线工厂</param>
     /// <param name="repository">路线仓储</param>
-    public RoutingDomainService(IRoutingFactory factory, IRoutingRepository repository)
+    public RoutingDomainService(RoutingFactory factory, IRoutingRepository repository)
     {
         _factory = factory ?? throw new ArgumentNullException(nameof(factory));
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));

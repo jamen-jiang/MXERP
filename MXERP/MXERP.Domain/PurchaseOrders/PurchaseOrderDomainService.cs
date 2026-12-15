@@ -17,13 +17,13 @@ namespace MXERP.Domain.PurchaseOrders;
 /// 采购订单领域服务
 /// </summary>
 [ScopedService]
-public class PurchaseOrderDomainService : IPurchaseOrderDomainService
+public class PurchaseOrderDomainService
 {
     private readonly IPurchaseBatchRepository _purchaseBatchRepository;
     private readonly ISkuRepository _skuRepository;
     private readonly ISpuRepository _spuRepository;
     private readonly ISupplierRepository _supplierRepository;
-    private readonly IPurchaseOrderFactory _purchaseOrderFactory;
+    private readonly PurchaseOrderFactory _purchaseOrderFactory;
 
     /// <summary>
     /// 构造器
@@ -38,7 +38,7 @@ public class PurchaseOrderDomainService : IPurchaseOrderDomainService
         ISkuRepository skuRepository,
         ISpuRepository spuRepository,
         ISupplierRepository supplierRepository,
-        IPurchaseOrderFactory purchaseOrderFactory)
+        PurchaseOrderFactory purchaseOrderFactory)
     {
         _purchaseBatchRepository = purchaseBatchRepository;
         _skuRepository = skuRepository;

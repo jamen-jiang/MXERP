@@ -40,7 +40,7 @@ public sealed class ModifyPostCommand : AddPostCommand
 [TransientService]
 public sealed class ModifyPostCommandHandler : ICommandHandler<ModifyPostCommand, long>
 {
-    private readonly IPostDomainService _domainService;
+    private readonly PostDomainService _domainService;
     private readonly IPostRepository _repository;
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class ModifyPostCommandHandler : ICommandHandler<ModifyPostCommand
     /// </summary>
     /// <param name="domainService">岗位领域服务</param>
     /// <param name="repository">岗位仓储</param>
-    public ModifyPostCommandHandler(IPostDomainService domainService, IPostRepository repository)
+    public ModifyPostCommandHandler(PostDomainService domainService, IPostRepository repository)
     {
         _domainService = domainService;
         _repository = repository;

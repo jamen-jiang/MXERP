@@ -6,7 +6,7 @@ namespace MXERP.Domain.Attributes;
 /// 属性领域服务, 负责属性子实体同步
 /// </summary>
 [ScopedService]
-public class AttributeDomainService : IAttributeDomainService
+public class AttributeDomainService
 {
     /// <inheritdoc />
     public Task SyncAttributeItemsAsync(Attribute attribute, IReadOnlyCollection<AttributeItemData>? attributeItems, CancellationToken cancellationToken = default)

@@ -54,10 +54,8 @@ public class TaxRateQueryService : ITaxRateQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<TaxRateDto>> GetPageAsync(GetPageTaxRatesQuery query, CancellationToken cancellationToken = default)
     {
-        IQueryable<TaxRate> queryable = _context.TaxRate;
-
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
-        queryable = queryable
+        var queryable = _context.TaxRate
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 

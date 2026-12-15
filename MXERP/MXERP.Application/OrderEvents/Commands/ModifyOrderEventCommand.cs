@@ -66,7 +66,7 @@ public sealed class ModifyOrderEventCommand : ICommand
 [TransientService]
 public sealed class ModifyOrderEventCommandHandler : ICommandHandler<ModifyOrderEventCommand>
 {
-    private readonly IOrderEventDomainService _orderEventDomainService;
+    private readonly OrderEventDomainService _orderEventDomainService;
     private readonly IOrderEventRepository _orderEventRepository;
 
     /// <summary>
@@ -75,7 +75,7 @@ public sealed class ModifyOrderEventCommandHandler : ICommandHandler<ModifyOrder
     /// <param name="orderEventDomainService">订单事件领域服务</param>
     /// <param name="orderEventRepository">订单事件仓储</param>
     public ModifyOrderEventCommandHandler(
-        IOrderEventDomainService orderEventDomainService,
+        OrderEventDomainService orderEventDomainService,
         IOrderEventRepository orderEventRepository)
     {
         _orderEventDomainService = orderEventDomainService;
