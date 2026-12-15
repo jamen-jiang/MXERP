@@ -49,7 +49,6 @@
     <PackageReference Include="Snow.Http.Client" />
     <PackageReference Include="Snow.Json" />
     <PackageReference Include="Snow.Messaging" />
-    <PackageReference Include="Snow.ObjectMapping" />
     <PackageReference Include="Snow.OpenApi" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Timing" />

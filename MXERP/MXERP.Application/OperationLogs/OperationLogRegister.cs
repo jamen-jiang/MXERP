@@ -1,7 +1,6 @@
 using Mapster;
 using MXERP.Application.OperationLogs.Queries;
 using MXERP.Domain.OperationLogs;
-using Snow.ObjectMapping;
 
 namespace MXERP.Application.OperationLogs;
 
@@ -70,4 +69,3 @@ public sealed class OperationLogRegister : IRegister
             .Map(dest => dest.HasException, src => src.Exception != null && src.Exception.Length > 0);
     }
 }
-

@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Configuration;
+using MXERP.Application;
 using MXERP.Domain;
 using MXERP.Infrastructure.Config;
 using MXERP.Infrastructure.EFCore;
 using Snow.Excel;
 using Snow.Modules;
-using Snow.ObjectMapping;
 
 namespace MXERP.Infrastructure;
 
@@ -15,8 +15,8 @@ namespace MXERP.Infrastructure;
 /// </summary>
 [DependsOn(typeof(DomainModule))]
 [DependsOn(typeof(EFCoreModule))]
-[DependsOn(typeof(SnowObjectMappingModule))]
 [DependsOn(typeof(SnowExcelModule))]
+[DependsOn(typeof(ApplicationModule))]
 public sealed class InfrastructureModule : SnowModule
 {
     /// <inheritdoc />

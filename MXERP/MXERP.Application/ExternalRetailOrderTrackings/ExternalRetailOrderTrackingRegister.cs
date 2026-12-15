@@ -1,7 +1,6 @@
 using Mapster;
 using MXERP.Application.ExternalRetailOrderTrackings.Queries;
 using MXERP.Application.Views;
-using Snow.ObjectMapping;
 
 namespace MXERP.Application.ExternalRetailOrderTrackings;
 

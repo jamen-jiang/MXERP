@@ -1055,9 +1055,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     AuditLogs = AuditLog
                         .Where(x => x.EntityType == nameof(LeaveStockBatch) && x.EntityId == a.Id)
                         .ToList(),
-                    LeaveStockBatchItemSummary = LeaveStockBatchItemSummary
-                        .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
-                        .First(),
                 };
             return query;
         }

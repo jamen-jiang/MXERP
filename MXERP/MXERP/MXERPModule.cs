@@ -40,7 +40,6 @@ using Snow.Hangfire;
 using Snow.Json;
 using Snow.Messaging;
 using Snow.Modules;
-using Snow.ObjectMapping;
 using Snow.OpenApi;
 using Snow.Security;
 using Snow.Security.Claims;
@@ -74,7 +73,6 @@ namespace MXERP;
     typeof(SnowHttpClientModule),
     typeof(SnowJsonModule),
     typeof(SnowMessagingModule),
-    typeof(SnowObjectMappingModule),
     typeof(SnowOpenApiModule),
     typeof(SnowSecurityModule),
     typeof(SnowTimingModule),

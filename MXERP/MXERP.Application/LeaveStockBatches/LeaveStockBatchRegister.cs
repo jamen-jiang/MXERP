@@ -22,33 +22,6 @@ public sealed class LeaveStockBatchRegister : IRegister
             .Map(dto => dto.StoreName, domain => domain.Store.Name)
             .Map(dto => dto.CompanyCode, domain => domain.Company.Code)
             .Map(dto => dto.CompanyName, domain => domain.Company.Name)
-            .Map(dto => dto.SalesSpuId, domain => domain.LeaveStockBatchItemSummary.SalesSpu.Id)
-            .Map(dto => dto.SalesSpuCode, domain => domain.LeaveStockBatchItemSummary.SalesSpu.Code)
-            .Map(dto => dto.SalesSpuName, domain => domain.LeaveStockBatchItemSummary.SalesSpu.Name)
-            .Map(
-                dto => dto.CustomerSpuId,
-                domain => domain.LeaveStockBatchItemSummary.CustomerSpu.Id
-            )
-            .Map(
-                dto => dto.CustomerSpuCode,
-                domain => domain.LeaveStockBatchItemSummary.CustomerSpu.Code
-            )
-            .Map(
-                dto => dto.CustomerSpuBagNumber,
-                domain => domain.LeaveStockBatchItemSummary.CustomerSpu.BagNumber
-            )
-            .Map(
-                dto => dto.SalesSpuDescription,
-                domain => domain.LeaveStockBatchItemSummary.SalesSpu.Description
-            )
-            .Map(
-                dto => dto.SpuCode,
-                domain => domain.LeaveStockBatchItemSummary.SkuSummary.Spu.Code
-            )
-            .Map(
-                dto => dto.WarehouseCode,
-                domain => domain.LeaveStockBatchItemSummary.Warehouse.Code
-            )
             .Map(dto => dto.SkuInfos, domain => domain.LeaveStockBatchItemSummarys)
             .Map(
                 dto => dto.LeaveStockBatchWorkSteps,

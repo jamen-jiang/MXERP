@@ -2,13 +2,12 @@ using Mapster;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Dictionaries.Queries;
 using MXERP.Domain.Dictionaries;
-using Snow.ObjectMapping;
 
 namespace MXERP.Application.Dictionaries;
 
 /// <summary>
 /// 字典聚合的映射配置: 对应 Java 侧 DictionaryQueryMapper.xml 里 resultMap 的 &lt;collection&gt;
-/// <para>放在本程序集是为了被 <c>SnowObjectMappingModule</c> 扫到(它扫描的是模块的 AllAssemblies),
+/// <para>放在本程序集是为了被 <c>ApplicationModule</c> 的 Mapster 扫描收集,
 /// 不需要打生命周期注解。</para>
 /// <para>字典项排序规则必须写在这里: <c>ProjectToType</c> 只按成员名对齐, 不会替你补 ORDER BY,
 /// 而 Java 的子 mapper 明确是 <c>ORDER BY Sort</c>, 且 Sort 为空时排最后(nullsLast)。</para>

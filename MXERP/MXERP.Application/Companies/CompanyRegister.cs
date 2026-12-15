@@ -2,7 +2,6 @@ using Mapster;
 using MXERP.Application.Companies.Queries;
 using MXERP.Application.Views;
 using MXERP.Domain.Companies;
-using Snow.ObjectMapping;
 
 namespace MXERP.Application.Companies;
 

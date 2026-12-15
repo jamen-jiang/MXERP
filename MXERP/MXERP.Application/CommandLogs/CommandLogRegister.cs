@@ -1,7 +1,6 @@
 using Mapster;
 using MXERP.Application.CommandLogs.Queries;
 using MXERP.Application.Views;
-using Snow.ObjectMapping;
 
 namespace MXERP.Application.CommandLogs;
 

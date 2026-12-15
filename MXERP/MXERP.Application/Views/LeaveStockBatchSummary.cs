@@ -12,6 +12,5 @@ namespace MXERP.Application.Views
         public IEnumerable<LeaveStockBatchTrackingSummary> LeaveStockBatchTrackingSummarys { get; set; } =
         [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
-        public LeaveStockBatchItemSummary LeaveStockBatchItemSummary { get; set; } = default!;
     }
 }

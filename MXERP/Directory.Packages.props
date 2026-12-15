@@ -27,8 +27,7 @@
     <PackageVersion Include="Snow.Http.Client" Version="0.1.0" />
     <PackageVersion Include="Snow.Json" Version="0.1.0" />
     <PackageVersion Include="Snow.Messaging" Version="0.1.0" />
-    <PackageVersion Include="Snow.ObjectMapping" Version="0.1.0" />
-    <!-- 对象映射: Mapster 编译期映射, Snow.ObjectMapping 的实现引擎 -->
+    <!-- 对象映射: MXERP.Application 直接扫描并注册 Mapster 配置 -->
     <PackageVersion Include="Mapster" Version="10.0.14" />
     <PackageVersion Include="Snow.OpenApi" Version="0.1.0" />
     <PackageVersion Include="Snow.Security" Version="0.1.0" />

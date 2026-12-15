@@ -8,7 +8,6 @@
     <PackageReference Include="Snow.EntityFrameworkCore" />
     <PackageReference Include="Snow.Excel" />
     <PackageReference Include="Snow.Hangfire" />
-    <PackageReference Include="Snow.ObjectMapping" />
   </ItemGroup>
 
   <ItemGroup>
