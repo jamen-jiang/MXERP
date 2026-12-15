@@ -3,6 +3,7 @@ using Elsa.Features.Services;
 using Elsa.Persistence.Dapper.Extensions;
 using Elsa.Persistence.Dapper.Services;
 using Elsa.Workflows.Runtime;
+using FluentMigrator.Runner;
 using Hangfire;
 using Hangfire.Storage.SQLite;
 using Medallion.Threading;
@@ -12,6 +13,8 @@ using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
 using MXERP.Application;
 using MXERP.Application.Workflows;
 using MXERP.Infrastructure;
@@ -173,6 +176,15 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        string[] corsOrigins = context.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        context.Services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(policy =>
+            {
+                policy.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod();
+            });
+        });
+
         // Elsa 引擎: 由宿主直接注册(Snow.Workflows 已不再引用), 先挂最小内置特性, 再按需替换存储。
         // 持久化走 Dapper 而不是 EF Core: Elsa 的 EF 存储与基座 EF Core 11 不兼容。
         string elsaConnectionString = context.Configuration.GetConnectionString("Elsa")
@@ -212,17 +224,31 @@ public sealed class MXERPModule : SnowModule
                 runtime.AddWorkflow<PurchaseRequisitionApproval>();
             });
 
-            // ② Dapper 存储: 只配置 SQLite 连接；表结构由部署流程预先准备，不在应用启动时迁移。
+            // ② Dapper 存储: 配置 SQLite 连接；表结构由上面的 Elsa 自带迁移维护。
             elsa.UseDapper(dapper =>
             {
                 dapper.DbConnectionProvider = _ => new SqliteDbConnectionProvider(
                     elsaDatabase.ToString()
                 );
+
+                // 使用 Elsa 自带的迁移配置；只迁移 Elsa SQLite 库，不涉及业务 SQL Server。
+                dapper.UseMigrations(migrations =>
+                    migrations.ConfigureRunner = runner => runner
+                        .AddSQLite()
+                        .WithGlobalConnectionString(elsaDatabase.ToString())
+                        .WithMigrationsIn(
+                            typeof(Elsa.Persistence.Dapper.Migrations.Management.Initial).Assembly
+                        ));
             });
 
             // ③ 只留引擎本体: Elsa 自带的 HTTP 端点(/workflows)、管理 API(/elsa/api) 与身份体系都不接。
             //    审批由业务侧 ApprovalWorkflowService 驱动, 不需要外部触发流程, 也不需要第二套登录入口。
         });
+
+        // Elsa 3.11.1 把 JsonPayloadSerializer 需要的非泛型 ILogger 注册为 Scoped，却又从根容器解析。
+        // 只替换这一条注册的生命周期，继续使用现有日志工厂，不影响 ILogger<T>。
+        context.Services.Replace(ServiceDescriptor.Singleton<ILogger>(provider =>
+            provider.GetRequiredService<ILoggerFactory>().CreateLogger("Elsa")));
 
         // 业务库结构变更见 Migrations/Sql(01..09), 由人工按编号执行, 应用启动不再自动迁移。
 
@@ -246,16 +272,8 @@ public sealed class MXERPModule : SnowModule
         // 下面把框架各能力包提供的 UseSnowXxx 逐一接上, 书写顺序即中间件的嵌套顺序(先挂的在最外层)。
         // 业务库表结构不再由应用自动迁移: 按 Migrations/Sql/01..09 的顺序人工执行。
 
-        // 流程定义导入: 代码方式定义的流程要先写进 Elsa 的存储才能按标识启动(已导入的版本会跳过)。
-        // 表结构由部署流程预先准备；这里只创建流程导入所需的作用域，不运行数据库迁移。
-        using (IServiceScope workflowScope = context.ServiceProvider.CreateScope())
-        {
-            workflowScope.ServiceProvider
-                .GetRequiredService<IWorkflowDefinitionStorePopulator>()
-                .PopulateStoreAsync(true)
-                .GetAwaiter()
-                .GetResult();
-        }
+        // Elsa 的 RunMigrationsStartupTask 先迁移 SQLite 表结构，
+        // 随后 PopulateRegistriesStartupTask 自动导入代码方式定义的流程，无需在管道装配前手动重复执行。
 
         // 任务上下文过滤器: 入队时记下登录用户, 执行时恢复身份(对应 Java 侧 JobContextFilter)。
         // Hangfire 的全局过滤器是静态集合, 而过滤器要拿 DI 里的作用域工厂, 只能在 DI 就绪后挂。
@@ -272,16 +290,19 @@ public sealed class MXERPModule : SnowModule
         // 2) 路由
         app.UseRouting();
 
-        // 3) 后台作业仪表盘(/hangfire): 必须在认证/授权之前, 否则全局 FallbackPolicy 会先拦截匿名请求。
+        // 3) CORS: 必须紧跟路由并位于认证之前，让跨域 OPTIONS 预检直接响应，不能进入 JWT 鉴权。
+        app.UseCors();
+
+        // 4) 后台作业仪表盘(/hangfire): 必须在认证/授权之前, 否则全局 FallbackPolicy 会先拦截匿名请求。
         app.UseSnowHangfireDashboard();
 
-        // 4) 认证
+        // 5) 认证
         app.UseAuthentication();
 
-        // 5) 授权
+        // 6) 授权
         app.UseAuthorization();
 
-        // 6) 端点映射: 控制器 + OpenAPI / Scalar 文档
+        // 7) 端点映射: 控制器 + OpenAPI / Scalar 文档
         app.MapControllers();
         app.UseSnowOpenApi(
             context.ServiceProvider.GetRequiredService<IConfiguration>()["OpenApi:Title"]

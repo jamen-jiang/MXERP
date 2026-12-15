@@ -65,10 +65,13 @@
          Redis 实现由宿主注册（与 ABP 的做法一致）。版本与 Snow 声明的一致。 -->
     <PackageVersion Include="DistributedLock.Redis" Version="1.1.1" />
     <!-- Elsa 的 Dapper 持久化: 绕开 EF Core(Snow 基座是 EF11, Elsa 的 EF 存储不兼容)。
-         Dapper 版使用 SQLite；Elsa 表结构由部署流程预先准备，不启用 FluentMigrator 自动迁移。 -->
+         Dapper 版使用 SQLite；只执行 Elsa 自带迁移，业务库仍按 Migrations/Sql 人工执行。 -->
     <PackageVersion Include="Elsa" Version="3.11.1" />
     <PackageVersion Include="Elsa.Expressions.JavaScript" Version="3.11.1" />
     <PackageVersion Include="Elsa.Persistence.Dapper" Version="3.11.1" />
+    <PackageVersion Include="FluentMigrator.Runner.SQLite" Version="7.2.0" />
+    <!-- Elsa 在 Hangfire 之前访问 SQLite，显式引用并提供原生 e_sqlite3 初始化。 -->
+    <PackageVersion Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
     <!-- 引擎本体: 宿主配 UseWorkflowManagement/UseWorkflowRuntime, 业务层定义代码工作流并恢复书签 -->
     <PackageVersion Include="Elsa.Workflows.Core" Version="3.11.1" />
     <PackageVersion Include="Elsa.Workflows.Runtime" Version="3.11.1" />

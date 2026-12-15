@@ -7,6 +7,30 @@
     <RootNamespace>MXERP</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.Bcl.AsyncInterfaces.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.Build.Locator.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.exe" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.exe.config" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.pdb" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\Microsoft.IO.Redist.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Buffers.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.IO.Pipelines.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Memory.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Numerics.Vectors.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Runtime.CompilerServices.Unsafe.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Text.Encodings.Web.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Text.Json.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-net472\System.Threading.Tasks.Extensions.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-netcore\Microsoft.Build.Locator.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-netcore\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.deps.json" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-netcore\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-netcore\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.runtimeconfig.json" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-netcore\Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.dll" />
+    <Content Remove="C:\Users\Jamen\.nuget\packages\microsoft.codeanalysis.workspaces.msbuild\5.12.0\contentFiles\any\any\BuildHost-netcore\Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.pdb" />
+  </ItemGroup>
+
   <!-- Snow 框架全能力模块(版本由 Directory.Packages.props 集中管理, 这里一律不写 Version) -->
   <ItemGroup>
     <PackageReference Include="Serilog.Sinks.MSSqlServer" />
@@ -38,11 +62,6 @@
 
   <!-- EF Core 设计时与 PMC 工具: Design 私有引用; Tools 提供 Add-Migration 等 PowerShell 命令 -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" PrivateAssets="all" />
   </ItemGroup>
@@ -57,9 +76,11 @@
     <PackageReference Include="DistributedLock.Redis" />
   </ItemGroup>
 
-  <!-- Elsa 持久化: 使用 Dapper + SQLite；表结构由部署流程预先准备，不启用自动迁移 -->
+  <!-- Elsa 持久化: Dapper + SQLite；使用 Elsa 自带迁移初始化并升级 SQLite 表结构 -->
   <ItemGroup>
     <PackageReference Include="Elsa.Persistence.Dapper" />
+    <PackageReference Include="FluentMigrator.Runner.SQLite" />
+    <PackageReference Include="SQLitePCLRaw.bundle_green" />
   </ItemGroup>
 
 
