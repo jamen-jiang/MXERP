@@ -14,7 +14,7 @@ public sealed class SalesSpuWorkStepConfiguration : IEntityTypeConfiguration<Sal
     {
         builder.ToTable("SalesSpuWorkStep");
 
-        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SalesSpuId);
         builder.Property(x => x.WorkStepId);
 
         builder.HasIndex(x => x.SalesSpuId).HasDatabaseName("IX_SalesSpuWorkStep_SalesSpuId");

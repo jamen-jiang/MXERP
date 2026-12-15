@@ -7,7 +7,8 @@ namespace MXERP.Infrastructure.PurchaseRequisitionOrders;
 /// <summary>
 /// 申购单项实体配置
 /// </summary>
-public sealed class PurchaseRequisitionOrderItemConfiguration : IEntityTypeConfiguration<PurchaseRequisitionOrderItem>
+public sealed class PurchaseRequisitionOrderItemConfiguration
+    : IEntityTypeConfiguration<PurchaseRequisitionOrderItem>
 {
     /// <summary>
     /// 配置实体
@@ -16,7 +17,7 @@ public sealed class PurchaseRequisitionOrderItemConfiguration : IEntityTypeConfi
     public void Configure(EntityTypeBuilder<PurchaseRequisitionOrderItem> builder)
     {
         builder.ToTable("PurchaseRequisitionOrderItem");
-        builder.Property(x => x.PurchaseRequisitionOrderId).IsRequired(false);
+        builder.Property(x => x.PurchaseRequisitionOrderId);
         builder.Property(x => x.SpuId);
         builder.Property(x => x.SkuId);
         builder.Property(x => x.IsFirst);
@@ -32,7 +33,9 @@ public sealed class PurchaseRequisitionOrderItemConfiguration : IEntityTypeConfi
         builder.Property(x => x.DeliveryOn).IsRequired(false);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
-        builder.HasIndex(x => x.PurchaseRequisitionOrderId).HasDatabaseName("IX_PurchaseRequisitionOrderItem_PurchaseRequisitionOrderId");
+        builder
+            .HasIndex(x => x.PurchaseRequisitionOrderId)
+            .HasDatabaseName("IX_PurchaseRequisitionOrderItem_PurchaseRequisitionOrderId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_PurchaseRequisitionOrderItem_SpuId");
         builder.HasIndex(x => x.SkuId).HasDatabaseName("IX_PurchaseRequisitionOrderItem_SkuId");
     }

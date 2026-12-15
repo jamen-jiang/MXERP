@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.PurchaseOrders;
-
 using MXERP.Infrastructure.EFCore.Configurations;
 
 namespace MXERP.Infrastructure.PurchaseOrders;
@@ -18,7 +17,7 @@ public sealed class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<Pu
     public void Configure(EntityTypeBuilder<PurchaseOrderItem> builder)
     {
         builder.ToTable("PurchaseOrderItem");
-        builder.Property(x => x.PurchaseOrderId).IsRequired(false);
+        builder.Property(x => x.PurchaseOrderId);
         builder.Property(x => x.SpuId);
         builder.Property(x => x.SkuId);
         builder.Property(x => x.WarehouseId);
@@ -28,15 +27,26 @@ public sealed class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<Pu
         builder.Property(x => x.TaxRate).HasPrecision(18, 2).IsRequired(false);
         builder.Property(x => x.Discount).IsRequired(false);
         builder.Property(x => x.Money).HasPrecision(18, 2);
-        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").IsRequired(false);
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
+        builder
+            .Property(x => x.SpecAttributes)
+            .HasSpecAttributeVOJsonConversion()
+            .HasColumnName("SpecAttributes")
+            .IsRequired(false);
+        builder
+            .Property(x => x.OtherAttributes)
+            .HasSortedDictionaryJsonConversion()
+            .HasColumnName("OtherAttributes")
+            .IsRequired(false);
 
-        builder.HasMany(x => x.PurchaseOrderRelations)
+        builder
+            .HasMany(x => x.PurchaseOrderRelations)
             .WithOne()
             .HasForeignKey(x => x.PurchaseOrderItemId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.PurchaseOrderId).HasDatabaseName("IX_PurchaseOrderItem_PurchaseOrderId");
+        builder
+            .HasIndex(x => x.PurchaseOrderId)
+            .HasDatabaseName("IX_PurchaseOrderItem_PurchaseOrderId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_PurchaseOrderItem_SpuId");
         builder.HasIndex(x => x.SkuId).HasDatabaseName("IX_PurchaseOrderItem_SkuId");
         builder.HasIndex(x => x.WarehouseId).HasDatabaseName("IX_PurchaseOrderItem_WarehouseId");

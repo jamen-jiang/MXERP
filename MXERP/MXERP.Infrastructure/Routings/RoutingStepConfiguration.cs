@@ -14,7 +14,7 @@ public sealed class RoutingStepConfiguration : IEntityTypeConfiguration<RoutingS
     {
         builder.ToTable("RoutingStep");
 
-        builder.Property(x => x.RoutingId).IsRequired(false);
+        builder.Property(x => x.RoutingId);
         builder.Property(x => x.Sequence);
         builder.Property(x => x.WorkStepId);
         builder.Property(x => x.IsMust);

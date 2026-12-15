@@ -14,7 +14,7 @@ public sealed class SalesSpuAssignItemConfiguration : IEntityTypeConfiguration<S
     {
         builder.ToTable("SalesSpuAssignItem");
 
-        builder.Property(x => x.SalesSpuId).IsRequired(false);
+        builder.Property(x => x.SalesSpuId);
         builder.Property(x => x.Sequence);
         builder.Property(x => x.SpuId);
         builder.Property(x => x.WarehouseId);

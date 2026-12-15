@@ -14,7 +14,7 @@ public sealed class StoreContactConfiguration : IEntityTypeConfiguration<StoreCo
     {
         builder.ToTable("StoreContact");
 
-        builder.Property(x => x.StoreId).IsRequired(false);
+        builder.Property(x => x.StoreId);
         builder.Property(x => x.Name).HasMaxLength(50);
         builder.Property(x => x.CompanyId);
         builder.Property(x => x.Telephone).HasMaxLength(50).IsRequired(false);

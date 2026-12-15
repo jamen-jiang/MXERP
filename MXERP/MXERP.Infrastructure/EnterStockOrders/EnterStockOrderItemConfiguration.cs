@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.EnterStockOrders;
-
 using MXERP.Infrastructure.EFCore.Configurations;
 
 namespace MXERP.Infrastructure.EnterStockOrders;
@@ -16,7 +15,7 @@ public class EnterStockOrderItemConfiguration : IEntityTypeConfiguration<EnterSt
     {
         builder.ToTable("EnterStockOrderItem");
 
-        builder.Property(x => x.EnterStockOrderId).IsRequired(false);
+        builder.Property(x => x.EnterStockOrderId);
         builder.Property(x => x.OriginalId).IsRequired(false);
         builder.Property(x => x.SpuId);
         builder.Property(x => x.SkuId);
@@ -24,15 +23,26 @@ public class EnterStockOrderItemConfiguration : IEntityTypeConfiguration<EnterSt
         builder.Property(x => x.Qty);
         builder.Property(x => x.ReversalQty);
         builder.Property(x => x.Price).HasPrecision(18, 2);
-        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").IsRequired(false);
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
+        builder
+            .Property(x => x.SpecAttributes)
+            .HasSpecAttributeVOJsonConversion()
+            .HasColumnName("SpecAttributes")
+            .IsRequired(false);
+        builder
+            .Property(x => x.OtherAttributes)
+            .HasSortedDictionaryJsonConversion()
+            .HasColumnName("OtherAttributes")
+            .IsRequired(false);
 
-        builder.HasMany(x => x.EnterStockOrderRelations)
+        builder
+            .HasMany(x => x.EnterStockOrderRelations)
             .WithOne()
             .HasForeignKey(x => x.EnterStockOrderItemId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.EnterStockOrderId).HasDatabaseName("IX_EnterStockOrderItem_EnterStockOrderId");
+        builder
+            .HasIndex(x => x.EnterStockOrderId)
+            .HasDatabaseName("IX_EnterStockOrderItem_EnterStockOrderId");
         builder.HasIndex(x => x.OriginalId).HasDatabaseName("IX_EnterStockOrderItem_OriginalId");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_EnterStockOrderItem_SpuId");
         builder.HasIndex(x => x.SkuId).HasDatabaseName("IX_EnterStockOrderItem_SkuId");

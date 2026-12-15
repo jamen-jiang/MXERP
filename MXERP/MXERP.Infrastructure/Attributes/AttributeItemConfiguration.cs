@@ -14,7 +14,7 @@ public sealed class AttributeItemConfiguration : IEntityTypeConfiguration<Attrib
     {
         builder.ToTable("AttributeItem");
 
-        builder.Property(x => x.AttributeId).IsRequired(false);
+        builder.Property(x => x.AttributeId);
         builder.Property(x => x.Value).HasMaxLength(50);
         builder.Property(x => x.Name).HasMaxLength(100);
         builder.Property(x => x.IsDefault);
@@ -23,6 +23,10 @@ public sealed class AttributeItemConfiguration : IEntityTypeConfiguration<Attrib
         builder.HasIndex(x => x.AttributeId).HasDatabaseName("IX_AttributeItem_AttributeId");
         builder.HasIndex(x => x.Value).HasDatabaseName("IX_AttributeItem_Value");
         builder.HasIndex(x => x.Sort).HasDatabaseName("IX_AttributeItem_Sort");
-        builder.HasIndex(x => new { x.AttributeId, x.Value }).IsUnique().HasDatabaseName("UX_AttributeItem_AttributeId_Value").HasFilter("[IsDeleted] = 0");
+        builder
+            .HasIndex(x => new { x.AttributeId, x.Value })
+            .IsUnique()
+            .HasDatabaseName("UX_AttributeItem_AttributeId_Value")
+            .HasFilter("[IsDeleted] = 0");
     }
 }

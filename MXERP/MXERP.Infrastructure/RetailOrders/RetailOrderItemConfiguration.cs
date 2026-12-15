@@ -14,7 +14,7 @@ public sealed class RetailOrderItemConfiguration : IEntityTypeConfiguration<Reta
     {
         builder.ToTable("RetailOrderItem");
 
-        builder.Property(x => x.RetailOrderId).IsRequired(false);
+        builder.Property(x => x.RetailOrderId);
         builder.Property(x => x.EyeType).HasMaxLength(50);
         builder.Property(x => x.SalesSpuId);
         builder.Property(x => x.SalesSpuCode).HasMaxLength(100);
@@ -43,7 +43,9 @@ public sealed class RetailOrderItemConfiguration : IEntityTypeConfiguration<Reta
         builder.HasIndex(x => x.SalesSpuId).HasDatabaseName("IX_RetailOrderItem_SalesSpuId");
         builder.HasIndex(x => x.SalesSpuCode).HasDatabaseName("IX_RetailOrderItem_SalesSpuCode");
         builder.HasIndex(x => x.CustomerSpuId).HasDatabaseName("IX_RetailOrderItem_CustomerSpuId");
-        builder.HasIndex(x => x.CustomerSpuCode).HasDatabaseName("IX_RetailOrderItem_CustomerSpuCode");
+        builder
+            .HasIndex(x => x.CustomerSpuCode)
+            .HasDatabaseName("IX_RetailOrderItem_CustomerSpuCode");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_RetailOrderItem_SpuId");
         builder.HasIndex(x => x.WarehouseId).HasDatabaseName("IX_RetailOrderItem_WarehouseId");
     }

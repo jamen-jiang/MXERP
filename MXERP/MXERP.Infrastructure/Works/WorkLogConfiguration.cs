@@ -14,7 +14,7 @@ public class WorkLogConfiguration : IEntityTypeConfiguration<WorkLog>
     {
         builder.ToTable("WorkLog");
 
-        builder.Property(x => x.WorkId).IsRequired(false);
+        builder.Property(x => x.WorkId);
         builder.Property(x => x.TaskName).HasMaxLength(200);
         builder.Property(x => x.HandlerId);
         builder.Property(x => x.Handler).HasMaxLength(50);

@@ -11,7 +11,7 @@ public class RoutingStep : DeletionAuditedEntity
     /// <summary>
     /// 路线Id
     /// </summary>
-    public long? RoutingId { get; private set; }
+    public long RoutingId { get; private set; }
 
     /// <summary>
     /// 路线内顺序(相同值 = 并行工序)
@@ -41,9 +41,7 @@ public class RoutingStep : DeletionAuditedEntity
     /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected RoutingStep()
-    {
-    }
+    protected RoutingStep() { }
 
     /// <summary>
     /// 构造器
@@ -53,7 +51,13 @@ public class RoutingStep : DeletionAuditedEntity
     /// <param name="isMust">是否必须</param>
     /// <param name="timeInMins">工时定额(可空)</param>
     /// <param name="remark">备注(可空)</param>
-    internal RoutingStep(long workStepId, int sequence, bool isMust, int? timeInMins, string? remark)
+    internal RoutingStep(
+        long workStepId,
+        int sequence,
+        bool isMust,
+        int? timeInMins,
+        string? remark
+    )
     {
         if (workStepId <= 0)
         {
@@ -75,7 +79,13 @@ public class RoutingStep : DeletionAuditedEntity
     /// <param name="isMust">是否必须</param>
     /// <param name="timeInMins">工时定额(可空)</param>
     /// <param name="remark">备注(可空)</param>
-    internal void Modify(long workStepId, int sequence, bool isMust, int? timeInMins, string? remark)
+    internal void Modify(
+        long workStepId,
+        int sequence,
+        bool isMust,
+        int? timeInMins,
+        string? remark
+    )
     {
         if (workStepId <= 0)
         {

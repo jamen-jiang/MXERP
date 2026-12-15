@@ -14,7 +14,7 @@ public sealed class CompanyContactConfiguration : IEntityTypeConfiguration<Compa
     {
         builder.ToTable("CompanyContact");
 
-        builder.Property(x => x.CompanyId).IsRequired(false);
+        builder.Property(x => x.CompanyId);
         builder.Property(x => x.Name).HasMaxLength(50);
         builder.Property(x => x.Telephone).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.Area).HasMaxLength(50).IsRequired(false);

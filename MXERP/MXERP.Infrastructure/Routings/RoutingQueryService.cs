@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Routings.Queries;
 using MXERP.Domain.Departments;
 using MXERP.Domain.Routings;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using RoutingStepEntity = MXERP.Domain.Routings.RoutingStep;
 using WorkStepEntity = MXERP.Domain.WorkSteps.WorkStep;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.Routings;
 
@@ -34,11 +34,15 @@ public sealed class RoutingQueryService : IRoutingQueryService
     }
 
     /// <inheritdoc />
-    public async Task<RoutingDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<RoutingDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        Routing? model = await _context.Routing
-
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        Routing? model = await _context.Routing.FirstOrDefaultAsync(
+            x => x.Id == id,
+            cancellationToken
+        );
 
         if (model is null)
         {
@@ -54,9 +58,8 @@ public sealed class RoutingQueryService : IRoutingQueryService
     /// <inheritdoc />
     public async Task<List<RoutingDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        List<RoutingDto> list = await _context.Routing
-
-            .Where(x => !x.Disabled)
+        List<RoutingDto> list = await _context
+            .Routing.Where(x => !x.Disabled)
             .OrderBy(x => x.Code)
             .ProjectToType<RoutingDto>()
             .ToListAsync(cancellationToken);
@@ -67,12 +70,15 @@ public sealed class RoutingQueryService : IRoutingQueryService
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<RoutingDto>> GetPageAsync(GetPageRoutingsQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<RoutingDto>> GetPageAsync(
+        GetPageRoutingsQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        IQueryable<Routing> queryable = _context.Routing
-            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
+        IQueryable<Routing> queryable = _context
+            .Routing.WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!))
             .WhereIf(query.Disabled.HasValue, x => x.Disabled == query.Disabled!.Value);
 
@@ -91,7 +97,10 @@ public sealed class RoutingQueryService : IRoutingQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<RoutingStepDto>> GetStepsByRoutingIdAsync(long routingId, CancellationToken cancellationToken = default)
+    public async Task<List<RoutingStepDto>> GetStepsByRoutingIdAsync(
+        long routingId,
+        CancellationToken cancellationToken = default
+    )
     {
         IQueryable<RoutingStepJoinShape> shapes = await BuildStepJoinQueryAsync();
 
@@ -108,7 +117,10 @@ public sealed class RoutingQueryService : IRoutingQueryService
     /// </summary>
     /// <param name="routings">路线列表</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillStepsAsync(List<RoutingDto> routings, CancellationToken cancellationToken)
+    private async Task FillStepsAsync(
+        List<RoutingDto> routings,
+        CancellationToken cancellationToken
+    )
     {
         if (routings.Count == 0)
         {
@@ -119,7 +131,7 @@ public sealed class RoutingQueryService : IRoutingQueryService
         IQueryable<RoutingStepJoinShape> shapes = await BuildStepJoinQueryAsync();
 
         List<RoutingStepDto> steps = await shapes
-            .Where(x => x.RoutingStep.RoutingId != null && ids.Contains(x.RoutingStep.RoutingId!.Value))
+            .Where(x => ids.Contains(x.RoutingStep.RoutingId))
             .OrderBy(x => x.RoutingStep.Sequence)
             .ThenBy(x => x.RoutingStep.Id)
             .ProjectToType<RoutingStepDto>()
@@ -131,7 +143,9 @@ public sealed class RoutingQueryService : IRoutingQueryService
 
         foreach (RoutingDto routing in routings)
         {
-            routing.RoutingSteps = grouped.TryGetValue(routing.Id, out List<RoutingStepDto>? list) ? list : [];
+            routing.RoutingSteps = grouped.TryGetValue(routing.Id, out List<RoutingStepDto>? list)
+                ? list
+                : [];
         }
     }
 
@@ -146,15 +160,17 @@ public sealed class RoutingQueryService : IRoutingQueryService
         IQueryable<Department> departments = _context.Department;
 
         return from step in steps
-               join workStep in workSteps on step.WorkStepId equals workStep.Id into workStepJoined
-               from workStep in workStepJoined.DefaultIfEmpty()
-               join department in departments on workStep.DepartmentId equals department.Id into departmentJoined
-               from department in departmentJoined.DefaultIfEmpty()
-               select new RoutingStepJoinShape
-               {
-                   RoutingStep = step,
-                   WorkStep = workStep,
-                   Department = department,
-               };
+            join workStep in workSteps on step.WorkStepId equals workStep.Id into workStepJoined
+            from workStep in workStepJoined.DefaultIfEmpty()
+            join department in departments
+                on workStep.DepartmentId equals department.Id
+                into departmentJoined
+            from department in departmentJoined.DefaultIfEmpty()
+            select new RoutingStepJoinShape
+            {
+                RoutingStep = step,
+                WorkStep = workStep,
+                Department = department,
+            };
     }
 }

@@ -14,7 +14,7 @@ public sealed class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
     {
         builder.ToTable("User_Role");
 
-        builder.Property(x => x.UserId).IsRequired(false);
+        builder.Property(x => x.UserId);
         builder.Property(x => x.RoleId);
 
         builder.HasIndex(x => x.UserId).HasDatabaseName("IX_User_Role_UserId");

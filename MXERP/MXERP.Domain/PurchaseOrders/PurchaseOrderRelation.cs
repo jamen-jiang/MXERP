@@ -1,5 +1,5 @@
-using Snow.Domain.Entities;
 using MXERP.Domain.Common.Enums;
+using Snow.Domain.Entities;
 
 namespace MXERP.Domain.PurchaseOrders;
 
@@ -11,23 +11,28 @@ public class PurchaseOrderRelation : DeletionAuditedEntity
     /// <summary>
     /// 采购单项Id
     /// </summary>
-    public long? PurchaseOrderItemId { get; private set; }
+    public long PurchaseOrderItemId { get; private set; }
+
     /// <summary>
     /// 关联类型
     /// </summary>
     public string RelationType { get; private set; } = string.Empty;
+
     /// <summary>
     /// 关联Id
     /// </summary>
     public long RelationId { get; private set; }
+
     /// <summary>
     /// 关联项Id
     /// </summary>
     public long RelationItemId { get; private set; }
+
     /// <summary>
     /// 关联号
     /// </summary>
     public string RelationNumber { get; private set; } = string.Empty;
+
     /// <summary>
     /// 数量
     /// </summary>
@@ -36,9 +41,7 @@ public class PurchaseOrderRelation : DeletionAuditedEntity
     /// <summary>
     /// 构造器
     /// </summary>
-    protected PurchaseOrderRelation()
-    {
-    }
+    protected PurchaseOrderRelation() { }
 
     /// <summary>
     /// 构造器
@@ -48,7 +51,13 @@ public class PurchaseOrderRelation : DeletionAuditedEntity
     /// <param name="relationItemId">关联项Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="qty">数量</param>
-    internal PurchaseOrderRelation(string relationType, long relationId, long relationItemId, string relationNumber, double qty)
+    internal PurchaseOrderRelation(
+        string relationType,
+        long relationId,
+        long relationItemId,
+        string relationNumber,
+        double qty
+    )
     {
         RelationType = relationType;
         RelationId = relationId;
