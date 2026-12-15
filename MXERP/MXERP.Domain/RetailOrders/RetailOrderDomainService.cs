@@ -56,7 +56,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         IDepartmentRepository departmentRepository,
         ISalesSpuRepository salesSpuRepository,
         ILeaveStockBatchRepository leaveStockBatchRepository,
-        IRetailOrderFactory retailOrderFactory)
+        IRetailOrderFactory retailOrderFactory
+    )
     {
         _retailOrderRepository = retailOrderRepository;
         _storeRepository = storeRepository;
@@ -72,7 +73,12 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> CreateAsync(RetailOrderData data, long userId, string userName, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> CreateAsync(
+        RetailOrderData data,
+        long userId,
+        string userName,
+        CancellationToken cancellationToken = default
+    )
     {
         string? customerPONumber = data.CustomerPONumber;
 
@@ -85,18 +91,35 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             data.SalesSpuIdL,
             data.CustomerSpuIdL,
             data.SpuIdL,
-            cancellationToken);
+            cancellationToken
+        );
 
         if (string.Equals(masterData.Company.Code, "AS500", StringComparison.OrdinalIgnoreCase))
         {
             customerPONumber = data.CustomerOrderNumber;
         }
 
-        await CheckOrderNumberUniqueAsync(data.CustomerOrderNumber, customerPONumber, null, cancellationToken);
+        await CheckOrderNumberUniqueAsync(
+            data.CustomerOrderNumber,
+            customerPONumber,
+            null,
+            cancellationToken
+        );
 
-        await CheckPoNumberUniqueForSpecialCompanyAsync(masterData.Company, customerPONumber, null, cancellationToken);
+        await CheckPoNumberUniqueForSpecialCompanyAsync(
+            masterData.Company,
+            customerPONumber,
+            null,
+            cancellationToken
+        );
 
-        RetailOrder model = await BuildRetailOrderAsync(data, customerPONumber, masterData, null, cancellationToken);
+        RetailOrder model = await BuildRetailOrderAsync(
+            data,
+            customerPONumber,
+            masterData,
+            null,
+            cancellationToken
+        );
 
         await AddTrackingAsync(model, RetailOrderWorkStepEnum.JieShouDingDan, cancellationToken);
         model.Check(userId, userName);
@@ -104,20 +127,31 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> ModifyAsync(RetailOrderData data, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> ModifyAsync(
+        RetailOrderData data,
+        CancellationToken cancellationToken = default
+    )
     {
         if (data.Id is null)
         {
             throw new UserFriendlyException("散镜订单不存在!");
         }
 
-        RetailOrder? model = await _retailOrderRepository.FindAsync(data.Id.Value, cancellationToken);
+        RetailOrder? model = await _retailOrderRepository.FindAsync(
+            data.Id.Value,
+            cancellationToken
+        );
         if (model is null)
         {
             throw new UserFriendlyException("散镜订单不存在!");
         }
 
-        await CheckOrderNumberUniqueAsync(data.CustomerOrderNumber, data.CustomerPONumber, data.Id, cancellationToken);
+        await CheckOrderNumberUniqueAsync(
+            data.CustomerOrderNumber,
+            data.CustomerPONumber,
+            data.Id,
+            cancellationToken
+        );
 
         MasterData masterData = await LoadMasterDataAsync(
             model.StoreId,
@@ -128,15 +162,31 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             data.SalesSpuIdL,
             data.CustomerSpuIdL,
             data.SpuIdL,
-            cancellationToken);
+            cancellationToken
+        );
 
-        await CheckPoNumberUniqueForSpecialCompanyAsync(masterData.Company, data.CustomerPONumber, data.Id, cancellationToken);
+        await CheckPoNumberUniqueForSpecialCompanyAsync(
+            masterData.Company,
+            data.CustomerPONumber,
+            data.Id,
+            cancellationToken
+        );
 
-        return await BuildRetailOrderAsync(data, data.CustomerPONumber, masterData, model, cancellationToken);
+        return await BuildRetailOrderAsync(
+            data,
+            data.CustomerPONumber,
+            masterData,
+            model,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> UnCheckAsync(long id, string? remark, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> UnCheckAsync(
+        long id,
+        string? remark,
+        CancellationToken cancellationToken = default
+    )
     {
         RetailOrder? model = await _retailOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
@@ -144,7 +194,11 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             throw new UserFriendlyException("散镜订单不存在!");
         }
 
-        bool isExistLeaveStockBatch = await _leaveStockBatchRepository.IsExistByRelationAsync(nameof(BusinessOrderTypeEnum.RetailOrder), model.Id, cancellationToken);
+        bool isExistLeaveStockBatch = await _leaveStockBatchRepository.IsExistByRelationAsync(
+            nameof(BusinessOrderTypeEnum.RetailOrder),
+            model.Id,
+            cancellationToken
+        );
         if (isExistLeaveStockBatch)
         {
             throw new UserFriendlyException($"散镜订单{model.Number}已生成出库批次不允许弃审!");
@@ -155,7 +209,12 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> FinishAsync(long id, long userId, string userName, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> FinishAsync(
+        long id,
+        long userId,
+        string userName,
+        CancellationToken cancellationToken = default
+    )
     {
         RetailOrder? model = await _retailOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
@@ -195,7 +254,11 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> UnFinishAsync(long id, string? remark, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> UnFinishAsync(
+        long id,
+        string? remark,
+        CancellationToken cancellationToken = default
+    )
     {
         RetailOrder? model = await _retailOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
@@ -208,7 +271,13 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> CancelAsync(long id, string? remark, long userId, string userName, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> CancelAsync(
+        long id,
+        string? remark,
+        long userId,
+        string userName,
+        CancellationToken cancellationToken = default
+    )
     {
         RetailOrder? model = await _retailOrderRepository.FindAsync(id, cancellationToken);
         if (model is null)
@@ -222,9 +291,21 @@ public class RetailOrderDomainService : IRetailOrderDomainService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrder> AddTrackingAsync(string number, long? workStepId, string? reason, long employeeId, long inDepartmentId, long userId, string userName, CancellationToken cancellationToken = default)
+    public async Task<RetailOrder> AddTrackingAsync(
+        string number,
+        long? workStepId,
+        string? reason,
+        long employeeId,
+        long inDepartmentId,
+        long userId,
+        string userName,
+        CancellationToken cancellationToken = default
+    )
     {
-        RetailOrder? model = await _retailOrderRepository.GetByNumberAsync(number, cancellationToken);
+        RetailOrder? model = await _retailOrderRepository.GetByNumberAsync(
+            number,
+            cancellationToken
+        );
         if (model is null)
         {
             throw new UserFriendlyException($"散镜订单{number}不存在!");
@@ -236,7 +317,10 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             throw new UserFriendlyException($"散镜订单{number}员工不存在!");
         }
 
-        Department? outDepartment = await _departmentRepository.FindAsync(employee.DepartmentId, cancellationToken);
+        Department? outDepartment = await _departmentRepository.FindAsync(
+            employee.DepartmentId,
+            cancellationToken
+        );
         if (outDepartment is null)
         {
             throw new UserFriendlyException($"散镜订单{number}员工部门不存在!");
@@ -244,7 +328,10 @@ public class RetailOrderDomainService : IRetailOrderDomainService
 
         if (workStepId is not null && reason.IsNullOrWhiteSpace())
         {
-            RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.FindAsync(workStepId.Value, cancellationToken);
+            RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.FindAsync(
+                workStepId.Value,
+                cancellationToken
+            );
             if (workStep is null)
             {
                 throw new UserFriendlyException($"散镜订单{number}工序不存在!");
@@ -270,7 +357,9 @@ public class RetailOrderDomainService : IRetailOrderDomainService
                 throw new UserFriendlyException($"散镜订单{number}不允许跨部门录入工序!");
             }
 
-            List<RetailOrderWorkStep> workSteps = await GetEffectiveWorkStepsAsync(cancellationToken);
+            List<RetailOrderWorkStep> workSteps = await GetEffectiveWorkStepsAsync(
+                cancellationToken
+            );
             var aboveWorkSteps = new List<RetailOrderWorkStep>();
             foreach (RetailOrderWorkStep item in workSteps)
             {
@@ -296,7 +385,9 @@ public class RetailOrderDomainService : IRetailOrderDomainService
 
                 if (!aboveDone)
                 {
-                    throw new UserFriendlyException($"散镜订单{number}不允许跳过工序 {above.Name} 录入!");
+                    throw new UserFriendlyException(
+                        $"散镜订单{number}不允许跳过工序 {above.Name} 录入!"
+                    );
                 }
             }
 
@@ -334,7 +425,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         Spu SpuR,
         SalesSpu SalesSpuL,
         CustomerSpu? CustomerSpuL,
-        Spu SpuL);
+        Spu SpuL
+    );
 
     private async Task<MasterData> LoadMasterDataAsync(
         long storeId,
@@ -345,7 +437,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         long salesSpuIdL,
         long? customerSpuIdL,
         long spuIdL,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         Store? store = await _storeRepository.FindAsync(storeId, cancellationToken);
         if (store is null)
@@ -374,7 +467,10 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         CustomerSpu? customerSpuR = null;
         if (customerSpuIdR is not null)
         {
-            customerSpuR = await _customerSpuRepository.FindAsync(customerSpuIdR.Value, cancellationToken);
+            customerSpuR = await _customerSpuRepository.FindAsync(
+                customerSpuIdR.Value,
+                cancellationToken
+            );
             if (customerSpuR is null)
             {
                 throw new UserFriendlyException($"客人产品R {customerSpuIdR}不存在!");
@@ -384,7 +480,10 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         CustomerSpu? customerSpuL = null;
         if (customerSpuIdL is not null)
         {
-            customerSpuL = await _customerSpuRepository.FindAsync(customerSpuIdL.Value, cancellationToken);
+            customerSpuL = await _customerSpuRepository.FindAsync(
+                customerSpuIdL.Value,
+                cancellationToken
+            );
             if (customerSpuL is null)
             {
                 throw new UserFriendlyException($"客人产品L {customerSpuIdL}不存在!");
@@ -403,12 +502,32 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             throw new UserFriendlyException($"产品L {spuIdL}不存在!");
         }
 
-        return new MasterData(store, company, salesSpuR, customerSpuR, spuR, salesSpuL, customerSpuL, spuL);
+        return new MasterData(
+            store,
+            company,
+            salesSpuR,
+            customerSpuR,
+            spuR,
+            salesSpuL,
+            customerSpuL,
+            spuL
+        );
     }
 
-    private async Task CheckOrderNumberUniqueAsync(string customerOrderNumber, string? customerPONumber, long? id, CancellationToken cancellationToken)
+    private async Task CheckOrderNumberUniqueAsync(
+        string customerOrderNumber,
+        string? customerPONumber,
+        long? id,
+        CancellationToken cancellationToken
+    )
     {
-        bool isExist = await _retailOrderRepository.IsExistByCustomerOrderNumberAndCustomerPONumberExcludeIdAsync(customerOrderNumber, customerPONumber, id, cancellationToken);
+        bool isExist =
+            await _retailOrderRepository.IsExistByCustomerOrderNumberAndCustomerPONumberExcludeIdAsync(
+                customerOrderNumber,
+                customerPONumber,
+                id,
+                cancellationToken
+            );
         if (isExist)
         {
             string poSuffix = string.Empty;
@@ -421,25 +540,45 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         }
     }
 
-    private async Task CheckPoNumberUniqueForSpecialCompanyAsync(Company company, string? customerPONumber, long? id, CancellationToken cancellationToken)
+    private async Task CheckPoNumberUniqueForSpecialCompanyAsync(
+        Company company,
+        string? customerPONumber,
+        long? id,
+        CancellationToken cancellationToken
+    )
     {
-        bool isSpecialCompany = string.Equals(company.Code, "SMD", StringComparison.OrdinalIgnoreCase)
+        bool isSpecialCompany =
+            string.Equals(company.Code, "SMD", StringComparison.OrdinalIgnoreCase)
             || string.Equals(company.Code, "XM001", StringComparison.OrdinalIgnoreCase);
         if (!isSpecialCompany || customerPONumber.IsNullOrWhiteSpace())
         {
             return;
         }
 
-        bool isExist = await _retailOrderRepository.IsExistByCustomerPONumberExcludeIdAsync(customerPONumber, id, cancellationToken);
+        bool isExist = await _retailOrderRepository.IsExistByCustomerPONumberExcludeIdAsync(
+            customerPONumber,
+            id,
+            cancellationToken
+        );
         if (isExist)
         {
             throw new UserFriendlyException($"客户PO号{customerPONumber}已存在!");
         }
     }
 
-    private async Task<RetailOrder> BuildRetailOrderAsync(RetailOrderData data, string? customerPONumber, MasterData masterData, RetailOrder? model, CancellationToken cancellationToken)
+    private async Task<RetailOrder> BuildRetailOrderAsync(
+        RetailOrderData data,
+        string? customerPONumber,
+        MasterData masterData,
+        RetailOrder? model,
+        CancellationToken cancellationToken
+    )
     {
-        string? outArea = GetOutArea(data.OutArea, masterData.Company.Code, data.CustomerOrderNumber);
+        string? outArea = GetOutArea(
+            data.OutArea,
+            masterData.Company.Code,
+            data.CustomerOrderNumber
+        );
 
         if (model is null)
         {
@@ -471,7 +610,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
                 data.ZuanKong,
                 data.Frame,
                 data.Remark,
-                cancellationToken);
+                cancellationToken
+            );
         }
         else
         {
@@ -500,7 +640,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
                 data.SpecialCode,
                 data.ZuanKong,
                 data.Frame,
-                data.Remark);
+                data.Remark
+            );
         }
 
         AddItem(
@@ -522,7 +663,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             data.KnifeSideR,
             data.DecenterR,
             data.PrismR,
-            data.QtyR);
+            data.QtyR
+        );
 
         AddItem(
             model,
@@ -543,7 +685,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             data.KnifeSideL,
             data.DecenterL,
             data.PrismL,
-            data.QtyL);
+            data.QtyL
+        );
 
         return model;
     }
@@ -567,7 +710,8 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         bool? knifeSide,
         string? decenter,
         string? prism,
-        double qty)
+        double qty
+    )
     {
         long? customerSpuId = null;
         string? customerSpuCode = null;
@@ -597,10 +741,15 @@ public class RetailOrderDomainService : IRetailOrderDomainService
             knifeSide,
             decenter,
             prism,
-            qty);
+            qty
+        );
     }
 
-    private static string? GetOutArea(string? outArea, string? companyCode, string customerOrderNumber)
+    private static string? GetOutArea(
+        string? outArea,
+        string? companyCode,
+        string customerOrderNumber
+    )
     {
         if (!outArea.IsNullOrWhiteSpace())
         {
@@ -629,9 +778,12 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         return outArea;
     }
 
-    private async Task<List<RetailOrderWorkStep>> GetEffectiveWorkStepsAsync(CancellationToken cancellationToken)
+    private async Task<List<RetailOrderWorkStep>> GetEffectiveWorkStepsAsync(
+        CancellationToken cancellationToken
+    )
     {
-        List<RetailOrderWorkStep> workSteps = await _retailOrderWorkStepRepository.GetAllOrderBySequenceAsync(cancellationToken);
+        List<RetailOrderWorkStep> workSteps =
+            await _retailOrderWorkStepRepository.GetAllOrderBySequenceAsync(cancellationToken);
         var result = new List<RetailOrderWorkStep>();
         foreach (RetailOrderWorkStep workStep in workSteps)
         {
@@ -651,9 +803,16 @@ public class RetailOrderDomainService : IRetailOrderDomainService
         return result;
     }
 
-    private async Task AddTrackingAsync(RetailOrder retailOrder, RetailOrderWorkStepEnum workStepCode, CancellationToken cancellationToken)
+    private async Task AddTrackingAsync(
+        RetailOrder retailOrder,
+        RetailOrderWorkStepEnum workStepCode,
+        CancellationToken cancellationToken
+    )
     {
-        RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.GetByCodeAsync(workStepCode.GetEnumDescription(), cancellationToken);
+        RetailOrderWorkStep? workStep = await _retailOrderWorkStepRepository.GetByCodeAsync(
+            workStepCode.ToString(),
+            cancellationToken
+        );
         if (workStep is null)
         {
             throw new UserFriendlyException($"工序{workStepCode}不存在!");

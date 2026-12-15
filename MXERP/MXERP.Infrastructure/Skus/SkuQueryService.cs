@@ -20,11 +20,9 @@ namespace MXERP.Infrastructure.Skus;
 /// Sku 查询服务
 /// </summary>
 /// <remarks>
-/// <para>区间查询部分对应 Java 侧 BasicQueryServiceImpl 的 getListBySpuIds / getListBySalesSpuIds,
-/// SQL 是 Sku LEFT JOIN Spu(或 SalesSku LEFT JOIN SalesSpu) 后把度数属性原样带出, 没有 ORDER BY,
-/// 这里用同样的 LEFT JOIN 形态, 也不加排序。</para>
-/// <para>模块查询部分对应 Java 侧 SkuQueryService, SQL 是 Sku LEFT JOIN Spu / Supplier / SpuBrand
-/// 以及 COALESCE 后的 Currency / Unit / TaxRate。</para>
+/// <para>区间查询不加排序; 销售产品区间通过分配项关联物理 SkuSummary,
+/// 同一销售产品和 SKU 只返回一次。</para>
+/// <para>模块查询通过 SkuSummary 组合 Spu、Supplier、SpuBrand 及 Currency、Unit、TaxRate。</para>
 /// </remarks>
 [ScopedService]
 public sealed class SkuQueryService : ISkuQueryService
@@ -45,49 +43,31 @@ public sealed class SkuQueryService : ISkuQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default)
-    {
-        List<SkuSummary> rows = await _context.SkuSummary.AsNoTracking()
-            .Where(x => x.Sku.SpuId == spuId)
-            .ToListAsync(cancellationToken);
-        return rows.Adapt<List<SkuRangeDto>>();
-    }
-
-    /// <inheritdoc />
-    public async Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default)
-    {
-        List<SalesSkuSummary> rows = await _context.SalesSkuSummary.AsNoTracking()
-            .Where(x => x.SalesSku.SalesSpuId == salesSpuId)
-            .ToListAsync(cancellationToken);
-        return rows.Adapt<List<SkuRangeDto>>();
-    }
-
-    /// <inheritdoc />
-    public async Task<List<SkuRangeDto>> GetListBySpuIdListAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default)
-    {
-        if (spuIds.Count == 0)
-        {
-            return [];
-        }
-
-        List<SkuSummary> rows = await _context.SkuSummary.AsNoTracking()
-            .Where(x => spuIds.Contains(x.Sku.SpuId))
-            .ToListAsync(cancellationToken);
-        return rows.Adapt<List<SkuRangeDto>>();
-    }
-
-    /// <inheritdoc />
-    public async Task<List<SkuRangeDto>> GetListBySalesSpuIdListAsync(IReadOnlyCollection<long> salesSpuIds, CancellationToken cancellationToken = default)
+    public async Task<List<SkuRangeDto>> GetSkuRangeBySalesSpuIdsAsync(IReadOnlyCollection<long> salesSpuIds, CancellationToken cancellationToken = default)
     {
         if (salesSpuIds.Count == 0)
         {
             return [];
         }
 
-        List<SalesSkuSummary> rows = await _context.SalesSkuSummary.AsNoTracking()
-            .Where(x => salesSpuIds.Contains(x.SalesSku.SalesSpuId))
+        return await _context.SalesSpuSkuSummary.AsNoTracking()
+            .Where(x => salesSpuIds.Contains(x.SalesSpu.Id))
+            .ProjectToType<SkuRangeDto>()
             .ToListAsync(cancellationToken);
-        return rows.Adapt<List<SkuRangeDto>>();
+    }
+
+    /// <inheritdoc />
+    public async Task<List<SkuRangeDto>> GetSkuRangesBySpuIdsAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default)
+    {
+        if (spuIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await _context.SkuSummary.AsNoTracking()
+            .Where(x => spuIds.Contains(x.Sku.SpuId))
+            .ProjectToType<SkuRangeDto>()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -105,7 +85,7 @@ public sealed class SkuQueryService : ISkuQueryService
             ProductType = spu.ProductType,
             Code = spu.Code,
             Name = spu.Name,
-            Skus = await GetListBySpuIdsAsync(spu.Id, cancellationToken),
+            Skus = await GetSkuRangesBySpuIdsAsync([spu.Id], cancellationToken),
         };
     }
 
@@ -124,27 +104,27 @@ public sealed class SkuQueryService : ISkuQueryService
             ProductType = salesSpu.ProductType,
             Code = salesSpu.Code,
             Name = salesSpu.Name,
-            Skus = await GetListBySalesSpuIdsAsync(salesSpu.Id, cancellationToken),
+            Skus = await GetSkuRangeBySalesSpuIdsAsync([salesSpu.Id], cancellationToken),
         };
     }
 
     /// <inheritdoc />
     public async Task<SkuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        SkuSummary? view = await _context.SkuSummary.AsNoTracking()
+        return await _context.SkuSummary.AsNoTracking()
             .Where(x => x.Sku.Id == id)
+            .ProjectToType<SkuDto>()
             .FirstOrDefaultAsync(cancellationToken);
-        return view?.Adapt<SkuDto>();
     }
 
     /// <inheritdoc />
     public async Task<List<SkuDto>> GetListBySpuIdAsync(long spuId, CancellationToken cancellationToken = default)
     {
         // 与 Java 一致: 无排序
-        List<SkuSummary> rows = await _context.SkuSummary.AsNoTracking()
+        return await _context.SkuSummary.AsNoTracking()
             .Where(x => x.Sku.SpuId == spuId)
+            .ProjectToType<SkuDto>()
             .ToListAsync(cancellationToken);
-        return rows.Adapt<List<SkuDto>>();
     }
 
     /// <inheritdoc />
@@ -179,12 +159,12 @@ public sealed class SkuQueryService : ISkuQueryService
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
-        List<SkuSummary> rows = await queryable
+        List<SkuDto> items = await queryable
             .OrderByDescending(x => x.Sku.CreationTime)
             .ThenByDescending(x => x.Sku.Id)
             .PageBy(query)
+            .ProjectToType<SkuDto>()
             .ToListAsync(cancellationToken);
-        List<SkuDto> items = rows.Adapt<List<SkuDto>>();
 
         return new PagedResultDto<SkuDto>(totalCount, items);
     }

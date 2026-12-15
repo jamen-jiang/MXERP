@@ -145,8 +145,8 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     private async Task<byte[]> GetSemiProductTemplateAsync(long? salesSpuId, long? spuId, CancellationToken cancellationToken)
     {
         List<SkuRangeDto> skus = salesSpuId.HasValue
-            ? await _skuQueryService.GetListBySalesSpuIdsAsync(salesSpuId.Value, cancellationToken)
-            : await _skuQueryService.GetListBySpuIdsAsync(spuId ?? 0L, cancellationToken);
+            ? await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync([salesSpuId.Value], cancellationToken)
+            : await _skuQueryService.GetSkuRangesBySpuIdsAsync([spuId ?? 0L], cancellationToken);
 
         List<(int Diameter, int Base, int Add)> keys = [.. skus
             .Select(x => (

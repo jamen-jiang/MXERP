@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
 using MXERP.Domain.ExternalOrderLogs;
+using Snow.Security.Claims;
 
 namespace MXERP.Web.Loggings;
 
@@ -32,7 +35,13 @@ public sealed class ExternalOrderLogAttribute : Attribute, IAsyncActionFilter, I
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         HttpContext httpContext = context.HttpContext;
-        IDisposable? identity = await RequestLogHelper.SwitchToAutoOrderUserAsync(httpContext);
+        IReadOnlyCollection<Claim>? autoOrderClaims = await RequestLogHelper.GetAutoOrderUserClaimsAsync(httpContext);
+
+        // Change 必须在当前过滤器的执行上下文里同步调用。
+        // 留在 await 查询用户的 async helper 内, AsyncLocal 的身份不会流回这里, 后续业务和日志仍会看到匿名用户。
+        IDisposable? identity = autoOrderClaims is null
+            ? null
+            : httpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>().Change(autoOrderClaims);
         DateTime startedOn = DateTime.Now;
         long startedAt = Environment.TickCount64;
         object? result = null;

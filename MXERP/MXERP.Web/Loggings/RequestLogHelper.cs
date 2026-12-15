@@ -158,11 +158,12 @@ internal static class RequestLogHelper
     }
 
     /// <summary>
-    /// 当前请求没有登录身份时, 临时切换到自动接单用户
+    /// 当前请求没有登录身份时, 查询自动接单用户并构造身份声明
     /// </summary>
     /// <param name="httpContext">当前 HTTP 上下文</param>
-    /// <returns>还原身份用的令牌, 无需切换时返回 null</returns>
-    public static async Task<IDisposable?> SwitchToAutoOrderUserAsync(HttpContext httpContext)
+    /// <returns>自动接单用户的声明; 已有登录身份时返回 null</returns>
+    /// <remarks>这里只加载身份, 不调用 Change。AsyncLocal 的身份切换必须由调用方在自己的执行上下文中同步进行。</remarks>
+    public static async Task<IReadOnlyCollection<Claim>?> GetAutoOrderUserClaimsAsync(HttpContext httpContext)
     {
         ICurrentUser currentUser = httpContext.RequestServices.GetRequiredService<ICurrentUser>();
         if (currentUser.Id is not null)
@@ -177,7 +178,6 @@ internal static class RequestLogHelper
             throw new UserFriendlyException($"自动接单用户不存在: {UserConst.ZidongjiedanUsername}");
         }
 
-        ICurrentPrincipalAccessor principalAccessor = httpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>();
         List<Claim> claims =
         [
             new Claim(SnowClaimTypes.UserId, user.Id.ToString()),
@@ -185,7 +185,7 @@ internal static class RequestLogHelper
             new Claim(SnowClaimTypes.Name, user.Name),
         ];
 
-        return principalAccessor.Change(claims);
+        return claims;
     }
 
     /// <summary>

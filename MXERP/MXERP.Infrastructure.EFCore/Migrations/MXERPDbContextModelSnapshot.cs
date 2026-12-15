@@ -16,13 +16,13 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212160441_init1";
+    public override string LastMigrationId => "20261215014752_init2";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -628,9 +628,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<double>("Qty")
                     .HasColumnType("float");
-
-                b.Property<long>("SalesSkuId")
-                    .HasColumnType("bigint");
 
                 b.Property<long>("SalesSpuId")
                     .HasColumnType("bigint");
@@ -6697,8 +6694,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Salesperson")
                     .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)");
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -7167,8 +7164,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Applicant")
                     .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)");
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
 
                 b.Property<string>("ApplicationReason")
                     .HasMaxLength(1000)
@@ -7520,10 +7517,10 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("CurrencyId")
                     .HasColumnType("bigint");
 
-                b.Property<bool>("Disabled")
+                b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<bool>("IsDeleted")
+                b.Property<bool>("IsDisabled")
                     .HasColumnType("bit");
 
                 b.Property<DateTime?>("LastModificationTime")
@@ -7825,15 +7822,15 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                b.Property<bool>("Disabled")
-                    .HasColumnType("bit");
-
                 b.Property<string>("Group")
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)")
                     .HasColumnName("Group");
 
                 b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsDisabled")
                     .HasColumnType("bit");
 
                 b.Property<DateTime?>("LastModificationTime")

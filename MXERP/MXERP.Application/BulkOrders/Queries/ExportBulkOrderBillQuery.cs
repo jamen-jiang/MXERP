@@ -216,7 +216,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                 throw new UserFriendlyException("仓库不存在!");
             }
 
-            List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);
+            List<SkuRangeDto> skus = await _skuQueryService.GetSkuRangesBySpuIdsAsync([spuId], cancellationToken);
 
             List<EndProductCell> endProducts = [];
             foreach (SkuInfoDto planItem in items)
@@ -429,7 +429,7 @@ public sealed class ExportBulkOrderBillQueryHandler : IQueryHandler<ExportBulkOr
                 throw new UserFriendlyException("仓库不存在!");
             }
 
-            List<SkuRangeDto> skus = await _skuQueryService.GetListBySpuIdsAsync(spuId, cancellationToken);
+            List<SkuRangeDto> skus = await _skuQueryService.GetSkuRangesBySpuIdsAsync([spuId], cancellationToken);
 
             List<SemiProductCell> semiProducts = [];
             foreach (SkuInfoDto planItem in items)

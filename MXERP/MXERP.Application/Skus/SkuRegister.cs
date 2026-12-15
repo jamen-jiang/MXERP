@@ -2,6 +2,7 @@ using Mapster;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Views;
+using MXERP.Domain.Common.ValueObjects;
 using Snow.DependencyInjection;
 
 namespace MXERP.Application.Skus;
@@ -14,6 +15,8 @@ public sealed class SkuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
+        config.ForType<SpecAttributeVO, SpecAttributesDto>();
+
         config.ForType<SkuSummary, SkuDto>()
             .Map(dest => dest.Id, src => src.Sku.Id)
             .Map(dest => dest.ProductType, src => src.Sku.ProductType)
@@ -41,7 +44,7 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.Moq, src => src.Sku.Moq)
             .Map(dest => dest.IsDisabled, src => src.Sku.IsDisabled)
             .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes)
-            .Map(dest => dest.SpecAttributes, src => SpecAttributesDto.From(src.Sku.SpecAttributes))
+            .Map(dest => dest.SpecAttributes, src => src.Sku.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.Sku.OtherAttributes)
             .Map(dest => dest.CreatorId, src => src.Sku.CreatorId)
             .Map(dest => dest.Creator, src => src.Sku.Creator)
@@ -55,17 +58,20 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.SpuId, src => src.Sku.SpuId)
             .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.SpecAttributes, src => SpecAttributesDto.From(src.Sku.SpecAttributes))
+            .Map(dest => dest.SpecAttributes, src => src.Sku.SpecAttributes)
             .Map(dest => dest.OtherAttributes, src => src.Sku.OtherAttributes)
             .Map(dest => dest.SpuAttributes, src => src.Spu == null ? null : src.Spu.Attributes);
 
-        config.ForType<SalesSkuSummary, SkuRangeDto>()
-            .Map(dest => dest.SalesSkuId, src => src.SalesSku.Id)
-            .Map(dest => dest.SalesSpuId, src => src.SalesSku.SalesSpuId)
-            .Map(dest => dest.SalesSpuCode, src => src.SalesSpuCode)
-            .Map(dest => dest.SalesSpuName, src => src.SalesSpuName)
-            .Map(dest => dest.SpecAttributes, src => SpecAttributesDto.From(src.SalesSku.SpecAttributes))
-            .Map(dest => dest.OtherAttributes, src => src.SalesSku.OtherAttributes)
-            .Map(dest => dest.SpuAttributes, src => src.SalesSpuAttributes);
+        config.ForType<SalesSpuSkuSummary, SkuRangeDto>()
+            .Map(dest => dest.SalesSpuId, src => src.SalesSpu.Id)
+            .Map(dest => dest.SalesSpuCode, src => src.SalesSpu.Code)
+            .Map(dest => dest.SalesSpuName, src => src.SalesSpu.Name)
+            .Map(dest => dest.SkuId, src => src.SkuSummary.Sku.Id)
+            .Map(dest => dest.SpuId, src => src.SkuSummary.Sku.SpuId)
+            .Map(dest => dest.SpuCode, src => src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Code)
+            .Map(dest => dest.SpuName, src => src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Name)
+            .Map(dest => dest.SpecAttributes, src => src.SkuSummary.Sku.SpecAttributes)
+            .Map(dest => dest.OtherAttributes, src => src.SkuSummary.Sku.OtherAttributes)
+            .Map(dest => dest.SpuAttributes, src => src.SkuSummary.Spu == null ? null : src.SkuSummary.Spu.Attributes);
     }
 }

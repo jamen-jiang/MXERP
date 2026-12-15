@@ -168,11 +168,11 @@ public sealed class SkuInfoService : ISkuInfoService
 
         List<SkuRangeDto> productSkus =
             spuIds.Length > 0
-                ? await _skuQueryService.GetListBySpuIdListAsync(spuIds, cancellationToken)
+                ? await _skuQueryService.GetSkuRangesBySpuIdsAsync(spuIds, cancellationToken)
                 : [];
         List<SkuRangeDto> salesSkus =
             salesSpuIds.Length > 0
-                ? await _skuQueryService.GetListBySalesSpuIdListAsync(
+                ? await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync(
                     salesSpuIds,
                     cancellationToken
                 )
@@ -360,8 +360,8 @@ public sealed class SkuInfoService : ISkuInfoService
         bool bySpu = spuIds.Length > 0;
 
         List<SkuRangeDto> skus = bySpu
-            ? await _skuQueryService.GetListBySpuIdListAsync(spuIds, cancellationToken)
-            : await _skuQueryService.GetListBySalesSpuIdListAsync(salesSpuIds, cancellationToken);
+            ? await _skuQueryService.GetSkuRangesBySpuIdsAsync(spuIds, cancellationToken)
+            : await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync(salesSpuIds, cancellationToken);
 
         IEnumerable<string?> codes = bySpu
             ? skus.Select(x => x.SpuCode).Concat(skuInfos.Select(x => x.SpuCode))
@@ -798,7 +798,6 @@ public sealed class SkuInfoService : ISkuInfoService
     {
         return new SkuInfoDto
         {
-            SalesSkuId = sku.SalesSkuId,
             SalesSpuId = sku.SalesSpuId,
             SalesSpuCode = sku.SalesSpuCode,
             SalesSpuName = sku.SalesSpuName,

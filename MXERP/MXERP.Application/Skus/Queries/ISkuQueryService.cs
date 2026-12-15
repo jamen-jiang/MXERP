@@ -12,36 +12,20 @@ using Snow.Application.Dtos;
 public interface ISkuQueryService
 {
     /// <summary>
-    /// 按产品Id取 Sku 度数区间
-    /// </summary>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>Sku 区间列表</returns>
-    Task<List<SkuRangeDto>> GetListBySpuIdsAsync(long spuId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// 按销售产品Id取 Sku 度数区间
-    /// </summary>
-    /// <param name="salesSpuId">销售产品Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>Sku 区间列表</returns>
-    Task<List<SkuRangeDto>> GetListBySalesSpuIdsAsync(long salesSpuId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// 按产品Id集合取 Sku 度数区间(对应 Java 侧 getListBySpuIds(Long[]))
+    /// 按产品Id集合取 Sku 度数区间
     /// </summary>
     /// <param name="spuIds">产品Id集合</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>Sku 区间列表</returns>
-    Task<List<SkuRangeDto>> GetListBySpuIdListAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default);
+    Task<List<SkuRangeDto>> GetSkuRangesBySpuIdsAsync(IReadOnlyCollection<long> spuIds, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 按销售产品Id集合取 Sku 度数区间(对应 Java 侧 getListBySalesSpuIds(Long[]))
+    /// 按销售产品Id集合取 Sku 度数区间
     /// </summary>
     /// <param name="salesSpuIds">销售产品Id集合</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>Sku 区间列表</returns>
-    Task<List<SkuRangeDto>> GetListBySalesSpuIdListAsync(IReadOnlyCollection<long> salesSpuIds, CancellationToken cancellationToken = default);
+    Task<List<SkuRangeDto>> GetSkuRangeBySalesSpuIdsAsync(IReadOnlyCollection<long> salesSpuIds, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 按产品Id取产品摘要(类型/代码/名称 + Sku 度数区间), 不存在抛 BusinessException

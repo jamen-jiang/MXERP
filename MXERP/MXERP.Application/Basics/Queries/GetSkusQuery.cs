@@ -51,12 +51,12 @@ public sealed class GetSkusQueryHandler : IQueryHandler<GetSkusQuery, List<SkuRa
     {
         if (query.SalesSpuId.HasValue)
         {
-            return _skuQueryService.GetListBySalesSpuIdsAsync(query.SalesSpuId.Value, cancellationToken);
+            return _skuQueryService.GetSkuRangeBySalesSpuIdsAsync([query.SalesSpuId.Value], cancellationToken);
         }
 
         if (query.SpuId.HasValue)
         {
-            return _skuQueryService.GetListBySpuIdsAsync(query.SpuId.Value, cancellationToken);
+            return _skuQueryService.GetSkuRangesBySpuIdsAsync([query.SpuId.Value], cancellationToken);
         }
 
         return Task.FromResult<List<SkuRangeDto>>([]);

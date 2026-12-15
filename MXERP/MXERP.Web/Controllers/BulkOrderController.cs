@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.BulkOrders.Commands;
@@ -239,6 +240,7 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="request">外部批量订单请求</param>
     /// <returns>批量订单号</returns>
     [EndpointSummary("添加台湾订单")]
+    [AllowAnonymous]
     [OperationLog]
     [HttpPost]
     [ExternalOrderLog(ExternalOrderLogTypeEnum.BulkOrder)]
@@ -253,6 +255,7 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="request">外部批量订单请求</param>
     /// <returns>批量订单号</returns>
     [EndpointSummary("添加外部批量订单")]
+    [AllowAnonymous]
     [OperationLog]
     [HttpPost]
     [ExternalOrderLog(ExternalOrderLogTypeEnum.BulkOrder)]
@@ -267,6 +270,7 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="number">批量订单号</param>
     /// <returns>批量订单响应</returns>
     [EndpointSummary("按单号查询批量订单")]
+    [AllowAnonymous]
     [HttpGet]
     public Task<BulkOrderDto?> GetByNumber([FromQuery] string number)
     {

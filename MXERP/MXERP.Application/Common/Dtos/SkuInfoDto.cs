@@ -15,11 +15,6 @@ public class SkuInfoDto
     public long Id { get; set; }
 
     /// <summary>
-    /// 销售SkuId
-    /// </summary>
-    public long? SalesSkuId { get; set; }
-
-    /// <summary>
     /// 销售产品Id
     /// </summary>
     public long? SalesSpuId { get; set; }

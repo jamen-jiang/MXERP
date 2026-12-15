@@ -6,15 +6,10 @@ namespace MXERP.Application.Views
         public Department Department { get; set; } = default!;
         public Store Store { get; set; } = default!;
         public Company Company { get; set; } = default!;
-        public List<LeaveStockBatchItemSummary> LeaveStockBatchItemViews { get; set; } = [];
+        public List<LeaveStockBatchItemSummary> LeaveStockBatchItemSummarys { get; set; } = [];
         public IEnumerable<LeaveStockBatchWorkStepSummary> LeaveStockBatchWorkStepViews = [];
         public List<LeaveStockBatchTrackingSummary> LeaveStockBatchTrackingViews { get; set; } = [];
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
-        public LeaveStockBatchItemSummary? LeaveStockBatchItemSummary { get; set; }
-
-        /// <summary>
-        /// 产品列表
-        /// </summary>
-        public string SkuItems { get; set; } = string.Empty;
+        public LeaveStockBatchItemSummary LeaveStockBatchItemSummary { get; set; } = default!;
     }
 }

@@ -7,15 +7,10 @@ namespace MXERP.Application.Common.Dtos;
 /// </summary>
 /// <remarks>
 /// 成品度数矩阵导出要先知道某个产品有哪些 SPH/CYL 组合(取 Sku.SpecAttributes),
-/// 对外仅序列化四个 Id 和 SpecAttributes; 其余内部字段通过 JsonIgnore 隐藏。
+/// 对外仅序列化三个 Id 和 SpecAttributes; 其余内部字段通过 JsonIgnore 隐藏。
 /// </remarks>
 public sealed class SkuRangeDto
 {
-    /// <summary>
-    /// 销售SkuId
-    /// </summary>
-    public long? SalesSkuId { get; set; }
-
     /// <summary>
     /// 销售产品Id
     /// </summary>
