@@ -1046,10 +1046,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     LeaveStockBatchItemSummarys = LeaveStockBatchItemSummary
                         .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
                         .ToList(),
-                    LeaveStockBatchWorkStepViews = LeaveStockBatchWorkStepSummary
+                    LeaveStockBatchWorkStepSummarys = LeaveStockBatchWorkStepSummary
                         .Where(x => x.LeaveStockBatchWorkStep.LeaveStockBatchId == a.Id)
                         .ToList(),
-                    LeaveStockBatchTrackingViews = LeaveStockBatchTrackingSummary
+                    LeaveStockBatchTrackingSummarys = LeaveStockBatchTrackingSummary
                         .Where(x => x.LeaveStockBatchTracking.LeaveStockBatchId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1079,8 +1079,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
                 from e in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                from g in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                from h in Supplier.Where(x => x.Id == g.SupplierId).DefaultIfEmpty()
                 select new LeaveStockBatchItemSummary
                 {
                     LeaveStockBatchItem = a,
@@ -1089,8 +1087,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Brand = d,
                     SkuSummary = e,
                     Warehouse = f,
-                    Spu = g,
-                    Supplier = h,
                 };
             return query;
         }

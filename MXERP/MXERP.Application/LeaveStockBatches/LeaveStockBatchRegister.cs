@@ -50,8 +50,14 @@ public sealed class LeaveStockBatchRegister : IRegister
                 domain => domain.LeaveStockBatchItemSummary.Warehouse.Code
             )
             .Map(dto => dto.SkuInfos, domain => domain.LeaveStockBatchItemSummarys)
-            .Map(dto => dto.LeaveStockBatchWorkSteps, domain => domain.LeaveStockBatchWorkStepViews)
-            .Map(dto => dto.LeaveStockBatchTrackings, domain => domain.LeaveStockBatchTrackingViews)
+            .Map(
+                dto => dto.LeaveStockBatchWorkSteps,
+                domain => domain.LeaveStockBatchWorkStepSummarys
+            )
+            .Map(
+                dto => dto.LeaveStockBatchTrackings,
+                domain => domain.LeaveStockBatchTrackingSummarys
+            )
             .Map(dto => dto.AuditLogs, domain => domain.AuditLogs);
 
         config

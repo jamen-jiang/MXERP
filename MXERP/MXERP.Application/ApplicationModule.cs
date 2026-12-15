@@ -1,7 +1,13 @@
+using System.Reflection;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Mapster;
+using MapsterMapper;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using MXERP.Application.Common.Behaviors;
 using MXERP.Application.Config;
+using MXERP.Application.Spus;
 using MXERP.Domain;
 using Snow.EventBus;
 using Snow.Excel;
@@ -50,5 +56,17 @@ public sealed class ApplicationModule : SnowModule
         });
     }
 
-
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        var config = TypeAdapterConfig.GlobalSettings;
+        var assembly = Assembly.GetAssembly(typeof(ApplicationModule));
+        if (assembly != null)
+        {
+            config.Scan(assembly);
+        }
+        config.Default.PreserveReference(true);
+        config.AllowImplicitDestinationInheritance = true;
+        context.Services.AddSingleton(config);
+        context.Services.AddSingleton<IMapper, ServiceMapper>();
+    }
 }

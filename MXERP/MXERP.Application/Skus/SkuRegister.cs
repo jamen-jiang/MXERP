@@ -81,12 +81,10 @@ public sealed class SkuRegister : IRegister
             .Map(dto => dto.WarehouseId, domain => domain.Warehouse.Id)
             .Map(dto => dto.WarehouseCode, domain => domain.Warehouse.Code)
             .Map(dto => dto.WarehouseName, domain => domain.Warehouse.Name)
-            //.Map(dto => dto.Unit, domain => domain.SkuSummary.Unit.Code)
             .Map(
                 dto => dto.Price,
                 domain => domain.SkuSummary.Sku.PurchasePrice ?? domain.SkuSummary.Spu.PurchasePrice
             )
-            //.Map(dto => dto.TaxRate, domain => domain.SkuSummary.TaxRate.Rate)
             .Map(dto => dto.SpuAttributes, domain => domain.SkuSummary.Spu.Attributes)
             .Map(dto => dto.SpecAttributes, domain => domain.SkuSummary.Sku.SpecAttributes);
 

@@ -2,11 +2,11 @@
 
   <ItemGroup>
     <PackageReference Include="Cronos" />
+    <PackageReference Include="Mapster.DependencyInjection" />
     <PackageReference Include="Snow.Application" />
     <PackageReference Include="Snow.Caching" />
     <PackageReference Include="Snow.Domain" />
     <PackageReference Include="Snow.Messaging" />
-    <PackageReference Include="Snow.ObjectMapping" />
     <PackageReference Include="Snow.Security" />
     <PackageReference Include="Snow.Ftping" />
     <PackageReference Include="Snow.Emailing" />
