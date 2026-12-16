@@ -6,6 +6,5 @@
   <Project Path="MXERP.Infrastructure.Core/MXERP.Infrastructure.Core.csproj" />
   <Project Path="MXERP.Infrastructure.EFCore/MXERP.Infrastructure.EFCore.csproj" />
   <Project Path="MXERP.Infrastructure/MXERP.Infrastructure.csproj" />
-  <Project Path="MXERP.Web/MXERP.Web.csproj" />
   <Project Path="MXERP/MXERP.csproj" />
 </Solution>

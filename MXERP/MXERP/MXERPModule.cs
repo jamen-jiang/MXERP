@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Elsa.Extensions;
 using Elsa.Features.Services;
 using Elsa.Persistence.Dapper.Extensions;
@@ -8,6 +9,7 @@ using Hangfire;
 using Hangfire.Storage.SQLite;
 using Medallion.Threading;
 using Medallion.Threading.Redis;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
@@ -20,7 +22,6 @@ using MXERP.Application.Workflows;
 using MXERP.Infrastructure;
 using MXERP.Infrastructure.Core;
 using MXERP.Infrastructure.Core.Jobs;
-using MXERP.Web;
 using Serilog;
 using Serilog.Sinks.MSSqlServer;
 using Snow.AspNetCore;
@@ -53,7 +54,6 @@ namespace MXERP;
 /// <para>按 Snow 约定, 管道由宿主模块在 <see cref="OnApplicationInitialization"/> 里手写。</para>
 /// </summary>
 [DependsOn(
-    typeof(WebModule),
     typeof(InfrastructureModule),
     typeof(InfrastructureCoreModule),
     typeof(ApplicationModule),
@@ -82,6 +82,28 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
+        // 应用统一使用本地时间，Snow 的模型绑定与 JSON 转换器按此基准自动归一化日期时间。
+        Configure<SnowClockOptions>(options =>
+        {
+            options.Kind = DateTimeKind.Local;
+        });
+
+        // 前端按 camelCase 属性名读取 data.status / data.message, 必须显式配置命名策略。
+        // Snow 的 AddSnowJson 只配了转换器, 没有命名策略。
+        // 注意: 这里只配 PropertyNamingPolicy, 不配 DictionaryKeyPolicy —— 字典键是业务属性 Code
+        // (如 SPH/CYL/SAG/CThk), 前端按原值取列, 一旦套上 CamelCase 就会变成 sph/cyl 导致取值全部落空。
+        Configure<JsonOptions>(options =>
+        {
+            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        });
+
+        // 日期时间统一输出 "yyyy-MM-dd HH:mm:ss", 不再吐 2025-04-10T15:02:27.66 这种 ISO 串。
+        // Snow 的 SnowDateTimeConverter 会给每个 DateTime / DateTime? 属性挂 CustomConverter, 输出格式取 SnowJsonOptions.OutputDateTimeFormat。
+        Configure<SnowJsonOptions>(options =>
+        {
+            options.OutputDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
+        });
+
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
         // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
