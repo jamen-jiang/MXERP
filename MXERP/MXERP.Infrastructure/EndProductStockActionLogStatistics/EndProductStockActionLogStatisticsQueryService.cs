@@ -99,8 +99,8 @@ public sealed class EndProductStockActionLogStatisticsQueryService : IEndProduct
 
             // 库存 = 当前库存 + 结束时间之后的净变化
             string key = EndProductStockActionLogStatisticsDetailService.SpuKey(row.SpuId, row.DegreesType);
-            double currentStock = currentStockMap.TryGetValue(key, out double stock) ? stock : 0d;
-            double change = changeMap.TryGetValue(key, out double delta) ? delta : 0d;
+            double currentStock = currentStockMap.TryGetValue(key, out double stock) ? stock : 0;
+            double change = changeMap.TryGetValue(key, out double delta) ? delta : 0;
             dto.Stock = currentStock + change;
 
             // 该行对应的明细

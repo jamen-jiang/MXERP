@@ -16,31 +16,27 @@ namespace MXERP.Application.Common.Excel;
 public interface ISkuInfoService
 {
     /// <summary>
-    /// 生成成品范围 Excel(新建工作簿): 对应 Java 侧 generateEndProductExcel; 多产品按 SpuId 优先合并, sheet 名缺省取首个产品代码
+    /// 生成范围 Excel(新建工作簿): 对应 Java 侧 generateEndProductExcel 等; 按产品类型自动分流成品/半成品, 多产品按 SpuId 优先合并, sheet 名取首个产品代码
     /// </summary>
     /// <param name="skuInfos">明细行, 产品归属从行内 SalesSpuId/SpuId 推导</param>
-    /// <param name="sheetName">sheet 名前缀(可空, 缺省取首个产品代码)</param>
     /// <param name="qtyType">数量口径</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>.xlsx 字节内容</returns>
-    Task<byte[]> WriteEndProductExcelAsync(
+    Task<byte[]> WriteExcelAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
-        string? sheetName = null,
         QtyTypeEnum qtyType = QtyTypeEnum.Qty,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 写入单张成品 sheet: 对应 Java 侧 generateEndProductSheet; 产品归属从明细行推导, 多产品按 SpuId 优先合并, sheet 名缺省取首个产品代码
+    /// 按产品Id生成范围 Excel(新建工作簿): 不含明细, 按产品类型生成全 0 模板
     /// </summary>
-    /// <param name="skuInfos">明细行</param>
-    /// <param name="degreesType">度数类型(+/- 或 -/-)</param>
-    /// <param name="qtyType">数量口径</param>
+    /// <param name="spuId">产品Id(可空, 优先)</param>
+    /// <param name="salesSpuId">销售产品Id(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>工作表, 非成品或无数值返回 null</returns>
-    Task<ExcelSheet?> WriteEndProductSheetAsync(
-        IReadOnlyList<SkuInfoDto> skuInfos,
-        DegreesTypeEnum degreesType,
-        QtyTypeEnum qtyType = QtyTypeEnum.Qty,
+    /// <returns>.xlsx 字节内容</returns>
+    Task<byte[]> WriteExcelAsync(
+        long? spuId = null,
+        long? salesSpuId = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -83,7 +79,7 @@ public interface ISkuInfoService
     /// <param name="spuId">产品Id(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>明细行列表</returns>
-    Task<List<SkuInfoDto>> ReadRangesExcelAsync(
+    Task<List<SkuInfoDto>> ReadExcelAsync(
         Stream stream,
         long? salesSpuId = null,
         long? spuId = null,

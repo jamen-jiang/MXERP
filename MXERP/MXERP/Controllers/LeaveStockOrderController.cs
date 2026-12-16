@@ -169,14 +169,14 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     /// <summary>
     /// 导出入库单明细列表
     /// </summary>
-    /// <param name="ids">出库单Id列表</param>
+    /// <param name="query">导出出库单明细查询条件</param>
     /// <returns>zip 文件</returns>
     [EndpointSummary("导出出库单明细列表")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] long[] ids)
+    public async Task<IActionResult> ExportDetail([FromBody] ExportLeaveStockOrderDetailsQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockOrderDetailsQuery(ids.ToList()));
+        FileDto file = await _queryBus.QueryAsync(query);
 
         return Download(file);
     }

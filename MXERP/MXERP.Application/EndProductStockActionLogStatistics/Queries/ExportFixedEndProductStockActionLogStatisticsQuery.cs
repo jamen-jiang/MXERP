@@ -124,9 +124,13 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
                 continue;
             }
 
-            ExcelSheet? sheet = await _skuInfoService.WriteEndProductSheetAsync(skuInfos, DegreesTypeEnumExtensions.FromValue(config.DegreesType), QtyTypeEnum.Qty, cancellationToken);
+            List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+                skuInfos,
+                isShowEmpty: false,
+                cancellationToken: cancellationToken
+            );
 
-            if (sheet is not null)
+            foreach (ExcelSheet sheet in sheets)
             {
                 workbook.AddSheet(sheet);
             }

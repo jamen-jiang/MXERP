@@ -151,8 +151,8 @@ public sealed class StockQueryService : IStockQueryService
         queryable = queryable.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.Stock.ProductType == query.ProductType!);
         queryable = queryable.WhereIf(query.SpuId is > 0, x => x.Stock.SpuId == query.SpuId!.Value);
         queryable = queryable.WhereIf(query.WarehouseId is > 0, x => x.Stock.WarehouseId == query.WarehouseId!.Value);
-        queryable = queryable.WhereIf(query.IsGreaterThanZero == true, x => x.Stock.Qty > 0d);
-        queryable = queryable.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.Stock.FreezeQty > 0d);
+        queryable = queryable.WhereIf(query.IsGreaterThanZero == true, x => x.Stock.Qty > 0);
+        queryable = queryable.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.Stock.FreezeQty > 0);
 
         List<long> supplierSpuIds = query.SupplierId is > 0
             ? await _context.Spu.Where(x => x.SupplierId == query.SupplierId.GetValueOrDefault()).Select(x => x.Id).ToListAsync()
@@ -202,7 +202,7 @@ public sealed class StockQueryService : IStockQueryService
                                  && view.Stock.WarehouseId != excludeWarehouseId
                                  && spu.Group == groupName
                              select (double?)view.Stock.Qty).SumAsync(cancellationToken);
-        return sum ?? 0d;
+        return sum ?? 0;
     }
 
     private async Task<double> SumQtyByWarehouseIdAsync(string productType, long warehouseId, CancellationToken cancellationToken)
@@ -211,7 +211,7 @@ public sealed class StockQueryService : IStockQueryService
             .Where(x => x.Stock.ProductType == productType && x.Stock.WarehouseId == warehouseId)
             .Select(x => (double?)x.Stock.Qty)
             .SumAsync(cancellationToken);
-        return sum ?? 0d;
+        return sum ?? 0;
     }
 
     private async Task<List<StockDto>> ProjectAsync(IQueryable<StockSummary> source, CancellationToken cancellationToken)

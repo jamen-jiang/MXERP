@@ -40,6 +40,7 @@ public sealed class SkuRegister : IRegister
 
         config
             .ForType<SkuSummary, SkuRangeDto>()
+            .Map(dest => dest.ProductType, src => src.Sku.ProductType)
             .Map(dest => dest.SkuId, src => src.Sku.Id)
             .Map(dest => dest.SpuId, src => src.Sku.SpuId)
             .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
@@ -50,6 +51,7 @@ public sealed class SkuRegister : IRegister
 
         config
             .ForType<SalesSpuSkuSummary, SkuRangeDto>()
+            .Map(dest => dest.ProductType, src => src.SkuSummary.Sku.ProductType)
             .Map(dest => dest.SalesSpuId, src => src.SalesSpu.Id)
             .Map(dest => dest.SalesSpuCode, src => src.SalesSpu.Code)
             .Map(dest => dest.SalesSpuName, src => src.SalesSpu.Name)

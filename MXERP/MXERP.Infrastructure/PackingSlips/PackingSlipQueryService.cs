@@ -76,7 +76,16 @@ public sealed class PackingSlipQueryService : IPackingSlipQueryService
     {
         IQueryable<PackingSlipSummary> filtered = source;
 
-        filtered = filtered.WhereIf(query.UniqueValues is { Count: > 0 }, x => query.UniqueValues!.Contains(x.PackingSlip.Id));
+        List<long> uniqueIds = [];
+        foreach (string item in query.UniqueKeys ?? [])
+        {
+            if (long.TryParse(item, out long id))
+            {
+                uniqueIds.Add(id);
+            }
+        }
+
+        filtered = filtered.WhereIf(uniqueIds.Count > 0, x => uniqueIds.Contains(x.PackingSlip.Id));
 
         filtered = filtered
             .WhereIf(!query.OrderNumber.IsNullOrWhiteSpace(), x => x.PackingSlip.OrderNumber.Contains(query.OrderNumber!))

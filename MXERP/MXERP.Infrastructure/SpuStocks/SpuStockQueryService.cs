@@ -108,10 +108,10 @@ public sealed class SpuStockQueryService : ISpuStockQueryService
         stocks = stocks.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.SpuStockView.ProductType == query.ProductType!);
         stocks = stocks.WhereIf(query.SpuId != null, x => x.SpuStockView.SpuId == query.SpuId.GetValueOrDefault());
         stocks = stocks.WhereIf(query.WarehouseId != null, x => x.SpuStockView.WarehouseId == query.WarehouseId.GetValueOrDefault());
-        stocks = stocks.WhereIf(query.IsGreaterThanZero == true, x => x.SpuStockView.Qty > 0d);
-        stocks = stocks.WhereIf(query.IsGreaterThanZero == false, x => x.SpuStockView.Qty == 0d);
-        stocks = stocks.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.SpuStockView.FreezeQty > 0d);
-        stocks = stocks.WhereIf(query.IsFreezeQtyGreaterThanZero == false, x => x.SpuStockView.FreezeQty == 0d);
+        stocks = stocks.WhereIf(query.IsGreaterThanZero == true, x => x.SpuStockView.Qty > 0);
+        stocks = stocks.WhereIf(query.IsGreaterThanZero == false, x => x.SpuStockView.Qty == 0);
+        stocks = stocks.WhereIf(query.IsFreezeQtyGreaterThanZero == true, x => x.SpuStockView.FreezeQty > 0);
+        stocks = stocks.WhereIf(query.IsFreezeQtyGreaterThanZero == false, x => x.SpuStockView.FreezeQty == 0);
         stocks = stocks.WhereIf(!query.Group.IsNullOrWhiteSpace(), x => x.SpuStockView.WarehouseId != A008WarehouseId && _context.Spu.Any(spu => spu.Id == x.SpuStockView.SpuId && spu.Group == query.Group!));
         stocks = stocks.WhereIf(query.SupplierId != null, x => _context.Spu.Any(spu => spu.Id == x.SpuStockView.SpuId && spu.SupplierId == query.SupplierId.GetValueOrDefault()));
 

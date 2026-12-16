@@ -46,8 +46,6 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
     private readonly ISkuInfoService _skuInfoService;
-    private readonly ISkuQueryService _skuQueryService;
-    private readonly IExcelWriter _excelWriter;
     private readonly ISalesSpuQueryService _salesSpuQueryService;
     private readonly ISpuQueryService _spuQueryService;
 
@@ -55,20 +53,14 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     /// 构造器
     /// </summary>
     /// <param name="skuInfoService">Sku 明细服务</param>
-    /// <param name="skuQueryService">Sku 区间查询服务</param>
-    /// <param name="excelWriter">Excel 读写端口</param>
     /// <param name="salesSpuQueryService">销售产品查询服务</param>
     /// <param name="spuQueryService">产品查询服务</param>
     public ExportRangeTemplateQueryHandler(
         ISkuInfoService skuInfoService,
-        ISkuQueryService skuQueryService,
-        IExcelWriter excelWriter,
         ISalesSpuQueryService salesSpuQueryService,
         ISpuQueryService spuQueryService)
     {
         _skuInfoService = skuInfoService;
-        _skuQueryService = skuQueryService;
-        _excelWriter = excelWriter;
         _salesSpuQueryService = salesSpuQueryService;
         _spuQueryService = spuQueryService;
     }
@@ -83,92 +75,15 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     {
         string code = await ResolveCodeAsync(query.SalesSpuId, query.SpuId, cancellationToken);
 
-        byte[] buffer = string.Equals(query.ProductType, nameof(ProductTypeEnum.SemiProduct), StringComparison.Ordinal)
-            ? await GetSemiProductTemplateAsync(query.SalesSpuId, query.SpuId, cancellationToken)
-            : await GetEndProductTemplateAsync(query.SalesSpuId, query.SpuId, cancellationToken);
+        byte[] buffer = await _skuInfoService.WriteExcelAsync(
+            spuId: query.SpuId,
+            salesSpuId: query.SalesSpuId,
+            cancellationToken: cancellationToken
+        );
 
         string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
         return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
-    }
-
-    /// <summary>
-    /// 导出成品范围模版
-    /// </summary>
-    /// <param name="salesSpuId">销售产品Id(可空)</param>
-    /// <param name="spuId">产品Id(可空)</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>.xlsx 字节内容</returns>
-    private async Task<byte[]> GetEndProductTemplateAsync(long? salesSpuId, long? spuId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            // 空明细无法推导产品归属, 用只带产品 Id 的占位行让服务解析
-            List<SkuInfoDto> product = [];
-
-            if (spuId is not null)
-            {
-                product.Add(new SkuInfoDto { SpuId = spuId });
-            }
-            else if (salesSpuId is not null)
-            {
-                product.Add(new SkuInfoDto { SalesSpuId = salesSpuId });
-            }
-
-            List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
-                product,
-                null,
-                isShowEmpty: true,
-                QtyTypeEnum.Qty,
-                cancellationToken);
-            var workbook = new ExcelWorkbook();
-            foreach (ExcelSheet sheet in sheets)
-            {
-                workbook.AddSheet(sheet);
-            }
-
-            return _excelWriter.Write(workbook);
-        }
-        catch (Exception exception) when (exception is not BusinessException)
-        {
-            throw new UserFriendlyException($"Excel 生成失败: {exception.Message}");
-        }
-    }
-
-    /// <summary>
-    /// 导出半成品范围模版
-    /// </summary>
-    /// <param name="salesSpuId">销售产品Id(可空)</param>
-    /// <param name="spuId">产品Id(可空)</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>.xlsx 字节内容</returns>
-    private async Task<byte[]> GetSemiProductTemplateAsync(long? salesSpuId, long? spuId, CancellationToken cancellationToken)
-    {
-        List<SkuRangeDto> skus = salesSpuId.HasValue
-            ? await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync([salesSpuId.Value], cancellationToken)
-            : await _skuQueryService.GetSkuRangesBySpuIdsAsync([spuId ?? 0], cancellationToken);
-
-        List<(int Diameter, int Base, int Add)> keys = [.. skus
-            .Select(x => (
-                Diameter: x.SpecAttributes?.Diameter ?? 0,
-                Base: x.SpecAttributes?.Base ?? 0,
-                Add: x.SpecAttributes?.Add ?? 0))
-            .Distinct()
-            .OrderBy(x => x.Diameter)
-            .ThenBy(x => x.Base)
-            .ThenBy(x => x.Add)];
-
-        List<SemiProductRangeDto> ranges = [.. keys.Select(x => new SemiProductRangeDto
-        {
-            Diameter = x.Diameter,
-            Base = x.Base,
-            Add = x.Add,
-            RlQty = null,
-            RQty = null,
-            LQty = null,
-        })];
-
-        return _excelWriter.Write(ranges);
     }
 
     /// <summary>

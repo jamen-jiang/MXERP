@@ -47,8 +47,4 @@ public class PackingSlipQueryRequest : PagedResultRequestDto
     /// </summary>
     public DateTime? CreationTimeEnd { get; set; }
 
-    /// <summary>
-    /// 唯一值列表(导出用)
-    /// </summary>
-    public List<long>? UniqueValues { get; set; }
 }

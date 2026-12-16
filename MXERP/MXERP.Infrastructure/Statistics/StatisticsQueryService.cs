@@ -77,7 +77,7 @@ public sealed class StatisticsQueryService : IStatisticsQueryService
                                    && company.Group == groupName
                                    && company.Id != SmdCompanyId
                                select (double?)order.Qty).SumAsync(cancellationToken);
-        return value ?? 0d;
+        return value ?? 0;
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public sealed class StatisticsQueryService : IStatisticsQueryService
                                    && company.Group != null
                                    && !groups.Contains(company.Group)
                                select (double?)order.Qty).SumAsync(cancellationToken);
-        return value ?? 0d;
+        return value ?? 0;
     }
 
     /// <summary>
@@ -117,6 +117,6 @@ public sealed class StatisticsQueryService : IStatisticsQueryService
             .Where(x => x.CreationTime >= start && x.CreationTime <= end && x.CompanyId == companyId)
             .Select(x => (double?)x.Qty)
             .SumAsync(cancellationToken);
-        return value ?? 0d;
+        return value ?? 0;
     }
 }

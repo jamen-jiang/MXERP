@@ -50,5 +50,5 @@ public sealed class StockDto : SkuInfoDto
     /// <summary>
     /// 可用库存 = 库存 - 冻结库存
     /// </summary>
-    public new double ActualQty => Qty - (FreezeQty ?? 0d);
+    public new double ActualQty => Qty - (FreezeQty ?? 0);
 }

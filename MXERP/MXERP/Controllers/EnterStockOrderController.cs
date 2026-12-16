@@ -162,15 +162,15 @@ public sealed class EnterStockOrderController : ApiControllerBase
     /// <summary>
     /// 导出入库单明细列表
     /// </summary>
-    /// <param name="ids">入库单Id列表</param>
+    /// <param name="query">导出入库单明细查询条件</param>
     /// <returns>Excel 文件</returns>
     [EndpointSummary("导出入库单明细列表")]
     [Permission("System_EnterStockOrder_View")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] long[] ids)
+    public async Task<IActionResult> ExportDetail([FromBody] ExportEnterStockOrderDetailsQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportEnterStockOrderDetailsQuery(ids.ToList()));
+        FileDto file = await _queryBus.QueryAsync(query);
 
         return Download(file);
     }

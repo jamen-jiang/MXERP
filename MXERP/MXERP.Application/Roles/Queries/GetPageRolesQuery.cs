@@ -7,7 +7,6 @@ namespace MXERP.Application.Roles.Queries;
 /// <summary>
 /// 分页查询角色列表(对应 Java 的 GetPageRolesQuery extends PageRequestWithUnique&lt;Long&gt;)
 /// </summary>
-/// <remarks>Java 侧 RoleQueryMapper.xml 的 getPage 只消费 name, <see cref="UniqueValues"/> 仅为对齐请求契约而保留。</remarks>
 public sealed class GetPageRolesQuery : PagedResultRequestDto, IQuery<PagedResultDto<RoleDto>>
 {
     /// <summary>
@@ -15,10 +14,6 @@ public sealed class GetPageRolesQuery : PagedResultRequestDto, IQuery<PagedResul
     /// </summary>
     public string? Name { get; set; }
 
-    /// <summary>
-    /// 唯一值列表(Java 侧 Mapper 未消费)
-    /// </summary>
-    public List<long>? UniqueValues { get; set; }
 }
 
 /// <summary>

@@ -223,9 +223,9 @@ internal sealed class EndProductStockActionLogStatisticsDetailService
             }
 
             string key = spuCode + "|" + log.StockActionOrderType + "|" + log.BusinessType + "|" + log.DegreesType;
-            double qty = log.Qty ?? 0d;
+            double qty = log.Qty ?? 0;
             sumByKey[key] = sumByKey.TryGetValue(key, out double sum) ? sum + qty : qty;
-            rowByKey[key] = new GroupRow(spuCode, log.StockActionOrderType, log.BusinessType, log.DegreesType, 0d);
+            rowByKey[key] = new GroupRow(spuCode, log.StockActionOrderType, log.BusinessType, log.DegreesType, 0);
         }
 
         var result = new List<GroupRow>(sumByKey.Count);
@@ -346,7 +346,7 @@ internal sealed class EndProductStockActionLogStatisticsDetailService
         List<SkuAggregateRow> aggregates = [];
         foreach (SkuAggregateRow aggregate in aggregateByKey.Values)
         {
-            double change = changeMap.TryGetValue(SkuKey(aggregate.SpuId, aggregate.SkuId, aggregate.WarehouseId), out double delta) ? delta : 0d;
+            double change = changeMap.TryGetValue(SkuKey(aggregate.SpuId, aggregate.SkuId, aggregate.WarehouseId), out double delta) ? delta : 0;
             aggregates.Add(aggregate with { Qty = aggregate.Qty + change });
         }
 
@@ -390,7 +390,7 @@ internal sealed class EndProductStockActionLogStatisticsDetailService
             }
 
             string key = SkuKey(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value) + "|" + AttributesKey(log.SpecAttributes);
-            double qty = log.Qty ?? 0d;
+            double qty = log.Qty ?? 0;
             aggregateByKey[key] = aggregateByKey.TryGetValue(key, out SkuAggregateRow? exists)
                 ? exists with { Qty = exists.Qty + qty }
                 : new SkuAggregateRow(log.SpuId.Value, log.SkuId.Value, log.WarehouseId.Value, log.SpecAttributes, qty);
@@ -517,13 +517,13 @@ internal sealed class EndProductStockActionLogStatisticsDetailService
     /// </summary>
     private static double NetChange(string? stockActionOrderType, double? qty)
     {
-        double value = qty ?? 0d;
+        double value = qty ?? 0;
         if (string.Equals(stockActionOrderType, TypeEnter, StringComparison.Ordinal))
         {
             return -value;
         }
 
-        return string.Equals(stockActionOrderType, TypeLeave, StringComparison.Ordinal) ? value : 0d;
+        return string.Equals(stockActionOrderType, TypeLeave, StringComparison.Ordinal) ? value : 0;
     }
 
     /// <summary>

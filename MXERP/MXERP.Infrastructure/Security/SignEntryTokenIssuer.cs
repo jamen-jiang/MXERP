@@ -3,6 +3,7 @@ using MXERP.Domain.Users;
 using Snow.AspNetCore.Authentication;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
+using Snow.Security.Claims;
 
 namespace MXERP.Infrastructure.Security;
 
@@ -16,12 +17,7 @@ namespace MXERP.Infrastructure.Security;
 public class SignEntryTokenIssuer : ISignEntryTokenIssuer
 {
     /// <summary>
-    /// 权限声明类型: 与 PermissionAttribute 约定一致
-    /// </summary>
-    public const string PermissionClaimType = "permission";
-
-    /// <summary>
-    /// 超级管理员通配权限: 与 PermissionAttribute.AllPermission 一致
+    /// 超级管理员通配权限: 与 Snow 的 ClaimPermissionChecker 通配约定一致
     /// </summary>
     public const string AllPermission = "*";
 
@@ -94,11 +90,11 @@ public class SignEntryTokenIssuer : ISignEntryTokenIssuer
     {
         if (permission.SuperAdmin)
         {
-            return [new TokenClaim(PermissionClaimType, AllPermission)];
+            return [new TokenClaim(SnowClaimTypes.Permission, AllPermission)];
         }
 
         return [.. permission.Licenses
             .Where(license => !license.IsNullOrWhiteSpace())
-            .Select(license => new TokenClaim(PermissionClaimType, license))];
+            .Select(license => new TokenClaim(SnowClaimTypes.Permission, license))];
     }
 }

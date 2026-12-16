@@ -164,7 +164,7 @@ public sealed class ExportPurchaseOrderBillQueryHandler : IQueryHandler<ExportPu
                 Qty = x.Qty,
                 Price = x.Price,
                 TaxRate = (double)(x.TaxRate ?? 0m),
-                Discount = x.Discount ?? 0d,
+                Discount = x.Discount ?? 0,
                 Money = x.Money,
                 SpuAttributes = ToAttributes(x.SpuAttributes),
             })],

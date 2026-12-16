@@ -217,48 +217,47 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     /// <summary>
     /// 导出出库批次捡料单
     /// </summary>
-    /// <param name="ids">出库批次Id列表</param>
+    /// <param name="query">导出条件</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出出库批次捡料单")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportPickingBill([FromBody] long[] ids)
+    public async Task<IActionResult> ExportPickingBill([FromBody] ExportLeaveStockBatchBillQuery query)
     {
-        foreach (long id in ids)
+        foreach (long id in query.Ids)
         {
             await _commandBus.SendAsync(new PrintLeaveStockBatchCommand(id));
         }
 
-        FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockBatchBillQuery(ids.ToList()));
+        FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
     }
 
     /// <summary>
     /// 导出出库批次明细列表
     /// </summary>
-    /// <param name="ids">出库批次Id列表</param>
-    /// <param name="qtyType">数量类型</param>
+    /// <param name="query">导出条件</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出出库批次明细列表")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] long[] ids, [FromQuery] string? qtyType)
+    public async Task<IActionResult> ExportDetail([FromBody] ExportLeaveStockBatchDetailsQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockBatchDetailsQuery(ids.ToList(), qtyType));
+        FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
     }
 
     /// <summary>
     /// 导出出库批次装箱列表
     /// </summary>
-    /// <param name="ids">出库批次Id列表</param>
+    /// <param name="query">导出条件</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出出库批次装箱列表")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportPackingList([FromBody] long[] ids)
+    public async Task<IActionResult> ExportPackingList([FromBody] ExportLeaveStockBatchPackingListQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportLeaveStockBatchPackingListQuery(ids.ToList()));
+        FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
     }
 

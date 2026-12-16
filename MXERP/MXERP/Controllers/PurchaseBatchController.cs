@@ -160,15 +160,14 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <summary>
     /// 导出采购批次明细
     /// </summary>
-    /// <param name="ids">采购批次Id集合</param>
-    /// <param name="qtyType">数量类型</param>
+    /// <param name="query">导出采购批次明细查询条件</param>
     /// <returns>压缩包文件</returns>
     [EndpointSummary("导出采购批次明细")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] long[] ids, [FromQuery] string? qtyType)
+    public async Task<IActionResult> ExportDetail([FromBody] ExportPurchaseBatchDetailsQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportPurchaseBatchDetailsQuery(ids.ToList(), qtyType));
+        FileDto file = await _queryBus.QueryAsync(query);
 
         return Download(file);
     }
@@ -176,15 +175,14 @@ public sealed class PurchaseBatchController : ApiControllerBase
     /// <summary>
     /// 导出采购批次明细汇总
     /// </summary>
-    /// <param name="ids">采购批次Id集合</param>
-    /// <param name="qtyType">数量类型</param>
+    /// <param name="query">导出采购批次明细汇总查询条件</param>
     /// <returns>压缩包文件</returns>
     [EndpointSummary("导出采购批次明细汇总")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetailSummary([FromBody] long[] ids, [FromQuery] string? qtyType)
+    public async Task<IActionResult> ExportDetailSummary([FromBody] ExportPurchaseBatchDetailSummarysQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportPurchaseBatchDetailSummarysQuery(ids.ToList(), qtyType));
+        FileDto file = await _queryBus.QueryAsync(query);
 
         return Download(file);
     }
@@ -236,4 +234,3 @@ public sealed class PurchaseBatchController : ApiControllerBase
         await _commandBus.SendAsync(command);
     }
 }
-

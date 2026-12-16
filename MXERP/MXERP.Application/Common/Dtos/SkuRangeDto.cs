@@ -12,6 +12,12 @@ namespace MXERP.Application.Common.Dtos;
 public sealed class SkuRangeDto
 {
     /// <summary>
+    /// 产品类型
+    /// </summary>
+    [JsonIgnore]
+    public string ProductType { get; set; } = string.Empty;
+
+    /// <summary>
     /// 销售产品Id
     /// </summary>
     public long? SalesSpuId { get; set; }

@@ -176,8 +176,8 @@ internal sealed class EndProductStockActionLogStatisticsExporter
 
             // 库存 = 当前库存 + 结束时间之后的净变化(导出取整)
             string key = EndProductStockActionLogStatisticsDetailService.SpuKey(row.SpuId, row.DegreesType);
-            double currentStock = shared.CurrentStockMap.TryGetValue(key, out double stock) ? stock : 0d;
-            double change = shared.ChangeMap.TryGetValue(key, out double delta) ? delta : 0d;
+            double currentStock = shared.CurrentStockMap.TryGetValue(key, out double stock) ? stock : 0;
+            double change = shared.ChangeMap.TryGetValue(key, out double delta) ? delta : 0;
             dataRow["库存"] = (int)(currentStock + change);
 
             // 该行明细按 类型:业务类型 汇总
@@ -186,19 +186,19 @@ internal sealed class EndProductStockActionLogStatisticsExporter
             foreach (GroupRow log in rowLogs)
             {
                 string typeKey = (log.StockActionOrderType ?? string.Empty) + ":" + (log.BusinessType ?? string.Empty);
-                qtyByType[typeKey] = (qtyByType.TryGetValue(typeKey, out double sum) ? sum : 0d) + log.Qty;
+                qtyByType[typeKey] = (qtyByType.TryGetValue(typeKey, out double sum) ? sum : 0) + log.Qty;
             }
 
             // 入库业务类型列(key 用 label)
             foreach (DictItem item in shared.EnterItems)
             {
-                dataRow[item.Label] = qtyByType.TryGetValue(TypeEnter + ":" + item.Value, out double qty) ? qty : 0d;
+                dataRow[item.Label] = qtyByType.TryGetValue(TypeEnter + ":" + item.Value, out double qty) ? qty : 0;
             }
 
             // 出库业务类型列(key 用 label)
             foreach (DictItem item in shared.LeaveItems)
             {
-                dataRow[item.Label] = qtyByType.TryGetValue(TypeLeave + ":" + item.Value, out double qty) ? qty : 0d;
+                dataRow[item.Label] = qtyByType.TryGetValue(TypeLeave + ":" + item.Value, out double qty) ? qty : 0;
             }
 
             table.Rows.Add(dataRow);

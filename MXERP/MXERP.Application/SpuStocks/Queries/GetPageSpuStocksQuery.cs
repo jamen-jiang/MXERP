@@ -9,7 +9,7 @@ namespace MXERP.Application.SpuStocks.Queries;
 /// </summary>
 /// <remarks>
 /// <para>Java 的 SpuStockQueryMapper.getPage 只消费 productType / group / spuId / supplierId / warehouseId /
-/// isGreaterThanZero / isFreezeQtyGreaterThanZero; dosage、baseNumber 与 uniqueValues 仅为对齐请求契约而保留。</para>
+/// isGreaterThanZero / isFreezeQtyGreaterThanZero; dosage、baseNumber 与 uniqueKeys 仅为对齐请求契约而保留。</para>
 /// <para>group 过滤时 Java 还额外排除 16 号仓(A008), 这里保持一致。</para>
 /// </remarks>
 public sealed class GetPageSpuStocksQuery : PagedResultRequestDto, IQuery<PagedResultDto<SpuStockDto>>
@@ -64,10 +64,6 @@ public sealed class GetPageSpuStocksQuery : PagedResultRequestDto, IQuery<PagedR
     /// </summary>
     public double? BaseNumber { get; set; }
 
-    /// <summary>
-    /// 唯一值集合(保留字段, 与 Java 一致不参与过滤)
-    /// </summary>
-    public List<string>? UniqueValues { get; set; }
 }
 
 /// <summary>

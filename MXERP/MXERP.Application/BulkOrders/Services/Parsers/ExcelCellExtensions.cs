@@ -25,7 +25,7 @@ public static class ExcelCellExtensions
     /// <returns>数值</returns>
     public static double ToDouble(this ExcelCell cell)
     {
-        return cell.TryGetValue<double>(out double value) ? value : 0d;
+        return cell.TryGetValue<double>(out double value) ? value : 0;
     }
 
     /// <summary>

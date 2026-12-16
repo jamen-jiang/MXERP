@@ -6,7 +6,7 @@ namespace MXERP.Application.SalesSpus.Queries;
 
 /// <summary>
 /// 查询销售产品列表(下拉框用): 对应 Java GetSalesSpusQuery extends PageRequestWithUnique&lt;Object&gt;
-/// <para><see cref="UniqueValues"/> 里的数字当 Id 用, 非数字当销售产品代码用, 命中的排前面。</para>
+/// <para>UniqueKeys 里的数字当 Id 用, 非数字当销售产品代码用, 命中的排前面。</para>
 /// </summary>
 public sealed class GetSalesSpusQuery : PagedResultRequestDto, IQuery<List<SalesSpuDto>>
 {
@@ -26,23 +26,18 @@ public sealed class GetSalesSpusQuery : PagedResultRequestDto, IQuery<List<Sales
     public string? Code { get; set; }
 
     /// <summary>
-    /// 唯一值列表(可空): 数字视为 Id, 其余视为销售产品代码
-    /// </summary>
-    public List<string>? UniqueValues { get; set; }
-
-    /// <summary>
     /// 解析出数字 Id 列表(非数字忽略)
     /// </summary>
     /// <returns>Id 列表</returns>
     public List<long> ParseIds()
     {
         List<long> ids = [];
-        if (UniqueValues is null)
+        if (UniqueKeys is null)
         {
             return ids;
         }
 
-        foreach (string item in UniqueValues)
+        foreach (string item in UniqueKeys)
         {
             if (long.TryParse(item, out long id))
             {
@@ -60,12 +55,12 @@ public sealed class GetSalesSpusQuery : PagedResultRequestDto, IQuery<List<Sales
     public List<string> ParseCodes()
     {
         List<string> codes = [];
-        if (UniqueValues is null)
+        if (UniqueKeys is null)
         {
             return codes;
         }
 
-        foreach (string item in UniqueValues)
+        foreach (string item in UniqueKeys)
         {
             if (!long.TryParse(item, out _))
             {

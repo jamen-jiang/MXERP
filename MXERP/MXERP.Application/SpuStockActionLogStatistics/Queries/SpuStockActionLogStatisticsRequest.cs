@@ -7,7 +7,7 @@ namespace MXERP.Application.SpuStockActionLogStatistics.Queries;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 SpuStockActionLogStatisticsRequest(extends PageRequestWithUnique)。
-/// UniqueValues 的元素形如 "spuId|warehouseId", 只被导出明细使用。
+/// UniqueKeys 的元素形如 "spuId|warehouseId", 只被导出明细使用。
 /// </remarks>
 public class SpuStockActionLogStatisticsRequest : PagedResultRequestDto
 {
@@ -41,8 +41,4 @@ public class SpuStockActionLogStatisticsRequest : PagedResultRequestDto
     /// </summary>
     public DateTime? FinishedTimeEnd { get; set; }
 
-    /// <summary>
-    /// 唯一值过滤(可空), 元素形如 "spuId|warehouseId"
-    /// </summary>
-    public List<string>? UniqueValues { get; set; }
 }

@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using MXERP.Application.Config;
 using MXERP.Application.Security;
 using MXERP.Domain.Apps;
 using MXERP.Domain.Departments;
@@ -18,16 +20,12 @@ namespace MXERP.Infrastructure.Security;
 [ScopedService]
 public class UserPermissionLoader : IUserPermissionLoader
 {
-    /// <summary>
-    /// 超级管理员角色Id(与 Java 一致)
-    /// </summary>
-    public const long AdminRoleId = 1L;
-
     private readonly IPostRepository _postRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IRankRepository _rankRepository;
     private readonly IPrivilegeRepository _privilegeRepository;
     private readonly IAppRepository _appRepository;
+    private readonly MXERPOptions _options;
 
     /// <summary>
     /// 构造器
@@ -37,18 +35,21 @@ public class UserPermissionLoader : IUserPermissionLoader
     /// <param name="rankRepository">职级仓储</param>
     /// <param name="privilegeRepository">权限仓储</param>
     /// <param name="appRepository">应用仓储</param>
+    /// <param name="options">业务配置</param>
     public UserPermissionLoader(
         IPostRepository postRepository,
         IDepartmentRepository departmentRepository,
         IRankRepository rankRepository,
         IPrivilegeRepository privilegeRepository,
-        IAppRepository appRepository)
+        IAppRepository appRepository,
+        IOptions<MXERPOptions> options)
     {
         _postRepository = postRepository;
         _departmentRepository = departmentRepository;
         _rankRepository = rankRepository;
         _privilegeRepository = privilegeRepository;
         _appRepository = appRepository;
+        _options = options.Value;
     }
 
     /// <inheritdoc />
@@ -87,7 +88,7 @@ public class UserPermissionLoader : IUserPermissionLoader
 
         long[] allPostIds = allPosts.Select(x => x.Id).Distinct().ToArray();
 
-        if (userRoleIds.Contains(AdminRoleId))
+        if (userRoleIds.Contains(_options.AdminRoleId))
         {
             List<App> allApps = await _appRepository.GetListAsync(cancellationToken);
             List<App> accessibleApps = allApps.Where(x => x.Type != nameof(AppTypeEnum.Resource)).ToList();

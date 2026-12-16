@@ -157,47 +157,46 @@ public sealed class LeaveWarehouseOrderController : ApiControllerBase
     /// <summary>
     /// 导出发货单
     /// </summary>
-    /// <param name="ids">出仓单Id列表</param>
+    /// <param name="query">导出发货单查询条件</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出发货单")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportBill([FromBody] long[] ids)
+    public async Task<IActionResult> ExportBill([FromBody] ExportLeaveWarehouseOrderBillQuery query)
     {
-        foreach (long id in ids)
+        foreach (long id in query.Ids ?? [])
         {
             await _commandBus.SendAsync(new PrintLeaveWarehouseOrderCommand(id));
         }
-        FileDto file = await _queryBus.QueryAsync(new ExportLeaveWarehouseOrderBillQuery(ids.ToList()));
+        FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
     }
 
     /// <summary>
     /// 导出对账单
     /// </summary>
-    /// <param name="month">月份(yyyy-MM)</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="query">导出对账单查询条件</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出对账单")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportStatementBill([FromQuery] string month, [FromQuery] long companyId)
+    public async Task<IActionResult> ExportStatementBill([FromBody] ExportStatementBillQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportStatementBillQuery(month, companyId, null));
+        FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
     }
 
     /// <summary>
     /// 导出账单
     /// </summary>
-    /// <param name="ids">出仓单Id列表</param>
+    /// <param name="query">导出账单查询条件</param>
     /// <returns>文件</returns>
     [EndpointSummary("导出账单")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportInvoiceBill([FromBody] long[] ids)
+    public async Task<IActionResult> ExportInvoiceBill([FromBody] ExportInvoiceBillQuery query)
     {
-        FileDto file = await _queryBus.QueryAsync(new ExportInvoiceBillQuery(ids.ToList(), null));
+        FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
     }
 

@@ -41,8 +41,6 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
     private readonly ISkuInfoService _skuInfoService;
-    private readonly ISkuQueryService _skuQueryService;
-    private readonly IExcelWriter _excelWriter;
     private readonly ISalesSpuQueryService _salesSpuQueryService;
     private readonly ISpuQueryService _spuQueryService;
 
@@ -50,20 +48,14 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
     /// 构造器
     /// </summary>
     /// <param name="skuInfoService">Sku 明细服务</param>
-    /// <param name="skuQueryService">Sku 区间查询服务</param>
-    /// <param name="excelWriter">Excel 读写端口</param>
     /// <param name="salesSpuQueryService">销售产品查询服务</param>
     /// <param name="spuQueryService">产品查询服务</param>
     public ExportRangeExcelQueryHandler(
         ISkuInfoService skuInfoService,
-        ISkuQueryService skuQueryService,
-        IExcelWriter excelWriter,
         ISalesSpuQueryService salesSpuQueryService,
         ISpuQueryService spuQueryService)
     {
         _skuInfoService = skuInfoService;
-        _skuQueryService = skuQueryService;
-        _excelWriter = excelWriter;
         _salesSpuQueryService = salesSpuQueryService;
         _spuQueryService = spuQueryService;
     }
@@ -81,91 +73,16 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
             throw new UserFriendlyException("SKU 信息列表不允许为空!");
         }
 
-        byte[] buffer = string.Equals(query.ProductType, nameof(ProductTypeEnum.SemiProduct), StringComparison.Ordinal)
-            ? await GetSemiProductBufferAsync(query.SkuInfos, cancellationToken)
-            : await _skuInfoService.WriteEndProductExcelAsync(query.SkuInfos, null, QtyTypeEnum.Qty, cancellationToken);
+        byte[] buffer = await _skuInfoService.WriteExcelAsync(
+            query.SkuInfos,
+            QtyTypeEnum.Qty,
+            cancellationToken
+        );
 
         string code = await ResolveCodeAsync(query.SkuInfos[0], cancellationToken);
         string fileName = code + "_" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
 
         return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
-    }
-
-    /// <summary>
-    /// 生成半成品范围 Excel
-    /// </summary>
-    /// <param name="skuInfos">SKU 明细行</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>.xlsx 字节内容</returns>
-    private async Task<byte[]> GetSemiProductBufferAsync(IReadOnlyList<SkuInfoDto> skuInfos, CancellationToken cancellationToken)
-    {
-        SkuInfoDto first = skuInfos[0];
-
-        List<SkuRangeDto> skus = first.SalesSpuId.HasValue
-            ? await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync([first.SalesSpuId.Value], cancellationToken)
-            : await _skuQueryService.GetSkuRangesBySpuIdsAsync([first.SpuId ?? 0], cancellationToken);
-
-        List<SkuRangeDto> sorted = [.. skus
-            .OrderBy(x => x.SpecAttributes?.Diameter ?? 0)
-            .ThenBy(x => x.SpecAttributes?.Base ?? 0)
-            .ThenBy(x => x.SpecAttributes?.Add ?? 0)];
-
-        List<SemiProductRangeDto> ranges = [];
-
-        foreach (SkuRangeDto sku in sorted)
-        {
-            string? eyeType = sku.SpecAttributes?.EyeType;
-            int diameter = sku.SpecAttributes?.Diameter ?? 0;
-            int baseValue = sku.SpecAttributes?.Base ?? 0;
-            int add = sku.SpecAttributes?.Add ?? 0;
-
-            SkuInfoDto? detail = skuInfos.FirstOrDefault(x =>
-                string.Equals(x.SpecAttributes?.EyeType, eyeType, StringComparison.Ordinal)
-                && (x.SpecAttributes?.Diameter ?? 0) == diameter
-                && (x.SpecAttributes?.Base ?? 0) == baseValue
-                && (x.SpecAttributes?.Add ?? 0) == add);
-
-            if (detail is null)
-            {
-                continue;
-            }
-
-            SemiProductRangeDto? range = ranges.FirstOrDefault(x => x.Diameter == diameter && x.Base == baseValue && x.Add == add);
-
-            if (range is null)
-            {
-                range = new SemiProductRangeDto
-                {
-                    Diameter = diameter,
-                    Base = baseValue,
-                    Add = add,
-                };
-
-                ranges.Add(range);
-            }
-
-            if (string.Equals(eyeType, nameof(EyeTypeEnum.R), StringComparison.Ordinal))
-            {
-                range.RQty = detail.Qty;
-            }
-            else if (string.Equals(eyeType, nameof(EyeTypeEnum.L), StringComparison.Ordinal))
-            {
-                range.LQty = detail.Qty;
-            }
-            else
-            {
-                range.RlQty = detail.Qty;
-            }
-        }
-
-        ranges.Add(new SemiProductRangeDto
-        {
-            RlQty = ranges.Sum(x => x.RlQty ?? 0d),
-            RQty = ranges.Sum(x => x.RQty ?? 0d),
-            LQty = ranges.Sum(x => x.LQty ?? 0d),
-        });
-
-        return _excelWriter.Write(ranges);
     }
 
     /// <summary>

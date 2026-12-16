@@ -28,22 +28,6 @@ public interface ISkuQueryService
     Task<List<SkuRangeDto>> GetSkuRangeBySalesSpuIdsAsync(IReadOnlyCollection<long> salesSpuIds, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 按产品Id取产品摘要(类型/代码/名称 + Sku 度数区间), 不存在抛 BusinessException
-    /// </summary>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>产品摘要</returns>
-    Task<SpuSummaryDto> GetSpuSummaryAsync(long? spuId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// 按销售产品Id取产品摘要(类型/代码/名称 + Sku 度数区间), 不存在抛 BusinessException
-    /// </summary>
-    /// <param name="salesSpuId">销售产品Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>产品摘要</returns>
-    Task<SpuSummaryDto> GetSalesSpuSummaryAsync(long? salesSpuId, CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// 按Id查询SKU(含产品/供应商/品牌/币种/单位/税率信息)
     /// </summary>
     /// <param name="id">SKU Id</param>

@@ -71,44 +71,6 @@ public sealed class SkuQueryService : ISkuQueryService
     }
 
     /// <inheritdoc />
-    public async Task<SpuSummaryDto> GetSpuSummaryAsync(long? spuId, CancellationToken cancellationToken = default)
-    {
-        Spu? spu = spuId is null ? null : await _context.Spu.FirstOrDefaultAsync(x => x.Id == spuId.Value, cancellationToken);
-
-        if (spu is null)
-        {
-            throw new UserFriendlyException("产品不存在!");
-        }
-
-        return new SpuSummaryDto
-        {
-            ProductType = spu.ProductType,
-            Code = spu.Code,
-            Name = spu.Name,
-            Skus = await GetSkuRangesBySpuIdsAsync([spu.Id], cancellationToken),
-        };
-    }
-
-    /// <inheritdoc />
-    public async Task<SpuSummaryDto> GetSalesSpuSummaryAsync(long? salesSpuId, CancellationToken cancellationToken = default)
-    {
-        SalesSpu? salesSpu = salesSpuId is null ? null : await _context.SalesSpu.FirstOrDefaultAsync(x => x.Id == salesSpuId.Value, cancellationToken);
-
-        if (salesSpu is null)
-        {
-            throw new UserFriendlyException("销售产品不存在!");
-        }
-
-        return new SpuSummaryDto
-        {
-            ProductType = salesSpu.ProductType,
-            Code = salesSpu.Code,
-            Name = salesSpu.Name,
-            Skus = await GetSkuRangeBySalesSpuIdsAsync([salesSpu.Id], cancellationToken),
-        };
-    }
-
-    /// <inheritdoc />
     public async Task<SkuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
         return await _context.SkuSummary.AsNoTracking()

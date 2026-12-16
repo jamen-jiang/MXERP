@@ -78,7 +78,7 @@ public sealed class ChangePrivilegesCommandHandler : ICommandHandler<ChangePrivi
     public async Task HandleAsync(ChangePrivilegesCommand command, CancellationToken cancellationToken)
     {
         // 1. 超级管理员不允许设置权限
-        if (command.Id == _options.AdminId)
+        if (command.Id == _options.AdminRoleId)
         {
             throw new UserFriendlyException("超级管理员不需设置权限!");
         }

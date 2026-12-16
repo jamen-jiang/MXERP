@@ -131,7 +131,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 g.Key.CompanyCode,
                 g.Key.SpuId,
                 g.Key.WarehouseId,
-                Qty = g.Sum(x => x.Qty ?? 0d),
+                Qty = g.Sum(x => x.Qty ?? 0),
             }
         ).ToListAsync(cancellationToken);
 
@@ -187,9 +187,9 @@ public sealed class SpuStockActionLogStatisticsQueryService
             int currentQty = (int)stock.Qty;
             row.Opening =
                 currentQty
-                + (int)openingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0d);
+                + (int)openingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0);
             row.Ending =
-                currentQty + (int)endingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0d);
+                currentQty + (int)endingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0);
 
             var rowLogs = logs.Where(x =>
                 x.SpuId == stock.SpuId && x.WarehouseId == stock.WarehouseId
@@ -344,7 +344,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 SpecAttributes = SpecAttributesDto.From(
                     g.First().StockActionLogView.SpecAttributes
                 ),
-                Qty = g.Sum(x => x.StockActionLogView.Qty ?? 0d),
+                Qty = g.Sum(x => x.StockActionLogView.Qty ?? 0),
             })
             .ToListAsync(cancellationToken);
 
@@ -471,8 +471,8 @@ public sealed class SpuStockActionLogStatisticsQueryService
                     row["产品名称"] = stock.SpuName ?? string.Empty;
                     row["SPH"] = stock.SpecAttributes?.Sph?.ToString() ?? string.Empty;
                     row["CYL"] = stock.SpecAttributes?.Cyl?.ToString() ?? string.Empty;
-                    row["期初库存"] = (int)openingMap.GetValueOrDefault(skuKey, 0d);
-                    row["期末库存"] = (int)endingMap.GetValueOrDefault(skuKey, 0d);
+                    row["期初库存"] = (int)openingMap.GetValueOrDefault(skuKey, 0);
+                    row["期末库存"] = (int)endingMap.GetValueOrDefault(skuKey, 0);
 
                     foreach (DictionaryItem item in enterItems)
                     {
@@ -542,8 +542,8 @@ public sealed class SpuStockActionLogStatisticsQueryService
                             .FirstOrDefault();
 
                         (long? SkuId, long? WarehouseId) skuKey = (skuId, warehouseId);
-                        row["期初库存" + eyeType] = (int)openingMap.GetValueOrDefault(skuKey, 0d);
-                        row["期末库存" + eyeType] = (int)endingMap.GetValueOrDefault(skuKey, 0d);
+                        row["期初库存" + eyeType] = (int)openingMap.GetValueOrDefault(skuKey, 0);
+                        row["期末库存" + eyeType] = (int)endingMap.GetValueOrDefault(skuKey, 0);
 
                         foreach (DictionaryItem item in enterItems)
                         {
@@ -599,10 +599,10 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 g.Key.WarehouseId,
                 Qty = g.Sum(x =>
                     x.StockActionOrderType == nameof(BusinessOrderTypeEnum.EnterStockOrder)
-                        ? -(x.Qty ?? 0d)
+                        ? -(x.Qty ?? 0)
                     : x.StockActionOrderType == nameof(BusinessOrderTypeEnum.LeaveStockOrder)
-                        ? (x.Qty ?? 0d)
-                    : 0d
+                        ? (x.Qty ?? 0)
+                    : 0
                 ),
             }
         ).ToListAsync(cancellationToken);
@@ -647,10 +647,10 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 g.Key.WarehouseId,
                 Qty = g.Sum(x =>
                     x.StockActionOrderType == nameof(BusinessOrderTypeEnum.EnterStockOrder)
-                        ? -(x.Qty ?? 0d)
+                        ? -(x.Qty ?? 0)
                     : x.StockActionOrderType == nameof(BusinessOrderTypeEnum.LeaveStockOrder)
-                        ? (x.Qty ?? 0d)
-                    : 0d
+                        ? (x.Qty ?? 0)
+                    : 0
                 ),
             }
         ).ToListAsync(cancellationToken);
@@ -692,7 +692,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
         {
             stock.Qty += changeMap.GetValueOrDefault(
                 (stock.SpuId, stock.SkuId, stock.WarehouseId),
-                0d
+                0
             );
         }
 
@@ -731,7 +731,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
         {
             result[(stock.SkuId, stock.WarehouseId)] =
                 stock.Qty
-                + changeMap.GetValueOrDefault((stock.SpuId, stock.SkuId, stock.WarehouseId), 0d);
+                + changeMap.GetValueOrDefault((stock.SpuId, stock.SkuId, stock.WarehouseId), 0);
         }
 
         return result;
@@ -881,8 +881,8 @@ public sealed class SpuStockActionLogStatisticsQueryService
             value,
             out Dictionary<(long? SkuId, long? WarehouseId), double>? map
         )
-            ? map.GetValueOrDefault(skuKey, 0d)
-            : 0d;
+            ? map.GetValueOrDefault(skuKey, 0)
+            : 0;
     }
 
     // ==================== 内部类型 ====================

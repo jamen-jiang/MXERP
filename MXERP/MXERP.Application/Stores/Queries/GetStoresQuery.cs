@@ -6,7 +6,7 @@ namespace MXERP.Application.Stores.Queries;
 
 /// <summary>
 /// 查询门店列表(下拉框用): 对应 Java 的 GetStoresQuery extends PageRequestWithUnique&lt;Object&gt;
-/// <para><see cref="UniqueValues"/> 里的数字当 Id 用, 非数字当门店代码用, 命中的排前面 —— 与 Java 的 parseIds/parseCodes 一致。</para>
+/// <para>UniqueKeys 里的数字当 Id 用, 非数字当门店代码用, 命中的排前面 —— 与 Java 的 parseIds/parseCodes 一致。</para>
 /// </summary>
 public sealed class GetStoresQuery : PagedResultRequestDto, IQuery<List<StoreDto>>
 {
@@ -16,23 +16,18 @@ public sealed class GetStoresQuery : PagedResultRequestDto, IQuery<List<StoreDto
     public string? Code { get; set; }
 
     /// <summary>
-    /// 唯一值列表(可空): 数字视为 Id, 其余视为门店代码
-    /// </summary>
-    public List<string>? UniqueValues { get; set; }
-
-    /// <summary>
     /// 解析出数字 Id 列表(非数字忽略)
     /// </summary>
     /// <returns>Id 列表</returns>
     public List<long> ParseIds()
     {
         var ids = new List<long>();
-        if (UniqueValues is null)
+        if (UniqueKeys is null)
         {
             return ids;
         }
 
-        foreach (string item in UniqueValues)
+        foreach (string item in UniqueKeys)
         {
             if (long.TryParse(item, out long id))
             {
@@ -50,12 +45,12 @@ public sealed class GetStoresQuery : PagedResultRequestDto, IQuery<List<StoreDto
     public List<string> ParseCodes()
     {
         var codes = new List<string>();
-        if (UniqueValues is null)
+        if (UniqueKeys is null)
         {
             return codes;
         }
 
-        foreach (string item in UniqueValues)
+        foreach (string item in UniqueKeys)
         {
             if (!long.TryParse(item, out _))
             {

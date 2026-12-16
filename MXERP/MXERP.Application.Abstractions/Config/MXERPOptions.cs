@@ -16,9 +16,9 @@ public sealed class MXERPOptions
     public long DefaultRoleId { get; set; }
 
     /// <summary>
-    /// 管理员用户Id
+    /// 管理员角色Id
     /// </summary>
-    public long AdminId { get; set; }
+    public long AdminRoleId { get; set; }
 
     /// <summary>
     /// 附件访问地址前缀

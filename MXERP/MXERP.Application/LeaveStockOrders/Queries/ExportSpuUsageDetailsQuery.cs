@@ -316,7 +316,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         sheet.Cell(rowLine, 3).Value = FormatDegrees(cell.Cyl);
                     }
 
-                    sheet.Cell(rowLine, column).Value = item is null || item.SkuInfo.Qty == 0 ? 0d : item.SkuInfo.Qty;
+                    sheet.Cell(rowLine, column).Value = item is null || item.SkuInfo.Qty == 0 ? 0 : item.SkuInfo.Qty;
                     column++;
                 }
 
