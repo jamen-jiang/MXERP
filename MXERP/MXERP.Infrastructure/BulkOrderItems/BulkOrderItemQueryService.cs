@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.Common.Dtos;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Common.Enums;
 using MXERP.Infrastructure.EFCore;

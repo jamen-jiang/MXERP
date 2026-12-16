@@ -37,7 +37,7 @@ public sealed class WorkEventHandler : IEventHandler<PurchaseRequisitionOrderCom
             WorkBusinessTypeEnum.PurchaseRequisitionOrder,
             @event.AggregateRoot.Id,
             @event.Number,
-            @event.CreatorId ?? 0L,
+            @event.CreatorId ?? 0,
             @event.DepartmentId,
             cancellationToken);
     }

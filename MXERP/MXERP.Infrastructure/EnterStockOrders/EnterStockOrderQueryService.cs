@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.EnterStockOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.EnterStockOrders;
 using MXERP.Domain.Spus;
 using MXERP.Infrastructure.EFCore;

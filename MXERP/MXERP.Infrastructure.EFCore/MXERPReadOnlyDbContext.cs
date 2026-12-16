@@ -1,7 +1,7 @@
 #nullable enable
 using DocumentFormat.OpenXml.InkML;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.Domain.Entities;
 
 namespace MXERP.Infrastructure.EFCore;
@@ -752,11 +752,11 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in BulkOrderItem
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                from c in CustomerSpu.Where(x => x.Id == (a.CustomerSpuId ?? 0L)).DefaultIfEmpty()
+                from c in CustomerSpu.Where(x => x.Id == (a.CustomerSpuId ?? 0)).DefaultIfEmpty()
                 from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                from d in Brand.Where(x => x.Id == (e == null ? 0L : e.BrandId)).DefaultIfEmpty()
+                from d in Brand.Where(x => x.Id == (e == null ? 0 : e.BrandId)).DefaultIfEmpty()
                 from f in Supplier
-                    .Where(x => x.Id == (e == null ? 0L : e.SupplierId))
+                    .Where(x => x.Id == (e == null ? 0 : e.SupplierId))
                     .DefaultIfEmpty()
                 from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new BulkOrderItemSummary
@@ -832,7 +832,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     BulkOrderItemSku = a,
                     SalesSpu = d,
-                    BulkOrderId = b == null ? 0L : b.BulkOrderId,
+                    BulkOrderId = b == null ? 0 : b.BulkOrderId,
                     PendingLeaveStockQty = LeaveStockBatch
                         .Where(x =>
                             x.Status == LeaveStockBatchStatusEnum.Pending.ToString()
@@ -915,14 +915,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from company in Company.Where(x => x.Id == bulkOrder.CompanyId).DefaultIfEmpty()
                 from salesSpu in SalesSpu.Where(x => x.Id == item.SalesSpuId).DefaultIfEmpty()
                 from customerSpu in CustomerSpu
-                    .Where(x => x.Id == (item.CustomerSpuId ?? 0L))
+                    .Where(x => x.Id == (item.CustomerSpuId ?? 0))
                     .DefaultIfEmpty()
                 from spu in Spu.Where(x => x.Id == item.SpuId).DefaultIfEmpty()
                 from brand in Brand
-                    .Where(x => x.Id == (spu == null ? 0L : spu.BrandId))
+                    .Where(x => x.Id == (spu == null ? 0 : spu.BrandId))
                     .DefaultIfEmpty()
                 from supplier in Supplier
-                    .Where(x => x.Id == (spu == null ? 0L : spu.SupplierId))
+                    .Where(x => x.Id == (spu == null ? 0 : spu.SupplierId))
                     .DefaultIfEmpty()
                 from warehouse in Warehouse.Where(x => x.Id == item.WarehouseId).DefaultIfEmpty()
                 select new BulkOrderItemExpandedSummary

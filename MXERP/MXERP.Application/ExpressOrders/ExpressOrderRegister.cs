@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.ExpressOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.ExpressOrders;
 
 namespace MXERP.Application.ExpressOrders;

@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.Users.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Users;
 
 namespace MXERP.Application.Users;

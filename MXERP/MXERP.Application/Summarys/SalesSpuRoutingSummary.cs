@@ -2,7 +2,7 @@ using MXERP.Domain.Routings;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Spus;
 
-namespace MXERP.Application.Views
+namespace MXERP.Application.Summarys
 {
     public class SalesSpuRoutingSummary
     {

@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.SalesSpuOtherAssignItems.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.DependencyInjection;
 
 namespace MXERP.Application.SalesSpuOtherAssignItems;
@@ -15,7 +15,7 @@ public sealed class SalesSpuOtherAssignItemRegister : IRegister
     {
         config.ForType<SalesSpuOtherAssignItemSummary, SalesSpuOtherAssignItemDto>()
             .Map(dest => dest.Id, src => src.SalesSpuOtherAssignItem.Id)
-            .Map(dest => dest.CompanyId, src => src.Company == null ? 0L : src.Company.Id)
+            .Map(dest => dest.CompanyId, src => src.Company == null ? 0 : src.Company.Id)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
             .Map(dest => dest.CompanyName, src => src.Company == null ? string.Empty : src.Company.Name)
             .Map(dest => dest.SalesSpuId, src => src.SalesSpuOtherAssignItem.SalesSpuId)

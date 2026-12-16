@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.EnterStockOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.EnterStockOrders;
 
 namespace MXERP.Application.EnterStockOrders;

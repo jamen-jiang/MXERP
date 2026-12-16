@@ -818,6 +818,6 @@ public class RetailOrderDomainService
             throw new UserFriendlyException($"工序{workStepCode}不存在!");
         }
 
-        retailOrder.AddTracking(workStep.Id, 0L, 0L, 0L);
+        retailOrder.AddTracking(workStep.Id, 0, 0, 0);
     }
 }

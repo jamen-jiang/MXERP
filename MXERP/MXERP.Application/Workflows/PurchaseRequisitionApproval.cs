@@ -27,8 +27,8 @@ public sealed class PurchaseRequisitionApproval : WorkflowBase
         // 声明为工作流变量, 否则活动里 SetVariable 的动态变量不会随书签挂起一起持久化, 恢复后取不到候选人/审批标记
         builder.WithVariable<string>("reviewers", string.Empty);
         builder.WithVariable<string>("approvers", string.Empty);
-        builder.WithVariable<long>("applicantId", 0L);
-        builder.WithVariable<long>("departmentId", 0L);
+        builder.WithVariable<long>("applicantId", 0);
+        builder.WithVariable<long>("departmentId", 0);
         builder.WithVariable<string>("actualReviewerId", string.Empty);
         builder.WithVariable<string>("actualApproverId", string.Empty);
         builder.WithVariable<bool>("isReviewPassed", false);

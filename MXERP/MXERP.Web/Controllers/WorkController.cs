@@ -73,7 +73,7 @@ public sealed class WorkController : ApiControllerBase
     {
         UserTaskStatusEnum userTaskStatus = Enum.Parse<UserTaskStatusEnum>(status.ToEnumName<UserTaskStatusEnum>("操作结果"));
         string userName = _currentUser.UserName ?? string.Empty;
-        return _approvalWorkflowService.CompleteTaskAsync(workflowId, _currentUser.Id ?? 0L, userName, userTaskStatus, remark);
+        return _approvalWorkflowService.CompleteTaskAsync(workflowId, _currentUser.Id ?? 0, userName, userTaskStatus, remark);
     }
 
     /// <summary>

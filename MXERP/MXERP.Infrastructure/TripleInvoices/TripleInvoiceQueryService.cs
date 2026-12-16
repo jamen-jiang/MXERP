@@ -11,7 +11,7 @@ namespace MXERP.Infrastructure.TripleInvoices;
 /// </summary>
 /// <remarks>
 /// 对应 Java 侧 TripleInvoiceQueryServiceImpl + TripleInvoiceQueryMapper.getByRetailOrderId。
-/// 直接查询 <see cref="MXERP.Application.Views.TripleInvoiceSummary"/>, 由映射摊平成 Dto。
+/// 直接查询 <see cref="MXERP.Application.Summarys.TripleInvoiceSummary"/>, 由映射摊平成 Dto。
 /// </remarks>
 [ScopedService]
 public sealed class TripleInvoiceQueryService : ITripleInvoiceQueryService

@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.LeaveWarehouseOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.DependencyInjection;
 
 namespace MXERP.Application.LeaveWarehouseOrders;
@@ -139,7 +139,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.Id, src => src.LeaveWarehouseOrderItem.Id)
             .Map(
                 dest => dest.LeaveWarehouseOrderId,
-                src => src.LeaveWarehouseOrder == null ? 0L : src.LeaveWarehouseOrder.Id
+                src => src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.Id
             )
             .Map(
                 dest => dest.ProductType,
@@ -193,13 +193,13 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             )
             .Map(
                 dest => dest.CompanyId,
-                src => src.LeaveWarehouseOrder == null ? 0L : src.LeaveWarehouseOrder.CompanyId
+                src => src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.CompanyId
             )
             .Map(dest => dest.CompanyCode, src => src.Company == null ? null : src.Company.Code)
             .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
             .Map(
                 dest => dest.SendCompanyId,
-                src => src.LeaveWarehouseOrder == null ? 0L : src.LeaveWarehouseOrder.SendCompanyId
+                src => src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.SendCompanyId
             )
             .Map(
                 dest => dest.SendCompanyCode,
@@ -229,7 +229,7 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(
                 dest => dest.DeliveryCompanyId,
                 src =>
-                    src.LeaveWarehouseOrder == null ? 0L : src.LeaveWarehouseOrder.DeliveryCompanyId
+                    src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.DeliveryCompanyId
             )
             .Map(
                 dest => dest.DeliveryCompanyCode,

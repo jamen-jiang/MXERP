@@ -2,7 +2,7 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.ExternalLeaveStockOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.ExternalLeaveStockOrders;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;

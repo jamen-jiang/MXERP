@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.OrderEvents.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.OrderEvents;
 

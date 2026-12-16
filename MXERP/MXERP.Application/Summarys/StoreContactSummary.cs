@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace MXERP.Application.Views
+namespace MXERP.Application.Summarys
 {
     public class StoreContactSummary
     {

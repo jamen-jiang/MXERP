@@ -215,11 +215,11 @@ internal static class RequestLogHelper
 
             var command = new AddOperationLogCommand(
                 context.TraceId,
-                currentUser.Id ?? 0L,
+                currentUser.Id ?? 0,
                 currentUser.Name ?? currentUser.UserName ?? string.Empty,
                 startedOn,
                 DateTime.Now,
-                Math.Max(0L, Environment.TickCount64 - startedAt),
+                Math.Max(0, Environment.TickCount64 - startedAt),
                 context.ApiModule,
                 context.ApiName,
                 context.ApiUrl,
@@ -271,11 +271,11 @@ internal static class RequestLogHelper
             var command = new AddExternalOrderLogCommand(
                 context.TraceId,
                 type.ToString(),
-                currentUser.Id ?? 0L,
+                currentUser.Id ?? 0,
                 currentUser.Name ?? currentUser.UserName ?? string.Empty,
                 startedOn,
                 DateTime.Now,
-                Math.Max(0L, Environment.TickCount64 - startedAt),
+                Math.Max(0, Environment.TickCount64 - startedAt),
                 fields.HKNumber,
                 fields.DocumentaryBarCode,
                 fields.CustomerOrderNumber,

@@ -4,7 +4,7 @@ using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.LeaveStockOrders.Queries;
 using MXERP.Application.Stores.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.ExpressOrders;

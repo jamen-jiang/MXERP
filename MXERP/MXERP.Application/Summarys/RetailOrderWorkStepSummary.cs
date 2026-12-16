@@ -1,4 +1,4 @@
-namespace MXERP.Application.Views
+namespace MXERP.Application.Summarys
 {
     public class RetailOrderWorkStepSummary
     {

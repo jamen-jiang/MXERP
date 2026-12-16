@@ -1,3 +1,4 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Works.Queries;
 using MXERP.Domain.Works;
@@ -40,19 +41,19 @@ public sealed class WorkQueryService : IWorkQueryService
         CancellationToken cancellationToken = default
     )
     {
-        long userId = _currentUser.Id ?? 0L;
+        long userId = _currentUser.Id ?? 0;
         string userIdText = userId.ToString();
 
         IQueryable<Work> workQueryable = _context.Work;
 
-        if (string.Equals(query.Type, "ToDo", StringComparison.Ordinal))
+        if (query.Type == nameof(WorkTypeEnum.ToDo))
         {
             workQueryable = workQueryable.Where(x =>
                 x.CurrentTaskAssigner != null
                 && ("," + x.CurrentTaskAssigner + ",").Contains("," + userIdText + ",")
             );
         }
-        else if (string.Equals(query.Type, "Done", StringComparison.Ordinal))
+        else if (query.Type == nameof(WorkTypeEnum.Done))
         {
             workQueryable = workQueryable.Where(x =>
                 _context.WorkLog.Any(log => log.WorkId == x.Id && log.HandlerId == userId)
@@ -93,55 +94,8 @@ public sealed class WorkQueryService : IWorkQueryService
         List<WorkDto> items = await workQueryable
             .OrderByDescending(x => x.CreationTime)
             .PageBy(query)
-            .Select(x => new WorkDto
-            {
-                Id = x.Id,
-                WorkflowId = x.WorkflowId,
-                Name = x.Name,
-                BusinessType = x.BusinessType,
-                BusinessId = x.BusinessId,
-                BusinessNumber = x.BusinessNumber,
-                CurrentTask = x.CurrentTask,
-                CurrentTaskAssigner = x.CurrentTaskAssigner,
-                Status = x.Status,
-                FinishedTime = x.FinishedTime,
-                CreatorId = x.CreatorId ?? 0L,
-                Creator = x.Creator,
-                CreationTime = x.CreationTime,
-                LastModifierId = x.LastModifierId,
-                LastModifier = x.LastModifier,
-                LastModificationTime = x.LastModificationTime,
-            })
+            .ProjectToType<WorkDto>()
             .ToListAsync(cancellationToken);
-
-        if (items.Count > 0)
-        {
-            List<long> workIds = [.. items.Select(x => x.Id)];
-            List<WorkLog> logs = await _context
-                .WorkLog.Where(x => workIds.Contains(x.WorkId))
-                .OrderByDescending(x => x.HandledTime)
-                .ToListAsync(cancellationToken);
-
-            ILookup<long, WorkLog> lookup = logs.ToLookup(x => x.WorkId);
-            foreach (WorkDto item in items)
-            {
-                item.WorkLogs =
-                [
-                    .. lookup[item.Id]
-                        .Select(log => new WorkLogDto
-                        {
-                            Id = log.Id,
-                            WorkId = log.WorkId,
-                            TaskName = log.TaskName,
-                            HandlerId = log.HandlerId,
-                            Handler = log.Handler,
-                            Status = log.Status,
-                            Remark = log.Remark,
-                            HandledTime = log.HandledTime,
-                        }),
-                ];
-            }
-        }
 
         return new PagedResultDto<WorkDto>(totalCount, items);
     }

@@ -1,7 +1,7 @@
 using MXERP.Domain.Suppliers;
 using MXERP.Domain.TaxRates;
 
-namespace MXERP.Application.Views
+namespace MXERP.Application.Summarys
 {
     /// <summary>
     /// 供应商视图: 供应商 + 税率

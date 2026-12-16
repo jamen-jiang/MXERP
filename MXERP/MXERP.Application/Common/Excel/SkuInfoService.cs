@@ -346,10 +346,10 @@ public sealed class SkuInfoService : ISkuInfoService
         CancellationToken cancellationToken
     )
     {
-        long[] spuIds = [.. skuInfos.Select(x => x.SpuId ?? 0L).Where(x => x > 0L).Distinct()];
+        long[] spuIds = [.. skuInfos.Select(x => x.SpuId ?? 0).Where(x => x > 0).Distinct()];
         long[] salesSpuIds =
             spuIds.Length == 0
-                ? [.. skuInfos.Select(x => x.SalesSpuId ?? 0L).Where(x => x > 0L).Distinct()]
+                ? [.. skuInfos.Select(x => x.SalesSpuId ?? 0).Where(x => x > 0).Distinct()]
                 : [];
 
         if (spuIds.Length == 0 && salesSpuIds.Length == 0)

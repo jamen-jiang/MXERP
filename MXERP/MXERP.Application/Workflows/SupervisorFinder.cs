@@ -185,7 +185,7 @@ public sealed class SupervisorFinder : ISupervisorFinder
 
         return level
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(part => long.TryParse(part, out long id) ? id : 0L)
+            .Select(part => long.TryParse(part, out long id) ? id : 0)
             .Where(id => id > 0)
             .ToList();
     }

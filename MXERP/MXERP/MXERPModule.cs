@@ -42,7 +42,6 @@ using Snow.Messaging;
 using Snow.Modules;
 using Snow.OpenApi;
 using Snow.Security;
-using Snow.Security.Claims;
 using Snow.Timing;
 using Snow.Uow;
 using StackExchange.Redis;
@@ -83,11 +82,6 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void PreConfigureServices(ServiceConfigurationContext context)
     {
-        // Snow 从服务端会话恢复身份时使用这些声明名。
-        SnowClaimTypes.UserId = "sub";
-        SnowClaimTypes.UserName = "userName";
-        SnowClaimTypes.Name = "name";
-
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
         // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
@@ -243,7 +237,7 @@ public sealed class MXERPModule : SnowModule
             //    审批由业务侧 ApprovalWorkflowService 驱动, 不需要外部触发流程, 也不需要第二套登录入口。
         });
 
-        // Elsa 3.11.1 把 JsonPayloadSerializer 需要的非泛型 ILogger 注册为 Scoped，却又从根容器解析。
+        // JsonPayloadSerializer 从根容器解析非泛型 ILogger，FluentMigrator 却把它注册为 Scoped。
         // 只替换这一条注册的生命周期，继续使用现有日志工厂，不影响 ILogger<T>。
         context.Services.Replace(ServiceDescriptor.Singleton<ILogger>(provider =>
             provider.GetRequiredService<ILoggerFactory>().CreateLogger("Elsa")));

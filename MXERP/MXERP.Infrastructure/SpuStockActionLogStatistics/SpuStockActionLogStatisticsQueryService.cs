@@ -3,7 +3,7 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.SpuStockActionLogStatistics.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.Dictionaries;
@@ -442,10 +442,10 @@ public sealed class SpuStockActionLogStatisticsQueryService
         foreach (
             IGrouping<long?, SkuInfoDto> group in stocks
                 .GroupBy(x => x.WarehouseId)
-                .OrderBy(x => x.Key ?? 0L)
+                .OrderBy(x => x.Key ?? 0)
         )
         {
-            long warehouseId = group.Key ?? 0L;
+            long warehouseId = group.Key ?? 0;
             List<SkuInfoDto> warehouseStocks = [.. group];
             string? warehouseName = warehouseStocks[0].WarehouseName;
             string sheetName = string.IsNullOrEmpty(warehouseName)

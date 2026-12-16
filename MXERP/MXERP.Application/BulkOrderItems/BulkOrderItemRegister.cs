@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.BulkOrderItems.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.BulkOrderItems;
 
@@ -32,7 +32,7 @@ public sealed class BulkOrderItemRegister : IRegister
             .Map(dest => dest.SpuId, src => src.BulkOrderItem.SpuId)
             .Map(dest => dest.SpuCode, src => src.Spu == null ? string.Empty : src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu == null ? string.Empty : src.Spu.Name)
-            .Map(dest => dest.SupplierId, src => src.Spu == null ? 0L : src.Spu.SupplierId)
+            .Map(dest => dest.SupplierId, src => src.Spu == null ? 0 : src.Spu.SupplierId)
             .Map(dest => dest.SupplierCode, src => src.Supplier == null ? string.Empty : src.Supplier.Code)
             .Map(dest => dest.WarehouseId, src => src.BulkOrderItem.WarehouseId)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? string.Empty : src.Warehouse.Code)

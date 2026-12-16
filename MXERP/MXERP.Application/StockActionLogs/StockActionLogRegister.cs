@@ -1,7 +1,7 @@
 using Mapster;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.StockActionLogs.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.StockActionLogs;
 

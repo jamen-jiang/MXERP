@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Attachments.Queries;
 using MXERP.Application.Companies.Queries;
 using MXERP.Application.Spus.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Attachments;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Spus;

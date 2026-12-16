@@ -8,7 +8,7 @@ using MXERP.Domain.Suppliers;
 using MXERP.Domain.TripleInvoices;
 using MXERP.Domain.Warehouses;
 
-namespace MXERP.Application.Views
+namespace MXERP.Application.Summarys
 {
     /// <summary>
     /// 三联发票视图: 发票主表 + 门店/公司 + 右眼/左眼维表

@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.ExternalLeaveStockOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.ExternalLeaveStockOrders;
 

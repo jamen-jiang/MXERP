@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.BulkOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.BulkOrderItems;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Spus;
@@ -86,7 +86,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
             return null;
         }
 
-        long id = query.Id ?? 0L;
+        long id = query.Id ?? 0;
         string number = query.Number ?? string.Empty;
         IQueryable<BulkOrderSummary> orderQueryable = _context.BulkOrderSummary;
         IQueryable<BulkOrderSummary> filtered = orderQueryable;

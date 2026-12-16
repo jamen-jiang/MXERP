@@ -3,7 +3,7 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Skus.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;

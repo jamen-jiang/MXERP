@@ -9,14 +9,14 @@ namespace MXERP.Application.Works.Queries;
 /// </summary>
 /// <remarks>
 /// <para>type 决定数据范围, 与 Java 侧 WorkQueryMapper.getPage 一致:</para>
-/// <para>ToDo: 当前任务分配人包含当前用户; Done: 当前用户处理过的工作; 其他: 当前用户创建的。</para>
+/// <para>ToDo: 当前任务分配人包含当前用户; Done: 当前用户处理过的工作; MyPublish 或未传: 当前用户创建的。</para>
 /// </remarks>
 public sealed class GetPageWorksQuery : PagedResultRequestDto, IQuery<PagedResultDto<WorkDto>>
 {
     /// <summary>
     /// 类型
     /// </summary>
-    public string Type { get; set; } = string.Empty;
+    public string? Type { get; set; }
 
     /// <summary>
     /// 状态(可空)

@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.InventoryOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.InventoryOrders;
 
 namespace MXERP.Application.InventoryOrders;

@@ -17,5 +17,11 @@ public enum WorkTypeEnum
     /// 已办
     /// </summary>
     [Description("已办")]
-    Done
+    Done,
+
+    /// <summary>
+    /// 我发布的
+    /// </summary>
+    [Description("我发布的")]
+    MyPublish
 }

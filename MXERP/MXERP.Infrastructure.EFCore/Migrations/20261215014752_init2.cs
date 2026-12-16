@@ -71,6 +71,6 @@ public partial class _20261215014752_init2 : Migration
         //    table: "BulkOrderItemRange",
         //    type: "bigint",
         //    nullable: false,
-        //    defaultValue: 0L);
+        //    defaultValue: 0);
     }
 }

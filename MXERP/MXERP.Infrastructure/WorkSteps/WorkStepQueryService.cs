@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.WorkSteps.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
@@ -15,7 +15,7 @@ namespace MXERP.Infrastructure.WorkSteps;
 /// <remarks>
 /// 对应 Java 侧 WorkStepQueryMapper.xml: LEFT JOIN Department 取部门代码/名称, 再自连接 WorkStep 两次
 /// (Sequence - 1 与 Sequence + 1, 同 DepartmentId 内) 取上一个/下一个步骤。查询直接使用
-/// <see cref="MXERP.Application.Views.WorkStepSummary"/>, 关联摊平写在
+/// <see cref="MXERP.Application.Summarys.WorkStepSummary"/>, 关联摊平写在
 /// <see cref="MXERP.Application.WorkSteps.WorkStepRegister"/> 里。
 /// </remarks>
 [ScopedService]

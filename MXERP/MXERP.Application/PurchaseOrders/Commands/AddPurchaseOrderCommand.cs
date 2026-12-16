@@ -9,7 +9,7 @@ namespace MXERP.Application.PurchaseOrders.Commands;
 /// <remarks>
 /// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPurchaseOrderCommand extends AddPurchaseOrderCommand。
 /// <para>Java 侧 <c>PurchaseOrderController</c> 的 <c>/Add</c> 接口整段被注释, 且 <c>AddPurchaseOrderCommandHandler.handle</c>
-/// 的方法体也被注释、直接 <c>return 0L;</c>, 因此这里同样不落库, 处理程序保持与 Java 一致的空实现。
+/// 的方法体也被注释、直接 <c>return 0;</c>, 因此这里同样不落库, 处理程序保持与 Java 一致的空实现。
 /// 采购单实际由采购批次生成(<c>PurchaseOrderDomainService.GenerateFromBatchesAsync</c>)。</para>
 /// </remarks>
 public class AddPurchaseOrderCommand : ICommand<long>
@@ -127,7 +127,7 @@ public class AddPurchaseOrderCommand : ICommand<long>
 }
 
 /// <summary>
-/// 新增采购单命令处理器: 与 Java 一致, 方法体为空实现(Java 侧整段被注释, 直接 return 0L)
+/// 新增采购单命令处理器: 与 Java 一致, 方法体为空实现(Java 侧整段被注释, 直接 return 0)
 /// </summary>
 [TransientService]
 public sealed class AddPurchaseOrderCommandHandler : ICommandHandler<AddPurchaseOrderCommand, long>
@@ -135,6 +135,6 @@ public sealed class AddPurchaseOrderCommandHandler : ICommandHandler<AddPurchase
     /// <inheritdoc />
     public Task<long> HandleAsync(AddPurchaseOrderCommand command, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(0L);
+        return Task.FromResult<long>(0);
     }
 }

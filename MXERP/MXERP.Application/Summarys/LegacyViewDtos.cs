@@ -1,4 +1,4 @@
-namespace MXERP.Application.Views;
+namespace MXERP.Application.Summarys;
 
 /// <summary>
 /// 旧项目错误事件视图的占位类型。

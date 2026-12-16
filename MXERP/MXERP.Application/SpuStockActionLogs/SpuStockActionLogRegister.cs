@@ -1,7 +1,7 @@
 using Mapster;
 using MXERP.Application.SpuStockActionLogs.Queries;
-using MXERP.Application.Views;
-using SpuStockActionLogSummary = MXERP.Application.Views.SpuStockActionLogSummary;
+using MXERP.Application.Summarys;
+using SpuStockActionLogSummary = MXERP.Application.Summarys.SpuStockActionLogSummary;
 
 namespace MXERP.Application.SpuStockActionLogs;
 

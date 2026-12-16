@@ -94,7 +94,7 @@ public sealed class ApprovalWorkflowService : IApprovalWorkflowService
             ["businessId"] = businessId,
             ["businessNumber"] = businessNumber,
             ["applicantId"] = applicantId,
-            ["departmentId"] = departmentId ?? 0L,
+            ["departmentId"] = departmentId ?? 0,
         };
 
         IWorkflowClient client = await _workflowRuntime.CreateClientAsync(cancellationToken);

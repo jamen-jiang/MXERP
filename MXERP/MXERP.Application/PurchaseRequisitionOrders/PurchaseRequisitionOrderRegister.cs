@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Works;
 
 namespace MXERP.Application.PurchaseRequisitionOrders;

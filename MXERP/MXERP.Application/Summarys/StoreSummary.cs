@@ -1,7 +1,7 @@
 using MXERP.Domain.Companies;
 using MXERP.Domain.Stores;
 
-namespace MXERP.Application.Views
+namespace MXERP.Application.Summarys
 {
     /// <summary>
     /// 门店视图: 门店 + 公司

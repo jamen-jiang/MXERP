@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.Departments.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.Departments;
 

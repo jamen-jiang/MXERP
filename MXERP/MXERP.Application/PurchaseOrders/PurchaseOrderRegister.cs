@@ -1,7 +1,7 @@
 using Mapster;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.PurchaseOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using AuditLogEntity = MXERP.Domain.AuditLogs.AuditLog;
 
 namespace MXERP.Application.PurchaseOrders;

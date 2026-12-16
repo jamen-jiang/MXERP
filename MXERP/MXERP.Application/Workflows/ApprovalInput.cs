@@ -46,14 +46,14 @@ internal static class ApprovalInput
         object? value = GetRaw(context, key);
         if (value is null)
         {
-            return 0L;
+            return 0;
         }
 
         if (value is JsonElement element)
         {
             return element.ValueKind == JsonValueKind.Number && element.TryGetInt64(out long jsonValue)
                 ? jsonValue
-                : 0L;
+                : 0;
         }
 
         try
@@ -62,7 +62,7 @@ internal static class ApprovalInput
         }
         catch (Exception) when (value is string)
         {
-            return 0L;
+            return 0;
         }
     }
 

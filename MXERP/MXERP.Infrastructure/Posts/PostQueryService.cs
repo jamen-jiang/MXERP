@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.Posts.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using MXERP.Infrastructure.EFCore;

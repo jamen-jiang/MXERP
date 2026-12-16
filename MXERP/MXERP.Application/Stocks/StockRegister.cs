@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.Stocks.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.Stocks;
 
@@ -33,7 +33,7 @@ public sealed class StockRegister : IRegister
             .Map(dest => dest.UnitCode, src => src.SkuSummary == null || src.SkuSummary.Unit == null ? null : src.SkuSummary.Unit.Code)
             .Map(dest => dest.WarehouseCode, src => src.WarehouseCode)
             .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? null : src.Warehouse.Name)
-            .Map(dest => dest.CreatorId, src => src.Stock.CreatorId ?? 0L)
+            .Map(dest => dest.CreatorId, src => src.Stock.CreatorId ?? 0)
             .Map(dest => dest.Creator, src => src.Stock.Creator)
             .Map(dest => dest.CreationTime, src => src.Stock.CreationTime)
             .Map(dest => dest.LastModifierId, src => src.Stock.LastModifierId)

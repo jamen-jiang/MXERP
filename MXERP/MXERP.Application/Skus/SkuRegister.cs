@@ -1,7 +1,7 @@
 using Mapster;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Skus.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Common.ValueObjects;
 using Snow.DependencyInjection;
 

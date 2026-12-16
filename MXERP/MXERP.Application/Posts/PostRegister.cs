@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.Posts.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.Posts;
 
@@ -17,7 +17,7 @@ public sealed class PostRegister : IRegister
         config.ForType<PostSummary, PostDto>()
             .Map(dest => dest.Id, src => src.Post.Id)
             .Map(dest => dest.Name, src => src.Post.Name)
-            .Map(dest => dest.CompanyId, src => src.DepartmentSummary == null ? 0L : src.DepartmentSummary.Department.CompanyId)
+            .Map(dest => dest.CompanyId, src => src.DepartmentSummary == null ? 0 : src.DepartmentSummary.Department.CompanyId)
             .Map(dest => dest.CompanyCode, src => src.DepartmentSummary == null || src.DepartmentSummary.Company == null ? string.Empty : src.DepartmentSummary.Company.Code)
             .Map(dest => dest.CompanyName, src => src.DepartmentSummary == null || src.DepartmentSummary.Company == null ? string.Empty : src.DepartmentSummary.Company.Name)
             .Map(dest => dest.DepartmentId, src => src.Post.DepartmentId)

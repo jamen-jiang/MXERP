@@ -3,7 +3,7 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.StockActionLogs.Queries;
 using MXERP.Application.SpuStockActionLogs.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
 using MXERP.Infrastructure.EFCore;

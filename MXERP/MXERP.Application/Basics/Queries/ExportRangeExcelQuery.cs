@@ -103,7 +103,7 @@ public sealed class ExportRangeExcelQueryHandler : IQueryHandler<ExportRangeExce
 
         List<SkuRangeDto> skus = first.SalesSpuId.HasValue
             ? await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync([first.SalesSpuId.Value], cancellationToken)
-            : await _skuQueryService.GetSkuRangesBySpuIdsAsync([first.SpuId ?? 0L], cancellationToken);
+            : await _skuQueryService.GetSkuRangesBySpuIdsAsync([first.SpuId ?? 0], cancellationToken);
 
         List<SkuRangeDto> sorted = [.. skus
             .OrderBy(x => x.SpecAttributes?.Diameter ?? 0)

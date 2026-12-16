@@ -121,7 +121,7 @@ public sealed class BulkOrderItemEventHandler :
                     throw new UserFriendlyException($"出库批次项{relation.RelationItemId}不存在!");
                 }
 
-                long bulkOrderItemId = leaveStockBatch.RelationItemId ?? 0L;
+                long bulkOrderItemId = leaveStockBatch.RelationItemId ?? 0;
                 if (!dict.TryGetValue(bulkOrderItemId, out BulkOrderItem? bulkOrderItem))
                 {
                     bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(bulkOrderItemId, cancellationToken);
@@ -153,7 +153,7 @@ public sealed class BulkOrderItemEventHandler :
             return;
         }
 
-        long bulkOrderItemId = relationItemId ?? 0L;
+        long bulkOrderItemId = relationItemId ?? 0;
         BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(bulkOrderItemId, cancellationToken);
         if (model == null)
         {
@@ -174,7 +174,7 @@ public sealed class BulkOrderItemEventHandler :
             return;
         }
 
-        long bulkOrderItemId = relationItemId ?? 0L;
+        long bulkOrderItemId = relationItemId ?? 0;
         BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(bulkOrderItemId, cancellationToken);
         if (model == null)
         {

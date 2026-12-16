@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.Companies.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Companies;
 
 namespace MXERP.Application.Companies;

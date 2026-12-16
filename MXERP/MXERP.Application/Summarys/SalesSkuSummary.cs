@@ -1,6 +1,6 @@
 using MXERP.Domain.SalesSkus;
 
-namespace MXERP.Application.Views;
+namespace MXERP.Application.Summarys;
 
 /// <summary>
 /// 销售SKU视图: 销售SKU + 公司 + 销售产品

@@ -138,7 +138,7 @@ public sealed class RoutingQueryService : IRoutingQueryService
             .ToListAsync(cancellationToken);
 
         Dictionary<long, List<RoutingStepDto>> grouped = steps
-            .GroupBy(x => x.RoutingId ?? 0L)
+            .GroupBy(x => x.RoutingId ?? 0)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         foreach (RoutingDto routing in routings)

@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.CustomersSpus.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.CustomersSpus;
 

@@ -2,7 +2,7 @@ using Mapster;
 using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.Common.Dtos;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.BulkOrders;
 

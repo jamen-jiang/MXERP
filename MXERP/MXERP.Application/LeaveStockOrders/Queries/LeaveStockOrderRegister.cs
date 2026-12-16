@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.LeaveStockOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.LeaveStockOrders;
 
 namespace MXERP.Application.LeaveStockOrders.Queries;

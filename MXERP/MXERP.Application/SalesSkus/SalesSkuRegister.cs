@@ -1,7 +1,7 @@
 using Mapster;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.SalesSkus.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.DependencyInjection;
 
 namespace MXERP.Application.SalesSkus;

@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.LeaveStockBatches.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
 using MXERP.Domain.CustomersSpus;
@@ -461,11 +461,11 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
                 into departmentGroup
             from department in departmentGroup.DefaultIfEmpty()
             join salesSpu in salesSpuQueryable
-                on (groupRow.SalesSpuId ?? 0L) equals salesSpu.Id
+                on (groupRow.SalesSpuId ?? 0) equals salesSpu.Id
                 into salesSpuGroup
             from salesSpu in salesSpuGroup.DefaultIfEmpty()
             join customerSpu in customerSpuQueryable
-                on (groupRow.CustomerSpuId ?? 0L) equals customerSpu.Id
+                on (groupRow.CustomerSpuId ?? 0) equals customerSpu.Id
                 into customerSpuGroup
             from customerSpu in customerSpuGroup.DefaultIfEmpty()
             join spu in spuQueryable on groupRow.SpuId equals spu.Id into spuGroup

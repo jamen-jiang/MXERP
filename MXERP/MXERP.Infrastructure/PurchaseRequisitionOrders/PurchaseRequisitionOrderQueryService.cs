@@ -1,7 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.PurchaseRequisitionOrders.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Departments;
 using MXERP.Domain.PurchaseRequisitionOrders;

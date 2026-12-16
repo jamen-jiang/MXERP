@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.LeaveStockPlans.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 
 namespace MXERP.Application.LeaveStockPlans;
 

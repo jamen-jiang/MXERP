@@ -1,6 +1,6 @@
 using Mapster;
 using MXERP.Application.PackingSlips.Queries;
-using MXERP.Application.Views;
+using MXERP.Application.Summarys;
 using Snow.DependencyInjection;
 
 namespace MXERP.Application.PackingSlips;
