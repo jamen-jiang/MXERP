@@ -46,7 +46,7 @@ internal sealed record RequestLogContext(
             ? action?.ActionName ?? string.Empty
             : summary!.Summary;
 
-        string userAgent = httpContext.Request.Headers.UserAgent.ToString();
+        string userAgent = httpContext.GetUserAgent() ?? string.Empty;
         (string? browser, string? os) = UserAgentHelper.Parse(userAgent);
 
         return new RequestLogContext(
@@ -55,7 +55,7 @@ internal sealed record RequestLogContext(
             apiName,
             httpContext.Request.Path.Value ?? string.Empty,
             httpContext.Request.Method.ToLowerInvariant(),
-            RequestLogHelper.GetClientIp(httpContext),
+            httpContext.GetClientIp(),
             userAgent.IsNullOrWhiteSpace() ? null : userAgent,
             browser,
             os);

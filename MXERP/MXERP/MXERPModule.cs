@@ -16,7 +16,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
 using MXERP.Application;
 using MXERP.Application.Workflows;
 using MXERP.Infrastructure;
@@ -36,8 +35,8 @@ using Snow.EntityFrameworkCore;
 using Snow.EventBus;
 using Snow.Exceptions;
 using Snow.Ftping;
-using Snow.Http.Client;
 using Snow.Hangfire;
+using Snow.Http.Client;
 using Snow.Json;
 using Snow.Messaging;
 using Snow.Modules;
@@ -46,6 +45,7 @@ using Snow.Security;
 using Snow.Timing;
 using Snow.Uow;
 using StackExchange.Redis;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace MXERP;
 
@@ -97,13 +97,6 @@ public sealed class MXERPModule : SnowModule
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         });
 
-        // 日期时间统一输出 "yyyy-MM-dd HH:mm:ss", 不再吐 2025-04-10T15:02:27.66 这种 ISO 串。
-        // Snow 的 SnowDateTimeConverter 会给每个 DateTime / DateTime? 属性挂 CustomConverter, 输出格式取 SnowJsonOptions.OutputDateTimeFormat。
-        Configure<SnowJsonOptions>(options =>
-        {
-            options.OutputDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
-        });
-
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。
         // 这些模块在 ConfigureServices 里就要用选项, 所以必须在这里绑 —— PreConfigureServices 全部跑完才开始执行任何模块的 ConfigureServices。
         Configure<SnowAuthenticationOptions>(context.Configuration.GetSection("Authentication"));
@@ -112,7 +105,8 @@ public sealed class MXERPModule : SnowModule
         Configure<EmailOptions>(context.Configuration.GetSection("Email"));
         Configure<FtpOptions>(context.Configuration.GetSection("Ftp"));
 
-        string hangfireConnectionString = context.Configuration.GetConnectionString("Hangfire")
+        string hangfireConnectionString =
+            context.Configuration.GetConnectionString("Hangfire")
             ?? throw new InvalidOperationException(
                 "缺少配置 ConnectionStrings:Hangfire: Hangfire 需要持久化存储的位置(文件路径或连接串)。"
             );
@@ -144,11 +138,7 @@ public sealed class MXERPModule : SnowModule
                     new AutomaticRetryAttribute
                     {
                         Attempts = 3,
-                        ExceptOn =
-                        [
-                            typeof(BusinessException),
-                            typeof(EntityNotFoundException),
-                        ],
+                        ExceptOn = [typeof(BusinessException), typeof(EntityNotFoundException)],
                         //OnAttemptsExceeded = AttemptsExceededAction.Fail,
                     }
                 )
@@ -190,7 +180,8 @@ public sealed class MXERPModule : SnowModule
     /// <inheritdoc />
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        string[] corsOrigins = context.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        string[] corsOrigins =
+            context.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
         context.Services.AddCors(options =>
         {
             options.AddDefaultPolicy(policy =>
@@ -201,7 +192,8 @@ public sealed class MXERPModule : SnowModule
 
         // Elsa 引擎: 由宿主直接注册(Snow.Workflows 已不再引用), 先挂最小内置特性, 再按需替换存储。
         // 持久化走 Dapper 而不是 EF Core: Elsa 的 EF 存储与基座 EF Core 11 不兼容。
-        string elsaConnectionString = context.Configuration.GetConnectionString("Elsa")
+        string elsaConnectionString =
+            context.Configuration.GetConnectionString("Elsa")
             ?? throw new InvalidOperationException(
                 "缺少配置 ConnectionStrings:Elsa: Elsa 需要持久化存储的位置(文件路径或连接串)。"
             );
@@ -219,7 +211,9 @@ public sealed class MXERPModule : SnowModule
         {
             // 引擎最小内置特性: 表达式、JS 表达式、内存缓存(对齐原先 Snow.Workflows 模块的加载方式)
             elsa.UseExpressions(_ => { });
-            elsa.UseJavaScript((global::Elsa.Expressions.JavaScript.Features.JavaScriptFeature _) => { });
+            elsa.UseJavaScript(
+                (global::Elsa.Expressions.JavaScript.Features.JavaScriptFeature _) => { }
+            );
             elsa.UseMemoryCache(_ => { });
 
             // ① 持久化: 管理与运行时都换成 Dapper 存储(框架默认挂的是 EF Core)。
@@ -247,12 +241,14 @@ public sealed class MXERPModule : SnowModule
 
                 // 使用 Elsa 自带的迁移配置；只迁移 Elsa SQLite 库，不涉及业务 SQL Server。
                 dapper.UseMigrations(migrations =>
-                    migrations.ConfigureRunner = runner => runner
-                        .AddSQLite()
-                        .WithGlobalConnectionString(elsaDatabase.ToString())
-                        .WithMigrationsIn(
-                            typeof(Elsa.Persistence.Dapper.Migrations.Management.Initial).Assembly
-                        ));
+                    migrations.ConfigureRunner = runner =>
+                        runner
+                            .AddSQLite()
+                            .WithGlobalConnectionString(elsaDatabase.ToString())
+                            .WithMigrationsIn(
+                                typeof(Elsa.Persistence.Dapper.Migrations.Management.Initial).Assembly
+                            )
+                );
             });
 
             // ③ 只留引擎本体: Elsa 自带的 HTTP 端点(/workflows)、管理 API(/elsa/api) 与身份体系都不接。
@@ -261,15 +257,19 @@ public sealed class MXERPModule : SnowModule
 
         // JsonPayloadSerializer 从根容器解析非泛型 ILogger，FluentMigrator 却把它注册为 Scoped。
         // 只替换这一条注册的生命周期，继续使用现有日志工厂，不影响 ILogger<T>。
-        context.Services.Replace(ServiceDescriptor.Singleton<ILogger>(provider =>
-            provider.GetRequiredService<ILoggerFactory>().CreateLogger("Elsa")));
+        context.Services.Replace(
+            ServiceDescriptor.Singleton<ILogger>(provider =>
+                provider.GetRequiredService<ILoggerFactory>().CreateLogger("Elsa")
+            )
+        );
 
         // 业务库结构变更见 Migrations/Sql(01..09), 由人工按编号执行, 应用启动不再自动迁移。
 
         // OpenAPI 文档: Snow 0.1.0 由宿主的 AddSnowOpenApi 注册, 标题/版本取 OpenApi 节。
         context.Services.AddSnowOpenApi(
             context.Configuration["OpenApi:Title"] ?? "MXERP API",
-            context.Configuration["OpenApi:Version"] ?? "v1");
+            context.Configuration["OpenApi:Version"] ?? "v1"
+        );
 
         // 分布式锁: 与 ABP 一样, 框架包不带任何远程后端 —— 宿主自己引用 DistributedLock.Redis 并注册锁提供者。
         context.Services.TryAddSingleton<IDistributedLockProvider>(
@@ -291,7 +291,9 @@ public sealed class MXERPModule : SnowModule
 
         // 任务上下文过滤器: 入队时记下登录用户, 执行时恢复身份(对应 Java 侧 JobContextFilter)。
         // Hangfire 的全局过滤器是静态集合, 而过滤器要拿 DI 里的作用域工厂, 只能在 DI 就绪后挂。
-        GlobalJobFilters.Filters.Add(context.ServiceProvider.GetRequiredService<JobContextFilter>());
+        GlobalJobFilters.Filters.Add(
+            context.ServiceProvider.GetRequiredService<JobContextFilter>()
+        );
 
         WebApplication app = context.GetWebApplication();
 
@@ -320,6 +322,7 @@ public sealed class MXERPModule : SnowModule
         app.MapControllers();
         app.UseSnowOpenApi(
             context.ServiceProvider.GetRequiredService<IConfiguration>()["OpenApi:Title"]
-                ?? "MXERP API");
+                ?? "MXERP API"
+        );
     }
 }

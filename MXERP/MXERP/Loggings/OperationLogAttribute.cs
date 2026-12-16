@@ -8,7 +8,7 @@ namespace MXERP.Loggings;
 /// <para>日志无条件写入, <see cref="Value"/> 只控制是否记录返回数据。</para>
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
-public sealed class OperationLogAttribute : Attribute, IAsyncActionFilter, IOrderedFilter
+public sealed class OperationLogAttribute : Attribute, IAsyncActionFilter, IAsyncResourceFilter, IOrderedFilter
 {
     /// <summary>
     /// 构造器
@@ -26,6 +26,22 @@ public sealed class OperationLogAttribute : Attribute, IAsyncActionFilter, IOrde
 
     /// <inheritdoc />
     public int Order => -2000;
+
+    /// <inheritdoc />
+    public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
+    {
+        try
+        {
+            context.HttpContext.Items[RequestLogHelper.RequestParametersItemKey] =
+                await context.HttpContext.GetRequestParametersStringAsync();
+        }
+        catch
+        {
+            context.HttpContext.Items[RequestLogHelper.RequestParametersItemKey] = string.Empty;
+        }
+
+        await next();
+    }
 
     /// <inheritdoc />
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -51,7 +67,7 @@ public sealed class OperationLogAttribute : Attribute, IAsyncActionFilter, IOrde
         {
             await RequestLogHelper.WriteOperationLogAsync(
                 httpContext,
-                context.ActionArguments,
+                await RequestLogHelper.GetRequestParametersAsync(httpContext),
                 result,
                 error,
                 Value,

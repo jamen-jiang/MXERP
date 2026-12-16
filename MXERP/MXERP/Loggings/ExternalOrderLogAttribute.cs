@@ -12,7 +12,7 @@ namespace MXERP.Loggings;
 /// <para>请求没有登录身份时, 临时切换成自动接单用户后再采集, 采集完成立即还原。</para>
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
-public sealed class ExternalOrderLogAttribute : Attribute, IAsyncActionFilter, IOrderedFilter
+public sealed class ExternalOrderLogAttribute : Attribute, IAsyncActionFilter, IAsyncResourceFilter, IOrderedFilter
 {
     /// <summary>
     /// 构造器
@@ -30,6 +30,22 @@ public sealed class ExternalOrderLogAttribute : Attribute, IAsyncActionFilter, I
 
     /// <inheritdoc />
     public int Order => -2100;
+
+    /// <inheritdoc />
+    public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
+    {
+        try
+        {
+            context.HttpContext.Items[RequestLogHelper.RequestParametersItemKey] =
+                await context.HttpContext.GetRequestParametersStringAsync();
+        }
+        catch
+        {
+            context.HttpContext.Items[RequestLogHelper.RequestParametersItemKey] = string.Empty;
+        }
+
+        await next();
+    }
 
     /// <inheritdoc />
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -65,7 +81,7 @@ public sealed class ExternalOrderLogAttribute : Attribute, IAsyncActionFilter, I
                 await RequestLogHelper.WriteExternalOrderLogAsync(
                     httpContext,
                     Value,
-                    context.ActionArguments,
+                    await RequestLogHelper.GetRequestParametersAsync(httpContext),
                     result,
                     error,
                     startedOn,

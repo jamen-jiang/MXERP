@@ -1101,6 +1101,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Department = b,
                     Store = c,
                     Company = d,
+                    LeaveStockBatchSpuSummarys = LeaveStockBatchSpuSummary
+                        .Where(x => x.LeaveStockBatchId == a.Id)
+                        .ToList(),
                     LeaveStockBatchItemSummarys = LeaveStockBatchItemSummary
                         .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
                         .ToList(),

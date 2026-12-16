@@ -22,6 +22,7 @@ public sealed class LeaveStockBatchRegister : IRegister
             .Map(dto => dto.StoreName, domain => domain.Store.Name)
             .Map(dto => dto.CompanyCode, domain => domain.Company.Code)
             .Map(dto => dto.CompanyName, domain => domain.Company.Name)
+            .Map(dto => dto.LeaveStockBatchSpus, domain => domain.LeaveStockBatchSpuSummarys)
             .Map(dto => dto.SkuInfos, domain => domain.LeaveStockBatchItemSummarys)
             .Map(
                 dto => dto.LeaveStockBatchWorkSteps,

@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,10 +26,6 @@ namespace MXERP.Loggings;
 /// </summary>
 internal static class RequestLogHelper
 {
-    private static readonly Regex Ipv4Regex = new(
-        @"^((2[0-4]\d|25[0-5]|[01]?\d\d?)\.){3}(2[0-4]\d|25[0-5]|[01]?\d\d?)$",
-        RegexOptions.Compiled);
-
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
@@ -38,6 +33,17 @@ internal static class RequestLogHelper
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         MaxDepth = 32,
     };
+
+    private static readonly JsonSerializerOptions RequestDeserializationOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
+    };
+
+    /// <summary>
+    /// 请求参数在 <see cref="HttpContext.Items"/> 中的缓存键
+    /// </summary>
+    public const string RequestParametersItemKey = "MXERP.Loggings.RequestParameters";
 
     /// <summary>
     /// 取动作执行结果中的业务数据
@@ -52,21 +58,25 @@ internal static class RequestLogHelper
     };
 
     /// <summary>
-    /// 序列化动作入参(失败时退化为第一个非空入参)
+    /// 取请求参数文本(优先使用资源过滤器在模型绑定前缓存的文本)
     /// </summary>
-    /// <param name="arguments">动作入参</param>
-    /// <returns>JSON 文本, 无法序列化返回 null</returns>
-    public static string? SerializeArguments(IDictionary<string, object?> arguments)
+    /// <param name="httpContext">当前 HTTP 上下文</param>
+    /// <returns>请求参数文本, 读取失败返回 null</returns>
+    public static async Task<string?> GetRequestParametersAsync(HttpContext httpContext)
     {
-        object?[] values = [.. arguments.Values];
-        string? json = Serialize(values);
-        if (json is not null)
+        if (httpContext.Items.TryGetValue(RequestParametersItemKey, out object? value) && value is string text)
         {
-            return json;
+            return text;
         }
 
-        object? first = Array.Find(values, value => value is not null);
-        return first is null ? null : Serialize(first);
+        try
+        {
+            return await httpContext.GetRequestParametersStringAsync();
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -125,39 +135,6 @@ internal static class RequestLogHelper
     }
 
     /// <summary>
-    /// 取客户端 IP(规则与 Java 的 WebUtils.getClientIp 一致)
-    /// </summary>
-    /// <param name="httpContext">当前 HTTP 上下文</param>
-    /// <returns>客户端 IP, 非 IPv4 时统一返回 127.0.0.1</returns>
-    public static string GetClientIp(HttpContext httpContext)
-    {
-        string result = httpContext.Request.Headers["X-Forwarded-For"].ToString();
-        if (!result.IsNullOrWhiteSpace())
-        {
-            int index = result.IndexOf(',', StringComparison.Ordinal);
-            if (index >= 0)
-            {
-                result = result[..index];
-            }
-
-            result = result.Trim();
-        }
-
-        if (result.IsNullOrWhiteSpace())
-        {
-            result = httpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
-        }
-
-        if (result.IsNullOrWhiteSpace() || result.Contains("::1", StringComparison.Ordinal))
-        {
-            result = "127.0.0.1";
-        }
-
-        result = result.Replace("::ffff:", "127.0.0.1", StringComparison.OrdinalIgnoreCase);
-        return Ipv4Regex.IsMatch(result) ? result : "127.0.0.1";
-    }
-
-    /// <summary>
     /// 当前请求没有登录身份时, 查询自动接单用户并构造身份声明
     /// </summary>
     /// <param name="httpContext">当前 HTTP 上下文</param>
@@ -192,7 +169,7 @@ internal static class RequestLogHelper
     /// 写入操作日志
     /// </summary>
     /// <param name="httpContext">当前 HTTP 上下文</param>
-    /// <param name="arguments">动作入参</param>
+    /// <param name="requestParameters">请求参数文本</param>
     /// <param name="result">动作结果</param>
     /// <param name="error">动作异常</param>
     /// <param name="recordResponse">是否记录返回数据(对应 Java 注解的 value)</param>
@@ -201,7 +178,7 @@ internal static class RequestLogHelper
     /// <returns>任务</returns>
     public static async Task WriteOperationLogAsync(
         HttpContext httpContext,
-        IDictionary<string, object?> arguments,
+        string? requestParameters,
         object? result,
         Exception? error,
         bool recordResponse,
@@ -229,7 +206,7 @@ internal static class RequestLogHelper
                 context.UserAgent,
                 context.Browser,
                 context.Os,
-                SerializeArguments(arguments),
+                requestParameters,
                 error is null && recordResponse ? Serialize(result) : null,
                 error is null,
                 BuildErrorMessage(error),
@@ -247,7 +224,7 @@ internal static class RequestLogHelper
     /// </summary>
     /// <param name="httpContext">当前 HTTP 上下文</param>
     /// <param name="type">外部订单类型</param>
-    /// <param name="arguments">动作入参</param>
+    /// <param name="requestParameters">请求参数文本</param>
     /// <param name="result">动作结果</param>
     /// <param name="error">动作异常</param>
     /// <param name="startedOn">开始时间</param>
@@ -256,7 +233,7 @@ internal static class RequestLogHelper
     public static async Task WriteExternalOrderLogAsync(
         HttpContext httpContext,
         ExternalOrderLogTypeEnum type,
-        IDictionary<string, object?> arguments,
+        string? requestParameters,
         object? result,
         Exception? error,
         DateTime startedOn,
@@ -266,7 +243,7 @@ internal static class RequestLogHelper
         {
             RequestLogContext context = RequestLogContext.Create(httpContext);
             ICurrentUser currentUser = httpContext.RequestServices.GetRequiredService<ICurrentUser>();
-            ExternalOrderFields fields = ResolveExternalFields(type, arguments);
+            ExternalOrderFields fields = ResolveExternalFields(type, requestParameters);
 
             var command = new AddExternalOrderLogCommand(
                 context.TraceId,
@@ -289,7 +266,7 @@ internal static class RequestLogHelper
                 context.UserAgent,
                 context.Browser,
                 context.Os,
-                SerializeArguments(arguments),
+                requestParameters,
                 error is null ? Serialize(result) : null,
                 error is null,
                 BuildErrorMessage(error),
@@ -313,11 +290,11 @@ internal static class RequestLogHelper
 
     private static ExternalOrderFields ResolveExternalFields(
         ExternalOrderLogTypeEnum type,
-        IDictionary<string, object?> arguments)
+        string? requestParameters)
     {
         if (type == ExternalOrderLogTypeEnum.BulkOrder)
         {
-            ExternalBulkOrderRequest? bulkOrder = FindArgument<ExternalBulkOrderRequest>(arguments);
+            ExternalBulkOrderRequest? bulkOrder = DeserializeRequest<ExternalBulkOrderRequest>(requestParameters);
             return bulkOrder is null
                 ? ExternalOrderFields.Empty
                 : new ExternalOrderFields(
@@ -329,7 +306,7 @@ internal static class RequestLogHelper
                     bulkOrder.CustomerSerialNumber);
         }
 
-        ExternalRetailOrderRequest? retailOrder = FindArgument<ExternalRetailOrderRequest>(arguments);
+        ExternalRetailOrderRequest? retailOrder = DeserializeRequest<ExternalRetailOrderRequest>(requestParameters);
         if (retailOrder is not null && !retailOrder.ORDER_NO.IsNullOrWhiteSpace())
         {
             return new ExternalOrderFields(
@@ -341,7 +318,7 @@ internal static class RequestLogHelper
                 null);
         }
 
-        RetailOrderYjjdkFormat? yjjdk = FindArgument<RetailOrderYjjdkFormat>(arguments);
+        RetailOrderYjjdkFormat? yjjdk = DeserializeRequest<RetailOrderYjjdkFormat>(requestParameters);
         return yjjdk is null
             ? ExternalOrderFields.Empty
             : new ExternalOrderFields(
@@ -353,18 +330,22 @@ internal static class RequestLogHelper
                 yjjdk.流水號);
     }
 
-    private static TArgument? FindArgument<TArgument>(IDictionary<string, object?> arguments)
-        where TArgument : class
+    private static TRequest? DeserializeRequest<TRequest>(string? requestParameters)
+        where TRequest : class
     {
-        foreach (object? value in arguments.Values)
+        if (string.IsNullOrWhiteSpace(requestParameters))
         {
-            if (value is TArgument argument)
-            {
-                return argument;
-            }
+            return null;
         }
 
-        return null;
+        try
+        {
+            return JsonSerializer.Deserialize<TRequest>(requestParameters, RequestDeserializationOptions);
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     /// <summary>
