@@ -1,3 +1,4 @@
+using MXERP.Application.BulkOrders.Queries;
 using Snow.DependencyInjection;
 using Snow.Messaging;
 
@@ -11,9 +12,7 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderI
     /// <summary>
     /// 构造器
     /// </summary>
-    public GetBulkOrderItemsByBulkOrderIdQuery()
-    {
-    }
+    public GetBulkOrderItemsByBulkOrderIdQuery() { }
 
     /// <summary>
     /// 构造器
@@ -34,7 +33,8 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderI
 /// 按批量订单Id查询订单项列表处理器
 /// </summary>
 [TransientService]
-public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<GetBulkOrderItemsByBulkOrderIdQuery, List<BulkOrderItemDto>>
+public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler
+    : IQueryHandler<GetBulkOrderItemsByBulkOrderIdQuery, List<BulkOrderItemDto>>
 {
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
 
@@ -42,13 +42,18 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<G
     /// 构造器
     /// </summary>
     /// <param name="bulkOrderItemQueryService">批量订单项查询服务</param>
-    public GetBulkOrderItemsByBulkOrderIdQueryHandler(IBulkOrderItemQueryService bulkOrderItemQueryService)
+    public GetBulkOrderItemsByBulkOrderIdQueryHandler(
+        IBulkOrderItemQueryService bulkOrderItemQueryService
+    )
     {
         _bulkOrderItemQueryService = bulkOrderItemQueryService;
     }
 
     /// <inheritdoc />
-    public Task<List<BulkOrderItemDto>> HandleAsync(GetBulkOrderItemsByBulkOrderIdQuery query, CancellationToken cancellationToken)
+    public Task<List<BulkOrderItemDto>> HandleAsync(
+        GetBulkOrderItemsByBulkOrderIdQuery query,
+        CancellationToken cancellationToken
+    )
     {
         return _bulkOrderItemQueryService.GetListByBulkOrderIdAsync(query.Id, cancellationToken);
     }

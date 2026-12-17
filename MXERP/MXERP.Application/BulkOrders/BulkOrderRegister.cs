@@ -57,7 +57,7 @@ public sealed class BulkOrderRegister : IRegister
             .Map(
                 dest => dest.PacketInfo,
                 src =>
-                    string.IsNullOrWhiteSpace(src.BulkOrderItem.PacketInfo)
+                    src.BulkOrderItem.PacketInfo.IsNullOrWhiteSpace()
                         ? src.SalesSpu == null
                             ? null
                             : src.SalesSpu.BulkOrderPacketInfo

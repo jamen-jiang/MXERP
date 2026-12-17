@@ -2,14 +2,11 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Queries;
-using MXERP.Application.Common.Dtos;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Attachments;
-using MXERP.Domain.Common.Enums;
 using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories;
 
 namespace MXERP.Infrastructure.BulkOrderItems;
 
@@ -38,20 +35,19 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<MXERP.Application.BulkOrderItems.Queries.BulkOrderItemDto>> GetListByBulkOrderIdAsync(
+    public async Task<List<BulkOrderItemDto>> GetListByBulkOrderIdAsync(
         long bulkOrderId,
         CancellationToken cancellationToken = default
     )
     {
-        IQueryable<BulkOrderItemExpandedSummary> queryable = _context
-            .BulkOrderItemExpandedSummary.Where(x => x.BulkOrderItem.BulkOrderId == bulkOrderId)
+        IQueryable<BulkOrderItemSummary> queryable = _context
+            .BulkOrderItemSummary.Where(x => x.BulkOrderItem.BulkOrderId == bulkOrderId)
             .OrderBy(x => x.BulkOrderItem.Id);
-        List<BulkOrderItemExpandedDto> items = await queryable
-            .ProjectToType<BulkOrderItemExpandedDto>()
+        List<BulkOrderItemDto> items = await queryable
+            .ProjectToType<BulkOrderItemDto>()
             .ToListAsync(cancellationToken);
-        await FillAttachmentsAsync(items, cancellationToken);
 
-        return items.Select(x => x.Adapt<MXERP.Application.BulkOrderItems.Queries.BulkOrderItemDto>()).ToList();
+        return items;
     }
 
     /// <inheritdoc />
