@@ -131,22 +131,24 @@ public class CompanyDomainService
     {
         List<CompanyContactData> target = contacts ?? new List<CompanyContactData>();
 
-        List<CompanyContact> toRemoves = company.CompanyContacts
-            .Where(c => target.All(i => i.Name != c.Name))
-            .ToList();
+        HashSet<string> names = new(StringComparer.Ordinal);
+        foreach (CompanyContactData data in target)
+        {
+            if (!names.Add(data.Name))
+            {
+                throw new UserFriendlyException($"联系人 {data.Name} 已存在!");
+            }
+        }
+
+        IEnumerable<CompanyContact> toRemoves = company.CompanyContacts.Where(c => !names.Contains(c.Name));
         foreach (CompanyContact item in toRemoves)
         {
             company.DeleteContact(item.Id);
         }
 
-        var existingDict = new Dictionary<string, long>();
-        foreach (CompanyContact contact in company.CompanyContacts)
-        {
-            if (!existingDict.ContainsKey(contact.Name))
-            {
-                existingDict[contact.Name] = contact.Id;
-            }
-        }
+        Dictionary<string, long> existingDict = company.CompanyContacts
+            .GroupBy(x => x.Name, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (CompanyContactData item in target)
         {

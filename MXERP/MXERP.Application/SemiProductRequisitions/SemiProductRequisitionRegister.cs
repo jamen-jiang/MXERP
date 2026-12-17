@@ -22,18 +22,11 @@ public sealed class SemiProductRequisitionRegister : IRegister
             .Map(dest => dest.CustomerName, src => src.Store == null ? null : src.Store.Name)
             .Map(dest => dest.Qty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.Qty))
             .Map(dest => dest.ForecastQty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.ForecastQty))
-            .Map(dest => dest.TotalQty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.Qty))
-            .Map(dest => dest.TotalForecastQty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.ForecastQty))
-            .Map(dest => dest.TotalRequisitionQty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.ForecastQty * 3))
-            .Map(dest => dest.ItemCount, src => src.SemiProductRequisitionItemSummarys.Count())
             .Map(dest => dest.Items, src => src.SemiProductRequisitionItemSummarys);
 
         config.ForType<SemiProductRequisitionItemSummary, SemiProductRequisitionItemDto>()
             .Map(dest => dest, src => src.SemiProductRequisitionItem)
             .Map(dest => dest.Qty, src => src.SemiProductRequisitionItemSkuSummarys.Sum(x => x.SemiProductRequisitionItemSku.Qty))
-            .Map(dest => dest.TotalQty, src => src.SemiProductRequisitionItemSkuSummarys.Sum(x => x.SemiProductRequisitionItemSku.Qty))
-            .Map(dest => dest.TotalForecastQty, src => src.SemiProductRequisitionItem.ForecastQty)
-            .Map(dest => dest.TotalRequisitionQty, src => src.SemiProductRequisitionItem.ForecastQty * 3)
             .Map(dest => dest.Skus, src => src.SemiProductRequisitionItemSkuSummarys);
 
         config.ForType<SemiProductRequisitionItemSkuSummary, SemiProductRequisitionItemSkuDto>()

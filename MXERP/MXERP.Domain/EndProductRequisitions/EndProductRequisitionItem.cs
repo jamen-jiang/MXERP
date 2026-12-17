@@ -55,7 +55,13 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 6个月合计(自动汇总, 不落库)
     /// </summary>
-    public double TotalQty => Month1Qty + Month2Qty + Month3Qty + Month4Qty + Month5Qty + Month6Qty;
+    public double TotalQty
+    {
+        get
+        {
+            return Month1Qty + Month2Qty + Month3Qty + Month4Qty + Month5Qty + Month6Qty;
+        }
+    }
 
     /// <summary>
     /// 单价(USD)

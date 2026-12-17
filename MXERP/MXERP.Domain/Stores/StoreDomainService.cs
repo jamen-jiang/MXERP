@@ -140,22 +140,24 @@ public class StoreDomainService
     {
         List<StoreContactData> target = contacts ?? new List<StoreContactData>();
 
-        List<StoreContact> toRemoves = store.StoreContacts
-            .Where(c => target.All(i => i.Name != c.Name))
-            .ToList();
+        HashSet<string> names = new(StringComparer.Ordinal);
+        foreach (StoreContactData data in target)
+        {
+            if (!names.Add(data.Name))
+            {
+                throw new UserFriendlyException($"联系人 {data.Name} 已存在!");
+            }
+        }
+
+        IEnumerable<StoreContact> toRemoves = store.StoreContacts.Where(c => !names.Contains(c.Name));
         foreach (StoreContact item in toRemoves)
         {
             store.DeleteContact(item.Id);
         }
 
-        var existingDict = new Dictionary<string, long>();
-        foreach (StoreContact contact in store.StoreContacts)
-        {
-            if (!existingDict.ContainsKey(contact.Name))
-            {
-                existingDict[contact.Name] = contact.Id;
-            }
-        }
+        Dictionary<string, long> existingDict = store.StoreContacts
+            .GroupBy(x => x.Name, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (StoreContactData item in target)
         {

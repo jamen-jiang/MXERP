@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.SalesForecasts;
 using MXERP.Domain.SerialNumbers;
 using Snow.DependencyInjection;
@@ -37,10 +38,12 @@ public sealed class ModifySalesForecastCommand : AddSalesForecastCommand
 public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySalesForecastCommand, long>
 {
     private readonly ISalesForecastRepository _repository;
+    private readonly SalesForecastDomainService _salesForecastDomainService;
 
-    public ModifySalesForecastCommandHandler(ISalesForecastRepository repository)
+    public ModifySalesForecastCommandHandler(ISalesForecastRepository repository, SalesForecastDomainService salesForecastDomainService)
     {
         _repository = repository;
+        _salesForecastDomainService = salesForecastDomainService;
     }
 
     [DistributedLock(EntityConst.SalesForecast, "command.Id")]
@@ -50,8 +53,21 @@ public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySa
             ?? throw new UserFriendlyException($"销售预测:{command.Id}不存在!");
 
         model.Update(command.DepartmentId, command.CustomerId, command.ProjectName, command.SalesRegion, command.LaunchTime);
-        model.RemoveAllItems();
-        AddSalesForecastCommandHandler.AddItems(model, command.Items);
+        List<SalesForecastItemData> salesForecastItems = command.Items
+            .Select(x => new SalesForecastItemData(
+                x.SalesCode,
+                x.SalesName,
+                x.BrandCode,
+                x.Type,
+                x.Month1Qty,
+                x.Month2Qty,
+                x.Month3Qty,
+                x.Month4Qty,
+                x.Month5Qty,
+                x.Month6Qty))
+            .ToList();
+
+        _salesForecastDomainService.SyncSalesForecastItems(model, salesForecastItems);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
         return model.Id;

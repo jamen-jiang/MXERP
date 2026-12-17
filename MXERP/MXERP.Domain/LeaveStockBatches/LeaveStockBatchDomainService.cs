@@ -178,7 +178,13 @@ public class LeaveStockBatchDomainService
     {
         List<long> finalWorkStepIds = workStepIds is null ? [] : workStepIds.ToList();
 
-        List<LeaveStockBatchWorkStep> toRemoves = leaveStockBatch.LeaveStockBatchWorkSteps.Where(a => !finalWorkStepIds.Contains(a.WorkStepId)).ToList();
+        HashSet<long> workStepIdSet = finalWorkStepIds.ToHashSet();
+        if (workStepIdSet.Count != finalWorkStepIds.Count)
+        {
+            throw new UserFriendlyException("工序Id重复!");
+        }
+
+        IEnumerable<LeaveStockBatchWorkStep> toRemoves = leaveStockBatch.LeaveStockBatchWorkSteps.Where(a => !workStepIdSet.Contains(a.WorkStepId));
         foreach (LeaveStockBatchWorkStep item in toRemoves)
         {
             leaveStockBatch.DeleteWorkStep(item.Id);

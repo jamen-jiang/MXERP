@@ -54,19 +54,24 @@ public class DictionaryDomainService
     {
         IReadOnlyList<DictionaryItemData> inputs = dictionaryItems ?? Array.Empty<DictionaryItemData>();
 
-        List<DictionaryItem> toRemoves = dictionary.GetDictionaryItems()
-            .Where(a => !inputs.Any(i => i.Value == a.Value))
-            .ToList();
+        HashSet<string> values = new(StringComparer.Ordinal);
+        foreach (DictionaryItemData data in inputs)
+        {
+            if (!values.Add(data.Value))
+            {
+                throw new UserFriendlyException($"字典项 {data.Value} 已存在!");
+            }
+        }
+
+        IEnumerable<DictionaryItem> toRemoves = dictionary.GetDictionaryItems().Where(a => !values.Contains(a.Value));
         foreach (DictionaryItem item in toRemoves)
         {
             dictionary.DeleteItem(item.Id);
         }
 
-        var existingDict = new Dictionary<string, long>();
-        foreach (DictionaryItem item in dictionary.GetDictionaryItems())
-        {
-            existingDict.TryAdd(item.Value, item.Id);
-        }
+        Dictionary<string, long> existingDict = dictionary.GetDictionaryItems()
+            .GroupBy(x => x.Value, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (DictionaryItemData item in inputs)
         {

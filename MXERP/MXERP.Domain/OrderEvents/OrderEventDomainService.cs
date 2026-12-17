@@ -71,9 +71,9 @@ public class OrderEventDomainService
     {
         IReadOnlyCollection<OrderEventItemData> target = orderEventItems ?? Array.Empty<OrderEventItemData>();
 
-        List<OrderEventItem> toRemoves = orderEvent.OrderEventItems
-            .Where(a => !target.Any(i => i.Id == a.Id))
-            .ToList();
+        HashSet<long> ids = target.Where(x => x.Id != null).Select(x => x.Id!.Value).ToHashSet();
+
+        IEnumerable<OrderEventItem> toRemoves = orderEvent.OrderEventItems.Where(a => !ids.Contains(a.Id));
         foreach (OrderEventItem item in toRemoves)
         {
             orderEvent.DeleteItem(item.Id);

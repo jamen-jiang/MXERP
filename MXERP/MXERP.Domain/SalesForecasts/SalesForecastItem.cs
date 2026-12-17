@@ -67,7 +67,13 @@ public class SalesForecastItem : DeletionAuditedEntity
     /// 总计
     /// </summary>
     [NotMapped]
-    public double TotalQty => Month1Qty + Month2Qty + Month3Qty + Month4Qty + Month5Qty + Month6Qty;
+    public double TotalQty
+    {
+        get
+        {
+            return Month1Qty + Month2Qty + Month3Qty + Month4Qty + Month5Qty + Month6Qty;
+        }
+    }
 
     /// <summary>
     /// 构造器(供 EF 使用)
@@ -92,6 +98,44 @@ public class SalesForecastItem : DeletionAuditedEntity
     )
     {
         SalesForecastId = salesForecastId;
+        SalesCode = salesCode;
+        SalesName = salesName;
+        BrandCode = brandCode;
+        Type = type;
+        Month1Qty = month1Qty;
+        Month2Qty = month2Qty;
+        Month3Qty = month3Qty;
+        Month4Qty = month4Qty;
+        Month5Qty = month5Qty;
+        Month6Qty = month6Qty;
+    }
+
+    /// <summary>
+    /// 修改产品行
+    /// </summary>
+    /// <param name="salesCode">销售代码</param>
+    /// <param name="salesName">品种名称</param>
+    /// <param name="brandCode">品牌</param>
+    /// <param name="type">类型</param>
+    /// <param name="month1Qty">第1个月数量</param>
+    /// <param name="month2Qty">第2个月数量</param>
+    /// <param name="month3Qty">第3个月数量</param>
+    /// <param name="month4Qty">第4个月数量</param>
+    /// <param name="month5Qty">第5个月数量</param>
+    /// <param name="month6Qty">第6个月数量</param>
+    internal void Modify(
+        string salesCode,
+        string salesName,
+        string brandCode,
+        string type,
+        double month1Qty,
+        double month2Qty,
+        double month3Qty,
+        double month4Qty,
+        double month5Qty,
+        double month6Qty
+    )
+    {
         SalesCode = salesCode;
         SalesName = salesName;
         BrandCode = brandCode;

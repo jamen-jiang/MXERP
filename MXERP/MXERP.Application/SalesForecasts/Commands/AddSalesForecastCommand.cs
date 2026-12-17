@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.SalesForecasts;
 using MXERP.Domain.SerialNumbers;
 using Snow.DependencyInjection;
@@ -47,7 +48,9 @@ public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesFor
     private readonly ISalesForecastRepository _repository;
     private readonly SalesForecastDomainService _salesForecastDomainService;
 
-    public AddSalesForecastCommandHandler(ISalesForecastRepository repository, SalesForecastDomainService salesForecastDomainService)
+    public AddSalesForecastCommandHandler(
+        ISalesForecastRepository repository,
+        SalesForecastDomainService salesForecastDomainService)
     {
         _repository = repository;
         _salesForecastDomainService = salesForecastDomainService;
@@ -62,27 +65,23 @@ public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesFor
             command.SalesRegion,
             command.LaunchTime,
             cancellationToken);
-        AddItems(model, command.Items);
+        List<SalesForecastItemData> salesForecastItems = command.Items
+            .Select(x => new SalesForecastItemData(
+                x.SalesCode,
+                x.SalesName,
+                x.BrandCode,
+                x.Type,
+                x.Month1Qty,
+                x.Month2Qty,
+                x.Month3Qty,
+                x.Month4Qty,
+                x.Month5Qty,
+                x.Month6Qty))
+            .ToList();
+
+        _salesForecastDomainService.SyncSalesForecastItems(model, salesForecastItems);
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);
         return model.Id;
-    }
-
-    internal static void AddItems(SalesForecast model, IEnumerable<SalesForecastItemPayload> items)
-    {
-        foreach (SalesForecastItemPayload item in items)
-        {
-            model.AddItem(
-                item.SalesCode,
-                item.SalesName,
-                item.BrandCode,
-                item.Type,
-                item.Month1Qty,
-                item.Month2Qty,
-                item.Month3Qty,
-                item.Month4Qty,
-                item.Month5Qty,
-                item.Month6Qty);
-        }
     }
 }

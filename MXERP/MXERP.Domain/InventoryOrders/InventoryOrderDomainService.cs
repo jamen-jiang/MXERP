@@ -50,43 +50,50 @@ public class InventoryOrderDomainService
     /// <returns>任务</returns>
     public async Task SyncInventoryOrderItemsAsync(InventoryOrder inventoryOrder, IReadOnlyCollection<SkuInfoData>? skuInfos, CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<SkuInfoData> finalSkuInfos = skuInfos ?? new List<SkuInfoData>();
+        IReadOnlyCollection<SkuInfoData> target = skuInfos ?? [];
 
-        List<InventoryOrderItem> toRemoves = inventoryOrder.InventoryOrderItems
-            .Where(a => !finalSkuInfos.Any(i => i.SkuId == a.SkuId && i.WarehouseId == a.WarehouseId))
-            .ToList();
-        foreach (InventoryOrderItem item in toRemoves)
+        HashSet<SkuWarehouse> keys = [];
+        foreach (SkuInfoData item in target)
         {
-            inventoryOrder.DeleteItem(item.Id);
+            SkuWarehouse key = new(item.SkuId, item.WarehouseId);
+            if (!keys.Add(key))
+            {
+                throw new UserFriendlyException($"产品Sku {item.SkuId}仓库 {item.WarehouseId}已存在!");
+            }
         }
 
-        var existingDict = new Dictionary<SkuWarehouse, long>();
-        foreach (InventoryOrderItem a in inventoryOrder.InventoryOrderItems)
+        foreach (InventoryOrderItem item in inventoryOrder.InventoryOrderItems)
         {
-            existingDict[new SkuWarehouse(a.SkuId, a.WarehouseId)] = a.Id;
+            if (!keys.Contains(new SkuWarehouse(item.SkuId, item.WarehouseId)))
+            {
+                inventoryOrder.DeleteItem(item.Id);
+            }
         }
 
-        foreach (SkuInfoData item in finalSkuInfos)
+        Dictionary<SkuWarehouse, long> existingDict = inventoryOrder.InventoryOrderItems
+            .ToDictionary(x => new SkuWarehouse(x.SkuId, x.WarehouseId), x => x.Id);
+
+        foreach (SkuInfoData item in target)
         {
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
-            if (sku is null)
+            SkuWarehouse key = new(item.SkuId, item.WarehouseId);
+            if (existingDict.TryGetValue(key, out long existingId))
             {
-                throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
-            }
-
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
-            if (spu is null)
-            {
-                throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
-            }
-
-            var key = new SkuWarehouse(item.SkuId, item.WarehouseId);
-            if (existingDict.TryGetValue(key, out long id))
-            {
-                inventoryOrder.ModifyItem(id, item.Qty);
+                inventoryOrder.ModifyItem(existingId, item.Qty);
             }
             else
             {
+                Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
+                if (sku is null)
+                {
+                    throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
+                }
+
+                Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
+                if (spu is null)
+                {
+                    throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
+                }
+
                 inventoryOrder.AddItem(sku.SpuId, item.SkuId, item.WarehouseId, item.Qty, sku.SpecAttributes, null);
             }
         }

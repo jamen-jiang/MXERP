@@ -54,52 +54,50 @@ public class LeaveStockOrderDomainService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task SyncLeaveStockOrderItemsAsync(LeaveStockOrder leaveStockOrder, IReadOnlyCollection<SkuInfoData>? skuInfos, CancellationToken cancellationToken = default)
     {
-        var finalSkuInfos = new List<SkuInfoData>();
-        if (skuInfos != null)
-        {
-            finalSkuInfos = skuInfos.Where(x => x.Qty != 0).ToList();
-        }
+        List<SkuInfoData> target = skuInfos?.Where(x => x.Qty != 0).ToList() ?? [];
 
-        // 1. 删除未在输入中出现的属性（通过主键）
-        List<LeaveStockOrderItem> toRemoves = leaveStockOrder.LeaveStockOrderItems
-            .Where(a => !finalSkuInfos.Any(i => i.SkuId == a.SkuId && i.WarehouseId == a.WarehouseId))
-            .ToList();
-        foreach (LeaveStockOrderItem item in toRemoves)
+        HashSet<SkuWarehouse> keys = [];
+        foreach (SkuInfoData item in target)
         {
-            leaveStockOrder.DeleteItem(item.Id);
-        }
-
-        // 2. 建立"业务标识 → 已持久化属性主键"的映射（仅用于已存在的属性）
-        var existingDict = new Dictionary<SkuWarehouse, long>();
-        foreach (LeaveStockOrderItem a in leaveStockOrder.LeaveStockOrderItems)
-        {
-            existingDict[new SkuWarehouse(a.SkuId, a.WarehouseId)] = a.Id;
-        }
-
-        foreach (SkuInfoData item in finalSkuInfos)
-        {
-            // 3. 查产品Sku
-            Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
-            if (sku == null)
+            SkuWarehouse key = new(item.SkuId, item.WarehouseId);
+            if (!keys.Add(key))
             {
-                throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
+                throw new UserFriendlyException($"产品Sku {item.SkuId}仓库 {item.WarehouseId}已存在!");
             }
-            Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
-            if (spu == null)
-            {
-                throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
-            }
+        }
 
-            // 4. 更新：存在的
-            long existingId;
-            bool exists = existingDict.TryGetValue(new SkuWarehouse(item.SkuId, item.WarehouseId), out existingId);
-            if (exists)
+        foreach (LeaveStockOrderItem item in leaveStockOrder.LeaveStockOrderItems)
+        {
+            if (!keys.Contains(new SkuWarehouse(item.SkuId, item.WarehouseId)))
+            {
+                leaveStockOrder.DeleteItem(item.Id);
+            }
+        }
+
+        Dictionary<SkuWarehouse, long> existingDict = leaveStockOrder.LeaveStockOrderItems
+            .ToDictionary(x => new SkuWarehouse(x.SkuId, x.WarehouseId), x => x.Id);
+
+        foreach (SkuInfoData item in target)
+        {
+            SkuWarehouse key = new(item.SkuId, item.WarehouseId);
+            if (existingDict.TryGetValue(key, out long existingId))
             {
                 leaveStockOrder.ModifyItem(existingId, item.Qty);
             }
-            // 5. 添加：不存在的
             else
             {
+                Sku? sku = await _skuRepository.FindAsync(item.SkuId, cancellationToken);
+                if (sku == null)
+                {
+                    throw new UserFriendlyException($"产品Sku {item.SkuId}不存在!");
+                }
+
+                Spu? spu = await _spuRepository.FindAsync(sku.SpuId, cancellationToken);
+                if (spu == null)
+                {
+                    throw new UserFriendlyException($"产品 {sku.SpuId}不存在!");
+                }
+
                 decimal price = spu.PurchasePrice;
                 if (sku.PurchasePrice != null)
                 {

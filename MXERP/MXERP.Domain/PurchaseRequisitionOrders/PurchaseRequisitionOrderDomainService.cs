@@ -89,19 +89,24 @@ public class PurchaseRequisitionOrderDomainService
     {
         IReadOnlyCollection<PurchaseRequisitionOrderItemData> finalItems = purchaseRequisitionOrderItems ?? new List<PurchaseRequisitionOrderItemData>();
 
-        List<PurchaseRequisitionOrderItem> toRemoves = purchaseRequisitionOrder.PurchaseRequisitionOrderItems
-            .Where(a => !finalItems.Any(i => i.SkuId == a.SkuId))
-            .ToList();
+        HashSet<long> skuIds = [];
+        foreach (PurchaseRequisitionOrderItemData data in finalItems)
+        {
+            if (!skuIds.Add(data.SkuId))
+            {
+                throw new UserFriendlyException($"产品Sku {data.SkuId} 已存在!");
+            }
+        }
+
+        IEnumerable<PurchaseRequisitionOrderItem> toRemoves = purchaseRequisitionOrder.PurchaseRequisitionOrderItems.Where(a => !skuIds.Contains(a.SkuId));
         foreach (PurchaseRequisitionOrderItem item in toRemoves)
         {
             purchaseRequisitionOrder.DeleteItem(item.Id);
         }
 
-        var existingDict = new Dictionary<long, long>();
-        foreach (PurchaseRequisitionOrderItem a in purchaseRequisitionOrder.PurchaseRequisitionOrderItems)
-        {
-            existingDict[a.SkuId] = a.Id;
-        }
+        Dictionary<long, long> existingDict = purchaseRequisitionOrder.PurchaseRequisitionOrderItems
+            .GroupBy(x => x.SkuId)
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (PurchaseRequisitionOrderItemData item in finalItems)
         {

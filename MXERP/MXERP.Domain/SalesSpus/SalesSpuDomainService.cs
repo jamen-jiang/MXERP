@@ -156,19 +156,24 @@ public class SalesSpuDomainService
     {
         List<SalesSpuAssignItemData> inputs = salesSpuAssignItems == null ? new List<SalesSpuAssignItemData>() : salesSpuAssignItems.ToList();
 
-        List<SalesSpuAssignItem> toRemoves = salesSpu.SalesSpuAssignItems
-            .Where(a => !inputs.Any(i => i.SpuId == a.SpuId && i.WarehouseId == a.WarehouseId))
-            .ToList();
+        HashSet<(long?, long?)> keys = [];
+        foreach (SalesSpuAssignItemData data in inputs)
+        {
+            if (!keys.Add((data.SpuId, data.WarehouseId)))
+            {
+                throw new UserFriendlyException($"分配项 {data.SpuId} 仓库 {data.WarehouseId} 已存在!");
+            }
+        }
+
+        IEnumerable<SalesSpuAssignItem> toRemoves = salesSpu.SalesSpuAssignItems.Where(a => !keys.Contains((a.SpuId, a.WarehouseId)));
         foreach (SalesSpuAssignItem item in toRemoves)
         {
             salesSpu.DeleteAssignItem(item.Id);
         }
 
-        var existingDict = new Dictionary<(long?, long?), long>();
-        foreach (SalesSpuAssignItem item in salesSpu.SalesSpuAssignItems)
-        {
-            existingDict.TryAdd((item.SpuId, item.WarehouseId), item.Id);
-        }
+        Dictionary<(long?, long?), long> existingDict = salesSpu.SalesSpuAssignItems
+            .GroupBy(x => ((long?)x.SpuId, (long?)x.WarehouseId))
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (SalesSpuAssignItemData item in inputs)
         {
@@ -195,9 +200,13 @@ public class SalesSpuDomainService
     {
         List<long> inputs = workStepIds == null ? new List<long>() : workStepIds.ToList();
 
-        List<SalesSpuWorkStep> toRemoves = salesSpu.SalesSpuWorkSteps
-            .Where(a => !inputs.Contains(a.WorkStepId))
-            .ToList();
+        HashSet<long> inputSet = inputs.ToHashSet();
+        if (inputSet.Count != inputs.Count)
+        {
+            throw new UserFriendlyException("工序Id重复!");
+        }
+
+        IEnumerable<SalesSpuWorkStep> toRemoves = salesSpu.SalesSpuWorkSteps.Where(a => !inputSet.Contains(a.WorkStepId));
         foreach (SalesSpuWorkStep item in toRemoves)
         {
             salesSpu.DeleteWorkStep(item.Id);
@@ -225,22 +234,24 @@ public class SalesSpuDomainService
     {
         List<SalesSpuRoutingData> inputs = salesSpuRoutings == null ? new List<SalesSpuRoutingData>() : salesSpuRoutings.ToList();
 
-        List<SalesSpuRouting> toRemoves = salesSpu.SalesSpuRoutings
-            .Where(a => !inputs.Any(i => i.SpuId == a.SpuId))
-            .ToList();
+        HashSet<long> spuIds = [];
+        foreach (SalesSpuRoutingData data in inputs)
+        {
+            if (data.SpuId is not null && !spuIds.Add(data.SpuId.Value))
+            {
+                throw new UserFriendlyException($"路线产品 {data.SpuId} 已存在!");
+            }
+        }
+
+        IEnumerable<SalesSpuRouting> toRemoves = salesSpu.SalesSpuRoutings.Where(a => !spuIds.Contains(a.SpuId));
         foreach (SalesSpuRouting item in toRemoves)
         {
             salesSpu.DeleteRouting(item.Id);
         }
 
-        var existingDict = new Dictionary<long, long>();
-        foreach (SalesSpuRouting item in salesSpu.SalesSpuRoutings)
-        {
-            if (!item.IsDeleted)
-            {
-                existingDict.TryAdd(item.SpuId, item.Id);
-            }
-        }
+        Dictionary<long, long> existingDict = salesSpu.SalesSpuRoutings
+            .GroupBy(x => x.SpuId)
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (SalesSpuRoutingData item in inputs)
         {

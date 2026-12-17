@@ -19,8 +19,6 @@ public sealed class SalesForecastRegister : IRegister
             .Map(dest => dest.DepartmentName, src => src.Department == null ? string.Empty : src.Department.Name)
             .Map(dest => dest.CustomerCode, src => src.Store == null ? null : src.Store.Code)
             .Map(dest => dest.CustomerName, src => src.Store == null ? null : src.Store.Name)
-            .Map(dest => dest.TotalQty, src => src.SalesForecastItemSummarys.Sum(x => x.SalesForecastItem.TotalQty))
-            .Map(dest => dest.ItemCount, src => src.SalesForecastItemSummarys.Count())
             .Map(dest => dest.Items, src => src.SalesForecastItemSummarys);
 
         config.ForType<SalesForecastItemSummary, SalesForecastItemDto>()

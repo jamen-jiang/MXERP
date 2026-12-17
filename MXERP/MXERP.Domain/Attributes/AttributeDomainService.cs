@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 
 namespace MXERP.Domain.Attributes;
 
@@ -18,9 +19,16 @@ public class AttributeDomainService
     {
         IReadOnlyCollection<AttributeItemData> target = attributeItems ?? Array.Empty<AttributeItemData>();
 
-        List<AttributeItem> toRemoves = attribute.AttributeItems
-            .Where(i => !target.Any(d => d.Value == i.Value))
-            .ToList();
+        HashSet<string> values = new(StringComparer.Ordinal);
+        foreach (AttributeItemData data in target)
+        {
+            if (!values.Add(data.Value))
+            {
+                throw new UserFriendlyException($"属性值 {data.Value} 已存在!");
+            }
+        }
+
+        IEnumerable<AttributeItem> toRemoves = attribute.AttributeItems.Where(i => !values.Contains(i.Value));
         foreach (AttributeItem item in toRemoves)
         {
             attribute.DeleteItem(item.Id);
@@ -57,9 +65,16 @@ public class AttributeDomainService
     {
         IReadOnlyCollection<AttributeValidateRuleData> target = attributeValidateRules ?? Array.Empty<AttributeValidateRuleData>();
 
-        List<AttributeValidateRule> toRemoves = attribute.AttributeValidateRules
-            .Where(r => !target.Any(d => d.Expression == r.Expression))
-            .ToList();
+        HashSet<string> expressions = new(StringComparer.Ordinal);
+        foreach (AttributeValidateRuleData data in target)
+        {
+            if (!expressions.Add(data.Expression))
+            {
+                throw new UserFriendlyException($"校验规则 {data.Expression} 已存在!");
+            }
+        }
+
+        IEnumerable<AttributeValidateRule> toRemoves = attribute.AttributeValidateRules.Where(r => !expressions.Contains(r.Expression));
         foreach (AttributeValidateRule rule in toRemoves)
         {
             attribute.DeleteValidateRule(rule.Id);

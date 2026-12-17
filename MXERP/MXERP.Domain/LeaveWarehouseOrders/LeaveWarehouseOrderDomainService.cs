@@ -54,19 +54,20 @@ public class LeaveWarehouseOrderDomainService
     {
         IReadOnlyCollection<LeaveWarehouseOrderItemData> finalItems = leaveWarehouseOrderItems ?? new List<LeaveWarehouseOrderItemData>();
 
-        List<LeaveWarehouseOrderItem> toRemoves = leaveWarehouseOrder.LeaveWarehouseOrderItems
-            .Where(a => !finalItems.Any(i => i.LeaveStockBatchId == a.LeaveStockBatchId && i.SalesSpuId == a.SalesSpuId && i.SpuId == a.SpuId))
-            .ToList();
+        HashSet<BusinessKey> keys = [];
+        foreach (LeaveWarehouseOrderItemData data in finalItems)
+        {
+            if (!keys.Add(new BusinessKey(data.LeaveStockBatchId, data.SalesSpuId, data.SpuId)))
+            {
+                throw new UserFriendlyException($"出库批次 {data.LeaveStockBatchId} 销售产品 {data.SalesSpuId} 产品 {data.SpuId} 已存在!");
+            }
+        }
+
+        IEnumerable<LeaveWarehouseOrderItem> toRemoves = leaveWarehouseOrder.LeaveWarehouseOrderItems.Where(a => !keys.Contains(new BusinessKey(a.LeaveStockBatchId, a.SalesSpuId, a.SpuId)));
 
         foreach (LeaveWarehouseOrderItem item in toRemoves)
         {
             leaveWarehouseOrder.DeleteItem(item.Id);
-        }
-
-        var existingDict = new Dictionary<BusinessKey, long>();
-        foreach (LeaveWarehouseOrderItem a in leaveWarehouseOrder.LeaveWarehouseOrderItems)
-        {
-            existingDict[new BusinessKey(a.LeaveStockBatchId, a.SalesSpuId, a.SpuId)] = a.Id;
         }
 
         foreach (LeaveWarehouseOrderItemData item in finalItems)

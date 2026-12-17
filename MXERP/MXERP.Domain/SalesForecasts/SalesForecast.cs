@@ -38,6 +38,11 @@ public class SalesForecast : OrderAggregateRoot
     public DateTime LaunchTime { get; private set; }
 
     /// <summary>
+    /// 总数量
+    /// </summary>
+    public double TotalQty { get; private set; }
+
+    /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; private set; } = nameof(SalesForecastStatusEnum.Pending);
@@ -132,6 +137,62 @@ public class SalesForecast : OrderAggregateRoot
                 month6Qty
             )
         );
+
+        UpdateTotalQty();
+    }
+
+    /// <summary>
+    /// 修改产品行
+    /// </summary>
+    /// <param name="itemId">产品行Id</param>
+    /// <param name="salesCode">销售代码</param>
+    /// <param name="salesName">品种名称</param>
+    /// <param name="brandCode">品牌</param>
+    /// <param name="type">类型</param>
+    /// <param name="month1Qty">第1个月数量</param>
+    /// <param name="month2Qty">第2个月数量</param>
+    /// <param name="month3Qty">第3个月数量</param>
+    /// <param name="month4Qty">第4个月数量</param>
+    /// <param name="month5Qty">第5个月数量</param>
+    /// <param name="month6Qty">第6个月数量</param>
+    public void ModifyItem(
+        long itemId,
+        string salesCode,
+        string salesName,
+        string brandCode,
+        string type,
+        double month1Qty,
+        double month2Qty,
+        double month3Qty,
+        double month4Qty,
+        double month5Qty,
+        double month6Qty
+    )
+    {
+        SalesForecastItem? item = _salesForecastItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
+        if (item == null)
+        {
+            throw new UserFriendlyException($"销售预估{Number}产品行{itemId}不存在!");
+        }
+
+        item.Modify(salesCode, salesName, brandCode, type, month1Qty, month2Qty, month3Qty, month4Qty, month5Qty, month6Qty);
+        UpdateTotalQty();
+    }
+
+    /// <summary>
+    /// 删除产品行(逻辑删除)
+    /// </summary>
+    /// <param name="itemId">产品行Id</param>
+    public void DeleteItem(long itemId)
+    {
+        SalesForecastItem? item = _salesForecastItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
+        if (item == null)
+        {
+            return;
+        }
+
+        item.Delete();
+        UpdateTotalQty();
     }
 
     /// <summary>
@@ -143,6 +204,8 @@ public class SalesForecast : OrderAggregateRoot
         {
             item.Delete();
         }
+
+        UpdateTotalQty();
     }
 
     /// <summary>
@@ -169,6 +232,14 @@ public class SalesForecast : OrderAggregateRoot
     public override string GetSerialNumberType()
     {
         return nameof(SerialNumberTypeEnum.SalesForecast);
+    }
+
+    /// <summary>
+    /// 汇总数量
+    /// </summary>
+    private void UpdateTotalQty()
+    {
+        TotalQty = _salesForecastItems.Where(x => !x.IsDeleted).Sum(x => x.TotalQty);
     }
 
     /// <summary>

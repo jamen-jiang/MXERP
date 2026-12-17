@@ -36,17 +36,24 @@ public class LeaveStockPlanDomainService
     {
         List<LeaveStockPlanItemData> target = skuInfos is null ? [] : skuInfos.ToList();
 
-        List<LeaveStockPlanItem> toRemoves = leaveStockPlan.LeaveStockPlanItems.Where(a => !target.Any(i => i.SalesSpuId == a.SalesSpuId && i.SkuId == a.SkuId && i.WarehouseId == a.WarehouseId)).ToList();
+        HashSet<ItemKey> keys = [];
+        foreach (LeaveStockPlanItemData data in target)
+        {
+            if (!keys.Add(new ItemKey(data.SalesSpuId, data.SkuId, data.WarehouseId)))
+            {
+                throw new UserFriendlyException($"产品Sku {data.SkuId}仓库 {data.WarehouseId}已存在!");
+            }
+        }
+
+        IEnumerable<LeaveStockPlanItem> toRemoves = leaveStockPlan.LeaveStockPlanItems.Where(a => !keys.Contains(new ItemKey(a.SalesSpuId, a.SkuId, a.WarehouseId)));
         foreach (LeaveStockPlanItem item in toRemoves)
         {
             leaveStockPlan.DeleteItem(item.Id);
         }
 
-        var existingDict = new Dictionary<ItemKey, long>();
-        foreach (LeaveStockPlanItem item in leaveStockPlan.LeaveStockPlanItems)
-        {
-            existingDict.TryAdd(new ItemKey(item.SalesSpuId, item.SkuId, item.WarehouseId), item.Id);
-        }
+        Dictionary<ItemKey, long> existingDict = leaveStockPlan.LeaveStockPlanItems
+            .GroupBy(x => new ItemKey(x.SalesSpuId, x.SkuId, x.WarehouseId))
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (LeaveStockPlanItemData item in target)
         {

@@ -68,22 +68,24 @@ public class RoutingDomainService
     {
         List<RoutingStepData> inputs = steps ?? new List<RoutingStepData>();
 
-        List<RoutingStep> toRemoves = routing.RoutingSteps
-            .Where(s => inputs.All(d => d.WorkStepId != s.WorkStepId))
-            .ToList();
+        HashSet<long> workStepIds = [];
+        foreach (RoutingStepData data in inputs)
+        {
+            if (!workStepIds.Add(data.WorkStepId))
+            {
+                throw new UserFriendlyException($"工序 {data.WorkStepId} 已存在!");
+            }
+        }
+
+        IEnumerable<RoutingStep> toRemoves = routing.RoutingSteps.Where(s => !workStepIds.Contains(s.WorkStepId));
         foreach (RoutingStep step in toRemoves)
         {
             routing.DeleteStep(step.Id);
         }
 
-        var existingDict = new Dictionary<long, long>();
-        foreach (RoutingStep step in routing.RoutingSteps)
-        {
-            if (!step.IsDeleted && !existingDict.ContainsKey(step.WorkStepId))
-            {
-                existingDict[step.WorkStepId] = step.Id;
-            }
-        }
+        Dictionary<long, long> existingDict = routing.RoutingSteps
+            .GroupBy(x => x.WorkStepId)
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (RoutingStepData data in inputs)
         {

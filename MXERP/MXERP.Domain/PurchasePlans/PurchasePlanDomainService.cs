@@ -46,17 +46,24 @@ public class PurchasePlanDomainService
             target = skuInfos.ToList();
         }
 
-        List<PurchasePlanItem> toRemoves = purchasePlan.PurchasePlanItems.Where(a => !target.Any(i => i.SkuId == a.SkuId && i.WarehouseId == a.WarehouseId)).ToList();
+        HashSet<ItemKey> keys = [];
+        foreach (PurchasePlanItemData data in target)
+        {
+            if (!keys.Add(new ItemKey(data.SkuId, data.WarehouseId)))
+            {
+                throw new UserFriendlyException($"产品Sku {data.SkuId}仓库 {data.WarehouseId}已存在!");
+            }
+        }
+
+        IEnumerable<PurchasePlanItem> toRemoves = purchasePlan.PurchasePlanItems.Where(a => !keys.Contains(new ItemKey(a.SkuId, a.WarehouseId)));
         foreach (PurchasePlanItem item in toRemoves)
         {
             purchasePlan.DeleteItem(item.Id);
         }
 
-        var existingDict = new Dictionary<ItemKey, long>();
-        foreach (PurchasePlanItem item in purchasePlan.PurchasePlanItems)
-        {
-            existingDict.TryAdd(new ItemKey(item.SkuId, item.WarehouseId), item.Id);
-        }
+        Dictionary<ItemKey, long> existingDict = purchasePlan.PurchasePlanItems
+            .GroupBy(x => new ItemKey(x.SkuId, x.WarehouseId))
+            .ToDictionary(g => g.Key, g => g.First().Id);
 
         foreach (PurchasePlanItemData item in target)
         {
