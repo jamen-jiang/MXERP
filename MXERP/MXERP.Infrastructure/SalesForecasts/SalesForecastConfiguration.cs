@@ -18,7 +18,6 @@ public sealed class SalesForecastConfiguration : IEntityTypeConfiguration<SalesF
         builder.Property(x => x.CustomerId);
         builder.Property(x => x.ProjectName).HasMaxLength(200).IsRequired(false);
         builder.Property(x => x.SalesRegion).HasMaxLength(200);
-        builder.Property(x => x.Salesperson).HasMaxLength(40);
         builder.Property(x => x.Status).HasMaxLength(50);
 
         builder.HasMany(x => x.SalesForecastItems)

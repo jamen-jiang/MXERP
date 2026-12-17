@@ -20,7 +20,7 @@ namespace MXERP.Application.Common.Excel;
 /// <para>导入解析: 成品按矩阵反解回 (SPH, CYL) 组合, 半成品按表头反序列化。</para>
 /// </remarks>
 [ScopedService]
-public sealed class SkuInfoService : ISkuInfoService
+public sealed class SkuInfoService
 {
     private const int DegreesStep = 25;
 
@@ -58,52 +58,14 @@ public sealed class SkuInfoService : ISkuInfoService
     {
         try
         {
-            (List<SkuRangeDto> skus, string defaultSheetName) = await ResolveSkuRangesAsync(
+            List<ExcelSheet> sheets = await WriteSheetsAsync(
                 skuInfos,
-                cancellationToken
+                isShowEmpty: true,
+                qtyType: qtyType,
+                cancellationToken: cancellationToken
             );
 
-            var workbook = new ExcelWorkbook();
-
-            if (
-                string.Equals(
-                    skus.FirstOrDefault()?.ProductType,
-                    nameof(ProductTypeEnum.SemiProduct),
-                    StringComparison.Ordinal
-                )
-            )
-            {
-                ExcelSheet? sheet = await WriteSemiProductSheetAsync(
-                    skuInfos,
-                    defaultSheetName,
-                    isShowEmpty: true,
-                    qtyType: qtyType,
-                    cancellationToken: cancellationToken
-                );
-
-                if (sheet is not null)
-                {
-                    workbook.AddSheet(sheet);
-                }
-            }
-            else
-            {
-                List<ExcelSheet> sheets = await WriteEndProductSheetsCoreAsync(
-                    skuInfos,
-                    skus,
-                    defaultSheetName,
-                    true,
-                    qtyType,
-                    cancellationToken
-                );
-
-                foreach (ExcelSheet sheet in sheets)
-                {
-                    workbook.AddSheet(sheet);
-                }
-            }
-
-            return _excelWriter.Write(workbook);
+            return WriteWorkbook(sheets);
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -120,75 +82,9 @@ public sealed class SkuInfoService : ISkuInfoService
     {
         try
         {
-            bool bySpu = spuId.HasValue;
-            long[] spuIds = bySpu ? [spuId.GetValueOrDefault()] : [];
-            long[] salesSpuIds = !bySpu && salesSpuId.HasValue ? [salesSpuId.GetValueOrDefault()] : [];
+            List<ExcelSheet> sheets = await WriteSheetsAsync(spuId, salesSpuId, cancellationToken);
 
-            if (spuIds.Length == 0 && salesSpuIds.Length == 0)
-            {
-                throw new UserFriendlyException("明细为空, 无法确定产品!");
-            }
-
-            List<SkuRangeDto> skus = await GetSkuRangesAsync(spuIds, salesSpuIds, cancellationToken);
-
-            if (
-                string.Equals(
-                    skus.FirstOrDefault()?.ProductType,
-                    nameof(ProductTypeEnum.SemiProduct),
-                    StringComparison.Ordinal
-                )
-            )
-            {
-                List<(int Diameter, int Base, int Add)> keys =
-                [
-                    .. skus
-                        .Select(x => (
-                            Diameter: x.SpecAttributes?.Diameter ?? 0,
-                            Base: x.SpecAttributes?.Base ?? 0,
-                            Add: x.SpecAttributes?.Add ?? 0
-                        ))
-                        .Distinct()
-                        .OrderBy(x => x.Diameter)
-                        .ThenBy(x => x.Base)
-                        .ThenBy(x => x.Add),
-                ];
-
-                List<SemiProductRangeDto> ranges =
-                [
-                    .. keys.Select(x => new SemiProductRangeDto
-                    {
-                        Diameter = x.Diameter,
-                        Base = x.Base,
-                        Add = x.Add,
-                        RlQty = null,
-                        RQty = null,
-                        LQty = null,
-                    }),
-                ];
-
-                return _excelWriter.Write(ranges);
-            }
-
-            IEnumerable<string?> codes = bySpu
-                ? skus.Select(x => x.SpuCode)
-                : skus.Select(x => x.SalesSpuCode);
-
-            List<ExcelSheet> sheets = await WriteEndProductSheetsCoreAsync(
-                [],
-                skus,
-                codes.FirstOrDefault(x => !x.IsNullOrWhiteSpace()) ?? "成品",
-                true,
-                QtyTypeEnum.Qty,
-                cancellationToken
-            );
-
-            var workbook = new ExcelWorkbook();
-            foreach (ExcelSheet sheet in sheets)
-            {
-                workbook.AddSheet(sheet);
-            }
-
-            return _excelWriter.Write(workbook);
+            return WriteWorkbook(sheets);
         }
         catch (Exception exception) when (exception is not BusinessException)
         {
@@ -196,32 +92,102 @@ public sealed class SkuInfoService : ISkuInfoService
         }
     }
 
-    /// <inheritdoc />
-    public async Task<List<ExcelSheet>> WriteEndProductSheetsAsync(
-        IReadOnlyList<SkuInfoDto> skuInfos,
-        string? sheetName = null,
-        bool isShowEmpty = true,
-        QtyTypeEnum qtyType = QtyTypeEnum.Qty,
+    /// <summary>
+    /// 按产品Id生成工作表: 不含明细, 按产品类型生成全 0 模板
+    /// </summary>
+    /// <param name="spuId">产品Id(可空, 优先)</param>
+    /// <param name="salesSpuId">销售产品Id(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>工作表列表</returns>
+    public async Task<List<ExcelSheet>> WriteSheetsAsync(
+        long? spuId = null,
+        long? salesSpuId = null,
         CancellationToken cancellationToken = default
     )
     {
-        (List<SkuRangeDto> skus, string defaultSheetName) = await ResolveSkuRangesAsync(
-            skuInfos,
+        bool bySpu = spuId.HasValue;
+        long[] spuIds = bySpu ? [spuId.GetValueOrDefault()] : [];
+        long[] salesSpuIds = !bySpu && salesSpuId.HasValue ? [salesSpuId.GetValueOrDefault()] : [];
+
+        if (spuIds.Length == 0 && salesSpuIds.Length == 0)
+        {
+            throw new UserFriendlyException("产品Id不能为空!");
+        }
+
+        List<SkuRangeDto> skuRanges = await GetSkuRangesAsync(
+            spuIds,
+            salesSpuIds,
             cancellationToken
         );
 
-        return await WriteEndProductSheetsCoreAsync(
-            skuInfos,
-            skus,
-            sheetName.IsNullOrWhiteSpace() ? defaultSheetName : sheetName,
-            isShowEmpty,
-            qtyType,
-            cancellationToken
+        if (
+            string.Equals(
+                skuRanges.FirstOrDefault()?.ProductType,
+                nameof(ProductTypeEnum.SemiProduct),
+                StringComparison.Ordinal
+            )
+        )
+        {
+            List<(int Diameter, int Base, int Add)> keys =
+            [
+                .. skuRanges
+                    .Select(x =>
+                        (
+                            Diameter: x.SpecAttributes?.Diameter ?? 0,
+                            Base: x.SpecAttributes?.Base ?? 0,
+                            Add: x.SpecAttributes?.Add ?? 0
+                        )
+                    )
+                    .Distinct()
+                    .OrderBy(x => x.Diameter)
+                    .ThenBy(x => x.Base)
+                    .ThenBy(x => x.Add),
+            ];
+
+            List<SemiProductRangeDto> ranges =
+            [
+                .. keys.Select(x => new SemiProductRangeDto
+                {
+                    Diameter = x.Diameter,
+                    Base = x.Base,
+                    Add = x.Add,
+                    RlQty = null,
+                    RQty = null,
+                    LQty = null,
+                }),
+            ];
+
+            return [new ExcelSheet(ranges.ToDataTable()) { AutoWidth = true }];
+        }
+
+        return await BuildEndProductSheetsAsync(
+            skuInfos: [],
+            skuRanges: skuRanges,
+            sheetName: null,
+            isShowEmpty: true,
+            qtyType: QtyTypeEnum.Qty,
+            cancellationToken: cancellationToken
         );
     }
 
+    /// <summary>
+    /// 把工作表列表打包成工作簿字节
+    /// </summary>
+    /// <param name="sheets">工作表列表</param>
+    /// <returns>.xlsx 字节内容</returns>
+    private byte[] WriteWorkbook(List<ExcelSheet> sheets)
+    {
+        var workbook = new ExcelWorkbook();
+        foreach (ExcelSheet sheet in sheets)
+        {
+            workbook.AddSheet(sheet);
+        }
+
+        return _excelWriter.Write(workbook);
+    }
+
     /// <inheritdoc />
-    public async Task<ExcelSheet?> WriteSemiProductSheetAsync(
+    public async Task<List<ExcelSheet>> WriteSheetsAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
         string? sheetName = null,
         bool isShowEmpty = true,
@@ -231,7 +197,7 @@ public sealed class SkuInfoService : ISkuInfoService
     {
         if (skuInfos.Count == 0)
         {
-            return null;
+            return [];
         }
 
         if (skuInfos.Any(x => x.SpuId is null && x.SalesSpuId is null))
@@ -239,7 +205,7 @@ public sealed class SkuInfoService : ISkuInfoService
             throw new UserFriendlyException("明细行缺少产品标识!");
         }
 
-        // 1. 加载: 产品/销售产品各批量一次, SpuId 优先, 空则 SalesSpuId
+        // 加载: 产品/销售产品各批量一次, 行内 SpuId 优先, 为空则该行回退 SalesSpuId
         long[] spuIds = [.. skuInfos.Select(x => x.SpuId).OfType<long>().Distinct()];
         long[] salesSpuIds =
         [
@@ -250,22 +216,67 @@ public sealed class SkuInfoService : ISkuInfoService
                 .Distinct(),
         ];
 
-        List<SkuRangeDto> productSkus = await GetSkuRangesAsync(spuIds, [], cancellationToken);
-        List<SkuRangeDto> salesSkus = await GetSkuRangesAsync([], salesSpuIds, cancellationToken);
-        List<SkuRangeDto> allSkus =
-        [
-            .. productSkus.Where(x => x.SpuId is not null),
-            .. salesSkus.Where(x => x.SalesSpuId is not null),
-        ];
+        List<SkuRangeDto> skuRanges = await GetSkuRangesAsync(
+            spuIds,
+            salesSpuIds,
+            cancellationToken
+        );
 
-        Dictionary<long, string> spuCodeBySpuId = productSkus
+        // 按区间首个产品的类型分流: 半成品走聚合表, 其余(含无区间数据)走成品矩阵
+        if (
+            string.Equals(
+                skuRanges.FirstOrDefault()?.ProductType,
+                nameof(ProductTypeEnum.SemiProduct),
+                StringComparison.Ordinal
+            )
+        )
+        {
+            ExcelSheet? sheet = BuildSemiProductSheet(
+                skuInfos,
+                skuRanges,
+                sheetName,
+                isShowEmpty,
+                qtyType
+            );
+
+            return sheet is null ? [] : [sheet];
+        }
+
+        return await BuildEndProductSheetsAsync(
+            skuInfos,
+            skuRanges,
+            sheetName,
+            isShowEmpty,
+            qtyType,
+            cancellationToken
+        );
+    }
+
+    /// <summary>
+    /// 生成半成品 sheet: 区间行驱动, 按产品代码 + (直径, 面弯, ADD) 汇总, 眼别路由到 R/L/RL 三列
+    /// </summary>
+    /// <param name="skuInfos">明细行</param>
+    /// <param name="skuRanges">按产品/销售产品查到的区间</param>
+    /// <param name="sheetName">sheet 名(可空, 缺省取首个产品代码)</param>
+    /// <param name="isShowEmpty">是否显示数量为 0 的行</param>
+    /// <param name="qtyType">数量口径</param>
+    /// <returns>工作表</returns>
+    private static ExcelSheet BuildSemiProductSheet(
+        IReadOnlyList<SkuInfoDto> skuInfos,
+        IReadOnlyList<SkuRangeDto> skuRanges,
+        string? sheetName,
+        bool isShowEmpty,
+        QtyTypeEnum qtyType
+    )
+    {
+        Dictionary<long, string> spuCodeBySpuId = skuRanges
             .Where(x => x.SpuId is not null)
             .GroupBy(x => x.SpuId!.Value)
             .ToDictionary(
                 x => x.Key,
                 x => x.First().SpuCode ?? x.First().SalesSpuCode ?? string.Empty
             );
-        Dictionary<long, string> spuCodeBySalesSpuId = salesSkus
+        Dictionary<long, string> spuCodeBySalesSpuId = skuRanges
             .Where(x => x.SalesSpuId is not null)
             .GroupBy(x => x.SalesSpuId!.Value)
             .ToDictionary(
@@ -273,20 +284,10 @@ public sealed class SkuInfoService : ISkuInfoService
                 x => x.First().SpuCode ?? x.First().SalesSpuCode ?? string.Empty
             );
 
-        static (
-            string SpuCode,
-            string? EyeType,
-            int Diameter,
-            int Base,
-            int Add
-        ) ToSemiKey(string spuCode, SpecAttributesDto? spec) =>
-            (
-                spuCode,
-                spec?.EyeType,
-                spec?.Diameter ?? 0,
-                spec?.Base ?? 0,
-                spec?.Add ?? 0
-            );
+        static (string SpuCode, string? EyeType, int Diameter, int Base, int Add) ToSemiKey(
+            string spuCode,
+            SpecAttributesDto? spec
+        ) => (spuCode, spec?.EyeType, spec?.Diameter ?? 0, spec?.Base ?? 0, spec?.Add ?? 0);
 
         // 2. 聚合: 明细按所属产品代码与规格键累加(超区间的键没人读, 自然无效)
         Dictionary<
@@ -315,8 +316,10 @@ public sealed class SkuInfoService : ISkuInfoService
         List<SemiProductRangeDto> ranges = [];
 
         foreach (
-            var group in allSkus
-                .Select(x => ToSemiKey(x.SpuCode ?? x.SalesSpuCode ?? string.Empty, x.SpecAttributes))
+            var group in skuRanges
+                .Select(x =>
+                    ToSemiKey(x.SpuCode ?? x.SalesSpuCode ?? string.Empty, x.SpecAttributes)
+                )
                 .Distinct()
                 .Where(key => isShowEmpty || qtyByKey.GetValueOrDefault(key) != 0)
                 .OrderBy(key => key.SpuCode, StringComparer.Ordinal)
@@ -342,7 +345,9 @@ public sealed class SkuInfoService : ISkuInfoService
                 {
                     range.RQty = qty;
                 }
-                else if (string.Equals(key.EyeType, nameof(EyeTypeEnum.L), StringComparison.Ordinal))
+                else if (
+                    string.Equals(key.EyeType, nameof(EyeTypeEnum.L), StringComparison.Ordinal)
+                )
                 {
                     range.LQty = qty;
                 }
@@ -370,14 +375,17 @@ public sealed class SkuInfoService : ISkuInfoService
         );
 
         // 5. 命名建表: 组码非空时作为 sheet 名兜底
-        string? firstSpuCode = allSkus
+        string? firstSpuCode = skuRanges
             .Select(x => x.SpuCode ?? x.SalesSpuCode)
             .FirstOrDefault(x => !x.IsNullOrWhiteSpace());
         sheetName = sheetName.IsNullOrWhiteSpace() ? firstSpuCode : sheetName;
 
         // 与成品 sheet 一致: 独立建表, 调用方自行 AddSheet 进自己的工作簿
         // 列序 = 属性声明序, 列名 = [ExcelColumn] 标注(见 ToDataTable), 与模板/导入一致
-        var sheet = new ExcelSheet(ranges.ToDataTable(), sheetName.IsNullOrWhiteSpace() ? "Sheet" : sheetName);
+        var sheet = new ExcelSheet(
+            ranges.ToDataTable(),
+            sheetName.IsNullOrWhiteSpace() ? "Sheet" : sheetName
+        );
 
         return sheet;
     }
@@ -405,10 +413,10 @@ public sealed class SkuInfoService : ISkuInfoService
         );
 
         return string.Equals(
-                skus.FirstOrDefault()?.ProductType,
-                nameof(ProductTypeEnum.EndProduct),
-                StringComparison.Ordinal
-            )
+            skus.FirstOrDefault()?.ProductType,
+            nameof(ProductTypeEnum.EndProduct),
+            StringComparison.Ordinal
+        )
             ? ReadEndProductRangesExcel(stream, skus)
             : ReadSemiProductRangesExcel(stream, skus);
     }
@@ -421,8 +429,8 @@ public sealed class SkuInfoService : ISkuInfoService
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>Sku 区间列表</returns>
     private async Task<List<SkuRangeDto>> GetSkuRangesAsync(
-        IReadOnlyCollection<long> spuIds,
-        IReadOnlyCollection<long> salesSpuIds,
+        IReadOnlyList<long> spuIds,
+        IReadOnlyList<long> salesSpuIds,
         CancellationToken cancellationToken = default
     )
     {
@@ -430,73 +438,49 @@ public sealed class SkuInfoService : ISkuInfoService
 
         if (spuIds.Count > 0)
         {
-            skus.AddRange(await _skuQueryService.GetSkuRangesBySpuIdsAsync(spuIds, cancellationToken));
+            skus.AddRange(
+                await _skuQueryService.GetSkuRangesBySpuIdsAsync(spuIds, cancellationToken)
+            );
         }
 
         if (salesSpuIds.Count > 0)
         {
-            skus.AddRange(await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync(salesSpuIds, cancellationToken));
+            skus.AddRange(
+                await _skuQueryService.GetSkuRangeBySalesSpuIdsAsync(salesSpuIds, cancellationToken)
+            );
         }
 
         return skus;
     }
 
     /// <summary>
-    /// 解析 Sku 区间与默认 sheet 名: 所有入口统一按多产品处理, SpuId 优先
+    /// 生成成品矩阵 sheet: SPH 为行、CYL 为列, 负散 + 正散最多两张
     /// </summary>
     /// <param name="skuInfos">明细行</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>合并后的 Sku 区间、默认 sheet 名</returns>
-    private async Task<(List<SkuRangeDto> Skus, string DefaultSheetName)> ResolveSkuRangesAsync(
-        IReadOnlyList<SkuInfoDto> skuInfos,
-        CancellationToken cancellationToken
-    )
-    {
-        long[] spuIds = [.. skuInfos.Select(x => x.SpuId ?? 0).Where(x => x > 0).Distinct()];
-        long[] salesSpuIds =
-            spuIds.Length == 0
-                ? [.. skuInfos.Select(x => x.SalesSpuId ?? 0).Where(x => x > 0).Distinct()]
-                : [];
-
-        if (spuIds.Length == 0 && salesSpuIds.Length == 0)
-        {
-            throw new UserFriendlyException("明细为空, 无法确定产品!");
-        }
-
-        bool bySpu = spuIds.Length > 0;
-
-        List<SkuRangeDto> skus = await GetSkuRangesAsync(spuIds, salesSpuIds, cancellationToken);
-
-        IEnumerable<string?> codes = bySpu
-            ? skus.Select(x => x.SpuCode).Concat(skuInfos.Select(x => x.SpuCode))
-            : skus
-                .Select(x => x.SalesSpuCode)
-                .Concat(skuInfos.Select(x => x.SalesSpuCode));
-
-        string? code = codes.FirstOrDefault(x => !x.IsNullOrWhiteSpace());
-
-        return (skus, code ?? "成品");
-    }
-
-    /// <summary>
-    /// 写入成品 sheet 核心: 按合并后的 Sku 区间生成负散、正散两张 sheet
-    /// </summary>
-    /// <param name="skuInfos">明细行</param>
-    /// <param name="skus">合并后的 Sku 度数区间</param>
-    /// <param name="sheetName">sheet 名前缀(可空)</param>
+    /// <param name="skuRanges">合并后的区间</param>
+    /// <param name="sheetName">sheet 名(可空, 缺省取首个产品代码)</param>
     /// <param name="isShowEmpty">是否生成数量全为 0 的 sheet</param>
     /// <param name="qtyType">数量口径</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>工作表列表</returns>
-    private async Task<List<ExcelSheet>> WriteEndProductSheetsCoreAsync(
+    private async Task<List<ExcelSheet>> BuildEndProductSheetsAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
-        IReadOnlyList<SkuRangeDto> skus,
+        IReadOnlyList<SkuRangeDto> skuRanges,
         string? sheetName,
         bool isShowEmpty,
         QtyTypeEnum qtyType,
         CancellationToken cancellationToken
     )
     {
+        // 默认 sheet 名: 产品代码优先, 否则取销售产品代码, 取不到兜底「成品」
+        sheetName = sheetName.IsNullOrWhiteSpace()
+            ? skuRanges
+                .Select(x => x.SpuCode)
+                .Concat(skuRanges.Select(x => x.SalesSpuCode))
+                .FirstOrDefault(x => !x.IsNullOrWhiteSpace())
+                ?? "成品"
+            : sheetName;
+
         // 1. 直径颜色表: 同一 Size 只认第一条
         List<DiameterDto> diameters = await _diameterQueryService.GetListAsync(cancellationToken);
         Dictionary<int, string> colorBySize = [];
@@ -506,13 +490,13 @@ public sealed class SkuInfoService : ISkuInfoService
             colorBySize.TryAdd(diameter.Size, diameter.Color);
         }
 
-        // 2. 构建成品矩阵: SPH/CYL 区间取自 skus(区间表), 明细按 (SPH, CYL) 分桶取自 skuInfos(明细),
+        // 2. 构建成品矩阵: SPH/CYL 区间取自 skuRanges(区间表), 明细按 (SPH, CYL) 分桶取自 skuInfos(明细),
         // 与度数类型无关只算一次; SPH/CYL 全空的非成品行不进矩阵, 区间外的明细格静默丢弃
         // (区间为空时 min/max 各留 0, 与旧首元素种子语义一致: 会产出 1×1 空 sheet)
-        int minSph = skus.Select(x => x.SpecAttributes?.Sph ?? 0).DefaultIfEmpty(0).Min();
-        int maxSph = skus.Select(x => x.SpecAttributes?.Sph ?? 0).DefaultIfEmpty(0).Max();
-        int minCyl = skus.Select(x => x.SpecAttributes?.Cyl ?? 0).DefaultIfEmpty(0).Min();
-        int maxCyl = skus.Select(x => x.SpecAttributes?.Cyl ?? 0).DefaultIfEmpty(0).Max();
+        int minSph = skuRanges.Select(x => x.SpecAttributes?.Sph ?? 0).DefaultIfEmpty(0).Min();
+        int maxSph = skuRanges.Select(x => x.SpecAttributes?.Sph ?? 0).DefaultIfEmpty(0).Max();
+        int minCyl = skuRanges.Select(x => x.SpecAttributes?.Cyl ?? 0).DefaultIfEmpty(0).Min();
+        int maxCyl = skuRanges.Select(x => x.SpecAttributes?.Cyl ?? 0).DefaultIfEmpty(0).Max();
 
         Dictionary<(int Sph, int Cyl), List<SkuInfoDto>> matchedBySphCyl = [];
 
@@ -523,7 +507,10 @@ public sealed class SkuInfoService : ISkuInfoService
                 continue;
             }
 
-            var key = (Sph: skuInfo.SpecAttributes?.Sph ?? 0, Cyl: skuInfo.SpecAttributes?.Cyl ?? 0);
+            var key = (
+                Sph: skuInfo.SpecAttributes?.Sph ?? 0,
+                Cyl: skuInfo.SpecAttributes?.Cyl ?? 0
+            );
 
             if (!matchedBySphCyl.TryGetValue(key, out List<SkuInfoDto>? bucket))
             {
@@ -547,7 +534,9 @@ public sealed class SkuInfoService : ISkuInfoService
         // 3. 按度数类型生成 sheet
         List<ExcelSheet> sheets = [];
 
-        foreach (DegreesTypeEnum degreesType in new[] { DegreesTypeEnum.FuSan, DegreesTypeEnum.ZhengSan })
+        foreach (
+            DegreesTypeEnum degreesType in new[] { DegreesTypeEnum.FuSan, DegreesTypeEnum.ZhengSan }
+        )
         {
             // 3.1 行标题: 区间内取本度数类型的半边(正散只取 sph>0, 负散只取 sph<=0),
             // 按 |值| 排序(平局负数在前)
@@ -635,9 +624,7 @@ public sealed class SkuInfoService : ISkuInfoService
                         .Max();
 
                     double qty = matched.Sum(x => PickQty(x, qtyType));
-                    string? color = size is null
-                        ? null
-                        : colorBySize.GetValueOrDefault(size.Value);
+                    string? color = size is null ? null : colorBySize.GetValueOrDefault(size.Value);
 
                     if (qty != 0)
                     {
@@ -668,11 +655,11 @@ public sealed class SkuInfoService : ISkuInfoService
     /// Excel 转成品明细: 按矩阵反解 (SPH, CYL)
     /// </summary>
     /// <param name="stream">Excel 内容</param>
-    /// <param name="skus">Sku 度数区间</param>
+    /// <param name="skuRanges">Sku 度数区间</param>
     /// <returns>明细行列表</returns>
     private List<SkuInfoDto> ReadEndProductRangesExcel(
         Stream stream,
-        IReadOnlyList<SkuRangeDto> skus
+        IReadOnlyList<SkuRangeDto> skuRanges
     )
     {
         try
@@ -695,11 +682,14 @@ public sealed class SkuInfoService : ISkuInfoService
             // 按 SPH:CYL 建索引: 保留首个命中
             Dictionary<(int Sph, int Cyl), SkuRangeDto> skuBySphCyl = [];
 
-            foreach (SkuRangeDto sku in skus)
+            foreach (SkuRangeDto skuRange in skuRanges)
             {
                 skuBySphCyl.TryAdd(
-                    (Sph: sku.SpecAttributes?.Sph ?? 0, Cyl: sku.SpecAttributes?.Cyl ?? 0),
-                    sku
+                    (
+                        Sph: skuRange.SpecAttributes?.Sph ?? 0,
+                        Cyl: skuRange.SpecAttributes?.Cyl ?? 0
+                    ),
+                    skuRange
                 );
             }
 
@@ -754,11 +744,11 @@ public sealed class SkuInfoService : ISkuInfoService
                         if (
                             skuBySphCyl.TryGetValue(
                                 (Sph: sphValue, Cyl: cylValue),
-                                out SkuRangeDto? sku
+                                out SkuRangeDto? skuRange
                             )
                         )
                         {
-                            skuInfos.Add(BuildSkuInfoDto(sku, qty));
+                            skuInfos.Add(BuildSkuInfoDto(skuRange, qty));
                         }
                     }
                 }
@@ -801,13 +791,16 @@ public sealed class SkuInfoService : ISkuInfoService
                 throw new UserFriendlyException("请导入半成品文件!");
             }
 
-            List<SemiProductRangeDto> semiProductRanges = _excelReader.Read<SemiProductRangeDto>(workbook);
-            List<(int Diameter, int Base, int Add)> distinctKeys = skus
-                .Select(x => (
-                    Diameter: x.SpecAttributes?.Diameter ?? 0,
-                    Base: x.SpecAttributes?.Base ?? 0,
-                    Add: x.SpecAttributes?.Add ?? 0
-                ))
+            List<SemiProductRangeDto> semiProductRanges = _excelReader.Read<SemiProductRangeDto>(
+                workbook
+            );
+            List<(int Diameter, int Base, int Add)> distinctKeys = skus.Select(x =>
+                    (
+                        Diameter: x.SpecAttributes?.Diameter ?? 0,
+                        Base: x.SpecAttributes?.Base ?? 0,
+                        Add: x.SpecAttributes?.Add ?? 0
+                    )
+                )
                 .Distinct()
                 .OrderBy(x => x.Diameter)
                 .ThenBy(x => x.Base)
@@ -880,35 +873,35 @@ public sealed class SkuInfoService : ISkuInfoService
         }
 
         string eyeTypeName = eyeType.ToString();
-        SkuRangeDto? sku = query.FirstOrDefault(x =>
+        SkuRangeDto? skuRange = query.FirstOrDefault(x =>
             string.Equals(x.SpecAttributes?.EyeType, eyeTypeName, StringComparison.Ordinal)
         );
 
-        if (sku is not null)
+        if (skuRange is not null)
         {
-            ranges.Add(BuildSkuInfoDto(sku, quantity));
+            ranges.Add(BuildSkuInfoDto(skuRange, quantity));
         }
     }
 
     /// <summary>
     /// Sku 区间转明细: SpecAttributes 用 SpecAttributes 回填
     /// </summary>
-    /// <param name="sku">Sku 区间</param>
+    /// <param name="skuRange">Sku 区间</param>
     /// <param name="qty">数量</param>
     /// <returns>明细行</returns>
-    private static SkuInfoDto BuildSkuInfoDto(SkuRangeDto sku, double qty)
+    private static SkuInfoDto BuildSkuInfoDto(SkuRangeDto skuRange, double qty)
     {
         return new SkuInfoDto
         {
-            SalesSpuId = sku.SalesSpuId,
-            SalesSpuCode = sku.SalesSpuCode,
-            SalesSpuName = sku.SalesSpuName,
-            SkuId = sku.SkuId,
-            SpuId = sku.SpuId,
-            SpuCode = sku.SpuCode,
-            SpuName = sku.SpuName,
+            SalesSpuId = skuRange.SalesSpuId,
+            SalesSpuCode = skuRange.SalesSpuCode,
+            SalesSpuName = skuRange.SalesSpuName,
+            SkuId = skuRange.SkuId,
+            SpuId = skuRange.SpuId,
+            SpuCode = skuRange.SpuCode,
+            SpuName = skuRange.SpuName,
             Qty = qty,
-            SpecAttributes = sku.SpecAttributes,
+            SpecAttributes = skuRange.SpecAttributes,
         };
     }
 
@@ -940,5 +933,4 @@ public sealed class SkuInfoService : ISkuInfoService
             _ => skuInfo.Qty,
         };
     }
-
 }

@@ -41,7 +41,7 @@ public sealed class ExportLeaveStockOrderDetailsQuery : IQuery<FileDto>
 public sealed class ExportLeaveStockOrderDetailsQueryHandler : IQueryHandler<ExportLeaveStockOrderDetailsQuery, FileDto>
 {
     private readonly ILeaveStockOrderQueryService _queryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IWarehouseQueryService _warehouseQueryService;
     private readonly IExcelWriter _excelWriter;
 
@@ -54,7 +54,7 @@ public sealed class ExportLeaveStockOrderDetailsQueryHandler : IQueryHandler<Exp
     /// <param name="excelWriter">Excel 写入器</param>
     public ExportLeaveStockOrderDetailsQueryHandler(
         ILeaveStockOrderQueryService queryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IWarehouseQueryService warehouseQueryService,
         IExcelWriter excelWriter)
     {
@@ -84,7 +84,7 @@ public sealed class ExportLeaveStockOrderDetailsQueryHandler : IQueryHandler<Exp
                     }
 
                     List<LeaveStockOrderItemDto> items = [.. group];
-                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                         items,
                         sheetName: null,
                         isShowEmpty: false,

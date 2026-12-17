@@ -48,7 +48,6 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
             .WhereIf(query.CustomerId is > 0, x => x.CustomerId == query.CustomerId.GetValueOrDefault())
             .WhereIf(!query.ProjectName.IsNullOrWhiteSpace(), x => x.ProjectName != null && x.ProjectName.Contains(query.ProjectName!))
             .WhereIf(!query.SalesRegion.IsNullOrWhiteSpace(), x => x.SalesRegion.Contains(query.SalesRegion!))
-            .WhereIf(!query.Salesperson.IsNullOrWhiteSpace(), x => x.Salesperson.Contains(query.Salesperson!))
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status!)
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(SalesForecastStatusEnum.Canceled))
             .WhereIf(!query.SalesCode.IsNullOrWhiteSpace(), x => x.SalesForecastItems.Any(item => item.SalesCode.Contains(query.SalesCode!)))
@@ -123,7 +122,6 @@ public sealed class SalesForecastQueryService : ISalesForecastQueryService
             CustomerName = store?.Name,
             ProjectName = model.ProjectName,
             SalesRegion = model.SalesRegion,
-            Salesperson = model.Salesperson,
             Status = model.Status,
             TotalQty = items.Sum(x => x.TotalQty),
             ItemCount = items.Count,

@@ -51,7 +51,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
     private readonly IPurchaseBatchQueryService _queryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IExcelWriter _excelWriter;
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     /// <param name="excelWriter">Excel 写端口</param>
     public ExportPurchaseBatchDetailSummarysQueryHandler(
         IPurchaseBatchQueryService queryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IExcelWriter excelWriter)
     {
         _queryService = queryService;
@@ -107,18 +107,35 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                 }
 
                 List<PurchaseBatchItemDto> skuInfos = matchedBatches.SelectMany(x => x.SkuInfos).ToList();
+                List<SkuInfoDto> sheetItems = [.. skuInfos];
 
-                var workbook = new ExcelWorkbook();
-                List<ExcelSheet> sheets = await BuildSheetsAsync(
-                    workbook, skuInfos, spu.SpuId, isEndProduct, qtyType, cancellationToken);
+                // 占位: 无明细行时也要按产品出表
+                if (isEndProduct && spu.SpuId is not null)
+                {
+                    if (sheetItems.Count == 0)
+                    {
+                        sheetItems.Add(new SkuInfoDto { SpuId = spu.SpuId });
+                    }
+                    else
+                    {
+                        sheetItems[0].SalesSpuId = null;
+                        sheetItems[0].SpuId = spu.SpuId;
+                    }
+                }
+
+                List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
+                    sheetItems, null, isShowEmpty: false, qtyType, cancellationToken);
 
                 if (sheets.Count == 0)
                 {
                     continue;
                 }
 
+                var workbook = new ExcelWorkbook();
                 foreach (ExcelSheet sheet in sheets)
                 {
+                    workbook.AddSheet(sheet);
+                    sheet.InsertRow(1);
                     WriteHeadRow(sheet, matchedBatches, spu, isEndProduct);
                     sheet.AutoBorder = true;
                 }
@@ -137,65 +154,6 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
         {
             throw new UserFriendlyException($"导出采购批次明细汇总失败: {exception.Message}");
         }
-    }
-
-    /// <summary>
-    /// 按产品类型生成成品/半成品 sheet
-    /// </summary>
-    /// <param name="workbook">工作簿</param>
-    /// <param name="skuInfos">明细行</param>
-    /// <param name="spuId">产品Id</param>
-    /// <param name="isEndProduct">是否成品</param>
-    /// <param name="qtyType">数量口径</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>工作表列表</returns>
-    private async Task<List<ExcelSheet>> BuildSheetsAsync(
-        ExcelWorkbook workbook,
-        List<PurchaseBatchItemDto> skuInfos,
-        long? spuId,
-        bool isEndProduct,
-        QtyTypeEnum qtyType,
-        CancellationToken cancellationToken)
-    {
-        if (isEndProduct)
-        {
-            List<SkuInfoDto> endProductSkuInfos = [.. skuInfos];
-
-            if (spuId is not null)
-            {
-                if (endProductSkuInfos.Count == 0)
-                {
-                    endProductSkuInfos.Add(new SkuInfoDto { SpuId = spuId });
-                }
-                else
-                {
-                    endProductSkuInfos[0].SalesSpuId = null;
-                    endProductSkuInfos[0].SpuId = spuId;
-                }
-            }
-
-            List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
-                endProductSkuInfos, null, isShowEmpty: false, qtyType, cancellationToken);
-            foreach (ExcelSheet s in sheets)
-            {
-                workbook.AddSheet(s);
-                s.InsertRow(1);
-            }
-            return sheets;
-        }
-
-        ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
-            skuInfos, null, isShowEmpty: false, qtyType, cancellationToken);
-
-        if (sheet is null)
-        {
-            return [];
-        }
-
-        workbook.AddSheet(sheet);
-        sheet.InsertRow(1);
-
-        return [sheet];
     }
 
     /// <summary>

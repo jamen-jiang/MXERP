@@ -84,7 +84,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
 
     private readonly ISpuStockQueryService _spuStockQueryService;
     private readonly ILeaveStockOrderQueryService _queryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IExcelWriter _excelWriter;
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
     public ExportSpuUsageDetailsQueryHandler(
         ISpuStockQueryService spuStockQueryService,
         ILeaveStockOrderQueryService queryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IExcelWriter excelWriter)
     {
         _spuStockQueryService = spuStockQueryService;
@@ -222,21 +222,19 @@ public sealed class ExportSpuUsageDetailsQueryHandler : IQueryHandler<ExportSpuU
                         continue;
                     }
 
-                    ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                         monthItems,
                         warehouseCode,
                         isShowEmpty: false,
                         QtyTypeEnum.Qty,
                         cancellationToken);
 
-                    if (sheet is null)
+                    foreach (ExcelSheet sheet in sheets)
                     {
-                        continue;
+                        workbook.AddSheet(sheet);
+                        sheet.InsertRow(1);
+                        sheet.Cell(1, 5).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat);
                     }
-
-                    workbook.AddSheet(sheet);
-                    sheet.InsertRow(1);
-                    sheet.Cell(1, 5).Value = new DateTime(year, month, 1).ToString(MonthTitleFormat);
                 }
             }
 

@@ -22,7 +22,6 @@ public sealed class GetPageSalesForecastsQuery : PagedResultRequestDto, IQuery<P
     public long? CustomerId { get; set; }
     public string? ProjectName { get; set; }
     public string? SalesRegion { get; set; }
-    public string? Salesperson { get; set; }
     public string? Status { get; set; }
     public string? SalesCode { get; set; }
     public DateTime? LaunchDateStart { get; set; }

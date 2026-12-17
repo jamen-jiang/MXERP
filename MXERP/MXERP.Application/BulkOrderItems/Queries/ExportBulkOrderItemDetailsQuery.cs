@@ -45,7 +45,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IExcelWriter _excelWriter;
 
     /// <summary>
@@ -56,7 +56,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// <param name="excelWriter">Excel 写端口</param>
     public ExportBulkOrderItemDetailsQueryHandler(
         IBulkOrderItemQueryService bulkOrderItemQueryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IExcelWriter excelWriter)
     {
         _bulkOrderItemQueryService = bulkOrderItemQueryService;
@@ -81,7 +81,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
 
             if (allSkuInfos.Count > 0)
             {
-                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isShowEmpty: false, QtyTypeEnum.Qty, cancellationToken);
+                List<ExcelSheet> totalSheets = await _skuInfoService.WriteSheetsAsync(allSkuInfos, "明细总数", isShowEmpty: false, QtyTypeEnum.Qty, cancellationToken);
                 foreach (ExcelSheet sheet in totalSheets)
                 {
                     workbook.AddSheet(sheet);
@@ -94,7 +94,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
                 string sheetName = rawName.Length > 30 ? rawName[..30] : rawName;
 
                 List<SkuInfoDto> skuInfos = item.SkuInfos.Cast<SkuInfoDto>().ToList();
-                List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(skuInfos, sheetName, false, QtyTypeEnum.Qty, cancellationToken);
+                List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(skuInfos, sheetName, false, QtyTypeEnum.Qty, cancellationToken);
                 foreach (ExcelSheet sheet in sheets)
                 {
                     workbook.AddSheet(sheet);

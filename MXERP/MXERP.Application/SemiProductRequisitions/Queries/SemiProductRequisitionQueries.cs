@@ -26,8 +26,10 @@ public sealed class GetPageSemiProductRequisitionsQuery : PagedResultRequestDto,
     public string? ApplicationRegion { get; set; }
     public string? StorageRegion { get; set; }
     public string? Status { get; set; }
-    public DateTime? RequestDeliveryDateStart { get; set; }
-    public DateTime? RequestDeliveryDateEnd { get; set; }
+    public DateTime? ApplicationTimeStart { get; set; }
+    public DateTime? ApplicationTimeEnd { get; set; }
+    public DateTime? DeliveryTimeStart { get; set; }
+    public DateTime? DeliveryTimeEnd { get; set; }
     public DateTime? CreationTimeStart { get; set; }
     public DateTime? CreationTimeEnd { get; set; }
 }

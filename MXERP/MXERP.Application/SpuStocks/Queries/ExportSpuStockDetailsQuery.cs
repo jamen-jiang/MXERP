@@ -70,7 +70,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
 
     private readonly ISpuStockQueryService _spuStockQueryService;
     private readonly IStockQueryService _stockQueryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IExcelWriter _excelWriter;
 
     /// <summary>
@@ -83,7 +83,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
     public ExportSpuStockDetailsQueryHandler(
         ISpuStockQueryService spuStockQueryService,
         IStockQueryService stockQueryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IExcelWriter excelWriter)
     {
         _spuStockQueryService = spuStockQueryService;
@@ -134,7 +134,7 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                     }
 
                     var itemWorkbook = new ExcelWorkbook();
-                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(endProductItems, null, false, qtyType, cancellationToken);
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(endProductItems, null, false, qtyType, cancellationToken);
                     foreach (ExcelSheet sheet in sheets)
                     {
                         itemWorkbook.AddSheet(sheet);
@@ -161,13 +161,13 @@ public sealed class ExportSpuStockDetailsQueryHandler : IQueryHandler<ExportSpuS
                     }
                 }
 
-                ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(
+                List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                     items,
                     warehouse.Key.WarehouseCode ?? string.Empty,
                     isShowEmpty: true,
                     qtyType,
                     cancellationToken);
-                if (sheet is not null)
+                foreach (ExcelSheet sheet in sheets)
                 {
                     workbook.AddSheet(sheet);
                 }

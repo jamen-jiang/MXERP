@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215014752_init2";
+    public override string LastMigrationId => "20261216164224_AddSemiProductRequisitionSku";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -7164,8 +7164,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Applicant")
                     .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
 
                 b.Property<string>("ApplicationReason")
                     .HasMaxLength(1000)
@@ -7175,6 +7175,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime>("ApplicationTime")
+                    .HasColumnType("datetime2");
 
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
@@ -7189,6 +7192,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
+
+                b.Property<DateTime>("DeliveryTime")
+                    .HasColumnType("datetime2");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
@@ -7211,9 +7217,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Remark")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
-
-                b.Property<DateTime>("RequestDeliveryDate")
-                    .HasColumnType("datetime2");
 
                 b.Property<long>("SalesForecastId")
                     .HasColumnType("bigint");
@@ -7255,11 +7258,40 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("Base")
-                    .HasColumnType("int");
+                b.Property<double>("Forecast")
+                    .HasColumnType("float");
 
-                b.Property<int>("Diameter")
-                    .HasColumnType("int");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<string>("SalesCode")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<long>("SemiProductRequisitionId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IsDeleted");
+
+                b.HasIndex("SalesCode")
+                    .HasDatabaseName("IX_SemiProductRequisitionItem_SalesCode");
+
+                b.HasIndex("SemiProductRequisitionId")
+                    .HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");
+
+                b.ToTable("SemiProductRequisitionItem");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItemSku", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<double>("Forecast")
                     .HasColumnType("float");
@@ -7271,13 +7303,12 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
-                b.Property<string>("RequisitionNumber")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long>("SemiProductRequisitionId")
+                b.Property<long>("SemiProductRequisitionItemId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("SpecAttributes")
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("SpecAttributes");
 
                 b.Property<string>("SpuCode")
                     .IsRequired()
@@ -7291,10 +7322,10 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("IsDeleted");
 
-                b.HasIndex("SemiProductRequisitionId")
-                    .HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");
+                b.HasIndex("SemiProductRequisitionItemId")
+                    .HasDatabaseName("IX_SemiProductRequisitionItemSku_SemiProductRequisitionItemId");
 
-                b.ToTable("SemiProductRequisitionItem");
+                b.ToTable("SemiProductRequisitionItemSku");
             });
 
         modelBuilder.Entity("MXERP.Domain.SerialNumbers.SerialNumber", b =>
@@ -9661,6 +9692,15 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItemSku", b =>
+            {
+                b.HasOne("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", null)
+                    .WithMany("Skus")
+                    .HasForeignKey("SemiProductRequisitionItemId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("MXERP.Domain.Stores.StoreContact", b =>
             {
                 b.HasOne("MXERP.Domain.Stores.Store", null)
@@ -9850,6 +9890,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisition", b =>
             {
                 b.Navigation("SemiProductRequisitionItems");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", b =>
+            {
+                b.Navigation("Skus");
             });
 
         modelBuilder.Entity("MXERP.Domain.Stores.Store", b =>

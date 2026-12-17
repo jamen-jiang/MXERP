@@ -40,7 +40,7 @@ public sealed class ExportPurchaseOrderDetailsQuery : IQuery<FileDto>
 public sealed class ExportPurchaseOrderDetailsQueryHandler : IQueryHandler<ExportPurchaseOrderDetailsQuery, FileDto>
 {
     private readonly IPurchaseOrderQueryService _queryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IWarehouseQueryService _warehouseQueryService;
     private readonly IExcelWriter _excelWriter;
 
@@ -53,7 +53,7 @@ public sealed class ExportPurchaseOrderDetailsQueryHandler : IQueryHandler<Expor
     /// <param name="excelWriter">Excel 写入器</param>
     public ExportPurchaseOrderDetailsQueryHandler(
         IPurchaseOrderQueryService queryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IWarehouseQueryService warehouseQueryService,
         IExcelWriter excelWriter)
     {
@@ -83,7 +83,7 @@ public sealed class ExportPurchaseOrderDetailsQueryHandler : IQueryHandler<Expor
                     }
 
                     List<PurchaseOrderItemDto> items = [.. group];
-                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                         items,
                         sheetName: null,
                         isShowEmpty: false,

@@ -5,7 +5,7 @@ using MXERP.Domain.SemiProductRequisitions;
 namespace MXERP.Infrastructure.SemiProductRequisitions;
 
 /// <summary>
-/// 半成品采购申请明细实体配置
+/// 半成品备货申请明细实体配置
 /// </summary>
 public sealed class SemiProductRequisitionItemConfiguration : IEntityTypeConfiguration<SemiProductRequisitionItem>
 {
@@ -14,14 +14,17 @@ public sealed class SemiProductRequisitionItemConfiguration : IEntityTypeConfigu
     {
         builder.ToTable("SemiProductRequisitionItem");
         builder.Property(x => x.SemiProductRequisitionId);
-        builder.Property(x => x.SpuCode).HasMaxLength(100);
-        builder.Property(x => x.Diameter);
-        builder.Property(x => x.Base);
-        builder.Property(x => x.SupplierId);
+        builder.Property(x => x.SalesCode).HasMaxLength(100);
         builder.Property(x => x.Forecast);
-        builder.Property(x => x.RequisitionNumber).HasMaxLength(50);
-        builder.Property(x => x.Price).HasPrecision(18, 2);
 
         builder.HasIndex(x => x.SemiProductRequisitionId).HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");
+        builder.HasIndex(x => x.SalesCode).HasDatabaseName("IX_SemiProductRequisitionItem_SalesCode");
+
+        builder.HasMany(x => x.Skus)
+            .WithOne()
+            .HasForeignKey(x => x.SemiProductRequisitionItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Skus).AutoInclude();
     }
 }

@@ -1,11 +1,11 @@
-using Snow.DependencyInjection;
-using Snow.Excel;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
-using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.DependencyInjection;
+using Snow.Excel;
 using Snow.Exceptions;
+using Snow.Http;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockBatches.Queries;
@@ -44,18 +44,26 @@ public sealed class ExportLeaveStockBatchDetailsQuery : IQuery<FileDto>
 /// 导出出库批次明细列表处理器
 /// </summary>
 [TransientService]
-public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<ExportLeaveStockBatchDetailsQuery, FileDto>
+public sealed class ExportLeaveStockBatchDetailsQueryHandler
+    : IQueryHandler<ExportLeaveStockBatchDetailsQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
     private const int MaxSheetNameLength = 30;
 
     private static readonly string[] SummaryHeaders =
     [
-        "客人单号", "销售产品", "客人产品", "仓库产品", "扣账时间", "近视", "老花", "总数",
+        "客人单号",
+        "销售产品",
+        "客人产品",
+        "仓库产品",
+        "扣账时间",
+        "近视",
+        "老花",
+        "总数",
     ];
 
     private readonly ILeaveStockBatchQueryService _queryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IExcelWriter _excelWriter;
 
     /// <summary>
@@ -66,8 +74,9 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
     /// <param name="excelWriter">Excel 写端口</param>
     public ExportLeaveStockBatchDetailsQueryHandler(
         ILeaveStockBatchQueryService queryService,
-        ISkuInfoService skuInfoService,
-        IExcelWriter excelWriter)
+        SkuInfoService skuInfoService,
+        IExcelWriter excelWriter
+    )
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
@@ -75,23 +84,35 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportLeaveStockBatchDetailsQuery query, CancellationToken cancellationToken)
+    public async Task<FileDto> HandleAsync(
+        ExportLeaveStockBatchDetailsQuery query,
+        CancellationToken cancellationToken
+    )
     {
         QtyTypeEnum qtyType = ResolveQtyType(query.QtyType);
         try
         {
-            List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
+            List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(
+                query.Ids,
+                cancellationToken
+            );
 
             var workbook = new ExcelWorkbook();
             // 1. 总表
             WriteSummarySheet(workbook, list, qtyType);
 
             // 2. 明细总数
-            List<SkuInfoDto> allSkuInfos = [.. list.SelectMany(x => x.SkuInfos).Cast<SkuInfoDto>()];
+            var allSkuInfos = list.SelectMany(x => x.SkuInfos).ToList();
 
             if (allSkuInfos.Count > 0)
             {
-                List<ExcelSheet> totalSheets = await _skuInfoService.WriteEndProductSheetsAsync(allSkuInfos, "明细总数", isShowEmpty: false, qtyType, cancellationToken);
+                List<ExcelSheet> totalSheets = await _skuInfoService.WriteSheetsAsync(
+                    allSkuInfos,
+                    "明细总数",
+                    isShowEmpty: false,
+                    qtyType,
+                    cancellationToken
+                );
                 foreach (ExcelSheet sheet in totalSheets)
                 {
                     workbook.AddSheet(sheet);
@@ -102,14 +123,21 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
             HashSet<string> usedBaseNames = [];
             foreach (LeaveStockBatchDto batch in list)
             {
-                List<SpuWarehouseKey> keys = batch.SkuInfos
-                    .Select(x => new SpuWarehouseKey(x.SpuId, x.WarehouseId, x.SpuCode, x.WarehouseCode))
+                List<SpuWarehouseKey> keys = batch
+                    .SkuInfos.Select(x => new SpuWarehouseKey(
+                        x.SpuId,
+                        x.WarehouseId,
+                        x.SpuCode,
+                        x.WarehouseCode
+                    ))
                     .Distinct()
                     .ToList();
                 foreach (SpuWarehouseKey key in keys)
                 {
-                    List<SkuInfoDto> items = batch.SkuInfos
-                        .Where(x => x.SpuId == key.SpuId && x.WarehouseId == key.WarehouseId)
+                    List<SkuInfoDto> items = batch
+                        .SkuInfos.Where(x =>
+                            x.SpuId == key.SpuId && x.WarehouseId == key.WarehouseId
+                        )
                         .Cast<SkuInfoDto>()
                         .ToList();
 
@@ -124,9 +152,21 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
                         items[0].SpuId = key.SpuId;
                     }
 
-                    string rawName = SanitizeSheetName(batch.RelationCustomerOrderNumber) + "(" + Nvl(key.SpuCode) + ")(" + Nvl(key.WarehouseCode) + ")";
+                    string rawName =
+                        SanitizeSheetName(batch.RelationCustomerOrderNumber)
+                        + "("
+                        + Nvl(key.SpuCode)
+                        + ")("
+                        + Nvl(key.WarehouseCode)
+                        + ")";
                     string sheetName = UniqueSheetName(rawName, usedBaseNames, MaxSheetNameLength);
-                    List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(items, sheetName, isShowEmpty: false, qtyType, cancellationToken);
+                    List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
+                        items,
+                        sheetName,
+                        isShowEmpty: false,
+                        qtyType,
+                        cancellationToken
+                    );
                     foreach (ExcelSheet sheet in sheets)
                     {
                         workbook.AddSheet(sheet);
@@ -142,7 +182,9 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
                         sheet.Cell(1, 10).Value = "客人产品:";
                         sheet.Cell(1, 11).Value = Nvl(batch.CustomerSpuCode);
                         sheet.Cell(1, 13).Value = "扣账时间:";
-                        sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
+                        sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString(
+                            "yyyy-MM-dd HH:mm:ss"
+                        ) ?? string.Empty;
                         sheet.AutoBorder = true;
                     }
                 }
@@ -164,7 +206,11 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
     /// <param name="workbook">工作簿</param>
     /// <param name="list">出库批次列表</param>
     /// <param name="qtyType">数量类型</param>
-    private static void WriteSummarySheet(ExcelWorkbook workbook, List<LeaveStockBatchDto> list, QtyTypeEnum qtyType)
+    private static void WriteSummarySheet(
+        ExcelWorkbook workbook,
+        List<LeaveStockBatchDto> list,
+        QtyTypeEnum qtyType
+    )
     {
         ExcelSheet sheet = workbook.AddSheet("总表");
         for (int i = 0; i < SummaryHeaders.Length; i++)
@@ -177,24 +223,31 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
         int rowIndex = 2;
         foreach (LeaveStockBatchDto batch in list)
         {
-            string warehouseProducts = string.Join(" , ", batch.SkuInfos
-                .Select(x => x.SpuCode)
-                .Where(x => !string.IsNullOrEmpty(x))
-                .Distinct());
-            double near = batch.SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0).Sum(x => PickQty(x, qtyType));
-            double presbyopia = batch.SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) > 0).Sum(x => PickQty(x, qtyType));
+            string warehouseProducts = string.Join(
+                " , ",
+                batch
+                    .SkuInfos.Select(x => x.SpuCode)
+                    .Where(x => !string.IsNullOrEmpty(x))
+                    .Distinct()
+            );
+            double near = batch
+                .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
+                .Sum(x => PickQty(x, qtyType));
+            double presbyopia = batch
+                .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
+                .Sum(x => PickQty(x, qtyType));
 
             sheet.Cell(rowIndex, 1).Value = Nvl(batch.RelationCustomerOrderNumber);
             sheet.Cell(rowIndex, 2).Value = Nvl(batch.SalesSpuCode);
             sheet.Cell(rowIndex, 3).Value = Nvl(batch.CustomerSpuCode);
             sheet.Cell(rowIndex, 4).Value = warehouseProducts;
-            sheet.Cell(rowIndex, 5).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
+            sheet.Cell(rowIndex, 5).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss")
+                ?? string.Empty;
             sheet.Cell(rowIndex, 6).Value = near;
             sheet.Cell(rowIndex, 7).Value = presbyopia;
             sheet.Cell(rowIndex, 8).Value = near + presbyopia;
             rowIndex++;
         }
-
     }
 
     /// <summary>
@@ -204,7 +257,10 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
     /// <returns>数量类型</returns>
     private static QtyTypeEnum ResolveQtyType(string? qtyType)
     {
-        if (!qtyType.IsNullOrWhiteSpace() && Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum parsed))
+        if (
+            !qtyType.IsNullOrWhiteSpace()
+            && Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum parsed)
+        )
         {
             return parsed;
         }
@@ -265,7 +321,11 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
     /// <param name="usedBaseNames">已用名集合</param>
     /// <param name="maxLength">最大长度</param>
     /// <returns>sheet 名</returns>
-    private static string UniqueSheetName(string rawName, HashSet<string> usedBaseNames, int maxLength)
+    private static string UniqueSheetName(
+        string rawName,
+        HashSet<string> usedBaseNames,
+        int maxLength
+    )
     {
         string sanitized = rawName.Length > maxLength ? rawName[..maxLength] : rawName;
         if (sanitized.Length == 0)
@@ -297,5 +357,10 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler : IQueryHandler<Exp
     /// <summary>
     /// 产品 + 仓库去重键
     /// </summary>
-    private sealed record SpuWarehouseKey(long? SpuId, long? WarehouseId, string? SpuCode, string? WarehouseCode);
+    private sealed record SpuWarehouseKey(
+        long? SpuId,
+        long? WarehouseId,
+        string? SpuCode,
+        string? WarehouseCode
+    );
 }

@@ -38,7 +38,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
 
         Dictionary<long, Store> stores = await GetStoreMapAsync([model.CustomerId], cancellationToken);
         Dictionary<long, string> forecastNumbers = await GetForecastNumberMapAsync([model.SalesForecastId], cancellationToken);
-        Dictionary<long, Supplier> suppliers = await GetSupplierMapAsync(model.SemiProductRequisitionItems.Select(x => x.SupplierId), cancellationToken);
+        Dictionary<long, Supplier> suppliers = await GetSupplierMapAsync(model.SemiProductRequisitionItems.SelectMany(x => x.Skus).Select(x => x.SupplierId), cancellationToken);
 
         return Map(model, stores.GetValueOrDefault(model.CustomerId), forecastNumbers.GetValueOrDefault(model.SalesForecastId), suppliers);
     }
@@ -67,9 +67,13 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
 
         queryable = queryable.WhereIf(!query.SalesForecastNumber.IsNullOrWhiteSpace(), x => forecastIds.Contains(x.SalesForecastId));
 
-        queryable = queryable.WhereIf(query.RequestDeliveryDateStart is not null, x => x.RequestDeliveryDate >= query.RequestDeliveryDateStart.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.ApplicationTimeStart is not null, x => x.ApplicationTime >= query.ApplicationTimeStart.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(query.RequestDeliveryDateEnd is not null, x => x.RequestDeliveryDate <= query.RequestDeliveryDateEnd.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.ApplicationTimeEnd is not null, x => x.ApplicationTime <= query.ApplicationTimeEnd.GetValueOrDefault());
+
+        queryable = queryable.WhereIf(query.DeliveryTimeStart is not null, x => x.DeliveryTime >= query.DeliveryTimeStart.GetValueOrDefault());
+
+        queryable = queryable.WhereIf(query.DeliveryTimeEnd is not null, x => x.DeliveryTime <= query.DeliveryTimeEnd.GetValueOrDefault());
 
         queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart.GetValueOrDefault());
 
@@ -84,7 +88,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
 
         Dictionary<long, Store> stores = await GetStoreMapAsync(models.Select(x => x.CustomerId), cancellationToken);
         Dictionary<long, string> forecastNumbers = await GetForecastNumberMapAsync(models.Select(x => x.SalesForecastId), cancellationToken);
-        Dictionary<long, Supplier> suppliers = await GetSupplierMapAsync(models.SelectMany(x => x.SemiProductRequisitionItems).Select(x => x.SupplierId), cancellationToken);
+        Dictionary<long, Supplier> suppliers = await GetSupplierMapAsync(models.SelectMany(x => x.SemiProductRequisitionItems).SelectMany(x => x.Skus).Select(x => x.SupplierId), cancellationToken);
 
         List<SemiProductRequisitionDto> items = models
             .Select(x => Map(x, stores.GetValueOrDefault(x.CustomerId), forecastNumbers.GetValueOrDefault(x.SalesForecastId), suppliers))
@@ -137,21 +141,40 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
         Dictionary<long, Supplier> suppliers)
     {
         List<SemiProductRequisitionItemDto> items = model.SemiProductRequisitionItems
+            .Where(x => !x.IsDeleted)
             .Select(x =>
             {
-                Supplier? supplier = suppliers.GetValueOrDefault(x.SupplierId);
+                List<SemiProductRequisitionItemSkuDto> skus = x.Skus
+                    .Where(s => !s.IsDeleted)
+                    .Select(s =>
+                    {
+                        Supplier? supplier = suppliers.GetValueOrDefault(s.SupplierId);
+                        return new SemiProductRequisitionItemSkuDto
+                        {
+                            Id = s.Id,
+                            SpuCode = s.SpuCode,
+                            Diameter = s.SpecAttributes?.Diameter ?? 0,
+                            Base = s.SpecAttributes?.Base ?? 0,
+                            Add = s.SpecAttributes?.Add ?? 0,
+                            EyeType = s.SpecAttributes?.EyeType,
+                            SupplierId = s.SupplierId,
+                            SupplierCode = supplier?.Code,
+                            SupplierName = supplier?.Name,
+                            Forecast = s.Forecast,
+                            RequisitionQty = s.RequisitionQty,
+                            Price = s.Price,
+                        };
+                    })
+                    .ToList();
+
                 return new SemiProductRequisitionItemDto
                 {
                     Id = x.Id,
-                    SpuCode = x.SpuCode,
-                    Diameter = x.Diameter,
-                    Base = x.Base,
-                    SupplierId = x.SupplierId,
-                    SupplierCode = supplier?.Code,
-                    SupplierName = supplier?.Name,
+                    SalesCode = x.SalesCode,
                     Forecast = x.Forecast,
-                    RequisitionNumber = x.RequisitionNumber,
-                    Price = x.Price,
+                    TotalForecast = skus.Sum(s => s.Forecast),
+                    TotalRequisitionQty = skus.Sum(s => s.RequisitionQty),
+                    Skus = skus,
                 };
             })
             .ToList();
@@ -173,12 +196,14 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
             CustomerName = store?.Name,
             Applicant = model.Applicant,
             ApplicationRegion = model.ApplicationRegion,
+            ApplicationTime = model.ApplicationTime,
             StorageRegion = model.StorageRegion,
-            RequestDeliveryDate = model.RequestDeliveryDate,
+            DeliveryTime = model.DeliveryTime,
             ApplicationReason = model.ApplicationReason,
             Remark = model.Remark,
             Status = model.Status,
             TotalForecast = items.Sum(x => x.Forecast),
+            TotalRequisitionQty = items.Sum(x => x.TotalRequisitionQty),
             ItemCount = items.Count,
             Items = items,
         };

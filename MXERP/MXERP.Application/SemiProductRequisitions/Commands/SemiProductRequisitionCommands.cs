@@ -10,17 +10,28 @@ using Snow.Messaging;
 namespace MXERP.Application.SemiProductRequisitions.Commands;
 
 /// <summary>
-/// 半成品备货申请明细入参
+/// 半成品备货申请规格行入参
 /// </summary>
-public sealed class SemiProductRequisitionItemPayload
+public sealed class SemiProductRequisitionItemSkuPayload
 {
     public string SpuCode { get; set; } = string.Empty;
     public int Diameter { get; set; }
     public int Base { get; set; }
+    public int Add { get; set; }
+    public string? EyeType { get; set; }
     public long SupplierId { get; set; }
     public double Forecast { get; set; }
-    public string RequisitionNumber { get; set; } = string.Empty;
     public decimal Price { get; set; }
+}
+
+/// <summary>
+/// 半成品备货申请明细行入参(按销售代码聚合)
+/// </summary>
+public sealed class SemiProductRequisitionItemPayload
+{
+    public string SalesCode { get; set; } = string.Empty;
+    public double Forecast { get; set; }
+    public List<SemiProductRequisitionItemSkuPayload> Skus { get; set; } = [];
 }
 
 /// <summary>
@@ -31,8 +42,9 @@ public class AddSemiProductRequisitionCommand : ICommand<long>
     public long SalesForecastId { get; set; }
     public string Applicant { get; set; } = string.Empty;
     public string ApplicationRegion { get; set; } = string.Empty;
+    public DateTime ApplicationTime { get; set; }
     public string StorageRegion { get; set; } = string.Empty;
-    public DateTime RequestDeliveryDate { get; set; }
+    public DateTime DeliveryTime { get; set; }
     public string? ApplicationReason { get; set; }
     public string? Remark { get; set; }
     public List<SemiProductRequisitionItemPayload> Items { get; set; } = [];
@@ -69,8 +81,9 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
             forecast.CustomerId,
             command.Applicant,
             command.ApplicationRegion,
+            command.ApplicationTime,
             command.StorageRegion,
-            command.RequestDeliveryDate,
+            command.DeliveryTime,
             command.ApplicationReason,
             command.Remark);
 
@@ -85,14 +98,19 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
     {
         foreach (SemiProductRequisitionItemPayload item in items)
         {
-            model.AddItem(
-                item.SpuCode,
-                item.Diameter,
-                item.Base,
-                item.SupplierId,
-                item.Forecast,
-                item.RequisitionNumber,
-                item.Price);
+            SemiProductRequisitionItem modelItem = model.AddItem(item.SalesCode, item.Forecast);
+            foreach (SemiProductRequisitionItemSkuPayload sku in item.Skus ?? [])
+            {
+                modelItem.AddSku(
+                    sku.SpuCode,
+                    sku.EyeType,
+                    sku.Diameter,
+                    sku.Base,
+                    sku.Add,
+                    sku.SupplierId,
+                    sku.Forecast,
+                    sku.Price);
+            }
         }
     }
 }
@@ -136,14 +154,78 @@ public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler
             forecast.CustomerId,
             command.Applicant,
             command.ApplicationRegion,
+            command.ApplicationTime,
             command.StorageRegion,
-            command.RequestDeliveryDate,
+            command.DeliveryTime,
             command.ApplicationReason,
             command.Remark);
         model.RemoveAllItems();
         AddSemiProductRequisitionCommandHandler.AddItems(model, command.Items);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
+        return model.Id;
+    }
+}
+
+/// <summary>
+/// 从销售预测生成半成品铺货(备货申请)
+/// </summary>
+public sealed class GenerateSemiProductRequisitionCommand(long salesForecastId) : ICommand<long>
+{
+    public long SalesForecastId { get; } = salesForecastId;
+}
+
+/// <summary>
+/// 从销售预测生成半成品铺货处理器: 按销售代码聚合预测数量生成明细行(规格行由用户后续填写)
+/// </summary>
+[TransientService]
+public sealed class GenerateSemiProductRequisitionCommandHandler : ICommandHandler<GenerateSemiProductRequisitionCommand, long>
+{
+    private readonly ISemiProductRequisitionRepository _repository;
+    private readonly ISalesForecastRepository _salesForecastRepository;
+    private readonly ISerialNumberGenerator _serialNumberGenerator;
+
+    public GenerateSemiProductRequisitionCommandHandler(
+        ISemiProductRequisitionRepository repository,
+        ISalesForecastRepository salesForecastRepository,
+        ISerialNumberGenerator serialNumberGenerator)
+    {
+        _repository = repository;
+        _salesForecastRepository = salesForecastRepository;
+        _serialNumberGenerator = serialNumberGenerator;
+    }
+
+    public async Task<long> HandleAsync(GenerateSemiProductRequisitionCommand command, CancellationToken cancellationToken)
+    {
+        SalesForecast forecast = await _salesForecastRepository.GetByIdAsync(command.SalesForecastId, cancellationToken)
+            ?? throw new UserFriendlyException($"销售预测:{command.SalesForecastId}不存在!");
+        if (forecast.Status == nameof(SalesForecastStatusEnum.Canceled))
+        {
+            throw new UserFriendlyException("已取消的销售预测不能生成半成品铺货!");
+        }
+
+        DateTime now = DateTime.Now;
+        var model = new SemiProductRequisition(
+            string.Empty,
+            forecast.Id,
+            forecast.CustomerId,
+            string.Empty,
+            string.Empty,
+            now,
+            string.Empty,
+            now,
+            null,
+            null);
+        model.AssignNumber(await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken));
+
+        foreach (var group in forecast.SalesForecastItems
+            .Where(x => !x.IsDeleted && !string.IsNullOrWhiteSpace(x.SalesCode))
+            .GroupBy(x => x.SalesCode.Trim()))
+        {
+            model.AddItem(group.Key, group.Sum(x => x.TotalQty));
+        }
+
+        await _repository.InsertAsync(model, autoSave: true, cancellationToken);
         return model.Id;
     }
 }

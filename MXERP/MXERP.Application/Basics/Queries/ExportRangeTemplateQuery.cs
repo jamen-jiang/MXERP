@@ -45,7 +45,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssSSS";
 
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly ISalesSpuQueryService _salesSpuQueryService;
     private readonly ISpuQueryService _spuQueryService;
 
@@ -56,7 +56,7 @@ public sealed class ExportRangeTemplateQueryHandler : IQueryHandler<ExportRangeT
     /// <param name="salesSpuQueryService">销售产品查询服务</param>
     /// <param name="spuQueryService">产品查询服务</param>
     public ExportRangeTemplateQueryHandler(
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         ISalesSpuQueryService salesSpuQueryService,
         ISpuQueryService spuQueryService)
     {

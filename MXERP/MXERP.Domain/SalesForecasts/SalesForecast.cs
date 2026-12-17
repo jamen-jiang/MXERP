@@ -13,7 +13,7 @@ namespace MXERP.Domain.SalesForecasts;
 public class SalesForecast : OrderAggregateRoot
 {
     /// <summary>
-    /// 上市日期
+    /// 销售日期
     /// </summary>
     public DateTime LaunchDate { get; private set; }
 
@@ -28,14 +28,9 @@ public class SalesForecast : OrderAggregateRoot
     public string? ProjectName { get; private set; }
 
     /// <summary>
-    /// 销售区域
+    /// 销售地区
     /// </summary>
     public string SalesRegion { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// 销售员
-    /// </summary>
-    public string Salesperson { get; private set; } = string.Empty;
 
     /// <summary>
     /// 状态
@@ -71,8 +66,8 @@ public class SalesForecast : OrderAggregateRoot
         DateTime launchDate,
         long customerId,
         string? projectName,
-        string salesRegion,
-        string salesperson)
+        string salesRegion
+    )
         : base(number)
     {
         _salesForecastItems = new List<SalesForecastItem>();
@@ -80,20 +75,23 @@ public class SalesForecast : OrderAggregateRoot
         CustomerId = customerId;
         ProjectName = projectName;
         SalesRegion = salesRegion;
-        Salesperson = salesperson;
     }
 
     /// <summary>
     /// 修改表头(仅待提交)
     /// </summary>
-    public void Update(DateTime launchDate, long customerId, string? projectName, string salesRegion, string salesperson)
+    public void Update(
+        DateTime launchDate,
+        long customerId,
+        string? projectName,
+        string salesRegion
+    )
     {
         EnsurePending();
         LaunchDate = launchDate;
         CustomerId = customerId;
         ProjectName = projectName;
         SalesRegion = salesRegion;
-        Salesperson = salesperson;
     }
 
     /// <summary>
@@ -109,20 +107,24 @@ public class SalesForecast : OrderAggregateRoot
         double month3Qty,
         double month4Qty,
         double month5Qty,
-        double month6Qty)
+        double month6Qty
+    )
     {
-        _salesForecastItems.Add(new SalesForecastItem(
-            Id,
-            salesCode,
-            salesName,
-            brandCode,
-            type,
-            month1Qty,
-            month2Qty,
-            month3Qty,
-            month4Qty,
-            month5Qty,
-            month6Qty));
+        _salesForecastItems.Add(
+            new SalesForecastItem(
+                Id,
+                salesCode,
+                salesName,
+                brandCode,
+                type,
+                month1Qty,
+                month2Qty,
+                month3Qty,
+                month4Qty,
+                month5Qty,
+                month6Qty
+            )
+        );
     }
 
     /// <summary>

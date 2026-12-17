@@ -66,7 +66,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     private readonly IUserRepository _userRepository;
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IEmailRepository _emailRepository;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IExcelWriter _excelWriter;
     private readonly IEmailSender _emailSender;
     private readonly IOptions<EmailOptions> _emailOptions;
@@ -97,7 +97,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         IUserRepository userRepository,
         IDepartmentRepository departmentRepository,
         IEmailRepository emailRepository,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IExcelWriter excelWriter,
         IEmailSender emailSender,
         IOptions<EmailOptions> emailOptions,
@@ -371,8 +371,6 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
     {
         try
         {
-            bool isEndProduct = bulkOrder.ProductType == nameof(ProductTypeEnum.EndProduct);
-
             var workbook = new ExcelWorkbook();
             bool hasSheet = false;
 
@@ -393,31 +391,12 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                     continue;
                 }
 
-                List<ExcelSheet> sheets;
-                if (isEndProduct)
-                {
-                    sheets = await _skuInfoService.WriteEndProductSheetsAsync(skuInfos, null, false, QtyTypeEnum.Qty, cancellationToken);
-                    foreach (ExcelSheet sheet in sheets)
-                    {
-                        workbook.AddSheet(sheet);
-                        sheet.InsertRow(1);
-                    }
-                }
-                else
-                {
-                    ExcelSheet? sheet = await _skuInfoService.WriteSemiProductSheetAsync(skuInfos, null, false, QtyTypeEnum.Qty, cancellationToken);
-                    if (sheet is null)
-                    {
-                        continue;
-                    }
-
-                    workbook.AddSheet(sheet);
-                    sheet.InsertRow(1);
-                    sheets = [sheet];
-                }
+                List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(skuInfos, null, false, QtyTypeEnum.Qty, cancellationToken);
 
                 foreach (ExcelSheet sheet in sheets)
                 {
+                    workbook.AddSheet(sheet);
+                    sheet.InsertRow(1);
                     WriteSheetHeader(sheet, bulkOrder);
                     sheet.AutoBorder = true;
                     hasSheet = true;

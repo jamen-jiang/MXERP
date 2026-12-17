@@ -18,8 +18,9 @@ public sealed class SemiProductRequisitionConfiguration : IEntityTypeConfigurati
         builder.Property(x => x.CustomerId);
         builder.Property(x => x.Applicant).HasMaxLength(40);
         builder.Property(x => x.ApplicationRegion).HasMaxLength(200);
+        builder.Property(x => x.ApplicationTime);
         builder.Property(x => x.StorageRegion).HasMaxLength(50);
-        builder.Property(x => x.RequestDeliveryDate);
+        builder.Property(x => x.DeliveryTime);
         builder.Property(x => x.ApplicationReason).HasMaxLength(1000).IsRequired(false);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.Status).HasMaxLength(50);

@@ -12,7 +12,7 @@ public class SalesForecastDto : AuditedEntityDto
     /// </summary>
     public string Number { get; set; } = string.Empty;
     /// <summary>
-    /// 上市日期
+    /// 销售日期
     /// </summary>
     public DateTime LaunchDate { get; set; }
     /// <summary>
@@ -32,19 +32,15 @@ public class SalesForecastDto : AuditedEntityDto
     /// </summary>
     public string? ProjectName { get; set; }
     /// <summary>
-    /// 销售区域
+    /// 销售地区
     /// </summary>
     public string SalesRegion { get; set; } = string.Empty;
-    /// <summary>
-    /// 销售员
-    /// </summary>
-    public string Salesperson { get; set; } = string.Empty;
     /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; set; } = string.Empty;
     /// <summary>
-    /// 6个月总数量
+    /// 总数量
     /// </summary>
     public double TotalQty { get; set; }
     /// <summary>
@@ -67,11 +63,11 @@ public class SalesForecastItemDto : EntityDto
     /// </summary>
     public string SalesCode { get; set; } = string.Empty;
     /// <summary>
-    /// 销售名称
+    /// 品种名称
     /// </summary>
     public string SalesName { get; set; } = string.Empty;
     /// <summary>
-    /// 品牌代码
+    /// 品牌
     /// </summary>
     public string BrandCode { get; set; } = string.Empty;
     /// <summary>
@@ -103,7 +99,7 @@ public class SalesForecastItemDto : EntityDto
     /// </summary>
     public double Month6Qty { get; set; }
     /// <summary>
-    /// 6个月合计
+    /// 总计
     /// </summary>
     public double TotalQty { get; set; }
 }

@@ -45,7 +45,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
     private const string StockType = "Stock";
 
     private readonly IEndProductStockActionLogStatisticsQueryService _queryService;
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
     private readonly IEndProductCodeConfigQueryService _endProductCodeConfigQueryService;
     private readonly IExcelWriter _excelWriter;
 
@@ -58,7 +58,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
     /// <param name="excelWriter">Excel 写端口</param>
     public ExportFixedEndProductStockActionLogStatisticsQueryHandler(
         IEndProductStockActionLogStatisticsQueryService queryService,
-        ISkuInfoService skuInfoService,
+        SkuInfoService skuInfoService,
         IEndProductCodeConfigQueryService endProductCodeConfigQueryService,
         IExcelWriter excelWriter)
     {
@@ -124,7 +124,7 @@ public sealed class ExportFixedEndProductStockActionLogStatisticsQueryHandler
                 continue;
             }
 
-            List<ExcelSheet> sheets = await _skuInfoService.WriteEndProductSheetsAsync(
+            List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                 skuInfos,
                 isShowEmpty: false,
                 cancellationToken: cancellationToken

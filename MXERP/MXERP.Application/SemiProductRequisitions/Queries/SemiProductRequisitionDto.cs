@@ -40,13 +40,17 @@ public class SemiProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string ApplicationRegion { get; set; } = string.Empty;
     /// <summary>
-    /// 存储区域
+    /// 申请时间
+    /// </summary>
+    public DateTime ApplicationTime { get; set; }
+    /// <summary>
+    /// 存货地区
     /// </summary>
     public string StorageRegion { get; set; } = string.Empty;
     /// <summary>
-    /// 要求交货日期
+    /// 交货时间
     /// </summary>
-    public DateTime RequestDeliveryDate { get; set; }
+    public DateTime DeliveryTime { get; set; }
     /// <summary>
     /// 申请原因
     /// </summary>
@@ -60,11 +64,15 @@ public class SemiProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string Status { get; set; } = string.Empty;
     /// <summary>
-    /// 预测数量合计
+    /// 预测数量合计(明细行参考值合计)
     /// </summary>
     public double TotalForecast { get; set; }
     /// <summary>
-    /// 行数
+    /// 备货数量合计(规格行预测数量 × 3)
+    /// </summary>
+    public double TotalRequisitionQty { get; set; }
+    /// <summary>
+    /// 销售代码行数
     /// </summary>
     public int ItemCount { get; set; }
     /// <summary>
@@ -74,12 +82,39 @@ public class SemiProductRequisitionDto : AuditedEntityDto
 }
 
 /// <summary>
-/// 半成品备货申请明细行 DTO
+/// 半成品备货申请明细行 DTO(按销售代码聚合)
 /// </summary>
 public class SemiProductRequisitionItemDto : EntityDto
 {
     /// <summary>
-    /// 半成品代码
+    /// 销售代码
+    /// </summary>
+    public string SalesCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 预测数量(参考值)
+    /// </summary>
+    public double Forecast { get; set; }
+    /// <summary>
+    /// 规格行预测数量合计
+    /// </summary>
+    public double TotalForecast { get; set; }
+    /// <summary>
+    /// 规格行备货数量合计
+    /// </summary>
+    public double TotalRequisitionQty { get; set; }
+    /// <summary>
+    /// 规格行
+    /// </summary>
+    public List<SemiProductRequisitionItemSkuDto> Skus { get; set; } = [];
+}
+
+/// <summary>
+/// 半成品备货申请规格行 DTO
+/// </summary>
+public class SemiProductRequisitionItemSkuDto : EntityDto
+{
+    /// <summary>
+    /// 毛料代码
     /// </summary>
     public string SpuCode { get; set; } = string.Empty;
     /// <summary>
@@ -87,9 +122,17 @@ public class SemiProductRequisitionItemDto : EntityDto
     /// </summary>
     public int Diameter { get; set; }
     /// <summary>
-    /// 基弧
+    /// 面弯
     /// </summary>
     public int Base { get; set; }
+    /// <summary>
+    /// Add(加光)
+    /// </summary>
+    public int Add { get; set; }
+    /// <summary>
+    /// 眼型(RL/R/L)
+    /// </summary>
+    public string? EyeType { get; set; }
     /// <summary>
     /// 供应商Id
     /// </summary>
@@ -107,9 +150,9 @@ public class SemiProductRequisitionItemDto : EntityDto
     /// </summary>
     public double Forecast { get; set; }
     /// <summary>
-    /// 申请编号
+    /// 备货数量(= 预测数量 × 3)
     /// </summary>
-    public string RequisitionNumber { get; set; } = string.Empty;
+    public double RequisitionQty { get; set; }
     /// <summary>
     /// 单价
     /// </summary>

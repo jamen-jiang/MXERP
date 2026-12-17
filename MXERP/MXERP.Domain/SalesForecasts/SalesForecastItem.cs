@@ -18,12 +18,12 @@ public class SalesForecastItem : DeletionAuditedEntity
     public string SalesCode { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 销售名称
+    /// 品种名称
     /// </summary>
     public string SalesName { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 品牌代码
+    /// 品牌
     /// </summary>
     public string BrandCode { get; private set; } = string.Empty;
 
@@ -63,16 +63,14 @@ public class SalesForecastItem : DeletionAuditedEntity
     public double Month6Qty { get; private set; }
 
     /// <summary>
-    /// 6个月合计(自动汇总, 不落库)
+    /// 总计
     /// </summary>
     public double TotalQty => Month1Qty + Month2Qty + Month3Qty + Month4Qty + Month5Qty + Month6Qty;
 
     /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected SalesForecastItem()
-    {
-    }
+    protected SalesForecastItem() { }
 
     /// <summary>
     /// 业务创建入口
@@ -88,7 +86,8 @@ public class SalesForecastItem : DeletionAuditedEntity
         double month3Qty,
         double month4Qty,
         double month5Qty,
-        double month6Qty)
+        double month6Qty
+    )
     {
         SalesForecastId = salesForecastId;
         SalesCode = salesCode;

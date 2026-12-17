@@ -34,7 +34,6 @@ public class AddSalesForecastCommand : ICommand<long>
     public long CustomerId { get; set; }
     public string? ProjectName { get; set; }
     public string SalesRegion { get; set; } = string.Empty;
-    public string Salesperson { get; set; } = string.Empty;
     public List<SalesForecastItemPayload> Items { get; set; } = [];
 }
 
@@ -60,8 +59,7 @@ public sealed class AddSalesForecastCommandHandler : ICommandHandler<AddSalesFor
             command.LaunchDate,
             command.CustomerId,
             command.ProjectName,
-            command.SalesRegion,
-            command.Salesperson);
+            command.SalesRegion);
 
         model.AssignNumber(await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken));
         AddItems(model, command.Items);
@@ -116,7 +114,7 @@ public sealed class ModifySalesForecastCommandHandler : ICommandHandler<ModifySa
         SalesForecast model = await _repository.GetByIdAsync(command.Id, cancellationToken)
             ?? throw new UserFriendlyException($"销售预测:{command.Id}不存在!");
 
-        model.Update(command.LaunchDate, command.CustomerId, command.ProjectName, command.SalesRegion, command.Salesperson);
+        model.Update(command.LaunchDate, command.CustomerId, command.ProjectName, command.SalesRegion);
         model.RemoveAllItems();
         AddSalesForecastCommandHandler.AddItems(model, command.Items);
 

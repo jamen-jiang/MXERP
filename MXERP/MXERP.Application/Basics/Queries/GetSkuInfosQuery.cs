@@ -36,13 +36,13 @@ public sealed class GetSkuInfosQuery : IQuery<List<SkuInfoDto>>
 [TransientService]
 public sealed class GetSkuInfosQueryHandler : IQueryHandler<GetSkuInfosQuery, List<SkuInfoDto>>
 {
-    private readonly ISkuInfoService _skuInfoService;
+    private readonly SkuInfoService _skuInfoService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="skuInfoService">Sku 明细服务</param>
-    public GetSkuInfosQueryHandler(ISkuInfoService skuInfoService)
+    public GetSkuInfosQueryHandler(SkuInfoService skuInfoService)
     {
         _skuInfoService = skuInfoService;
     }

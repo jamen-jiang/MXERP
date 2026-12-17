@@ -1,5 +1,6 @@
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
+using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 
@@ -32,14 +33,19 @@ public class SemiProductRequisition : OrderAggregateRoot
     public string ApplicationRegion { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 存储区域: POI/COL/TOL/ALM/BOL/VOL
+    /// 申请时间
+    /// </summary>
+    public DateTime ApplicationTime { get; private set; }
+
+    /// <summary>
+    /// 存货地区: POI/COL/TOL/ALM/BOL/VOL
     /// </summary>
     public string StorageRegion { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 要求交货日期
+    /// 交货时间
     /// </summary>
-    public DateTime RequestDeliveryDate { get; private set; }
+    public DateTime DeliveryTime { get; private set; }
 
     /// <summary>
     /// 申请原因(可空)
@@ -86,10 +92,12 @@ public class SemiProductRequisition : OrderAggregateRoot
         long customerId,
         string applicant,
         string applicationRegion,
+        DateTime applicationTime,
         string storageRegion,
-        DateTime requestDeliveryDate,
+        DateTime deliveryTime,
         string? applicationReason,
-        string? remark)
+        string? remark
+    )
         : base(number)
     {
         _semiProductRequisitionItems = new List<SemiProductRequisitionItem>();
@@ -97,8 +105,11 @@ public class SemiProductRequisition : OrderAggregateRoot
         CustomerId = customerId;
         Applicant = applicant;
         ApplicationRegion = applicationRegion;
-        StorageRegion = storageRegion;
-        RequestDeliveryDate = requestDeliveryDate;
+        ApplicationTime = applicationTime;
+        StorageRegion = string.IsNullOrWhiteSpace(storageRegion)
+            ? string.Empty
+            : storageRegion.ToEnumName<StorageRegionEnum>("存货地区");
+        DeliveryTime = deliveryTime;
         ApplicationReason = applicationReason;
         Remark = remark;
     }
@@ -111,52 +122,56 @@ public class SemiProductRequisition : OrderAggregateRoot
         long customerId,
         string applicant,
         string applicationRegion,
+        DateTime applicationTime,
         string storageRegion,
-        DateTime requestDeliveryDate,
+        DateTime deliveryTime,
         string? applicationReason,
-        string? remark)
+        string? remark
+    )
     {
         EnsurePending();
         SalesForecastId = salesForecastId;
         CustomerId = customerId;
         Applicant = applicant;
         ApplicationRegion = applicationRegion;
-        StorageRegion = storageRegion;
-        RequestDeliveryDate = requestDeliveryDate;
+        ApplicationTime = applicationTime;
+        StorageRegion = string.IsNullOrWhiteSpace(storageRegion)
+            ? string.Empty
+            : storageRegion.ToEnumName<StorageRegionEnum>("存货地区");
+        DeliveryTime = deliveryTime;
         ApplicationReason = applicationReason;
         Remark = remark;
     }
 
     /// <summary>
-    /// 添加明细行
+    /// 添加明细行(按销售代码聚合, 同一单内销售代码不可重复)
     /// </summary>
-    public void AddItem(
-        string spuCode,
-        int diameter,
-        int @base,
-        long supplierId,
-        double forecast,
-        string requisitionNumber,
-        decimal price)
+    public SemiProductRequisitionItem AddItem(string salesCode, double forecast)
     {
-        _semiProductRequisitionItems.Add(new SemiProductRequisitionItem(
-            Id,
-            spuCode,
-            diameter,
-            @base,
-            supplierId,
-            forecast,
-            requisitionNumber,
-            price));
+        if (
+            _semiProductRequisitionItems.Any(x =>
+                !x.IsDeleted && x.SalesCode == salesCode
+            )
+        )
+        {
+            throw new UserFriendlyException($"销售代码 {salesCode} 已存在!");
+        }
+
+        var item = new SemiProductRequisitionItem(Id, salesCode, forecast);
+        _semiProductRequisitionItems.Add(item);
+        return item;
     }
 
     /// <summary>
-    /// 删除全部明细行(逻辑删除)
+    /// 删除全部明细行(逻辑删除, 同时删除其规格行)
     /// </summary>
     public void RemoveAllItems()
     {
-        foreach (SemiProductRequisitionItem item in _semiProductRequisitionItems.Where(x => !x.IsDeleted))
+        foreach (
+            SemiProductRequisitionItem item in _semiProductRequisitionItems.Where(x => !x.IsDeleted)
+        )
         {
+            item.RemoveAllSkus();
             item.Delete();
         }
     }
