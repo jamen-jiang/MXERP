@@ -14,13 +14,6 @@ public sealed class ModifyRoutingCommand : AddRoutingCommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public ModifyRoutingCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">路线Id</param>
     /// <param name="code">路线代码</param>
     /// <param name="name">路线名称</param>
@@ -35,7 +28,7 @@ public sealed class ModifyRoutingCommand : AddRoutingCommand
     /// <summary>
     /// 路线Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

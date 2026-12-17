@@ -16,13 +16,12 @@ public sealed class EndProductRequisitionConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.Number).HasMaxLength(30);
         builder.Property(x => x.ApplicationDepartment).HasMaxLength(200);
         builder.Property(x => x.CustomerId);
-        builder.Property(x => x.Applicant).HasMaxLength(50);
         builder.Property(x => x.StorageRegion).HasMaxLength(50);
         builder.Property(x => x.ApplicationReason).HasMaxLength(1000);
         builder.Property(x => x.Package).HasMaxLength(100);
         builder.Property(x => x.Engraving).HasMaxLength(100);
-        builder.Property(x => x.RequestDeliveryDate);
-        builder.Property(x => x.LaunchDate);
+        builder.Property(x => x.DeliveryTime);
+        builder.Property(x => x.LaunchTime);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.Status).HasMaxLength(50);
 

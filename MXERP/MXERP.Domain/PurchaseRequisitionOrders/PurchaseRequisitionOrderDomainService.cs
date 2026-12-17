@@ -78,7 +78,13 @@ public class PurchaseRequisitionOrderDomainService
         _purchasePlanFactory = purchasePlanFactory;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步申购单项列表
+    /// </summary>
+    /// <param name="purchaseRequisitionOrder">申购单聚合</param>
+    /// <param name="purchaseRequisitionOrderItems">申购单项数据列表（可空）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task SyncPurchaseRequisitionOrderItemsAsync(PurchaseRequisitionOrder purchaseRequisitionOrder, IReadOnlyCollection<PurchaseRequisitionOrderItemData>? purchaseRequisitionOrderItems, CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<PurchaseRequisitionOrderItemData> finalItems = purchaseRequisitionOrderItems ?? new List<PurchaseRequisitionOrderItemData>();
@@ -143,7 +149,14 @@ public class PurchaseRequisitionOrderDomainService
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改
+    /// </summary>
+    /// <param name="id">申购单Id</param>
+    /// <param name="departmentId">部门Id</param>
+    /// <param name="remark">备注（可空）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>申购单</returns>
     public async Task<PurchaseRequisitionOrder> ModifyAsync(long id, long departmentId, string? remark, CancellationToken cancellationToken = default)
     {
         PurchaseRequisitionOrder? model = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
@@ -162,7 +175,12 @@ public class PurchaseRequisitionOrderDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 自动分配
+    /// </summary>
+    /// <param name="id">申购单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库计划 + 采购计划</returns>
     public async Task<PurchaseRequisitionOrderAssignResult> AutomaticAssignAsync(long id, CancellationToken cancellationToken = default)
     {
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
@@ -218,7 +236,12 @@ public class PurchaseRequisitionOrderDomainService
         return new PurchaseRequisitionOrderAssignResult(leaveStockPlan, purchasePlan);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 全订购
+    /// </summary>
+    /// <param name="id">申购单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库计划 + 采购计划</returns>
     public async Task<PurchaseRequisitionOrderAssignResult> AllCustomizedAssignAsync(long id, CancellationToken cancellationToken = default)
     {
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);
@@ -251,7 +274,14 @@ public class PurchaseRequisitionOrderDomainService
         return new PurchaseRequisitionOrderAssignResult(leaveStockPlan, purchasePlan);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 分配申购单
+    /// </summary>
+    /// <param name="id">申购单Id</param>
+    /// <param name="leaveStockPlanSkuInfos">出库计划SKU信息列表</param>
+    /// <param name="purchasePlanSkuInfos">采购计划SKU信息列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库计划 + 采购计划</returns>
     public async Task<PurchaseRequisitionOrderAssignResult> AssignAsync(long id, IReadOnlyCollection<SkuInfoData> leaveStockPlanSkuInfos, IReadOnlyCollection<SkuInfoData> purchasePlanSkuInfos, CancellationToken cancellationToken = default)
     {
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(id, cancellationToken);

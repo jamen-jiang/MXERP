@@ -10,6 +10,6 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 工序
         /// </summary>
-        public WorkStep? WorkStep { get; set; }
+        public WorkStep WorkStep { get; set; } = default!;
     }
 }

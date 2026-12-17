@@ -10,7 +10,7 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 公司: 公司被删或不存在时为空
         /// </summary>
-        public Company? Company { get; set; }
+        public Company Company { get; set; } = default!;
 
         /// <summary>
         /// 父级部门代码
@@ -27,7 +27,12 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public string AllName
         {
-            get { return ParentName.IsNullOrWhiteSpace() ? Department.Name : ParentName + "-" + Department.Name; }
+            get
+            {
+                return ParentName.IsNullOrWhiteSpace()
+                    ? Department.Name
+                    : ParentName + "-" + Department.Name;
+            }
         }
     }
 }

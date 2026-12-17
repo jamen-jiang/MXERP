@@ -12,13 +12,6 @@ namespace MXERP.Application.SalesSpus.Commands;
 public sealed class ModifySalesSpuCommand : AddSalesSpuCommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ModifySalesSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">销售产品Id</param>
@@ -58,7 +51,7 @@ public sealed class ModifySalesSpuCommand : AddSalesSpuCommand
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

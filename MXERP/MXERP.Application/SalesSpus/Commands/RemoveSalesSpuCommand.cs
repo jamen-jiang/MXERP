@@ -13,13 +13,6 @@ namespace MXERP.Application.SalesSpus.Commands;
 public sealed class RemoveSalesSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public RemoveSalesSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">销售产品Id</param>
@@ -31,7 +24,7 @@ public sealed class RemoveSalesSpuCommand : ICommand
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

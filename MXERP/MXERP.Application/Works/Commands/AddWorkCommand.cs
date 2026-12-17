@@ -36,27 +36,27 @@ public sealed class AddWorkCommand : ICommand<long>
     /// <summary>
     /// 工作流Id
     /// </summary>
-    public string WorkflowId { get; set; } = string.Empty;
+    public string WorkflowId { get; private set; } = string.Empty;
 
     /// <summary>
     /// 工作名称
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// 业务类型
     /// </summary>
-    public string BusinessType { get; set; } = string.Empty;
+    public string BusinessType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 业务Id
     /// </summary>
-    public long BusinessId { get; set; }
+    public long BusinessId { get; private set; }
 
     /// <summary>
     /// 业务编号
     /// </summary>
-    public string BusinessNumber { get; set; } = string.Empty;
+    public string BusinessNumber { get; private set; } = string.Empty;
 }
 
 /// <summary>

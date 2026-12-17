@@ -31,7 +31,7 @@ public sealed class AddTripleInvoiceCommand : ICommand
     /// <summary>
     /// 零售单Id
     /// </summary>
-    public long RetailOrderId { get; set; }
+    public long RetailOrderId { get; private set; }
 }
 
 /// <summary>

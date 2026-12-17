@@ -31,7 +31,7 @@ public class AddSerialNumberCommand : ICommand<long>
         string? dateFormat,
         int pad,
         string padSymbol,
-        bool? isSplit,
+        bool isSplit,
         string splitSymbol,
         string? rule)
     {
@@ -40,7 +40,7 @@ public class AddSerialNumberCommand : ICommand<long>
         DateFormat = dateFormat.IsNullOrWhiteSpace() ? null : dateFormat.Trim();
         Pad = pad;
         PadSymbol = padSymbol;
-        IsSplit = isSplit ?? false;
+        IsSplit = isSplit;
         SplitSymbol = splitSymbol;
         Rule = rule;
     }

@@ -10,12 +10,12 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 部门视图
         /// </summary>
-        public DepartmentSummary? DepartmentSummary { get; set; }
+        public DepartmentSummary DepartmentSummary { get; set; } = default!;
 
         /// <summary>
         /// 职级
         /// </summary>
-        public Rank? Rank { get; set; }
+        public Rank Rank { get; set; } = default!;
 
         /// <summary>
         /// 角色列表

@@ -21,7 +21,7 @@ public sealed class EmailConfiguration : IEntityTypeConfiguration<Email>
         builder.Property(x => x.Content);
         builder.Property(x => x.IsSuccess);
         builder.Property(x => x.ErrorMessage).IsRequired(false);
-        builder.Property(x => x.ExceptionText).HasColumnName("Exception").IsRequired(false);
+        builder.Property(x => x.Exception).HasColumnName("Exception").IsRequired(false);
         builder.Property(x => x.SendedTime).IsRequired(false);
         builder.HasIndex(x => x.From).HasDatabaseName("IX_Email_From");
         builder.HasIndex(x => x.Cc).HasDatabaseName("IX_Email_Cc");

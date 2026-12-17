@@ -18,7 +18,15 @@ public class EndProductCodeConfigFactory
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建配置
+    /// </summary>
+    /// <param name="category">分类(Total / Inactive)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
+    /// <param name="sort">排序(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>配置聚合</returns>
     public async Task<EndProductCodeConfig> CreateAsync(string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
         degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");

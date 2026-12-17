@@ -2,10 +2,10 @@ using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MXERP.Application.OperationLogs.Queries;
 using MXERP.Domain.OperationLogs;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.OperationLogs;
 
@@ -27,14 +27,16 @@ public class OperationLogQueryService : IOperationLogQueryService
     /// 分页投影配置: 继承全局 <see cref="TypeAdapterConfig.GlobalSettings"/> 的 OperationLog -> OperationLogDto 映射,
     /// 忽略大字段内容, 只保留 Has* 标记。
     /// </summary>
-    private readonly TypeAdapterConfig _mapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
-    {
-        fork.ForType<OperationLog, OperationLogDto>()
-            .Ignore(dest => dest.Request)
-            .Ignore(dest => dest.Response)
-            .Ignore(dest => dest.ErrorMessage)
-            .Ignore(dest => dest.Exception);
-    });
+    private readonly TypeAdapterConfig _mapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
+        fork =>
+        {
+            fork.ForType<OperationLog, OperationLogDto>()
+                .Ignore(dest => dest.Request)
+                .Ignore(dest => dest.Response)
+                .Ignore(dest => dest.ErrorMessage)
+                .Ignore(dest => dest.Exception);
+        }
+    );
 
     /// <summary>
     /// 构造器
@@ -45,23 +47,36 @@ public class OperationLogQueryService : IOperationLogQueryService
     }
 
     /// <inheritdoc />
-    public async Task<OperationLogDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<OperationLogDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        IQueryable<OperationLog> operationLogs = _context.OperationLog;
-
-        return await BuildDetailQuery(operationLogs)
-            .Where(x => x.OperationLog.Id == id)
+        return await _context
+            .OperationLog.Where(x => x.Id == id)
             .ProjectToType<OperationLogDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<OperationLogDto>> GetPageAsync(GetPageOperationLogsQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<OperationLogDto>> GetPageAsync(
+        GetPageOperationLogsQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        IQueryable<OperationLog> queryable = _context.OperationLog
-            .WhereIf(!query.TraceId.IsNullOrWhiteSpace(), x => x.TraceId == query.TraceId)
-            .WhereIf(!query.UserName.IsNullOrWhiteSpace(), x => x.UserName != null && x.UserName.Contains(query.UserName!))
-            .WhereIf(!query.ApiModule.IsNullOrWhiteSpace(), x => x.ApiModule.Contains(query.ApiModule!))
+        IQueryable<OperationLog> queryable = _context
+            .OperationLog.WhereIf(
+                !query.TraceId.IsNullOrWhiteSpace(),
+                x => x.TraceId == query.TraceId
+            )
+            .WhereIf(
+                !query.UserName.IsNullOrWhiteSpace(),
+                x => x.UserName != null && x.UserName.Contains(query.UserName!)
+            )
+            .WhereIf(
+                !query.ApiModule.IsNullOrWhiteSpace(),
+                x => x.ApiModule.Contains(query.ApiModule!)
+            )
             .WhereIf(!query.ApiName.IsNullOrWhiteSpace(), x => x.ApiName.Contains(query.ApiName!))
             .WhereIf(query.StartedTime is not null, x => x.StartedTime >= query.StartedTime!.Value)
             .WhereIf(query.EndedTime is not null, x => x.StartedTime <= query.EndedTime!.Value)
@@ -79,16 +94,4 @@ public class OperationLogQueryService : IOperationLogQueryService
 
         return new PagedResultDto<OperationLogDto>(totalCount, list);
     }
-
-    /// <summary>
-    /// 详情形状: 单表投影, 带大字段原值
-    /// </summary>
-    private static IQueryable<OperationLogDetailShape> BuildDetailQuery(IQueryable<OperationLog> operationLogs)
-    {
-        return operationLogs.Select(operationLog => new OperationLogDetailShape
-        {
-            OperationLog = operationLog,
-        });
-    }
-
 }

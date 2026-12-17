@@ -14,16 +14,10 @@ public enum SemiProductRequisitionStatusEnum
     Pending,
 
     /// <summary>
-    /// 待报价(仅 POI)
+    /// 待审批
     /// </summary>
-    [Description("待报价")]
-    PendingForPriceInformation,
-
-    /// <summary>
-    /// 已提交
-    /// </summary>
-    [Description("已提交")]
-    Submitted,
+    [Description("待审批")]
+    PendingApproval,
 
     /// <summary>
     /// 已批准

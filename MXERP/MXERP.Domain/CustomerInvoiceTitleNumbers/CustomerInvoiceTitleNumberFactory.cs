@@ -17,7 +17,13 @@ public class CustomerInvoiceTitleNumberFactory
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建客户票号
+    /// </summary>
+    /// <param name="invoiceTitle">发票抬头</param>
+    /// <param name="padNumber">补充数字</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>客户票号聚合</returns>
     public async Task<CustomerInvoiceTitleNumber> CreateAsync(string invoiceTitle, int padNumber, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByInvoiceTitleExcludeIdAsync(invoiceTitle, null, cancellationToken))

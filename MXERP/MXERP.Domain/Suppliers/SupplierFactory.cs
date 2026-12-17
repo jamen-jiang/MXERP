@@ -20,7 +20,10 @@ public class SupplierFactory
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建供应商
+    /// </summary>
+    /// <returns>返回供应商</returns>
     public async Task<Supplier> CreateAsync(
         string code,
         string? oldCode,

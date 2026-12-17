@@ -13,17 +13,43 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Commands;
 /// </summary>
 public sealed class ModifyExternalLeaveStockOrderCommand : AddExternalLeaveStockOrderCommand
 {
-    /// <summary>
-    /// 构造器
-    /// </summary>
-    public ModifyExternalLeaveStockOrderCommand()
-    {
-    }
 
+    public ModifyExternalLeaveStockOrderCommand(
+        long id,
+        string productType,
+        long storeId,
+        string customerOrderNumber,
+        string? customerPONumber,
+        long salesSpuId,
+        long spuId,
+        int orderQty,
+        int qty,
+        bool songCangKu,
+        bool faLiao,
+        bool kouZhang,
+        bool songBaoZhuang,
+        bool etc,
+        bool daMai,
+        bool huangYou,
+        bool daYinTiaoMa,
+        bool huanJingDai,
+        bool tieBeiTie,
+        bool daBao,
+        bool zhuangXiangMingXi,
+        bool chuHuoJianCha,
+        bool fengXiang,
+        DateTime orderOn,
+        DateTime? deliveryOn,
+        string? remark
+    )
+        : base(productType, storeId, customerOrderNumber, customerPONumber, salesSpuId, spuId, orderQty, qty, songCangKu, faLiao, kouZhang, songBaoZhuang, etc, daMai, huangYou, daYinTiaoMa, huanJingDai, tieBeiTie, daBao, zhuangXiangMingXi, chuHuoJianCha, fengXiang, orderOn, deliveryOn, remark)
+    {
+        Id = id;
+    }
     /// <summary>
     /// 外部出库单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

@@ -10,13 +10,6 @@ namespace MXERP.Application.ExpressOrders.Commands;
 public class AddExpressOrderCommand : ICommand<long>
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public AddExpressOrderCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="number">快递单号</param>
@@ -30,12 +23,12 @@ public class AddExpressOrderCommand : ICommand<long>
     /// <summary>
     /// 快递单号
     /// </summary>
-    public string Number { get; set; } = string.Empty;
+    public string Number { get; private set; } = string.Empty;
 
     /// <summary>
     /// 客户代码
     /// </summary>
-    public string CustomerCode { get; set; } = string.Empty;
+    public string CustomerCode { get; private set; } = string.Empty;
 }
 
 /// <summary>

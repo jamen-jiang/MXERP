@@ -72,7 +72,12 @@ public class PurchaseBatchDomainService
         _purchaseBatchFactory = purchaseBatchFactory;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 从审核申购单生成采购批次
+    /// </summary>
+    /// <param name="purchaseRequisitionOrderId">申购单Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>采购批次, 无采购计划时返回 null</returns>
     public async Task<PurchaseBatch?> GenerateFromCheckPurchaseRequisitionOrderAsync(long purchaseRequisitionOrderId, CancellationToken cancellationToken = default)
     {
         PurchaseRequisitionOrder? purchaseRequisitionOrder = await _purchaseRequisitionOrderRepository.FindAsync(purchaseRequisitionOrderId, cancellationToken);
@@ -97,7 +102,12 @@ public class PurchaseBatchDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 从批量订单项生成采购批次
+    /// </summary>
+    /// <param name="bulkOrderItemId">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>采购批次列表(无采购计划时返回空列表)</returns>
     public async Task<List<PurchaseBatch>> GenerateFromBulkOrderItemAsync(long bulkOrderItemId, CancellationToken cancellationToken = default)
     {
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.FindAsync(bulkOrderItemId, cancellationToken);
@@ -155,7 +165,12 @@ public class PurchaseBatchDomainService
         return list;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 从出库批次生成采购批次
+    /// </summary>
+    /// <param name="leaveStockBatchId">出库批次Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>采购批次列表</returns>
     public async Task<List<PurchaseBatch>> GenerateFromLeaveStockBatchAsync(long leaveStockBatchId, CancellationToken cancellationToken = default)
     {
         var list = new List<PurchaseBatch>();
@@ -251,7 +266,13 @@ public class PurchaseBatchDomainService
         return list;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 弃审采购批次
+    /// </summary>
+    /// <param name="id">采购批次Id</param>
+    /// <param name="remark">备注(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>采购批次</returns>
     public async Task<PurchaseBatch> UnCheckAsync(long id, string? remark, CancellationToken cancellationToken = default)
     {
         PurchaseBatch? model = await _purchaseBatchRepository.FindAsync(id, cancellationToken);

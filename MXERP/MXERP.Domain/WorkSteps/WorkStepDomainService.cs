@@ -20,7 +20,10 @@ public class WorkStepDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建工序
+    /// </summary>
+    /// <returns>返回工序</returns>
     public async Task<WorkStepGenerateResult> CreateAsync(
         long departmentId,
         string code,
@@ -51,7 +54,10 @@ public class WorkStepDomainService
         return new WorkStepGenerateResult(model, toResequence);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(工序)
+    /// </summary>
+    /// <returns>返回工序</returns>
     public async Task<WorkStepGenerateResult> ModifyAsync(
         long id,
         long departmentId,
@@ -79,7 +85,9 @@ public class WorkStepDomainService
         return new WorkStepGenerateResult(model, toResequence);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(工序)
+    /// </summary>
     public async Task ModifyAsync(
         WorkStep model,
         long departmentId,
@@ -102,7 +110,12 @@ public class WorkStepDomainService
         model.Modify(departmentId, name, isMust, remark);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// RemoveAndResequenceAsync(工序)
+    /// </summary>
+    /// <param name="id">主键, 为空表示不排除</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>工序列表</returns>
     public async Task<List<WorkStep>> RemoveAndResequenceAsync(long id, CancellationToken cancellationToken = default)
     {
         var toSave = new List<WorkStep>();

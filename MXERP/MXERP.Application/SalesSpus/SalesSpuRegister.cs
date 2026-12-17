@@ -12,91 +12,64 @@ public sealed class SalesSpuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<SalesSpuSummary, SalesSpuDto>()
-            .Map(dest => dest.Id, src => src.SalesSpu.Id)
-            .Map(dest => dest.ProductType, src => src.SalesSpu.ProductType)
-            .Map(dest => dest.CompanyId, src => src.SalesSpu.CompanyId)
-            .Map(dest => dest.CompanyCode, src => src.CompanySummary == null ? string.Empty : src.CompanySummary.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.CompanySummary == null ? string.Empty : src.CompanySummary.Company.Name)
-            .Map(dest => dest.Code, src => src.SalesSpu.Code)
-            .Map(dest => dest.Name, src => src.SalesSpu.Name)
-            .Map(dest => dest.Description, src => src.SalesSpu.Description)
-            .Map(dest => dest.BulkOrderPacketInfo, src => src.SalesSpu.BulkOrderPacketInfo)
-            .Map(dest => dest.RetailOrderPacketInfo, src => src.SalesSpu.RetailOrderPacketInfo)
-            .Map(dest => dest.Price, src => src.SalesSpu.Price)
-            .Map(dest => dest.CurrencyCode, src => src.CompanySummary == null || src.CompanySummary.Currency == null ? string.Empty : src.CompanySummary.Currency.Code)
-            .Map(dest => dest.Attributes, src => src.SalesSpu.Attributes)
-            .Map(dest => dest.SalesSpuAssignItems, src => src.SalesSpuAssignItemSummarys.OrderBy(x => x.SalesSpuAssignItem.Sequence))
-            .Map(dest => dest.SalesSpuWorkSteps, src => src.SalesSpuWorkStepSummarys.OrderBy(x => x.WorkStep == null ? 0 : x.WorkStep.Sequence))
-            .Map(dest => dest.SalesSpuRoutings, src => new List<SalesSpuRoutingDto>())
-            .Map(dest => dest.AttachmentIds, src => src.AttachmentIds == null ? null : src.AttachmentIds.ToList())
-            .Map(dest => dest.MarkingAttachmentIds, src => src.MarkingAttachmentIds == null ? null : src.MarkingAttachmentIds.ToList())
-            .Map(dest => dest.CreationTime, src => src.SalesSpu.CreationTime)
-            .Map(dest => dest.CreatorId, src => src.SalesSpu.CreatorId)
-            .Map(dest => dest.Creator, src => src.SalesSpu.Creator)
-            .Map(dest => dest.LastModificationTime, src => src.SalesSpu.LastModificationTime)
-            .Map(dest => dest.LastModifierId, src => src.SalesSpu.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.SalesSpu.LastModifier)
-            .Ignore(dest => dest.SalesSpuAssignItems)
-            .Ignore(dest => dest.SalesSpuWorkSteps);
+        config
+            .ForType<SalesSpuSummary, SalesSpuDto>()
+            .Map(dto => dto, domain => domain)
+            .Map(dto => dto, domain => domain.SalesSpu)
+            .Map(dto => dto.CompanyCode, domain => domain.CompanySummary.Company.Code)
+            .Map(dto => dto.CompanyName, domain => domain.CompanySummary.Company.Name)
+            .Map(dto => dto.CurrencyCode, domain => domain.CompanySummary.Currency.Code)
+            .Map(dto => dto.SalesSpuAssignItems, domain => domain.SalesSpuAssignItemSummarys)
+            .Map(dto => dto.SalesSpuWorkSteps, domain => domain.SalesSpuWorkStepSummarys);
 
-        config.ForType<SalesSpuAssignItemSummary, SalesSpuAssignItemDto>()
-            .Map(dest => dest.Id, src => src.SalesSpuAssignItem.Id)
-            .Map(dest => dest.SalesSpuId, src => src.SalesSpuAssignItem.SalesSpuId)
-            .Map(dest => dest.Sequence, src => src.SalesSpuAssignItem.Sequence)
-            .Map(dest => dest.SpuId, src => src.SalesSpuAssignItem.SpuId)
-            .Map(dest => dest.SpuCode, src => src.SpuSummary == null ? string.Empty : src.SpuSummary.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.SpuSummary == null ? string.Empty : src.SpuSummary.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.SpuSummary == null ? null : src.SpuSummary.Spu.Description)
-            .Map(dest => dest.SupplierId, src => src.SpuSummary == null ? (long?)null : src.SpuSummary.Spu.SupplierId)
-            .Map(dest => dest.SupplierCode, src => src.SpuSummary == null || src.SpuSummary.Supplier == null ? null : src.SpuSummary.Supplier.Code)
-            .Map(dest => dest.SupplierName, src => src.SpuSummary == null || src.SpuSummary.Supplier == null ? null : src.SpuSummary.Supplier.Name)
-            .Map(dest => dest.SupplierNumber, src => src.SpuSummary == null || src.SpuSummary.Supplier == null ? null : src.SpuSummary.Supplier.Number)
-            .Map(dest => dest.WarehouseId, src => src.SalesSpuAssignItem.WarehouseId)
-            .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? string.Empty : src.Warehouse.Code)
-            .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? string.Empty : src.Warehouse.Name)
-            .Map(dest => dest.IsPriorityCustomized, src => src.SalesSpuAssignItem.IsPriorityCustomized);
+        config
+            .ForType<SalesSpuAssignItemSummary, SalesSpuAssignItemDto>()
+            .Map(dto => dto, domain => domain.SalesSpuAssignItem)
+            .Map(dto => dto.SpuCode, domain => domain.SpuSummary.Spu.Code)
+            .Map(dto => dto.SpuName, domain => domain.SpuSummary.Spu.Name)
+            .Map(dto => dto.SpuDescription, domain => domain.SpuSummary.Spu.Description)
+            .Map(dto => dto.SupplierId, domain => domain.SpuSummary.Supplier.Id)
+            .Map(dto => dto.SupplierCode, domain => domain.SpuSummary.Supplier.Code)
+            .Map(dto => dto.SupplierName, domain => domain.SpuSummary.Supplier.Name)
+            .Map(dto => dto.WarehouseCode, domain => domain.Warehouse.Code)
+            .Map(dto => dto.WarehouseName, domain => domain.Warehouse.Name);
 
-        config.ForType<SalesSpuWorkStepSummary, SalesSpuWorkStepDto>()
-            .Map(dest => dest.Id, src => src.SalesSpuWorkStep.Id)
-            .Map(dest => dest.SalesSpuId, src => src.SalesSpuWorkStep.SalesSpuId)
-            .Map(dest => dest.WorkStepId, src => src.SalesSpuWorkStep.WorkStepId)
-            .Map(dest => dest.Sequence, src => src.WorkStep == null ? 0 : src.WorkStep.Sequence)
-            .Map(dest => dest.WorkStepCode, src => src.WorkStep == null ? string.Empty : src.WorkStep.Code)
-            .Map(dest => dest.WorkStepName, src => src.WorkStep == null ? string.Empty : src.WorkStep.Name);
-        config.ForType<SalesSpuSpecificInfoSummary, SalesSpuSpecificInfoDto>()
-            .Map(dest => dest.SalesSpuId, src => src.SalesSpu.Id)
-            .Map(dest => dest.ProductType, src => src.SalesSpu.ProductType)
-            .Map(dest => dest.CompanyId, src => src.SalesSpu.CompanyId)
-            .Map(dest => dest.CompanyCode, src => src.CompanySummary == null ? string.Empty : src.CompanySummary.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.CompanySummary == null ? string.Empty : src.CompanySummary.Company.Name)
-            .Map(dest => dest.Code, src => src.SalesSpu.Code)
-            .Map(dest => dest.Name, src => src.SalesSpu.Name)
-            .Map(dest => dest.Description, src => src.SalesSpu.Description)
-            .Map(dest => dest.BulkOrderPacketInfo, src => src.SalesSpu.BulkOrderPacketInfo)
-            .Map(dest => dest.RetailOrderPacketInfo, src => src.SalesSpu.RetailOrderPacketInfo)
-            .Map(dest => dest.Price, src => src.SalesSpu.Price)
-            .Map(dest => dest.CurrencyCode, src => src.CompanySummary == null || src.CompanySummary.Currency == null ? string.Empty : src.CompanySummary.Currency.Code)
-            .Map(dest => dest.Attributes, src => src.SalesSpu.Attributes)
-            .Map(dest => dest.Sequence, src => src.SalesSpuAssignItem.Sequence)
-            .Map(dest => dest.SpuId, src => src.SalesSpuAssignItem.SpuId)
-            .Map(dest => dest.SpuCode, src => src.SpuSummary == null ? string.Empty : src.SpuSummary.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.SpuSummary == null ? string.Empty : src.SpuSummary.Spu.Name)
-            .Map(dest => dest.SpuDescription, src => src.SpuSummary == null ? null : src.SpuSummary.Spu.Description)
-            .Map(dest => dest.WarehouseId, src => src.SalesSpuAssignItem.WarehouseId)
-            .Map(dest => dest.WarehouseCode, src => src.Warehouse == null ? string.Empty : src.Warehouse.Code)
-            .Map(dest => dest.WarehouseName, src => src.Warehouse == null ? string.Empty : src.Warehouse.Name)
-            .Map(dest => dest.IsPriorityCustomized, src => src.SalesSpuAssignItem.IsPriorityCustomized)
-            .Ignore(dest => dest.SalesSpuWorkSteps);
+        config
+            .ForType<SalesSpuWorkStepSummary, SalesSpuWorkStepDto>()
+            .Map(dto => dto, domain => domain.SalesSpuWorkStep)
+            .Map(dto => dto.Sequence, domain => domain.WorkStep.Sequence)
+            .Map(dto => dto.WorkStepCode, domain => domain.WorkStep.Code)
+            .Map(dto => dto.WorkStepName, domain => domain.WorkStep.Name);
+        config
+            .ForType<SalesSpuSpecificInfoSummary, SalesSpuSpecificInfoDto>()
+            .Map(dto => dto, domain => domain)
+            .Map(dto => dto, domain => domain.SalesSpu)
+            .Map(dto => dto, domain => domain.SalesSpuAssignItem)
+            .Map(dto => dto.CompanyCode, domain => domain.CompanySummary.Company.Code)
+            .Map(dto => dto.CompanyName, domain => domain.CompanySummary.Company.Name)
+            .Map(dto => dto.CurrencyCode, domain => domain.CompanySummary.Currency.Code)
+            .Map(dto => dto.SpuCode, domain => domain.SpuSummary.Spu.Code)
+            .Map(dto => dto.SpuName, domain => domain.SpuSummary.Spu.Name)
+            .Map(dto => dto.SpuDescription, domain => domain.SpuSummary.Spu.Description)
+            .Map(dto => dto.WarehouseCode, domain => domain.Warehouse.Code)
+            .Map(dto => dto.WarehouseName, domain => domain.Warehouse.Name)
+            .Map(dto => dto.SalesSpuWorkSteps, domain => domain.SalesSpuWorkStepSummarys);
 
-        config.ForType<SalesSpuRoutingSummary, SalesSpuRoutingDto>()
+        config
+            .ForType<SalesSpuRoutingSummary, SalesSpuRoutingDto>()
             .Map(dest => dest.Id, src => src.SalesSpuRouting.Id)
             .Map(dest => dest.SalesSpuId, src => src.SalesSpuRouting.SalesSpuId)
             .Map(dest => dest.SpuId, src => src.SalesSpuRouting.SpuId)
             .Map(dest => dest.SpuCode, src => src.Spu == null ? string.Empty : src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu == null ? string.Empty : src.Spu.Name)
             .Map(dest => dest.RoutingId, src => src.SalesSpuRouting.RoutingId)
-            .Map(dest => dest.RoutingCode, src => src.Routing == null ? string.Empty : src.Routing.Code)
-            .Map(dest => dest.RoutingName, src => src.Routing == null ? string.Empty : src.Routing.Name);
+            .Map(
+                dest => dest.RoutingCode,
+                src => src.Routing == null ? string.Empty : src.Routing.Code
+            )
+            .Map(
+                dest => dest.RoutingName,
+                src => src.Routing == null ? string.Empty : src.Routing.Name
+            );
     }
 }

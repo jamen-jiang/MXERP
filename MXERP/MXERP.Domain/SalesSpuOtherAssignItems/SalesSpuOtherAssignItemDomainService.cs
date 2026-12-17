@@ -40,7 +40,16 @@ public class SalesSpuOtherAssignItemDomainService
         _warehouseRepository = warehouseRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改销售产品其他分配项(按Id查询后修改)
+    /// </summary>
+    /// <param name="id">销售产品其他分配项Id</param>
+    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="coating">焗色</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>销售产品其他分配项聚合</returns>
     public async Task<SalesSpuOtherAssignItem> ModifyAsync(long id, long salesSpuId, string coating, long spuId, long warehouseId, CancellationToken cancellationToken = default)
     {
         SalesSpuOtherAssignItem? model = await _salesSpuOtherAssignItemRepository.FindAsync(id, cancellationToken);
@@ -53,7 +62,15 @@ public class SalesSpuOtherAssignItemDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改销售产品其他分配项(使用已有聚合)
+    /// </summary>
+    /// <param name="model">销售产品其他分配项聚合</param>
+    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="coating">焗色</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task ModifyAsync(SalesSpuOtherAssignItem model, long salesSpuId, string coating, long spuId, long warehouseId, CancellationToken cancellationToken = default)
     {
         if (await _salesSpuOtherAssignItemRepository.IsExistBySalesSpuIdAndCoatingExcludeIdAsync(salesSpuId, coating, model.Id, cancellationToken))
@@ -64,7 +81,16 @@ public class SalesSpuOtherAssignItemDomainService
         model.Modify(salesSpuId, coating, spuId, warehouseId);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导入生成(存在则修改, 不存在则创建)
+    /// </summary>
+    /// <param name="companyCode">公司代码</param>
+    /// <param name="salesCode">销售产品代码</param>
+    /// <param name="coating">焗色</param>
+    /// <param name="spuCode">产品代码</param>
+    /// <param name="warehouseCode">仓库代码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>销售产品其他分配项聚合</returns>
     public async Task<SalesSpuOtherAssignItem> ImportGenerateAsync(string companyCode, string salesCode, string coating, string spuCode, string warehouseCode, CancellationToken cancellationToken = default)
     {
         var errors = new List<string>();

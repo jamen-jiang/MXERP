@@ -1,14 +1,15 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Snow.Domain.Entities;
 
 namespace MXERP.Domain.SalesForecasts;
 
 /// <summary>
-/// 销售预测产品行(对应 Excel 销售预测表单的 Product information 网格, 一单可多行)
+/// 销售预估产品行(对应 Excel 销售预估表单的 Product information 网格, 一单可多行)
 /// </summary>
 public class SalesForecastItem : DeletionAuditedEntity
 {
     /// <summary>
-    /// 销售预测Id
+    /// 销售预估Id
     /// </summary>
     public long SalesForecastId { get; private set; }
 
@@ -65,6 +66,7 @@ public class SalesForecastItem : DeletionAuditedEntity
     /// <summary>
     /// 总计
     /// </summary>
+    [NotMapped]
     public double TotalQty => Month1Qty + Month2Qty + Month3Qty + Month4Qty + Month5Qty + Month6Qty;
 
     /// <summary>

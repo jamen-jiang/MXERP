@@ -34,11 +34,12 @@ public sealed class SalesSkuEventHandler :
     }
 
     /// <inheritdoc />
-    public async Task HandleAsync(SalesSpuSavedEvent @event, CancellationToken cancellationToken = default)
+    public Task HandleAsync(SalesSpuSavedEvent @event, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(@event);
 
-        await _commandBus.SendAsync(new AddSalesSkuFromSalesSpuCommand(@event.AggregateRoot.Id), cancellationToken);
+        // await _commandBus.SendAsync(new AddSalesSkuFromSalesSpuCommand(@event.AggregateRoot.Id), cancellationToken);
+        return Task.CompletedTask;
     }
 
     /// <inheritdoc />

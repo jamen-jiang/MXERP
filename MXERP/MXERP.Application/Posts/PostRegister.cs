@@ -14,24 +14,15 @@ public sealed class PostRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<PostSummary, PostDto>()
-            .Map(dest => dest.Id, src => src.Post.Id)
-            .Map(dest => dest.Name, src => src.Post.Name)
-            .Map(dest => dest.CompanyId, src => src.DepartmentSummary == null ? 0 : src.DepartmentSummary.Department.CompanyId)
-            .Map(dest => dest.CompanyCode, src => src.DepartmentSummary == null || src.DepartmentSummary.Company == null ? string.Empty : src.DepartmentSummary.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.DepartmentSummary == null || src.DepartmentSummary.Company == null ? string.Empty : src.DepartmentSummary.Company.Name)
-            .Map(dest => dest.DepartmentId, src => src.Post.DepartmentId)
-            .Map(dest => dest.DepartmentCode, src => src.DepartmentSummary == null ? string.Empty : src.DepartmentSummary.Department.Code)
-            .Map(dest => dest.DepartmentName, src => src.DepartmentSummary == null ? string.Empty : src.DepartmentSummary.Department.Name)
-            .Map(dest => dest.RankId, src => src.Post.RankId)
-            .Map(dest => dest.RankName, src => src.Rank == null ? string.Empty : src.Rank.Name)
-            .Map(dest => dest.Remark, src => src.Post.Remark)
-            .Map(dest => dest.CreatorId, src => src.Post.CreatorId)
-            .Map(dest => dest.Creator, src => src.Post.Creator)
-            .Map(dest => dest.CreationTime, src => src.Post.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.Post.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.Post.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.Post.LastModificationTime)
-            .Map(dest => dest.Roles, src => src.Roles);
+        config
+            .ForType<PostSummary, PostDto>()
+            .Map(dto => dto, domain => domain.Post)
+            .Map(dto => dto.DepartmentCode, domain => domain.DepartmentSummary.Department.Code)
+            .Map(dto => dto.DepartmentName, domain => domain.DepartmentSummary.Department.Name)
+            .Map(dto => dto.CompanyId, domain => domain.DepartmentSummary.Company.Id)
+            .Map(dto => dto.CompanyCode, domain => domain.DepartmentSummary.Company.Code)
+            .Map(dto => dto.CompanyName, domain => domain.DepartmentSummary.Company.Name)
+            .Map(dto => dto.Roles, domain => domain.Roles)
+            .Map(dto => dto.RankName, domain => domain.Rank.Name);
     }
 }

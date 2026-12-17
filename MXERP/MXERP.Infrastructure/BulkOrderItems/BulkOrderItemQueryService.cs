@@ -23,7 +23,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     private readonly TypeAdapterConfig _mapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
         fork =>
         {
-            fork.ForType<BulkOrderItemExpandedSummary, BulkOrderItemViewResponse>()
+            fork.ForType<BulkOrderItemExpandedSummary, BulkOrderItemExpandedDto>()
                 .Ignore(dest => dest.SkuInfos);
         }
     );
@@ -38,7 +38,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<BulkOrderItemResponse>> GetListByBulkOrderIdAsync(
+    public async Task<List<MXERP.Application.BulkOrderItems.Queries.BulkOrderItemDto>> GetListByBulkOrderIdAsync(
         long bulkOrderId,
         CancellationToken cancellationToken = default
     )
@@ -46,12 +46,12 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         IQueryable<BulkOrderItemExpandedSummary> queryable = _context
             .BulkOrderItemExpandedSummary.Where(x => x.BulkOrderItem.BulkOrderId == bulkOrderId)
             .OrderBy(x => x.BulkOrderItem.Id);
-        List<BulkOrderItemViewResponse> items = await queryable
-            .ProjectToType<BulkOrderItemViewResponse>()
+        List<BulkOrderItemExpandedDto> items = await queryable
+            .ProjectToType<BulkOrderItemExpandedDto>()
             .ToListAsync(cancellationToken);
         await FillAttachmentsAsync(items, cancellationToken);
 
-        return items.Select(x => (BulkOrderItemResponse)x).ToList();
+        return items.Select(x => x.Adapt<MXERP.Application.BulkOrderItems.Queries.BulkOrderItemDto>()).ToList();
     }
 
     /// <inheritdoc />
@@ -78,14 +78,14 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     }
 
     /// <inheritdoc />
-    public async Task<BulkOrderItemViewResponse?> GetByIdAsync(
+    public async Task<BulkOrderItemExpandedDto?> GetByIdAsync(
         long id,
         CancellationToken cancellationToken = default
     )
     {
-        BulkOrderItemViewResponse? item = await _context
+        BulkOrderItemExpandedDto? item = await _context
             .BulkOrderItemExpandedSummary.Where(x => x.BulkOrderItem.Id == id)
-            .ProjectToType<BulkOrderItemViewResponse>()
+            .ProjectToType<BulkOrderItemExpandedDto>()
             .FirstOrDefaultAsync(cancellationToken);
         if (item == null)
         {
@@ -97,7 +97,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<BulkOrderItemViewResponse>> GetListByIdsAsync(
+    public async Task<List<BulkOrderItemExpandedDto>> GetListByIdsAsync(
         IReadOnlyCollection<long> ids,
         CancellationToken cancellationToken = default
     )
@@ -108,10 +108,10 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         }
 
         List<long> idList = ids.Distinct().ToList();
-        List<BulkOrderItemViewResponse> items = await _context
+        List<BulkOrderItemExpandedDto> items = await _context
             .BulkOrderItemExpandedSummary.Where(x => idList.Contains(x.BulkOrderItem.Id))
             .OrderBy(x => x.BulkOrderItem.Id)
-            .ProjectToType<BulkOrderItemViewResponse>()
+            .ProjectToType<BulkOrderItemExpandedDto>()
             .ToListAsync(cancellationToken);
 
         await FillAttachmentsAsync(items, cancellationToken);
@@ -119,7 +119,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<BulkOrderItemViewResponse>> GetPageAsync(
+    public async Task<PagedResultDto<BulkOrderItemExpandedDto>> GetPageAsync(
         GetPageBulkOrderItemsQuery query,
         CancellationToken cancellationToken = default
     )
@@ -130,16 +130,16 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         );
 
         long totalCount = await filtered.LongCountAsync(cancellationToken);
-        List<BulkOrderItemViewResponse> items = await filtered
+        List<BulkOrderItemExpandedDto> items = await filtered
             .OrderByDescending(x => x.BulkOrder.CreationTime)
             .ThenByDescending(x => x.BulkOrderItem.Id)
             .PageBy(query)
-            .ProjectToType<BulkOrderItemViewResponse>(_mapsterConfig)
+            .ProjectToType<BulkOrderItemExpandedDto>(_mapsterConfig)
             .ToListAsync(cancellationToken);
 
         await FillDetailsAsync(items, cancellationToken);
 
-        return new PagedResultDto<BulkOrderItemViewResponse>(totalCount, items);
+        return new PagedResultDto<BulkOrderItemExpandedDto>(totalCount, items);
     }
 
     /// <summary>
@@ -302,7 +302,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// 回填分页所需的销售Sku与附件Id
     /// </summary>
     private async Task FillDetailsAsync(
-        List<BulkOrderItemViewResponse> items,
+        List<BulkOrderItemExpandedDto> items,
         CancellationToken cancellationToken
     )
     {
@@ -323,7 +323,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         ILookup<long?, BulkOrderItemSalesSkuInfoDto> skuLookup = skuList.ToLookup(x =>
             x.BulkOrderItemId
         );
-        foreach (BulkOrderItemViewResponse item in items)
+        foreach (BulkOrderItemExpandedDto item in items)
         {
             item.SkuInfos = skuLookup[item.Id].ToList();
         }
@@ -335,7 +335,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
     /// 回填附件Id
     /// </summary>
     private async Task FillAttachmentsAsync(
-        List<BulkOrderItemViewResponse> items,
+        List<BulkOrderItemExpandedDto> items,
         CancellationToken cancellationToken
     )
     {
@@ -357,7 +357,7 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             x => x.OwnerId!.Value,
             x => x.Id
         );
-        foreach (BulkOrderItemViewResponse item in items)
+        foreach (BulkOrderItemExpandedDto item in items)
         {
             item.AttachmentIds = attachmentLookup[item.Id].ToList();
         }

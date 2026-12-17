@@ -140,7 +140,7 @@ public sealed class BulkOrderController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new CancelBulkOrderCommand { Id = id, Remark = remark });
+            await _commandBus.SendAsync(new CancelBulkOrderCommand(id, remark));
         }
     }
 
@@ -162,7 +162,7 @@ public sealed class BulkOrderController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new FinishBulkOrderCommand { Id = id });
+            await _commandBus.SendAsync(new FinishBulkOrderCommand(id));
         }
     }
 
@@ -184,7 +184,7 @@ public sealed class BulkOrderController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new AutomaticAssignBulkOrderCommand { Id = id });
+            await _commandBus.SendAsync(new AutomaticAssignBulkOrderCommand(id));
         }
     }
 
@@ -206,7 +206,7 @@ public sealed class BulkOrderController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new AllCustomizedBulkOrderCommand { Id = id });
+            await _commandBus.SendAsync(new AllCustomizedBulkOrderCommand(id));
         }
     }
 
@@ -230,7 +230,7 @@ public sealed class BulkOrderController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new ModifyBulkOrderDeliveryOnCommand { Id = id, TransportWay = transportWay, DeliveryOn = deliveryOn });
+            await _commandBus.SendAsync(new ModifyBulkOrderDeliveryOnCommand(id, transportWay, deliveryOn));
         }
     }
 

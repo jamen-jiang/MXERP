@@ -20,7 +20,15 @@ public class RankDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建职级
+    /// </summary>
+    /// <param name="parentId">上级Id</param>
+    /// <param name="name">名称</param>
+    /// <param name="sort">排序</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>返回职级</returns>
     public async Task<RankGenerateResult> CreateAsync(long? parentId, string name, int? sort, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistAsync(name, parentId, null, cancellationToken))
@@ -35,7 +43,16 @@ public class RankDomainService
         return new RankGenerateResult(rank, ranks);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(职级)
+    /// </summary>
+    /// <param name="id">主键, 为空表示不排除</param>
+    /// <param name="parentId">上级Id</param>
+    /// <param name="name">名称</param>
+    /// <param name="sort">排序</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>返回职级</returns>
     public async Task<RankGenerateResult> ModifyAsync(long id, long? parentId, string name, int? sort, string? remark, CancellationToken cancellationToken = default)
     {
         Rank? model = await _repository.FindAsync(id, cancellationToken);
@@ -50,7 +67,15 @@ public class RankDomainService
         return new RankGenerateResult(model, ranks);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(职级)
+    /// </summary>
+    /// <param name="rank">rank</param>
+    /// <param name="parentId">上级Id</param>
+    /// <param name="name">名称</param>
+    /// <param name="sort">排序</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task ModifyAsync(Rank rank, long? parentId, string name, int? sort, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistAsync(name, parentId, rank.Id, cancellationToken))
@@ -62,7 +87,12 @@ public class RankDomainService
         rank.Modify(level, parentId, name, sort, remark);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// RemoveWithChildrenAsync(职级)
+    /// </summary>
+    /// <param name="id">主键, 为空表示不排除</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>职级列表</returns>
     public async Task<List<Rank>> RemoveWithChildrenAsync(long id, CancellationToken cancellationToken = default)
     {
         List<Rank> list = await _repository.GetWithChildrenAsync(id, cancellationToken);

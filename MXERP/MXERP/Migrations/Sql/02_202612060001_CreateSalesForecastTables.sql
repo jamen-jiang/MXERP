@@ -1,5 +1,5 @@
 /* =====================================================================
-   02 / 202612060001 新建销售预测/半成品采购申请/成品备货申请表
+   02 / 202612060001 新建销售预估/半成品采购申请/成品备货申请表
    执行顺序: 02
    幂等: 表已存在则跳过建表, 索引已存在则跳过建索引
    ===================================================================== */
@@ -46,12 +46,6 @@ BEGIN
         [Month4Qty] float NOT NULL,
         [Month5Qty] float NOT NULL,
         [Month6Qty] float NOT NULL,
-        [CreatorId] bigint NOT NULL,
-        [Creator] nvarchar(50) NOT NULL,
-        [CreationTime] datetime2 NOT NULL,
-        [LastModifierId] bigint NULL,
-        [LastModifier] nvarchar(50) NULL,
-        [LastModificationTime] datetime2 NULL,
         [IsDeleted] bit NOT NULL CONSTRAINT [DF_SalesForecastItem_IsDeleted] DEFAULT (0),
         CONSTRAINT [FK_SalesForecastItem_SalesForecast] FOREIGN KEY ([SalesForecastId]) REFERENCES [SalesForecast] ([Id]) ON DELETE CASCADE
     );
@@ -103,12 +97,6 @@ BEGIN
         [Forecast] float NOT NULL,
         [RequisitionNumber] nvarchar(50) NOT NULL,
         [Price] decimal(18,2) NOT NULL,
-        [CreatorId] bigint NOT NULL,
-        [Creator] nvarchar(50) NOT NULL,
-        [CreationTime] datetime2 NOT NULL,
-        [LastModifierId] bigint NULL,
-        [LastModifier] nvarchar(50) NULL,
-        [LastModificationTime] datetime2 NULL,
         [IsDeleted] bit NOT NULL CONSTRAINT [DF_SemiProductRequisitionItem_IsDeleted] DEFAULT (0),
         CONSTRAINT [FK_SemiProductRequisitionItem_SemiProductRequisition] FOREIGN KEY ([SemiProductRequisitionId]) REFERENCES [SemiProductRequisition] ([Id]) ON DELETE CASCADE
     );
@@ -164,12 +152,6 @@ BEGIN
         [MaxSph] int NOT NULL,
         [MinCyl] int NOT NULL,
         [MaxCyl] int NOT NULL,
-        [CreatorId] bigint NOT NULL,
-        [Creator] nvarchar(50) NOT NULL,
-        [CreationTime] datetime2 NOT NULL,
-        [LastModifierId] bigint NULL,
-        [LastModifier] nvarchar(50) NULL,
-        [LastModificationTime] datetime2 NULL,
         [IsDeleted] bit NOT NULL CONSTRAINT [DF_EndProductRequisitionItem_IsDeleted] DEFAULT (0),
         CONSTRAINT [FK_EndProductRequisitionItem_EndProductRequisition] FOREIGN KEY ([EndProductRequisitionId]) REFERENCES [EndProductRequisition] ([Id]) ON DELETE CASCADE
     );

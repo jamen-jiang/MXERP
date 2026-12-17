@@ -14,13 +14,6 @@ namespace MXERP.Application.SalesSkus.Commands;
 public sealed class ImportSalesSkuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ImportSalesSkuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -42,32 +35,32 @@ public sealed class ImportSalesSkuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 公司代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CompanyCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    public string SalesSpuCode { get; set; } = string.Empty;
+    public string SalesSpuCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// Opc
     /// </summary>
-    public string? Opc { get; set; }
+    public string? Opc { get; private set; }
 
     /// <summary>
     /// 关键属性
     /// </summary>
-    public SpecAttributesPayload? SpecAttributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性
     /// </summary>
-    public Dictionary<string, object?>? OtherAttributes { get; set; }
+    public Dictionary<string, object?>? OtherAttributes { get; private set; }
 }
 
 /// <summary>

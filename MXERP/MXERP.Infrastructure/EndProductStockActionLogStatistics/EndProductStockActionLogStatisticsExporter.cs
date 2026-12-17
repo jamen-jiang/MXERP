@@ -33,7 +33,12 @@ internal sealed class EndProductStockActionLogStatisticsExporter
         _detailService = detailService;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 生成成品出入库统计导出 sheet 列表
+    /// </summary>
+    /// <param name="query">导出查询条件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>导出 sheet 列表</returns>
     public async Task<List<EndProductStockActionLogStatisticsExportSheet>> GetExportSheetsAsync(
         ExportFixedEndProductStockActionLogStatisticsQuery query,
         CancellationToken cancellationToken = default)

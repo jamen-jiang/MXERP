@@ -19,14 +19,7 @@ public sealed class EmailRegister : IRegister
     /// <param name="config">映射配置对象</param>
     public void Register(TypeAdapterConfig config)
     {
-        // 附件: 只暴露邮件Id与文件名, Data 列不进投影(Java 的 ResultMap 也只映射这两列)
-        config.ForType<EmailAttachment, EmailAttachmentDto>();
-
         // 主表: Exception 字段在库里叫 ExceptionText, 需要显式对齐; 附件集合要显式带排序
-        config.ForType<Email, EmailDto>()
-            .Map(dest => dest.Exception, src => src.ExceptionText)
-            .Map(
-                dest => dest.EmailAttachments,
-                src => src.EmailAttachments.OrderBy(attachment => attachment.Id));
+        config.ForType<Email, EmailDto>();
     }
 }

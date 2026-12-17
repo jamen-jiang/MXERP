@@ -140,9 +140,9 @@ public enum SerialNumberTypeEnum
     PurchaseRequisitionOrder,
 
     /// <summary>
-    /// 销售预测
+    /// 销售预估
     /// </summary>
-    [Description("销售预测")]
+    [Description("销售预估")]
     SalesForecast,
 
     /// <summary>

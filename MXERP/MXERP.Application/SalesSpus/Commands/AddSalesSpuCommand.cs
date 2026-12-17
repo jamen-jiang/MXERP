@@ -10,13 +10,6 @@ namespace MXERP.Application.SalesSpus.Commands;
 public class AddSalesSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public AddSalesSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -65,67 +58,67 @@ public class AddSalesSpuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 公司Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CompanyId { get; private set; }
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品名称
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品描述
     /// </summary>
-    public string? Description { get; set; }
+    public string? Description { get; private set; }
 
     /// <summary>
     /// 批量订单包装信息
     /// </summary>
-    public string? BulkOrderPacketInfo { get; set; }
+    public string? BulkOrderPacketInfo { get; private set; }
 
     /// <summary>
     /// 散镜订单包装信息
     /// </summary>
-    public string? RetailOrderPacketInfo { get; set; }
+    public string? RetailOrderPacketInfo { get; private set; }
 
     /// <summary>
     /// 属性值
     /// </summary>
-    public SortedDictionary<string, object?>? Attributes { get; set; }
+    public SortedDictionary<string, object?>? Attributes { get; private set; }
 
     /// <summary>
     /// 附件Id集合
     /// </summary>
-    public List<long>? AttachmentIds { get; set; }
+    public List<long>? AttachmentIds { get; private set; }
 
     /// <summary>
     /// 打标附件Id集合
     /// </summary>
-    public List<long>? MarkingAttachmentIds { get; set; }
+    public List<long>? MarkingAttachmentIds { get; private set; }
 
     /// <summary>
     /// 工序Id集合
     /// </summary>
-    public List<long>? WorkStepIds { get; set; }
+    public List<long>? WorkStepIds { get; private set; }
 
     /// <summary>
     /// 分配项列表
     /// </summary>
-    public List<SalesSpuAssignItemPayload>? SalesSpuAssignItems { get; set; }
+    public List<SalesSpuAssignItemPayload>? SalesSpuAssignItems { get; private set; }
 
     /// <summary>
     /// 路线列表
     /// </summary>
-    public List<SalesSpuRoutingPayload>? SalesSpuRoutings { get; set; }
+    public List<SalesSpuRoutingPayload>? SalesSpuRoutings { get; private set; }
 }
 
 /// <summary>

@@ -18,13 +18,6 @@ public sealed class AddBulkOrderItemCommand : ICommand<long>
     /// <summary>
     /// 构造器
     /// </summary>
-    public AddBulkOrderItemCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="bulkOrderId">批量订单Id</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="customerSpuId">客人产品Id(可空)</param>
@@ -46,37 +39,37 @@ public sealed class AddBulkOrderItemCommand : ICommand<long>
     /// <summary>
     /// 批量订单Id
     /// </summary>
-    public long BulkOrderId { get; set; }
+    public long BulkOrderId { get; private set; }
 
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long SalesSpuId { get; set; }
+    public long SalesSpuId { get; private set; }
 
     /// <summary>
     /// 客人产品Id(可空)
     /// </summary>
-    public long? CustomerSpuId { get; set; }
+    public long? CustomerSpuId { get; private set; }
 
     /// <summary>
     /// 包装信息(可空)
     /// </summary>
-    public string? PacketInfo { get; set; }
+    public string? PacketInfo { get; private set; }
 
     /// <summary>
     /// 备注(可空)
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 
     /// <summary>
     /// 销售Sku行
     /// </summary>
-    public List<BulkOrderItemSalesSkuPayload> SalesSkus { get; set; } = [];
+    public List<BulkOrderItemSalesSkuPayload> SalesSkus { get; private set; } = [];
 
     /// <summary>
     /// 附件Id集合(可空)
     /// </summary>
-    public List<long>? AttachmentIds { get; set; }
+    public List<long>? AttachmentIds { get; private set; }
 }
 
 /// <summary>

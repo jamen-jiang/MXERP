@@ -28,7 +28,7 @@ public sealed class TerminateWorkCommand : ICommand
     /// <summary>
     /// 工作Id
     /// </summary>
-    public long WorkId { get; set; }
+    public long WorkId { get; private set; }
 }
 
 /// <summary>

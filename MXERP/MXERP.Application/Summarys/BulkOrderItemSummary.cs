@@ -10,7 +10,7 @@ namespace MXERP.Application.Summarys
         public Supplier? Supplier { get; set; }
         public Warehouse? Warehouse { get; set; }
         public IEnumerable<BulkOrderItemSkuSummary> BulkOrderItemSkuSummarys { get; set; } = [];
-        public IEnumerable<long>? AttachmentIds { get; set; }
+        public IEnumerable<long> AttachmentIds { get; set; } = [];
 
         /// <summary>
         /// 待出库数量

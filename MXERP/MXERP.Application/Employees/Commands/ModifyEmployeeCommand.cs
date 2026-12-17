@@ -22,14 +22,14 @@ public sealed class ModifyEmployeeCommand : ICommand<long>
     /// <param name="gender">性别(true=女), 缺省 false</param>
     /// <param name="isEnable">是否启用, 缺省 false</param>
     /// <param name="remark">备注(可空)</param>
-    public ModifyEmployeeCommand(long id, string barCode, string name, long departmentId, bool? gender, bool? isEnable, string? remark)
+    public ModifyEmployeeCommand(long id, string barCode, string name, long departmentId, bool gender, bool isEnable, string? remark)
     {
         Id = id;
         BarCode = barCode;
         Name = name;
         DepartmentId = departmentId;
-        Gender = gender ?? false;
-        IsEnable = isEnable ?? false;
+        Gender = gender;
+        IsEnable = isEnable;
         Remark = remark;
     }
 

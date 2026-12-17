@@ -22,14 +22,14 @@ public sealed class ImportEmployeeCommand : ICommand
     /// <param name="gender">性别字符串(可空, "女"为 true)</param>
     /// <param name="isEnable">是否启用, 缺省 false</param>
     /// <param name="remark">备注(可空)</param>
-    public ImportEmployeeCommand(string number, string barCode, string name, string departmentCode, string? gender, bool? isEnable, string? remark)
+    public ImportEmployeeCommand(string number, string barCode, string name, string departmentCode, string? gender, bool isEnable, string? remark)
     {
         Number = number;
         BarCode = barCode;
         Name = name;
         DepartmentCode = departmentCode;
         Gender = gender;
-        IsEnable = isEnable ?? false;
+        IsEnable = isEnable;
         Remark = remark;
     }
 

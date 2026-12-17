@@ -30,6 +30,12 @@ public class SemiProductRequisitionRepository : EfRepository<MXERPDbContext, Sem
     }
 
     /// <inheritdoc />
+    public async Task<bool> ExistsBySalesForecastIdAsync(long salesForecastId, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync()).AnyAsync(x => x.SalesForecastId == salesForecastId, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<List<SemiProductRequisition>> GetListByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken = default)
     {
         List<long> idList = ids.ToList();

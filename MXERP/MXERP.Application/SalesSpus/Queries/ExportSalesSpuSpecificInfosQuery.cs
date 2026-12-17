@@ -12,13 +12,6 @@ namespace MXERP.Application.SalesSpus.Queries;
 public sealed class ExportSalesSpuSpecificInfosQuery : IQuery<FileDto>
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ExportSalesSpuSpecificInfosQuery()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="ids">销售产品Id列表</param>

@@ -19,13 +19,6 @@ public class AddBulkOrderCommand : ICommand<string>
     /// <summary>
     /// 构造器
     /// </summary>
-    public AddBulkOrderCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
     /// <param name="companyId">公司Id</param>
@@ -55,57 +48,57 @@ public class AddBulkOrderCommand : ICommand<string>
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 门店Id
     /// </summary>
-    public long StoreId { get; set; }
+    public long StoreId { get; private set; }
 
     /// <summary>
     /// 公司Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CompanyId { get; private set; }
 
     /// <summary>
     /// 客户单号
     /// </summary>
-    public string CustomerOrderNumber { get; set; } = string.Empty;
+    public string CustomerOrderNumber { get; private set; } = string.Empty;
 
     /// <summary>
     /// 客户PO号(可空)
     /// </summary>
-    public string? CustomerPONumber { get; set; }
+    public string? CustomerPONumber { get; private set; }
 
     /// <summary>
     /// 公司订单编号(可空)
     /// </summary>
-    public string? OrderRef { get; set; }
+    public string? OrderRef { get; private set; }
 
     /// <summary>
     /// 客户流水号(可空)
     /// </summary>
-    public string? CustomerSerialNumber { get; set; }
+    public string? CustomerSerialNumber { get; private set; }
 
     /// <summary>
     /// 运输方式(可空)
     /// </summary>
-    public string? TransportWay { get; set; }
+    public string? TransportWay { get; private set; }
 
     /// <summary>
     /// 预出货时间(可空)
     /// </summary>
-    public DateTime? DeliveryOn { get; set; }
+    public DateTime? DeliveryOn { get; private set; }
 
     /// <summary>
     /// 备注(可空)
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 
     /// <summary>
     /// 批量订单项列表
     /// </summary>
-    public List<BulkOrderItemPayload> BulkOrderItems { get; set; } = [];
+    public List<BulkOrderItemPayload> BulkOrderItems { get; private set; } = [];
 }
 
 /// <summary>

@@ -29,7 +29,12 @@ public class PackingSlipDomainService
         _storeRepository = storeRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建装箱单
+    /// </summary>
+    /// <param name="data">装箱单数据</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>装箱单聚合</returns>
     public async Task<PackingSlip> CreateAsync(PackingSlipData data, CancellationToken cancellationToken = default)
     {
         if (await _packingSlipRepository.IsExistCustomerOrderNumberAsync(data.CustomerOrderNumber, cancellationToken))
@@ -39,7 +44,14 @@ public class PackingSlipDomainService
         return await GenerateAsync(data, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导入生成：装箱单存在则更新，不存在则生成
+    /// </summary>
+    /// <param name="data">装箱单数据</param>
+    /// <param name="currentUserId">当前用户Id</param>
+    /// <param name="currentUserName">当前用户姓名</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>装箱单聚合</returns>
     public async Task<PackingSlip> ImportGenerateAsync(PackingSlipData data, long currentUserId, string currentUserName, CancellationToken cancellationToken = default)
     {
         PackingSlip? model = await _packingSlipRepository.GetByCustomerOrderNumberAsync(data.CustomerOrderNumber, cancellationToken);

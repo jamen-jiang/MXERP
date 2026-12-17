@@ -10,13 +10,6 @@ namespace MXERP.Application.Skus.Commands;
 public class AddSkuFromSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public AddSkuFromSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="spuId">产品Id</param>
@@ -28,7 +21,7 @@ public class AddSkuFromSpuCommand : ICommand
     /// <summary>
     /// 产品Id
     /// </summary>
-    public long SpuId { get; set; }
+    public long SpuId { get; private set; }
 }
 
 /// <summary>

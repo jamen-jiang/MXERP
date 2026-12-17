@@ -7,35 +7,25 @@ using Snow.Exceptions;
 namespace MXERP.Domain.SemiProductRequisitions;
 
 /// <summary>
-/// 半成品采购申请(对应 Excel SF Requisition 表单, Application Number 引用销售预测)。
-/// <para>半成品明细行(半成品代码/直径/基弧/供应商/预测数量/申请编号/单价)在 <see cref="SemiProductRequisitionItem"/>。</para>
+/// 半成品采购申请(对应 Excel SF Requisition 表单, Application Number 引用销售预估)。
+/// <para>半成品明细行(半成品代码/直径/基弧/供应商/预估数量/申请编号/单价)在 <see cref="SemiProductRequisitionItem"/>。</para>
 /// </summary>
 public class SemiProductRequisition : OrderAggregateRoot
 {
     /// <summary>
-    /// 销售预测Id
+    /// 销售预估Id
     /// </summary>
     public long SalesForecastId { get; private set; }
 
     /// <summary>
-    /// 客户Id(自销售预测带出, 快照)
+    /// 销售预估单号
+    /// </summary>
+    public string? SalesForecastNumber { get; private set; }
+
+    /// <summary>
+    /// 客户Id(自销售预估带出, 快照)
     /// </summary>
     public long CustomerId { get; private set; }
-
-    /// <summary>
-    /// 申请人
-    /// </summary>
-    public string Applicant { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// 申请区域/部门
-    /// </summary>
-    public string ApplicationRegion { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// 申请时间
-    /// </summary>
-    public DateTime ApplicationTime { get; private set; }
 
     /// <summary>
     /// 存货地区: POI/COL/TOL/ALM/BOL/VOL
@@ -48,6 +38,21 @@ public class SemiProductRequisition : OrderAggregateRoot
     public DateTime DeliveryTime { get; private set; }
 
     /// <summary>
+    /// 申请数量
+    /// </summary>
+    public double Qty { get; private set; }
+
+    /// <summary>
+    /// 预估数量
+    /// </summary>
+    public double ForecastQty { get; private set; }
+
+    /// <summary>
+    /// 状态
+    /// </summary>
+    public string Status { get; private set; } = nameof(SemiProductRequisitionStatusEnum.Pending);
+
+    /// <summary>
     /// 申请原因(可空)
     /// </summary>
     public string? ApplicationReason { get; private set; }
@@ -58,9 +63,19 @@ public class SemiProductRequisition : OrderAggregateRoot
     public string? Remark { get; private set; }
 
     /// <summary>
-    /// 状态
+    /// 申请人
     /// </summary>
-    public string Status { get; private set; } = nameof(SemiProductRequisitionStatusEnum.Pending);
+    public string Applicant { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 申请部门
+    /// </summary>
+    public long ApplicationDepartmentId { get; private set; }
+
+    /// <summary>
+    /// 申请时间
+    /// </summary>
+    public DateTime ApplicationTime { get; private set; }
 
     /// <summary>
     /// 半成品明细列表
@@ -87,31 +102,31 @@ public class SemiProductRequisition : OrderAggregateRoot
     /// 业务创建入口(明细工厂随后补)
     /// </summary>
     public SemiProductRequisition(
-        string number,
         long salesForecastId,
+        string? salesForecastNumber,
         long customerId,
-        string applicant,
-        string applicationRegion,
-        DateTime applicationTime,
         string storageRegion,
         DateTime deliveryTime,
         string? applicationReason,
-        string? remark
+        string? remark,
+        string applicant,
+        long applicationDepartmentId,
+        DateTime applicationTime
     )
-        : base(number)
     {
         _semiProductRequisitionItems = new List<SemiProductRequisitionItem>();
         SalesForecastId = salesForecastId;
+        SalesForecastNumber = salesForecastNumber;
         CustomerId = customerId;
-        Applicant = applicant;
-        ApplicationRegion = applicationRegion;
-        ApplicationTime = applicationTime;
         StorageRegion = string.IsNullOrWhiteSpace(storageRegion)
             ? string.Empty
             : storageRegion.ToEnumName<StorageRegionEnum>("存货地区");
         DeliveryTime = deliveryTime;
         ApplicationReason = applicationReason;
         Remark = remark;
+        Applicant = applicant;
+        ApplicationDepartmentId = applicationDepartmentId;
+        ApplicationTime = applicationTime;
     }
 
     /// <summary>
@@ -119,34 +134,36 @@ public class SemiProductRequisition : OrderAggregateRoot
     /// </summary>
     public void Update(
         long salesForecastId,
+        string? salesForecastNumber,
         long customerId,
-        string applicant,
-        string applicationRegion,
-        DateTime applicationTime,
         string storageRegion,
         DateTime deliveryTime,
         string? applicationReason,
-        string? remark
+        string? remark,
+        string applicant,
+        long applicationDepartmentId,
+        DateTime applicationTime
     )
     {
         EnsurePending();
         SalesForecastId = salesForecastId;
+        SalesForecastNumber = salesForecastNumber;
         CustomerId = customerId;
-        Applicant = applicant;
-        ApplicationRegion = applicationRegion;
-        ApplicationTime = applicationTime;
         StorageRegion = string.IsNullOrWhiteSpace(storageRegion)
             ? string.Empty
             : storageRegion.ToEnumName<StorageRegionEnum>("存货地区");
         DeliveryTime = deliveryTime;
         ApplicationReason = applicationReason;
         Remark = remark;
+        Applicant = applicant;
+        ApplicationDepartmentId = applicationDepartmentId;
+        ApplicationTime = applicationTime;
     }
 
     /// <summary>
     /// 添加明细行(按销售代码聚合, 同一单内销售代码不可重复)
     /// </summary>
-    public SemiProductRequisitionItem AddItem(string salesCode, double forecast)
+    public SemiProductRequisitionItem AddItem(string salesCode, double forecastQty)
     {
         if (
             _semiProductRequisitionItems.Any(x =>
@@ -157,8 +174,9 @@ public class SemiProductRequisition : OrderAggregateRoot
             throw new UserFriendlyException($"销售代码 {salesCode} 已存在!");
         }
 
-        var item = new SemiProductRequisitionItem(Id, salesCode, forecast);
+        var item = new SemiProductRequisitionItem(Id, salesCode, forecastQty);
         _semiProductRequisitionItems.Add(item);
+        UpdateQty();
         return item;
     }
 
@@ -174,6 +192,17 @@ public class SemiProductRequisition : OrderAggregateRoot
             item.RemoveAllSkus();
             item.Delete();
         }
+
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 更新申请数量与预估数量
+    /// </summary>
+    public void UpdateQty()
+    {
+        Qty = _semiProductRequisitionItems.Where(x => !x.IsDeleted).Sum(x => x.Qty);
+        ForecastQty = _semiProductRequisitionItems.Where(x => !x.IsDeleted).Sum(x => x.ForecastQty);
     }
 
     /// <summary>
@@ -182,7 +211,7 @@ public class SemiProductRequisition : OrderAggregateRoot
     public void Commit()
     {
         EnsurePending();
-        Status = nameof(SemiProductRequisitionStatusEnum.Submitted);
+        Status = nameof(SemiProductRequisitionStatusEnum.PendingApproval);
         Audit(nameof(AuditActionEnum.Commit));
     }
 

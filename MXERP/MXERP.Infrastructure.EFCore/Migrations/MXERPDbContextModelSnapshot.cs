@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215014752_init2";
+    public override string LastMigrationId => "20261217052711_init3";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -305,7 +305,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("AttributeId")
+                b.Property<long>("AttributeId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDefault")
@@ -356,7 +356,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("AttributeId")
+                b.Property<long>("AttributeId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("ErrorMessage")
@@ -607,7 +607,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("BulkOrderItemId")
+                b.Property<long>("BulkOrderItemId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("CustomizedQty")
@@ -1006,7 +1006,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CompanyId")
+                b.Property<long>("CompanyId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -1504,7 +1504,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("DictionaryId")
+                b.Property<long>("DictionaryId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -1664,7 +1664,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<byte[]>("Data")
                     .HasColumnType("varbinary(max)");
 
-                b.Property<long?>("EmailId")
+                b.Property<long>("EmailId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("FileName")
@@ -1841,11 +1841,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("Applicant")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
                 b.Property<string>("ApplicationDepartment")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -1870,6 +1865,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
 
+                b.Property<DateTime>("DeliveryTime")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("Engraving")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -1888,7 +1886,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("LastModifierId")
                     .HasColumnType("bigint");
 
-                b.Property<DateTime>("LaunchDate")
+                b.Property<DateTime>("LaunchTime")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("Number")
@@ -1904,9 +1902,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Remark")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
-
-                b.Property<DateTime>("RequestDeliveryDate")
-                    .HasColumnType("datetime2");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -2127,7 +2122,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("EnterStockOrderId")
+                b.Property<long>("EnterStockOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -2193,7 +2188,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("EnterStockOrderItemId")
+                b.Property<long>("EnterStockOrderItemId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -2308,7 +2303,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("ExpressOrderId")
+                b.Property<long>("ExpressOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Grid")
@@ -2924,7 +2919,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("InventoryOrderId")
+                b.Property<long>("InventoryOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -3258,7 +3253,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("LeaveStockBatchId")
+                b.Property<long>("LeaveStockBatchId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("LeaveStockQty")
@@ -3362,7 +3357,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("LeaveStockBatchId")
+                b.Property<long>("LeaveStockBatchId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("OutDepartmentId")
@@ -3411,7 +3406,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("LeaveStockBatchId")
+                b.Property<long>("LeaveStockBatchId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("WorkStepId")
@@ -3555,7 +3550,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("LeaveStockOrderId")
+                b.Property<long>("LeaveStockOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("OriginalId")
@@ -3621,7 +3616,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("LeaveStockOrderItemId")
+                b.Property<long>("LeaveStockOrderItemId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("Qty")
@@ -3795,7 +3790,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("LeaveStockPlanId")
+                b.Property<long>("LeaveStockPlanId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("OtherAttributes")
@@ -4014,7 +4009,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(30)
                     .HasColumnType("nvarchar(30)");
 
-                b.Property<long?>("LeaveWarehouseOrderId")
+                b.Property<long>("LeaveWarehouseOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<decimal>("Price")
@@ -4262,7 +4257,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("OrderEventId")
+                b.Property<long>("OrderEventId")
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
@@ -4293,7 +4288,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("OrderEventId")
+                b.Property<long>("OrderEventId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Remark")
@@ -4328,7 +4323,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("OrderEventItemId")
+                b.Property<long>("OrderEventItemId")
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
@@ -4876,7 +4871,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("PostId")
+                b.Property<long>("PostId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("RoleId")
@@ -5214,7 +5209,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("OtherAttributes");
 
-                b.Property<long?>("PurchaseBatchId")
+                b.Property<long>("PurchaseBatchId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("PurchaseQty")
@@ -5474,7 +5469,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
-                b.Property<long?>("PurchaseOrderId")
+                b.Property<long>("PurchaseOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("Qty")
@@ -5527,7 +5522,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("PurchaseOrderItemId")
+                b.Property<long>("PurchaseOrderItemId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("Qty")
@@ -5705,7 +5700,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("OtherAttributes");
 
-                b.Property<long?>("PurchasePlanId")
+                b.Property<long>("PurchasePlanId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("Qty")
@@ -5927,7 +5922,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("MustDeliveryOn")
                     .HasColumnType("datetime2");
 
-                b.Property<long?>("PurchaseRequisitionOrderId")
+                b.Property<long>("PurchaseRequisitionOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Purpose")
@@ -6351,7 +6346,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<double>("Qty")
                     .HasColumnType("float");
 
-                b.Property<long?>("RetailOrderId")
+                b.Property<long>("RetailOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("SalesSpuCode")
@@ -6440,7 +6435,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<long?>("RetailOrderId")
+                b.Property<long>("RetailOrderId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("WorkStepId")
@@ -6615,7 +6610,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<long?>("RoutingId")
+                b.Property<long>("RoutingId")
                     .HasColumnType("bigint");
 
                 b.Property<int>("Sequence")
@@ -6662,6 +6657,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
 
+                b.Property<long>("DepartmentId")
+                    .HasColumnType("bigint");
+
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
@@ -6675,7 +6673,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("LastModifierId")
                     .HasColumnType("bigint");
 
-                b.Property<DateTime>("LaunchDate")
+                b.Property<DateTime>("LaunchTime")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("Number")
@@ -6692,11 +6690,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                b.Property<string>("Salesperson")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
                 b.Property<string>("Status")
                     .IsRequired()
                     .HasMaxLength(50)
@@ -6709,8 +6702,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("IsDeleted");
 
-                b.HasIndex("LaunchDate")
-                    .HasDatabaseName("IX_SalesForecast_LaunchDate");
+                b.HasIndex("LaunchTime")
+                    .HasDatabaseName("IX_SalesForecast_LaunchTime");
 
                 b.HasIndex("Status")
                     .HasDatabaseName("IX_SalesForecast_Status");
@@ -7055,7 +7048,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsPriorityCustomized")
                     .HasColumnType("bit");
 
-                b.Property<long?>("SalesSpuId")
+                b.Property<long>("SalesSpuId")
                     .HasColumnType("bigint");
 
                 b.Property<int>("Sequence")
@@ -7097,7 +7090,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("RoutingId")
                     .HasColumnType("bigint");
 
-                b.Property<long?>("SalesSpuId")
+                b.Property<long>("SalesSpuId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("SpuId")
@@ -7135,7 +7128,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
-                b.Property<long?>("SalesSpuId")
+                b.Property<long>("SalesSpuId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("WorkStepId")
@@ -7164,17 +7157,18 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Applicant")
                     .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<long>("ApplicationDepartmentId")
+                    .HasColumnType("bigint");
 
                 b.Property<string>("ApplicationReason")
                     .HasMaxLength(1000)
                     .HasColumnType("nvarchar(1000)");
 
-                b.Property<string>("ApplicationRegion")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                b.Property<DateTime>("ApplicationTime")
+                    .HasColumnType("datetime2");
 
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
@@ -7189,6 +7183,12 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
+
+                b.Property<DateTime>("DeliveryTime")
+                    .HasColumnType("datetime2");
+
+                b.Property<double>("ForecastQty")
+                    .HasColumnType("float");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
@@ -7208,15 +7208,19 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(30)
                     .HasColumnType("nvarchar(30)");
 
+                b.Property<double>("Qty")
+                    .HasColumnType("float");
+
                 b.Property<string>("Remark")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<DateTime>("RequestDeliveryDate")
-                    .HasColumnType("datetime2");
-
                 b.Property<long>("SalesForecastId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("SalesForecastNumber")
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -7255,14 +7259,43 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("Base")
-                    .HasColumnType("int");
-
-                b.Property<int>("Diameter")
-                    .HasColumnType("int");
-
-                b.Property<double>("Forecast")
+                b.Property<double>("ForecastQty")
                     .HasColumnType("float");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<double>("Qty")
+                    .HasColumnType("float");
+
+                b.Property<string>("SalesCode")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<long>("SemiProductRequisitionId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IsDeleted");
+
+                b.HasIndex("SalesCode")
+                    .HasDatabaseName("IX_SemiProductRequisitionItem_SalesCode");
+
+                b.HasIndex("SemiProductRequisitionId")
+                    .HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");
+
+                b.ToTable("SemiProductRequisitionItem");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItemSku", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
@@ -7271,18 +7304,24 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
 
-                b.Property<string>("RequisitionNumber")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                b.Property<double>("Qty")
+                    .HasColumnType("float");
 
-                b.Property<long>("SemiProductRequisitionId")
+                b.Property<long>("SemiProductRequisitionItemId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("SpecAttributes")
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("SpecAttributes");
 
                 b.Property<string>("SpuCode")
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("SpuDescription")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
 
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint");
@@ -7291,10 +7330,10 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("IsDeleted");
 
-                b.HasIndex("SemiProductRequisitionId")
-                    .HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");
+                b.HasIndex("SemiProductRequisitionItemId")
+                    .HasDatabaseName("IX_SemiProductRequisitionItemSku_SemiProductRequisitionItemId");
 
-                b.ToTable("SemiProductRequisitionItem");
+                b.ToTable("SemiProductRequisitionItemSku");
             });
 
         modelBuilder.Entity("MXERP.Domain.SerialNumbers.SerialNumber", b =>
@@ -8216,7 +8255,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("StoreId")
+                b.Property<long>("StoreId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Telephone")
@@ -8864,7 +8903,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("PostId")
                     .HasColumnType("bigint");
 
-                b.Property<long?>("UserId")
+                b.Property<long>("UserId")
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
@@ -8894,7 +8933,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("RoleId")
                     .HasColumnType("bigint");
 
-                b.Property<long?>("UserId")
+                b.Property<long>("UserId")
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
@@ -9207,7 +9246,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                b.Property<long?>("WorkId")
+                b.Property<long>("WorkId")
                     .HasColumnType("bigint");
 
                 b.HasKey("Id");
@@ -9283,7 +9322,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Attributes.Attribute", null)
                     .WithMany("AttributeItems")
                     .HasForeignKey("AttributeId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Attributes.AttributeValidateRule", b =>
@@ -9291,7 +9331,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Attributes.Attribute", null)
                     .WithMany("AttributeValidateRules")
                     .HasForeignKey("AttributeId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.BulkOrderItems.BulkOrderItemSalesSku", b =>
@@ -9299,7 +9340,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.BulkOrderItems.BulkOrderItem", null)
                     .WithMany("BulkOrderItemSalesSkus")
                     .HasForeignKey("BulkOrderItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Companies.CompanyContact", b =>
@@ -9307,7 +9349,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Companies.Company", null)
                     .WithMany("CompanyContacts")
                     .HasForeignKey("CompanyId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Dictionaries.DictionaryItem", b =>
@@ -9315,7 +9358,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Dictionaries.Dictionary", null)
                     .WithMany("DictionaryItems")
                     .HasForeignKey("DictionaryId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Emails.EmailAttachment", b =>
@@ -9323,7 +9367,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Emails.Email", null)
                     .WithMany("EmailAttachments")
                     .HasForeignKey("EmailId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.EndProductRequisitions.EndProductRequisitionItem", b =>
@@ -9340,7 +9385,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.EnterStockOrders.EnterStockOrder", null)
                     .WithMany("EnterStockOrderItems")
                     .HasForeignKey("EnterStockOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.EnterStockOrders.EnterStockOrderRelation", b =>
@@ -9348,7 +9394,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.EnterStockOrders.EnterStockOrderItem", null)
                     .WithMany("EnterStockOrderRelations")
                     .HasForeignKey("EnterStockOrderItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.ExpressOrders.ExpressOrderItem", b =>
@@ -9356,7 +9403,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.ExpressOrders.ExpressOrder", null)
                     .WithMany("ExpressOrderItems")
                     .HasForeignKey("ExpressOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.ExternalLeaveStockOrders.ExternalLeaveStockOrderTracking", b =>
@@ -9373,7 +9421,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.InventoryOrders.InventoryOrder", null)
                     .WithMany("InventoryOrderItems")
                     .HasForeignKey("InventoryOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveStockBatches.LeaveStockBatchItem", b =>
@@ -9381,7 +9430,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveStockBatches.LeaveStockBatch", null)
                     .WithMany("LeaveStockBatchItems")
                     .HasForeignKey("LeaveStockBatchId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveStockBatches.LeaveStockBatchTracking", b =>
@@ -9389,7 +9439,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveStockBatches.LeaveStockBatch", null)
                     .WithMany("LeaveStockBatchTrackings")
                     .HasForeignKey("LeaveStockBatchId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveStockBatches.LeaveStockBatchWorkStep", b =>
@@ -9397,7 +9448,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveStockBatches.LeaveStockBatch", null)
                     .WithMany("LeaveStockBatchWorkSteps")
                     .HasForeignKey("LeaveStockBatchId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveStockOrders.LeaveStockOrderItem", b =>
@@ -9405,7 +9457,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveStockOrders.LeaveStockOrder", null)
                     .WithMany("LeaveStockOrderItems")
                     .HasForeignKey("LeaveStockOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveStockOrders.LeaveStockOrderRelation", b =>
@@ -9413,7 +9466,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveStockOrders.LeaveStockOrderItem", null)
                     .WithMany("LeaveStockOrderRelations")
                     .HasForeignKey("LeaveStockOrderItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveStockPlans.LeaveStockPlanItem", b =>
@@ -9421,7 +9475,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveStockPlans.LeaveStockPlan", null)
                     .WithMany("LeaveStockPlanItems")
                     .HasForeignKey("LeaveStockPlanId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.LeaveWarehouseOrders.LeaveWarehouseOrderItem", b =>
@@ -9429,7 +9484,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.LeaveWarehouseOrders.LeaveWarehouseOrder", null)
                     .WithMany("LeaveWarehouseOrderItems")
                     .HasForeignKey("LeaveWarehouseOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.OrderEvents.OrderEventDepartment", b =>
@@ -9437,7 +9493,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.OrderEvents.OrderEvent", null)
                     .WithMany("OrderEventDepartments")
                     .HasForeignKey("OrderEventId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.OrderEvents.OrderEventItem", b =>
@@ -9445,7 +9502,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.OrderEvents.OrderEvent", null)
                     .WithMany("OrderEventItems")
                     .HasForeignKey("OrderEventId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.OrderEvents.OrderEventItemCompany", b =>
@@ -9453,7 +9511,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.OrderEvents.OrderEventItem", null)
                     .WithMany("OrderEventItemCompanys")
                     .HasForeignKey("OrderEventItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Posts.PostRole", b =>
@@ -9461,7 +9520,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Posts.Post", null)
                     .WithMany("PostRoles")
                     .HasForeignKey("PostId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.PurchaseBatches.PurchaseBatchItem", b =>
@@ -9469,7 +9529,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.PurchaseBatches.PurchaseBatch", null)
                     .WithMany("PurchaseBatchItems")
                     .HasForeignKey("PurchaseBatchId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.PurchaseOrders.PurchaseOrderItem", b =>
@@ -9477,7 +9538,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.PurchaseOrders.PurchaseOrder", null)
                     .WithMany("PurchaseOrderItems")
                     .HasForeignKey("PurchaseOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.PurchaseOrders.PurchaseOrderRelation", b =>
@@ -9485,7 +9547,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.PurchaseOrders.PurchaseOrderItem", null)
                     .WithMany("PurchaseOrderRelations")
                     .HasForeignKey("PurchaseOrderItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.PurchasePlans.PurchasePlanItem", b =>
@@ -9493,7 +9556,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.PurchasePlans.PurchasePlan", null)
                     .WithMany("PurchasePlanItems")
                     .HasForeignKey("PurchasePlanId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.PurchaseRequisitionOrders.PurchaseRequisitionOrderItem", b =>
@@ -9501,7 +9565,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.PurchaseRequisitionOrders.PurchaseRequisitionOrder", null)
                     .WithMany("PurchaseRequisitionOrderItems")
                     .HasForeignKey("PurchaseRequisitionOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.RetailOrders.RetailOrder", b =>
@@ -9600,7 +9665,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.RetailOrders.RetailOrder", null)
                     .WithMany("RetailOrderItems")
                     .HasForeignKey("RetailOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.RetailOrders.RetailOrderTracking", b =>
@@ -9608,7 +9674,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.RetailOrders.RetailOrder", null)
                     .WithMany("RetailOrderTrackings")
                     .HasForeignKey("RetailOrderId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Routings.RoutingStep", b =>
@@ -9616,7 +9683,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Routings.Routing", null)
                     .WithMany("RoutingSteps")
                     .HasForeignKey("RoutingId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.SalesForecasts.SalesForecastItem", b =>
@@ -9633,7 +9701,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.SalesSpus.SalesSpu", null)
                     .WithMany("SalesSpuAssignItems")
                     .HasForeignKey("SalesSpuId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.SalesSpus.SalesSpuRouting", b =>
@@ -9641,7 +9710,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.SalesSpus.SalesSpu", null)
                     .WithMany("SalesSpuRoutings")
                     .HasForeignKey("SalesSpuId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.SalesSpus.SalesSpuWorkStep", b =>
@@ -9649,7 +9719,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.SalesSpus.SalesSpu", null)
                     .WithMany("SalesSpuWorkSteps")
                     .HasForeignKey("SalesSpuId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", b =>
@@ -9661,12 +9732,22 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItemSku", b =>
+            {
+                b.HasOne("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", null)
+                    .WithMany("Skus")
+                    .HasForeignKey("SemiProductRequisitionItemId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("MXERP.Domain.Stores.StoreContact", b =>
             {
                 b.HasOne("MXERP.Domain.Stores.Store", null)
                     .WithMany("StoreContacts")
                     .HasForeignKey("StoreId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Users.UserPost", b =>
@@ -9674,7 +9755,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Users.User", null)
                     .WithMany("UserPosts")
                     .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Users.UserRole", b =>
@@ -9682,7 +9764,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Users.User", null)
                     .WithMany("UserRoles")
                     .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Works.WorkLog", b =>
@@ -9690,7 +9773,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.Works.Work", null)
                     .WithMany("WorkLogs")
                     .HasForeignKey("WorkId")
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("MXERP.Domain.Attributes.Attribute", b =>
@@ -9850,6 +9934,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisition", b =>
             {
                 b.Navigation("SemiProductRequisitionItems");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", b =>
+            {
+                b.Navigation("Skus");
             });
 
         modelBuilder.Entity("MXERP.Domain.Stores.Store", b =>

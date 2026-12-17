@@ -13,15 +13,6 @@ public sealed class RoleRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<Role, RoleDto>()
-            .Map(dest => dest.Id, src => src.Id)
-            .Map(dest => dest.Name, src => src.Name)
-            .Map(dest => dest.Remark, src => src.Remark)
-            .Map(dest => dest.CreatorId, src => src.CreatorId)
-            .Map(dest => dest.Creator, src => src.Creator)
-            .Map(dest => dest.CreationTime, src => src.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.LastModificationTime);
+        config.ForType<Role, RoleDto>();
     }
 }

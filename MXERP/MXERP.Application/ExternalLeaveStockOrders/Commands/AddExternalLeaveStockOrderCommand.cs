@@ -12,137 +12,195 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Commands;
 /// </summary>
 public class AddExternalLeaveStockOrderCommand : ICommand
 {
+
+    public AddExternalLeaveStockOrderCommand(
+        string productType,
+        long storeId,
+        string customerOrderNumber,
+        string? customerPONumber,
+        long salesSpuId,
+        long spuId,
+        int orderQty,
+        int qty,
+        bool songCangKu,
+        bool faLiao,
+        bool kouZhang,
+        bool songBaoZhuang,
+        bool etc,
+        bool daMai,
+        bool huangYou,
+        bool daYinTiaoMa,
+        bool huanJingDai,
+        bool tieBeiTie,
+        bool daBao,
+        bool zhuangXiangMingXi,
+        bool chuHuoJianCha,
+        bool fengXiang,
+        DateTime orderOn,
+        DateTime? deliveryOn,
+        string? remark
+    )
+    {
+        ProductType = productType;
+        StoreId = storeId;
+        CustomerOrderNumber = customerOrderNumber;
+        CustomerPONumber = customerPONumber;
+        SalesSpuId = salesSpuId;
+        SpuId = spuId;
+        OrderQty = orderQty;
+        Qty = qty;
+        SongCangKu = songCangKu;
+        FaLiao = faLiao;
+        KouZhang = kouZhang;
+        SongBaoZhuang = songBaoZhuang;
+        Etc = etc;
+        DaMai = daMai;
+        HuangYou = huangYou;
+        DaYinTiaoMa = daYinTiaoMa;
+        HuanJingDai = huanJingDai;
+        TieBeiTie = tieBeiTie;
+        DaBao = daBao;
+        ZhuangXiangMingXi = zhuangXiangMingXi;
+        ChuHuoJianCha = chuHuoJianCha;
+        FengXiang = fengXiang;
+        OrderOn = orderOn;
+        DeliveryOn = deliveryOn;
+        Remark = remark;
+    }
+
+    public AddExternalLeaveStockOrderCommand(
+
+    )
+    {
+
+    }
     /// <summary>
     /// 构造器
     /// </summary>
-    public AddExternalLeaveStockOrderCommand()
-    {
-    }
-
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 门店Id
     /// </summary>
-    public long StoreId { get; set; }
+    public long StoreId { get; private set; }
 
     /// <summary>
     /// 客户单号
     /// </summary>
-    public string CustomerOrderNumber { get; set; } = string.Empty;
+    public string CustomerOrderNumber { get; private set; } = string.Empty;
 
     /// <summary>
     /// 客户PO号(可空)
     /// </summary>
-    public string? CustomerPONumber { get; set; }
+    public string? CustomerPONumber { get; private set; }
 
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long SalesSpuId { get; set; }
+    public long SalesSpuId { get; private set; }
 
     /// <summary>
     /// 产品Id
     /// </summary>
-    public long SpuId { get; set; }
+    public long SpuId { get; private set; }
 
     /// <summary>
     /// 来单数量
     /// </summary>
-    public int OrderQty { get; set; }
+    public int OrderQty { get; private set; }
 
     /// <summary>
     /// 出库数量
     /// </summary>
-    public int Qty { get; set; }
+    public int Qty { get; private set; }
 
     /// <summary>
     /// 送仓库
     /// </summary>
-    public bool SongCangKu { get; set; }
+    public bool SongCangKu { get; private set; }
 
     /// <summary>
     /// 发料
     /// </summary>
-    public bool FaLiao { get; set; }
+    public bool FaLiao { get; private set; }
 
     /// <summary>
     /// 扣账
     /// </summary>
-    public bool KouZhang { get; set; }
+    public bool KouZhang { get; private set; }
 
     /// <summary>
     /// 送包装
     /// </summary>
-    public bool SongBaoZhuang { get; set; }
+    public bool SongBaoZhuang { get; private set; }
 
     /// <summary>
     /// ETC
     /// </summary>
-    public bool Etc { get; set; }
+    public bool Etc { get; private set; }
 
     /// <summary>
     /// 打唛
     /// </summary>
-    public bool DaMai { get; set; }
+    public bool DaMai { get; private set; }
 
     /// <summary>
     /// 黄油
     /// </summary>
-    public bool HuangYou { get; set; }
+    public bool HuangYou { get; private set; }
 
     /// <summary>
     /// 打印条码
     /// </summary>
-    public bool DaYinTiaoMa { get; set; }
+    public bool DaYinTiaoMa { get; private set; }
 
     /// <summary>
     /// 换镜袋
     /// </summary>
-    public bool HuanJingDai { get; set; }
+    public bool HuanJingDai { get; private set; }
 
     /// <summary>
     /// 贴背贴
     /// </summary>
-    public bool TieBeiTie { get; set; }
+    public bool TieBeiTie { get; private set; }
 
     /// <summary>
     /// 打包
     /// </summary>
-    public bool DaBao { get; set; }
+    public bool DaBao { get; private set; }
 
     /// <summary>
     /// 装箱明细
     /// </summary>
-    public bool ZhuangXiangMingXi { get; set; }
+    public bool ZhuangXiangMingXi { get; private set; }
 
     /// <summary>
     /// 出货检查
     /// </summary>
-    public bool ChuHuoJianCha { get; set; }
+    public bool ChuHuoJianCha { get; private set; }
 
     /// <summary>
     /// 封箱
     /// </summary>
-    public bool FengXiang { get; set; }
+    public bool FengXiang { get; private set; }
 
     /// <summary>
     /// 订单时间
     /// </summary>
-    public DateTime OrderOn { get; set; }
+    public DateTime OrderOn { get; private set; }
 
     /// <summary>
     /// 预出货时间(可空)
     /// </summary>
-    public DateTime? DeliveryOn { get; set; }
+    public DateTime? DeliveryOn { get; private set; }
 
     /// <summary>
     /// 备注(可空)
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 }
 
 /// <summary>

@@ -31,7 +31,7 @@ public sealed class RemoveEndProductCodeConfigCommand : ICommand
     /// <summary>
     /// 配置Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

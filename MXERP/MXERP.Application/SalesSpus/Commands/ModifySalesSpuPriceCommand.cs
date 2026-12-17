@@ -12,13 +12,6 @@ namespace MXERP.Application.SalesSpus.Commands;
 public sealed class ModifySalesSpuPriceCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ModifySalesSpuPriceCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -36,22 +29,22 @@ public sealed class ModifySalesSpuPriceCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 公司代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CompanyCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; private set; } = string.Empty;
 
     /// <summary>
     /// 价格
     /// </summary>
-    public decimal Price { get; set; }
+    public decimal Price { get; private set; }
 }
 
 /// <summary>

@@ -23,5 +23,7 @@ public abstract class ApiControllerBase : ControllerBase
     /// 将文件载体写成下载响应，文件名交由 FileContentResult 设置 Content-Disposition。
     /// </summary>
     protected FileContentResult Download(FileDto file)
-        => File(file.Buffer, file.ContentType, file.FileName);
+    {
+        return File(file.Buffer, file.ContentType, file.FileName);
+    }
 }

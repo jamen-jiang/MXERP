@@ -72,7 +72,14 @@ public class RetailOrderDomainService
         _retailOrderFactory = retailOrderFactory;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建散镜订单
+    /// </summary>
+    /// <param name="data">散镜订单数据</param>
+    /// <param name="userId">操作人Id</param>
+    /// <param name="userName">操作人名称</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> CreateAsync(
         RetailOrderData data,
         long userId,
@@ -126,7 +133,12 @@ public class RetailOrderDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改散镜订单
+    /// </summary>
+    /// <param name="data">散镜订单数据(必须带Id)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> ModifyAsync(
         RetailOrderData data,
         CancellationToken cancellationToken = default
@@ -181,7 +193,13 @@ public class RetailOrderDomainService
         );
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 弃审
+    /// </summary>
+    /// <param name="id">散镜订单Id</param>
+    /// <param name="remark">备注(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> UnCheckAsync(
         long id,
         string? remark,
@@ -208,7 +226,14 @@ public class RetailOrderDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 完成
+    /// </summary>
+    /// <param name="id">散镜订单Id</param>
+    /// <param name="userId">操作人Id</param>
+    /// <param name="userName">操作人名称</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> FinishAsync(
         long id,
         long userId,
@@ -253,7 +278,13 @@ public class RetailOrderDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 弃完
+    /// </summary>
+    /// <param name="id">散镜订单Id</param>
+    /// <param name="remark">备注(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> UnFinishAsync(
         long id,
         string? remark,
@@ -270,7 +301,15 @@ public class RetailOrderDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 取消
+    /// </summary>
+    /// <param name="id">散镜订单Id</param>
+    /// <param name="remark">备注(可空)</param>
+    /// <param name="userId">操作人Id</param>
+    /// <param name="userName">操作人名称</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> CancelAsync(
         long id,
         string? remark,
@@ -290,7 +329,18 @@ public class RetailOrderDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 添加跟踪
+    /// </summary>
+    /// <param name="number">散镜订单号</param>
+    /// <param name="workStepId">工序Id(可空)</param>
+    /// <param name="reason">原因(可空)</param>
+    /// <param name="employeeId">员工Id</param>
+    /// <param name="inDepartmentId">入部门Id</param>
+    /// <param name="userId">操作人Id</param>
+    /// <param name="userName">操作人名称</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>散镜订单</returns>
     public async Task<RetailOrder> AddTrackingAsync(
         string number,
         long? workStepId,

@@ -17,7 +17,13 @@ public class RoleFactory
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建角色
+    /// </summary>
+    /// <param name="name">名称</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>返回角色</returns>
     public async Task<Role> CreateAsync(string name, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, null, cancellationToken))

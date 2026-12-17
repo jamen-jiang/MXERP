@@ -10,13 +10,6 @@ namespace MXERP.Application.Spus.Commands;
 public class AddSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public AddSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -74,82 +67,82 @@ public class AddSpuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 组别
     /// </summary>
-    public string? Group { get; set; }
+    public string? Group { get; private set; }
 
     /// <summary>
     /// 供应商Id
     /// </summary>
-    public long SupplierId { get; set; }
+    public long SupplierId { get; private set; }
 
     /// <summary>
     /// 品牌Id
     /// </summary>
-    public long? BrandId { get; set; }
+    public long? BrandId { get; private set; }
 
     /// <summary>
     /// 产品代码
     /// </summary>
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; private set; } = string.Empty;
 
     /// <summary>
     /// 产品名称
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// 产品描述
     /// </summary>
-    public string? Description { get; set; }
+    public string? Description { get; private set; }
 
     /// <summary>
     /// 采购价格
     /// </summary>
-    public decimal PurchasePrice { get; set; }
+    public decimal PurchasePrice { get; private set; }
 
     /// <summary>
     /// 币种Id
     /// </summary>
-    public long CurrencyId { get; set; }
+    public long CurrencyId { get; private set; }
 
     /// <summary>
     /// 单位Id
     /// </summary>
-    public long UnitId { get; set; }
+    public long UnitId { get; private set; }
 
     /// <summary>
     /// 税率Id
     /// </summary>
-    public long? TaxRateId { get; set; }
+    public long? TaxRateId { get; private set; }
 
     /// <summary>
     /// 起订量
     /// </summary>
-    public decimal? Moq { get; set; }
+    public decimal? Moq { get; private set; }
 
     /// <summary>
     /// 备注
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 
     /// <summary>
     /// 属性值
     /// </summary>
-    public SortedDictionary<string, object?>? Attributes { get; set; }
+    public SortedDictionary<string, object?>? Attributes { get; private set; }
 
     /// <summary>
     /// 公司Id集合
     /// </summary>
-    public List<long>? CompanyIds { get; set; }
+    public List<long>? CompanyIds { get; private set; }
 
     /// <summary>
     /// 附件Id集合
     /// </summary>
-    public List<long>? AttachmentIds { get; set; }
+    public List<long>? AttachmentIds { get; private set; }
 }
 
 /// <summary>

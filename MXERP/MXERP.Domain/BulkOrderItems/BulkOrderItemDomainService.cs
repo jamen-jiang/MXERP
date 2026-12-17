@@ -113,7 +113,22 @@ public class BulkOrderItemDomainService
         _stockRepository = stockRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建批量订单项
+    /// </summary>
+    /// <param name="bulkOrderId">批量订单Id</param>
+    /// <param name="salesSpuId">销售产品Id</param>
+    /// <param name="salesSpuCode">销售产品Code</param>
+    /// <param name="customerSpuId">客人产品Id(可空)</param>
+    /// <param name="customerSpuCode">客人产品Code(可空)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
+    /// <param name="packetInfo">包装信息(可空)</param>
+    /// <param name="remark">备注(可空)</param>
+    /// <param name="attachmentIds">附件Id集合(可空)</param>
+    /// <param name="attachments">附件集合(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>批量订单项</returns>
     public async Task<BulkOrderItem> CreateAsync(long bulkOrderId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, string? packetInfo, string? remark, IReadOnlyCollection<long>? attachmentIds, IReadOnlyDictionary<string, byte[]>? attachments, CancellationToken cancellationToken = default)
     {
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderId, cancellationToken);
@@ -136,7 +151,18 @@ public class BulkOrderItemDomainService
         return new BulkOrderItem(bulkOrderId, salesSpuId, salesSpuCode, customerSpuId, customerSpuCode, spuId, warehouseId, packetInfo, remark, attachmentIds, attachments);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改批量订单项(按Id查询后修改)
+    /// </summary>
+    /// <param name="id">批量订单项Id</param>
+    /// <param name="customerSpuId">客人产品Id(可空)</param>
+    /// <param name="customerSpuCode">客人产品Code(可空)</param>
+    /// <param name="packetInfo">包装信息(可空)</param>
+    /// <param name="remark">备注(可空)</param>
+    /// <param name="attachmentIds">附件Id集合(可空)</param>
+    /// <param name="attachments">附件集合(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>批量订单项</returns>
     public async Task<BulkOrderItem> ModifyAsync(long id, long? customerSpuId, string? customerSpuCode, string? packetInfo, string? remark, IReadOnlyCollection<long>? attachmentIds, IReadOnlyDictionary<string, byte[]>? attachments, CancellationToken cancellationToken = default)
     {
         BulkOrderItem? item = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
@@ -160,7 +186,12 @@ public class BulkOrderItemDomainService
         return item;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 取消确认
+    /// </summary>
+    /// <param name="id">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>批量订单项</returns>
     public async Task<BulkOrderItem> UnConfirmAsync(long id, CancellationToken cancellationToken = default)
     {
         BulkOrderItem? model = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
@@ -185,7 +216,13 @@ public class BulkOrderItemDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步销售SKU行列表
+    /// </summary>
+    /// <param name="item">批量订单项</param>
+    /// <param name="salesSkus">目标销售SKU行列表(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task SyncSalesSkusAsync(BulkOrderItem item, IReadOnlyCollection<BulkOrderItemSalesSkuData>? salesSkus, CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<BulkOrderItemSalesSkuData> target = salesSkus ?? new List<BulkOrderItemSalesSkuData>();
@@ -256,7 +293,14 @@ public class BulkOrderItemDomainService
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 分配批量订单项
+    /// </summary>
+    /// <param name="id">批量订单项Id</param>
+    /// <param name="leaveStockPlanSkuInfos">出库计划Sku信息列表</param>
+    /// <param name="purchasePlanSkuInfos">采购计划Sku信息列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分配结果</returns>
     public async Task<BulkOrderItemAssignResult> AssignItemAsync(long id, IReadOnlyCollection<SkuInfoData> leaveStockPlanSkuInfos, IReadOnlyCollection<SkuInfoData> purchasePlanSkuInfos, CancellationToken cancellationToken = default)
     {
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
@@ -371,7 +415,12 @@ public class BulkOrderItemDomainService
         return new BulkOrderItemAssignResult(leaveStockPlan, purchasePlan);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 自动分配单项(按Id)
+    /// </summary>
+    /// <param name="id">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分配结果</returns>
     public async Task<BulkOrderItemAssignResult> AutomaticAssignItemAsync(long id, CancellationToken cancellationToken = default)
     {
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
@@ -388,7 +437,12 @@ public class BulkOrderItemDomainService
         return await AutomaticAssignItemAsync(bulkOrderItem, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 自动分配单项(按聚合)
+    /// </summary>
+    /// <param name="bulkOrderItem">批量订单项</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分配结果</returns>
     public async Task<BulkOrderItemAssignResult> AutomaticAssignItemAsync(BulkOrderItem bulkOrderItem, CancellationToken cancellationToken = default)
     {
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);
@@ -405,7 +459,12 @@ public class BulkOrderItemDomainService
         return await DoAutomaticAssignAsync(bulkOrder, bulkOrderItem, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 全订购分配单项(按Id)
+    /// </summary>
+    /// <param name="id">批量订单项Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分配结果</returns>
     public async Task<BulkOrderItemAssignResult> AllCustomizedAssignItemAsync(long id, CancellationToken cancellationToken = default)
     {
         BulkOrderItem? bulkOrderItem = await _bulkOrderItemRepository.GetWithDetailsAsync(id, cancellationToken);
@@ -422,7 +481,12 @@ public class BulkOrderItemDomainService
         return await AllCustomizedAssignItemAsync(bulkOrderItem, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 全订购分配单项(按聚合)
+    /// </summary>
+    /// <param name="bulkOrderItem">批量订单项</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分配结果</returns>
     public async Task<BulkOrderItemAssignResult> AllCustomizedAssignItemAsync(BulkOrderItem bulkOrderItem, CancellationToken cancellationToken = default)
     {
         BulkOrder? bulkOrder = await _bulkOrderRepository.FindAsync(bulkOrderItem.BulkOrderId, cancellationToken);

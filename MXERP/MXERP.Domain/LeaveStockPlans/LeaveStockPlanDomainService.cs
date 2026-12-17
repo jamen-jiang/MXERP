@@ -25,7 +25,13 @@ public class LeaveStockPlanDomainService
         _spuRepository = spuRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步出库计划项列表
+    /// </summary>
+    /// <param name="leaveStockPlan">出库计划</param>
+    /// <param name="skuInfos">出库计划项数据列表（可空）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task SyncLeaveStockPlanItemsAsync(LeaveStockPlan leaveStockPlan, IReadOnlyCollection<LeaveStockPlanItemData>? skuInfos, CancellationToken cancellationToken = default)
     {
         List<LeaveStockPlanItemData> target = skuInfos is null ? [] : skuInfos.ToList();

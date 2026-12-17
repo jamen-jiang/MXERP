@@ -23,7 +23,10 @@ public class SupplierDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(供应商)
+    /// </summary>
+    /// <returns>返回供应商</returns>
     public async Task<Supplier> ModifyAsync(
         long id,
         string code,
@@ -52,7 +55,9 @@ public class SupplierDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(供应商)
+    /// </summary>
     public async Task ModifyAsync(
         Supplier supplier,
         string code,
@@ -79,7 +84,10 @@ public class SupplierDomainService
         supplier.Modify(code, oldCode, name, number, shortName, address, telephone, fax, email, contactPerson, taxRateId, payMode, deliveryMode, remark);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导入生成供应商(存在则修改, 不存在则创建)
+    /// </summary>
+    /// <returns>返回供应商</returns>
     public async Task<Supplier> ImportGenerateAsync(
         string code,
         string? oldCode,

@@ -65,8 +65,6 @@ public sealed class SpuQueryService : ISpuQueryService
             return null;
         }
 
-        await FillAttachmentsAsync([dto], cancellationToken);
-        await FillCompaniesAsync([dto], cancellationToken);
         return dto;
     }
 
@@ -93,8 +91,6 @@ public sealed class SpuQueryService : ISpuQueryService
             .ProjectToType<SpuDto>()
             .ToListAsync(cancellationToken);
 
-        await FillAttachmentsAsync(dtos, cancellationToken);
-        await FillCompaniesAsync(dtos, cancellationToken);
         return dtos;
     }
 
@@ -121,8 +117,6 @@ public sealed class SpuQueryService : ISpuQueryService
             .ProjectToType<SpuDto>()
             .ToListAsync(cancellationToken);
 
-        await FillAttachmentsAsync(dtos, cancellationToken);
-        await FillCompaniesAsync(dtos, cancellationToken);
 
         return new PagedResultDto<SpuDto>(totalCount, dtos);
     }

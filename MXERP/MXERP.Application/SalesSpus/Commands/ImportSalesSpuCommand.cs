@@ -16,13 +16,6 @@ namespace MXERP.Application.SalesSpus.Commands;
 public sealed class ImportSalesSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ImportSalesSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -62,52 +55,52 @@ public sealed class ImportSalesSpuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 公司代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CompanyCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品名称
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品描述
     /// </summary>
-    public string? Description { get; set; }
+    public string? Description { get; private set; }
 
     /// <summary>
     /// 批量订单包装信息
     /// </summary>
-    public string? BulkOrderPacketInfo { get; set; }
+    public string? BulkOrderPacketInfo { get; private set; }
 
     /// <summary>
     /// 散镜订单包装信息
     /// </summary>
-    public string? RetailOrderPacketInfo { get; set; }
+    public string? RetailOrderPacketInfo { get; private set; }
 
     /// <summary>
     /// 属性值
     /// </summary>
-    public SortedDictionary<string, object?>? Attributes { get; set; }
+    public SortedDictionary<string, object?>? Attributes { get; private set; }
 
     /// <summary>
     /// 工序代码集合
     /// </summary>
-    public List<string>? WorkStepCodes { get; set; }
+    public List<string>? WorkStepCodes { get; private set; }
 
     /// <summary>
     /// 分配项列表
     /// </summary>
-    public List<ImportSalesSpuAssignItemPayload>? SalesSpuAssignItems { get; set; }
+    public List<ImportSalesSpuAssignItemPayload>? SalesSpuAssignItems { get; private set; }
 }
 
 /// <summary>

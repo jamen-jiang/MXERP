@@ -23,7 +23,7 @@ public sealed class ModifyProcessCommand : AddProcessCommand
     /// <param name="isCFUsable">车房可用</param>
     /// <param name="isKCUsable">库存可用</param>
     /// <param name="remark">备注(可空)</param>
-    public ModifyProcessCommand(long id, string type, string code, string name, decimal price, decimal cost, bool? isCFUsable, bool? isKCUsable, string? remark)
+    public ModifyProcessCommand(long id, string type, string code, string name, decimal price, decimal cost, bool isCFUsable, bool isKCUsable, string? remark)
         : base(type, code, name, price, cost, isCFUsable, isKCUsable, remark)
     {
         Id = id;

@@ -24,6 +24,14 @@ namespace MXERP.Infrastructure.SalesSpus;
 public sealed class SalesSpuQueryService : ISalesSpuQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
+    private readonly TypeAdapterConfig _mapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
+        fork =>
+        {
+            fork.ForType<SalesSpuSummary, SalesSpuDto>()
+                .Ignore(dest => dest.SalesSpuAssignItems)
+                .Ignore(dest => dest.SalesSpuWorkSteps);
+        }
+    );
 
     /// <summary>
     /// 构造器
@@ -50,7 +58,6 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
             return null;
         }
 
-        await FillChildrenAsync([dto], cancellationToken);
         await FillRoutingsAsync([dto], cancellationToken);
         return dto;
     }
@@ -77,7 +84,6 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
             return null;
         }
 
-        await FillChildrenAsync([dto], cancellationToken);
         await FillRoutingsAsync([dto], cancellationToken);
         return dto;
     }
@@ -126,7 +132,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
             .OrderByDescending(x => x.SalesSpu.CreationTime)
             .ThenByDescending(x => x.SalesSpu.Id)
             .PageBy(query)
-            .ProjectToType<SalesSpuDto>()
+            .ProjectToType<SalesSpuDto>(_mapsterConfig)
             .ToListAsync(cancellationToken);
 
         await FillChildrenAsync(dtos, cancellationToken);
@@ -168,7 +174,6 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
             .ProjectToType<SalesSpuDto>()
             .ToListAsync(cancellationToken);
 
-        await FillChildrenAsync(dtos, cancellationToken);
         await FillRoutingsAsync(dtos, cancellationToken);
         return dtos;
     }

@@ -15,13 +15,6 @@ public sealed class RemoveBulkOrderItemCommand : ICommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public RemoveBulkOrderItemCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">批量订单项Id</param>
     public RemoveBulkOrderItemCommand(long id)
     {
@@ -31,7 +24,7 @@ public sealed class RemoveBulkOrderItemCommand : ICommand
     /// <summary>
     /// 批量订单项Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

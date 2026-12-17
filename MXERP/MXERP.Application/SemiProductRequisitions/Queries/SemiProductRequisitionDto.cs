@@ -12,11 +12,11 @@ public class SemiProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string Number { get; set; } = string.Empty;
     /// <summary>
-    /// 销售预测Id
+    /// 销售预估Id
     /// </summary>
     public long SalesForecastId { get; set; }
     /// <summary>
-    /// 销售预测单号
+    /// 销售预估单号
     /// </summary>
     public string? SalesForecastNumber { get; set; }
     /// <summary>
@@ -32,18 +32,6 @@ public class SemiProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string? CustomerName { get; set; }
     /// <summary>
-    /// 申请人
-    /// </summary>
-    public string Applicant { get; set; } = string.Empty;
-    /// <summary>
-    /// 申请区域/部门
-    /// </summary>
-    public string ApplicationRegion { get; set; } = string.Empty;
-    /// <summary>
-    /// 申请时间
-    /// </summary>
-    public DateTime ApplicationTime { get; set; }
-    /// <summary>
     /// 存货地区
     /// </summary>
     public string StorageRegion { get; set; } = string.Empty;
@@ -51,6 +39,18 @@ public class SemiProductRequisitionDto : AuditedEntityDto
     /// 交货时间
     /// </summary>
     public DateTime DeliveryTime { get; set; }
+    /// <summary>
+    /// 申请数量
+    /// </summary>
+    public double Qty { get; set; }
+    /// <summary>
+    /// 预估数量
+    /// </summary>
+    public double ForecastQty { get; set; }
+    /// <summary>
+    /// 状态
+    /// </summary>
+    public string Status { get; set; } = string.Empty;
     /// <summary>
     /// 申请原因
     /// </summary>
@@ -60,15 +60,39 @@ public class SemiProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string? Remark { get; set; }
     /// <summary>
-    /// 状态
+    /// 申请人
     /// </summary>
-    public string Status { get; set; } = string.Empty;
+    public string Applicant { get; set; } = string.Empty;
     /// <summary>
-    /// 预测数量合计(明细行参考值合计)
+    /// 申请部门
     /// </summary>
-    public double TotalForecast { get; set; }
+    public long ApplicationDepartmentId { get; set; }
     /// <summary>
-    /// 备货数量合计(规格行预测数量 × 3)
+    /// 申请部门代码
+    /// </summary>
+    public string DepartmentCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 申请部门数字代码
+    /// </summary>
+    public string? DepartmentNumberCode { get; set; }
+    /// <summary>
+    /// 申请部门名称
+    /// </summary>
+    public string DepartmentName { get; set; } = string.Empty;
+    /// <summary>
+    /// 申请时间
+    /// </summary>
+    public DateTime ApplicationTime { get; set; }
+    /// <summary>
+    /// 申请数量合计
+    /// </summary>
+    public double TotalQty { get; set; }
+    /// <summary>
+    /// 预估数量合计(明细行参考值合计)
+    /// </summary>
+    public double TotalForecastQty { get; set; }
+    /// <summary>
+    /// 备货数量合计(规格行预估数量 × 3)
     /// </summary>
     public double TotalRequisitionQty { get; set; }
     /// <summary>
@@ -91,13 +115,21 @@ public class SemiProductRequisitionItemDto : EntityDto
     /// </summary>
     public string SalesCode { get; set; } = string.Empty;
     /// <summary>
-    /// 预测数量(参考值)
+    /// 申请数量
     /// </summary>
-    public double Forecast { get; set; }
+    public double Qty { get; set; }
     /// <summary>
-    /// 规格行预测数量合计
+    /// 预估数量(参考值)
     /// </summary>
-    public double TotalForecast { get; set; }
+    public double ForecastQty { get; set; }
+    /// <summary>
+    /// 申请数量合计
+    /// </summary>
+    public double TotalQty { get; set; }
+    /// <summary>
+    /// 规格行预估数量合计
+    /// </summary>
+    public double TotalForecastQty { get; set; }
     /// <summary>
     /// 规格行备货数量合计
     /// </summary>
@@ -117,6 +149,10 @@ public class SemiProductRequisitionItemSkuDto : EntityDto
     /// 毛料代码
     /// </summary>
     public string SpuCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 产品描述
+    /// </summary>
+    public string? SpuDescription { get; set; }
     /// <summary>
     /// 直径
     /// </summary>
@@ -146,13 +182,9 @@ public class SemiProductRequisitionItemSkuDto : EntityDto
     /// </summary>
     public string? SupplierName { get; set; }
     /// <summary>
-    /// 预测数量
+    /// 申请数量
     /// </summary>
-    public double Forecast { get; set; }
-    /// <summary>
-    /// 备货数量(= 预测数量 × 3)
-    /// </summary>
-    public double RequisitionQty { get; set; }
+    public double Qty { get; set; }
     /// <summary>
     /// 单价
     /// </summary>

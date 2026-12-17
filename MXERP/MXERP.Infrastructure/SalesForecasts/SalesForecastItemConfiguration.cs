@@ -5,7 +5,7 @@ using MXERP.Domain.SalesForecasts;
 namespace MXERP.Infrastructure.SalesForecasts;
 
 /// <summary>
-/// 销售预测产品行实体配置
+/// 销售预估产品行实体配置
 /// </summary>
 public sealed class SalesForecastItemConfiguration : IEntityTypeConfiguration<SalesForecastItem>
 {

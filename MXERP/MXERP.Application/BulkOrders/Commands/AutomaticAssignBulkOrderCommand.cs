@@ -16,13 +16,6 @@ public sealed class AutomaticAssignBulkOrderCommand : ICommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public AutomaticAssignBulkOrderCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">批量订单Id</param>
     public AutomaticAssignBulkOrderCommand(long id)
     {
@@ -32,7 +25,7 @@ public sealed class AutomaticAssignBulkOrderCommand : ICommand
     /// <summary>
     /// 批量订单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

@@ -18,13 +18,6 @@ public sealed class AssignBulkOrderItemCommand : ICommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public AssignBulkOrderItemCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">批量订单项Id</param>
     /// <param name="leaveStockPlanSkuInfos">出库计划Sku行</param>
     /// <param name="purchasePlanSkuInfos">采购计划Sku行</param>
@@ -38,17 +31,17 @@ public sealed class AssignBulkOrderItemCommand : ICommand
     /// <summary>
     /// 批量订单项Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 
     /// <summary>
     /// 出库计划Sku行
     /// </summary>
-    public List<SkuInfoPayload> LeaveStockPlanSkuInfos { get; set; } = [];
+    public List<SkuInfoPayload> LeaveStockPlanSkuInfos { get; private set; } = [];
 
     /// <summary>
     /// 采购计划Sku行
     /// </summary>
-    public List<SkuInfoPayload> PurchasePlanSkuInfos { get; set; } = [];
+    public List<SkuInfoPayload> PurchasePlanSkuInfos { get; private set; } = [];
 }
 
 /// <summary>

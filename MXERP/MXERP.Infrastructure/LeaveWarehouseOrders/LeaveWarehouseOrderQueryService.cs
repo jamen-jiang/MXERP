@@ -212,7 +212,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
-    public async Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<LeaveWarehouseOrderItemExpandedDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default)
     {
         var queryable = _context.LeaveWarehouseOrderItemExpandedSummary
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType!)
@@ -236,13 +236,13 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
             .WhereIf(query.IsPrinted is not null, x => x.LeaveWarehouseOrder.IsPrinted == query.IsPrinted.GetValueOrDefault());
 
         int totalCount = await queryable.CountAsync(cancellationToken);
-        List<LeaveWarehouseOrderItemQueryDto> list = await queryable
+        List<LeaveWarehouseOrderItemExpandedDto> list = await queryable
             .OrderByDescending(x => x.LeaveWarehouseOrder.CreationTime)
             .ThenBy(x => x.LeaveWarehouseOrderItem.Id)
             .PageBy(query)
-            .ProjectToType<LeaveWarehouseOrderItemQueryDto>()
+            .ProjectToType<LeaveWarehouseOrderItemExpandedDto>()
             .ToListAsync(cancellationToken);
-        return new PagedResultDto<LeaveWarehouseOrderItemQueryDto>(totalCount, list);
+        return new PagedResultDto<LeaveWarehouseOrderItemExpandedDto>(totalCount, list);
     }
 
     /// <summary>

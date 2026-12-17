@@ -13,13 +13,6 @@ namespace MXERP.Application.Skus.Commands;
 public sealed class RemoveSkuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public RemoveSkuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">SKU Id</param>
@@ -31,7 +24,7 @@ public sealed class RemoveSkuCommand : ICommand
     /// <summary>
     /// SKU Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

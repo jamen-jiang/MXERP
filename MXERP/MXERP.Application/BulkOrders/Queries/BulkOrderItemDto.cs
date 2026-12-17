@@ -6,7 +6,7 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// 批量订单项
 /// </summary>
 /// <remarks>
-/// 对应 Java 侧 BulkOrderItemResponse。
+/// 对应 Java 侧 BulkOrderItemDto。
 /// </remarks>
 public sealed class BulkOrderItemDto : SkuInfoDto
 {

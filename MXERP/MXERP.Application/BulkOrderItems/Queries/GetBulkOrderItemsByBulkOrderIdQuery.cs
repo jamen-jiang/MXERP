@@ -6,7 +6,7 @@ namespace MXERP.Application.BulkOrderItems.Queries;
 /// <summary>
 /// 按批量订单Id查询订单项列表(对应 Java GetBulkOrderItemsByBulkOrderIdQuery)
 /// </summary>
-public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderItemResponse>>
+public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderItemDto>>
 {
     /// <summary>
     /// 构造器
@@ -34,7 +34,7 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderI
 /// 按批量订单Id查询订单项列表处理器
 /// </summary>
 [TransientService]
-public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<GetBulkOrderItemsByBulkOrderIdQuery, List<BulkOrderItemResponse>>
+public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<GetBulkOrderItemsByBulkOrderIdQuery, List<BulkOrderItemDto>>
 {
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
 
@@ -48,7 +48,7 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<G
     }
 
     /// <inheritdoc />
-    public Task<List<BulkOrderItemResponse>> HandleAsync(GetBulkOrderItemsByBulkOrderIdQuery query, CancellationToken cancellationToken)
+    public Task<List<BulkOrderItemDto>> HandleAsync(GetBulkOrderItemsByBulkOrderIdQuery query, CancellationToken cancellationToken)
     {
         return _bulkOrderItemQueryService.GetListByBulkOrderIdAsync(query.Id, cancellationToken);
     }

@@ -7,7 +7,7 @@ namespace MXERP.Application.BulkOrderItems.Queries;
 /// <summary>
 /// 按Id查询批量订单项(对应 Java GetBulkOrderItemByIdQuery)
 /// </summary>
-public sealed class GetBulkOrderItemByIdQuery : IQuery<BulkOrderItemViewResponse>
+public sealed class GetBulkOrderItemByIdQuery : IQuery<BulkOrderItemExpandedDto>
 {
     /// <summary>
     /// 构造器
@@ -35,7 +35,7 @@ public sealed class GetBulkOrderItemByIdQuery : IQuery<BulkOrderItemViewResponse
 /// 按Id查询批量订单项处理器
 /// </summary>
 [TransientService]
-public sealed class GetBulkOrderItemByIdQueryHandler : IQueryHandler<GetBulkOrderItemByIdQuery, BulkOrderItemViewResponse>
+public sealed class GetBulkOrderItemByIdQueryHandler : IQueryHandler<GetBulkOrderItemByIdQuery, BulkOrderItemExpandedDto>
 {
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
 
@@ -49,7 +49,7 @@ public sealed class GetBulkOrderItemByIdQueryHandler : IQueryHandler<GetBulkOrde
     }
 
     /// <inheritdoc />
-    public async Task<BulkOrderItemViewResponse> HandleAsync(GetBulkOrderItemByIdQuery query, CancellationToken cancellationToken)
+    public async Task<BulkOrderItemExpandedDto> HandleAsync(GetBulkOrderItemByIdQuery query, CancellationToken cancellationToken)
     {
         return await _bulkOrderItemQueryService.GetByIdAsync(query.Id, cancellationToken)
             ?? throw new UserFriendlyException("批量订单项不存在!");

@@ -36,7 +36,9 @@ public class TripleInvoiceDomainService
         _tripleInvoiceFactory = tripleInvoiceFactory;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 生成三联发票
+    /// </summary>
     public async Task<TripleInvoice?> CreateAsync(long retailOrderId, int? customerInvoiceTitlePadNumber, CancellationToken cancellationToken = default)
     {
         if (await _tripleInvoiceRepository.IsExistByRetailOrderIdAsync(retailOrderId, cancellationToken))

@@ -555,7 +555,7 @@ public class MXERPDbContext : SnowDbContext
         Set<LeaveStockOrderRelation>();
 
     /// <summary>
-    /// 销售预测
+    /// 销售预估
     /// </summary>
     public DbSet<SalesForecast> SalesForecast => Set<SalesForecast>();
 

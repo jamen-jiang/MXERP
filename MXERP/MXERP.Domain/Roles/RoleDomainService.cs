@@ -20,7 +20,14 @@ public class RoleDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(角色)
+    /// </summary>
+    /// <param name="id">主键, 为空表示不排除</param>
+    /// <param name="name">名称</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>返回角色</returns>
     public async Task<Role> ModifyAsync(long id, string name, string? remark, CancellationToken cancellationToken = default)
     {
         Role? model = await _repository.FindAsync(id, cancellationToken);
@@ -33,7 +40,13 @@ public class RoleDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(角色)
+    /// </summary>
+    /// <param name="role">role</param>
+    /// <param name="name">名称</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task ModifyAsync(Role role, string name, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByNameExcludeIdAsync(name, role.Id, cancellationToken))

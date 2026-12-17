@@ -10,13 +10,6 @@ namespace MXERP.Application.Spus.Queries;
 public sealed class GetSpuByIdQuery : IQuery<SpuDto>
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public GetSpuByIdQuery()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">产品Id</param>

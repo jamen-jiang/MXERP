@@ -23,7 +23,13 @@ public class ExpressOrderDomainService
         _expressOrderRepository = expressOrderRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改快递单（按Id查询后修改）
+    /// </summary>
+    /// <param name="id">快递单Id</param>
+    /// <param name="customerCode">客户代码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>快递单</returns>
     public async Task<ExpressOrder> ModifyAsync(long id, string customerCode, CancellationToken cancellationToken = default)
     {
         ExpressOrder? expressOrder = await _expressOrderRepository.FindAsync(id, cancellationToken);
@@ -36,13 +42,23 @@ public class ExpressOrderDomainService
         return expressOrder;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改快递单（使用已有聚合）
+    /// </summary>
+    /// <param name="expressOrder">快递单</param>
+    /// <param name="customerCode">客户代码</param>
     public void Modify(ExpressOrder expressOrder, string customerCode)
     {
         expressOrder.Modify(customerCode);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导入生成: 快递单存在则修改, 不存在则创建
+    /// </summary>
+    /// <param name="number">快递单号</param>
+    /// <param name="customerCode">客户代码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>快递单</returns>
     public async Task<ExpressOrder> ImportGenerateAsync(string number, string customerCode, CancellationToken cancellationToken = default)
     {
         ExpressOrder? expressOrder = await _expressOrderRepository.GetByNumberAsync(number, cancellationToken);

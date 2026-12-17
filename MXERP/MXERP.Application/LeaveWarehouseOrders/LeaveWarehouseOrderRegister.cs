@@ -15,18 +15,14 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
     {
         config
             .ForType<LeaveWarehouseOrderSummary, LeaveWarehouseOrderDto>()
-            .Map(dest => dest.Id, src => src.LeaveWarehouseOrder.Id)
-            .Map(dest => dest.ProductType, src => src.LeaveWarehouseOrder.ProductType)
-            .Map(dest => dest.Type, src => src.LeaveWarehouseOrder.Type)
-            .Map(dest => dest.Number, src => src.LeaveWarehouseOrder.Number)
-            .Map(dest => dest.CompanyId, src => src.LeaveWarehouseOrder.CompanyId)
+            .Map(dest => dest, src => src)
+            .Map(dest => dest, src => src.LeaveWarehouseOrder)
             .Map(dest => dest.CompanyCode, src => src.Company == null ? null : src.Company.Code)
             .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
             .Map(
                 dest => dest.CompanyBillingAddress,
                 src => src.Company == null ? null : src.Company.BillingAddress
             )
-            .Map(dest => dest.SendCompanyId, src => src.LeaveWarehouseOrder.SendCompanyId)
             .Map(
                 dest => dest.SendCompanyCode,
                 src => src.SendCompany == null ? null : src.SendCompany.Code
@@ -35,11 +31,6 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
                 dest => dest.SendCompanyName,
                 src => src.SendCompany == null ? null : src.SendCompany.Name
             )
-            .Map(dest => dest.Sender, src => src.LeaveWarehouseOrder.Sender)
-            .Map(dest => dest.SenderTelephone, src => src.LeaveWarehouseOrder.SenderTelephone)
-            .Map(dest => dest.SendArea, src => src.LeaveWarehouseOrder.SendArea)
-            .Map(dest => dest.SendAddress, src => src.LeaveWarehouseOrder.SendAddress)
-            .Map(dest => dest.DeliveryCompanyId, src => src.LeaveWarehouseOrder.DeliveryCompanyId)
             .Map(
                 dest => dest.DeliveryCompanyCode,
                 src => src.DeliveryCompany == null ? null : src.DeliveryCompany.Code
@@ -47,50 +38,12 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(
                 dest => dest.DeliveryCompanyName,
                 src => src.DeliveryCompany == null ? null : src.DeliveryCompany.Name
-            )
-            .Map(dest => dest.Deliveryer, src => src.LeaveWarehouseOrder.Deliveryer)
-            .Map(
-                dest => dest.DeliveryerTelephone,
-                src => src.LeaveWarehouseOrder.DeliveryerTelephone
-            )
-            .Map(dest => dest.DeliveryArea, src => src.LeaveWarehouseOrder.DeliveryArea)
-            .Map(dest => dest.DeliveryAddress, src => src.LeaveWarehouseOrder.DeliveryAddress)
-            .Map(dest => dest.Qty, src => src.LeaveWarehouseOrder.Qty)
-            .Map(dest => dest.Money, src => src.LeaveWarehouseOrder.Money)
-            .Map(dest => dest.IsPrinted, src => src.LeaveWarehouseOrder.IsPrinted)
-            .Map(dest => dest.PrinterId, src => src.LeaveWarehouseOrder.PrinterId)
-            .Map(dest => dest.Printer, src => src.LeaveWarehouseOrder.Printer)
-            .Map(dest => dest.PrintedTime, src => src.LeaveWarehouseOrder.PrintedTime)
-            .Map(dest => dest.CreatorId, src => src.LeaveWarehouseOrder.CreatorId)
-            .Map(dest => dest.Creator, src => src.LeaveWarehouseOrder.Creator)
-            .Map(dest => dest.CreationTime, src => src.LeaveWarehouseOrder.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.LeaveWarehouseOrder.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.LeaveWarehouseOrder.LastModifier)
-            .Map(
-                dest => dest.LastModificationTime,
-                src => src.LeaveWarehouseOrder.LastModificationTime
-            )
-            .Map(
-                dest => dest.LeaveWarehouseOrderItems,
-                src => src.LeaveWarehouseOrderItemSummarys.OrderBy(x => x.LeaveWarehouseOrderItem.Id)
-            )
-            .Ignore(dest => dest.AuditLogs);
+            );
 
         config
             .ForType<LeaveWarehouseOrderItemSummary, LeaveWarehouseOrderItemDto>()
-            .Map(dest => dest.Id, src => src.LeaveWarehouseOrderItem.Id)
-            .Map(
-                dest => dest.LeaveWarehouseOrderId,
-                src => src.LeaveWarehouseOrderItem.LeaveWarehouseOrderId
-            )
-            .Map(
-                dest => dest.LeaveStockBatchId,
-                src => src.LeaveWarehouseOrderItem.LeaveStockBatchId
-            )
-            .Map(
-                dest => dest.LeaveStockBatchNumber,
-                src => src.LeaveWarehouseOrderItem.LeaveStockBatchNumber
-            )
+            .Map(dest => dest, src => src)
+            .Map(dest => dest, src => src.LeaveWarehouseOrderItem)
             .Map(
                 dest => dest.RelationType,
                 src => src.LeaveStockBatch == null ? null : src.LeaveStockBatch.RelationType
@@ -117,7 +70,6 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
                         ? null
                         : src.LeaveStockBatch.RelationCustomerPONumber
             )
-            .Map(dest => dest.SalesSpuId, src => src.LeaveWarehouseOrderItem.SalesSpuId)
             .Map(
                 dest => dest.SalesSpuCode,
                 src =>
@@ -126,181 +78,63 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
                         : src.SalesSpu.Code
             )
             .Map(dest => dest.SalesSpuName, src => src.SalesSpu == null ? null : src.SalesSpu.Name)
-            .Map(dest => dest.SpuId, src => src.LeaveWarehouseOrderItem.SpuId)
             .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.Qty, src => src.LeaveWarehouseOrderItem.Qty)
-            .Map(dest => dest.Price, src => src.LeaveWarehouseOrderItem.Price)
-            .Map(dest => dest.CurrencyCode, src => src.Currency == null ? null : src.Currency.Code)
-            .Map(dest => dest.Remark, src => src.LeaveWarehouseOrderItem.Remark);
+            .Map(dest => dest.CurrencyCode, src => src.Currency == null ? null : src.Currency.Code);
 
         config
-            .ForType<LeaveWarehouseOrderItemExpandedSummary, LeaveWarehouseOrderItemQueryDto>()
-            .Map(dest => dest.Id, src => src.LeaveWarehouseOrderItem.Id)
+            .ForType<LeaveWarehouseOrderItemExpandedSummary, LeaveWarehouseOrderItemExpandedDto>()
+            .Map(dest => dest, src => src.LeaveWarehouseOrderItem)
+            .Map(dto => dto.RelationType, domain => domain.LeaveStockBatch.RelationType)
+            .Map(dto => dto.RelationId, domain => domain.LeaveStockBatch.RelationId)
+            .Map(dto => dto.RelationNumber, domain => domain.LeaveStockBatch.RelationNumber)
             .Map(
-                dest => dest.LeaveWarehouseOrderId,
-                src => src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.Id
+                dto => dto.RelationCustomerOrderNumber,
+                domain => domain.LeaveStockBatch.RelationCustomerOrderNumber
             )
             .Map(
-                dest => dest.ProductType,
-                src =>
-                    src.LeaveWarehouseOrder == null
-                        ? string.Empty
-                        : src.LeaveWarehouseOrder.ProductType
+                dto => dto.RelationCustomerPONumber,
+                domain => domain.LeaveStockBatch.RelationCustomerPONumber
             )
+            .Map(dto => dto.SalesSpuCode, domain => domain.SalesSpu.Code)
+            .Map(dto => dto.SalesSpuName, domain => domain.SalesSpu.Name)
+            .Map(dto => dto.SpuCode, domain => domain.Spu.Code)
+            .Map(dto => dto.SpuName, domain => domain.Spu.Name)
+            .Map(dto => dto.ProductType, domain => domain.LeaveWarehouseOrder.ProductType)
+            .Map(dto => dto.Type, domain => domain.LeaveWarehouseOrder.Type)
+            .Map(dto => dto.Number, domain => domain.LeaveWarehouseOrder.Number)
+            .Map(dto => dto.IsPrinted, domain => domain.LeaveWarehouseOrder.IsPrinted)
+            .Map(dto => dto.PrinterId, domain => domain.LeaveWarehouseOrder.PrinterId)
+            .Map(dto => dto.Printer, domain => domain.LeaveWarehouseOrder.Printer)
+            .Map(dto => dto.PrintedTime, domain => domain.LeaveWarehouseOrder.PrintedTime)
+            .Map(dto => dto.CreatorId, domain => domain.LeaveWarehouseOrder.CreatorId)
+            .Map(dto => dto.Creator, domain => domain.LeaveWarehouseOrder.Creator)
+            .Map(dto => dto.CreationTime, domain => domain.LeaveWarehouseOrder.CreationTime)
+            .Map(dto => dto.LastModifierId, domain => domain.LeaveWarehouseOrder.LastModifierId)
+            .Map(dto => dto.LastModifier, domain => domain.LeaveWarehouseOrder.LastModifier)
             .Map(
-                dest => dest.Type,
-                src => src.LeaveWarehouseOrder == null ? string.Empty : src.LeaveWarehouseOrder.Type
+                dto => dto.LastModificationTime,
+                domain => domain.LeaveWarehouseOrder.LastModificationTime
             )
+            .Map(dto => dto.CompanyCode, domain => domain.Company.Code)
+            .Map(dto => dto.CompanyName, domain => domain.Company.Name)
+            .Map(dto => dto.CurrencyCode, domain => domain.Currency.Code)
+            .Map(dto => dto.SendCompanyCode, domain => domain.SendCompany.Code)
+            .Map(dto => dto.SendCompanyName, domain => domain.SendCompany.Name)
+            .Map(dto => dto.Sender, domain => domain.LeaveWarehouseOrder.Sender)
+            .Map(dto => dto.SenderTelephone, domain => domain.LeaveWarehouseOrder.SenderTelephone)
+            .Map(dto => dto.SendArea, domain => domain.LeaveWarehouseOrder.SendArea)
+            .Map(dto => dto.SendAddress, domain => domain.LeaveWarehouseOrder.SendAddress)
+            .Map(dto => dto.DeliveryCompanyCode, domain => domain.DeliveryCompany.Code)
+            .Map(dto => dto.DeliveryCompanyName, domain => domain.DeliveryCompany.Name)
+            .Map(dto => dto.Deliveryer, domain => domain.LeaveWarehouseOrder.Deliveryer)
             .Map(
-                dest => dest.Number,
-                src =>
-                    src.LeaveWarehouseOrder == null ? string.Empty : src.LeaveWarehouseOrder.Number
+                dto => dto.DeliveryerTelephone,
+                domain => domain.LeaveWarehouseOrder.DeliveryerTelephone
             )
-            .Map(
-                dest => dest.LeaveStockBatchId,
-                src => src.LeaveWarehouseOrderItem.LeaveStockBatchId
-            )
-            .Map(
-                dest => dest.LeaveStockBatchNumber,
-                src => src.LeaveWarehouseOrderItem.LeaveStockBatchNumber
-            )
-            .Map(
-                dest => dest.RelationType,
-                src => src.LeaveStockBatch == null ? null : src.LeaveStockBatch.RelationType
-            )
-            .Map(
-                dest => dest.RelationId,
-                src => src.LeaveStockBatch == null ? (long?)null : src.LeaveStockBatch.RelationId
-            )
-            .Map(
-                dest => dest.RelationNumber,
-                src => src.LeaveStockBatch == null ? null : src.LeaveStockBatch.RelationNumber
-            )
-            .Map(
-                dest => dest.RelationCustomerOrderNumber,
-                src =>
-                    src.LeaveStockBatch == null
-                        ? null
-                        : src.LeaveStockBatch.RelationCustomerOrderNumber
-            )
-            .Map(
-                dest => dest.RelationCustomerPONumber,
-                src =>
-                    src.LeaveStockBatch == null
-                        ? null
-                        : src.LeaveStockBatch.RelationCustomerPONumber
-            )
-            .Map(
-                dest => dest.CompanyId,
-                src => src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.CompanyId
-            )
-            .Map(dest => dest.CompanyCode, src => src.Company == null ? null : src.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
-            .Map(
-                dest => dest.SendCompanyId,
-                src => src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.SendCompanyId
-            )
-            .Map(
-                dest => dest.SendCompanyCode,
-                src => src.SendCompany == null ? null : src.SendCompany.Code
-            )
-            .Map(
-                dest => dest.SendCompanyName,
-                src => src.SendCompany == null ? null : src.SendCompany.Name
-            )
-            .Map(
-                dest => dest.Sender,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.Sender
-            )
-            .Map(
-                dest => dest.SenderTelephone,
-                src =>
-                    src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.SenderTelephone
-            )
-            .Map(
-                dest => dest.SendArea,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.SendArea
-            )
-            .Map(
-                dest => dest.SendAddress,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.SendAddress
-            )
-            .Map(
-                dest => dest.DeliveryCompanyId,
-                src =>
-                    src.LeaveWarehouseOrder == null ? 0 : src.LeaveWarehouseOrder.DeliveryCompanyId
-            )
-            .Map(
-                dest => dest.DeliveryCompanyCode,
-                src => src.DeliveryCompany == null ? null : src.DeliveryCompany.Code
-            )
-            .Map(
-                dest => dest.DeliveryCompanyName,
-                src => src.DeliveryCompany == null ? null : src.DeliveryCompany.Name
-            )
-            .Map(
-                dest => dest.Deliveryer,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.Deliveryer
-            )
-            .Map(
-                dest => dest.DeliveryerTelephone,
-                src =>
-                    src.LeaveWarehouseOrder == null
-                        ? null
-                        : src.LeaveWarehouseOrder.DeliveryerTelephone
-            )
-            .Map(
-                dest => dest.DeliveryArea,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.DeliveryArea
-            )
-            .Map(
-                dest => dest.DeliveryAddress,
-                src =>
-                    src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.DeliveryAddress
-            )
-            .Map(dest => dest.SalesSpuId, src => src.LeaveWarehouseOrderItem.SalesSpuId)
-            .Map(
-                dest => dest.SalesSpuCode,
-                src =>
-                    src.SalesSpu == null
-                        ? src.LeaveWarehouseOrderItem.SalesSpuCode
-                        : src.SalesSpu.Code
-            )
-            .Map(dest => dest.SalesSpuName, src => src.SalesSpu == null ? null : src.SalesSpu.Name)
-            .Map(dest => dest.SpuId, src => src.LeaveWarehouseOrderItem.SpuId)
-            .Map(dest => dest.SpuCode, src => src.Spu == null ? null : src.Spu.Code)
-            .Map(dest => dest.SpuName, src => src.Spu == null ? null : src.Spu.Name)
-            .Map(dest => dest.Qty, src => src.LeaveWarehouseOrderItem.Qty)
-            .Map(dest => dest.Price, src => src.LeaveWarehouseOrderItem.Price)
-            .Map(dest => dest.CurrencyCode, src => src.Currency == null ? null : src.Currency.Code)
-            .Map(
-                dest => dest.IsPrinted,
-                src => src.LeaveWarehouseOrder != null && src.LeaveWarehouseOrder.IsPrinted
-            )
-            .Map(dest => dest.Remark, src => src.LeaveWarehouseOrderItem.Remark)
-            .Map(
-                dest => dest.PrinterId,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.PrinterId
-            )
-            .Map(
-                dest => dest.Printer,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.Printer
-            )
-            .Map(
-                dest => dest.PrintedTime,
-                src => src.LeaveWarehouseOrder == null ? null : src.LeaveWarehouseOrder.PrintedTime
-            )
-            .Map(
-                dest => dest.CreationTime,
-                src =>
-                    src.LeaveWarehouseOrder == null ? default : src.LeaveWarehouseOrder.CreationTime
-            )
-            .Map(
-                dest => dest.Creator,
-                src =>
-                    src.LeaveWarehouseOrder == null ? string.Empty : src.LeaveWarehouseOrder.Creator
-            );
+            .Map(dto => dto.DeliveryArea, domain => domain.LeaveWarehouseOrder.DeliveryArea)
+            .Map(dto => dto.DeliveryAddress, domain => domain.LeaveWarehouseOrder.DeliveryAddress);
+
         config
             .ForType<LeaveWarehouseOrderItemExpandedSummary, StatementItemBillDto>()
             .Map(dest => dest.LeaveWarehouseOrderId, src => src.LeaveWarehouseOrder.Id)

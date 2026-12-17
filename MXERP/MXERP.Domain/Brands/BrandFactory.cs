@@ -20,7 +20,14 @@ public class BrandFactory
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建一个新品牌, 代码重复抛业务异常
+    /// </summary>
+    /// <param name="code">品牌代码</param>
+    /// <param name="name">品牌名称</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>新品牌</returns>
     public async Task<Brand> CreateAsync(string code, string name, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))

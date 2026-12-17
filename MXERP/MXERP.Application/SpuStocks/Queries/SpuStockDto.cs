@@ -86,13 +86,15 @@ public sealed class SpuStockDto
     public double LowerLimitQty { get; set; }
 
     /// <summary>
+    /// 实际库存 = 库存 - 冻结
+    /// </summary>
+    public double ActualQty
+    {
+        get { return Qty - FreezeQty; }
+    }
+
+    /// <summary>
     /// 产品属性(含 MinSPH/MaxSPH/MinCYL/MaxCYL, 可空)
     /// </summary>
     public SortedDictionary<string, object?>? SpuAttributes { get; set; }
-
-    /// <summary>
-    /// 实际库存 = 库存 - 冻结
-    /// </summary>
-    public double ActualQty =>
-        Qty - FreezeQty;
 }

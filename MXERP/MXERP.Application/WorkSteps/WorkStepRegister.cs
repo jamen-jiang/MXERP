@@ -13,25 +13,38 @@ public sealed class WorkStepRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<WorkStepSummary, WorkStepDto>()
-            .Map(dest => dest.Id, src => src.WorkStep.Id)
-            .Map(dest => dest.Sequence, src => src.WorkStep.Sequence)
-            .Map(dest => dest.DepartmentId, src => src.WorkStep.DepartmentId)
-            .Map(dest => dest.DepartmentCode, src => src.DepartmentSummary == null ? string.Empty : src.DepartmentSummary.Department.Code)
-            .Map(dest => dest.DepartmentName, src => src.DepartmentSummary == null ? string.Empty : src.DepartmentSummary.Department.Name)
-            .Map(dest => dest.Code, src => src.WorkStep.Code)
-            .Map(dest => dest.Name, src => src.WorkStep.Name)
-            .Map(dest => dest.IsMust, src => src.WorkStep.IsMust)
-            .Map(dest => dest.PrevSequence, src => src.PrevWorkStep == null ? (int?)null : src.PrevWorkStep.Sequence)
-            .Map(dest => dest.PrevName, src => src.PrevWorkStep == null ? null : src.PrevWorkStep.Name)
-            .Map(dest => dest.NextSequence, src => src.NextWorkStep == null ? (int?)null : src.NextWorkStep.Sequence)
-            .Map(dest => dest.NextName, src => src.NextWorkStep == null ? null : src.NextWorkStep.Name)
-            .Map(dest => dest.Remark, src => src.WorkStep.Remark)
-            .Map(dest => dest.CreatorId, src => src.WorkStep.CreatorId)
-            .Map(dest => dest.Creator, src => src.WorkStep.Creator)
-            .Map(dest => dest.CreationTime, src => src.WorkStep.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.WorkStep.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.WorkStep.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.WorkStep.LastModificationTime);
+        config
+            .ForType<WorkStepSummary, WorkStepDto>()
+            .Map(dest => dest, src => src.WorkStep.Id)
+            .Map(
+                dest => dest.DepartmentCode,
+                src =>
+                    src.DepartmentSummary == null
+                        ? string.Empty
+                        : src.DepartmentSummary.Department.Code
+            )
+            .Map(
+                dest => dest.DepartmentName,
+                src =>
+                    src.DepartmentSummary == null
+                        ? string.Empty
+                        : src.DepartmentSummary.Department.Name
+            )
+            .Map(
+                dest => dest.PrevSequence,
+                src => src.PrevWorkStep == null ? (int?)null : src.PrevWorkStep.Sequence
+            )
+            .Map(
+                dest => dest.PrevName,
+                src => src.PrevWorkStep == null ? null : src.PrevWorkStep.Name
+            )
+            .Map(
+                dest => dest.NextSequence,
+                src => src.NextWorkStep == null ? (int?)null : src.NextWorkStep.Sequence
+            )
+            .Map(
+                dest => dest.NextName,
+                src => src.NextWorkStep == null ? null : src.NextWorkStep.Name
+            );
     }
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
@@ -68,6 +69,15 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
+
+    /// <summary>
+    /// 欠数
+    /// </summary>
+    [NotMapped]
+    public double OweQty
+    {
+        get { return Qty - LeaveStockQty; }
+    }
 
     /// <summary>
     /// Sku属性值（可空）

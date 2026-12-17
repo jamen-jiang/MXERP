@@ -26,12 +26,12 @@ public sealed class ModifyPackingSlipDeliveredOnCommand : ICommand
     /// <summary>
     /// 装箱单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 
     /// <summary>
     /// 出货时间
     /// </summary>
-    public DateTime DeliveredOn { get; set; }
+    public DateTime DeliveredOn { get; private set; }
 }
 
 /// <summary>

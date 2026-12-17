@@ -10,13 +10,6 @@ namespace MXERP.Application.SalesSkus.Commands;
 public class AddSalesSkuFromSalesSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public AddSalesSkuFromSalesSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="salesSpuId">销售产品Id</param>
@@ -28,7 +21,7 @@ public class AddSalesSkuFromSalesSpuCommand : ICommand
     /// <summary>
     /// 销售产品Id
     /// </summary>
-    public long SalesSpuId { get; set; }
+    public long SalesSpuId { get; private set; }
 }
 
 /// <summary>

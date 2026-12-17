@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
 using MXERP.Domain.Common.Enums;
@@ -15,105 +16,156 @@ public class BulkOrder : OrderAggregateRoot
     /// 产品类型
     /// </summary>
     public string ProductType { get; private set; } = string.Empty;
+
     /// <summary>
     /// 客户单号
     /// </summary>
     public string CustomerOrderNumber { get; private set; } = string.Empty;
+
     /// <summary>
     /// 公司订单编号(可空)
     /// </summary>
     public string? OrderRef { get; private set; }
+
     /// <summary>
     /// 客户PO号(可空)
     /// </summary>
     public string? CustomerPONumber { get; private set; }
+
     /// <summary>
     /// 客户流水号(可空)
     /// </summary>
     public string? CustomerSerialNumber { get; private set; }
+
     /// <summary>
     /// 门店Id
     /// </summary>
     public long StoreId { get; private set; }
+
     /// <summary>
     /// 公司Id
     /// </summary>
     public long CompanyId { get; private set; }
+
     /// <summary>
     /// 运输方式(可空)
     /// </summary>
     public string? TransportWay { get; private set; }
+
     /// <summary>
     /// 预出货时间(可空)
     /// </summary>
     public DateTime? DeliveryOn { get; private set; }
+
     /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; private set; } = string.Empty;
+
     /// <summary>
     /// 通过人Id(可空)
     /// </summary>
     public long? PasserId { get; private set; }
+
     /// <summary>
     /// 通过人名称(可空)
     /// </summary>
     public string? Passer { get; private set; }
+
     /// <summary>
     /// 通过时间(可空)
     /// </summary>
     public DateTime? PassedTime { get; private set; }
+
     /// <summary>
     /// 完成人Id(可空)
     /// </summary>
     public long? FinisherId { get; private set; }
+
     /// <summary>
     /// 完成人名称(可空)
     /// </summary>
     public string? Finisher { get; private set; }
+
     /// <summary>
     /// 完成时间(可空)
     /// </summary>
     public DateTime? FinishedTime { get; private set; }
+
     /// <summary>
     /// 取消人Id(可空)
     /// </summary>
     public long? CancelerId { get; private set; }
+
     /// <summary>
     /// 取消人名称(可空)
     /// </summary>
     public string? Canceler { get; private set; }
+
     /// <summary>
     /// 取消时间(可空)
     /// </summary>
     public DateTime? CanceledTime { get; private set; }
+
     /// <summary>
     /// 备注(可空)
     /// </summary>
     public string? Remark { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 抽仓数量
     /// </summary>
     public double DeductQty { get; private set; }
+
     /// <summary>
     /// 订购数量
     /// </summary>
     public double CustomizedQty { get; private set; }
+
     /// <summary>
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
 
     /// <summary>
+    /// 是否已分配
+    /// </summary>
+    /// <returns>true 表示已分配</returns>
+    [NotMapped]
+    public bool IsAssign
+    {
+        get { return DeductQty + CustomizedQty - Qty == 0; }
+    }
+
+    /// <summary>
+    /// 欠数
+    /// </summary>
+    /// <returns>欠数</returns>
+    [NotMapped]
+    public double OweQty
+    {
+        get { return Qty - LeaveStockQty; }
+    }
+
+    /// <summary>
+    /// 未分配数量
+    /// </summary>
+    /// <returns>未分配数量</returns>
+    [NotMapped]
+    public double NoAssignQty
+    {
+        get { return Qty - DeductQty - CustomizedQty; }
+    }
+
+    /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
-    protected BulkOrder()
-    {
-    }
+    protected BulkOrder() { }
 
     /// <summary>
     /// 构造器
@@ -129,7 +181,19 @@ public class BulkOrder : OrderAggregateRoot
     /// <param name="deliveryOn">预出货时间(可空)</param>
     /// <param name="qty">数量</param>
     /// <param name="remark">备注(可空)</param>
-    internal BulkOrder(string productType, long storeId, long companyId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, double qty, string? remark)
+    internal BulkOrder(
+        string productType,
+        long storeId,
+        long companyId,
+        string customerOrderNumber,
+        string? customerPONumber,
+        string? orderRef,
+        string? customerSerialNumber,
+        string? transportWay,
+        DateTime? deliveryOn,
+        double qty,
+        string? remark
+    )
     {
         string? trimmedCustomerOrderNumber = TrimToNull(customerOrderNumber);
 
@@ -159,7 +223,16 @@ public class BulkOrder : OrderAggregateRoot
     /// <param name="deliveryOn">预出货时间(可空)</param>
     /// <param name="qty">数量</param>
     /// <param name="remark">备注(可空)</param>
-    internal void Modify(string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, double qty, string? remark)
+    internal void Modify(
+        string customerOrderNumber,
+        string? customerPONumber,
+        string? orderRef,
+        string? customerSerialNumber,
+        string? transportWay,
+        DateTime? deliveryOn,
+        double qty,
+        string? remark
+    )
     {
         if (Status != nameof(BulkOrderStatusEnum.Pending))
         {
@@ -203,33 +276,6 @@ public class BulkOrder : OrderAggregateRoot
         TransportWay = transportWay;
         DeliveryOn = deliveryOn;
         Audit(nameof(AuditActionEnum.Modify));
-    }
-
-    /// <summary>
-    /// 欠数
-    /// </summary>
-    /// <returns>欠数</returns>
-    public double GetOweQty()
-    {
-        return Qty - LeaveStockQty;
-    }
-
-    /// <summary>
-    /// 未分配数量
-    /// </summary>
-    /// <returns>未分配数量</returns>
-    public double GetNoAssignQty()
-    {
-        return Qty - DeductQty - CustomizedQty;
-    }
-
-    /// <summary>
-    /// 是否已分配
-    /// </summary>
-    /// <returns>true 表示已分配</returns>
-    public bool GetIsAssign()
-    {
-        return Math.Abs(DeductQty + CustomizedQty - Qty) < 1e-9;
     }
 
     /// <summary>
@@ -288,7 +334,10 @@ public class BulkOrder : OrderAggregateRoot
     /// <param name="name">完成人名称</param>
     public void Finish(long userId, string name)
     {
-        if (Status != nameof(BulkOrderStatusEnum.AllDelivered) && Status != nameof(BulkOrderStatusEnum.OverDelivered))
+        if (
+            Status != nameof(BulkOrderStatusEnum.AllDelivered)
+            && Status != nameof(BulkOrderStatusEnum.OverDelivered)
+        )
         {
             throw new UserFriendlyException($"批量订单{Number}当前状态不允许完成!");
         }
@@ -313,7 +362,6 @@ public class BulkOrder : OrderAggregateRoot
 
         return nameof(SerialNumberTypeEnum.EndProductBulkOrder);
     }
-
 
     /// <summary>
     /// 按出库数量推进状态

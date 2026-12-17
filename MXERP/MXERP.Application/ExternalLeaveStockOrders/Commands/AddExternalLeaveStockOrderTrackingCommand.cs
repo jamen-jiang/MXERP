@@ -15,32 +15,48 @@ namespace MXERP.Application.ExternalLeaveStockOrders.Commands;
 /// </summary>
 public sealed class AddExternalLeaveStockOrderTrackingCommand : ICommand
 {
+
+    public AddExternalLeaveStockOrderTrackingCommand(
+        string externalLeaveStockOrderNumber,
+        long? workStepId,
+        long employeeId,
+        string? reason
+    )
+    {
+        ExternalLeaveStockOrderNumber = externalLeaveStockOrderNumber;
+        WorkStepId = workStepId;
+        EmployeeId = employeeId;
+        Reason = reason;
+    }
+
+    public AddExternalLeaveStockOrderTrackingCommand(
+
+    )
+    {
+
+    }
     /// <summary>
     /// 构造器
     /// </summary>
-    public AddExternalLeaveStockOrderTrackingCommand()
-    {
-    }
-
     /// <summary>
     /// 外部出库单号
     /// </summary>
-    public string ExternalLeaveStockOrderNumber { get; set; } = string.Empty;
+    public string ExternalLeaveStockOrderNumber { get; private set; } = string.Empty;
 
     /// <summary>
     /// 工序Id(可空)
     /// </summary>
-    public long? WorkStepId { get; set; }
+    public long? WorkStepId { get; private set; }
 
     /// <summary>
     /// 员工Id
     /// </summary>
-    public long EmployeeId { get; set; }
+    public long EmployeeId { get; private set; }
 
     /// <summary>
     /// 原因(可空)
     /// </summary>
-    public string? Reason { get; set; }
+    public string? Reason { get; private set; }
 }
 
 /// <summary>

@@ -51,7 +51,7 @@ public class Email : AuditedAggregateRoot
     /// <summary>
     /// 异常信息
     /// </summary>
-    public string? ExceptionText { get; private set; }
+    public string? Exception { get; private set; }
 
     /// <summary>
     /// 发送时间
@@ -89,7 +89,15 @@ public class Email : AuditedAggregateRoot
     /// <param name="subject">标题</param>
     /// <param name="content">内容</param>
     /// <param name="exception">异常</param>
-    public Email(string from, string name, string to, string? cc, string subject, string content, System.Exception? exception)
+    public Email(
+        string from,
+        string name,
+        string to,
+        string? cc,
+        string subject,
+        string content,
+        System.Exception? exception
+    )
         : this()
     {
         From = from;
@@ -100,7 +108,7 @@ public class Email : AuditedAggregateRoot
         Content = content;
         IsSuccess = exception is null;
         ErrorMessage = exception?.Message;
-        ExceptionText = exception?.ToString();
+        Exception = exception?.ToString();
         SendedTime = DateTime.Now;
     }
 
@@ -113,7 +121,14 @@ public class Email : AuditedAggregateRoot
     /// <param name="cc">抄送人</param>
     /// <param name="subject">标题</param>
     /// <param name="content">内容</param>
-    public void Modify(string from, string name, string to, string? cc, string subject, string content)
+    public void Modify(
+        string from,
+        string name,
+        string to,
+        string? cc,
+        string subject,
+        string content
+    )
     {
         From = from;
         Name = name;
@@ -131,7 +146,7 @@ public class Email : AuditedAggregateRoot
     {
         IsSuccess = exception is null;
         ErrorMessage = exception?.Message;
-        ExceptionText = exception?.ToString();
+        Exception = exception?.ToString();
         SendedTime = DateTime.Now;
     }
 
@@ -174,5 +189,4 @@ public class Email : AuditedAggregateRoot
     {
         return _emailAttachments.Where(a => !a.IsDeleted).ToList();
     }
-
 }

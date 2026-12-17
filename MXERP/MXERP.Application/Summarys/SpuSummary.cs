@@ -8,7 +8,7 @@ namespace MXERP.Application.Summarys
         public Currency Currency { get; set; } = default!;
         public Unit Unit { get; set; } = default!;
         public TaxRate TaxRate { get; set; } = default!;
-        public IEnumerable<long>? AttachmentIds { get; set; }
-        public IEnumerable<Company>? Companies { get; set; }
+        public IEnumerable<long> AttachmentIds { get; set; } = [];
+        public IEnumerable<CompanySummary> Companies { get; set; } = [];
     }
 }

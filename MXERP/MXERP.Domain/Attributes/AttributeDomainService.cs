@@ -8,7 +8,12 @@ namespace MXERP.Domain.Attributes;
 [ScopedService]
 public class AttributeDomainService
 {
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步属性项列表(按Value匹配: 删除不在输入中的、更新已存在的、添加新的)
+    /// </summary>
+    /// <param name="attribute">属性聚合</param>
+    /// <param name="attributeItems">目标属性项列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public Task SyncAttributeItemsAsync(Attribute attribute, IReadOnlyCollection<AttributeItemData>? attributeItems, CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<AttributeItemData> target = attributeItems ?? Array.Empty<AttributeItemData>();
@@ -42,7 +47,12 @@ public class AttributeDomainService
         return Task.CompletedTask;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步属性校验规则列表(按Expression匹配: 删除不在输入中的、更新已存在的、添加新的)
+    /// </summary>
+    /// <param name="attribute">属性聚合</param>
+    /// <param name="attributeValidateRules">目标校验规则列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public Task SyncAttributeValidateRulesAsync(Attribute attribute, IReadOnlyCollection<AttributeValidateRuleData>? attributeValidateRules, CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<AttributeValidateRuleData> target = attributeValidateRules ?? Array.Empty<AttributeValidateRuleData>();

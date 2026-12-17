@@ -21,43 +21,63 @@ public abstract class MddbClient : SnowHttpClient, IMddbClient
 
     /// <inheritdoc />
     public Task<ApiResult<YjjdkResult>> GetYjjdkAsync(string serialNumber, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<YjjdkResult>>(BuildPath("/api/Yjjdk/Get", ("serialNumber", serialNumber)), cancellationToken);
+    {
+        return GetAsync<ApiResult<YjjdkResult>>(BuildPath("/api/Yjjdk/Get", ("serialNumber", serialNumber)), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<YjjdkResult>> GetYjjdkFromCustomerOrderNumberAsync(string customerOrderNumber, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<YjjdkResult>>(BuildPath("/api/Yjjdk/GetFromCustomerOrderNumber", ("customerOrderNumber", customerOrderNumber)), cancellationToken);
+    {
+        return GetAsync<ApiResult<YjjdkResult>>(BuildPath("/api/Yjjdk/GetFromCustomerOrderNumber", ("customerOrderNumber", customerOrderNumber)), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseJinsLensResult>> GetBaseJinsLensAsync(string salesSpuCode, int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseJinsLensResult>>(BuildPath("/api/BaseJinsLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseJinsLensResult>>(BuildPath("/api/BaseJinsLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseJinsLensTwResult>> GetBaseJinsLensTwAsync(string salesSpuCode, int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseJinsLensTwResult>>(BuildPath("/api/BaseJinsLensTw/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseJinsLensTwResult>>(BuildPath("/api/BaseJinsLensTw/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseKtLensResult>> GetBaseKtLensAsync(string salesSpuCode, int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseKtLensResult>>(BuildPath("/api/BaseKtLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseKtLensResult>>(BuildPath("/api/BaseKtLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseTwOdLensResult>> GetBaseTwOdLensAsync(string salesSpuCode, int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseTwOdLensResult>>(BuildPath("/api/BaseTwOdLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseTwOdLensResult>>(BuildPath("/api/BaseTwOdLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseRodenstockLensResult>> GetBaseRodenstockLensAsync(string salesSpuCode, int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseRodenstockLensResult>>(BuildPath("/api/BaseRodenstockLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseRodenstockLensResult>>(BuildPath("/api/BaseRodenstockLens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseSumindaLens2Result>> GetBaseSumindaLens2Async(string salesSpuCode, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseSumindaLens2Result>>(BuildPath("/api/BaseSumindaLens2/Get", ("jz", salesSpuCode)), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseSumindaLens2Result>>(BuildPath("/api/BaseSumindaLens2/Get", ("jz", salesSpuCode)), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseSumindaLens1Result>> GetBaseSumindaLens1Async(int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseSumindaLens1Result>>(BuildPath("/api/BaseSumindaLens1/Get", ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseSumindaLens1Result>>(BuildPath("/api/BaseSumindaLens1/Get", ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<BaseAs214LensResult>> GetBaseAs214LensAsync(string salesSpuCode, int sph, int cyl, CancellationToken cancellationToken = default)
-        => GetAsync<ApiResult<BaseAs214LensResult>>(BuildPath("/api/BaseAs214Lens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    {
+        return GetAsync<ApiResult<BaseAs214LensResult>>(BuildPath("/api/BaseAs214Lens/Get", ("jz", salesSpuCode), ("sph", sph.ToString()), ("cyl", cyl.ToString())), cancellationToken);
+    }
 
     private static string BuildPath(string path, params (string Key, string Value)[] query)
     {

@@ -21,7 +21,16 @@ public class EndProductCodeConfigDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改成品代码配置(按Id查询后修改)
+    /// </summary>
+    /// <param name="id">配置Id</param>
+    /// <param name="category">分类(Total / Inactive)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
+    /// <param name="sort">排序(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>配置聚合</returns>
     public async Task<EndProductCodeConfig> ModifyAsync(long id, string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
         EndProductCodeConfig? model = await _repository.FindAsync(id, cancellationToken);
@@ -34,7 +43,15 @@ public class EndProductCodeConfigDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改成品代码配置(使用已有聚合)
+    /// </summary>
+    /// <param name="model">配置聚合</param>
+    /// <param name="category">分类(Total / Inactive)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
+    /// <param name="sort">排序(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task ModifyAsync(EndProductCodeConfig model, string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
         degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");
@@ -46,7 +63,15 @@ public class EndProductCodeConfigDomainService
         model.Modify(category, spuId, degreesType, sort);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导入生成: 配置存在则修改, 不存在则创建
+    /// </summary>
+    /// <param name="category">分类(Total / Inactive)</param>
+    /// <param name="spuId">产品Id</param>
+    /// <param name="degreesType">度数类型(+/- 正散 / -/- 负散)</param>
+    /// <param name="sort">排序(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>配置聚合</returns>
     public async Task<EndProductCodeConfig> ImportGenerateAsync(string category, long spuId, string degreesType, int? sort, CancellationToken cancellationToken = default)
     {
         degreesType = degreesType.ToEnumValue<DegreesTypeEnum>("度数类型");

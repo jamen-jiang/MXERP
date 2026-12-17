@@ -33,32 +33,32 @@ public sealed class AddWorkLogCommand : ICommand
     /// <summary>
     /// 工作流Id
     /// </summary>
-    public string WorkflowId { get; set; } = string.Empty;
+    public string WorkflowId { get; private set; } = string.Empty;
 
     /// <summary>
     /// 任务名称
     /// </summary>
-    public string TaskName { get; set; } = string.Empty;
+    public string TaskName { get; private set; } = string.Empty;
 
     /// <summary>
     /// 处理人Id
     /// </summary>
-    public long HandlerId { get; set; }
+    public long HandlerId { get; private set; }
 
     /// <summary>
     /// 处理人名称
     /// </summary>
-    public string Handler { get; set; } = string.Empty;
+    public string Handler { get; private set; } = string.Empty;
 
     /// <summary>
     /// 审批状态
     /// </summary>
-    public string Status { get; set; } = string.Empty;
+    public string Status { get; private set; } = string.Empty;
 
     /// <summary>
     /// 备注(可空)
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 }
 
 /// <summary>

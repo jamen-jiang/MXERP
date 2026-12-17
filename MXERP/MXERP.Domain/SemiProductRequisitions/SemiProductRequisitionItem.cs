@@ -5,7 +5,7 @@ using Snow.Exceptions;
 namespace MXERP.Domain.SemiProductRequisitions;
 
 /// <summary>
-/// 半成品备货申请明细行(按销售代码聚合), 规格行(毛料代码/直径/面弯/Add/眼型/供应商/预测数量/备货数量/单价)在 <see cref="SemiProductRequisitionItemSku"/>。
+/// 半成品备货申请明细行(按销售代码聚合), 规格行(毛料代码/直径/面弯/Add/眼型/供应商/预估数量/备货数量/单价)在 <see cref="SemiProductRequisitionItemSku"/>。
 /// </summary>
 public class SemiProductRequisitionItem : DeletionAuditedEntity
 {
@@ -20,9 +20,14 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     public string SalesCode { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 预测数量(自销售预测带出的参考值)
+    /// 申请数量
     /// </summary>
-    public double Forecast { get; private set; }
+    public double Qty { get; private set; }
+
+    /// <summary>
+    /// 预估数量(自销售预估带出的参考值)
+    /// </summary>
+    public double ForecastQty { get; private set; }
 
     /// <summary>
     /// 规格行列表
@@ -51,12 +56,12 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     internal SemiProductRequisitionItem(
         long semiProductRequisitionId,
         string salesCode,
-        double forecast)
+        double forecastQty)
     {
         _skus = new List<SemiProductRequisitionItemSku>();
         SemiProductRequisitionId = semiProductRequisitionId;
         SalesCode = salesCode;
-        Forecast = forecast;
+        ForecastQty = forecastQty;
     }
 
     /// <summary>
@@ -64,12 +69,13 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// </summary>
     public void AddSku(
         string spuCode,
+        string? spuDescription,
+        long supplierId,
         string? eyeType,
         int diameter,
         int @base,
         int add,
-        long supplierId,
-        double forecast,
+        double qty,
         decimal price)
     {
         SpecAttributeVO specAttributes = SpecAttributeVO.CreateSemiProduct(eyeType, diameter, @base, add);
@@ -81,7 +87,46 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
             throw new UserFriendlyException($"毛料代码 {spuCode} 规格 {specAttributes.ToSignature()} 已存在!");
         }
 
-        _skus.Add(new SemiProductRequisitionItemSku(Id, spuCode, specAttributes, supplierId, forecast, price));
+        _skus.Add(new SemiProductRequisitionItemSku(Id, spuCode, spuDescription, supplierId, specAttributes, qty, price));
+
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 修改规格行
+    /// </summary>
+    public void ModifySku(
+        long skuId,
+        string spuCode,
+        string? spuDescription,
+        long supplierId,
+        SpecAttributeVO? specAttributes,
+        double qty,
+        decimal price)
+    {
+        SemiProductRequisitionItemSku? sku = _skus.FirstOrDefault(x => x.Id == skuId && !x.IsDeleted);
+        if (sku is null)
+        {
+            throw new UserFriendlyException($"规格行{skuId}不存在!");
+        }
+
+        sku.Modify(spuCode, spuDescription, supplierId, specAttributes, qty, price);
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 删除规格行
+    /// </summary>
+    public void DeleteSku(long skuId)
+    {
+        SemiProductRequisitionItemSku? sku = _skus.FirstOrDefault(x => x.Id == skuId && !x.IsDeleted);
+        if (sku is null)
+        {
+            return;
+        }
+
+        sku.Delete();
+        UpdateQty();
     }
 
     /// <summary>
@@ -93,5 +138,10 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
         {
             sku.Delete();
         }
+    }
+
+    private void UpdateQty()
+    {
+        Qty = _skus.Where(x => !x.IsDeleted).Sum(x => x.Qty);
     }
 }

@@ -22,12 +22,12 @@ public class AddWorkStepCommand : ICommand<long>
     /// <param name="isMust">是否必须, 缺省 false</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="prevSequence">上一个序列(0 表示插入最前)</param>
-    public AddWorkStepCommand(long departmentId, string code, string name, bool? isMust, string? remark, int prevSequence)
+    public AddWorkStepCommand(long departmentId, string code, string name, bool isMust, string? remark, int prevSequence)
     {
         DepartmentId = departmentId;
         Code = code;
         Name = name;
-        IsMust = isMust ?? false;
+        IsMust = isMust;
         Remark = remark;
         PrevSequence = prevSequence;
     }

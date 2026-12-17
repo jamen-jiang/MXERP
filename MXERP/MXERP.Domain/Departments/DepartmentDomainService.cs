@@ -20,7 +20,10 @@ public class DepartmentDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建部门
+    /// </summary>
+    /// <returns>返回部门</returns>
     public async Task<DepartmentGenerateResult> CreateAsync(
         long companyId,
         long? parentId,
@@ -47,7 +50,10 @@ public class DepartmentDomainService
         return new DepartmentGenerateResult(department, departments);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// ModifyAsync(部门)
+    /// </summary>
+    /// <returns>返回部门</returns>
     public async Task<DepartmentGenerateResult> ModifyAsync(
         long id,
         long companyId,
@@ -81,7 +87,12 @@ public class DepartmentDomainService
         return new DepartmentGenerateResult(department, departments);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// RemoveWithChildrenAsync(部门)
+    /// </summary>
+    /// <param name="id">主键, 为空表示不排除</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>部门列表</returns>
     public async Task<List<Department>> RemoveWithChildrenAsync(long id, CancellationToken cancellationToken = default)
     {
         List<Department> list = await _repository.GetWithChildrenAsync(id, cancellationToken);

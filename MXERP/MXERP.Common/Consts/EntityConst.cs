@@ -694,7 +694,7 @@ public static class EntityConst
     public const string SalesSpuRouting = "SalesSpuRouting";
 
     /// <summary>
-    /// 销售预测
+    /// 销售预估
     /// </summary>
     public const string SalesForecast = "SalesForecast";
 

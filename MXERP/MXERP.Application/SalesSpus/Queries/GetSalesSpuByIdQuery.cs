@@ -10,13 +10,6 @@ namespace MXERP.Application.SalesSpus.Queries;
 public sealed class GetSalesSpuByIdQuery : IQuery<SalesSpuDto>
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public GetSalesSpuByIdQuery()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">销售产品Id</param>

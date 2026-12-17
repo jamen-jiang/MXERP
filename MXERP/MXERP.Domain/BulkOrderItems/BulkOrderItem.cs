@@ -1,7 +1,7 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
-
-using MXERP.Domain.Common.ValueObjects;
 
 namespace MXERP.Domain.BulkOrderItems;
 
@@ -14,58 +14,101 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// 批量订单Id
     /// </summary>
     public long BulkOrderId { get; private set; }
+
     /// <summary>
     /// 销售产品Id
     /// </summary>
     public long SalesSpuId { get; private set; }
+
     /// <summary>
     /// 销售产品Code
     /// </summary>
     public string SalesSpuCode { get; private set; } = string.Empty;
+
     /// <summary>
     /// 客人产品Id(可空)
     /// </summary>
     public long? CustomerSpuId { get; private set; }
+
     /// <summary>
     /// 客人产品Code(可空)
     /// </summary>
     public string? CustomerSpuCode { get; private set; }
+
     /// <summary>
     /// 产品Id
     /// </summary>
     public long SpuId { get; private set; }
+
     /// <summary>
     /// 仓库Id
     /// </summary>
     public long WarehouseId { get; private set; }
+
     /// <summary>
     /// 包装信息(可空)
     /// </summary>
     public string? PacketInfo { get; private set; }
+
     /// <summary>
     /// 备注(可空)
     /// </summary>
     public string? Remark { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 抽仓数量
     /// </summary>
     public double DeductQty { get; private set; }
+
     /// <summary>
     /// 订购数量
     /// </summary>
     public double CustomizedQty { get; private set; }
+
     /// <summary>
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
+
     /// <summary>
     /// 是否确认
     /// </summary>
     public bool IsConfirm { get; private set; }
+
+    /// <summary>
+    /// 是否已分配
+    /// </summary>
+    /// <returns>true 表示已分配</returns>
+    [NotMapped]
+    public bool IsAssign
+    {
+        get { return DeductQty + CustomizedQty - Qty == 0; }
+    }
+
+    /// <summary>
+    /// 欠数
+    /// </summary>
+    /// <returns>欠数</returns>
+    [NotMapped]
+    public double OweQty
+    {
+        get { return Qty - LeaveStockQty; }
+    }
+
+    /// <summary>
+    /// 未分配数量
+    /// </summary>
+    /// <returns>未分配数量</returns>
+    [NotMapped]
+    public double NoAssignQty
+    {
+        get { return Qty - DeductQty - CustomizedQty; }
+    }
 
     /// <summary>
     /// 销售SKU行列表
@@ -102,7 +145,19 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <param name="remark">备注(可空)</param>
     /// <param name="attachmentIds">附件Id集合(可空)</param>
     /// <param name="attachments">附件集合(可空)</param>
-    internal BulkOrderItem(long bulkOrderId, long salesSpuId, string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, string? packetInfo, string? remark, IReadOnlyCollection<long>? attachmentIds, IReadOnlyDictionary<string, byte[]>? attachments)
+    internal BulkOrderItem(
+        long bulkOrderId,
+        long salesSpuId,
+        string salesSpuCode,
+        long? customerSpuId,
+        string? customerSpuCode,
+        long spuId,
+        long warehouseId,
+        string? packetInfo,
+        string? remark,
+        IReadOnlyCollection<long>? attachmentIds,
+        IReadOnlyDictionary<string, byte[]>? attachments
+    )
         : this()
     {
         BulkOrderId = bulkOrderId;
@@ -129,7 +184,17 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <param name="remark">备注(可空)</param>
     /// <param name="attachmentIds">附件Id集合(可空)</param>
     /// <param name="attachments">附件集合(可空)</param>
-    internal void Modify(string salesSpuCode, long? customerSpuId, string? customerSpuCode, long spuId, long warehouseId, string? packetInfo, string? remark, IReadOnlyCollection<long>? attachmentIds, IReadOnlyDictionary<string, byte[]>? attachments)
+    internal void Modify(
+        string salesSpuCode,
+        long? customerSpuId,
+        string? customerSpuCode,
+        long spuId,
+        long warehouseId,
+        string? packetInfo,
+        string? remark,
+        IReadOnlyCollection<long>? attachmentIds,
+        IReadOnlyDictionary<string, byte[]>? attachments
+    )
     {
         if (CustomizedQty > 0 || DeductQty > 0)
         {
@@ -152,38 +217,11 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     }
 
     /// <summary>
-    /// 欠数
-    /// </summary>
-    /// <returns>欠数</returns>
-    public double GetOweQty()
-    {
-        return Qty - LeaveStockQty;
-    }
-
-    /// <summary>
-    /// 未分配数量
-    /// </summary>
-    /// <returns>未分配数量</returns>
-    public double GetNoAssignQty()
-    {
-        return Qty - DeductQty - CustomizedQty;
-    }
-
-    /// <summary>
-    /// 是否已分配
-    /// </summary>
-    /// <returns>true 表示已分配</returns>
-    public bool GetIsAssign()
-    {
-        return Math.Abs(DeductQty + CustomizedQty - Qty) < 1e-9;
-    }
-
-    /// <summary>
     /// 确认
     /// </summary>
     public void Confirm()
     {
-        if (!GetIsAssign())
+        if (!IsAssign)
         {
             throw new UserFriendlyException($"批量订单项:{Id}未分配不允许确认!");
         }
@@ -268,7 +306,11 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <param name="skuAttributes">Sku关键属性值(可空)</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    public void AddLine(SpecAttributeVO? skuAttributes, SortedDictionary<string, object?>? otherAttributes, double qty)
+    public void AddLine(
+        SpecAttributeVO? skuAttributes,
+        SortedDictionary<string, object?>? otherAttributes,
+        double qty
+    )
     {
         if (qty <= 0)
         {
@@ -277,7 +319,9 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
 
         if (IsExistSalesSku(skuAttributes))
         {
-            throw new UserFriendlyException($"销售产品{SalesSpuId}光度 {skuAttributes?.ToSignature()} 已存在");
+            throw new UserFriendlyException(
+                $"销售产品{SalesSpuId}光度 {skuAttributes?.ToSignature()} 已存在"
+            );
         }
 
         var salesSku = new BulkOrderItemSalesSku(SalesSpuId, skuAttributes, otherAttributes, qty);
@@ -291,12 +335,18 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     /// <param name="bulkOrderItemSalesSkuId">销售SKU行Id</param>
     /// <param name="otherAttributes">非关键属性值(可空)</param>
     /// <param name="qty">数量</param>
-    public void ModifyLine(long bulkOrderItemSalesSkuId, SortedDictionary<string, object?>? otherAttributes, double qty)
+    public void ModifyLine(
+        long bulkOrderItemSalesSkuId,
+        SortedDictionary<string, object?>? otherAttributes,
+        double qty
+    )
     {
         BulkOrderItemSalesSku? salesSku = FindBulkOrderItemSalesSku(bulkOrderItemSalesSkuId);
         if (salesSku is null)
         {
-            throw new UserFriendlyException($"批量订单项{Id}销售Sku行 {bulkOrderItemSalesSkuId}不存在");
+            throw new UserFriendlyException(
+                $"批量订单项{Id}销售Sku行 {bulkOrderItemSalesSkuId}不存在"
+            );
         }
 
         if (qty > 0)
@@ -367,7 +417,9 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
     private bool IsExistSalesSku(SpecAttributeVO? skuAttributes)
     {
         string signature = skuAttributes?.ToSignature() ?? string.Empty;
-        return _bulkOrderItemSalesSkus.Any(x => (x.SpecAttributes?.ToSignature() ?? string.Empty) == signature && !x.IsDeleted);
+        return _bulkOrderItemSalesSkus.Any(x =>
+            (x.SpecAttributes?.ToSignature() ?? string.Empty) == signature && !x.IsDeleted
+        );
     }
 
     /// <summary>

@@ -16,19 +16,11 @@ public sealed class ExpressOrderRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<ExpressOrder, ExpressOrderDto>()
-            .Map(dest => dest.ExpressOrderItems, src => src.ExpressOrderItems.OrderBy(x => x.Id));
-
-        config.ForType<ExpressOrderItemSummary, ExpressOrderItemQueryDto>()
-            .Map(dest => dest.Id, src => src.ExpressOrderItem == null ? 0 : src.ExpressOrderItem.Id)
+        config
+            .ForType<ExpressOrderItemSummary, ExpressOrderItemQueryDto>()
+            .Map(dest => dest, src => src.ExpressOrderItem)
             .Map(dest => dest.ExpressOrderId, src => src.ExpressOrderItem.ExpressOrderId)
             .Map(dest => dest.Number, src => src.ExpressOrder.Number)
-            .Map(dest => dest.CustomerCode, src => src.ExpressOrder.CustomerCode)
-            .Map(dest => dest.Grid, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.Grid)
-            .Map(dest => dest.OrderNumber, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.OrderNumber)
-            .Map(dest => dest.CustomerPONumber, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.CustomerPONumber)
-            .Map(dest => dest.LensName, src => src.ExpressOrderItem == null ? string.Empty : src.ExpressOrderItem.LensName)
-            .Map(dest => dest.Qty, src => src.ExpressOrderItem == null ? 0 : src.ExpressOrderItem.Qty)
             .Map(dest => dest.CreatorId, src => src.ExpressOrder.CreatorId)
             .Map(dest => dest.Creator, src => src.ExpressOrder.Creator)
             .Map(dest => dest.CreationTime, src => src.ExpressOrder.CreationTime)

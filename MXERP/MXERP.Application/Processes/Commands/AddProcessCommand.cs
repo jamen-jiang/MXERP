@@ -23,15 +23,15 @@ public class AddProcessCommand : ICommand<long>
     /// <param name="isCFUsable">车房可用</param>
     /// <param name="isKCUsable">库存可用</param>
     /// <param name="remark">备注(可空)</param>
-    public AddProcessCommand(string type, string code, string name, decimal price, decimal cost, bool? isCFUsable, bool? isKCUsable, string? remark)
+    public AddProcessCommand(string type, string code, string name, decimal price, decimal cost, bool isCFUsable, bool isKCUsable, string? remark)
     {
         Type = type;
         Code = code;
         Name = name;
         Price = price;
         Cost = cost;
-        IsCFUsable = isCFUsable ?? false;
-        IsKCUsable = isKCUsable ?? false;
+        IsCFUsable = isCFUsable;
+        IsKCUsable = isKCUsable;
         Remark = remark;
     }
 

@@ -30,17 +30,17 @@ public sealed class ChangeCurrentTaskWorkCommand : ICommand
     /// <summary>
     /// 工作流Id
     /// </summary>
-    public string WorkflowId { get; set; } = string.Empty;
+    public string WorkflowId { get; private set; } = string.Empty;
 
     /// <summary>
     /// 当前任务
     /// </summary>
-    public string CurrentTask { get; set; } = string.Empty;
+    public string CurrentTask { get; private set; } = string.Empty;
 
     /// <summary>
     /// 当前任务分配人
     /// </summary>
-    public string CurrentTaskAssigner { get; set; } = string.Empty;
+    public string CurrentTaskAssigner { get; private set; } = string.Empty;
 }
 
 /// <summary>

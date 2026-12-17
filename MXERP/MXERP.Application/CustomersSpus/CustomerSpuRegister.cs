@@ -14,27 +14,31 @@ public sealed class CustomerSpuRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<CustomerSpuSummary, CustomerSpuDto>()
-            .Map(dest => dest.Id, src => src.CustomerSpu.Id)
-            .Map(dest => dest.ProductType, src => src.CustomerSpu.ProductType)
-            .Map(dest => dest.Code, src => src.CustomerSpu.Code)
-            .Map(dest => dest.Name, src => src.CustomerSpu.Name)
-            .Map(dest => dest.BagNumber, src => src.CustomerSpu.BagNumber)
-            .Map(dest => dest.CompanyId, src => src.SalesSpu == null ? (long?)null : src.SalesSpu.CompanyId)
-            .Map(dest => dest.CompanyCode, src => src.Company == null ? string.Empty : src.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.Company == null ? string.Empty : src.Company.Name)
-            .Map(dest => dest.SalesSpuId, src => src.CustomerSpu.SalesSpuId)
-            .Map(dest => dest.SalesSpuCode, src => src.SalesSpu == null ? string.Empty : src.SalesSpu.Code)
-            .Map(dest => dest.SalesSpuName, src => src.SalesSpu == null ? string.Empty : src.SalesSpu.Name)
-            .Map(dest => dest.BrandId, src => src.CustomerSpu.BrandId)
+        config
+            .ForType<CustomerSpuSummary, CustomerSpuDto>()
+            .Map(dest => dest, src => src)
+            .Map(dest => dest, src => src.CustomerSpu)
+            .Map(
+                dest => dest.CompanyId,
+                src => src.SalesSpu == null ? (long?)null : src.SalesSpu.CompanyId
+            )
+            .Map(
+                dest => dest.CompanyCode,
+                src => src.Company == null ? string.Empty : src.Company.Code
+            )
+            .Map(
+                dest => dest.CompanyName,
+                src => src.Company == null ? string.Empty : src.Company.Name
+            )
+            .Map(
+                dest => dest.SalesSpuCode,
+                src => src.SalesSpu == null ? string.Empty : src.SalesSpu.Code
+            )
+            .Map(
+                dest => dest.SalesSpuName,
+                src => src.SalesSpu == null ? string.Empty : src.SalesSpu.Name
+            )
             .Map(dest => dest.BrandCode, src => src.Brand == null ? null : src.Brand.Code)
-            .Map(dest => dest.BrandName, src => src.Brand == null ? null : src.Brand.Name)
-            .Map(dest => dest.AttachmentIds, src => src.AttachmentIds == null ? null : src.AttachmentIds.ToList())
-            .Map(dest => dest.CreatorId, src => src.CustomerSpu.CreatorId)
-            .Map(dest => dest.Creator, src => src.CustomerSpu.Creator)
-            .Map(dest => dest.CreationTime, src => src.CustomerSpu.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.CustomerSpu.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.CustomerSpu.LastModifier)
-            .Map(dest => dest.LastModificationTime, src => src.CustomerSpu.LastModificationTime);
+            .Map(dest => dest.BrandName, src => src.Brand == null ? null : src.Brand.Name);
     }
 }

@@ -21,11 +21,6 @@ public class EndProductRequisition : OrderAggregateRoot
     public long CustomerId { get; private set; }
 
     /// <summary>
-    /// 申请人
-    /// </summary>
-    public string Applicant { get; private set; } = string.Empty;
-
-    /// <summary>
     /// 存储区域: POI/COL/TOL/ALM/BOL/VOL
     /// </summary>
     public string StorageRegion { get; private set; } = string.Empty;
@@ -46,14 +41,14 @@ public class EndProductRequisition : OrderAggregateRoot
     public string Engraving { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 要求交货日期
+    /// 交货时间
     /// </summary>
-    public DateTime RequestDeliveryDate { get; private set; }
+    public DateTime DeliveryTime { get; private set; }
 
     /// <summary>
-    /// 上市日期
+    /// 销售时间
     /// </summary>
-    public DateTime LaunchDate { get; private set; }
+    public DateTime LaunchTime { get; private set; }
 
     /// <summary>
     /// 备注(可空)
@@ -90,29 +85,25 @@ public class EndProductRequisition : OrderAggregateRoot
     /// 业务创建入口(明细校验与工厂随后补)
     /// </summary>
     public EndProductRequisition(
-        string number,
         string applicationDepartment,
         long customerId,
-        string applicant,
         string storageRegion,
         string applicationReason,
         string package,
         string engraving,
-        DateTime requestDeliveryDate,
-        DateTime launchDate,
+        DateTime deliveryTime,
+        DateTime launchTime,
         string? remark)
-        : base(number)
     {
         _endProductRequisitionItems = new List<EndProductRequisitionItem>();
         ApplicationDepartment = applicationDepartment;
         CustomerId = customerId;
-        Applicant = applicant;
         StorageRegion = storageRegion;
         ApplicationReason = applicationReason;
         Package = package;
         Engraving = engraving;
-        RequestDeliveryDate = requestDeliveryDate;
-        LaunchDate = launchDate;
+        DeliveryTime = deliveryTime;
+        LaunchTime = launchTime;
         Remark = remark;
     }
 
@@ -122,25 +113,23 @@ public class EndProductRequisition : OrderAggregateRoot
     public void Update(
         string applicationDepartment,
         long customerId,
-        string applicant,
         string storageRegion,
         string applicationReason,
         string package,
         string engraving,
-        DateTime requestDeliveryDate,
-        DateTime launchDate,
+        DateTime deliveryTime,
+        DateTime launchTime,
         string? remark)
     {
         EnsurePending();
         ApplicationDepartment = applicationDepartment;
         CustomerId = customerId;
-        Applicant = applicant;
         StorageRegion = storageRegion;
         ApplicationReason = applicationReason;
         Package = package;
         Engraving = engraving;
-        RequestDeliveryDate = requestDeliveryDate;
-        LaunchDate = launchDate;
+        DeliveryTime = deliveryTime;
+        LaunchTime = launchTime;
         Remark = remark;
     }
 

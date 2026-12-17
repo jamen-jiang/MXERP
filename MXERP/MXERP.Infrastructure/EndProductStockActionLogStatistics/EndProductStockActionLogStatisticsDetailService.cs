@@ -33,7 +33,12 @@ internal sealed class EndProductStockActionLogStatisticsDetailService
         _context = dbContext;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取成品出入库统计的 SKU 明细
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>SKU 明细列表</returns>
     public async Task<List<SkuInfoDto>> GetSkuInfosAsync(
         GetEndProductStockActionLogStatisticsSkuInfosQuery query,
         CancellationToken cancellationToken = default)

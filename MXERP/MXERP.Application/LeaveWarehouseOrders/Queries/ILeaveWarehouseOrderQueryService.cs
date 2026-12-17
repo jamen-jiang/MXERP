@@ -45,7 +45,7 @@ public interface ILeaveWarehouseOrderQueryService
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
-    Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default);
+    Task<PagedResultDto<LeaveWarehouseOrderItemExpandedDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 构建对账单

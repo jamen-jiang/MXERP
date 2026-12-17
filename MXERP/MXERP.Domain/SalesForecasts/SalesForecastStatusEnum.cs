@@ -3,7 +3,7 @@ using System.ComponentModel;
 namespace MXERP.Domain.SalesForecasts;
 
 /// <summary>
-/// 销售预测状态枚举(以编码字符串存储)
+/// 销售预估状态枚举(以编码字符串存储)
 /// </summary>
 public enum SalesForecastStatusEnum
 {

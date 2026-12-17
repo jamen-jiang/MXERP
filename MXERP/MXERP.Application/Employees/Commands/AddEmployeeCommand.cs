@@ -20,14 +20,14 @@ public class AddEmployeeCommand : ICommand<long>
     /// <param name="gender">性别(true=女), 缺省 false</param>
     /// <param name="isEnable">是否启用, 缺省 false</param>
     /// <param name="remark">备注(可空)</param>
-    public AddEmployeeCommand(string number, string barCode, string name, long departmentId, bool? gender, bool? isEnable, string? remark)
+    public AddEmployeeCommand(string number, string barCode, string name, long departmentId, bool gender, bool isEnable, string? remark)
     {
         Number = number;
         BarCode = barCode;
         Name = name;
         DepartmentId = departmentId;
-        Gender = gender ?? false;
-        IsEnable = isEnable ?? false;
+        Gender = gender;
+        IsEnable = isEnable;
         Remark = remark;
     }
 

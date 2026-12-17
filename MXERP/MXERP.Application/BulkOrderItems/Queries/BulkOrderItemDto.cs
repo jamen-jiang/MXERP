@@ -4,9 +4,9 @@ using Snow.Application.Dtos;
 namespace MXERP.Application.BulkOrderItems.Queries;
 
 /// <summary>
-/// 批量订单项响应(对应 Java BulkOrderItemResponse)
+/// 批量订单项响应(对应 Java BulkOrderItemDto)
 /// </summary>
-public class BulkOrderItemResponse : AuditedEntityDto
+public class BulkOrderItemDto : AuditedEntityDto
 {
     /// <summary>
     /// 是否已分配(可空)

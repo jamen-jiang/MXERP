@@ -63,9 +63,9 @@ public sealed class SemiProductRequisitionController : ApiControllerBase
     }
 
     /// <summary>
-    /// 从销售预测生成半成品铺货(备货申请)
+    /// 从销售预估生成半成品铺货(备货申请)
     /// </summary>
-    [EndpointSummary("从销售预测生成半成品铺货")]
+    [EndpointSummary("从销售预估生成半成品铺货")]
     [Permission("System_SemiProductRequisition_Add")]
     [OperationLog]
     [HttpPost]

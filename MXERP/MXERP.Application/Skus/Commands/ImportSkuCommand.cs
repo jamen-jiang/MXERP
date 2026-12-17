@@ -17,13 +17,6 @@ namespace MXERP.Application.Skus.Commands;
 public sealed class ImportSkuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ImportSkuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -53,52 +46,52 @@ public sealed class ImportSkuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 产品代码
     /// </summary>
-    public string SpuCode { get; set; } = string.Empty;
+    public string SpuCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// Opc
     /// </summary>
-    public string? Opc { get; set; }
+    public string? Opc { get; private set; }
 
     /// <summary>
     /// 采购价格
     /// </summary>
-    public decimal? PurchasePrice { get; set; }
+    public decimal? PurchasePrice { get; private set; }
 
     /// <summary>
     /// 币种代码
     /// </summary>
-    public string? CurrencyCode { get; set; }
+    public string? CurrencyCode { get; private set; }
 
     /// <summary>
     /// 单位代码
     /// </summary>
-    public string? UnitCode { get; set; }
+    public string? UnitCode { get; private set; }
 
     /// <summary>
     /// 税率代码
     /// </summary>
-    public string? TaxRateCode { get; set; }
+    public string? TaxRateCode { get; private set; }
 
     /// <summary>
     /// 起订量
     /// </summary>
-    public decimal? Moq { get; set; }
+    public decimal? Moq { get; private set; }
 
     /// <summary>
     /// 关键属性
     /// </summary>
-    public SpecAttributesPayload? SpecAttributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性
     /// </summary>
-    public Dictionary<string, object?>? OtherAttributes { get; set; }
+    public Dictionary<string, object?>? OtherAttributes { get; private set; }
 }
 
 /// <summary>

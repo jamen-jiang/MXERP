@@ -15,15 +15,18 @@ public sealed class SemiProductRequisitionConfiguration : IEntityTypeConfigurati
         builder.ToTable("SemiProductRequisition");
         builder.Property(x => x.Number).HasMaxLength(30);
         builder.Property(x => x.SalesForecastId);
+        builder.Property(x => x.SalesForecastNumber).HasMaxLength(30);
         builder.Property(x => x.CustomerId);
-        builder.Property(x => x.Applicant).HasMaxLength(40);
-        builder.Property(x => x.ApplicationRegion).HasMaxLength(200);
-        builder.Property(x => x.ApplicationTime);
         builder.Property(x => x.StorageRegion).HasMaxLength(50);
         builder.Property(x => x.DeliveryTime);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.ForecastQty);
+        builder.Property(x => x.Status).HasMaxLength(50);
         builder.Property(x => x.ApplicationReason).HasMaxLength(1000).IsRequired(false);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
-        builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.Applicant).HasMaxLength(40);
+        builder.Property(x => x.ApplicationDepartmentId);
+        builder.Property(x => x.ApplicationTime);
 
         builder.HasIndex(x => x.SalesForecastId).HasDatabaseName("IX_SemiProductRequisition_SalesForecastId");
         builder.HasIndex(x => x.StorageRegion).HasDatabaseName("IX_SemiProductRequisition_StorageRegion");

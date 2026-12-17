@@ -12,9 +12,9 @@ using Snow.Messaging;
 namespace MXERP.Controllers;
 
 /// <summary>
-/// 销售预测
+/// 销售预估
 /// </summary>
-[Tags("销售预测")]
+[Tags("销售预估")]
 public sealed class SalesForecastController : ApiControllerBase
 {
     private readonly ICommandBus _commandBus;
@@ -27,9 +27,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 分页查询销售预测
+    /// 分页查询销售预估
     /// </summary>
-    [EndpointSummary("分页查询销售预测")]
+    [EndpointSummary("分页查询销售预估")]
     [Permission("System_SalesForecast_View")]
     [OperationLog(false)]
     [HttpGet]
@@ -39,9 +39,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 查询销售预测详情
+    /// 查询销售预估详情
     /// </summary>
-    [EndpointSummary("查询销售预测详情")]
+    [EndpointSummary("查询销售预估详情")]
     [Permission("System_SalesForecast_View")]
     [OperationLog(false)]
     [HttpGet]
@@ -51,9 +51,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 添加销售预测
+    /// 添加销售预估
     /// </summary>
-    [EndpointSummary("添加销售预测")]
+    [EndpointSummary("添加销售预估")]
     [Permission("System_SalesForecast_Add")]
     [OperationLog]
     [HttpPost]
@@ -63,9 +63,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 修改销售预测
+    /// 修改销售预估
     /// </summary>
-    [EndpointSummary("修改销售预测")]
+    [EndpointSummary("修改销售预估")]
     [Permission("System_SalesForecast_Modify")]
     [OperationLog]
     [HttpPut]
@@ -75,9 +75,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 提交销售预测
+    /// 提交销售预估
     /// </summary>
-    [EndpointSummary("提交销售预测")]
+    [EndpointSummary("提交销售预估")]
     [Permission("System_SalesForecast_Submit")]
     [OperationLog]
     [HttpPut]
@@ -85,7 +85,7 @@ public sealed class SalesForecastController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要提交的销售预测");
+            throw new UserFriendlyException("请选择要提交的销售预估");
         }
 
         foreach (long id in ids)
@@ -95,9 +95,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 取消销售预测
+    /// 取消销售预估
     /// </summary>
-    [EndpointSummary("取消销售预测")]
+    [EndpointSummary("取消销售预估")]
     [Permission("System_SalesForecast_Cancel")]
     [OperationLog]
     [HttpPut]
@@ -105,7 +105,7 @@ public sealed class SalesForecastController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要取消的销售预测");
+            throw new UserFriendlyException("请选择要取消的销售预估");
         }
 
         foreach (long id in ids)
@@ -115,9 +115,9 @@ public sealed class SalesForecastController : ApiControllerBase
     }
 
     /// <summary>
-    /// 删除销售预测
+    /// 删除销售预估
     /// </summary>
-    [EndpointSummary("删除销售预测")]
+    [EndpointSummary("删除销售预估")]
     [Permission("System_SalesForecast_Remove")]
     [OperationLog]
     [HttpDelete]
@@ -125,7 +125,7 @@ public sealed class SalesForecastController : ApiControllerBase
     {
         if (ids.Length == 0)
         {
-            throw new UserFriendlyException("请选择要删除的销售预测");
+            throw new UserFriendlyException("请选择要删除的销售预估");
         }
 
         foreach (long id in ids)

@@ -12,13 +12,6 @@ namespace MXERP.Application.ExpressOrders.Commands;
 public sealed class ModifyExpressOrderCommand : AddExpressOrderCommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ModifyExpressOrderCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">快递单Id</param>
@@ -33,7 +26,7 @@ public sealed class ModifyExpressOrderCommand : AddExpressOrderCommand
     /// <summary>
     /// 快递单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

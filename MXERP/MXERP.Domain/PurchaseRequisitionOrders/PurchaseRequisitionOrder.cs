@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
@@ -18,82 +19,120 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// 部门Id
     /// </summary>
     public long DepartmentId { get; private set; }
+
     /// <summary>
     /// 公司Id
     /// </summary>
     public long CompanyId { get; private set; }
+
     /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; private set; }
+
     /// <summary>
     /// 抽仓数量
     /// </summary>
     public double DeductQty { get; private set; }
+
     /// <summary>
     /// 订购数量
     /// </summary>
     public double CustomizedQty { get; private set; }
+
     /// <summary>
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; private set; }
+
+    /// <summary>
+    /// 欠数
+    /// </summary>
+    [NotMapped]
+    public double OweQty
+    {
+        get { return Qty - LeaveStockQty; }
+    }
+
+    /// <summary>
+    /// 未分配数量
+    /// </summary>
+    [NotMapped]
+    public double NoAssignQty
+    {
+        get { return Qty - DeductQty - CustomizedQty; }
+    }
+
     /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; private set; } = string.Empty;
+
     /// <summary>
     /// 备注（可空）
     /// </summary>
     public string? Remark { get; private set; }
+
     /// <summary>
     /// 提交人Id（可空）
     /// </summary>
     public long? CommitterId { get; private set; }
+
     /// <summary>
     /// 提交人名称（可空）
     /// </summary>
     public string? Committer { get; private set; }
+
     /// <summary>
     /// 提交时间（可空）
     /// </summary>
     public DateTime? CommittedTime { get; private set; }
+
     /// <summary>
     /// 审核人Id（可空）
     /// </summary>
     public long? CheckerId { get; private set; }
+
     /// <summary>
     /// 审核人名称（可空）
     /// </summary>
     public string? Checker { get; private set; }
+
     /// <summary>
     /// 审核时间（可空）
     /// </summary>
     public DateTime? CheckedTime { get; private set; }
+
     /// <summary>
     /// 完成人Id（可空）
     /// </summary>
     public long? FinisherId { get; private set; }
+
     /// <summary>
     /// 完成人（可空）
     /// </summary>
     public string? Finisher { get; private set; }
+
     /// <summary>
     /// 完成时间（可空）
     /// </summary>
     public DateTime? FinishedTime { get; private set; }
+
     /// <summary>
     /// 取消人Id（可空）
     /// </summary>
     public long? CancelerId { get; private set; }
+
     /// <summary>
     /// 取消人名称（可空）
     /// </summary>
     public string? Canceler { get; private set; }
+
     /// <summary>
     /// 取消时间（可空）
     /// </summary>
     public DateTime? CanceledTime { get; private set; }
+
     /// <summary>
     /// 申购单项列表
     /// </summary>
@@ -175,14 +214,29 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
         DateTime mustDeliveryOn,
         string? deliveryAddress,
         DateTime? deliveryOn,
-        string? remark)
+        string? remark
+    )
     {
         if (IsExistItem(skuId))
         {
             throw new UserFriendlyException($"产品Sku {skuId}已存在!");
         }
 
-        _purchaseRequisitionOrderItems.Add(new PurchaseRequisitionOrderItem(spuId, skuId, isFirst, qty, weeklyUsage, currentQty, purpose, mustDeliveryOn, deliveryAddress, deliveryOn, remark));
+        _purchaseRequisitionOrderItems.Add(
+            new PurchaseRequisitionOrderItem(
+                spuId,
+                skuId,
+                isFirst,
+                qty,
+                weeklyUsage,
+                currentQty,
+                purpose,
+                mustDeliveryOn,
+                deliveryAddress,
+                deliveryOn,
+                remark
+            )
+        );
         UpdateQty();
     }
 
@@ -209,15 +263,28 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
         DateTime mustDeliveryOn,
         string? deliveryAddress,
         DateTime? deliveryOn,
-        string? remark)
+        string? remark
+    )
     {
-        PurchaseRequisitionOrderItem? item = _purchaseRequisitionOrderItems.FirstOrDefault(x => x.Id == itemId);
+        PurchaseRequisitionOrderItem? item = _purchaseRequisitionOrderItems.FirstOrDefault(x =>
+            x.Id == itemId
+        );
         if (item is null)
         {
             throw new UserFriendlyException("申购单项不存在!");
         }
 
-        item.Modify(isFirst, qty, weeklyUsage, currentQty, purpose, mustDeliveryOn, deliveryAddress, deliveryOn, remark);
+        item.Modify(
+            isFirst,
+            qty,
+            weeklyUsage,
+            currentQty,
+            purpose,
+            mustDeliveryOn,
+            deliveryAddress,
+            deliveryOn,
+            remark
+        );
         UpdateQty();
     }
 
@@ -227,7 +294,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// <param name="itemId">申购单项Id</param>
     internal void DeleteItem(long itemId)
     {
-        PurchaseRequisitionOrderItem? item = _purchaseRequisitionOrderItems.FirstOrDefault(x => x.Id == itemId);
+        PurchaseRequisitionOrderItem? item = _purchaseRequisitionOrderItems.FirstOrDefault(x =>
+            x.Id == itemId
+        );
         if (item is null)
         {
             return;
@@ -301,7 +370,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
             throw new UserFriendlyException($"申购单{Number}当前状态不允许采购审核!");
         }
 
-        bool hasUnassigned = _purchaseRequisitionOrderItems.Any(x => !x.GetIsAssign() && !x.IsDeleted);
+        bool hasUnassigned = _purchaseRequisitionOrderItems.Any(x =>
+            !x.GetIsAssign() && !x.IsDeleted
+        );
         if (hasUnassigned)
         {
             throw new UserFriendlyException($"申购单{Number}必须所有产品已分配!");
@@ -395,24 +466,6 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
         }
     }
 
-    /// <summary>
-    /// 欠数
-    /// </summary>
-    /// <returns>欠数</returns>
-    public double GetOweQty()
-    {
-        return Qty - LeaveStockQty;
-    }
-
-    /// <summary>
-    /// 未分配数量
-    /// </summary>
-    /// <returns>未分配数量</returns>
-    public double GetNoAssignQty()
-    {
-        return Qty - DeductQty - CustomizedQty;
-    }
-
     /// <inheritdoc />
     public override string GetSerialNumberType()
     {
@@ -490,7 +543,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// </summary>
     private void UpdateCustomizedQty()
     {
-        CustomizedQty = _purchaseRequisitionOrderItems.Where(x => !x.IsDeleted).Sum(x => x.CustomizedQty);
+        CustomizedQty = _purchaseRequisitionOrderItems
+            .Where(x => !x.IsDeleted)
+            .Sum(x => x.CustomizedQty);
     }
 
     /// <summary>
@@ -498,7 +553,9 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// </summary>
     private void UpdateLeaveStockQty()
     {
-        LeaveStockQty = _purchaseRequisitionOrderItems.Where(x => !x.IsDeleted).Sum(x => x.LeaveStockQty);
+        LeaveStockQty = _purchaseRequisitionOrderItems
+            .Where(x => !x.IsDeleted)
+            .Sum(x => x.LeaveStockQty);
         if (LeaveStockQty == 0)
         {
             Status = nameof(PurchaseRequisitionOrderStatusEnum.Delivery);

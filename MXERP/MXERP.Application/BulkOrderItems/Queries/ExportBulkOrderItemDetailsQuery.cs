@@ -67,7 +67,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// <inheritdoc />
     public async Task<FileDto> HandleAsync(ExportBulkOrderItemDetailsQuery query, CancellationToken cancellationToken)
     {
-        List<BulkOrderItemViewResponse> list = await _bulkOrderItemQueryService.GetListByIdsAsync(query.Ids, cancellationToken);
+        List<BulkOrderItemExpandedDto> list = await _bulkOrderItemQueryService.GetListByIdsAsync(query.Ids, cancellationToken);
 
         try
         {
@@ -88,7 +88,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
                 }
             }
 
-            foreach (BulkOrderItemViewResponse item in list)
+            foreach (BulkOrderItemExpandedDto item in list)
             {
                 string rawName = (item.Number ?? string.Empty) + "(" + (item.SalesSpuCode ?? string.Empty) + ")";
                 string sheetName = rawName.Length > 30 ? rawName[..30] : rawName;
@@ -128,7 +128,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     /// </summary>
     /// <param name="workbook">工作簿</param>
     /// <param name="list">订单项列表</param>
-    private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItemViewResponse> list)
+    private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItemExpandedDto> list)
     {
         ExcelSheet sheet = workbook.AddSheet("总表");
         string[] headers = ["客人单号", "门店", "公司", "销售镜种", "客人镜种", "来单时间", "近视", "老花", "总数"];
@@ -141,7 +141,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
         }
 
         int rowIndex = 2;
-        foreach (BulkOrderItemViewResponse item in list)
+        foreach (BulkOrderItemExpandedDto item in list)
         {
             sheet.Cell(rowIndex, 1).Value = item.CustomerOrderNumber ?? string.Empty;
             sheet.Cell(rowIndex, 2).Value = item.StoreCode ?? string.Empty;

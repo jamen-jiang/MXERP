@@ -12,13 +12,6 @@ public class AddRoutingCommand : ICommand<long>
     /// <summary>
     /// 构造器
     /// </summary>
-    public AddRoutingCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="code">路线代码</param>
     /// <param name="name">路线名称</param>
     /// <param name="remark">备注(可空)</param>
@@ -34,22 +27,22 @@ public class AddRoutingCommand : ICommand<long>
     /// <summary>
     /// 路线代码
     /// </summary>
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; private set; } = string.Empty;
 
     /// <summary>
     /// 路线名称
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// 备注(可空)
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 
     /// <summary>
     /// 工序行列表(可空)
     /// </summary>
-    public List<RoutingStepPayload>? Steps { get; set; }
+    public List<RoutingStepPayload>? Steps { get; private set; }
 }
 
 /// <summary>

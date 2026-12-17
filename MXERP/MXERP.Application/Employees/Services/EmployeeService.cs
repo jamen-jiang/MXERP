@@ -61,7 +61,7 @@ public sealed class EmployeeService
                         format.Name,
                         format.DepartmentCode,
                         format.Gender,
-                        format.IsEnable,
+                        format.IsEnable ?? false,
                         format.Remark),
                     cancellationToken);
 

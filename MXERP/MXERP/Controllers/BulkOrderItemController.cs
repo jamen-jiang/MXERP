@@ -42,7 +42,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     [OperationLog(false)]
     [HttpGet]
     [Permission("System_BulkOrderItem_View")]
-    public Task<PagedResultDto<BulkOrderItemViewResponse>> Query([FromQuery] GetPageBulkOrderItemsQuery query)
+    public Task<PagedResultDto<BulkOrderItemExpandedDto>> Query([FromQuery] GetPageBulkOrderItemsQuery query)
     {
         return _queryBus.QueryAsync(query);
     }
@@ -53,7 +53,7 @@ public sealed class BulkOrderItemController : ApiControllerBase
     [OperationLog(false)]
     [HttpGet]
     [Permission("System_BulkOrderItem_View")]
-    public Task<BulkOrderItemViewResponse> Detail([FromQuery] GetBulkOrderItemByIdQuery query)
+    public Task<BulkOrderItemExpandedDto> Detail([FromQuery] GetBulkOrderItemByIdQuery query)
     {
         return _queryBus.QueryAsync(query);
     }

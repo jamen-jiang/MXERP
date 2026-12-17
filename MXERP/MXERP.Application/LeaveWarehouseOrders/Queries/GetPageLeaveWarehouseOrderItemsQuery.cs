@@ -7,7 +7,7 @@ namespace MXERP.Application.LeaveWarehouseOrders.Queries;
 /// <summary>
 /// 分页获取出仓单项列表
 /// </summary>
-public sealed class GetPageLeaveWarehouseOrderItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<LeaveWarehouseOrderItemQueryDto>>
+public sealed class GetPageLeaveWarehouseOrderItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<LeaveWarehouseOrderItemExpandedDto>>
 {
     /// <summary>
     /// 产品类型(可空)
@@ -79,7 +79,7 @@ public sealed class GetPageLeaveWarehouseOrderItemsQuery : PagedResultRequestDto
 /// 分页获取出仓单项列表处理器
 /// </summary>
 [TransientService]
-public sealed class GetPageLeaveWarehouseOrderItemsQueryHandler : IQueryHandler<GetPageLeaveWarehouseOrderItemsQuery, PagedResultDto<LeaveWarehouseOrderItemQueryDto>>
+public sealed class GetPageLeaveWarehouseOrderItemsQueryHandler : IQueryHandler<GetPageLeaveWarehouseOrderItemsQuery, PagedResultDto<LeaveWarehouseOrderItemExpandedDto>>
 {
     private readonly ILeaveWarehouseOrderQueryService _queryService;
 
@@ -98,7 +98,7 @@ public sealed class GetPageLeaveWarehouseOrderItemsQueryHandler : IQueryHandler<
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
-    public Task<PagedResultDto<LeaveWarehouseOrderItemQueryDto>> HandleAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken)
+    public Task<PagedResultDto<LeaveWarehouseOrderItemExpandedDto>> HandleAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken)
     {
         return _queryService.GetPageItemsAsync(query, cancellationToken);
     }

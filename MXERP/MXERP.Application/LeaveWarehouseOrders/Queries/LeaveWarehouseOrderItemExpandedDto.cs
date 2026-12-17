@@ -5,7 +5,7 @@ namespace MXERP.Application.LeaveWarehouseOrders.Queries;
 /// <summary>
 /// 出仓单项分页响应: 与 Java 侧 LeaveWarehouseOrderItemQueryResponse 字段一致
 /// </summary>
-public sealed class LeaveWarehouseOrderItemQueryDto : AuditedEntityDto
+public sealed class LeaveWarehouseOrderItemExpandedDto : AuditedEntityDto
 {
     /// <summary>
     /// 出仓单Id

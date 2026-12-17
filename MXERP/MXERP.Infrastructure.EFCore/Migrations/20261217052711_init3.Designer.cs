@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MXERP.Infrastructure.EFCore.Migrations;
 
 [DbContext(typeof(MXERPDbContext))]
-[Migration("20261216164224_AddSemiProductRequisitionSku")]
-partial class _20261216164224_AddSemiProductRequisitionSku
+[Migration("20261217052711_init3")]
+partial class _20261217052711_init3
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1839,11 +1839,6 @@ partial class _20261216164224_AddSemiProductRequisitionSku
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("Applicant")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
                 b.Property<string>("ApplicationDepartment")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -1868,6 +1863,9 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
 
+                b.Property<DateTime>("DeliveryTime")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("Engraving")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -1886,7 +1884,7 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                 b.Property<long?>("LastModifierId")
                     .HasColumnType("bigint");
 
-                b.Property<DateTime>("LaunchDate")
+                b.Property<DateTime>("LaunchTime")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("Number")
@@ -1902,9 +1900,6 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                 b.Property<string>("Remark")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
-
-                b.Property<DateTime>("RequestDeliveryDate")
-                    .HasColumnType("datetime2");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -6660,6 +6655,9 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                 b.Property<long>("CustomerId")
                     .HasColumnType("bigint");
 
+                b.Property<long>("DepartmentId")
+                    .HasColumnType("bigint");
+
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
@@ -6673,7 +6671,7 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                 b.Property<long?>("LastModifierId")
                     .HasColumnType("bigint");
 
-                b.Property<DateTime>("LaunchDate")
+                b.Property<DateTime>("LaunchTime")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("Number")
@@ -6702,8 +6700,8 @@ partial class _20261216164224_AddSemiProductRequisitionSku
 
                 b.HasIndex("IsDeleted");
 
-                b.HasIndex("LaunchDate")
-                    .HasDatabaseName("IX_SalesForecast_LaunchDate");
+                b.HasIndex("LaunchTime")
+                    .HasDatabaseName("IX_SalesForecast_LaunchTime");
 
                 b.HasIndex("Status")
                     .HasDatabaseName("IX_SalesForecast_Status");
@@ -7160,14 +7158,12 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                     .HasMaxLength(40)
                     .HasColumnType("nvarchar(40)");
 
+                b.Property<long>("ApplicationDepartmentId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("ApplicationReason")
                     .HasMaxLength(1000)
                     .HasColumnType("nvarchar(1000)");
-
-                b.Property<string>("ApplicationRegion")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
 
                 b.Property<DateTime>("ApplicationTime")
                     .HasColumnType("datetime2");
@@ -7189,6 +7185,9 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                 b.Property<DateTime>("DeliveryTime")
                     .HasColumnType("datetime2");
 
+                b.Property<double>("ForecastQty")
+                    .HasColumnType("float");
+
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
@@ -7207,12 +7206,19 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                     .HasMaxLength(30)
                     .HasColumnType("nvarchar(30)");
 
+                b.Property<double>("Qty")
+                    .HasColumnType("float");
+
                 b.Property<string>("Remark")
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
                 b.Property<long>("SalesForecastId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("SalesForecastNumber")
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -7251,11 +7257,14 @@ partial class _20261216164224_AddSemiProductRequisitionSku
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<double>("Forecast")
+                b.Property<double>("ForecastQty")
                     .HasColumnType("float");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
+
+                b.Property<double>("Qty")
+                    .HasColumnType("float");
 
                 b.Property<string>("SalesCode")
                     .IsRequired()
@@ -7286,15 +7295,15 @@ partial class _20261216164224_AddSemiProductRequisitionSku
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<double>("Forecast")
-                    .HasColumnType("float");
-
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
 
                 b.Property<decimal>("Price")
                     .HasPrecision(18, 2)
                     .HasColumnType("decimal(18,2)");
+
+                b.Property<double>("Qty")
+                    .HasColumnType("float");
 
                 b.Property<long>("SemiProductRequisitionItemId")
                     .HasColumnType("bigint");
@@ -7307,6 +7316,10 @@ partial class _20261216164224_AddSemiProductRequisitionSku
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("SpuDescription")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
 
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint");

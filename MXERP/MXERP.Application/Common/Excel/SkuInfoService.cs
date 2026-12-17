@@ -49,7 +49,13 @@ public sealed class SkuInfoService
         _excelWriter = excelWriter;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 生成范围 Excel(新建工作簿): 对应 Java 侧 generateEndProductExcel 等; 按产品类型自动分流成品/半成品, 多产品按 SpuId 优先合并, sheet 名取首个产品代码
+    /// </summary>
+    /// <param name="skuInfos">明细行, 产品归属从行内 SalesSpuId/SpuId 推导</param>
+    /// <param name="qtyType">数量口径</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>.xlsx 字节内容</returns>
     public async Task<byte[]> WriteExcelAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
         QtyTypeEnum qtyType = QtyTypeEnum.Qty,
@@ -73,7 +79,13 @@ public sealed class SkuInfoService
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按产品Id生成范围 Excel(新建工作簿): 不含明细, 按产品类型生成全 0 模板
+    /// </summary>
+    /// <param name="spuId">产品Id(可空, 优先)</param>
+    /// <param name="salesSpuId">销售产品Id(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>.xlsx 字节内容</returns>
     public async Task<byte[]> WriteExcelAsync(
         long? spuId = null,
         long? salesSpuId = null,
@@ -186,7 +198,15 @@ public sealed class SkuInfoService
         return _excelWriter.Write(workbook);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 写入成品 sheet(负散 + 正散两张), 产品归属从明细行内推导; 多产品时按 SpuId 优先合并 Sku 区间
+    /// </summary>
+    /// <param name="skuInfos">明细行</param>
+    /// <param name="sheetName">sheet 名前缀(可空, 缺省取首个产品代码)</param>
+    /// <param name="isShowEmpty">是否生成数量全为 0 的 sheet</param>
+    /// <param name="qtyType">数量口径</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>工作表列表, 非成品返回空列表</returns>
     public async Task<List<ExcelSheet>> WriteSheetsAsync(
         IReadOnlyList<SkuInfoDto> skuInfos,
         string? sheetName = null,
@@ -390,7 +410,14 @@ public sealed class SkuInfoService
         return sheet;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Excel 转成品/半成品明细: 对应 Java 侧 convertToRanges
+    /// </summary>
+    /// <param name="stream">Excel 内容</param>
+    /// <param name="salesSpuId">销售产品Id(可空)</param>
+    /// <param name="spuId">产品Id(可空)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>明细行列表</returns>
     public async Task<List<SkuInfoDto>> ReadExcelAsync(
         Stream stream,
         long? salesSpuId = null,

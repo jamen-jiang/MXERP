@@ -20,7 +20,16 @@ public class RetailOrderWorkStepDomainService
         _repository = repository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建（含序列编排）
+    /// </summary>
+    /// <param name="departmentId">组织机构Id</param>
+    /// <param name="code">代码</param>
+    /// <param name="name">名称</param>
+    /// <param name="remark">备注（可空）</param>
+    /// <param name="prevSequence">上一个序列（0 表示插入到最前面）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>生成结果</returns>
     public async Task<RetailOrderWorkStepGenerateResult> CreateAsync(long departmentId, string code, string name, string? remark, int prevSequence, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
@@ -52,7 +61,17 @@ public class RetailOrderWorkStepDomainService
         return new RetailOrderWorkStepGenerateResult(model, toResequence);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改（按Id查询后修改，含序列编排）
+    /// </summary>
+    /// <param name="id">Id</param>
+    /// <param name="departmentId">组织机构Id</param>
+    /// <param name="code">代码</param>
+    /// <param name="name">名称</param>
+    /// <param name="remark">备注（可空）</param>
+    /// <param name="prevSequence">上一个序列（0 表示插入到最前面）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>生成结果</returns>
     public async Task<RetailOrderWorkStepGenerateResult> ModifyAsync(long id, long departmentId, string code, string name, string? remark, int prevSequence, CancellationToken cancellationToken = default)
     {
         if (prevSequence != 0 && await _repository.GetBySequenceAsync(prevSequence, cancellationToken) is null)
@@ -81,7 +100,16 @@ public class RetailOrderWorkStepDomainService
         return new RetailOrderWorkStepGenerateResult(model, toResequence);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改（使用已有聚合，避免重复查询）
+    /// </summary>
+    /// <param name="model">散镜订单工作步骤聚合</param>
+    /// <param name="departmentId">组织机构Id</param>
+    /// <param name="code">代码</param>
+    /// <param name="name">名称</param>
+    /// <param name="remark">备注（可空）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task ModifyAsync(RetailOrderWorkStep model, long departmentId, string code, string name, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, model.Id, cancellationToken))
@@ -97,7 +125,12 @@ public class RetailOrderWorkStepDomainService
         model.Modify(departmentId, name, remark);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 删除指定步骤并重新编号
+    /// </summary>
+    /// <param name="id">待删除的Id</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>需要持久化的聚合列表（含已标记删除的 + 重新编号的）</returns>
     public async Task<List<RetailOrderWorkStep>> RemoveAndResequenceAsync(long? id, CancellationToken cancellationToken = default)
     {
         List<RetailOrderWorkStep> toSave = [];

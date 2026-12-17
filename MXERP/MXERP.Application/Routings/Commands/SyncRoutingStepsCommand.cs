@@ -15,13 +15,6 @@ public sealed class SyncRoutingStepsCommand : ICommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public SyncRoutingStepsCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">路线Id</param>
     /// <param name="steps">工序行列表(可空, 空表示清空)</param>
     public SyncRoutingStepsCommand(long id, List<RoutingStepPayload>? steps)
@@ -33,12 +26,12 @@ public sealed class SyncRoutingStepsCommand : ICommand
     /// <summary>
     /// 路线Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 
     /// <summary>
     /// 工序行列表(可空, 空表示清空)
     /// </summary>
-    public List<RoutingStepPayload>? Steps { get; set; }
+    public List<RoutingStepPayload>? Steps { get; private set; }
 }
 
 /// <summary>

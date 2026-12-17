@@ -29,7 +29,21 @@ public class SalesSpuDomainService
         _attachmentRepository = attachmentRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建销售产品
+    /// </summary>
+    /// <param name="productType">产品类型</param>
+    /// <param name="companyId">公司Id</param>
+    /// <param name="code">销售产品代码</param>
+    /// <param name="name">销售产品名称</param>
+    /// <param name="description">销售产品描述</param>
+    /// <param name="bulkOrderPacketInfo">批量订单包装信息</param>
+    /// <param name="retailOrderPacketInfo">散镜订单包装信息</param>
+    /// <param name="attributes">属性值</param>
+    /// <param name="attachmentIds">附件Id集合</param>
+    /// <param name="markingAttachmentIds">打标附件Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>销售产品聚合</returns>
     public async Task<SalesSpu> CreateAsync(string productType, long companyId, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
     {
         if (await _salesSpuRepository.IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(productType, companyId, code, null, cancellationToken))
@@ -41,7 +55,21 @@ public class SalesSpuDomainService
         return new SalesSpu(productType, companyId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导入生成(存在则修改, 不存在则新建)
+    /// </summary>
+    /// <param name="productType">产品类型</param>
+    /// <param name="companyId">公司Id</param>
+    /// <param name="code">销售产品代码</param>
+    /// <param name="name">销售产品名称</param>
+    /// <param name="description">销售产品描述</param>
+    /// <param name="bulkOrderPacketInfo">批量订单包装信息</param>
+    /// <param name="retailOrderPacketInfo">散镜订单包装信息</param>
+    /// <param name="attributes">属性值</param>
+    /// <param name="workStepIds">工序Id列表</param>
+    /// <param name="salesSpuAssignItems">分配项列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>销售产品聚合</returns>
     public async Task<SalesSpu> ImportGenerateAsync(string productType, long companyId, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? workStepIds, IReadOnlyCollection<SalesSpuAssignItemData>? salesSpuAssignItems, CancellationToken cancellationToken = default)
     {
         List<long> finalWorkStepIds = workStepIds == null ? new List<long>() : workStepIds.ToList();
@@ -68,7 +96,20 @@ public class SalesSpuDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改(按Id查询后修改)
+    /// </summary>
+    /// <param name="id">销售产品Id</param>
+    /// <param name="code">销售产品代码</param>
+    /// <param name="name">销售产品名称</param>
+    /// <param name="description">销售产品描述</param>
+    /// <param name="bulkOrderPacketInfo">批量订单包装信息</param>
+    /// <param name="retailOrderPacketInfo">散镜订单包装信息</param>
+    /// <param name="attributes">属性值</param>
+    /// <param name="attachmentIds">附件Id集合</param>
+    /// <param name="markingAttachmentIds">打标附件Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>销售产品聚合</returns>
     public async Task<SalesSpu> ModifyAsync(long id, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
     {
         SalesSpu? model = await _salesSpuRepository.GetWithDetailsAsync(id, cancellationToken);
@@ -81,7 +122,19 @@ public class SalesSpuDomainService
         return model;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 修改(使用已有聚合)
+    /// </summary>
+    /// <param name="model">销售产品聚合</param>
+    /// <param name="code">销售产品代码</param>
+    /// <param name="name">销售产品名称</param>
+    /// <param name="description">销售产品描述</param>
+    /// <param name="bulkOrderPacketInfo">批量订单包装信息</param>
+    /// <param name="retailOrderPacketInfo">散镜订单包装信息</param>
+    /// <param name="attributes">属性值</param>
+    /// <param name="attachmentIds">附件Id集合</param>
+    /// <param name="markingAttachmentIds">打标附件Id集合</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task ModifyAsync(SalesSpu model, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
     {
         if (await _salesSpuRepository.IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(model.ProductType, model.CompanyId, code, model.Id, cancellationToken))
@@ -93,7 +146,12 @@ public class SalesSpuDomainService
         model.Modify(code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步分配项列表(输入里有则更新/新增, 没有则标记删除)
+    /// </summary>
+    /// <param name="salesSpu">销售产品</param>
+    /// <param name="salesSpuAssignItems">分配项列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task SyncAssignItemsAsync(SalesSpu salesSpu, IReadOnlyCollection<SalesSpuAssignItemData>? salesSpuAssignItems, CancellationToken cancellationToken = default)
     {
         List<SalesSpuAssignItemData> inputs = salesSpuAssignItems == null ? new List<SalesSpuAssignItemData>() : salesSpuAssignItems.ToList();
@@ -127,7 +185,12 @@ public class SalesSpuDomainService
         await Task.CompletedTask;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步工序列表(输入里有则保留, 没有则标记删除)
+    /// </summary>
+    /// <param name="salesSpu">销售产品</param>
+    /// <param name="workStepIds">工序Id列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task SyncWorkStepsAsync(SalesSpu salesSpu, IReadOnlyCollection<long>? workStepIds, CancellationToken cancellationToken = default)
     {
         List<long> inputs = workStepIds == null ? new List<long>() : workStepIds.ToList();
@@ -152,7 +215,12 @@ public class SalesSpuDomainService
         await Task.CompletedTask;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步路线列表(按产品Id业务标识匹配)
+    /// </summary>
+    /// <param name="salesSpu">销售产品</param>
+    /// <param name="salesSpuRoutings">路线列表</param>
+    /// <param name="cancellationToken">取消令牌</param>
     public async Task SyncRoutingsAsync(SalesSpu salesSpu, IReadOnlyCollection<SalesSpuRoutingData>? salesSpuRoutings, CancellationToken cancellationToken = default)
     {
         List<SalesSpuRoutingData> inputs = salesSpuRoutings == null ? new List<SalesSpuRoutingData>() : salesSpuRoutings.ToList();

@@ -31,7 +31,7 @@ public sealed class ModifySerialNumberCommand : AddSerialNumberCommand
         string? dateFormat,
         int pad,
         string padSymbol,
-        bool? isSplit,
+        bool isSplit,
         string splitSymbol,
         string? rule)
         : base(type, prefix, dateFormat, pad, padSymbol, isSplit, splitSymbol, rule)

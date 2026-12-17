@@ -23,7 +23,14 @@ public class BrandDomainService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按代码导入生成品牌
+    /// </summary>
+    /// <param name="code">品牌代码</param>
+    /// <param name="name">品牌名称</param>
+    /// <param name="remark">备注</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>新建或已更新的品牌</returns>
     public async Task<Brand> ImportGenerateAsync(string code, string name, string? remark, CancellationToken cancellationToken = default)
     {
         Brand? brand = await _repository.GetByCodeAsync(code, cancellationToken);

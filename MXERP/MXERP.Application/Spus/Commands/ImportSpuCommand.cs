@@ -19,13 +19,6 @@ namespace MXERP.Application.Spus.Commands;
 public sealed class ImportSpuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public ImportSpuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -80,77 +73,77 @@ public sealed class ImportSpuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 组别
     /// </summary>
-    public string? Group { get; set; }
+    public string? Group { get; private set; }
 
     /// <summary>
     /// 供应商代码
     /// </summary>
-    public string SupplierCode { get; set; } = string.Empty;
+    public string SupplierCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 品牌代码
     /// </summary>
-    public string? BrandCode { get; set; }
+    public string? BrandCode { get; private set; }
 
     /// <summary>
     /// 产品代码
     /// </summary>
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; private set; } = string.Empty;
 
     /// <summary>
     /// 产品名称
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
     /// <summary>
     /// 产品描述
     /// </summary>
-    public string? Description { get; set; }
+    public string? Description { get; private set; }
 
     /// <summary>
     /// 采购价格
     /// </summary>
-    public decimal PurchasePrice { get; set; }
+    public decimal PurchasePrice { get; private set; }
 
     /// <summary>
     /// 币种代码
     /// </summary>
-    public string CurrencyCode { get; set; } = string.Empty;
+    public string CurrencyCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 单位代码
     /// </summary>
-    public string UnitCode { get; set; } = string.Empty;
+    public string UnitCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 税率代码
     /// </summary>
-    public string? TaxRateCode { get; set; }
+    public string? TaxRateCode { get; private set; }
 
     /// <summary>
     /// 起订量
     /// </summary>
-    public decimal? Moq { get; set; }
+    public decimal? Moq { get; private set; }
 
     /// <summary>
     /// 备注
     /// </summary>
-    public string? Remark { get; set; }
+    public string? Remark { get; private set; }
 
     /// <summary>
     /// 属性值
     /// </summary>
-    public SortedDictionary<string, object?>? Attributes { get; set; }
+    public SortedDictionary<string, object?>? Attributes { get; private set; }
 
     /// <summary>
     /// 公司代码集合
     /// </summary>
-    public List<string>? CompanyCodes { get; set; }
+    public List<string>? CompanyCodes { get; private set; }
 }
 
 /// <summary>

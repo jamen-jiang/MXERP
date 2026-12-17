@@ -15,13 +15,6 @@ public sealed class ModifyBulkOrderDeliveryOnCommand : ICommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public ModifyBulkOrderDeliveryOnCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">批量订单Id</param>
     /// <param name="transportWay">运输方式(可空)</param>
     /// <param name="deliveryOn">预出货时间(可空)</param>
@@ -35,17 +28,17 @@ public sealed class ModifyBulkOrderDeliveryOnCommand : ICommand
     /// <summary>
     /// 批量订单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 
     /// <summary>
     /// 运输方式(可空)
     /// </summary>
-    public string? TransportWay { get; set; }
+    public string? TransportWay { get; private set; }
 
     /// <summary>
     /// 预出货时间(可空)
     /// </summary>
-    public DateTime? DeliveryOn { get; set; }
+    public DateTime? DeliveryOn { get; private set; }
 }
 
 /// <summary>

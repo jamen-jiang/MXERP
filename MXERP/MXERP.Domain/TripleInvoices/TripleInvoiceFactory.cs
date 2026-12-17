@@ -20,7 +20,9 @@ public class TripleInvoiceFactory
         _serialNumberGenerator = serialNumberGenerator;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建三联发票
+    /// </summary>
     public async Task<TripleInvoice> CreateAsync(TripleInvoiceData data, CancellationToken cancellationToken = default)
     {
         var model = new TripleInvoice(data);

@@ -63,7 +63,7 @@ public sealed class DistributedLockManager : IDistributedLockManager
 
             if (!ledger.Contains(key))
             {
-                IDistributedLockHandle handle = await AcquireAsync(key, timeout, cancellationToken).ConfigureAwait(false);
+                IDistributedLockHandle handle = await AcquireAsync(key, timeout, cancellationToken);
 
                 ledger.Enter(key, handle);
 
@@ -74,7 +74,7 @@ public sealed class DistributedLockManager : IDistributedLockManager
                 unitOfWork.Disposed += (_, _) => _ = ledger.ReleaseQuietlyAsync();
             }
 
-            await action().ConfigureAwait(false);
+            await action();
 
             return;
         }
@@ -84,13 +84,13 @@ public sealed class DistributedLockManager : IDistributedLockManager
 
         if (ContainsInChain(parent, key))
         {
-            await action().ConfigureAwait(false);
+            await action();
 
             return;
         }
 
         // 3. 没握着: 抢锁并把自己那本账挂到执行流上, 委托返回后只放自己这把
-        IDistributedLockHandle acquired = await AcquireAsync(key, timeout, cancellationToken).ConfigureAwait(false);
+        IDistributedLockHandle acquired = await AcquireAsync(key, timeout, cancellationToken);
 
         var current = new Ledger(parent);
 
@@ -99,13 +99,13 @@ public sealed class DistributedLockManager : IDistributedLockManager
 
         try
         {
-            await action().ConfigureAwait(false);
+            await action();
         }
         finally
         {
             _current.Value = parent;
 
-            await current.ReleaseAsync().ConfigureAwait(false);
+            await current.ReleaseAsync();
         }
     }
 
@@ -121,7 +121,7 @@ public sealed class DistributedLockManager : IDistributedLockManager
     {
         IDistributedLockHandle handle = await _distributedLock
             .TryAcquireAsync(key, timeout ?? Timeout.InfiniteTimeSpan, cancellationToken)
-            .ConfigureAwait(false)
+            
             ?? throw new UserFriendlyException("获取分布式锁失败: " + key);
 
         return handle;
@@ -227,7 +227,7 @@ public sealed class DistributedLockManager : IDistributedLockManager
 
             foreach (IDistributedLockHandle handle in handles)
             {
-                await handle.DisposeAsync().ConfigureAwait(false);
+                await handle.DisposeAsync();
             }
         }
 
@@ -240,7 +240,7 @@ public sealed class DistributedLockManager : IDistributedLockManager
         {
             try
             {
-                await ReleaseAsync().ConfigureAwait(false);
+                await ReleaseAsync();
             }
             catch
             {

@@ -7,15 +7,15 @@ using Snow.Exceptions;
 namespace MXERP.Domain.SalesForecasts;
 
 /// <summary>
-/// 销售预测(对应 Excel 销售预测表单的表头信息, 单号 = Application Number)。
+/// 销售预估(对应 Excel 销售预估表单的表头信息, 单号 = Application Number)。
 /// <para>产品行(销售代码/品牌/类型/名称/6 个月数量)下移到 <see cref="SalesForecastItem"/>。</para>
 /// </summary>
 public class SalesForecast : OrderAggregateRoot
 {
     /// <summary>
-    /// 销售日期
+    /// 部门Id
     /// </summary>
-    public DateTime LaunchDate { get; private set; }
+    public long DepartmentId { get; private set; }
 
     /// <summary>
     /// 客户Id
@@ -31,6 +31,11 @@ public class SalesForecast : OrderAggregateRoot
     /// 销售地区
     /// </summary>
     public string SalesRegion { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 销售时间
+    /// </summary>
+    public DateTime LaunchTime { get; private set; }
 
     /// <summary>
     /// 状态
@@ -61,37 +66,39 @@ public class SalesForecast : OrderAggregateRoot
     /// <summary>
     /// 业务创建入口(产品行与校验随后补)
     /// </summary>
-    public SalesForecast(
-        string number,
-        DateTime launchDate,
+    internal SalesForecast(
+        long departmentId,
         long customerId,
         string? projectName,
-        string salesRegion
+        string salesRegion,
+        DateTime launchTime
     )
-        : base(number)
     {
         _salesForecastItems = new List<SalesForecastItem>();
-        LaunchDate = launchDate;
+        DepartmentId = departmentId;
         CustomerId = customerId;
         ProjectName = projectName;
         SalesRegion = salesRegion;
+        LaunchTime = launchTime;
     }
 
     /// <summary>
     /// 修改表头(仅待提交)
     /// </summary>
     public void Update(
-        DateTime launchDate,
+        long departmentId,
         long customerId,
         string? projectName,
-        string salesRegion
+        string salesRegion,
+        DateTime launchTime
     )
     {
         EnsurePending();
-        LaunchDate = launchDate;
+        DepartmentId = departmentId;
         CustomerId = customerId;
         ProjectName = projectName;
         SalesRegion = salesRegion;
+        LaunchTime = launchTime;
     }
 
     /// <summary>
@@ -171,7 +178,7 @@ public class SalesForecast : OrderAggregateRoot
     {
         if (Status != nameof(SalesForecastStatusEnum.Pending))
         {
-            throw new UserFriendlyException("只有待提交的销售预测才能修改!");
+            throw new UserFriendlyException("只有待提交的销售预估才能修改!");
         }
     }
 }

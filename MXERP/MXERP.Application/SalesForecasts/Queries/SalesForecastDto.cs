@@ -3,7 +3,7 @@ using Snow.Application.Dtos;
 namespace MXERP.Application.SalesForecasts.Queries;
 
 /// <summary>
-/// 销售预测 DTO
+/// 销售预估 DTO
 /// </summary>
 public class SalesForecastDto : AuditedEntityDto
 {
@@ -12,9 +12,21 @@ public class SalesForecastDto : AuditedEntityDto
     /// </summary>
     public string Number { get; set; } = string.Empty;
     /// <summary>
-    /// 销售日期
+    /// 部门Id
     /// </summary>
-    public DateTime LaunchDate { get; set; }
+    public long DepartmentId { get; set; }
+    /// <summary>
+    /// 部门代码
+    /// </summary>
+    public string DepartmentCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 部门编码(可空)
+    /// </summary>
+    public string? DepartmentNumberCode { get; set; }
+    /// <summary>
+    /// 部门名称
+    /// </summary>
+    public string DepartmentName { get; set; } = string.Empty;
     /// <summary>
     /// 客户Id
     /// </summary>
@@ -36,6 +48,10 @@ public class SalesForecastDto : AuditedEntityDto
     /// </summary>
     public string SalesRegion { get; set; } = string.Empty;
     /// <summary>
+    /// 销售时间
+    /// </summary>
+    public DateTime LaunchTime { get; set; }
+    /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; set; } = string.Empty;
@@ -54,7 +70,7 @@ public class SalesForecastDto : AuditedEntityDto
 }
 
 /// <summary>
-/// 销售预测产品行 DTO
+/// 销售预估产品行 DTO
 /// </summary>
 public class SalesForecastItemDto : EntityDto
 {

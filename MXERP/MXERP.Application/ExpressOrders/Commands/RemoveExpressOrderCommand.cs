@@ -13,13 +13,6 @@ namespace MXERP.Application.ExpressOrders.Commands;
 public sealed class RemoveExpressOrderCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public RemoveExpressOrderCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">快递单Id</param>
@@ -31,7 +24,7 @@ public sealed class RemoveExpressOrderCommand : ICommand
     /// <summary>
     /// 快递单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

@@ -20,7 +20,13 @@ public class ExpressOrderFactory
         _expressOrderRepository = expressOrderRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 创建快递单
+    /// </summary>
+    /// <param name="number">快递单号</param>
+    /// <param name="customerCode">客户代码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>快递单</returns>
     public async Task<ExpressOrder> CreateAsync(string number, string customerCode, CancellationToken cancellationToken = default)
     {
         bool isExist = await _expressOrderRepository.IsExistByNumberExcludeIdAsync(number, null, cancellationToken);

@@ -21,7 +21,7 @@ public sealed class ModifyWorkStepCommand : AddWorkStepCommand
     /// <param name="isMust">是否必须, 缺省 false</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="prevSequence">上一个序列(0 表示插入最前)</param>
-    public ModifyWorkStepCommand(long id, long departmentId, string code, string name, bool? isMust, string? remark, int prevSequence)
+    public ModifyWorkStepCommand(long id, long departmentId, string code, string name, bool isMust, string? remark, int prevSequence)
         : base(departmentId, code, name, isMust, remark, prevSequence)
     {
         Id = id;

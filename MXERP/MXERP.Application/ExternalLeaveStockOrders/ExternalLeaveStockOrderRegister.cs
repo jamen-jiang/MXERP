@@ -13,7 +13,8 @@ public sealed class ExternalLeaveStockOrderRegister : IRegister
     /// <inheritdoc />
     public void Register(TypeAdapterConfig config)
     {
-        config.ForType<ExternalLeaveStockOrderSummary, ExternalLeaveStockOrderDto>()
+        config
+            .ForType<ExternalLeaveStockOrderSummary, ExternalLeaveStockOrderDto>()
             .Map(dest => dest.Id, src => src.Id)
             .Map(dest => dest.Number, src => src.Number)
             .Map(dest => dest.ProductType, src => src.ProductType)
@@ -77,18 +78,43 @@ public sealed class ExternalLeaveStockOrderRegister : IRegister
             .Ignore(dest => dest.ExternalLeaveStockOrderTrackings)
             .Ignore(dest => dest.AuditLogs);
 
-        config.ForType<ExternalLeaveStockOrderTrackingSummary, ExternalLeaveStockOrderTrackingDto>()
+        config
+            .ForType<ExternalLeaveStockOrderTrackingSummary, ExternalLeaveStockOrderTrackingDto>()
             .Map(dest => dest.Id, src => src.ExternalLeaveStockOrderTracking.Id)
-            .Map(dest => dest.ExternalLeaveStockOrderId, src => src.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId)
+            .Map(
+                dest => dest.ExternalLeaveStockOrderId,
+                src => src.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId
+            )
             .Map(dest => dest.Reason, src => src.ExternalLeaveStockOrderTracking.Reason)
             .Map(dest => dest.WorkStepId, src => src.ExternalLeaveStockOrderTracking.WorkStepId)
-            .Map(dest => dest.WorkStepName, src => src.WorkStep == null ? (string?)null : src.WorkStep.Name)
+            .Map(
+                dest => dest.WorkStepName,
+                src => src.WorkStep == null ? (string?)null : src.WorkStep.Name
+            )
             .Map(dest => dest.EmployeeId, src => src.ExternalLeaveStockOrderTracking.EmployeeId)
-            .Map(dest => dest.EmployeeName, src => src.Employee == null ? (string?)null : src.Employee.Name)
-            .Map(dest => dest.OutDepartmentId, src => src.ExternalLeaveStockOrderTracking.OutDepartmentId)
-            .Map(dest => dest.OutDepartmentName, src => src.OutDepartment == null ? (string?)null : src.OutDepartment.Name)
-            .Map(dest => dest.InDepartmentId, src => src.ExternalLeaveStockOrderTracking.InDepartmentId)
-            .Map(dest => dest.InDepartmentName, src => src.InDepartment == null ? (string?)null : src.InDepartment.Name)
-            .Map(dest => dest.CreationTime, src => src.ExternalLeaveStockOrderTracking.CreationTime);
+            .Map(
+                dest => dest.EmployeeName,
+                src => src.Employee == null ? (string?)null : src.Employee.Name
+            )
+            .Map(
+                dest => dest.OutDepartmentId,
+                src => src.ExternalLeaveStockOrderTracking.OutDepartmentId
+            )
+            .Map(
+                dest => dest.OutDepartmentName,
+                src => src.OutDepartment == null ? (string?)null : src.OutDepartment.Name
+            )
+            .Map(
+                dest => dest.InDepartmentId,
+                src => src.ExternalLeaveStockOrderTracking.InDepartmentId
+            )
+            .Map(
+                dest => dest.InDepartmentName,
+                src => src.InDepartment == null ? (string?)null : src.InDepartment.Name
+            )
+            .Map(
+                dest => dest.CreationTime,
+                src => src.ExternalLeaveStockOrderTracking.CreationTime
+            );
     }
 }

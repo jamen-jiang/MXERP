@@ -11,13 +11,6 @@ namespace MXERP.Application.Skus.Commands;
 public class AddSkuCommand : ICommand
 {
     /// <summary>
-    /// 供模型绑定使用的无参构造器
-    /// </summary>
-    public AddSkuCommand()
-    {
-    }
-
-    /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
@@ -47,52 +40,52 @@ public class AddSkuCommand : ICommand
     /// <summary>
     /// 产品类型
     /// </summary>
-    public string ProductType { get; set; } = string.Empty;
+    public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
     /// 产品Id
     /// </summary>
-    public long SpuId { get; set; }
+    public long SpuId { get; private set; }
 
     /// <summary>
     /// Opc
     /// </summary>
-    public string? Opc { get; set; }
+    public string? Opc { get; private set; }
 
     /// <summary>
     /// 采购价格
     /// </summary>
-    public decimal? PurchasePrice { get; set; }
+    public decimal? PurchasePrice { get; private set; }
 
     /// <summary>
     /// 币种Id
     /// </summary>
-    public long? CurrencyId { get; set; }
+    public long? CurrencyId { get; private set; }
 
     /// <summary>
     /// 单位Id
     /// </summary>
-    public long? UnitId { get; set; }
+    public long? UnitId { get; private set; }
 
     /// <summary>
     /// 税率Id
     /// </summary>
-    public long? TaxRateId { get; set; }
+    public long? TaxRateId { get; private set; }
 
     /// <summary>
     /// 起订量
     /// </summary>
-    public decimal? Moq { get; set; }
+    public decimal? Moq { get; private set; }
 
     /// <summary>
     /// 关键属性
     /// </summary>
-    public SpecAttributesPayload? SpecAttributes { get; set; }
+    public SpecAttributesPayload? SpecAttributes { get; private set; }
 
     /// <summary>
     /// 非关键属性
     /// </summary>
-    public Dictionary<string, object?>? OtherAttributes { get; set; }
+    public Dictionary<string, object?>? OtherAttributes { get; private set; }
 }
 
 /// <summary>

@@ -28,10 +28,6 @@ public class EndProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string? CustomerName { get; set; }
     /// <summary>
-    /// 申请人
-    /// </summary>
-    public string Applicant { get; set; } = string.Empty;
-    /// <summary>
     /// 存储区域
     /// </summary>
     public string StorageRegion { get; set; } = string.Empty;
@@ -48,13 +44,13 @@ public class EndProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string Engraving { get; set; } = string.Empty;
     /// <summary>
-    /// 要求交货日期
+    /// 交货时间
     /// </summary>
-    public DateTime RequestDeliveryDate { get; set; }
+    public DateTime DeliveryTime { get; set; }
     /// <summary>
-    /// 上市日期
+    /// 销售时间
     /// </summary>
-    public DateTime LaunchDate { get; set; }
+    public DateTime LaunchTime { get; set; }
     /// <summary>
     /// 备注
     /// </summary>

@@ -15,13 +15,6 @@ public sealed class DisableRoutingCommand : ICommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public DisableRoutingCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">路线Id</param>
     public DisableRoutingCommand(long id)
     {
@@ -31,7 +24,7 @@ public sealed class DisableRoutingCommand : ICommand
     /// <summary>
     /// 路线Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

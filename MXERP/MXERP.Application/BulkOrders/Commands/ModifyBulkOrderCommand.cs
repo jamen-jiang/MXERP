@@ -16,13 +16,6 @@ public sealed class ModifyBulkOrderCommand : AddBulkOrderCommand
     /// <summary>
     /// 构造器
     /// </summary>
-    public ModifyBulkOrderCommand()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">批量订单Id</param>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
@@ -44,7 +37,7 @@ public sealed class ModifyBulkOrderCommand : AddBulkOrderCommand
     /// <summary>
     /// 批量订单Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>

@@ -29,7 +29,7 @@ public sealed class FinishWorkCommand : ICommand
     /// <summary>
     /// 工作流Id
     /// </summary>
-    public string WorkflowId { get; set; } = string.Empty;
+    public string WorkflowId { get; private set; } = string.Empty;
 }
 
 /// <summary>

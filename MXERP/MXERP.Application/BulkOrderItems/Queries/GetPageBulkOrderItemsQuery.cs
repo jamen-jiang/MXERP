@@ -8,7 +8,7 @@ namespace MXERP.Application.BulkOrderItems.Queries;
 /// <summary>
 /// 批量订单项分页查询(对应 Java GetPageBulkOrderItemsQuery)
 /// </summary>
-public sealed class GetPageBulkOrderItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<BulkOrderItemViewResponse>>
+public sealed class GetPageBulkOrderItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<BulkOrderItemExpandedDto>>
 {
     /// <summary>
     /// 批量订单项Id(可空)
@@ -130,7 +130,7 @@ public sealed class GetPageBulkOrderItemsQuery : PagedResultRequestDto, IQuery<P
 /// 批量订单项分页查询处理器
 /// </summary>
 [TransientService]
-public sealed class GetPageBulkOrderItemsQueryHandler : IQueryHandler<GetPageBulkOrderItemsQuery, PagedResultDto<BulkOrderItemViewResponse>>
+public sealed class GetPageBulkOrderItemsQueryHandler : IQueryHandler<GetPageBulkOrderItemsQuery, PagedResultDto<BulkOrderItemExpandedDto>>
 {
     private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
 
@@ -144,7 +144,7 @@ public sealed class GetPageBulkOrderItemsQueryHandler : IQueryHandler<GetPageBul
     }
 
     /// <inheritdoc />
-    public Task<PagedResultDto<BulkOrderItemViewResponse>> HandleAsync(GetPageBulkOrderItemsQuery query, CancellationToken cancellationToken)
+    public Task<PagedResultDto<BulkOrderItemExpandedDto>> HandleAsync(GetPageBulkOrderItemsQuery query, CancellationToken cancellationToken)
     {
         return _bulkOrderItemQueryService.GetPageAsync(query, cancellationToken);
     }

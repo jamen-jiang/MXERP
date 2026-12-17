@@ -16,15 +16,15 @@ public sealed class SemiProductRequisitionItemSkuConfiguration : IEntityTypeConf
         builder.ToTable("SemiProductRequisitionItemSku");
         builder.Property(x => x.SemiProductRequisitionItemId);
         builder.Property(x => x.SpuCode).HasMaxLength(100);
+        builder.Property(x => x.SpuDescription).HasMaxLength(500);
         builder.Property(x => x.SupplierId);
-        builder.Property(x => x.Forecast);
-        builder.Property(x => x.Price).HasPrecision(18, 2);
-
         builder
             .Property(x => x.SpecAttributes)
             .HasSpecAttributeVOJsonConversion()
             .HasColumnName("SpecAttributes")
             .IsRequired(false);
+        builder.Property(x => x.Qty);
+        builder.Property(x => x.Price).HasPrecision(18, 2);
 
         builder.HasIndex(x => x.SemiProductRequisitionItemId).HasDatabaseName("IX_SemiProductRequisitionItemSku_SemiProductRequisitionItemId");
     }
