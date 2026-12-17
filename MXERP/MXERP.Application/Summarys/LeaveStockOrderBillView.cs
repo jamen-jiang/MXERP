@@ -2,6 +2,9 @@ namespace MXERP.Application.Summarys
 {
     public class LeaveStockOrderBillView
     {
+        /// <summary>
+        /// 出库单Id
+        /// </summary>
         public long Id { get; set; }
 
         /// <summary>

@@ -40,7 +40,7 @@ public sealed class EndProductRequisitionQueryService : IEndProductRequisitionQu
         IQueryable<EndProductRequisitionSummary> queryable = _context.EndProductRequisitionSummary
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.EndProductRequisition.Number.Contains(query.Number!))
             .WhereIf(query.CustomerId is > 0, x => x.EndProductRequisition.CustomerId == query.CustomerId!.Value)
-            .WhereIf(!query.ApplicationDepartment.IsNullOrWhiteSpace(), x => x.EndProductRequisition.ApplicationDepartment.Contains(query.ApplicationDepartment!))
+            .WhereIf(query.DepartmentId is > 0, x => x.EndProductRequisition.DepartmentId == query.DepartmentId.GetValueOrDefault())
             .WhereIf(!query.StorageRegion.IsNullOrWhiteSpace(), x => x.EndProductRequisition.StorageRegion.Contains(query.StorageRegion!))
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.EndProductRequisition.Status == query.Status)
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.EndProductRequisition.Status != nameof(EndProductRequisitionStatusEnum.Canceled))

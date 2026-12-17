@@ -2,10 +2,25 @@ namespace MXERP.Application.Summarys
 {
     public class BulkOrderSummary
     {
+        /// <summary>
+        /// 批量订单
+        /// </summary>
         public BulkOrder BulkOrder { get; set; } = default!;
+        /// <summary>
+        /// 门店
+        /// </summary>
         public Store? Store { get; set; }
+        /// <summary>
+        /// 公司
+        /// </summary>
         public Company? Company { get; set; }
+        /// <summary>
+        /// 批量订单明细汇总列表
+        /// </summary>
         public IEnumerable<BulkOrderItemSummary> BulkOrderItemSummarys { get; set; } = [];
+        /// <summary>
+        /// 审核日志
+        /// </summary>
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>

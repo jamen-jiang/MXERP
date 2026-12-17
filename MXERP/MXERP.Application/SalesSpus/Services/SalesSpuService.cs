@@ -209,14 +209,29 @@ public sealed class SalesSpuService
             Code = code;
         }
 
+        /// <summary>
+        /// 表头
+        /// </summary>
         public SalesSpuImportFormat Head { get; }
 
+        /// <summary>
+        /// 客户代码
+        /// </summary>
         public string CustomerCode { get; }
 
+        /// <summary>
+        /// 销售产品代码
+        /// </summary>
         public string Code { get; }
 
+        /// <summary>
+        /// 行号列表
+        /// </summary>
         public List<int> RowNumbers { get; } = [];
 
+        /// <summary>
+        /// 分配项列表
+        /// </summary>
         public List<ImportSalesSpuAssignItemPayload> AssignItems { get; } = [];
     }
 }

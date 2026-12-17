@@ -30,11 +30,29 @@ public class AddSemiProductRequisitionCommand : ICommand<long>
         Items = items;
     }
 
+    /// <summary>
+    /// 销售预估Id
+    /// </summary>
     public long SalesForecastId { get; private set; }
+    /// <summary>
+    /// 存货地区: POI/COL/TOL/ALM/BOL/VOL
+    /// </summary>
     public string StorageRegion { get; private set; } = string.Empty;
+    /// <summary>
+    /// 交货时间
+    /// </summary>
     public DateTime DeliveryTime { get; private set; }
+    /// <summary>
+    /// 申请原因(可空)
+    /// </summary>
     public string? ApplicationReason { get; private set; }
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
     public string? Remark { get; private set; }
+    /// <summary>
+    /// 明细行列表(按销售代码聚合, 每行含规格行)
+    /// </summary>
     public List<SemiProductRequisitionItemPayload> Items { get; private set; } = [];
 }
 
@@ -61,10 +79,20 @@ public sealed class AddSemiProductRequisitionCommandHandler : ICommandHandler<Ad
         _semiProductRequisitionItemDomainService = semiProductRequisitionItemDomainService;
     }
 
+    [DistributedLock(EntityConst.SalesForecast, "command.SalesForecastId")]
     public async Task<long> HandleAsync(AddSemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         SalesForecast forecast = await _salesForecastRepository.FindAsync(command.SalesForecastId, cancellationToken: cancellationToken)
             ?? throw new UserFriendlyException($"销售预估:{command.SalesForecastId}不存在!");
+        if (forecast.Status != nameof(SalesForecastStatusEnum.Submitted))
+        {
+            throw new UserFriendlyException("只有已提交的销售预估才能生成半成品铺货!");
+        }
+
+        if (await _repository.ExistsBySalesForecastIdAsync(forecast.Id, cancellationToken: cancellationToken))
+        {
+            throw new UserFriendlyException($"销售预估:{command.SalesForecastId}已生成半成品备货申请, 不允许再次生成!");
+        }
 
         var model = new SemiProductRequisition(
             forecast.Id,

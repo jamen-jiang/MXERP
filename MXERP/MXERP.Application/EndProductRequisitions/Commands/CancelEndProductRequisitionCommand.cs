@@ -18,6 +18,9 @@ public sealed class CancelEndProductRequisitionCommand : ICommand
         Id = id;
     }
 
+    /// <summary>
+    /// 成品备货申请Id
+    /// </summary>
     public long Id { get; private set; }
 }
 /// <summary>

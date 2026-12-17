@@ -5,9 +5,21 @@ namespace MXERP.Application.Summarys
     /// </summary>
     public class SalesForecastSummary
     {
+        /// <summary>
+        /// 销售预测
+        /// </summary>
         public SalesForecast SalesForecast { get; set; } = default!;
+        /// <summary>
+        /// 门店
+        /// </summary>
         public Store? Store { get; set; }
+        /// <summary>
+        /// 部门
+        /// </summary>
         public Department? Department { get; set; }
+        /// <summary>
+        /// 销售预测明细汇总列表
+        /// </summary>
         public IEnumerable<SalesForecastItemSummary> SalesForecastItemSummarys { get; set; } = [];
     }
 }

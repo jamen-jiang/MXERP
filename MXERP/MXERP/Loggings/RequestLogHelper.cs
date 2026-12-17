@@ -365,6 +365,9 @@ internal static class RequestLogHelper
         string? OrderRef,
         string? CustomerSerialNumber)
     {
+        /// <summary>
+        /// 空字段实例
+        /// </summary>
         public static ExternalOrderFields Empty { get; } = new(null, null, string.Empty, null, null, null);
     }
 }

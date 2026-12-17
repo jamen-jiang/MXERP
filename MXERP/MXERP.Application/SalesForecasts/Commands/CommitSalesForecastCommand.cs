@@ -18,6 +18,9 @@ public sealed class CommitSalesForecastCommand : ICommand
         Id = id;
     }
 
+    /// <summary>
+    /// 销售预测Id
+    /// </summary>
     public long Id { get; private set; }
 }
 

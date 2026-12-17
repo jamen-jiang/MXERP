@@ -140,6 +140,9 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
         }
     }
 
+    /// <summary>
+    /// 重新汇总申请数量(未删除规格行的申请数量合计)
+    /// </summary>
     private void UpdateQty()
     {
         Qty = _skus.Where(x => !x.IsDeleted).Sum(x => x.Qty);

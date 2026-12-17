@@ -76,6 +76,9 @@ public sealed class SalesSpuImportFormat
     [ExcelColumn("工序(多个则以逗号隔开)")]
     public string? WorkStepCodes { get; set; }
 
+    /// <summary>
+    /// 属性字典
+    /// </summary>
     [DynamicColumn]
     public Dictionary<string, object?> Attributes { get; } = [];
 }

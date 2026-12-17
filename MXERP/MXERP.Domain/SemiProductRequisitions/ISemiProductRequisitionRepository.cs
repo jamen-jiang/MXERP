@@ -23,5 +23,8 @@ public interface ISemiProductRequisitionRepository : IRepository<SemiProductRequ
     /// <summary>
     /// 是否已存在该销售预估对应的半成品备货申请
     /// </summary>
-    Task<bool> ExistsBySalesForecastIdAsync(long salesForecastId, CancellationToken cancellationToken = default);
+    /// <param name="salesForecastId">销售预估Id</param>
+    /// <param name="excludeId">排除的备货申请Id(修改时排除自身)</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    Task<bool> ExistsBySalesForecastIdAsync(long salesForecastId, long? excludeId = null, CancellationToken cancellationToken = default);
 }

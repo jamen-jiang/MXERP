@@ -30,9 +30,9 @@ public class SemiProductRequisitionRepository : EfRepository<MXERPDbContext, Sem
     }
 
     /// <inheritdoc />
-    public async Task<bool> ExistsBySalesForecastIdAsync(long salesForecastId, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistsBySalesForecastIdAsync(long salesForecastId, long? excludeId = null, CancellationToken cancellationToken = default)
     {
-        return await (await GetQueryableAsync()).AnyAsync(x => x.SalesForecastId == salesForecastId, cancellationToken);
+        return await (await GetQueryableAsync()).AnyAsync(x => x.SalesForecastId == salesForecastId && (excludeId == null || x.Id != excludeId), cancellationToken);
     }
 
     /// <inheritdoc />

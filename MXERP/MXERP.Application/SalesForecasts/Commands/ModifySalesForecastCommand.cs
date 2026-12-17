@@ -28,6 +28,9 @@ public sealed class ModifySalesForecastCommand : AddSalesForecastCommand
     {
         Id = id;
     }
+    /// <summary>
+    /// 销售预测Id
+    /// </summary>
     public long Id { get; private set; }
 }
 

@@ -71,6 +71,9 @@ namespace MXERP.Application.Summarys
         /// 客人镜种代码
         /// </summary>
         public string? CustomerLensCode { get; set; }
+        /// <summary>
+        /// 出库单
+        /// </summary>
         public LeaveStockOrder LeaveStockOrder { get; set; } = default!;
     }
 }

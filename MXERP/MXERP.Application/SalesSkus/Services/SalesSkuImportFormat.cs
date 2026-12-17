@@ -28,6 +28,9 @@ public sealed class SalesSkuImportFormat
     public string? Opc { get; set; }
 
 
+    /// <summary>
+    /// 属性字典
+    /// </summary>
     [DynamicColumn]
     public Dictionary<string, object?> Attributes { get; } = [];
 }

@@ -219,18 +219,45 @@ public sealed class PurchaseOrderQueryService : IPurchaseOrderQueryService
 
     private sealed class SerialNumberParts
     {
+        /// <summary>
+        /// 公司编号代码
+        /// </summary>
         public string CompanyNumberCode { get; set; } = string.Empty;
+        /// <summary>
+        /// 职位代码
+        /// </summary>
         public string? PositionCode { get; set; }
+        /// <summary>
+        /// 年份
+        /// </summary>
         public int Year { get; set; }
+        /// <summary>
+        /// 月份
+        /// </summary>
         public int Month { get; set; }
+        /// <summary>
+        /// 流水号
+        /// </summary>
         public int Sequence { get; set; }
     }
 
     private sealed class PurchaseOrderSequenceRow
     {
+        /// <summary>
+        /// 主键Id
+        /// </summary>
         public long Id { get; set; }
+        /// <summary>
+        /// 公司Id
+        /// </summary>
         public long CompanyId { get; set; }
+        /// <summary>
+        /// 产品类型
+        /// </summary>
         public string ProductType { get; set; } = string.Empty;
+        /// <summary>
+        /// 采购单号
+        /// </summary>
         public string Number { get; set; } = string.Empty;
     }
 }

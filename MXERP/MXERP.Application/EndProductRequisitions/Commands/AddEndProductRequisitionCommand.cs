@@ -15,7 +15,7 @@ public class AddEndProductRequisitionCommand : ICommand<long>
 {
 
     public AddEndProductRequisitionCommand(
-        string applicationDepartment,
+        long departmentId,
         long customerId,
         string storageRegion,
         string applicationReason,
@@ -27,7 +27,7 @@ public class AddEndProductRequisitionCommand : ICommand<long>
         List<EndProductRequisitionItemPayload> items
     )
     {
-        ApplicationDepartment = applicationDepartment;
+        DepartmentId = departmentId;
         CustomerId = customerId;
         StorageRegion = storageRegion;
         ApplicationReason = applicationReason;
@@ -38,15 +38,45 @@ public class AddEndProductRequisitionCommand : ICommand<long>
         Remark = remark;
         Items = items;
     }
-    public string ApplicationDepartment { get; private set; } = string.Empty;
+    /// <summary>
+    /// 申请部门
+    /// </summary>
+    public long DepartmentId { get; private set; }
+    /// <summary>
+    /// 客户Id
+    /// </summary>
     public long CustomerId { get; private set; }
+    /// <summary>
+    /// 存储区域
+    /// </summary>
     public string StorageRegion { get; private set; } = string.Empty;
+    /// <summary>
+    /// 申请原因
+    /// </summary>
     public string ApplicationReason { get; private set; } = string.Empty;
+    /// <summary>
+    /// 包装
+    /// </summary>
     public string Package { get; private set; } = string.Empty;
+    /// <summary>
+    /// 刻字
+    /// </summary>
     public string Engraving { get; private set; } = string.Empty;
+    /// <summary>
+    /// 交货时间
+    /// </summary>
     public DateTime DeliveryTime { get; private set; }
+    /// <summary>
+    /// 上市时间
+    /// </summary>
     public DateTime LaunchTime { get; private set; }
+    /// <summary>
+    /// 备注
+    /// </summary>
     public string? Remark { get; private set; }
+    /// <summary>
+    /// 明细列表
+    /// </summary>
     public List<EndProductRequisitionItemPayload> Items { get; private set; } = [];
 }
 /// <summary>
@@ -69,7 +99,7 @@ public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<Add
     public async Task<long> HandleAsync(AddEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
         var model = new EndProductRequisition(
-            command.ApplicationDepartment,
+            command.DepartmentId,
             command.CustomerId,
             command.StorageRegion,
             command.ApplicationReason,

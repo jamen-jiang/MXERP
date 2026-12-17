@@ -27,6 +27,9 @@ public sealed class ModifySemiProductRequisitionCommand : AddSemiProductRequisit
         Id = id;
     }
 
+    /// <summary>
+    /// 半成品备货申请Id
+    /// </summary>
     public long Id { get; private set; }
 }
 
@@ -58,6 +61,15 @@ public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler
 
         SalesForecast forecast = await _salesForecastRepository.FindAsync(command.SalesForecastId, cancellationToken: cancellationToken)
             ?? throw new UserFriendlyException($"销售预估:{command.SalesForecastId}不存在!");
+        if (forecast.Status != nameof(SalesForecastStatusEnum.Submitted))
+        {
+            throw new UserFriendlyException("只有已提交的销售预估才能生成半成品铺货!");
+        }
+
+        if (await _repository.ExistsBySalesForecastIdAsync(forecast.Id, excludeId: command.Id, cancellationToken: cancellationToken))
+        {
+            throw new UserFriendlyException($"销售预估:{command.SalesForecastId}已生成半成品备货申请, 不允许再次生成!");
+        }
 
         model.Update(
             forecast.Id,

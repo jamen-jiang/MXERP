@@ -14,8 +14,17 @@ namespace MXERP.Application.SemiProductRequisitions.Commands;
 /// </summary>
 public sealed class SemiProductRequisitionItemPayload
 {
+    /// <summary>
+    /// 销售代码(手填)
+    /// </summary>
     public string SalesCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 预估数量(自销售预估带出的参考值)
+    /// </summary>
     public double ForecastQty { get; set; }
+    /// <summary>
+    /// 规格行列表
+    /// </summary>
     public List<SemiProductRequisitionItemSkuPayload> Skus { get; set; } = [];
 
     /// <summary>

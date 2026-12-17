@@ -31,11 +31,29 @@ public class AddSalesForecastCommand : ICommand<long>
         SalesRegion = salesRegion;
         Items = items;
     }
+    /// <summary>
+    /// 上市时间
+    /// </summary>
     public DateTime LaunchTime { get; private set; }
+    /// <summary>
+    /// 部门Id
+    /// </summary>
     public long DepartmentId { get; private set; }
+    /// <summary>
+    /// 客户Id
+    /// </summary>
     public long CustomerId { get; private set; }
+    /// <summary>
+    /// 项目名称
+    /// </summary>
     public string? ProjectName { get; private set; }
+    /// <summary>
+    /// 销售区域
+    /// </summary>
     public string SalesRegion { get; private set; } = string.Empty;
+    /// <summary>
+    /// 明细列表
+    /// </summary>
     public List<SalesForecastItemPayload> Items { get; private set; } = [];
 }
 

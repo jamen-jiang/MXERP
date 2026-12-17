@@ -88,6 +88,9 @@ public sealed class SpuImportFormat
     [ExcelColumn("公司代码")]
     public string? CompanyCodes { get; set; }
 
+    /// <summary>
+    /// 属性字典
+    /// </summary>
     [DynamicColumn]
     public Dictionary<string, object?> Attributes { get; } = [];
 }

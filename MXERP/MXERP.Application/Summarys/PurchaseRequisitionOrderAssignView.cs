@@ -27,6 +27,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public string WarehouseCode { get; set; } = string.Empty;
 
+        /// <summary>
+        /// 申购单分配项视图列表
+        /// </summary>
         public IEnumerable<PurchaseRequisitionOrderAssignItemView> PurchaseRequisitionOrderAssignItems { get; set; } =
         [];
     }

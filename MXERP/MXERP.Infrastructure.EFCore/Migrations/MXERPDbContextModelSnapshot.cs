@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217052711_init3";
+    public override string LastMigrationId => "20261217152732_EndProductRequisitionDepartmentId";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1576,7 +1576,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ErrorMessage")
                     .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ExceptionText")
+                b.Property<string>("Exception")
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("Exception");
 
@@ -1841,11 +1841,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ApplicationDepartment")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
                 b.Property<string>("ApplicationReason")
                     .IsRequired()
                     .HasMaxLength(1000)
@@ -1867,6 +1862,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("DeliveryTime")
                     .HasColumnType("datetime2");
+
+                b.Property<long>("DepartmentId")
+                    .HasColumnType("bigint");
 
                 b.Property<string>("Engraving")
                     .IsRequired()
@@ -6694,6 +6692,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
+
+                b.Property<double>("TotalQty")
+                    .HasColumnType("float");
 
                 b.HasKey("Id");
 

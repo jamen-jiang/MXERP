@@ -16,7 +16,7 @@ public sealed class ModifyEndProductRequisitionCommand : AddEndProductRequisitio
 
     public ModifyEndProductRequisitionCommand(
         long id,
-        string applicationDepartment,
+        long departmentId,
         long customerId,
         string storageRegion,
         string applicationReason,
@@ -27,10 +27,13 @@ public sealed class ModifyEndProductRequisitionCommand : AddEndProductRequisitio
         string? remark,
         List<EndProductRequisitionItemPayload> items
     )
-        : base(applicationDepartment, customerId, storageRegion, applicationReason, package, engraving, deliveryTime, launchTime, remark, items)
+        : base(departmentId, customerId, storageRegion, applicationReason, package, engraving, deliveryTime, launchTime, remark, items)
     {
         Id = id;
     }
+    /// <summary>
+    /// 成品备货申请Id
+    /// </summary>
     public long Id { get; private set; }
 }
 /// <summary>
@@ -53,7 +56,7 @@ public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<
             ?? throw new UserFriendlyException($"成品备货申请:{command.Id}不存在!");
 
         model.Update(
-            command.ApplicationDepartment,
+            command.DepartmentId,
             command.CustomerId,
             command.StorageRegion,
             command.ApplicationReason,

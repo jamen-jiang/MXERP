@@ -14,10 +14,12 @@ public sealed class EndProductRequisitionRegister : IRegister
     {
         config.ForType<EndProductRequisitionSummary, EndProductRequisitionDto>()
             .Map(dest => dest, src => src.EndProductRequisition)
+            .Map(dest => dest.DepartmentCode, src => src.Department == null ? string.Empty : src.Department.Code)
+            .Map(dest => dest.DepartmentNumberCode, src => src.Department == null ? null : src.Department.NumberCode)
+            .Map(dest => dest.DepartmentName, src => src.Department == null ? string.Empty : src.Department.Name)
             .Map(dest => dest.CustomerCode, src => src.Store == null ? null : src.Store.Code)
             .Map(dest => dest.CustomerName, src => src.Store == null ? null : src.Store.Name)
             .Map(dest => dest.TotalQty, src => src.EndProductRequisitionItemSummarys.Sum(x => x.EndProductRequisitionItem.TotalQty))
-            .Map(dest => dest.ItemCount, src => src.EndProductRequisitionItemSummarys.Count())
             .Map(dest => dest.Items, src => src.EndProductRequisitionItemSummarys);
 
         config.ForType<EndProductRequisitionItemSummary, EndProductRequisitionItemDto>()

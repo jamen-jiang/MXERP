@@ -20,7 +20,7 @@ public sealed class GetPageEndProductRequisitionsQuery : PagedResultRequestDto, 
     /// <summary>
     /// 申请部门
     /// </summary>
-    public string? ApplicationDepartment { get; set; }
+    public long? DepartmentId { get; set; }
     /// <summary>
     /// 存货地区
     /// </summary>

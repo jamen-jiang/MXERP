@@ -13,7 +13,7 @@ public class EndProductRequisition : OrderAggregateRoot
     /// <summary>
     /// 申请部门
     /// </summary>
-    public string ApplicationDepartment { get; private set; } = string.Empty;
+    public long DepartmentId { get; private set; }
 
     /// <summary>
     /// 客户Id
@@ -85,7 +85,7 @@ public class EndProductRequisition : OrderAggregateRoot
     /// 业务创建入口(明细校验与工厂随后补)
     /// </summary>
     public EndProductRequisition(
-        string applicationDepartment,
+        long departmentId,
         long customerId,
         string storageRegion,
         string applicationReason,
@@ -96,7 +96,7 @@ public class EndProductRequisition : OrderAggregateRoot
         string? remark)
     {
         _endProductRequisitionItems = new List<EndProductRequisitionItem>();
-        ApplicationDepartment = applicationDepartment;
+        DepartmentId = departmentId;
         CustomerId = customerId;
         StorageRegion = storageRegion;
         ApplicationReason = applicationReason;
@@ -111,7 +111,7 @@ public class EndProductRequisition : OrderAggregateRoot
     /// 修改表头(仅待提交)
     /// </summary>
     public void Update(
-        string applicationDepartment,
+        long departmentId,
         long customerId,
         string storageRegion,
         string applicationReason,
@@ -122,7 +122,7 @@ public class EndProductRequisition : OrderAggregateRoot
         string? remark)
     {
         EnsurePending();
-        ApplicationDepartment = applicationDepartment;
+        DepartmentId = departmentId;
         CustomerId = customerId;
         StorageRegion = storageRegion;
         ApplicationReason = applicationReason;

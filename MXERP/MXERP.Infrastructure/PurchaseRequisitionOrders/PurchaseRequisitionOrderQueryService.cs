@@ -201,9 +201,21 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
     /// </summary>
     private sealed class SerialNumberParts
     {
+        /// <summary>
+        /// 部门编号代码
+        /// </summary>
         public string DepartmentNumberCode { get; set; } = string.Empty;
+        /// <summary>
+        /// 年份
+        /// </summary>
         public int Year { get; set; }
+        /// <summary>
+        /// 月份
+        /// </summary>
         public int Month { get; set; }
+        /// <summary>
+        /// 流水号
+        /// </summary>
         public int Sequence { get; set; }
     }
 
@@ -212,8 +224,17 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
     /// </summary>
     private sealed class PurchaseRequisitionOrderSequenceRow
     {
+        /// <summary>
+        /// 主键Id
+        /// </summary>
         public long Id { get; set; }
+        /// <summary>
+        /// 部门Id
+        /// </summary>
         public long DepartmentId { get; set; }
+        /// <summary>
+        /// 申购单号
+        /// </summary>
         public string Number { get; set; } = string.Empty;
     }
 }

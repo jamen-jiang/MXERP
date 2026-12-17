@@ -5,6 +5,9 @@ namespace MXERP.Application.Summarys
     /// </summary>
     public class SalesForecastItemSummary
     {
+        /// <summary>
+        /// 销售预测明细
+        /// </summary>
         public SalesForecastItem SalesForecastItem { get; set; } = default!;
     }
 }

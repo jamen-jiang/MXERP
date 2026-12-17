@@ -52,6 +52,10 @@ public class SalesForecastDto : AuditedEntityDto
     /// </summary>
     public DateTime LaunchTime { get; set; }
     /// <summary>
+    /// 总数量
+    /// </summary>
+    public double TotalQty { get; set; }
+    /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; set; } = string.Empty;

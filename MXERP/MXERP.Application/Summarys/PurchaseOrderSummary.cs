@@ -2,11 +2,29 @@ namespace MXERP.Application.Summarys
 {
     public class PurchaseOrderSummary
     {
+        /// <summary>
+        /// 采购订单
+        /// </summary>
         public PurchaseOrder PurchaseOrder { get; set; } = default!;
+        /// <summary>
+        /// 职位
+        /// </summary>
         public Position Position { get; set; } = default!;
+        /// <summary>
+        /// 公司
+        /// </summary>
         public Company Company { get; set; } = default!;
+        /// <summary>
+        /// 供应商
+        /// </summary>
         public Supplier Supplier { get; set; } = default!;
+        /// <summary>
+        /// 采购订单明细汇总列表
+        /// </summary>
         public IEnumerable<PurchaseOrderItemSummary> PurchaseOrderItemSummarys { get; set; } = [];
+        /// <summary>
+        /// 审核日志
+        /// </summary>
         public IEnumerable<AuditLog> AuditLogs { get; set; } = [];
 
         /// <summary>

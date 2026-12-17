@@ -16,14 +16,41 @@ namespace MXERP.Application.SemiProductRequisitions.Commands;
 /// </summary>
 public sealed class SemiProductRequisitionItemSkuPayload
 {
+    /// <summary>
+    /// 毛料代码
+    /// </summary>
     public string SpuCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 产品描述(可空)
+    /// </summary>
     public string? SpuDescription { get; set; }
+    /// <summary>
+    /// 直径
+    /// </summary>
     public int Diameter { get; set; }
+    /// <summary>
+    /// 面弯
+    /// </summary>
     public int Base { get; set; }
+    /// <summary>
+    /// Add(加光)
+    /// </summary>
     public int Add { get; set; }
+    /// <summary>
+    /// 眼型(RL/R/L)
+    /// </summary>
     public string? EyeType { get; set; }
+    /// <summary>
+    /// 供应商Id
+    /// </summary>
     public long SupplierId { get; set; }
+    /// <summary>
+    /// 申请数量
+    /// </summary>
     public double Qty { get; set; }
+    /// <summary>
+    /// 单价
+    /// </summary>
     public decimal Price { get; set; }
 
     /// <summary>

@@ -442,6 +442,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 用户视图
+    /// <summary>
+    /// 用户视图
+    /// </summary>
     public IQueryable<UserSummary> UserSummary
     {
         get
@@ -469,6 +472,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 部门视图
+    /// <summary>
+    /// 部门视图
+    /// </summary>
     public IQueryable<DepartmentSummary> DepartmentSummary
     {
         get
@@ -870,6 +876,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 批量订单分配视图
+    /// <summary>
+    /// 批量订单分配视图
+    /// </summary>
     public IQueryable<BulkOrderAssignSummary> BulkOrderAssignSummary
     {
         get
@@ -1057,6 +1066,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     #endregion
 
     #region 出库计划项视图
+    /// <summary>
+    /// 出库计划项视图
+    /// </summary>
     public IQueryable<LeaveStockPlanItemSummary> LeaveStockPlanItemSummary
     {
         get
@@ -2650,10 +2662,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in EndProductRequisition
                 from b in Store.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
+                from c in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 select new EndProductRequisitionSummary
                 {
                     EndProductRequisition = a,
                     Store = b,
+                    Department = c,
                     EndProductRequisitionItemSummarys = EndProductRequisitionItemSummary
                         .Where(x => x.EndProductRequisitionItem.EndProductRequisitionId == a.Id && !x.EndProductRequisitionItem.IsDeleted)
                         .OrderBy(x => x.EndProductRequisitionItem.Id)

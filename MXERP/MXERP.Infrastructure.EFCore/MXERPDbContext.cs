@@ -559,6 +559,9 @@ public class MXERPDbContext : SnowDbContext
     /// </summary>
     public DbSet<SalesForecast> SalesForecast => Set<SalesForecast>();
 
+    /// <summary>
+    /// 销售预测明细集合
+    /// </summary>
     public DbSet<SalesForecastItem> SalesForecastItem => Set<SalesForecastItem>();
 
     /// <summary>

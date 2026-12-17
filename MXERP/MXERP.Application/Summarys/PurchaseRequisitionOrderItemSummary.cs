@@ -2,6 +2,9 @@ namespace MXERP.Application.Summarys
 {
     public class PurchaseRequisitionOrderItemSummary : SkuInfoSummary
     {
+        /// <summary>
+        /// 申购单明细
+        /// </summary>
         public PurchaseRequisitionOrderItem PurchaseRequisitionOrderItem { get; set; } = default!;
 
         /// <summary>

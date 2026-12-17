@@ -14,7 +14,19 @@ public class EndProductRequisitionDto : AuditedEntityDto
     /// <summary>
     /// 申请部门
     /// </summary>
-    public string ApplicationDepartment { get; set; } = string.Empty;
+    public long DepartmentId { get; set; }
+    /// <summary>
+    /// 申请部门代码
+    /// </summary>
+    public string DepartmentCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 申请部门数字代码
+    /// </summary>
+    public string? DepartmentNumberCode { get; set; }
+    /// <summary>
+    /// 申请部门名称
+    /// </summary>
+    public string DepartmentName { get; set; } = string.Empty;
     /// <summary>
     /// 客户Id
     /// </summary>
@@ -63,10 +75,6 @@ public class EndProductRequisitionDto : AuditedEntityDto
     /// 6个月总数量
     /// </summary>
     public double TotalQty { get; set; }
-    /// <summary>
-    /// 行数
-    /// </summary>
-    public int ItemCount { get; set; }
     /// <summary>
     /// 明细行
     /// </summary>

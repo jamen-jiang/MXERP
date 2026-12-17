@@ -52,6 +52,9 @@ public sealed class SkuImportFormat
     public decimal? Moq { get; set; }
 
 
+    /// <summary>
+    /// 属性字典
+    /// </summary>
     [DynamicColumn]
     public Dictionary<string, object?> Attributes { get; } = [];
 }
