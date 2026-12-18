@@ -119,6 +119,11 @@ public static class EntityConst
     public const string Customer = "Customer";
 
     /// <summary>
+    /// 客户分组
+    /// </summary>
+    public const string CustomerGroup = "CustomerGroup";
+
+    /// <summary>
     /// 客户地址
     /// </summary>
     public const string CustomerAddress = "CustomerAddress";

@@ -1,5 +1,5 @@
 using MXERP.Domain.Brands;
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Spus;
@@ -11,7 +11,7 @@ using MXERP.Domain.Warehouses;
 namespace MXERP.Application.Summarys
 {
     /// <summary>
-    /// 三联发票视图: 发票主表 + 门店/公司 + 右眼/左眼维表
+    /// 三联发票视图: 发票主表 + 门店/客户分组 + 右眼/左眼维表
     /// </summary>
     public class TripleInvoiceSummary
     {
@@ -24,9 +24,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public Store Store { get; set; } = default!;
         /// <summary>
-        /// 公司
+        /// 客户分组
         /// </summary>
-        public Company Company { get; set; } = default!;
+        public CustomerGroup CustomerGroup { get; set; } = default!;
         /// <summary>
         /// 销售产品(右)
         /// </summary>

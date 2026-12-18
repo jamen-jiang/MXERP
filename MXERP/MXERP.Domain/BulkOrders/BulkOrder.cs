@@ -42,9 +42,9 @@ public class BulkOrder : OrderAggregateRoot
     public long StoreId { get; private set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 运输方式(可空)
@@ -165,7 +165,7 @@ public class BulkOrder : OrderAggregateRoot
     /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerOrderNumber">客户单号</param>
     /// <param name="customerPONumber">客户PO号(可空)</param>
     /// <param name="orderRef">公司订单编号(可空)</param>
@@ -177,7 +177,7 @@ public class BulkOrder : OrderAggregateRoot
     internal BulkOrder(
         string productType,
         long storeId,
-        long companyId,
+        long customerGroupId,
         string customerOrderNumber,
         string? customerPONumber,
         string? orderRef,
@@ -192,7 +192,7 @@ public class BulkOrder : OrderAggregateRoot
 
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         CustomerOrderNumber = trimmedCustomerOrderNumber ?? string.Empty;
         OrderRef = TrimToNull(orderRef);
         CustomerPONumber = TrimToNull(customerPONumber);

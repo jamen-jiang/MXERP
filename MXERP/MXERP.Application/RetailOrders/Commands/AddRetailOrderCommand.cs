@@ -15,7 +15,7 @@ public class AddRetailOrderCommand : ICommand<string>
     /// </summary>
     public AddRetailOrderCommand(
         long storeId,
-        long companyId,
+        long customerGroupId,
         string? outArea,
         string? sequenceNumber,
         string? hkNumber,
@@ -77,7 +77,7 @@ public class AddRetailOrderCommand : ICommand<string>
         string? remark)
     {
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         OutArea = outArea;
         SequenceNumber = sequenceNumber;
         HkNumber = hkNumber;
@@ -144,9 +144,9 @@ public class AddRetailOrderCommand : ICommand<string>
     /// </summary>
     public long StoreId { get; private set; }
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
     /// <summary>
     /// 传出区(可空)
     /// </summary>
@@ -430,7 +430,7 @@ public sealed class AddRetailOrderCommandHandler : ICommandHandler<AddRetailOrde
         return new RetailOrderData(
             id,
             command.StoreId,
-            command.CompanyId,
+            command.CustomerGroupId,
             command.OutArea,
             command.SequenceNumber,
             command.HkNumber,

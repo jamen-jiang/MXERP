@@ -16,9 +16,8 @@ public sealed class SalesSpuRegister : IRegister
             .ForType<SalesSpuSummary, SalesSpuDto>()
             .Map(dto => dto, domain => domain)
             .Map(dto => dto, domain => domain.SalesSpu)
-            .Map(dto => dto.CompanyCode, domain => domain.CompanySummary.Company.Code)
-            .Map(dto => dto.CompanyName, domain => domain.CompanySummary.Company.Name)
-            .Map(dto => dto.CurrencyCode, domain => domain.CompanySummary.Currency.Code)
+            .Map(dto => dto.CustomerGroupCode, domain => domain.CustomerGroup.Code)
+            .Map(dto => dto.CustomerGroupName, domain => domain.CustomerGroup.Name)
             .Map(dto => dto.SalesSpuAssignItems, domain => domain.SalesSpuAssignItemSummarys)
             .Map(dto => dto.SalesSpuWorkSteps, domain => domain.SalesSpuWorkStepSummarys);
 
@@ -45,9 +44,8 @@ public sealed class SalesSpuRegister : IRegister
             .Map(dto => dto, domain => domain)
             .Map(dto => dto, domain => domain.SalesSpu)
             .Map(dto => dto, domain => domain.SalesSpuAssignItem)
-            .Map(dto => dto.CompanyCode, domain => domain.CompanySummary.Company.Code)
-            .Map(dto => dto.CompanyName, domain => domain.CompanySummary.Company.Name)
-            .Map(dto => dto.CurrencyCode, domain => domain.CompanySummary.Currency.Code)
+            .Map(dto => dto.CustomerGroupCode, domain => domain.CustomerGroup.Code)
+            .Map(dto => dto.CustomerGroupName, domain => domain.CustomerGroup.Name)
             .Map(dto => dto.SpuCode, domain => domain.SpuSummary.Spu.Code)
             .Map(dto => dto.SpuName, domain => domain.SpuSummary.Spu.Name)
             .Map(dto => dto.SpuDescription, domain => domain.SpuSummary.Spu.Description)

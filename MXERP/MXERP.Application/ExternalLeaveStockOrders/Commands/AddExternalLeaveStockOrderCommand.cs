@@ -245,7 +245,7 @@ public sealed class AddExternalLeaveStockOrderCommandHandler : ICommandHandler<A
         ExternalLeaveStockOrder model = await _factory.CreateAsync(
             command.ProductType,
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             command.CustomerOrderNumber,
             command.CustomerPONumber,
             salesSpu.Id,

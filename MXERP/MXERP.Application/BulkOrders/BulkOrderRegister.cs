@@ -20,8 +20,8 @@ public sealed class BulkOrderRegister : IRegister
             .Map(dto => dto, src => src.BulkOrder)
             .Map(dest => dest.StoreCode, src => src.Store == null ? null : src.Store.Code)
             .Map(dest => dest.StoreName, src => src.Store == null ? null : src.Store.Name)
-            .Map(dest => dest.CompanyCode, src => src.Company == null ? null : src.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
+            .Map(dest => dest.CustomerGroupCode, src => src.CustomerGroup == null ? null : src.CustomerGroup.Code)
+            .Map(dest => dest.CustomerGroupName, src => src.CustomerGroup == null ? null : src.CustomerGroup.Name)
             .Map(dest => dest.BulkOrderItems, src => src.BulkOrderItemSummarys)
             .Map(dest => dest.AuditLogs, src => src.AuditLogs);
 

@@ -96,7 +96,7 @@ public sealed class BulkOrderService
             }
             else if (!detail.SalesLensCode.IsNullOrWhiteSpace())
             {
-                salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(productType, store.CompanyId, detail.SalesLensCode, cancellationToken)
+                salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(productType, store.CustomerGroupId, detail.SalesLensCode, cancellationToken)
                     ?? throw new UserFriendlyException($"销售产品{detail.SalesLensCode}不存在!");
             }
             else
@@ -150,7 +150,7 @@ public sealed class BulkOrderService
         var command = new AddBulkOrderCommand(
             productType,
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             request.CustomerOrderNumber,
             request.CustomerOrderPONumber,
             request.OrderRef,

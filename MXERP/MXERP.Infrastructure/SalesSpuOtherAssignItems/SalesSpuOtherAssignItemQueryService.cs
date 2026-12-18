@@ -53,7 +53,7 @@ public sealed class SalesSpuOtherAssignItemQueryService : ISalesSpuOtherAssignIt
         IQueryable<SalesSpuOtherAssignItemSummary> queryable = _context.SalesSpuOtherAssignItemSummary
             .Where(x => x.SalesSpu != null && x.SalesSpu.ProductType == nameof(ProductTypeEnum.EndProduct));
 
-        queryable = queryable.WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.SalesSpu != null && x.SalesSpu.CompanyId == query.CompanyId.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CustomerGroupId.HasValue && query.CustomerGroupId.Value > 0, x => x.SalesSpu != null && x.SalesSpu.CustomerGroupId == query.CustomerGroupId.GetValueOrDefault());
 
         queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code.Contains(query.SalesSpuCode!));
 

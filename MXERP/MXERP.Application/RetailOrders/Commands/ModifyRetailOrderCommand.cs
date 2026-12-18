@@ -18,7 +18,7 @@ public sealed class ModifyRetailOrderCommand : AddRetailOrderCommand
     public ModifyRetailOrderCommand(
         long id,
         long storeId,
-        long companyId,
+        long customerGroupId,
         string? outArea,
         string? sequenceNumber,
         string? hkNumber,
@@ -80,7 +80,7 @@ public sealed class ModifyRetailOrderCommand : AddRetailOrderCommand
         string? remark)
         : base(
             storeId,
-            companyId,
+            customerGroupId,
             outArea,
             sequenceNumber,
             hkNumber,

@@ -21,7 +21,7 @@ public sealed class TripleInvoiceConfiguration : IEntityTypeConfiguration<Triple
         builder.Property(x => x.RetailOrderCustomerOrderNumber).HasMaxLength(100);
         builder.Property(x => x.RetailOrderCustomerPONumber).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.StoreId);
-        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.StoreCode).HasMaxLength(50);
         builder.Property(x => x.StoreNumber).HasMaxLength(50);
         builder.Property(x => x.StoreInvoiceTitle).HasMaxLength(50);
@@ -70,7 +70,7 @@ public sealed class TripleInvoiceConfiguration : IEntityTypeConfiguration<Triple
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_TripleInvoice_StoreId");
-        builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_TripleInvoice_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_TripleInvoice_CustomerGroupId");
         builder.HasIndex(x => x.RetailOrderId).IsUnique().HasDatabaseName("UX_TripleInvoice_RetailOrderId").HasFilter("[IsDeleted] = 0");
         builder.HasIndex(x => x.RetailOrderNumber).IsUnique().HasDatabaseName("UX_TripleInvoice_RetailOrderNumber").HasFilter("[IsDeleted] = 0");
     }

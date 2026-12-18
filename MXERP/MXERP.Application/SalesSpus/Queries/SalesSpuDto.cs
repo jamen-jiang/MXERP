@@ -4,7 +4,7 @@ namespace MXERP.Application.SalesSpus.Queries;
 
 /// <summary>
 /// 销售产品响应(对应 Java SalesSpuResponse)
-/// <para>公司/币种由查询服务左连接填充; 分配项/工序/路线按主表Id批量回填。</para>
+/// <para>客户分组由查询服务左连接填充; 分配项/工序/路线按主表Id批量回填。</para>
 /// </summary>
 public sealed class SalesSpuDto : AuditedEntityDto
 {
@@ -14,19 +14,19 @@ public sealed class SalesSpuDto : AuditedEntityDto
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户分组代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户分组名称
     /// </summary>
-    public string CompanyName { get; set; } = string.Empty;
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
@@ -57,11 +57,6 @@ public sealed class SalesSpuDto : AuditedEntityDto
     /// 价格
     /// </summary>
     public decimal? Price { get; set; }
-
-    /// <summary>
-    /// 币种代码(取公司的币种)
-    /// </summary>
-    public string CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 属性值

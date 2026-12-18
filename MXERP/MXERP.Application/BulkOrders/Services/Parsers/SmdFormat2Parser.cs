@@ -140,10 +140,10 @@ public sealed class SmdFormat2Parser : IBulkOrderFormatParser
         }
 
         long storeId = store.Id;
-        long companyId = store.CompanyId;
+        long customerGroupId = store.CustomerGroupId;
 
         // ===== SPU 解析 =====
-        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), customerGroupId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");
@@ -223,7 +223,7 @@ public sealed class SmdFormat2Parser : IBulkOrderFormatParser
         return new AddBulkOrderCommand(
             nameof(ProductTypeEnum.EndProduct),
             storeId,
-            companyId,
+            customerGroupId,
             customerOrderNumber,
             customerPONumber,
             null, // orderRef

@@ -55,7 +55,7 @@ public sealed class StoreService
             {
                 await _commandBus.SendAsync(
                     new ImportStoreCommand(
-                        row.CompanyCode ?? string.Empty,
+                        row.CustomerGroupCode ?? string.Empty,
                         row.Code ?? string.Empty,
                         row.Name ?? string.Empty,
                         row.ShortName,

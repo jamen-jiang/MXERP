@@ -139,7 +139,7 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
         }
 
         long storeId = store.Id;
-        long companyId = store.CompanyId;
+        long customerGroupId = store.CustomerGroupId;
 
         // ===== 按 salesSpuCode 分组(保持出现顺序) =====
         var items = new List<BulkOrderItemPayload>();
@@ -150,7 +150,7 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
             string packetInfo = group.First().PacketInfo;
 
             // salesSpuCode → salesSpu → 默认分配(spuId / warehouseId)
-            SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.SemiProduct), companyId, salesSpuCode, cancellationToken);
+            SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(nameof(ProductTypeEnum.SemiProduct), customerGroupId, salesSpuCode, cancellationToken);
             if (salesSpu is null)
             {
                 throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");
@@ -198,7 +198,7 @@ public sealed class DefaultSemiProductParser : IBulkOrderFormatParser
         return new AddBulkOrderCommand(
             nameof(ProductTypeEnum.SemiProduct),
             storeId,
-            companyId,
+            customerGroupId,
             customerOrderNumber,
             customerPONumber,
             orderRef,

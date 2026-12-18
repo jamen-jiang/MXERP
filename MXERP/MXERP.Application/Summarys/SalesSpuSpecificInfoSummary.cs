@@ -11,9 +11,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public SalesSpuAssignItem SalesSpuAssignItem { get; set; } = default!;
         /// <summary>
-        /// 公司汇总
+        /// 客户分组
         /// </summary>
-        public CompanySummary CompanySummary { get; set; } = default!;
+        public CustomerGroup CustomerGroup { get; set; } = default!;
         /// <summary>
         /// 产品汇总
         /// </summary>

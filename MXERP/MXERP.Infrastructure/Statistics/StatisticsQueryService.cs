@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using MXERP.Application.RetailOrders.Queries;
 using MXERP.Application.Statistics.Queries;
 using MXERP.Domain.BulkOrders;
-using MXERP.Domain.Companies;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
 using MXERP.Infrastructure.EFCore;
@@ -19,11 +18,6 @@ namespace MXERP.Infrastructure.Statistics;
 [ScopedService]
 public sealed class StatisticsQueryService : IStatisticsQueryService
 {
-    /// <summary>
-    /// SMD 公司Id, 与 Java 侧一致
-    /// </summary>
-    private const long SmdCompanyId = 349L;
-
     private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
@@ -40,83 +34,16 @@ public sealed class StatisticsQueryService : IStatisticsQueryService
         DateTime start = DateTime.Today;
         DateTime end = start.AddDays(1).AddTicks(-1);
         IQueryable<BulkOrder> orderQueryable = _context.BulkOrder;
-        IQueryable<Company> companyQueryable = _context.Company;
 
-        double overseas = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Overseas), start, end, cancellationToken);
-        double sea = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Sea), start, end, cancellationToken);
-        double other = await SumQtyExcludeGroupsAsync(orderQueryable, companyQueryable, [nameof(CompanyGroupEnum.Overseas), nameof(CompanyGroupEnum.Sea)], start, end, cancellationToken);
-        double smd = await SumQtyByCompanyAsync(orderQueryable, SmdCompanyId, start, end, cancellationToken);
-        double domestic = await SumQtyByGroupAsync(orderQueryable, companyQueryable, nameof(CompanyGroupEnum.Domestic), start, end, cancellationToken);
-        string smdName = await companyQueryable.Where(x => x.Id == SmdCompanyId).Select(x => x.Code).FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+        double total = await orderQueryable
+                .Where(x => x.CreationTime >= start && x.CreationTime <= end)
+                .Select(x => (double?)x.Qty)
+                .SumAsync(cancellationToken)
+            ?? 0;
 
         return
         [
-            new EveryDayOrderQtyDto { Name = "海外", Group = nameof(CompanyGroupEnum.Overseas), Value = overseas },
-            new EveryDayOrderQtyDto { Name = "东南亚", Group = nameof(CompanyGroupEnum.Sea), Value = sea },
-            new EveryDayOrderQtyDto { Name = "其他分工厂", Group = nameof(CompanyGroupEnum.Other), Value = other },
-            new EveryDayOrderQtyDto { Name = smdName, CompanyId = SmdCompanyId, Value = smd },
-            new EveryDayOrderQtyDto { Name = "国内", Group = nameof(CompanyGroupEnum.Domestic), Value = domestic },
+            new EveryDayOrderQtyDto { Name = "当日来单量", Value = total },
         ];
-    }
-
-    /// <summary>
-    /// 按公司组别统计来单量(排除 SMD 公司)
-    /// </summary>
-    private static async Task<double> SumQtyByGroupAsync(
-        IQueryable<BulkOrder> orderQueryable,
-        IQueryable<Company> companyQueryable,
-        string groupName,
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken)
-    {
-        double? value = await (from order in orderQueryable
-                               join company in companyQueryable on order.CompanyId equals company.Id
-                               where order.CreationTime >= start
-                                   && order.CreationTime <= end
-                                   && company.Group == groupName
-                                   && company.Id != SmdCompanyId
-                               select (double?)order.Qty).SumAsync(cancellationToken);
-        return value ?? 0;
-    }
-
-    /// <summary>
-    /// 排除指定组别与 SMD 公司后的来单量
-    /// </summary>
-    private static async Task<double> SumQtyExcludeGroupsAsync(
-        IQueryable<BulkOrder> orderQueryable,
-        IQueryable<Company> companyQueryable,
-        IReadOnlyCollection<string> excludeGroups,
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken)
-    {
-        List<string> groups = [.. excludeGroups];
-        double? value = await (from order in orderQueryable
-                               join company in companyQueryable on order.CompanyId equals company.Id
-                               where order.CreationTime >= start
-                                   && order.CreationTime <= end
-                                   && company.Id != SmdCompanyId
-                                   && company.Group != null
-                                   && !groups.Contains(company.Group)
-                               select (double?)order.Qty).SumAsync(cancellationToken);
-        return value ?? 0;
-    }
-
-    /// <summary>
-    /// 按公司Id统计来单量
-    /// </summary>
-    private static async Task<double> SumQtyByCompanyAsync(
-        IQueryable<BulkOrder> orderQueryable,
-        long companyId,
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken)
-    {
-        double? value = await orderQueryable
-            .Where(x => x.CreationTime >= start && x.CreationTime <= end && x.CompanyId == companyId)
-            .Select(x => (double?)x.Qty)
-            .SumAsync(cancellationToken);
-        return value ?? 0;
     }
 }

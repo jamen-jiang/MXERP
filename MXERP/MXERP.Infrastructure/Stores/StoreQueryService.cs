@@ -123,8 +123,8 @@ public class StoreQueryService : IStoreQueryService
         // WhereIf: 条件不成立时原样返回, 避免为每个可选过滤写一个分支
         var queryable = _context.StoreSummary
             .WhereIf(
-                query.CompanyId.HasValue && query.CompanyId!.Value > 0,
-                x => x.Store.CompanyId == query.CompanyId!.Value
+                query.CustomerGroupId.HasValue && query.CustomerGroupId!.Value > 0,
+                x => x.Store.CustomerGroupId == query.CustomerGroupId!.Value
             )
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Store.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Store.Name.Contains(query.Name!));

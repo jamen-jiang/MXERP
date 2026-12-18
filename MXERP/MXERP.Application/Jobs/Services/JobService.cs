@@ -6,7 +6,7 @@ using MXERP.Application.RetailOrders.Commands;
 using MXERP.Application.SpuStockActionLogStatistics.Queries;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.RetailOrderWorkSteps;
 using MXERP.Domain.Stores;
@@ -55,7 +55,7 @@ public sealed class JobService
     private const int HkoTrackingLimit = 5000;
 
     /// <summary>
-    /// 客户代码: AS500 用公司, 其余用门店
+    /// 客户代码: AS500 用客户分组, 其余用门店
     /// </summary>
     private const string CustomerCodeAs500 = "AS500";
 
@@ -82,7 +82,7 @@ public sealed class JobService
     private readonly ITemplateRenderer _templateRenderer;
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly IRetailOrderWorkStepRepository _workStepRepository;
-    private readonly ICompanyRepository _companyRepository;
+    private readonly ICustomerGroupRepository _customerGroupRepository;
     private readonly IStoreRepository _storeRepository;
     private readonly IHkoTrackingClient _hkoTrackingClient;
 
@@ -98,7 +98,7 @@ public sealed class JobService
         ITemplateRenderer templateRenderer,
         IRetailOrderRepository retailOrderRepository,
         IRetailOrderWorkStepRepository workStepRepository,
-        ICompanyRepository companyRepository,
+        ICustomerGroupRepository customerGroupRepository,
         IStoreRepository storeRepository,
         IHkoTrackingClient hkoTrackingClient
     )
@@ -111,7 +111,7 @@ public sealed class JobService
         _templateRenderer = templateRenderer;
         _retailOrderRepository = retailOrderRepository;
         _workStepRepository = workStepRepository;
-        _companyRepository = companyRepository;
+        _customerGroupRepository = customerGroupRepository;
         _storeRepository = storeRepository;
         _hkoTrackingClient = hkoTrackingClient;
     }
@@ -193,11 +193,11 @@ public sealed class JobService
         }
 
         // 批量查公司、门店, 避免逐条查
-        Dictionary<long, Company> companyMap = await LoadCompaniesAsync(orders);
+        Dictionary<long, CustomerGroup> customerGroupMap = await LoadCustomerGroupsAsync(orders);
         Dictionary<long, Store> storeMap = await LoadStoresAsync(orders);
 
         List<BomOrderRequest> requests = orders
-            .Select(x => ToBomOrderRequest(x, companyMap, storeMap))
+            .Select(x => ToBomOrderRequest(x, customerGroupMap, storeMap))
             .ToList();
 
         foreach (List<BomOrderRequest> batch in Paging(requests, HkoBatchSize))
@@ -292,7 +292,7 @@ public sealed class JobService
 
     private static BomOrderRequest ToBomOrderRequest(
         RetailOrder order,
-        IReadOnlyDictionary<long, Company> companyMap,
+        IReadOnlyDictionary<long, CustomerGroup> customerGroupMap,
         IReadOnlyDictionary<long, Store> storeMap
     )
     {
@@ -359,12 +359,12 @@ public sealed class JobService
         // 工艺: 镜架
         request.FrameMode = order.Process?.Frame;
 
-        // 客户: 公司代码为 AS500 时用公司, 否则用门店
-        companyMap.TryGetValue(order.CompanyId, out Company? company);
+        // 客户: 客户分组代码为 AS500 时用客户分组, 否则用门店
+        customerGroupMap.TryGetValue(order.CustomerGroupId, out CustomerGroup? customerGroup);
         storeMap.TryGetValue(order.StoreId, out Store? store);
-        bool isAs500 = company is not null && company.Code == CustomerCodeAs500;
-        request.CustomerCode = isAs500 ? company!.Code : store?.Code;
-        request.CustomerName = isAs500 ? company!.Name : store?.Name;
+        bool isAs500 = customerGroup is not null && customerGroup.Code == CustomerCodeAs500;
+        request.CustomerCode = isAs500 ? customerGroup!.Code : store?.Code;
+        request.CustomerName = isAs500 ? customerGroup!.Name : store?.Name;
 
         // 其他
         request.Gorp = order.Material ?? string.Empty;
@@ -425,11 +425,11 @@ public sealed class JobService
         return request;
     }
 
-    private async Task<Dictionary<long, Company>> LoadCompaniesAsync(List<RetailOrder> orders)
+    private async Task<Dictionary<long, CustomerGroup>> LoadCustomerGroupsAsync(List<RetailOrder> orders)
     {
-        List<long> ids = orders.Select(x => x.CompanyId).Distinct().ToList();
-        List<Company> companies = await _companyRepository.GetListByIdsAsync(ids);
-        return companies.ToDictionary(x => x.Id);
+        List<long> ids = orders.Select(x => x.CustomerGroupId).Distinct().ToList();
+        List<CustomerGroup> customerGroups = await _customerGroupRepository.GetListByIdsAsync(ids);
+        return customerGroups.ToDictionary(x => x.Id);
     }
 
     private async Task<Dictionary<long, Store>> LoadStoresAsync(List<RetailOrder> orders)

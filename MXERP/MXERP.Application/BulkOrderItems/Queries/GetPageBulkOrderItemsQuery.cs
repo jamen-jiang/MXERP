@@ -58,7 +58,7 @@ public sealed class GetPageBulkOrderItemsQuery : PagedResultRequestDto, IQuery<P
     /// <summary>
     /// 公司Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 销售产品代码

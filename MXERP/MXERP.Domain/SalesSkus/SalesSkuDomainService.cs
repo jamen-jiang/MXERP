@@ -140,12 +140,12 @@ public class SalesSkuDomainService
             throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
-        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CompanyId, opc, null, cancellationToken))
+        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CustomerGroupId, opc, null, cancellationToken))
         {
             throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
 
-        var model = new SalesSku(productType, salesSpu.CompanyId, salesSpuId, salesSpu.Code, opc, specAttributes, otherAttributes);
+        var model = new SalesSku(productType, salesSpu.CustomerGroupId, salesSpuId, salesSpu.Code, opc, specAttributes, otherAttributes);
 
         if (await _salesSkuRepository.IsExistByAttributesSignatureAsync(model.AttributesSignature, cancellationToken))
         {

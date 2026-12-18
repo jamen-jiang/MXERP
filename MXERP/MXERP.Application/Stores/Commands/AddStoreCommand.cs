@@ -15,7 +15,7 @@ public class AddStoreCommand : ICommand<long>
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -36,7 +36,7 @@ public class AddStoreCommand : ICommand<long>
     /// <param name="billingAddress">门店账户地址(可空)</param>
     /// <param name="storeContacts">门店联系人列表(可空)</param>
     public AddStoreCommand(
-        long companyId,
+        long customerGroupId,
         string code,
         string name,
         string? shortName,
@@ -57,7 +57,7 @@ public class AddStoreCommand : ICommand<long>
         string? billingAddress,
         List<StoreContactPayload>? storeContacts)
     {
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         Code = code;
         Name = name;
         ShortName = shortName;
@@ -80,9 +80,9 @@ public class AddStoreCommand : ICommand<long>
     }
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 门店代码
@@ -207,7 +207,7 @@ public sealed class AddStoreCommandHandler : ICommandHandler<AddStoreCommand, lo
     public async Task<long> HandleAsync(AddStoreCommand command, CancellationToken cancellationToken)
     {
         Store store = await _factory.CreateAsync(
-            command.CompanyId,
+            command.CustomerGroupId,
             command.Code,
             command.Name,
             command.ShortName,

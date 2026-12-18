@@ -50,9 +50,9 @@ public sealed class GetPageRetailOrdersQuery : PagedResultRequestDto, IQuery<Pag
     public string? StoreCityCode { get; set; }
 
     /// <summary>
-    /// 公司Id(可空)
+    /// 客户分组Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 销售产品代码(R)(可空)

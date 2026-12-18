@@ -19,7 +19,7 @@ public sealed class ModifyBulkOrderCommand : AddBulkOrderCommand
     /// <param name="id">批量订单Id</param>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerOrderNumber">客户单号</param>
     /// <param name="customerPONumber">客户PO号(可空)</param>
     /// <param name="orderRef">公司订单编号(可空)</param>
@@ -28,8 +28,8 @@ public sealed class ModifyBulkOrderCommand : AddBulkOrderCommand
     /// <param name="deliveryOn">预出货时间(可空)</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="bulkOrderItems">批量订单项列表(可空)</param>
-    public ModifyBulkOrderCommand(long id, string productType, long storeId, long companyId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, string? remark, List<BulkOrderItemPayload>? bulkOrderItems)
-        : base(productType, storeId, companyId, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, remark, bulkOrderItems)
+    public ModifyBulkOrderCommand(long id, string productType, long storeId, long customerGroupId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, string? remark, List<BulkOrderItemPayload>? bulkOrderItems)
+        : base(productType, storeId, customerGroupId, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, remark, bulkOrderItems)
     {
         Id = id;
     }

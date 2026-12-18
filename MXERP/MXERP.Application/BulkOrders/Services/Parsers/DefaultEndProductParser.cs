@@ -87,7 +87,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
         {
             try
             {
-                items.Add(await ParseSheetAsync(sheet, store.CompanyId, diameters, cancellationToken));
+                items.Add(await ParseSheetAsync(sheet, store.CustomerGroupId, diameters, cancellationToken));
             }
             catch (BusinessException)
             {
@@ -101,7 +101,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
 
         // customerCode → storeId / companyId
         long storeId = store.Id;
-        long companyId = store.CompanyId;
+        long customerGroupId = store.CustomerGroupId;
 
         string customerOrderNumber = customerCode + "-" + innerOrderNo;
         string orderRef = first.Cell(3, 13).GetString().Trim();
@@ -117,7 +117,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
             new AddBulkOrderCommand(
                 nameof(ProductTypeEnum.EndProduct),
                 storeId,
-                companyId,
+                customerGroupId,
                 customerOrderNumber,
                 customerPONumber,
                 orderRef,
@@ -133,11 +133,11 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
     /// 解析单个 sheet 为一条订单明细
     /// </summary>
     /// <param name="sheet">工作表快照</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="diameters">镜片尺寸字典(用于按颜色匹配)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>明细 payload</returns>
-    private async Task<BulkOrderItemPayload> ParseSheetAsync(ExcelSheet sheet, long companyId, List<Diameter> diameters, CancellationToken cancellationToken)
+    private async Task<BulkOrderItemPayload> ParseSheetAsync(ExcelSheet sheet, long customerGroupId, List<Diameter> diameters, CancellationToken cancellationToken)
     {
         string salesSpuCode = sheet.Cell(2, 18).GetString().Trim();
         if (salesSpuCode.IsNullOrWhiteSpace())
@@ -149,7 +149,7 @@ public sealed class DefaultEndProductParser : IBulkOrderFormatParser
         string detailRemarkCell = sheet.Cell(7, 3).GetString().Trim();
         string detailRemark = detailRemarkCell.Length == 0 ? sheet.Cell(7, 2).GetString().Trim() : detailRemarkCell;
 
-        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), companyId, salesSpuCode, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), customerGroupId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");

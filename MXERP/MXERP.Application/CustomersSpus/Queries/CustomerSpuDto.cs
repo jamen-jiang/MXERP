@@ -4,7 +4,7 @@ namespace MXERP.Application.CustomersSpus.Queries;
 
 /// <summary>
 /// 客人产品响应(对应 Java CustomerSpuResponse)
-/// <para>公司信息来自销售产品所属公司(Java 侧 LEFT JOIN Company c ON c.Id = s.CompanyId), 不是客人产品自己的字段。</para>
+/// <para>客户分组信息来自销售产品所属客户分组(Java 侧 LEFT JOIN CustomerGroup c ON c.Id = s.CustomerGroupId), 不是客人产品自己的字段。</para>
 /// </summary>
 public sealed class CustomerSpuDto : AuditedEntityDto
 {
@@ -29,19 +29,19 @@ public sealed class CustomerSpuDto : AuditedEntityDto
     public string? BagNumber { get; set; }
 
     /// <summary>
-    /// 公司Id(取自销售产品)
+    /// 客户分组Id(取自销售产品)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户分组代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户分组名称
     /// </summary>
-    public string CompanyName { get; set; } = string.Empty;
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品Id

@@ -15,9 +15,9 @@ public class SalesSpu : AuditedAggregateRoot
     public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 销售产品代码
@@ -107,7 +107,7 @@ public class SalesSpu : AuditedAggregateRoot
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">销售产品代码</param>
     /// <param name="name">销售产品名称</param>
     /// <param name="description">销售产品描述</param>
@@ -118,7 +118,7 @@ public class SalesSpu : AuditedAggregateRoot
     /// <param name="markingAttachmentIds">打标附件Id集合</param>
     internal SalesSpu(
         string productType,
-        long companyId,
+        long customerGroupId,
         string code,
         string name,
         string? description,
@@ -130,7 +130,7 @@ public class SalesSpu : AuditedAggregateRoot
         : this()
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         Code = code.Trim();
         Name = name.Trim();
         Description = description;

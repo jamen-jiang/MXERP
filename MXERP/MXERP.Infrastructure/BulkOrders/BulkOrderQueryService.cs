@@ -19,16 +19,6 @@ namespace MXERP.Infrastructure.BulkOrders;
 [ScopedService]
 public sealed class BulkOrderQueryService : IBulkOrderQueryService
 {
-    /// <summary>
-    /// 分组过滤时排除的公司Id(与 Java mapper 一致)
-    /// </summary>
-    private const long GroupExcludedCompanyId = 349;
-
-    /// <summary>
-    /// 其它分组标识(与 Java mapper 一致)
-    /// </summary>
-    private const string OtherGroup = "Other";
-
     private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>
@@ -120,10 +110,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
 
         filtered = filtered.WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.BulkOrder.ProductType == query.ProductType!);
 
-        filtered = filtered
-            .WhereIf(!query.Group.IsNullOrWhiteSpace(), x => x.BulkOrder.CompanyId != GroupExcludedCompanyId)
-            .WhereIf(!query.Group.IsNullOrWhiteSpace() && query.Group == OtherGroup, x => x.Company != null && x.Company.Group != "Overseas" && x.Company.Group != "Sea")
-            .WhereIf(!query.Group.IsNullOrWhiteSpace() && query.Group != OtherGroup, x => x.Company != null && x.Company.Group == query.Group!);
+        filtered = filtered.WhereIf(!query.Group.IsNullOrWhiteSpace(), x => false);
 
         filtered = filtered.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.BulkOrder.Number.Contains(query.Number!));
 
@@ -147,7 +134,7 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
 
         filtered = filtered.WhereIf(query.StoreId.HasValue && query.StoreId.Value > 0, x => x.BulkOrder.StoreId == query.StoreId.GetValueOrDefault());
 
-        filtered = filtered.WhereIf(query.CompanyId.HasValue && query.CompanyId.Value > 0, x => x.BulkOrder.CompanyId == query.CompanyId.GetValueOrDefault());
+        filtered = filtered.WhereIf(query.CustomerGroupId.HasValue && query.CustomerGroupId.Value > 0, x => x.BulkOrder.CustomerGroupId == query.CustomerGroupId.GetValueOrDefault());
 
         filtered = filtered.WhereIf(query.IsConfirm.HasValue, x => itemQueryable.Any(item => item.BulkOrderId == x.BulkOrder.Id && item.IsConfirm == query.IsConfirm.GetValueOrDefault()));
 

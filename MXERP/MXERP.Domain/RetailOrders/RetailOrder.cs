@@ -40,9 +40,9 @@ public class RetailOrder : OrderAggregateRoot
     /// </summary>
     public long StoreId { get; private set; }
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
     /// <summary>
     /// 拟出货
     /// </summary>
@@ -175,7 +175,7 @@ public class RetailOrder : OrderAggregateRoot
     /// 构造器
     /// </summary>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="outArea">传出区(可空)</param>
     /// <param name="sequenceNumber">流水号(可空)</param>
     /// <param name="hkNumber">流水号HK(可空)</param>
@@ -201,11 +201,11 @@ public class RetailOrder : OrderAggregateRoot
     /// <param name="zuanKong">钻孔(可空)</param>
     /// <param name="frame">镜架(可空)</param>
     /// <param name="remark">备注(可空)</param>
-    internal RetailOrder(long storeId, long companyId, string? outArea, string? sequenceNumber, string? hkNumber, string customerOrderNumber, string? customerPONumber, string? documentaryBarCode, int outGood, string? outGoodTime, string? material, string? coating, string? tintingColor, string? mirror, string? tintingCode, string? tintingName, bool? uv, bool? hard, bool? polish, string? auro, string? edge, string? superHole, string? special, string? specialCode, string? zuanKong, string? frame, string? remark)
+    internal RetailOrder(long storeId, long customerGroupId, string? outArea, string? sequenceNumber, string? hkNumber, string customerOrderNumber, string? customerPONumber, string? documentaryBarCode, int outGood, string? outGoodTime, string? material, string? coating, string? tintingColor, string? mirror, string? tintingCode, string? tintingName, bool? uv, bool? hard, bool? polish, string? auro, string? edge, string? superHole, string? special, string? specialCode, string? zuanKong, string? frame, string? remark)
         : this()
     {
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         OutArea = outArea;
         SequenceNumber = sequenceNumber;
         HkNumber = hkNumber;

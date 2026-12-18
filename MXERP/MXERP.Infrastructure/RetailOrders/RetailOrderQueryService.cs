@@ -4,7 +4,6 @@ using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.RetailOrders.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Companies;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Spus;
@@ -21,11 +20,6 @@ namespace MXERP.Infrastructure.RetailOrders;
 [ScopedService]
 public sealed class RetailOrderQueryService : IRetailOrderQueryService
 {
-    /// <summary>
-    /// SMD 公司Id(Java 侧常量 SMD_COMPANY_ID)
-    /// </summary>
-    private const long SmdCompanyId = 349L;
-
     /// <summary>
     /// 右眼标识
     /// </summary>
@@ -134,21 +128,7 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             !query.Number.IsNullOrWhiteSpace(),
             x => x.RetailOrder.Number.Contains(query.Number!)
         );
-        if (!query.Group.IsNullOrWhiteSpace())
-        {
-            filtered = filtered.Where(x => x.RetailOrder.CompanyId != SmdCompanyId);
-            filtered = string.Equals(
-                query.Group,
-                nameof(CompanyGroupEnum.Other),
-                StringComparison.Ordinal
-            )
-                ? filtered.Where(x =>
-                    x.Company.Group != null
-                    && x.Company.Group != nameof(CompanyGroupEnum.Overseas)
-                    && x.Company.Group != nameof(CompanyGroupEnum.Sea)
-                )
-                : filtered.Where(x => x.Company.Group == query.Group);
-        }
+        filtered = filtered.WhereIf(!query.Group.IsNullOrWhiteSpace(), x => false);
 
         filtered = filtered.WhereIf(
             !query.OutArea.IsNullOrWhiteSpace(),
@@ -175,8 +155,8 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             x => x.Store.CityCode == query.StoreCityCode
         );
         filtered = filtered.WhereIf(
-            query.CompanyId is not null,
-            x => x.RetailOrder.CompanyId == query.CompanyId
+            query.CustomerGroupId is not null,
+            x => x.RetailOrder.CustomerGroupId == query.CustomerGroupId
         );
         filtered = filtered.WhereIf(
             !query.Coating.IsNullOrWhiteSpace(),
@@ -317,159 +297,21 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         DateTime start = DateTime.Today;
         DateTime end = start.AddDays(1);
         IQueryable<RetailOrder> orderQueryable = _context.RetailOrder.IgnoreAutoIncludes();
-        IQueryable<Company> companyQueryable = _context.Company;
 
-        double overseas = await SumQtyByGroupAsync(
-            orderQueryable,
-            companyQueryable,
-            nameof(CompanyGroupEnum.Overseas),
-            start,
-            end,
-            cancellationToken
-        );
-        double sea = await SumQtyByGroupAsync(
-            orderQueryable,
-            companyQueryable,
-            nameof(CompanyGroupEnum.Sea),
-            start,
-            end,
-            cancellationToken
-        );
-        double other = await SumQtyExcludeGroupsAsync(
-            orderQueryable,
-            companyQueryable,
-            [nameof(CompanyGroupEnum.Overseas), nameof(CompanyGroupEnum.Sea)],
-            start,
-            end,
-            cancellationToken
-        );
-        double smd = await SumQtyByCompanyAsync(
-            orderQueryable,
-            SmdCompanyId,
-            start,
-            end,
-            cancellationToken
-        );
-        double domestic = await SumQtyByGroupAsync(
-            orderQueryable,
-            companyQueryable,
-            nameof(CompanyGroupEnum.Domestic),
-            start,
-            end,
-            cancellationToken
-        );
-        string smdName =
-            await companyQueryable
-                .Where(x => x.Id == SmdCompanyId)
-                .Select(x => x.Code)
-                .FirstOrDefaultAsync(cancellationToken)
-            ?? string.Empty;
+        double total = await orderQueryable
+                .Where(x => x.CreationTime >= start && x.CreationTime <= end)
+                .Select(x => (double?)x.Qty)
+                .SumAsync(cancellationToken)
+            ?? 0;
 
         return
         [
             new EveryDayOrderQtyDto
             {
-                Name = "海外",
-                Group = nameof(CompanyGroupEnum.Overseas),
-                Value = overseas,
-            },
-            new EveryDayOrderQtyDto
-            {
-                Name = "东南亚",
-                Group = nameof(CompanyGroupEnum.Sea),
-                Value = sea,
-            },
-            new EveryDayOrderQtyDto
-            {
-                Name = "其他分工厂",
-                Group = nameof(CompanyGroupEnum.Other),
-                Value = other,
-            },
-            new EveryDayOrderQtyDto
-            {
-                Name = smdName,
-                CompanyId = SmdCompanyId,
-                Value = smd,
-            },
-            new EveryDayOrderQtyDto
-            {
-                Name = "国内",
-                Group = nameof(CompanyGroupEnum.Domestic),
-                Value = domestic,
+                Name = "当日来单量",
+                Value = total,
             },
         ];
-    }
-
-    /// <summary>
-    /// 按公司组别统计来单量(排除 SMD 公司)
-    /// </summary>
-    private static async Task<double> SumQtyByGroupAsync(
-        IQueryable<RetailOrder> orderQueryable,
-        IQueryable<Company> companyQueryable,
-        string groupName,
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken
-    )
-    {
-        double? value = await (
-            from order in orderQueryable
-            join company in companyQueryable on order.CompanyId equals company.Id
-            where
-                order.CreationTime >= start
-                && order.CreationTime <= end
-                && company.Group == groupName
-                && company.Id != SmdCompanyId
-            select (double?)order.Qty
-        ).SumAsync(cancellationToken);
-        return value ?? 0;
-    }
-
-    /// <summary>
-    /// 排除指定组别与 SMD 公司后的来单量
-    /// </summary>
-    private static async Task<double> SumQtyExcludeGroupsAsync(
-        IQueryable<RetailOrder> orderQueryable,
-        IQueryable<Company> companyQueryable,
-        IReadOnlyCollection<string> excludeGroups,
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken
-    )
-    {
-        List<string> groups = excludeGroups.ToList();
-        double? value = await (
-            from order in orderQueryable
-            join company in companyQueryable on order.CompanyId equals company.Id
-            where
-                order.CreationTime >= start
-                && order.CreationTime <= end
-                && company.Id != SmdCompanyId
-                && company.Group != null
-                && !groups.Contains(company.Group)
-            select (double?)order.Qty
-        ).SumAsync(cancellationToken);
-        return value ?? 0;
-    }
-
-    /// <summary>
-    /// 按公司Id统计来单量
-    /// </summary>
-    private static async Task<double> SumQtyByCompanyAsync(
-        IQueryable<RetailOrder> orderQueryable,
-        long companyId,
-        DateTime start,
-        DateTime end,
-        CancellationToken cancellationToken
-    )
-    {
-        double? value = await orderQueryable
-            .Where(x =>
-                x.CreationTime >= start && x.CreationTime <= end && x.CompanyId == companyId
-            )
-            .Select(x => (double?)x.Qty)
-            .SumAsync(cancellationToken);
-        return value ?? 0;
     }
 
     /// <summary>
@@ -588,9 +430,9 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             StoreCode = view.Store == null ? string.Empty : view.Store.Code,
             StoreName = view.Store == null ? string.Empty : view.Store.Name,
             StoreCityCode = view.Store == null ? string.Empty : view.Store.CityCode ?? string.Empty,
-            CompanyId = order.CompanyId,
-            CompanyCode = view.Company == null ? string.Empty : view.Company.Code,
-            CompanyName = view.Company == null ? string.Empty : view.Company.Name,
+            CustomerGroupId = order.CustomerGroupId,
+            CustomerGroupCode = view.CustomerGroup == null ? string.Empty : view.CustomerGroup.Code,
+            CustomerGroupName = view.CustomerGroup == null ? string.Empty : view.CustomerGroup.Name,
             Coating = process == null ? null : process.Coating,
             TintingColor = process == null ? null : process.TintingColor,
             Mirror = process == null ? null : process.Mirror,

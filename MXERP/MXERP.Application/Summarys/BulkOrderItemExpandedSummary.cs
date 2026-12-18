@@ -15,9 +15,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public Store? Store { get; set; }
         /// <summary>
-        /// 公司
+        /// 客户分组
         /// </summary>
-        public Company? Company { get; set; }
+        public CustomerGroup? CustomerGroup { get; set; }
         /// <summary>
         /// 销售产品
         /// </summary>

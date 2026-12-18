@@ -15,9 +15,9 @@ public sealed class GetPageCustomerSpusQuery : PagedResultRequestDto, IQuery<Pag
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id(可空, 大于 0 才生效, 与 Java XML 的 query.companyId > 0 一致)
+    /// 客户分组Id(可空, 大于 0 才生效, 与 Java XML 的 query.customerGroupId > 0 一致)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 销售产品代码(模糊)

@@ -23,7 +23,7 @@ public sealed class BulkOrderConfiguration : IEntityTypeConfiguration<BulkOrder>
         builder.Property(x => x.CustomerPONumber).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.CustomerSerialNumber).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.StoreId);
-        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.TransportWay).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.DeliveryOn).IsRequired(false);
         builder.Property(x => x.Status).HasMaxLength(50);
@@ -47,7 +47,7 @@ public sealed class BulkOrderConfiguration : IEntityTypeConfiguration<BulkOrder>
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_BulkOrder_ProductType");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_BulkOrder_StoreId");
-        builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_BulkOrder_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_BulkOrder_CustomerGroupId");
         builder.HasIndex(x => x.CustomerOrderNumber).HasDatabaseName("IX_BulkOrder_CustomerOrderNumber");
         builder.HasIndex(x => x.TransportWay).HasDatabaseName("IX_BulkOrder_TransportWay");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_BulkOrder_Status");

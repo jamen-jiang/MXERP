@@ -17,14 +17,14 @@ public interface ISalesSpuQueryService
     Task<SalesSpuDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 按产品类型+公司Id+代码查询
+    /// 按产品类型+客户分组Id+代码查询
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">代码</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售产品响应, 不存在返回 null</returns>
-    Task<SalesSpuDto?> GetByProductTypeAndCompanyIdAndCodeAsync(string productType, long companyId, string code, CancellationToken cancellationToken = default);
+    Task<SalesSpuDto?> GetByProductTypeAndCustomerGroupIdAndCodeAsync(string productType, long customerGroupId, string code, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 分页查询销售产品

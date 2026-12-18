@@ -21,7 +21,7 @@ public class AddBulkOrderCommand : ICommand<string>
     /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerOrderNumber">客户单号</param>
     /// <param name="customerPONumber">客户PO号(可空)</param>
     /// <param name="orderRef">公司订单编号(可空)</param>
@@ -30,11 +30,11 @@ public class AddBulkOrderCommand : ICommand<string>
     /// <param name="deliveryOn">预出货时间(可空)</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="bulkOrderItems">批量订单项列表(可空)</param>
-    public AddBulkOrderCommand(string productType, long storeId, long companyId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, string? remark, List<BulkOrderItemPayload>? bulkOrderItems)
+    public AddBulkOrderCommand(string productType, long storeId, long customerGroupId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, string? remark, List<BulkOrderItemPayload>? bulkOrderItems)
     {
         ProductType = productType;
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         CustomerOrderNumber = customerOrderNumber;
         CustomerPONumber = customerPONumber;
         OrderRef = orderRef;
@@ -56,9 +56,9 @@ public class AddBulkOrderCommand : ICommand<string>
     public long StoreId { get; private set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 客户单号
@@ -138,7 +138,7 @@ public sealed class AddBulkOrderCommandHandler : ICommandHandler<AddBulkOrderCom
         BulkOrder model = await _bulkOrderDomainService.CreateAsync(
             command.ProductType,
             command.StoreId,
-            command.CompanyId,
+            command.CustomerGroupId,
             command.CustomerOrderNumber,
             command.CustomerPONumber,
             command.OrderRef,

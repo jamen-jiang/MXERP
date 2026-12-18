@@ -227,9 +227,9 @@ public sealed class ImportExternalLeaveStockOrderCommandHandler : ICommandHandle
         Store store = await _storeRepository.GetByCodeAsync(command.StoreCode, cancellationToken)
             ?? throw new UserFriendlyException($"门店{command.StoreCode}不存在!");
 
-        SalesSpu salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(
+        SalesSpu salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(
                 command.ProductType,
-                store.CompanyId,
+                store.CustomerGroupId,
                 command.SalesSpuCode,
                 cancellationToken)
             ?? throw new UserFriendlyException($"销售产品{command.SalesSpuCode}不存在!");
@@ -244,7 +244,7 @@ public sealed class ImportExternalLeaveStockOrderCommandHandler : ICommandHandle
         ExternalLeaveStockOrder model = await _factory.CreateAsync(
             command.ProductType,
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             command.CustomerOrderNumber,
             command.CustomerPONumber,
             salesSpu.Id,

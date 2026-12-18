@@ -34,9 +34,9 @@ public class TripleInvoice : OrderAggregateRoot
     /// </summary>
     public long StoreId { get; private set; }
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
     /// <summary>
     /// 门店代码
     /// </summary>
@@ -244,7 +244,7 @@ public class TripleInvoice : OrderAggregateRoot
         RetailOrderCustomerOrderNumber = data.RetailOrderCustomerOrderNumber;
         RetailOrderCustomerPONumber = data.RetailOrderCustomerPONumber;
         StoreId = data.StoreId;
-        CompanyId = data.CompanyId;
+        CustomerGroupId = data.CustomerGroupId;
         StoreCode = data.StoreCode;
         StoreNumber = data.StoreNumber;
         StoreInvoiceTitle = data.StoreInvoiceTitle;

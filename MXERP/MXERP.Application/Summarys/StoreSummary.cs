@@ -1,10 +1,10 @@
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.Stores;
 
 namespace MXERP.Application.Summarys
 {
     /// <summary>
-    /// 门店视图: 门店 + 公司
+    /// 门店视图: 门店 + 客户分组
     /// </summary>
     public class StoreSummary
     {
@@ -14,8 +14,8 @@ namespace MXERP.Application.Summarys
         public Store Store { get; set; } = default!;
 
         /// <summary>
-        /// 公司
+        /// 客户分组
         /// </summary>
-        public Company? Company { get; set; }
+        public CustomerGroup? CustomerGroup { get; set; }
     }
 }

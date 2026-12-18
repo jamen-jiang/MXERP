@@ -26,17 +26,17 @@ public class SalesSpuRepository : EfRepository<MXERPDbContext, SalesSpu>, ISales
     }
 
     /// <inheritdoc />
-    public async Task<SalesSpu?> GetByProductTypeAndCompanyIdAndCodeAsync(string productType, long companyId, string code, CancellationToken cancellationToken = default)
+    public async Task<SalesSpu?> GetByProductTypeAndCustomerGroupIdAndCodeAsync(string productType, long customerGroupId, string code, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .FirstOrDefaultAsync(x => x.ProductType == productType && x.CompanyId == companyId && x.Code == code, cancellationToken);
+            .FirstOrDefaultAsync(x => x.ProductType == productType && x.CustomerGroupId == customerGroupId && x.Code == code, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(string productType, long companyId, string code, long? id = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsExistByProductTypeAndCustomerGroupIdAndCodeExcludeIdAsync(string productType, long customerGroupId, string code, long? id = null, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .AnyAsync(x => x.ProductType == productType && x.CompanyId == companyId && x.Code == code && x.Id != id, cancellationToken);
+            .AnyAsync(x => x.ProductType == productType && x.CustomerGroupId == customerGroupId && x.Code == code && x.Id != id, cancellationToken);
     }
 
     /// <inheritdoc />

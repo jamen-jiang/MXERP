@@ -4,15 +4,15 @@ namespace MXERP.Application.Stores.Services;
 
 /// <summary>
 /// 门店导入格式: 与 Java 侧 StoreImportFormat 字段一致(顺序也一致, 模板列序由它决定)
-/// <para>公司代码在 Java 侧没有 requiredMode, 只有门店代码/门店名称是必填。</para>
+/// <para>客户分组代码在 Java 侧没有 requiredMode, 只有门店代码/门店名称是必填。</para>
 /// </summary>
 public sealed class StoreImportFormat
 {
     /// <summary>
-    /// 公司代码
+    /// 客户分组代码
     /// </summary>
-    [ExcelColumn("公司代码")]
-    public string CompanyCode { get; set; } = string.Empty;
+    [ExcelColumn("客户分组代码")]
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 门店代码

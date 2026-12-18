@@ -20,22 +20,22 @@ public sealed class SalesSpuSpecificInfoDto
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
     [ExcelColumn(Ignore = true)]
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户分组代码
     /// </summary>
-    [ExcelColumn("公司代码")]
-    public string CompanyCode { get; set; } = string.Empty;
+    [ExcelColumn("客户分组代码")]
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户分组名称
     /// </summary>
-    [ExcelColumn("公司名称")]
-    public string CompanyName { get; set; } = string.Empty;
+    [ExcelColumn("客户分组名称")]
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
@@ -72,12 +72,6 @@ public sealed class SalesSpuSpecificInfoDto
     /// </summary>
     [ExcelColumn("价格")]
     public decimal? Price { get; set; }
-
-    /// <summary>
-    /// 币种代码
-    /// </summary>
-    [ExcelColumn("币种代码")]
-    public string CurrencyCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 属性值

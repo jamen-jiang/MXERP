@@ -131,7 +131,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
     private static void WriteSummarySheet(ExcelWorkbook workbook, IReadOnlyList<BulkOrderItemExpandedDto> list)
     {
         ExcelSheet sheet = workbook.AddSheet("总表");
-        string[] headers = ["客人单号", "门店", "公司", "销售镜种", "客人镜种", "来单时间", "近视", "老花", "总数"];
+        string[] headers = ["客人单号", "门店", "客户分组", "销售镜种", "客人镜种", "来单时间", "近视", "老花", "总数"];
 
         for (int i = 0; i < headers.Length; i++)
         {
@@ -145,7 +145,7 @@ public sealed class ExportBulkOrderItemDetailsQueryHandler : IQueryHandler<Expor
         {
             sheet.Cell(rowIndex, 1).Value = item.CustomerOrderNumber ?? string.Empty;
             sheet.Cell(rowIndex, 2).Value = item.StoreCode ?? string.Empty;
-            sheet.Cell(rowIndex, 3).Value = item.CompanyCode ?? string.Empty;
+            sheet.Cell(rowIndex, 3).Value = item.CustomerGroupCode ?? string.Empty;
             sheet.Cell(rowIndex, 4).Value = item.SalesSpuCode ?? string.Empty;
             sheet.Cell(rowIndex, 5).Value = item.CustomerSpuCode ?? string.Empty;
             sheet.Cell(rowIndex, 6).Value = item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss");

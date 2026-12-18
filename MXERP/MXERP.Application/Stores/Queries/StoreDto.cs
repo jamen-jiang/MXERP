@@ -5,24 +5,24 @@ namespace MXERP.Application.Stores.Queries;
 /// <summary>
 /// 门店响应: 与 Java 侧 StoreResponse 字段一致
 /// <para>继承 <see cref="AuditedEntityDto"/>: 主键与创建/更新审计字段全部由基类提供, 这里只声明业务字段。</para>
-/// <para><see cref="CompanyCode"/>/<see cref="CompanyName"/> 不在聚合上, 由查询服务 JOIN 公司表填进来。</para>
+/// <para><see cref="CustomerGroupCode"/>/<see cref="CustomerGroupName"/> 不在聚合上, 由查询服务 JOIN 客户分组表填进来。</para>
 /// </summary>
 public sealed class StoreDto : AuditedEntityDto
 {
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户分组代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户分组名称
     /// </summary>
-    public string CompanyName { get; set; } = string.Empty;
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// 门店代码

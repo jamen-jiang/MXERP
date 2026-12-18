@@ -22,7 +22,7 @@ public sealed class RetailOrderConfiguration : IEntityTypeConfiguration<RetailOr
         builder.Property(x => x.CustomerPONumber).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.DocumentaryBarCode).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.StoreId);
-        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.OutGood);
         builder.Property(x => x.OutGoodTime).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.Material).HasMaxLength(2).IsRequired(false);
@@ -69,7 +69,7 @@ public sealed class RetailOrderConfiguration : IEntityTypeConfiguration<RetailOr
         builder.HasMany(x => x.RetailOrderTrackings).WithOne().HasForeignKey(x => x.RetailOrderId).OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_RetailOrder_StoreId");
-        builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_RetailOrder_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_RetailOrder_CustomerGroupId");
         builder.HasIndex(x => x.CustomerOrderNumber).HasDatabaseName("IX_RetailOrder_CustomerOrderNumber");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_RetailOrder_Status");
         builder.HasIndex(x => x.IsSyncHkoTracking).HasDatabaseName("IX_RetailOrder_IsSyncHkoTracking");

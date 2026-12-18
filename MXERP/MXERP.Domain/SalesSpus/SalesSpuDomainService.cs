@@ -33,7 +33,7 @@ public class SalesSpuDomainService
     /// 创建销售产品
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">销售产品代码</param>
     /// <param name="name">销售产品名称</param>
     /// <param name="description">销售产品描述</param>
@@ -44,22 +44,22 @@ public class SalesSpuDomainService
     /// <param name="markingAttachmentIds">打标附件Id集合</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售产品聚合</returns>
-    public async Task<SalesSpu> CreateAsync(string productType, long companyId, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
+    public async Task<SalesSpu> CreateAsync(string productType, long customerGroupId, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
     {
-        if (await _salesSpuRepository.IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(productType, companyId, code, null, cancellationToken))
+        if (await _salesSpuRepository.IsExistByProductTypeAndCustomerGroupIdAndCodeExcludeIdAsync(productType, customerGroupId, code, null, cancellationToken))
         {
             throw new UserFriendlyException($"销售产品代码{code}已存在!");
         }
 
         await ValidateAttributesAsync(productType, attributes, cancellationToken);
-        return new SalesSpu(productType, companyId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds);
+        return new SalesSpu(productType, customerGroupId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds);
     }
 
     /// <summary>
     /// 导入生成(存在则修改, 不存在则新建)
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">销售产品代码</param>
     /// <param name="name">销售产品名称</param>
     /// <param name="description">销售产品描述</param>
@@ -70,15 +70,15 @@ public class SalesSpuDomainService
     /// <param name="salesSpuAssignItems">分配项列表</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>销售产品聚合</returns>
-    public async Task<SalesSpu> ImportGenerateAsync(string productType, long companyId, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? workStepIds, IReadOnlyCollection<SalesSpuAssignItemData>? salesSpuAssignItems, CancellationToken cancellationToken = default)
+    public async Task<SalesSpu> ImportGenerateAsync(string productType, long customerGroupId, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? workStepIds, IReadOnlyCollection<SalesSpuAssignItemData>? salesSpuAssignItems, CancellationToken cancellationToken = default)
     {
         List<long> finalWorkStepIds = workStepIds == null ? new List<long>() : workStepIds.ToList();
         List<SalesSpuAssignItemData> finalAssignItems = salesSpuAssignItems == null ? new List<SalesSpuAssignItemData>() : salesSpuAssignItems.ToList();
 
-        SalesSpu? model = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(productType, companyId, code, cancellationToken);
+        SalesSpu? model = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(productType, customerGroupId, code, cancellationToken);
         if (model == null)
         {
-            model = await CreateAsync(productType, companyId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, null, null, cancellationToken);
+            model = await CreateAsync(productType, customerGroupId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, null, null, cancellationToken);
         }
         else
         {
@@ -137,7 +137,7 @@ public class SalesSpuDomainService
     /// <param name="cancellationToken">取消令牌</param>
     public async Task ModifyAsync(SalesSpu model, string code, string name, string? description, string? bulkOrderPacketInfo, string? retailOrderPacketInfo, SortedDictionary<string, object?>? attributes, IReadOnlyCollection<long>? attachmentIds, IReadOnlyCollection<long>? markingAttachmentIds, CancellationToken cancellationToken = default)
     {
-        if (await _salesSpuRepository.IsExistByProductTypeAndCompanyIdAndCodeExcludeIdAsync(model.ProductType, model.CompanyId, code, model.Id, cancellationToken))
+        if (await _salesSpuRepository.IsExistByProductTypeAndCustomerGroupIdAndCodeExcludeIdAsync(model.ProductType, model.CustomerGroupId, code, model.Id, cancellationToken))
         {
             throw new UserFriendlyException($"销售产品代码{code}已存在!");
         }

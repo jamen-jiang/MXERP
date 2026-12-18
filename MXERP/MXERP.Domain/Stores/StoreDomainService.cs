@@ -24,7 +24,7 @@ public class StoreDomainService
     /// 修改门店(按Id查询后修改)
     /// </summary>
     /// <param name="id">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -45,7 +45,7 @@ public class StoreDomainService
     /// <param name="billingAddress">门店账户地址(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>返回门店</returns>
-    public async Task<Store> ModifyAsync(long id, long companyId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
+    public async Task<Store> ModifyAsync(long id, long customerGroupId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
     {
         Store? store = await _repository.FindAsync(id, cancellationToken);
         if (store is null)
@@ -53,7 +53,7 @@ public class StoreDomainService
             throw new UserFriendlyException("门店不存在!");
         }
 
-        await ModifyAsync(store, companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
+        await ModifyAsync(store, customerGroupId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
         return store;
     }
 
@@ -61,7 +61,7 @@ public class StoreDomainService
     /// 修改门店(使用已有聚合)
     /// </summary>
     /// <param name="store">门店聚合</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -81,20 +81,20 @@ public class StoreDomainService
     /// <param name="address">门店地址(可空)</param>
     /// <param name="billingAddress">门店账户地址(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task ModifyAsync(Store store, long companyId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
+    public async Task ModifyAsync(Store store, long customerGroupId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, store.Id, cancellationToken))
         {
             throw new UserFriendlyException($"门店代码{code}已存在!");
         }
 
-        store.Modify(companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress);
+        store.Modify(customerGroupId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress);
     }
 
     /// <summary>
     /// 导入生成: 门店存在则修改, 不存在则创建
     /// </summary>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -115,16 +115,16 @@ public class StoreDomainService
     /// <param name="billingAddress">门店账户地址(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>返回门店</returns>
-    public async Task<Store> ImportGenerateAsync(long companyId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
+    public async Task<Store> ImportGenerateAsync(long customerGroupId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress, CancellationToken cancellationToken = default)
     {
         Store? store = await _repository.GetByCodeAsync(code, cancellationToken);
         if (store is null)
         {
-            store = await _factory.CreateAsync(companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
+            store = await _factory.CreateAsync(customerGroupId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
         }
         else
         {
-            await ModifyAsync(store, companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
+            await ModifyAsync(store, customerGroupId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, cancellationToken);
         }
 
         return store;

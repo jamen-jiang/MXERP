@@ -1,5 +1,5 @@
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Departments;
 using MXERP.Domain.Employees;
@@ -21,7 +21,7 @@ public class RetailOrderDomainService
 {
     private readonly IRetailOrderRepository _retailOrderRepository;
     private readonly IStoreRepository _storeRepository;
-    private readonly ICompanyRepository _companyRepository;
+    private readonly ICustomerGroupRepository _customerGroupRepository;
     private readonly ISpuRepository _spuRepository;
     private readonly ICustomerSpuRepository _customerSpuRepository;
     private readonly IRetailOrderWorkStepRepository _retailOrderWorkStepRepository;
@@ -36,7 +36,7 @@ public class RetailOrderDomainService
     /// </summary>
     /// <param name="retailOrderRepository">散镜订单仓储</param>
     /// <param name="storeRepository">门店仓储</param>
-    /// <param name="companyRepository">公司仓储</param>
+    /// <param name="customerGroupRepository">客户分组仓储</param>
     /// <param name="spuRepository">产品仓储</param>
     /// <param name="customerSpuRepository">客人产品仓储</param>
     /// <param name="retailOrderWorkStepRepository">散镜订单工序仓储</param>
@@ -48,7 +48,7 @@ public class RetailOrderDomainService
     public RetailOrderDomainService(
         IRetailOrderRepository retailOrderRepository,
         IStoreRepository storeRepository,
-        ICompanyRepository companyRepository,
+        ICustomerGroupRepository customerGroupRepository,
         ISpuRepository spuRepository,
         ICustomerSpuRepository customerSpuRepository,
         IRetailOrderWorkStepRepository retailOrderWorkStepRepository,
@@ -61,7 +61,7 @@ public class RetailOrderDomainService
     {
         _retailOrderRepository = retailOrderRepository;
         _storeRepository = storeRepository;
-        _companyRepository = companyRepository;
+        _customerGroupRepository = customerGroupRepository;
         _spuRepository = spuRepository;
         _customerSpuRepository = customerSpuRepository;
         _retailOrderWorkStepRepository = retailOrderWorkStepRepository;
@@ -91,7 +91,7 @@ public class RetailOrderDomainService
 
         MasterData masterData = await LoadMasterDataAsync(
             data.StoreId,
-            data.CompanyId,
+            data.CustomerGroupId,
             data.SalesSpuIdR,
             data.CustomerSpuIdR,
             data.SpuIdR,
@@ -101,7 +101,7 @@ public class RetailOrderDomainService
             cancellationToken
         );
 
-        if (string.Equals(masterData.Company.Code, "AS500", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(masterData.CustomerGroup.Code, "AS500", StringComparison.OrdinalIgnoreCase))
         {
             customerPONumber = data.CustomerOrderNumber;
         }
@@ -114,7 +114,7 @@ public class RetailOrderDomainService
         );
 
         await CheckPoNumberUniqueForSpecialCompanyAsync(
-            masterData.Company,
+            masterData.CustomerGroup,
             customerPONumber,
             null,
             cancellationToken
@@ -167,7 +167,7 @@ public class RetailOrderDomainService
 
         MasterData masterData = await LoadMasterDataAsync(
             model.StoreId,
-            model.CompanyId,
+            model.CustomerGroupId,
             data.SalesSpuIdR,
             data.CustomerSpuIdR,
             data.SpuIdR,
@@ -178,7 +178,7 @@ public class RetailOrderDomainService
         );
 
         await CheckPoNumberUniqueForSpecialCompanyAsync(
-            masterData.Company,
+            masterData.CustomerGroup,
             data.CustomerPONumber,
             data.Id,
             cancellationToken
@@ -469,7 +469,7 @@ public class RetailOrderDomainService
 
     private sealed record MasterData(
         Store Store,
-        Company Company,
+        CustomerGroup CustomerGroup,
         SalesSpu SalesSpuR,
         CustomerSpu? CustomerSpuR,
         Spu SpuR,
@@ -480,7 +480,7 @@ public class RetailOrderDomainService
 
     private async Task<MasterData> LoadMasterDataAsync(
         long storeId,
-        long companyId,
+        long customerGroupId,
         long salesSpuIdR,
         long? customerSpuIdR,
         long spuIdR,
@@ -496,10 +496,10 @@ public class RetailOrderDomainService
             throw new UserFriendlyException($"门店{storeId}不存在!");
         }
 
-        Company? company = await _companyRepository.FindAsync(companyId, cancellationToken);
-        if (company is null)
+        CustomerGroup? customerGroup = await _customerGroupRepository.FindAsync(customerGroupId, cancellationToken);
+        if (customerGroup is null)
         {
-            throw new UserFriendlyException($"公司{companyId}不存在!");
+            throw new UserFriendlyException($"客户分组{customerGroupId}不存在!");
         }
 
         SalesSpu? salesSpuR = await _salesSpuRepository.FindAsync(salesSpuIdR, cancellationToken);
@@ -554,7 +554,7 @@ public class RetailOrderDomainService
 
         return new MasterData(
             store,
-            company,
+            customerGroup,
             salesSpuR,
             customerSpuR,
             spuR,
@@ -591,15 +591,15 @@ public class RetailOrderDomainService
     }
 
     private async Task CheckPoNumberUniqueForSpecialCompanyAsync(
-        Company company,
+        CustomerGroup customerGroup,
         string? customerPONumber,
         long? id,
         CancellationToken cancellationToken
     )
     {
         bool isSpecialCompany =
-            string.Equals(company.Code, "SMD", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(company.Code, "XM001", StringComparison.OrdinalIgnoreCase);
+            string.Equals(customerGroup.Code, "SMD", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(customerGroup.Code, "XM001", StringComparison.OrdinalIgnoreCase);
         if (!isSpecialCompany || customerPONumber.IsNullOrWhiteSpace())
         {
             return;
@@ -626,7 +626,7 @@ public class RetailOrderDomainService
     {
         string? outArea = GetOutArea(
             data.OutArea,
-            masterData.Company.Code,
+            masterData.CustomerGroup.Code,
             data.CustomerOrderNumber
         );
 
@@ -634,7 +634,7 @@ public class RetailOrderDomainService
         {
             model = await _retailOrderFactory.CreateAsync(
                 masterData.Store.Id,
-                masterData.Company.Id,
+                masterData.CustomerGroup.Id,
                 outArea,
                 data.SequenceNumber,
                 data.HkNumber,
@@ -797,7 +797,7 @@ public class RetailOrderDomainService
 
     private static string? GetOutArea(
         string? outArea,
-        string? companyCode,
+        string? customerGroupCode,
         string customerOrderNumber
     )
     {
@@ -806,9 +806,9 @@ public class RetailOrderDomainService
             return outArea;
         }
 
-        if (!companyCode.IsNullOrWhiteSpace())
+        if (!customerGroupCode.IsNullOrWhiteSpace())
         {
-            string upperCode = companyCode.ToUpperInvariant();
+            string upperCode = customerGroupCode.ToUpperInvariant();
             if (upperCode.Contains("HK", StringComparison.Ordinal))
             {
                 return "HK";

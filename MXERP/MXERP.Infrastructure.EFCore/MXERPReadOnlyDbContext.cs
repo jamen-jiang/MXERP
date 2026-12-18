@@ -253,11 +253,11 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in SalesSpu
-                from b in CompanySummary.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new SalesSpuSummary()
                 {
                     SalesSpu = a,
-                    CompanySummary = b,
+                    CustomerGroup = b,
                     AttachmentIds = Attachment
                         .Where(x =>
                             x.OwnerType == AttachmentOwnerTypeEnum.SalesLens.ToString()
@@ -350,14 +350,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         {
             return from a in SalesSpu
                 from b in a.SalesSpuAssignItems.DefaultIfEmpty()
-                from c in CompanySummary.Where(x => x.Company.Id == a.CompanyId).DefaultIfEmpty()
+                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 from d in SpuSummary.Where(x => x.Spu.Id == b.SpuId).DefaultIfEmpty()
                 from e in Warehouse.Where(x => x.Id == b.WarehouseId).DefaultIfEmpty()
                 select new SalesSpuSpecificInfoSummary()
                 {
                     SalesSpu = a,
                     SalesSpuAssignItem = b,
-                    CompanySummary = c,
+                    CustomerGroup = c,
                     SpuSummary = d,
                     Warehouse = e,
                     SalesSpuWorkStepSummarys = SalesSpuWorkStepSummary
@@ -423,7 +423,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in SalesSpuOtherAssignItem
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                from c in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
+                from c in CustomerGroup.Where(x => x.Id == b.CustomerGroupId).DefaultIfEmpty()
                 from d in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from e in Supplier.Where(x => x.Id == d.SupplierId).DefaultIfEmpty()
                 from f in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
@@ -431,7 +431,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     SalesSpuOtherAssignItem = a,
                     SalesSpu = b,
-                    Company = c,
+                    CustomerGroup = c,
                     Spu = d,
                     Supplier = e,
                     Warehouse = f,
@@ -549,8 +549,8 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in Store
-                from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
-                select new StoreSummary { Store = a, Company = b };
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
+                select new StoreSummary { Store = a, CustomerGroup = b };
         }
     }
     #endregion
@@ -596,15 +596,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             return from a in CustomerSpu
                 join b in SalesSpu on a.SalesSpuId equals b.Id into salesSpuJoin
                 from b in salesSpuJoin.DefaultIfEmpty()
-                join c in Company on (long?)b.CompanyId equals c.Id into companyJoin
-                from c in companyJoin.DefaultIfEmpty()
+                join c in CustomerGroup on (long?)b.CustomerGroupId equals c.Id into customerGroupJoin
+                from c in customerGroupJoin.DefaultIfEmpty()
                 join d in Brand on a.BrandId equals d.Id into brandJoin
                 from d in brandJoin.DefaultIfEmpty()
                 select new CustomerSpuSummary
                 {
                     CustomerSpu = a,
                     SalesSpu = b,
-                    Company = c,
+                    CustomerGroup = c,
                     Brand = d,
                     AttachmentIds = Attachment
                         .Where(x =>
@@ -704,7 +704,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in BulkOrder
                 from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new BulkOrderSummary
                 {
                     BulkOrder = a,
@@ -713,7 +713,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         .OrderBy(x => x.BulkOrderItem.Id)
                         .ToList(),
                     Store = b,
-                    Company = c,
+                    CustomerGroup = c,
                     AuditLogs = AuditLog
                         .Where(x => x.EntityType == nameof(BulkOrder) && x.EntityId == a.Id)
                         .OrderByDescending(x => x.CreationTime)
@@ -921,7 +921,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             return from item in BulkOrderItem
                 join bulkOrder in BulkOrder on item.BulkOrderId equals bulkOrder.Id
                 from store in Store.Where(x => x.Id == bulkOrder.StoreId).DefaultIfEmpty()
-                from company in Company.Where(x => x.Id == bulkOrder.CompanyId).DefaultIfEmpty()
+                from customerGroup in CustomerGroup.Where(x => x.Id == bulkOrder.CustomerGroupId).DefaultIfEmpty()
                 from salesSpu in SalesSpu.Where(x => x.Id == item.SalesSpuId).DefaultIfEmpty()
                 from customerSpu in CustomerSpu
                     .Where(x => x.Id == (item.CustomerSpuId ?? 0))
@@ -939,7 +939,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     BulkOrderItem = item,
                     BulkOrder = bulkOrder,
                     Store = store,
-                    Company = company,
+                    CustomerGroup = customerGroup,
                     SalesSpu = salesSpu,
                     CustomerSpu = customerSpu,
                     Spu = spu,
@@ -1521,7 +1521,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in RetailOrder
                 join b in Store on a.StoreId equals b.Id
-                join c in Company on a.CompanyId equals c.Id
+                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 join r in RetailOrderItemSummary
                     on new { RetailOrderId = a.Id, EyeType = EyeTypeEnum.R.ToString() } equals new
                     {
@@ -1538,7 +1538,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     RetailOrder = a,
                     Store = b,
-                    Company = c,
+                    CustomerGroup = c,
                     RetailOrderItemViewR = r,
                     RetailOrderItemViewL = l,
                     RetailOrderTrackingSummarys = RetailOrderTrackingMainSummary
@@ -2360,7 +2360,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in TripleInvoice
                 from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 from d in SalesSpu.Where(x => x.Id == a.SalesSpuIdR).DefaultIfEmpty()
                 from e in CustomerSpu.Where(x => x.Id == a.CustomerSpuIdR).DefaultIfEmpty()
                 from f in Brand.Where(x => x.Id == e.BrandId).DefaultIfEmpty()
@@ -2377,7 +2377,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     TripleInvoice = a,
                     Store = b,
-                    Company = c,
+                    CustomerGroup = c,
                     SalesSpuR = d,
                     CustomerSpuR = e,
                     BrandR = f,

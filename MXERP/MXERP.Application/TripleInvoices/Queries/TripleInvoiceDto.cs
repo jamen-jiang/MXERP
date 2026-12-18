@@ -62,19 +62,19 @@ public sealed class TripleInvoiceDto : EntityDto
     public string StoreName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司编码
+    /// 客户分组编码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户分组名称
     /// </summary>
-    public string CompanyName { get; set; } = string.Empty;
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// 门店编号

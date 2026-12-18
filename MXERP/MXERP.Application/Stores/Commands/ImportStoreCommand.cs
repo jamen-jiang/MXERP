@@ -1,4 +1,4 @@
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.Stores;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
@@ -10,14 +10,14 @@ namespace MXERP.Application.Stores.Commands;
 /// 导入门店命令: 不存在则新建, 存在则修改(对应 Java 的 ImportStoreCommand)
 /// </summary>
 /// <remarks>
-/// 公司用代码而非Id: Excel 里填的是公司代码, 由处理器换成Id。
+/// 客户分组用代码而非Id: Excel 里填的是客户分组代码, 由处理器换成Id。
 /// </remarks>
 public sealed class ImportStoreCommand : ICommand
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyCode">公司代码(可空)</param>
+    /// <param name="customerGroupCode">客户分组代码(可空)</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -37,7 +37,7 @@ public sealed class ImportStoreCommand : ICommand
     /// <param name="address">门店地址(可空)</param>
     /// <param name="billingAddress">门店账户地址(可空)</param>
     public ImportStoreCommand(
-        string? companyCode,
+        string? customerGroupCode,
         string code,
         string name,
         string? shortName,
@@ -57,7 +57,7 @@ public sealed class ImportStoreCommand : ICommand
         string? address,
         string? billingAddress)
     {
-        CompanyCode = companyCode;
+        CustomerGroupCode = customerGroupCode;
         Code = code;
         Name = name;
         ShortName = shortName;
@@ -79,9 +79,9 @@ public sealed class ImportStoreCommand : ICommand
     }
 
     /// <summary>
-    /// 公司代码(可空)
+    /// 客户分组代码(可空)
     /// </summary>
-    public string? CompanyCode { get; private set; }
+    public string? CustomerGroupCode { get; private set; }
 
     /// <summary>
     /// 门店代码
@@ -175,24 +175,24 @@ public sealed class ImportStoreCommand : ICommand
 }
 
 /// <summary>
-/// 导入门店处理器: 公司代码换Id -> 不存在则建, 存在则改 -> 落库
+/// 导入门店处理器: 客户分组代码换Id -> 不存在则建, 存在则改 -> 落库
 /// </summary>
 [TransientService]
 public sealed class ImportStoreCommandHandler : ICommandHandler<ImportStoreCommand>
 {
-    private readonly ICompanyRepository _companyRepository;
+    private readonly ICustomerGroupRepository _customerGroupRepository;
     private readonly StoreDomainService _domainService;
     private readonly IStoreRepository _repository;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyRepository">公司仓储</param>
+    /// <param name="customerGroupRepository">客户分组仓储</param>
     /// <param name="domainService">门店领域服务</param>
     /// <param name="repository">门店仓储</param>
-    public ImportStoreCommandHandler(ICompanyRepository companyRepository, StoreDomainService domainService, IStoreRepository repository)
+    public ImportStoreCommandHandler(ICustomerGroupRepository customerGroupRepository, StoreDomainService domainService, IStoreRepository repository)
     {
-        _companyRepository = companyRepository;
+        _customerGroupRepository = customerGroupRepository;
         _domainService = domainService;
         _repository = repository;
     }
@@ -200,11 +200,11 @@ public sealed class ImportStoreCommandHandler : ICommandHandler<ImportStoreComma
     /// <inheritdoc />
     public async Task HandleAsync(ImportStoreCommand command, CancellationToken cancellationToken)
     {
-        Company company = await _companyRepository.GetByCodeAsync(command.CompanyCode ?? string.Empty, cancellationToken)
-            ?? throw new UserFriendlyException($"公司{command.CompanyCode}不存在!");
+        CustomerGroup customerGroup = await _customerGroupRepository.GetByCodeAsync(command.CustomerGroupCode ?? string.Empty, cancellationToken)
+            ?? throw new UserFriendlyException($"客户分组{command.CustomerGroupCode}不存在!");
 
         Store store = await _domainService.ImportGenerateAsync(
-            company.Id,
+            customerGroup.Id,
             command.Code,
             command.Name,
             command.ShortName,

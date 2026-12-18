@@ -140,7 +140,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
         }
 
         List<string> tos = await BuildTosAsync(orderEvent, cancellationToken);
-        List<string> ccs = BuildCcs(orderEvent, bulkOrder.CompanyId);
+        List<string> ccs = BuildCcs(orderEvent, bulkOrder.CustomerGroupId);
 
         string strTos = string.Join(AddressSeparator, tos);
         if (strTos.IsNullOrWhiteSpace())

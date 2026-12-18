@@ -78,7 +78,7 @@ public sealed class ModifySalesSpuPriceCommandHandler : ICommandHandler<ModifySa
             throw new UserFriendlyException($"公司{command.CompanyCode}不存在!");
         }
 
-        SalesSpu? model = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(command.ProductType, company.Id, command.Code.Trim(), cancellationToken);
+        SalesSpu? model = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(command.ProductType, company.Id, command.Code.Trim(), cancellationToken);
         if (model is null)
         {
             throw new UserFriendlyException("销售产品不存在!");

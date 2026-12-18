@@ -10,9 +10,9 @@ namespace MXERP.Application.SalesSpuOtherAssignItems.Queries;
 public sealed class GetPageSalesSpuOtherAssignItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<SalesSpuOtherAssignItemDto>>
 {
     /// <summary>
-    /// 公司Id(可空)
+    /// 客户分组Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 销售产品代码(可空)

@@ -1,6 +1,6 @@
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.BulkOrderItems;
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.SerialNumbers;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
@@ -14,9 +14,9 @@ namespace MXERP.Domain.BulkOrders;
 public class BulkOrderDomainService
 {
     /// <summary>
-    /// 公司仓储
+    /// 客户分组仓储
     /// </summary>
-    private readonly ICompanyRepository _companyRepository;
+    private readonly ICustomerGroupRepository _customerGroupRepository;
     /// <summary>
     /// 批量订单项仓储
     /// </summary>
@@ -33,13 +33,13 @@ public class BulkOrderDomainService
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyRepository">公司仓储</param>
+    /// <param name="customerGroupRepository">客户分组仓储</param>
     /// <param name="bulkOrderItemRepository">批量订单项仓储</param>
     /// <param name="bulkOrderRepository">批量订单仓储</param>
     /// <param name="serialNumberGenerator">流水号生成器</param>
-    public BulkOrderDomainService(ICompanyRepository companyRepository, IBulkOrderItemRepository bulkOrderItemRepository, IBulkOrderRepository bulkOrderRepository, ISerialNumberGenerator serialNumberGenerator)
+    public BulkOrderDomainService(ICustomerGroupRepository customerGroupRepository, IBulkOrderItemRepository bulkOrderItemRepository, IBulkOrderRepository bulkOrderRepository, ISerialNumberGenerator serialNumberGenerator)
     {
-        _companyRepository = companyRepository;
+        _customerGroupRepository = customerGroupRepository;
         _bulkOrderItemRepository = bulkOrderItemRepository;
         _bulkOrderRepository = bulkOrderRepository;
         _serialNumberGenerator = serialNumberGenerator;
@@ -50,7 +50,7 @@ public class BulkOrderDomainService
     /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerOrderNumber">客户单号</param>
     /// <param name="customerPONumber">客户PO号(可空)</param>
     /// <param name="orderRef">公司订单编号(可空)</param>
@@ -61,7 +61,7 @@ public class BulkOrderDomainService
     /// <param name="remark">备注(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>批量订单</returns>
-    public async Task<BulkOrder> CreateAsync(string productType, long storeId, long companyId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, double qty, string? remark, CancellationToken cancellationToken = default)
+    public async Task<BulkOrder> CreateAsync(string productType, long storeId, long customerGroupId, string customerOrderNumber, string? customerPONumber, string? orderRef, string? customerSerialNumber, string? transportWay, DateTime? deliveryOn, double qty, string? remark, CancellationToken cancellationToken = default)
     {
         if (qty <= 0)
         {
@@ -80,9 +80,9 @@ public class BulkOrderDomainService
             throw new UserFriendlyException($"{message}已存在!");
         }
 
-        await ValidateAsync(productType, companyId, customerPONumber, null, cancellationToken);
+        await ValidateAsync(productType, customerGroupId, customerPONumber, null, cancellationToken);
 
-        var model = new BulkOrder(productType, storeId, companyId, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, qty, remark);
+        var model = new BulkOrder(productType, storeId, customerGroupId, customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, qty, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;
@@ -147,7 +147,7 @@ public class BulkOrderDomainService
             throw new UserFriendlyException($"{message}已存在!");
         }
 
-        await ValidateAsync(bulkOrder.ProductType, bulkOrder.CompanyId, customerPONumber, bulkOrder.Id, cancellationToken);
+        await ValidateAsync(bulkOrder.ProductType, bulkOrder.CustomerGroupId, customerPONumber, bulkOrder.Id, cancellationToken);
 
         bulkOrder.Modify(customerOrderNumber, customerPONumber, orderRef, customerSerialNumber, transportWay, deliveryOn, qty, remark);
     }
@@ -181,23 +181,23 @@ public class BulkOrderDomainService
     }
 
     /// <summary>
-    /// 跨聚合校验: 公司存在 / SMD 公司下客户PO号 + 产品类型唯一
+    /// 跨聚合校验: 客户分组存在 / SMD 客户分组下客户PO号 + 产品类型唯一
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerPONumber">客户PO号(可空)</param>
     /// <param name="id">排除的主键Id(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>任务</returns>
-    private async Task ValidateAsync(string productType, long companyId, string? customerPONumber, long? id, CancellationToken cancellationToken = default)
+    private async Task ValidateAsync(string productType, long customerGroupId, string? customerPONumber, long? id, CancellationToken cancellationToken = default)
     {
-        Company? company = await _companyRepository.FindAsync(companyId, cancellationToken);
-        if (company is null)
+        CustomerGroup? customerGroup = await _customerGroupRepository.FindAsync(customerGroupId, cancellationToken);
+        if (customerGroup is null)
         {
-            throw new UserFriendlyException($"公司{companyId}不存在!");
+            throw new UserFriendlyException($"客户分组{customerGroupId}不存在!");
         }
 
-        if (!string.Equals(company.Code, "SMD", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(customerGroup.Code, "SMD", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }

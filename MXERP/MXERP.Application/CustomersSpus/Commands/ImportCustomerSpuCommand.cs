@@ -122,7 +122,7 @@ public sealed class ImportCustomerSpuCommandHandler : ICommandHandler<ImportCust
         }
         else
         {
-            salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(
+            salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(
                 command.ProductType,
                 company.Id,
                 command.SalesSpuCode ?? string.Empty,

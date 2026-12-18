@@ -217,8 +217,8 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         );
 
         queryable = queryable.WhereIf(
-            query.CompanyId != null,
-            x => x.BulkOrder.CompanyId == query.CompanyId
+            query.CustomerGroupId != null,
+            x => x.BulkOrder.CustomerGroupId == query.CustomerGroupId
         );
 
         queryable = queryable.WhereIf(

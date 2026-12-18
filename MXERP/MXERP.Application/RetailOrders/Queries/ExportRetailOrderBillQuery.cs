@@ -117,8 +117,8 @@ public sealed class ExportRetailOrderBillQueryHandler : IQueryHandler<ExportReta
             StoreCode = order.StoreCode,
             StoreName = order.StoreName,
             StoreCityCode = order.StoreCityCode,
-            CompanyCode = order.CompanyCode,
-            CompanyName = order.CompanyName,
+            CompanyCode = order.CustomerGroupCode,
+            CompanyName = order.CustomerGroupName,
 
             SalesSpuCodeR = order.SalesSpuCodeR,
             SalesSpuNameR = order.SalesSpuNameR,

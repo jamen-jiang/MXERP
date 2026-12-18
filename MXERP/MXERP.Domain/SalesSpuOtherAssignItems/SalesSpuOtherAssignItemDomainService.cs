@@ -103,7 +103,7 @@ public class SalesSpuOtherAssignItemDomainService
         }
         else
         {
-            salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), company.Id, salesCode, cancellationToken);
+            salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(nameof(ProductTypeEnum.EndProduct), company.Id, salesCode, cancellationToken);
             if (salesSpu == null)
             {
                 errors.Add("销售产品" + salesCode + "不存在");

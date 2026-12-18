@@ -104,12 +104,12 @@ public sealed partial class ExportRetailOrderYjjdkQueryHandler
     private static YjjdkResponse ToYjjdk(RetailOrderDto model)
     {
         bool isAs500 = string.Equals(
-            model.CompanyCode,
+            model.CustomerGroupCode,
             As500CompanyCode,
             StringComparison.OrdinalIgnoreCase
         );
-        string customerCode = isAs500 ? model.CompanyCode : model.StoreCode;
-        string customerName = isAs500 ? model.CompanyName : model.StoreName;
+        string customerCode = isAs500 ? model.CustomerGroupCode : model.StoreCode;
+        string customerName = isAs500 ? model.CustomerGroupName : model.StoreName;
         string number = model.Number.Length > 12 ? model.Number[^12..] : model.Number;
         string barCode = ResolveDocumentaryBarCode(model.DocumentaryBarCode, number);
 

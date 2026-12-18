@@ -63,9 +63,9 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
     }
 
     /// <inheritdoc />
-    public async Task<SalesSpuDto?> GetByProductTypeAndCompanyIdAndCodeAsync(
+    public async Task<SalesSpuDto?> GetByProductTypeAndCustomerGroupIdAndCodeAsync(
         string productType,
-        long companyId,
+        long customerGroupId,
         string code,
         CancellationToken cancellationToken = default
     )
@@ -73,7 +73,7 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
         SalesSpuDto? dto = await _context
             .SalesSpuSummary.Where(x =>
                 x.SalesSpu.ProductType == productType
-                && x.SalesSpu.CompanyId == companyId
+                && x.SalesSpu.CustomerGroupId == customerGroupId
                 && x.SalesSpu.Code == code
             )
             .ProjectToType<SalesSpuDto>()
@@ -103,8 +103,8 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
                 x => x.SalesSpu.ProductType == query.ProductType!
             )
             .WhereIf(
-                query.CompanyId.HasValue && query.CompanyId.Value > 0,
-                x => x.SalesSpu.CompanyId == query.CompanyId!.Value
+                query.CustomerGroupId.HasValue && query.CustomerGroupId.Value > 0,
+                x => x.SalesSpu.CustomerGroupId == query.CustomerGroupId!.Value
             )
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.SalesSpu.Code.Contains(query.Code!));
 
@@ -158,8 +158,8 @@ public sealed class SalesSpuQueryService : ISalesSpuQueryService
                 x => x.SalesSpu.ProductType == query.ProductType!
             )
             .WhereIf(
-                query.CompanyId.HasValue && query.CompanyId.Value > 0,
-                x => x.SalesSpu.CompanyId == query.CompanyId!.Value
+                query.CustomerGroupId.HasValue && query.CustomerGroupId.Value > 0,
+                x => x.SalesSpu.CustomerGroupId == query.CustomerGroupId!.Value
             );
 
         bool hasIds = ids.Count > 0;

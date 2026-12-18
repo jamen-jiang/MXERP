@@ -16,7 +16,7 @@ public sealed class ModifyStoreCommand : AddStoreCommand
     /// 构造器
     /// </summary>
     /// <param name="id">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -38,7 +38,7 @@ public sealed class ModifyStoreCommand : AddStoreCommand
     /// <param name="storeContacts">门店联系人列表(可空)</param>
     public ModifyStoreCommand(
         long id,
-        long companyId,
+        long customerGroupId,
         string code,
         string name,
         string? shortName,
@@ -58,7 +58,7 @@ public sealed class ModifyStoreCommand : AddStoreCommand
         string? address,
         string? billingAddress,
         List<StoreContactPayload>? storeContacts)
-        : base(companyId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, storeContacts)
+        : base(customerGroupId, code, name, shortName, number, invoiceTitle, telephone, fax, email, cityCode, cityName, areaCode, postCode, logisticsCode, logisticsName, signer, convertCode, address, billingAddress, storeContacts)
     {
         Id = id;
     }
@@ -95,7 +95,7 @@ public sealed class ModifyStoreCommandHandler : ICommandHandler<ModifyStoreComma
     {
         Store store = await _domainService.ModifyAsync(
             command.Id,
-            command.CompanyId,
+            command.CustomerGroupId,
             command.Code,
             command.Name,
             command.ShortName,

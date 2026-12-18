@@ -15,7 +15,7 @@ public sealed class WorkStepRegister : IRegister
     {
         config
             .ForType<WorkStepSummary, WorkStepDto>()
-            .Map(dest => dest, src => src.WorkStep.Id)
+            .Map(dest => dest, src => src.WorkStep)
             .Map(
                 dest => dest.DepartmentCode,
                 src =>

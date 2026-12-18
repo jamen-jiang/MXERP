@@ -108,7 +108,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
         }
         else
         {
-            salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(
+            salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(
                 command.ProductType,
                 company.Id,
                 command.SalesSpuCode,

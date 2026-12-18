@@ -38,6 +38,11 @@ public class MXERPDbContext : SnowDbContext
     public DbSet<Brand> Brand => Set<Brand>();
 
     /// <summary>
+    /// 客户分组
+    /// </summary>
+    public DbSet<CustomerGroup> CustomerGroup => Set<CustomerGroup>();
+
+    /// <summary>
     /// 货币
     /// </summary>
     public DbSet<Currency> Currency => Set<Currency>();

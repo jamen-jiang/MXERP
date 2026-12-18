@@ -7,9 +7,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public SalesSpu SalesSpu { get; set; } = default!;
         /// <summary>
-        /// 公司汇总
+        /// 客户分组
         /// </summary>
-        public CompanySummary CompanySummary { get; set; } = default!;
+        public CustomerGroup CustomerGroup { get; set; } = default!;
         /// <summary>
         /// 附件Id列表
         /// </summary>

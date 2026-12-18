@@ -14,7 +14,7 @@ public sealed class StoreConfiguration : IEntityTypeConfiguration<Store>
     {
         builder.ToTable("Store");
 
-        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.Code).HasMaxLength(50);
         builder.Property(x => x.Name).HasMaxLength(100);
         builder.Property(x => x.ShortName).HasMaxLength(50).IsRequired(false);
@@ -34,7 +34,7 @@ public sealed class StoreConfiguration : IEntityTypeConfiguration<Store>
         builder.Property(x => x.Address).HasMaxLength(800).IsRequired(false);
         builder.Property(x => x.BillingAddress).HasMaxLength(800).IsRequired(false);
 
-        builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_Store_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_Store_CustomerGroupId");
         builder.HasIndex(x => x.Code).HasDatabaseName("IX_Store_Code");
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Store_Name");
         builder.HasIndex(x => x.Code).IsUnique().HasDatabaseName("UX_Store_Code").HasFilter("[IsDeleted] = 0");

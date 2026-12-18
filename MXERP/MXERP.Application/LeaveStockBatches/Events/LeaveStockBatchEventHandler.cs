@@ -109,7 +109,7 @@ public sealed class LeaveStockBatchEventHandler :
                 null,
                 null,
                 retailOrder.StoreId,
-                retailOrder.CompanyId,
+                retailOrder.CustomerGroupId,
                 nameof(BusinessOrderTypeEnum.RetailOrder),
                 @event.AggregateRoot.Id,
                 null,

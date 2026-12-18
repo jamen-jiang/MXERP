@@ -192,13 +192,13 @@ public sealed class RetailOrderService
 
         Store store = await RequireStoreAsync(customerCode, customerOrderNumber, cancellationToken);
         ItemIds idsR = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             request.RLENS_TYPE.IsNullOrWhiteSpace() ? request.LLENS_TYPE : request.RLENS_TYPE,
             request.COATING,
             request.RHKO_UNICODE,
             cancellationToken);
         ItemIds idsL = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             request.LLENS_TYPE.IsNullOrWhiteSpace() ? request.RLENS_TYPE : request.LLENS_TYPE,
             request.COATING,
             request.LHKO_UNICODE,
@@ -206,7 +206,7 @@ public sealed class RetailOrderService
 
         var command = new AddRetailOrderCommand(
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             request.OUTAREA,
             null,
             request.HK_NUMBER,
@@ -288,13 +288,13 @@ public sealed class RetailOrderService
 
         Store store = await RequireStoreAsync(customerCode, customerOrderNumber, cancellationToken);
         ItemIds idsR = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             request.鏡種類R.IsNullOrWhiteSpace() ? request.鏡種類L : request.鏡種類R,
             request.焗色,
             request.客人鏡種R,
             cancellationToken);
         ItemIds idsL = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             request.鏡種類L.IsNullOrWhiteSpace() ? request.鏡種類R : request.鏡種類L,
             request.焗色,
             request.客人鏡種L,
@@ -302,7 +302,7 @@ public sealed class RetailOrderService
 
         var command = new AddRetailOrderCommand(
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             request.傳出區,
             request.流水號,
             request.流水號HK,
@@ -382,13 +382,13 @@ public sealed class RetailOrderService
 
         Store store = await RequireStoreAsync(customerCode, customerOrderNumber, cancellationToken);
         ItemIds idsR = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             ToText(row, "RLENS_TYPE"),
             ToText(row, "COATING"),
             ToText(row, "RHKO_UNICODE"),
             cancellationToken);
         ItemIds idsL = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             ToText(row, "LLENS_TYPE"),
             ToText(row, "COATING"),
             ToText(row, "LHKO_UNICODE"),
@@ -396,7 +396,7 @@ public sealed class RetailOrderService
 
         var command = new AddRetailOrderCommand(
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             null,
             null,
             null,
@@ -474,13 +474,13 @@ public sealed class RetailOrderService
 
         Store store = await RequireStoreAsync(customerCode, customerOrderNumber, cancellationToken);
         ItemIds idsR = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             ToText(row, "鏡種類R"),
             ToText(row, "焗色"),
             null,
             cancellationToken);
         ItemIds idsL = await ResolveItemIdsAsync(
-            store.CompanyId,
+            store.CustomerGroupId,
             ToText(row, "鏡種類L"),
             ToText(row, "焗色"),
             null,
@@ -488,7 +488,7 @@ public sealed class RetailOrderService
 
         var command = new AddRetailOrderCommand(
             store.Id,
-            store.CompanyId,
+            store.CustomerGroupId,
             ToText(row, "傳出區"),
             ToText(row, "流水號"),
             ToText(row, "流水號HK"),
@@ -589,14 +589,14 @@ public sealed class RetailOrderService
     /// <summary>
     /// 按销售产品代码/客人产品代码解析订单项需要的 4 个 Id
     /// </summary>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="coating">焗色(可空)</param>
     /// <param name="customerSpuCode">客人产品代码(可空)</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>订单项 Id 组</returns>
     private async Task<ItemIds> ResolveItemIdsAsync(
-        long companyId,
+        long customerGroupId,
         string? salesSpuCode,
         string? coating,
         string? customerSpuCode,
@@ -607,7 +607,7 @@ public sealed class RetailOrderService
             throw new UserFriendlyException("镜种不允许为空!");
         }
 
-        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCompanyIdAndCodeAsync(EndProduct, companyId, salesSpuCode, cancellationToken);
+        SalesSpu? salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(EndProduct, customerGroupId, salesSpuCode, cancellationToken);
         if (salesSpu is null)
         {
             throw new UserFriendlyException($"销售产品{salesSpuCode}不存在!");

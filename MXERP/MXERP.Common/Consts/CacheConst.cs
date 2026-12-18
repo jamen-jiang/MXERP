@@ -11,6 +11,11 @@ public static class CacheConst
     public const string Brands = "Sys:Brands";
 
     /// <summary>
+    /// 客户分组
+    /// </summary>
+    public const string CustomerGroups = "Sys:CustomerGroups";
+
+    /// <summary>
     /// 当前用户
     /// </summary>
     public const string CurrentUser = "Sys:CurrentUser:";

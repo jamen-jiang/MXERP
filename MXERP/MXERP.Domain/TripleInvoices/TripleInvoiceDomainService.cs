@@ -93,7 +93,7 @@ public class TripleInvoiceDomainService
             retailOrder.CustomerOrderNumber,
             retailOrder.CustomerPONumber,
             retailOrder.StoreId,
-            retailOrder.CompanyId,
+            retailOrder.CustomerGroupId,
             store.Code,
             store.Number!,
             store.InvoiceTitle!,

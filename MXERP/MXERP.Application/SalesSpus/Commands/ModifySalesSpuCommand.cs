@@ -16,7 +16,7 @@ public sealed class ModifySalesSpuCommand : AddSalesSpuCommand
     /// </summary>
     /// <param name="id">销售产品Id</param>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">销售产品代码</param>
     /// <param name="name">销售产品名称</param>
     /// <param name="description">销售产品描述</param>
@@ -31,7 +31,7 @@ public sealed class ModifySalesSpuCommand : AddSalesSpuCommand
     public ModifySalesSpuCommand(
         long id,
         string productType,
-        long companyId,
+        long customerGroupId,
         string code,
         string name,
         string? description,
@@ -43,7 +43,7 @@ public sealed class ModifySalesSpuCommand : AddSalesSpuCommand
         List<long>? workStepIds,
         List<SalesSpuAssignItemPayload>? salesSpuAssignItems,
         List<SalesSpuRoutingPayload>? salesSpuRoutings)
-        : base(productType, companyId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds, workStepIds, salesSpuAssignItems, salesSpuRoutings)
+        : base(productType, customerGroupId, code, name, description, bulkOrderPacketInfo, retailOrderPacketInfo, attributes, attachmentIds, markingAttachmentIds, workStepIds, salesSpuAssignItems, salesSpuRoutings)
     {
         Id = id;
     }

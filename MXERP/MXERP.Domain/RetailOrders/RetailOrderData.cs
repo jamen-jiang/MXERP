@@ -5,7 +5,7 @@ namespace MXERP.Domain.RetailOrders;
 /// </summary>
 /// <param name="Id">Id(可空)</param>
 /// <param name="StoreId">门店Id</param>
-/// <param name="CompanyId">公司Id</param>
+/// <param name="CustomerGroupId">客户分组Id</param>
 /// <param name="OutArea">传出区(可空)</param>
 /// <param name="SequenceNumber">流水号(可空)</param>
 /// <param name="HkNumber">流水号HK(可空)</param>
@@ -65,4 +65,4 @@ namespace MXERP.Domain.RetailOrders;
 /// <param name="ZuanKong">钻孔(可空)</param>
 /// <param name="Frame">镜架(可空)</param>
 /// <param name="Remark">备注(可空)</param>
-public sealed record RetailOrderData(long? Id, long StoreId, long CompanyId, string? OutArea, string? SequenceNumber, string? HkNumber, string CustomerOrderNumber, string? CustomerPONumber, string? DocumentaryBarCode, int OutGood, string? OutGoodTime, string? Material, long SalesSpuIdR, long? CustomerSpuIdR, long SpuIdR, long WarehouseIdR, int SphR, int CylR, int? AddR, int? DiameterR, int? AxisR, double? PdR, double? PhR, string? BaseR, double? CenterThicknessR, bool? KnifeSideR, string? DecenterR, string? PrismR, double QtyR, long SalesSpuIdL, long? CustomerSpuIdL, long SpuIdL, long WarehouseIdL, int SphL, int CylL, int? AddL, int? DiameterL, int? AxisL, double? PdL, double? PhL, string? BaseL, double? CenterThicknessL, bool? KnifeSideL, string? DecenterL, string? PrismL, double QtyL, string? Coating, string? TintingColor, string? Mirror, string? TintingCode, string? TintingName, bool? Uv, bool? Hard, bool? Polish, string? Auro, string? Edge, string? SuperHole, string? Special, string? SpecialCode, string? ZuanKong, string? Frame, string? Remark);
+public sealed record RetailOrderData(long? Id, long StoreId, long CustomerGroupId, string? OutArea, string? SequenceNumber, string? HkNumber, string CustomerOrderNumber, string? CustomerPONumber, string? DocumentaryBarCode, int OutGood, string? OutGoodTime, string? Material, long SalesSpuIdR, long? CustomerSpuIdR, long SpuIdR, long WarehouseIdR, int SphR, int CylR, int? AddR, int? DiameterR, int? AxisR, double? PdR, double? PhR, string? BaseR, double? CenterThicknessR, bool? KnifeSideR, string? DecenterR, string? PrismR, double QtyR, long SalesSpuIdL, long? CustomerSpuIdL, long SpuIdL, long WarehouseIdL, int SphL, int CylL, int? AddL, int? DiameterL, int? AxisL, double? PdL, double? PhL, string? BaseL, double? CenterThicknessL, bool? KnifeSideL, string? DecenterL, string? PrismL, double QtyL, string? Coating, string? TintingColor, string? Mirror, string? TintingCode, string? TintingName, bool? Uv, bool? Hard, bool? Polish, string? Auro, string? Edge, string? SuperHole, string? Special, string? SpecialCode, string? ZuanKong, string? Frame, string? Remark);

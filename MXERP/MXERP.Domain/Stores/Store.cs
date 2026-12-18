@@ -9,9 +9,9 @@ namespace MXERP.Domain.Stores;
 public class Store : AuditedAggregateRoot
 {
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
     /// <summary>
     /// 门店Code
     /// </summary>
@@ -109,7 +109,7 @@ public class Store : AuditedAggregateRoot
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -128,7 +128,7 @@ public class Store : AuditedAggregateRoot
     /// <param name="convertCode">门店转换代码(可空)</param>
     /// <param name="address">门店地址(可空)</param>
     /// <param name="billingAddress">门店账户地址(可空)</param>
-    internal Store(long companyId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress)
+    internal Store(long customerGroupId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress)
         : this()
     {
         if (code.IsNullOrWhiteSpace())
@@ -140,7 +140,7 @@ public class Store : AuditedAggregateRoot
             throw new UserFriendlyException("门店名称不能为空");
         }
 
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         Code = code.Trim();
         Name = name.Trim();
         ShortName = shortName;
@@ -164,7 +164,7 @@ public class Store : AuditedAggregateRoot
     /// <summary>
     /// 修改门店
     /// </summary>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="code">门店代码</param>
     /// <param name="name">门店名称</param>
     /// <param name="shortName">门店简称(可空)</param>
@@ -183,7 +183,7 @@ public class Store : AuditedAggregateRoot
     /// <param name="convertCode">门店转换代码(可空)</param>
     /// <param name="address">门店地址(可空)</param>
     /// <param name="billingAddress">门店账户地址(可空)</param>
-    internal void Modify(long companyId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress)
+    internal void Modify(long customerGroupId, string code, string name, string? shortName, string? number, string? invoiceTitle, string? telephone, string? fax, string? email, string? cityCode, string? cityName, string? areaCode, string? postCode, string? logisticsCode, string? logisticsName, string? signer, string? convertCode, string? address, string? billingAddress)
     {
         if (code.IsNullOrWhiteSpace())
         {
@@ -194,7 +194,7 @@ public class Store : AuditedAggregateRoot
             throw new UserFriendlyException("门店名称不能为空");
         }
 
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         Code = code.Trim();
         Name = name.Trim();
         ShortName = shortName;

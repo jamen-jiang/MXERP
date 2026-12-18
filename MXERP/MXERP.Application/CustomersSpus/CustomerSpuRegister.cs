@@ -19,16 +19,16 @@ public sealed class CustomerSpuRegister : IRegister
             .Map(dest => dest, src => src)
             .Map(dest => dest, src => src.CustomerSpu)
             .Map(
-                dest => dest.CompanyId,
-                src => src.SalesSpu == null ? (long?)null : src.SalesSpu.CompanyId
+                dest => dest.CustomerGroupId,
+                src => src.SalesSpu == null ? (long?)null : src.SalesSpu.CustomerGroupId
             )
             .Map(
-                dest => dest.CompanyCode,
-                src => src.Company == null ? string.Empty : src.Company.Code
+                dest => dest.CustomerGroupCode,
+                src => src.CustomerGroup == null ? string.Empty : src.CustomerGroup.Code
             )
             .Map(
-                dest => dest.CompanyName,
-                src => src.Company == null ? string.Empty : src.Company.Name
+                dest => dest.CustomerGroupName,
+                src => src.CustomerGroup == null ? string.Empty : src.CustomerGroup.Name
             )
             .Map(
                 dest => dest.SalesSpuCode,

@@ -10,9 +10,9 @@ namespace MXERP.Application.Stores.Queries;
 public sealed class GetPageStoresQuery : PagedResultRequestDto, IQuery<PagedResultDto<StoreDto>>
 {
     /// <summary>
-    /// 公司Id(可空)
+    /// 客户分组Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 门店代码(可空, 模糊匹配)
