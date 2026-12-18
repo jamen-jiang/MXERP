@@ -7,7 +7,8 @@ namespace MXERP.Infrastructure.SpuStockActionLogs;
 /// <summary>
 /// Spu 出入库记录视图配置
 /// </summary>
-public sealed class SpuStockActionLogViewConfiguration : IEntityTypeConfiguration<SpuStockActionLogView>
+public sealed class SpuStockActionLogViewConfiguration
+    : IEntityTypeConfiguration<SpuStockActionLogView>
 {
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<SpuStockActionLogView> builder)
@@ -22,7 +23,7 @@ public sealed class SpuStockActionLogViewConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.BusinessType).HasMaxLength(50);
         builder.Property(x => x.StoreId).IsRequired(false);
-        builder.Property(x => x.CompanyId).IsRequired(false);
+        builder.Property(x => x.CustomerGroupId).IsRequired(false);
         builder.Property(x => x.SpuId).IsRequired(false);
         builder.Property(x => x.WarehouseId).IsRequired(false);
         builder.Property(x => x.Qty).IsRequired(false);

@@ -19,12 +19,12 @@ public sealed class StockActionLogRegister : IRegister
             .Map(dest => dest.StoreCode, src => src.Store == null ? string.Empty : src.Store.Code)
             .Map(dest => dest.StoreName, src => src.Store == null ? string.Empty : src.Store.Name)
             .Map(
-                dest => dest.CompanyCode,
-                src => src.Company == null ? string.Empty : src.Company.Code
+                dest => dest.CustomerGroupCode,
+                src => src.CustomerGroup == null ? string.Empty : src.CustomerGroup.Code
             )
             .Map(
-                dest => dest.CompanyName,
-                src => src.Company == null ? string.Empty : src.Company.Name
+                dest => dest.CustomerGroupName,
+                src => src.CustomerGroup == null ? string.Empty : src.CustomerGroup.Name
             )
             .Map(
                 dest => dest.SpuCode,

@@ -16,9 +16,7 @@ public sealed class GetSpuStockActionLogSkuInfosQuery : IQuery<List<StockActionL
     /// <summary>
     /// 构造器(供反序列化使用)
     /// </summary>
-    public GetSpuStockActionLogSkuInfosQuery()
-    {
-    }
+    public GetSpuStockActionLogSkuInfosQuery() { }
 
     /// <summary>
     /// 构造器
@@ -28,7 +26,7 @@ public sealed class GetSpuStockActionLogSkuInfosQuery : IQuery<List<StockActionL
     /// <param name="stockActionOrderId">出入库单据Id</param>
     /// <param name="relationType">关联类型(可空)</param>
     /// <param name="storeId">门店Id(可空)</param>
-    /// <param name="companyId">公司Id(可空)</param>
+    /// <param name="customerGroupId">客户组Id(可空)</param>
     /// <param name="spuId">产品Id</param>
     /// <param name="warehouseId">仓库Id</param>
     public GetSpuStockActionLogSkuInfosQuery(
@@ -37,16 +35,17 @@ public sealed class GetSpuStockActionLogSkuInfosQuery : IQuery<List<StockActionL
         long stockActionOrderId,
         string? relationType,
         long? storeId,
-        long? companyId,
+        long? customerGroupId,
         long spuId,
-        long warehouseId)
+        long warehouseId
+    )
     {
         ProductType = productType;
         StockActionOrderType = stockActionOrderType;
         StockActionOrderId = stockActionOrderId;
         RelationType = relationType;
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         SpuId = spuId;
         WarehouseId = warehouseId;
     }
@@ -77,9 +76,9 @@ public sealed class GetSpuStockActionLogSkuInfosQuery : IQuery<List<StockActionL
     public long? StoreId { get; set; }
 
     /// <summary>
-    /// 公司Id(可空)
+    /// 客户组Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 产品Id
@@ -96,7 +95,8 @@ public sealed class GetSpuStockActionLogSkuInfosQuery : IQuery<List<StockActionL
 /// 按单据取产品出入库明细查询处理器
 /// </summary>
 [TransientService]
-public sealed class GetSpuStockActionLogSkuInfosQueryHandler : IQueryHandler<GetSpuStockActionLogSkuInfosQuery, List<StockActionLogDto>>
+public sealed class GetSpuStockActionLogSkuInfosQueryHandler
+    : IQueryHandler<GetSpuStockActionLogSkuInfosQuery, List<StockActionLogDto>>
 {
     private readonly IStockActionLogQueryService _queryService;
 
@@ -115,7 +115,10 @@ public sealed class GetSpuStockActionLogSkuInfosQueryHandler : IQueryHandler<Get
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>出入库记录列表</returns>
-    public Task<List<StockActionLogDto>> HandleAsync(GetSpuStockActionLogSkuInfosQuery query, CancellationToken cancellationToken)
+    public Task<List<StockActionLogDto>> HandleAsync(
+        GetSpuStockActionLogSkuInfosQuery query,
+        CancellationToken cancellationToken
+    )
     {
         return _queryService.GetListAsync(query, cancellationToken);
     }

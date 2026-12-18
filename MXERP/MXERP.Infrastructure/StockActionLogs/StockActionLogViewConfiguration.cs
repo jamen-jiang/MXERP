@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MXERP.Domain.StockActionLogs;
-
 using MXERP.Infrastructure.EFCore.Configurations;
 
 namespace MXERP.Infrastructure.StockActionLogs;
@@ -24,7 +23,7 @@ public sealed class StockActionLogViewConfiguration : IEntityTypeConfiguration<S
         builder.Property(x => x.RelationType).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.BusinessType).HasMaxLength(50);
         builder.Property(x => x.StoreId).IsRequired(false);
-        builder.Property(x => x.CompanyId).IsRequired(false);
+        builder.Property(x => x.CustomerGroupId).IsRequired(false);
         builder.Property(x => x.SpuId).IsRequired(false);
         builder.Property(x => x.SkuId).IsRequired(false);
         builder.Property(x => x.WarehouseId).IsRequired(false);
@@ -34,6 +33,10 @@ public sealed class StockActionLogViewConfiguration : IEntityTypeConfiguration<S
         builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.FinishedTime).IsRequired(false);
         builder.Property(x => x.DegreesType).HasMaxLength(10).IsRequired(false);
-        builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").IsRequired(false);
+        builder
+            .Property(x => x.SpecAttributes)
+            .HasSpecAttributeVOJsonConversion()
+            .HasColumnName("SpecAttributes")
+            .IsRequired(false);
     }
 }

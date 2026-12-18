@@ -57,19 +57,19 @@ public sealed class SpuStockActionLogDto : EntityDto
     public string StoreName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id(可空)
+    /// 客户组Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司编码
+    /// 客户组编码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户组名称
     /// </summary>
-    public string CompanyName { get; set; } = string.Empty;
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// 产品Id(可空)

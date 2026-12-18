@@ -2312,14 +2312,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in SkuSummary.Where(x => x.Sku.Id == a.SkuId).DefaultIfEmpty()
                 from c in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 from d in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                from e in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from e in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new StockActionLogSummary
                 {
                     StockActionLogView = a,
                     SkuSummary = b,
                     Warehouse = c,
                     Store = d,
-                    Company = e,
+                    CustomerGroup = e,
                 };
 
             return query;
@@ -2341,12 +2341,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in Supplier.Where(x => x.Id == b.SupplierId).DefaultIfEmpty()
                 from d in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 from e in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                from f in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from f in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new SpuStockActionLogSummary
                 {
                     SpuStockActionLogView = a,
                     Store = e,
-                    Company = f,
+                    CustomerGroup = f,
                     Spu = b,
                     Supplier = c,
                     Warehouse = d,

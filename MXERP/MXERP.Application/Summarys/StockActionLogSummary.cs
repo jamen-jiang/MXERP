@@ -6,13 +6,15 @@ namespace MXERP.Application.Summarys
         /// 库存操作日志视图
         /// </summary>
         public StockActionLogView StockActionLogView { get; set; } = default!;
+
         /// <summary>
         /// 门店
         /// </summary>
         public Store Store { get; set; } = default!;
+
         /// <summary>
-        /// 公司
+        /// 客户组
         /// </summary>
-        public Company Company { get; set; } = default!;
+        public CustomerGroup CustomerGroup { get; set; } = default!;
     }
 }

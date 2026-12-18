@@ -110,7 +110,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
 
         var logs = await (
             from a in _context.SpuStockActionLogView
-            from co in _context.Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+            from co in _context.CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
             where a.ProductType == query.ProductType
             where a.FinishedTime >= query.FinishedTimeStart
             where a.FinishedTime <= query.FinishedTimeEnd
@@ -186,8 +186,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
 
             int currentQty = (int)stock.Qty;
             row.Opening =
-                currentQty
-                + (int)openingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0);
+                currentQty + (int)openingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0);
             row.Ending =
                 currentQty + (int)endingMap.GetValueOrDefault((stock.SpuId, stock.WarehouseId), 0);
 
@@ -297,8 +296,8 @@ public sealed class SpuStockActionLogStatisticsQueryService
         if (isCustomerCode)
         {
             baseQuery = baseQuery.Where(x =>
-                x.Company != null
-                && x.Company.Code == query.Type
+                x.CustomerGroup != null
+                && x.CustomerGroup.Code == query.Type
                 && x.StockActionLogView.StockActionOrderType
                     == nameof(BusinessOrderTypeEnum.LeaveStockOrder)
             );
@@ -313,9 +312,9 @@ public sealed class SpuStockActionLogStatisticsQueryService
                     x.StockActionLogView.StockActionOrderType
                         != nameof(BusinessOrderTypeEnum.LeaveStockOrder)
                     || (
-                        x.Company != null
-                        && x.Company.Code != null
-                        && !customerCodes.Contains(x.Company.Code)
+                        x.CustomerGroup != null
+                        && x.CustomerGroup.Code != null
+                        && !customerCodes.Contains(x.CustomerGroup.Code)
                     )
                 );
             }

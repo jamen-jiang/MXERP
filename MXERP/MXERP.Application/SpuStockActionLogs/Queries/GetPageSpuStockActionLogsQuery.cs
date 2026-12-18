@@ -10,7 +10,9 @@ namespace MXERP.Application.SpuStockActionLogs.Queries;
 /// <remarks>
 /// 对应 Java 侧 GetPageSpuStockActionLogsQuery。
 /// </remarks>
-public sealed class GetPageSpuStockActionLogsQuery : PagedResultRequestDto, IQuery<PagedResultDto<SpuStockActionLogDto>>
+public sealed class GetPageSpuStockActionLogsQuery
+    : PagedResultRequestDto,
+        IQuery<PagedResultDto<SpuStockActionLogDto>>
 {
     /// <summary>
     /// 产品类型
@@ -43,9 +45,9 @@ public sealed class GetPageSpuStockActionLogsQuery : PagedResultRequestDto, IQue
     public long? StoreId { get; set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 产品Id
@@ -82,7 +84,8 @@ public sealed class GetPageSpuStockActionLogsQuery : PagedResultRequestDto, IQue
 /// 产品出入库记录分页查询处理器
 /// </summary>
 [TransientService]
-public sealed class GetPageSpuStockActionLogsQueryHandler : IQueryHandler<GetPageSpuStockActionLogsQuery, PagedResultDto<SpuStockActionLogDto>>
+public sealed class GetPageSpuStockActionLogsQueryHandler
+    : IQueryHandler<GetPageSpuStockActionLogsQuery, PagedResultDto<SpuStockActionLogDto>>
 {
     private readonly ISpuStockActionLogQueryService _queryService;
 
@@ -101,7 +104,10 @@ public sealed class GetPageSpuStockActionLogsQueryHandler : IQueryHandler<GetPag
     /// <param name="query">查询条件</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
-    public Task<PagedResultDto<SpuStockActionLogDto>> HandleAsync(GetPageSpuStockActionLogsQuery query, CancellationToken cancellationToken)
+    public Task<PagedResultDto<SpuStockActionLogDto>> HandleAsync(
+        GetPageSpuStockActionLogsQuery query,
+        CancellationToken cancellationToken
+    )
     {
         return _queryService.GetPageAsync(query, cancellationToken);
     }

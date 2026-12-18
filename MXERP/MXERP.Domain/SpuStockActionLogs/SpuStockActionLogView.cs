@@ -47,9 +47,9 @@ public class SpuStockActionLogView
     public long? StoreId { get; set; }
 
     /// <summary>
-    /// 公司Id(可空, 入库分支恒为 null)
+    /// 客户组Id(可空, 入库分支恒为 null)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 产品Id
