@@ -25,6 +25,7 @@ public sealed class LeaveStockPlanConfiguration : IEntityTypeConfiguration<Leave
         builder.Property(x => x.DepartmentId).IsRequired(false);
         builder.Property(x => x.StoreId).IsRequired(false);
         builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
@@ -38,6 +39,7 @@ public sealed class LeaveStockPlanConfiguration : IEntityTypeConfiguration<Leave
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_LeaveStockPlan_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_LeaveStockPlan_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_LeaveStockPlan_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_LeaveStockPlan_CustomerGroupId");
 
         builder.Navigation(x => x.LeaveStockPlanItems).AutoInclude();
     }

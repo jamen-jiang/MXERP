@@ -24,29 +24,29 @@ public sealed class LeaveWarehouseOrderDto : AuditedEntityDto
     public string Number { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码(可空)
+    /// 客户组代码(可空)
     /// </summary>
-    public string? CompanyCode { get; set; }
+    public string? CustomerGroupCode { get; set; }
 
     /// <summary>
-    /// 公司名称(可空)
+    /// 客户组名称(可空)
     /// </summary>
-    public string? CompanyName { get; set; }
+    public string? CustomerGroupName { get; set; }
 
     /// <summary>
-    /// 公司账户地址(可空)
+    /// 客户组地址(可空)
     /// </summary>
-    public string? CompanyBillingAddress { get; set; }
+    public string? CustomerGroupAddress { get; set; }
 
     /// <summary>
-    /// 公司支付方式(可空)
+    /// 客户组付款方式(可空)
     /// </summary>
-    public string? CompanyPayMode { get; set; }
+    public string? CustomerGroupPayMode { get; set; }
 
     /// <summary>
     /// 发货公司Id
@@ -174,10 +174,10 @@ public sealed class LeaveWarehouseOrderDto : AuditedEntityDto
     public List<AuditLogDto> AuditLogs { get; set; } = [];
 
     /// <summary>
-    /// 对账单号: 公司代码-年月
+    /// 对账单号: 客户组代码-年月
     /// </summary>
     public string StatementNumber =>
-        (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
+        (CustomerGroupCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 创建日期文本: d-M-yyyy

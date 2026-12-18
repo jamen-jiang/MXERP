@@ -67,7 +67,7 @@ public sealed class SalesSpuService
         {
             SalesSpuImportFormat row = rows[index];
             int rowNumber = FirstDataRowNumber + index;
-            string customerCode = row.CustomerCode;
+            string customerCode = row.CustomerGroupCode;
             string code = row.Code;
             string key = customerCode + "\u0001" + code;
 
@@ -138,7 +138,7 @@ public sealed class SalesSpuService
         int rowNumber = FirstDataRowNumber;
         foreach (SalesSpuPriceImportFormat format in formats)
         {
-            var command = new ModifySalesSpuPriceCommand(productType, format.CustomerCode, format.Code, format.Price);
+            var command = new ModifySalesSpuPriceCommand(productType, format.CustomerGroupCode, format.Code, format.Price);
             try
             {
                 await _commandBus.SendAsync(command, cancellationToken);

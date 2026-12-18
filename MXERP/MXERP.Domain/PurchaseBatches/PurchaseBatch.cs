@@ -58,13 +58,17 @@ public class PurchaseBatch : OrderAggregateRoot
     /// </summary>
     public long? DepartmentId { get; private set; }
     /// <summary>
+    /// 公司Id（可空）
+    /// </summary>
+    public long? CompanyId { get; private set; }
+    /// <summary>
     /// 门店Id（可空）
     /// </summary>
     public long? StoreId { get; private set; }
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id（可空）
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long? CustomerGroupId { get; private set; }
     /// <summary>
     /// 数量
     /// </summary>
@@ -137,7 +141,7 @@ public class PurchaseBatch : OrderAggregateRoot
     /// <param name="productType">产品类型</param>
     /// <param name="purchasePlanId">采购计划Id（可空）</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="relationType">关联类型</param>
     /// <param name="relationId">关联Id</param>
     /// <param name="relationItemId">关联项Id（可空）</param>
@@ -146,13 +150,13 @@ public class PurchaseBatch : OrderAggregateRoot
     /// <param name="relationCustomerPONumber">业务单客户PO号（可空）</param>
     /// <param name="relationOrderRef">业务单公司订单编号（可空）</param>
     /// <param name="remark">备注（可空）</param>
-    internal PurchaseBatch(string productType, long? purchasePlanId, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark)
+    internal PurchaseBatch(string productType, long? purchasePlanId, long storeId, long? customerGroupId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark)
         : this()
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         PurchasePlanId = purchasePlanId;
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         RelationType = relationType;
         RelationId = relationId;
         RelationItemId = relationItemId;
@@ -175,7 +179,7 @@ public class PurchaseBatch : OrderAggregateRoot
     /// <param name="relationId">关联Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="remark">备注（可空）</param>
-    internal PurchaseBatch(string productType, long? purchasePlanId, long departmentId, long companyId, string relationType, long relationId, string relationNumber, string? remark)
+    internal PurchaseBatch(string productType, long? purchasePlanId, long departmentId, long? companyId, string relationType, long relationId, string relationNumber, string? remark)
         : this(productType, departmentId, companyId, remark)
     {
         PurchasePlanId = purchasePlanId;
@@ -191,7 +195,7 @@ public class PurchaseBatch : OrderAggregateRoot
     /// <param name="departmentId">部门Id</param>
     /// <param name="companyId">公司Id</param>
     /// <param name="remark">备注（可空）</param>
-    internal PurchaseBatch(string productType, long departmentId, long companyId, string? remark)
+    internal PurchaseBatch(string productType, long departmentId, long? companyId, string? remark)
         : this()
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");

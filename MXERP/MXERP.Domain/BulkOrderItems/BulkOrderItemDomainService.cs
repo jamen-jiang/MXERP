@@ -325,13 +325,13 @@ public class BulkOrderItemDomainService
         LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetByRelationAsync(businessOrderType, bulkOrder.Id, id, cancellationToken);
         if (leaveStockPlan is null)
         {
-            leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
+            leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, null, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
         PurchasePlan? purchasePlan = await _purchasePlanRepository.GetByRelationAsync(businessOrderType, bulkOrder.Id, id, cancellationToken);
         if (purchasePlan is null)
         {
-            purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
+            purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, null, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
         var leaveStockPlanItems = new List<LeaveStockPlanItemData>();
@@ -523,13 +523,13 @@ public class BulkOrderItemDomainService
         LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetWithItemsByRelationAsync(businessOrderType, bulkOrder.Id, bulkOrderItem.Id, cancellationToken);
         if (leaveStockPlan is null)
         {
-            leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
+            leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, null, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
         PurchasePlan? purchasePlan = await _purchasePlanRepository.GetByRelationAsync(businessOrderType, bulkOrder.Id, bulkOrderItem.Id, cancellationToken);
         if (purchasePlan is null)
         {
-            purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
+            purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, null, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
         var leaveStockPlanItems = new List<LeaveStockPlanItemData>();
@@ -648,13 +648,13 @@ public class BulkOrderItemDomainService
         LeaveStockPlan? leaveStockPlan = await _leaveStockPlanRepository.GetWithItemsByRelationAsync(businessOrderType, bulkOrderItem.BulkOrderId, bulkOrderItem.Id, cancellationToken);
         if (leaveStockPlan is null)
         {
-            leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
+            leaveStockPlan = await _leaveStockPlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, null, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
         PurchasePlan? purchasePlan = await _purchasePlanRepository.GetByRelationAsync(businessOrderType, bulkOrder.Id, bulkOrderItem.Id, cancellationToken);
         if (purchasePlan is null)
         {
-            purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
+            purchasePlan = await _purchasePlanFactory.CreateAsync(bulkOrder.ProductType, bulkOrder.StoreId, null, bulkOrder.CustomerGroupId, businessOrderType, bulkOrder.Id, bulkOrderItem.Id, bulkOrder.Number, bulkOrder.CustomerOrderNumber, bulkOrder.CustomerPONumber, bulkOrder.OrderRef, bulkOrderItem.Remark, cancellationToken);
         }
 
         var purchasePlanItems = new List<PurchasePlanItemData>();

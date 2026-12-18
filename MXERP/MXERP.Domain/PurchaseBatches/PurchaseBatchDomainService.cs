@@ -148,7 +148,7 @@ public class PurchaseBatchDomainService
 
         foreach (SpuWarehouse spuWarehouse in spuWarehouses)
         {
-            PurchaseBatch model = await _purchaseBatchFactory.CreateAsync(plan.ProductType, plan.Id, plan.StoreId ?? 0, plan.CompanyId, plan.RelationType, plan.RelationId, plan.RelationItemId, plan.RelationNumber, plan.RelationCustomerOrderNumber, plan.RelationCustomerPONumber, plan.RelationOrderRef, plan.Remark, cancellationToken);
+            PurchaseBatch model = await _purchaseBatchFactory.CreateAsync(plan.ProductType, plan.Id, plan.StoreId ?? 0, plan.CustomerGroupId, plan.RelationType, plan.RelationId, plan.RelationItemId, plan.RelationNumber, plan.RelationCustomerOrderNumber, plan.RelationCustomerPONumber, plan.RelationOrderRef, plan.Remark, cancellationToken);
 
             List<PurchasePlanItem> purchasePlanItems = plan.PurchasePlanItems
                 .Where(x => x.SpuId == spuWarehouse.SpuId && x.WarehouseId == spuWarehouse.WarehouseId)
@@ -229,7 +229,7 @@ public class PurchaseBatchDomainService
 
         foreach (SpuWarehouse spuWarehouse in spuWarehouses)
         {
-            PurchaseBatch model = await _purchaseBatchFactory.CreateAsync(leaveStockBatch.ProductType, null, leaveStockBatch.StoreId ?? 0, leaveStockBatch.CompanyId, nameof(BusinessOrderTypeEnum.LeaveStockBatch), leaveStockBatchId, null, leaveStockBatch.Number, leaveStockBatch.RelationCustomerOrderNumber, leaveStockBatch.RelationCustomerPONumber, leaveStockBatch.RelationOrderRef, leaveStockBatch.Remark, cancellationToken);
+            PurchaseBatch model = await _purchaseBatchFactory.CreateAsync(leaveStockBatch.ProductType, null, leaveStockBatch.StoreId ?? 0, leaveStockBatch.CustomerGroupId, nameof(BusinessOrderTypeEnum.LeaveStockBatch), leaveStockBatchId, null, leaveStockBatch.Number, leaveStockBatch.RelationCustomerOrderNumber, leaveStockBatch.RelationCustomerPONumber, leaveStockBatch.RelationOrderRef, leaveStockBatch.Remark, cancellationToken);
 
             List<LeaveStockBatchItem> leaveStockBatchItems = leaveStockBatch.LeaveStockBatchItems
                 .Where(x => x.SpuId == spuWarehouse.SpuId && x.WarehouseId == spuWarehouse.WarehouseId)

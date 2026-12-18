@@ -52,7 +52,7 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
         string productType = query.ProductType;
         queryable = queryable.Where(x => x.SalesSku.ProductType == productType);
 
-        queryable = queryable.WhereIf(query.CompanyId is > 0, x => x.SalesSku.CompanyId == query.CompanyId.GetValueOrDefault());
+        queryable = queryable.WhereIf(query.CustomerGroupId is > 0, x => x.SalesSku.CustomerGroupId == query.CustomerGroupId.GetValueOrDefault());
 
         queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpuCode != null && x.SalesSpuCode.Contains(query.SalesSpuCode!));
 

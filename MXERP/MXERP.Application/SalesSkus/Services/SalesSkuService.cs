@@ -73,7 +73,7 @@ public sealed class SalesSkuService
                 await _commandBus.SendAsync(
                     new ImportSalesSkuCommand(
                         productType,
-                        row.CompanyCode,
+                        row.CustomerGroupCode,
                         row.SalesSpuCode,
                         row.Opc,
                         specAttributes,

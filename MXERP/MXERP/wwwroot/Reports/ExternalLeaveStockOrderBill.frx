@@ -27,10 +27,10 @@ namespace FastReport
       <Column Name="Number" DataType="System.String"/>
       <Column Name="CustomerOrderNumber" DataType="System.String"/>
       <Column Name="CustomerPONumber" DataType="System.String"/>
-		<Column Name="StoreCode" DataType="System.String"/>
-		<Column Name="StoreName" DataType="System.String"/>
-		<Column Name="CompanyCode" DataType="System.String"/>
-		<Column Name="CompanyName" DataType="System.String"/>
+	  <Column Name="StoreCode" DataType="System.String"/>
+	  <Column Name="StoreName" DataType="System.String"/>
+	  <Column Name="CustomerGroupCode" DataType="System.String"/>
+	  <Column Name="CustomerGroupName" DataType="System.String"/>
       <Column Name="SalesSpuCode" DataType="System.String"/>
       <Column Name="SalesSpuName" DataType="System.String"/>
       <Column Name="SpuCode" DataType="System.String"/>

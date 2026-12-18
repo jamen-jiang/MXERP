@@ -1,11 +1,11 @@
 using System.Text;
 using MXERP.Application.ExternalLeaveStockOrders.Commands;
-using Snow.Excel;
 using MXERP.Common.Responses;
-using Snow.DependencyInjection;
-using Snow.Messaging;
 using Snow.Application.Dtos;
+using Snow.DependencyInjection;
+using Snow.Excel;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Application.ExternalLeaveStockOrders.Services;
 
@@ -43,14 +43,19 @@ public sealed class ExternalLeaveStockOrderService
     /// <param name="productType">产品类型</param>
     /// <param name="stream">导入文件流</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task<List<OperationResultDto>> ImportFileAsync(string? productType, Stream stream, CancellationToken cancellationToken = default)
+    public async Task<List<OperationResultDto>> ImportFileAsync(
+        string? productType,
+        Stream stream,
+        CancellationToken cancellationToken = default
+    )
     {
         if (productType.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<ExternalLeaveStockOrderImportFormat> rows = _excelReader.Read<ExternalLeaveStockOrderImportFormat>(stream);
+        List<ExternalLeaveStockOrderImportFormat> rows =
+            _excelReader.Read<ExternalLeaveStockOrderImportFormat>(stream);
 
         List<OperationResultDto> results = [];
         int rowNumber = FirstDataRowNumber;
@@ -82,16 +87,20 @@ public sealed class ExternalLeaveStockOrderService
                         IsYes(row.ZhuangXiangMingXi),
                         IsYes(row.ChuHuoJianCha),
                         IsYes(row.FengXiang),
-                        row.OrderOn ?? DateTime.Now,
+                        row.OrderOn,
                         row.DeliveryOn,
-                        row.Remark),
-                    cancellationToken);
+                        row.Remark
+                    ),
+                    cancellationToken
+                );
 
                 results.Add(OperationResultDto.Success("第" + rowNumber + "行:导入成功!"));
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                results.Add(OperationResultDto.Failure("第" + rowNumber + "行:" + exception.Message));
+                results.Add(
+                    OperationResultDto.Failure("第" + rowNumber + "行:" + exception.Message)
+                );
             }
 
             rowNumber++;
@@ -107,6 +116,7 @@ public sealed class ExternalLeaveStockOrderService
     /// <returns>是否勾选</returns>
     private static bool IsYes(string? value)
     {
-        return !value.IsNullOrWhiteSpace() && string.Equals(value.Trim(), "Y", StringComparison.OrdinalIgnoreCase);
+        return !value.IsNullOrWhiteSpace()
+            && string.Equals(value.Trim(), "Y", StringComparison.OrdinalIgnoreCase);
     }
 }

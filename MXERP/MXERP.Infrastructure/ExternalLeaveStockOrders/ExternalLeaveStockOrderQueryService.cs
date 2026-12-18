@@ -92,7 +92,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             .WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
             .WhereIf(!query.CustomerPONumber.IsNullOrWhiteSpace(), x => x.CustomerPONumber != null && x.CustomerPONumber.Contains(query.CustomerPONumber!))
             .WhereIf(query.StoreId is not null, x => x.StoreId == query.StoreId!.Value)
-            .WhereIf(query.CompanyId is not null, x => x.CompanyId == query.CompanyId!.Value)
+            .WhereIf(query.CustomerGroupId is not null, x => x.CustomerGroupId == query.CustomerGroupId!.Value)
             .WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpuCode == query.SalesSpuCode)
             .WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId!.Value)
             .WhereIf(query.OrderOnStart is not null, x => x.OrderOn >= query.OrderOnStart)

@@ -1,5 +1,5 @@
 using MXERP.Application.Common.Commands;
-using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.SalesSkus;
 using MXERP.Domain.SalesSpus;
 using Snow.DependencyInjection;
@@ -17,15 +17,15 @@ public sealed class ImportSalesSkuCommand : ICommand
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyCode">公司代码</param>
+    /// <param name="customerGroupCode">客户组代码</param>
     /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="opc">Opc</param>
     /// <param name="specAttributes">关键属性</param>
     /// <param name="otherAttributes">非关键属性</param>
-    public ImportSalesSkuCommand(string productType, string companyCode, string salesSpuCode, string? opc, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
+    public ImportSalesSkuCommand(string productType, string customerGroupCode, string salesSpuCode, string? opc, SpecAttributesPayload? specAttributes, Dictionary<string, object?>? otherAttributes)
     {
         ProductType = productType;
-        CompanyCode = companyCode;
+        CustomerGroupCode = customerGroupCode;
         SalesSpuCode = salesSpuCode;
         Opc = opc;
         SpecAttributes = specAttributes;
@@ -38,9 +38,9 @@ public sealed class ImportSalesSkuCommand : ICommand
     public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 客户组代码
     /// </summary>
-    public string CompanyCode { get; private set; } = string.Empty;
+    public string CustomerGroupCode { get; private set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
@@ -69,7 +69,7 @@ public sealed class ImportSalesSkuCommand : ICommand
 [TransientService]
 public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSkuCommand>
 {
-    private readonly ICompanyRepository _companyRepository;
+    private readonly ICustomerGroupRepository _customerGroupRepository;
     private readonly ISalesSpuRepository _salesSpuRepository;
     private readonly SalesSkuDomainService _domainService;
     private readonly ISalesSkuRepository _repository;
@@ -77,17 +77,17 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyRepository">公司仓储</param>
+    /// <param name="customerGroupRepository">客户组仓储</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="domainService">销售SKU领域服务</param>
     /// <param name="repository">销售SKU仓储</param>
     public ImportSalesSkuCommandHandler(
-        ICompanyRepository companyRepository,
+        ICustomerGroupRepository customerGroupRepository,
         ISalesSpuRepository salesSpuRepository,
         SalesSkuDomainService domainService,
         ISalesSkuRepository repository)
     {
-        _companyRepository = companyRepository;
+        _customerGroupRepository = customerGroupRepository;
         _salesSpuRepository = salesSpuRepository;
         _domainService = domainService;
         _repository = repository;
@@ -100,23 +100,23 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
 
         var errors = new System.Text.StringBuilder();
 
-        Company? company = await _companyRepository.GetByCodeAsync(command.CompanyCode, cancellationToken);
+        CustomerGroup? customerGroup = await _customerGroupRepository.GetByCodeAsync(command.CustomerGroupCode, cancellationToken);
         SalesSpu? salesSpu = null;
-        if (company is null)
+        if (customerGroup is null)
         {
-            errors.Append("公司").Append(command.CompanyCode).Append("不存在,");
+            errors.Append("客户组").Append(command.CustomerGroupCode).Append("不存在,");
         }
         else
         {
             salesSpu = await _salesSpuRepository.GetByProductTypeAndCustomerGroupIdAndCodeAsync(
                 command.ProductType,
-                company.Id,
+                customerGroup.Id,
                 command.SalesSpuCode,
                 cancellationToken);
 
             if (salesSpu is null)
             {
-                errors.Append("公司").Append(command.CompanyCode)
+                errors.Append("客户组").Append(command.CustomerGroupCode)
                     .Append("销售产品").Append(command.SalesSpuCode).Append("不存在,");
             }
         }

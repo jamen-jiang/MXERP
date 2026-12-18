@@ -23,18 +23,21 @@ public class CustomerGroupFactory
     /// <summary>
     /// 创建一个新客户分组, 代码重复抛业务异常
     /// </summary>
+    /// <param name="type">类型(可空)</param>
     /// <param name="code">客户分组代码</param>
     /// <param name="name">客户分组名称</param>
+    /// <param name="payMode">付款方式(可空)</param>
+    /// <param name="address">地址(可空)</param>
     /// <param name="remark">备注</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>新客户分组</returns>
-    public async Task<CustomerGroup> CreateAsync(string code, string name, string? remark, CancellationToken cancellationToken = default)
+    public async Task<CustomerGroup> CreateAsync(string? type, string code, string name, string? payMode, string? address, string? remark, CancellationToken cancellationToken = default)
     {
         if (await _repository.IsExistByCodeExcludeIdAsync(code, null, cancellationToken))
         {
             throw new UserFriendlyException($"客户分组代码{code}已存在!");
         }
 
-        return new CustomerGroup(code, name, remark);
+        return new CustomerGroup(type, code, name, payMode, address, remark);
     }
 }

@@ -253,8 +253,8 @@ namespace FastReport
       <Column Name="TransportWay" DataType="System.String"/>
       <Column Name="StoreCode" DataType="System.String"/>
       <Column Name="StoreName" DataType="System.String"/>
-      <Column Name="CompanyCode" DataType="System.String"/>
-      <Column Name="CompanyName" DataType="System.String"/>
+      <Column Name="CustomerGroupCode" DataType="System.String"/>
+      <Column Name="CustomerGroupName" DataType="System.String"/>
       <Column Name="SalesSpuCode" DataType="System.String"/>
       <Column Name="SalesSpuName" DataType="System.String"/>
       <Column Name="SalesSpuDescription" DataType="System.String"/>
@@ -351,7 +351,7 @@ namespace FastReport
           <TextObject Name="Text7" Left="207.9" Top="56.7" Width="54.81" Height="22.68" Text="客户:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
           <TextObject Name="Text9" Left="489.51" Top="56.7" Width="64.26" Height="22.68" Text="供应商:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
           <TextObject Name="Text32" Left="262.71" Top="56.7" Width="226.8" Height="22.68" Text="[Bills.StoreCode]([Bills.StoreName])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
-          <TextObject Name="Text33" Left="553.77" Top="56.7" Width="221.13" Height="22.68" VisibleExpression="[Bills.CompanyCode]!=&quot;TL&quot; &amp;&amp; [Bills.CompanyCode]!=&quot;TD&quot;" Text="[Bills.SupplierCode]([Bills.SupplierName])([Bills.SupplierNumber])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
+          <TextObject Name="Text33" Left="553.77" Top="56.7" Width="221.13" Height="22.68" VisibleExpression="[Bills.CustomerGroupCode]!=&quot;TL&quot; &amp;&amp; [Bills.CustomerGroupCode]!=&quot;TD&quot;" Text="[Bills.SupplierCode]([Bills.SupplierName])([Bills.SupplierNumber])" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
           <TextObject Name="Text11" Left="489.51" Top="37.8" Width="64.26" Height="18.9" Text="Order:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
           <TextObject Name="Text13" Left="207.9" Top="37.8" Width="54.81" Height="18.9" Text="客户单号:" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>
           <TextObject Name="Text28" Left="262.71" Top="37.8" Width="226.8" Height="18.9" Text="[Bills.CustomerOrderNumber]" Padding="0, 0, 0, 0" VertAlign="Center" Font="Microsoft JhengHei UI Light, 6pt, style=Bold"/>

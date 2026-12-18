@@ -562,7 +562,7 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             string number = waveCode;
             if (
                 batch.RelationType == nameof(BusinessOrderTypeEnum.RetailOrder)
-                && await IsCompanyCodeAsync(batch.CompanyId, "AS500", cancellationToken)
+                && await IsCompanyCodeAsync(batch.CompanyId ?? 0, "AS500", cancellationToken)
             )
             {
                 RetailOrder? retailOrder = await GetRetailOrderAsync(

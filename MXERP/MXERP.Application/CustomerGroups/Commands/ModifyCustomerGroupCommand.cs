@@ -17,11 +17,14 @@ public sealed class ModifyCustomerGroupCommand : AddCustomerGroupCommand
     /// 构造器
     /// </summary>
     /// <param name="id">客户分组Id</param>
+    /// <param name="type">类型(可空)</param>
     /// <param name="code">客户分组代码</param>
     /// <param name="name">客户分组名称</param>
+    /// <param name="payMode">付款方式(可空)</param>
+    /// <param name="address">地址(可空)</param>
     /// <param name="remark">备注</param>
-    public ModifyCustomerGroupCommand(long id, string code, string name, string? remark)
-        : base(code, name, remark)
+    public ModifyCustomerGroupCommand(long id, string? type, string code, string name, string? payMode, string? address, string? remark)
+        : base(type, code, name, payMode, address, remark)
     {
         Id = id;
     }
@@ -39,24 +42,24 @@ public sealed class ModifyCustomerGroupCommand : AddCustomerGroupCommand
 public sealed class ModifyCustomerGroupCommandHandler : ICommandHandler<ModifyCustomerGroupCommand, long>
 {
     private readonly ICustomerGroupRepository _repository;
+    private readonly CustomerGroupDomainService _domainService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="repository">客户分组仓储</param>
-    public ModifyCustomerGroupCommandHandler(ICustomerGroupRepository repository)
+    /// <param name="domainService">客户分组领域服务</param>
+    public ModifyCustomerGroupCommandHandler(ICustomerGroupRepository repository, CustomerGroupDomainService domainService)
     {
         _repository = repository;
+        _domainService = domainService;
     }
 
     /// <inheritdoc />
     [DistributedLock(EntityConst.CustomerGroup, "command.Id")]
     public async Task<long> HandleAsync(ModifyCustomerGroupCommand command, CancellationToken cancellationToken)
     {
-        CustomerGroup customerGroup = await _repository.FindAsync(command.Id, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException("客户分组不存在");
-
-        customerGroup.Modify(command.Code, command.Name, command.Remark);
+        CustomerGroup customerGroup = await _domainService.ModifyAsync(command.Id, command.Type, command.Code, command.Name, command.PayMode, command.Address, command.Remark, cancellationToken);
         await _repository.UpdateAsync(customerGroup, autoSave: true, cancellationToken: cancellationToken);
 
         return customerGroup.Id;

@@ -8,10 +8,10 @@ namespace MXERP.Application.SalesSpus.Services;
 public sealed class SalesSpuPriceImportFormat
 {
     /// <summary>
-    /// 客户代码
+    /// 客户组代码
     /// </summary>
-    [ExcelColumn("客户代码", Required = true)]
-    public string CustomerCode { get; set; } = string.Empty;
+    [ExcelColumn("客户组代码", Required = true)]
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码

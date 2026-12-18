@@ -35,9 +35,9 @@ public sealed class GetPageExternalLeaveStockOrdersQuery : PagedResultRequestDto
     public long? StoreId { get; set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 销售产品代码(等值匹配)

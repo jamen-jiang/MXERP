@@ -64,8 +64,8 @@
             <Column Name="TypeLabel" DataType="System.String"/>
             <Column Name="StoreCode" DataType="System.String"/>
             <Column Name="StoreName" DataType="System.String"/>
-            <Column Name="CompanyCode" DataType="System.String"/>
-            <Column Name="CompanyName" DataType="System.String"/>
+            <Column Name="CustomerGroupCode" DataType="System.String"/>
+            <Column Name="CustomerGroupName" DataType="System.String"/>
             <Column Name="SendCompanyId" DataType="System.Int64"/>
             <Column Name="SendCompanyCode" DataType="System.String"/>
             <Column Name="SendCompanyName" DataType="System.String"/>

@@ -17,7 +17,7 @@ public class LeaveWarehouseOrderConfiguration : IEntityTypeConfiguration<LeaveWa
         builder.Property(x => x.Number).HasMaxLength(30);
         builder.Property(x => x.ProductType).HasMaxLength(50);
         builder.Property(x => x.Type).HasColumnName("Type").HasMaxLength(50);
-        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.SendCompanyId);
         builder.Property(x => x.Sender).HasMaxLength(50);
         builder.Property(x => x.SenderTelephone).HasMaxLength(50).IsRequired(false);
@@ -38,7 +38,7 @@ public class LeaveWarehouseOrderConfiguration : IEntityTypeConfiguration<LeaveWa
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_LeaveWarehouseOrder_ProductType");
         builder.HasIndex(x => x.Type).HasDatabaseName("IX_LeaveWarehouseOrder_Type");
         builder.HasIndex(x => x.IsPrinted).HasDatabaseName("IX_LeaveWarehouseOrder_IsPrinted");
-        builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_LeaveWarehouseOrder_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_LeaveWarehouseOrder_CustomerGroupId");
 
         builder.HasMany(x => x.LeaveWarehouseOrderItems)
             .WithOne()

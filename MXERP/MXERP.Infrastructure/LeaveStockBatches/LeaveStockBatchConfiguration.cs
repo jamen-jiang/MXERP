@@ -29,6 +29,7 @@ public sealed class LeaveStockBatchConfiguration : IEntityTypeConfiguration<Leav
         builder.Property(x => x.DepartmentId).IsRequired(false);
         builder.Property(x => x.StoreId).IsRequired(false);
         builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.LeaveStockQty);
         builder.Property(x => x.BillingQty);
@@ -62,6 +63,7 @@ public sealed class LeaveStockBatchConfiguration : IEntityTypeConfiguration<Leav
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_LeaveStockBatch_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_LeaveStockBatch_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_LeaveStockBatch_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_LeaveStockBatch_CustomerGroupId");
 
         builder.Navigation(x => x.LeaveStockBatchItems).AutoInclude();
         builder.Navigation(x => x.LeaveStockBatchWorkSteps).AutoInclude();

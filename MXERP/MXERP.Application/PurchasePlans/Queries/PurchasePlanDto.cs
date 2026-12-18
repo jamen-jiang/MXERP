@@ -67,16 +67,6 @@ public sealed class PurchasePlanDto : AuditedEntityDto
     public string? DepartmentName { get; set; }
 
     /// <summary>
-    /// 门店代码
-    /// </summary>
-    public string? StoreCode { get; set; }
-
-    /// <summary>
-    /// 门店名称
-    /// </summary>
-    public string? StoreName { get; set; }
-
-    /// <summary>
     /// 公司Id
     /// </summary>
     public long? CompanyId { get; set; }
@@ -90,6 +80,36 @@ public sealed class PurchasePlanDto : AuditedEntityDto
     /// 公司名称
     /// </summary>
     public string? CompanyName { get; set; }
+
+    /// <summary>
+    /// 门店Id(可空)
+    /// </summary>
+    public long? StoreId { get; set; }
+
+    /// <summary>
+    /// 门店代码
+    /// </summary>
+    public string? StoreCode { get; set; }
+
+    /// <summary>
+    /// 门店名称
+    /// </summary>
+    public string? StoreName { get; set; }
+
+    /// <summary>
+    /// 客户组Id
+    /// </summary>
+    public long? CustomerGroupId { get; set; }
+
+    /// <summary>
+    /// 客户组代码(可空)
+    /// </summary>
+    public string? CustomerGroupCode { get; set; }
+
+    /// <summary>
+    /// 客户组名称(可空)
+    /// </summary>
+    public string? CustomerGroupName { get; set; }
 
     /// <summary>
     /// 数量
@@ -106,4 +126,3 @@ public sealed class PurchasePlanDto : AuditedEntityDto
     /// </summary>
     public List<PurchasePlanItemDto> SkuInfos { get; set; } = [];
 }
-

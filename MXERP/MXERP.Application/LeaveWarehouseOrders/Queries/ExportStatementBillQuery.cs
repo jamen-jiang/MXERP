@@ -18,12 +18,12 @@ public class ExportStatementBillQuery : IQuery<FileDto>
     /// 构造器
     /// </summary>
     /// <param name="month">月份(yyyy-MM)</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="isShowTitle">是否显示抬头(可空)</param>
-    public ExportStatementBillQuery(string? month, long companyId, bool? isShowTitle)
+    public ExportStatementBillQuery(string? month, long customerGroupId, bool? isShowTitle)
     {
         Month = month ?? string.Empty;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         IsShowTitle = isShowTitle;
     }
 
@@ -33,9 +33,9 @@ public class ExportStatementBillQuery : IQuery<FileDto>
     public string Month { get; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; }
+    public long CustomerGroupId { get; }
 
     /// <summary>
     /// 是否显示抬头(可空)
@@ -93,7 +93,7 @@ public sealed class ExportStatementBillQueryHandler : IQueryHandler<ExportStatem
     /// <returns>文件(fpx)</returns>
     public async Task<FileDto> HandleAsync(ExportStatementBillQuery query, CancellationToken cancellationToken = default)
     {
-        StatementBillDto? bill = await _queryService.BuildStatementBillAsync(query.Month, query.CompanyId, cancellationToken);
+        StatementBillDto? bill = await _queryService.BuildStatementBillAsync(query.Month, query.CustomerGroupId, cancellationToken);
         if (bill is null)
         {
             throw new UserFriendlyException("对账单不存在!");

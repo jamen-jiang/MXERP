@@ -17,7 +17,7 @@ public sealed class ExternalLeaveStockOrderConfiguration : IEntityTypeConfigurat
         builder.Property(x => x.Number);
         builder.Property(x => x.ProductType).HasMaxLength(50);
         builder.Property(x => x.StoreId);
-        builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.CustomerOrderNumber).HasMaxLength(100);
         builder.Property(x => x.CustomerPONumber).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.SalesSpuId);
@@ -60,7 +60,7 @@ public sealed class ExternalLeaveStockOrderConfiguration : IEntityTypeConfigurat
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_ExternalLeaveStockOrder_StoreId");
-        builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_ExternalLeaveStockOrder_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_ExternalLeaveStockOrder_CustomerGroupId");
         builder.HasIndex(x => x.CustomerOrderNumber).HasDatabaseName("IX_ExternalLeaveStockOrder_CustomerOrderNumber");
         builder.HasIndex(x => x.CustomerPONumber).HasDatabaseName("IX_ExternalLeaveStockOrder_CustomerPONumber");
         builder.HasIndex(x => x.SalesSpuId).HasDatabaseName("IX_ExternalLeaveStockOrder_SalesSpuId");

@@ -77,19 +77,9 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     public string? DepartmentName { get; set; }
 
     /// <summary>
-    /// 门店代码(可空)
-    /// </summary>
-    public string? StoreCode { get; set; }
-
-    /// <summary>
-    /// 门店名称(可空)
-    /// </summary>
-    public string? StoreName { get; set; }
-
-    /// <summary>
     /// 公司Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long? CompanyId { get; set; }
 
     /// <summary>
     /// 公司代码(可空)
@@ -100,6 +90,31 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     /// 公司名称(可空)
     /// </summary>
     public string? CompanyName { get; set; }
+
+    /// <summary>
+    /// 门店代码(可空)
+    /// </summary>
+    public string? StoreCode { get; set; }
+
+    /// <summary>
+    /// 门店名称(可空)
+    /// </summary>
+    public string? StoreName { get; set; }
+
+    /// <summary>
+    /// 客户组Id
+    /// </summary>
+    public long? CustomerGroupId { get; set; }
+
+    /// <summary>
+    /// 客户组代码(可空)
+    /// </summary>
+    public string? CustomerGroupCode { get; set; }
+
+    /// <summary>
+    /// 客户组名称(可空)
+    /// </summary>
+    public string? CustomerGroupName { get; set; }
 
     /// <summary>
     /// 销售产品Id(可空, 取批次首项)
@@ -177,4 +192,3 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     public double CanLeaveStockQty =>
         OweQty - PendingLeaveStockQty;
 }
-

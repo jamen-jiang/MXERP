@@ -47,9 +47,9 @@ public class SalesSkuRepository : EfRepository<MXERPDbContext, SalesSku>, ISales
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsExistByCompanyIdAndOpcExcludeIdAsync(long companyId, string opc, long? id = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsExistByCustomerGroupIdAndOpcExcludeIdAsync(long customerGroupId, string opc, long? id = null, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .AnyAsync(x => x.CompanyId == companyId && x.Opc == opc && x.Id != id, cancellationToken);
+            .AnyAsync(x => x.CustomerGroupId == customerGroupId && x.Opc == opc && x.Id != id, cancellationToken);
     }
 }

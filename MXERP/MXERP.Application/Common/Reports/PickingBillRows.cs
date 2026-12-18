@@ -56,14 +56,14 @@ public sealed class EndProductPickingBillRow
     public string? StoreName { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户组代码
     /// </summary>
-    public string? CompanyCode { get; set; }
+    public string? CustomerGroupCode { get; set; }
 
     /// <summary>
-    /// 公司名称
+    /// 客户组名称
     /// </summary>
-    public string? CompanyName { get; set; }
+    public string? CustomerGroupName { get; set; }
 
     /// <summary>
     /// 销售产品代码
@@ -313,14 +313,14 @@ public sealed class SemiProductPickingBillRow
     public string? StoreName { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户组代码
     /// </summary>
-    public string? CompanyCode { get; set; }
+    public string? CustomerGroupCode { get; set; }
 
     /// <summary>
-    /// 公司名称
+    /// 客户组名称
     /// </summary>
-    public string? CompanyName { get; set; }
+    public string? CustomerGroupName { get; set; }
 
     /// <summary>
     /// 销售产品代码

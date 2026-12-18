@@ -5,6 +5,7 @@ using MXERP.Application.LeaveWarehouseOrders.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Companies;
 using MXERP.Domain.Currencies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveWarehouseOrders;
 using MXERP.Domain.SalesSpus;
@@ -122,7 +123,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType)
             .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type)
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!))
-            .WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault())
+            .WhereIf(query.CustomerGroupId is not null, x => x.LeaveWarehouseOrder.CustomerGroupId == query.CustomerGroupId.GetValueOrDefault())
             .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Creator.Contains(query.Creator!))
             .WhereIf(query.CreationTimeStart is not null, x => x.LeaveWarehouseOrder.CreationTime >= query.CreationTimeStart.GetValueOrDefault())
             .WhereIf(query.CreationTimeEnd is not null, x => x.LeaveWarehouseOrder.CreationTime <= query.CreationTimeEnd.GetValueOrDefault())
@@ -157,10 +158,10 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// 构建对账单
     /// </summary>
     /// <param name="month">月份(yyyy-MM)</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>对账单; 无数据返回 null</returns>
-    public async Task<StatementBillDto?> BuildStatementBillAsync(string month, long companyId, CancellationToken cancellationToken = default)
+    public async Task<StatementBillDto?> BuildStatementBillAsync(string month, long customerGroupId, CancellationToken cancellationToken = default)
     {
         if (month.IsNullOrWhiteSpace()
             || !DateTime.TryParseExact(month, "yyyy-MM", null, DateTimeStyles.None, out DateTime monthStart))
@@ -170,25 +171,26 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         DateTime monthEnd = monthStart.AddMonths(1);
 
         List<LeaveWarehouseOrder> orders = await _context.LeaveWarehouseOrder
-            .Where(x => x.CompanyId == companyId && x.CreationTime >= monthStart && x.CreationTime < monthEnd)
+            .Where(x => x.CustomerGroupId == customerGroupId && x.CreationTime >= monthStart && x.CreationTime < monthEnd)
             .ToListAsync(cancellationToken);
         if (orders.Count == 0)
         {
             return null;
         }
 
-        IQueryable<Company> companyQueryable = _context.Company;
-        Company? company = await companyQueryable
-            .Where(x => x.Id == companyId)
+        IQueryable<CustomerGroup> customerGroupQueryable = _context.CustomerGroup;
+        CustomerGroup? customerGroup = await customerGroupQueryable
+            .Where(x => x.Id == customerGroupId)
             .FirstOrDefaultAsync(cancellationToken);
 
         var bill = new StatementBillDto()
         {
             Id = orders.Min(x => x.Id),
-            CompanyId = companyId,
-            CompanyCode = company is null ? string.Empty : company.Code,
-            CompanyName = company is null ? string.Empty : company.Name,
-            CompanyBillingAddress = company?.BillingAddress,
+            CustomerGroupId = customerGroupId,
+            CustomerGroupCode = customerGroup is null ? string.Empty : customerGroup.Code,
+            CustomerGroupName = customerGroup is null ? string.Empty : customerGroup.Name,
+            CustomerGroupAddress = customerGroup is null ? null : customerGroup.Address,
+            CustomerGroupPayMode = customerGroup is null ? null : customerGroup.PayMode,
             Qty = orders.Sum(x => x.Qty),
             Money = orders.Sum(x => x.Money),
             CreationTime = orders.Max(x => x.CreationTime)
@@ -218,7 +220,7 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
             .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.ProductType == query.ProductType!)
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Number.Contains(query.Number!))
             .WhereIf(!query.Type.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrder.Type == query.Type!)
-            .WhereIf(query.CompanyId is not null, x => x.LeaveWarehouseOrder.CompanyId == query.CompanyId.GetValueOrDefault())
+            .WhereIf(query.CustomerGroupId is not null, x => x.LeaveWarehouseOrder.CustomerGroupId == query.CustomerGroupId.GetValueOrDefault())
             .WhereIf(!query.LeaveStockBatchNumber.IsNullOrWhiteSpace(), x => x.LeaveWarehouseOrderItem.LeaveStockBatchNumber.Contains(query.LeaveStockBatchNumber!))
             .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null && x.LeaveStockBatch.RelationType == query.RelationType!)
             .WhereIf(!query.RelationNumber.IsNullOrWhiteSpace(), x => x.LeaveStockBatch != null

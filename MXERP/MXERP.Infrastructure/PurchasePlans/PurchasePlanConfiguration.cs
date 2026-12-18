@@ -25,6 +25,7 @@ public sealed class PurchasePlanConfiguration : IEntityTypeConfiguration<Purchas
         builder.Property(x => x.DepartmentId).IsRequired(false);
         builder.Property(x => x.StoreId).IsRequired(false);
         builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
@@ -38,6 +39,7 @@ public sealed class PurchasePlanConfiguration : IEntityTypeConfiguration<Purchas
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_PurchasePlan_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_PurchasePlan_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_PurchasePlan_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_PurchasePlan_CustomerGroupId");
 
         builder.Navigation(x => x.PurchasePlanItems).AutoInclude();
     }

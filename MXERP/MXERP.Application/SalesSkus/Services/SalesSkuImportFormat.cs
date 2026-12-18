@@ -10,10 +10,10 @@ namespace MXERP.Application.SalesSkus.Services;
 public sealed class SalesSkuImportFormat
 {
     /// <summary>
-    /// 公司代码
+    /// 客户组代码
     /// </summary>
-    [ExcelColumn("公司代码", Required = true)]
-    public string CompanyCode { get; set; } = string.Empty;
+    [ExcelColumn("客户组代码", Required = true)]
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码

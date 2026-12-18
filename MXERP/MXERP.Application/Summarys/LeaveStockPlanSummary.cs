@@ -19,6 +19,10 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public Company Company { get; set; } = default!;
         /// <summary>
+        /// 客户组
+        /// </summary>
+        public CustomerGroup CustomerGroup { get; set; } = default!;
+        /// <summary>
         /// 出库计划明细汇总列表
         /// </summary>
         public List<LeaveStockPlanItemSummary> LeaveStockPlanItemSummarys { get; set; } = [];

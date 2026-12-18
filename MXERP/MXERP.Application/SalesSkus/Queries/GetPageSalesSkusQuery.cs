@@ -15,9 +15,9 @@ public sealed class GetPageSalesSkusQuery : PagedResultRequestDto, IQuery<PagedR
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 销售产品代码(模糊)

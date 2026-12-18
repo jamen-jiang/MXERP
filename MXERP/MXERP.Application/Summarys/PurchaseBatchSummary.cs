@@ -19,6 +19,10 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public Company Company { get; set; } = default!;
         /// <summary>
+        /// 客户组
+        /// </summary>
+        public CustomerGroup CustomerGroup { get; set; } = default!;
+        /// <summary>
         /// 采购批次明细汇总列表
         /// </summary>
         public List<PurchaseBatchItemSummary> PurchaseBatchItemSummarys { get; set; } = [];

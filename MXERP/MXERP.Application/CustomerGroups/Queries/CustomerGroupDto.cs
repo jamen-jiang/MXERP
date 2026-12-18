@@ -8,6 +8,11 @@ namespace MXERP.Application.CustomerGroups.Queries;
 public sealed class CustomerGroupDto : AuditedEntityDto
 {
     /// <summary>
+    /// 类型
+    /// </summary>
+    public string? Type { get; set; }
+
+    /// <summary>
     /// 客户分组代码
     /// </summary>
     public string Code { get; set; } = string.Empty;
@@ -16,6 +21,16 @@ public sealed class CustomerGroupDto : AuditedEntityDto
     /// 客户分组名称
     /// </summary>
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 付款方式
+    /// </summary>
+    public string? PayMode { get; set; }
+
+    /// <summary>
+    /// 地址
+    /// </summary>
+    public string? Address { get; set; }
 
     /// <summary>
     /// 备注

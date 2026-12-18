@@ -140,7 +140,7 @@ public class SalesSkuDomainService
             throw new UserFriendlyException($"销售产品{salesSpuId}不存在!");
         }
 
-        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(salesSpu.CustomerGroupId, opc, null, cancellationToken))
+        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCustomerGroupIdAndOpcExcludeIdAsync(salesSpu.CustomerGroupId, opc, null, cancellationToken))
         {
             throw new UserFriendlyException($"OPC:{opc}已存在!");
         }
@@ -164,7 +164,7 @@ public class SalesSkuDomainService
     /// <param name="cancellationToken">取消令牌</param>
     private async Task ModifyAsync(SalesSku model, string? opc, SortedDictionary<string, object?>? otherAttributes, CancellationToken cancellationToken)
     {
-        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCompanyIdAndOpcExcludeIdAsync(model.CompanyId, opc, model.Id, cancellationToken))
+        if (!opc.IsNullOrWhiteSpace() && await _salesSkuRepository.IsExistByCustomerGroupIdAndOpcExcludeIdAsync(model.CustomerGroupId, opc, model.Id, cancellationToken))
         {
             throw new UserFriendlyException($"OPC:{opc}已存在!");
         }

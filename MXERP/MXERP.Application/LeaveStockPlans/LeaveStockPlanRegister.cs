@@ -24,8 +24,10 @@ public sealed class LeaveStockPlanRegister : IRegister
             .Map(dto => dto.DepartmentName, domain => domain.Department.Name)
             .Map(dto => dto.StoreCode, domain => domain.Store.Code)
             .Map(dto => dto.StoreName, domain => domain.Store.Name)
-            .Map(dto => dto.CompanyCode, domain => domain.Company.Code)
-            .Map(dto => dto.CompanyName, domain => domain.Company.Name)
+            .Map(dto => dto.CompanyCode, domain => domain.Company == null ? null : domain.Company.Code)
+            .Map(dto => dto.CompanyName, domain => domain.Company == null ? null : domain.Company.Name)
+            .Map(dto => dto.CustomerGroupCode, domain => domain.CustomerGroup == null ? null : domain.CustomerGroup.Code)
+            .Map(dto => dto.CustomerGroupName, domain => domain.CustomerGroup == null ? null : domain.CustomerGroup.Name)
             .Map(dto => dto.SkuInfos, domain => domain.LeaveStockPlanItemSummarys);
 
         config

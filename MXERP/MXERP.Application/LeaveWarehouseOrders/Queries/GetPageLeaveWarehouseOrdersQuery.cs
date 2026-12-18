@@ -25,9 +25,9 @@ public sealed class GetPageLeaveWarehouseOrdersQuery : PagedResultRequestDto, IQ
     public string? Number { get; set; }
 
     /// <summary>
-    /// 公司Id(可空)
+    /// 客户组Id(可空)
     /// </summary>
-    public long? CompanyId { get; set; }
+    public long? CustomerGroupId { get; set; }
 
     /// <summary>
     /// 出库批次号(可空)

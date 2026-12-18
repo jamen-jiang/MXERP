@@ -7,9 +7,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public LeaveWarehouseOrder LeaveWarehouseOrder { get; set; } = default!;
         /// <summary>
-        /// 公司
+        /// 客户组
         /// </summary>
-        public Company Company { get; set; } = default!;
+        public CustomerGroup CustomerGroup { get; set; } = default!;
         /// <summary>
         /// 发货公司
         /// </summary>
@@ -18,10 +18,6 @@ namespace MXERP.Application.Summarys
         /// 送货公司
         /// </summary>
         public Company DeliveryCompany { get; set; } = default!;
-        /// <summary>
-        /// 币种
-        /// </summary>
-        public Currency Currency { get; set; } = default!;
         /// <summary>
         /// 出库仓库订单明细汇总列表
         /// </summary>

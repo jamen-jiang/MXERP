@@ -18,7 +18,7 @@ public sealed class ModifyLeaveWarehouseOrderCommand : AddLeaveWarehouseOrderCom
     /// <param name="id">出仓单Id</param>
     /// <param name="productType">产品类型</param>
     /// <param name="type">类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="sendCompanyId">发货公司Id</param>
     /// <param name="sender">发货人</param>
     /// <param name="senderTelephone">发货人电话(可空)</param>
@@ -30,8 +30,8 @@ public sealed class ModifyLeaveWarehouseOrderCommand : AddLeaveWarehouseOrderCom
     /// <param name="deliveryArea">收货地区(可空)</param>
     /// <param name="deliveryAddress">收货地址(可空)</param>
     /// <param name="leaveWarehouseOrderItems">出仓单项列表</param>
-    public ModifyLeaveWarehouseOrderCommand(long id, string? productType, string? type, long companyId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress, List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems)
-        : base(productType, type, companyId, sendCompanyId, sender, senderTelephone, sendArea, sendAddress, deliveryCompanyId, deliveryer, deliveryerTelephone, deliveryArea, deliveryAddress, leaveWarehouseOrderItems)
+    public ModifyLeaveWarehouseOrderCommand(long id, string? productType, string? type, long customerGroupId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress, List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems)
+        : base(productType, type, customerGroupId, sendCompanyId, sender, senderTelephone, sendArea, sendAddress, deliveryCompanyId, deliveryer, deliveryerTelephone, deliveryArea, deliveryAddress, leaveWarehouseOrderItems)
     {
         Id = id;
     }

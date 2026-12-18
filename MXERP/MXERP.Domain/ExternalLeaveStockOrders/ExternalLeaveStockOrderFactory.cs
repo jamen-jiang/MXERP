@@ -29,7 +29,7 @@ public class ExternalLeaveStockOrderFactory
     /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerOrderNumber">客户单号</param>
     /// <param name="customerPONumber">客户PO号（可空）</param>
     /// <param name="salesSpuId">销售产品Id</param>
@@ -59,7 +59,7 @@ public class ExternalLeaveStockOrderFactory
     public async Task<ExternalLeaveStockOrder> CreateAsync(
         string productType,
         long storeId,
-        long companyId,
+        long customerGroupId,
         string customerOrderNumber,
         string? customerPONumber,
         long salesSpuId,
@@ -89,7 +89,7 @@ public class ExternalLeaveStockOrderFactory
         var model = new ExternalLeaveStockOrder(
             productType,
             storeId,
-            companyId,
+            customerGroupId,
             customerOrderNumber,
             customerPONumber,
             salesSpuId,

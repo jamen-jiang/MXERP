@@ -23,9 +23,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public LeaveWarehouseOrder LeaveWarehouseOrder { get; set; } = default!;
         /// <summary>
-        /// 公司
+        /// 客户组
         /// </summary>
-        public Company Company { get; set; } = default!;
+        public CustomerGroup CustomerGroup { get; set; } = default!;
         /// <summary>
         /// 发货公司
         /// </summary>

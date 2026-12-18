@@ -377,17 +377,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in SalesSku
-                from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 from c in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 select new SalesSkuSummary
                 {
                     SalesSku = a,
-                    CompanyCode = b == null ? null : b.Code,
-                    CompanyName = b == null ? null : b.Name,
-                    SalesSpuCode = c == null ? null : c.Code,
-                    SalesSpuName = c == null ? null : c.Name,
-                    SalesSpuDescription = c == null ? null : c.Description,
-                    SalesSpuAttributes = c == null ? null : c.Attributes,
+                    SalesSpu = c,
+                    CustomerGroup = c,
                 };
         }
     }
@@ -596,7 +592,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             return from a in CustomerSpu
                 join b in SalesSpu on a.SalesSpuId equals b.Id into salesSpuJoin
                 from b in salesSpuJoin.DefaultIfEmpty()
-                join c in CustomerGroup on (long?)b.CustomerGroupId equals c.Id into customerGroupJoin
+                join c in CustomerGroup
+                    on (long?)b.CustomerGroupId equals c.Id
+                    into customerGroupJoin
                 from c in customerGroupJoin.DefaultIfEmpty()
                 join d in Brand on a.BrandId equals d.Id into brandJoin
                 from d in brandJoin.DefaultIfEmpty()
@@ -921,7 +919,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             return from item in BulkOrderItem
                 join bulkOrder in BulkOrder on item.BulkOrderId equals bulkOrder.Id
                 from store in Store.Where(x => x.Id == bulkOrder.StoreId).DefaultIfEmpty()
-                from customerGroup in CustomerGroup.Where(x => x.Id == bulkOrder.CustomerGroupId).DefaultIfEmpty()
+                from customerGroup in CustomerGroup
+                    .Where(x => x.Id == bulkOrder.CustomerGroupId)
+                    .DefaultIfEmpty()
                 from salesSpu in SalesSpu.Where(x => x.Id == item.SalesSpuId).DefaultIfEmpty()
                 from customerSpu in CustomerSpu
                     .Where(x => x.Id == (item.CustomerSpuId ?? 0))
@@ -977,12 +977,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from e in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new LeaveStockPlanSummary
                 {
                     LeaveStockPlan = a,
                     Department = b,
                     Store = c,
                     Company = d,
+                    CustomerGroup = e,
                     LeaveStockPlanItemSummarys = LeaveStockPlanItemSummary
                         .Where(x => x.LeaveStockPlanItem.LeaveStockPlanId == a.Id)
                         .ToList(),
@@ -1107,12 +1109,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from e in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new LeaveStockBatchSummary
                 {
                     LeaveStockBatch = a,
                     Department = b,
                     Store = c,
                     Company = d,
+                    CustomerGroup = e,
                     LeaveStockBatchSpuSummarys = LeaveStockBatchSpuSummary
                         .Where(x => x.LeaveStockBatchId == a.Id)
                         .ToList(),
@@ -1211,6 +1215,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in LeaveStockBatch.Where(x => x.Id == a.LeaveStockBatchId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == b.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
+                from i in CustomerGroup.Where(x => x.Id == b.CustomerGroupId).DefaultIfEmpty()
                 from e in DepartmentSummary
                     .Where(x => x.Department.Id == b.DepartmentId)
                     .DefaultIfEmpty()
@@ -1234,6 +1239,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     LeaveStockBatch = b,
                     Store = c,
                     Company = d,
+                    CustomerGroup = i,
                     DepartmentSummary = e,
                     SalesSpu = f,
                     CustomerSpu = h,
@@ -1345,12 +1351,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 from c in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from e in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new PurchasePlanSummary
                 {
                     PurchasePlan = a,
                     Department = b,
                     Store = c,
                     Company = d,
+                    CustomerGroup = e,
                     PurchasePlanItemSummarys = PurchasePlanItemSummary
                         .Where(x => x.PurchasePlanItem.PurchasePlanId == a.Id)
                         .ToList(),
@@ -1423,12 +1431,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         && x.Id == a.RelationId
                     )
                     .DefaultIfEmpty()
+                from f in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 select new PurchaseBatchSummary
                 {
                     PurchaseBatch = a,
                     Department = b,
                     Store = c,
                     Company = d,
+                    CustomerGroup = f,
                     PurchaseBatchItemSummarys = PurchaseBatchItemSummary
                         .Where(x => x.PurchaseBatchItem.PurchaseBatchId == a.Id)
                         .ToList(),
@@ -2091,17 +2101,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in LeaveWarehouseOrder
-                from b in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 from c in Company.Where(x => x.Id == a.SendCompanyId).DefaultIfEmpty()
                 from d in Company.Where(x => x.Id == a.DeliveryCompanyId).DefaultIfEmpty()
-                from e in Currency.Where(x => x.Id == b.CurrencyId).DefaultIfEmpty()
                 select new LeaveWarehouseOrderSummary
                 {
                     LeaveWarehouseOrder = a,
-                    Company = b,
+                    CustomerGroup = b,
                     SendCompany = c,
                     DeliveryCompany = d,
-                    Currency = e,
                     LeaveWarehouseOrderItemSummarys = LeaveWarehouseOrderItemSummary
                         .Where(x => x.LeaveWarehouseOrderItem.LeaveWarehouseOrderId == a.Id)
                         .ToList(),
@@ -2162,10 +2170,11 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from e in LeaveWarehouseOrder
                     .Where(x => x.Id == a.LeaveWarehouseOrderId)
                     .DefaultIfEmpty()
-                from f in Company.Where(x => x.Id == e.CompanyId).DefaultIfEmpty()
+                from f in CustomerGroup.Where(x => x.Id == e.CustomerGroupId).DefaultIfEmpty()
                 from g in Company.Where(x => x.Id == e.SendCompanyId).DefaultIfEmpty()
                 from h in Company.Where(x => x.Id == e.DeliveryCompanyId).DefaultIfEmpty()
-                from i in Currency.Where(x => x.Id == f.CurrencyId).DefaultIfEmpty()
+                from i in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
+                from j in Currency.Where(x => x.Id == i.CurrencyId).DefaultIfEmpty()
                 select new LeaveWarehouseOrderItemExpandedSummary
                 {
                     LeaveWarehouseOrderItem = a,
@@ -2173,10 +2182,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     SalesSpu = c,
                     Spu = d,
                     LeaveWarehouseOrder = e,
-                    Company = f,
+                    CustomerGroup = f,
                     SendCompany = g,
                     DeliveryCompany = h,
-                    Currency = i,
+                    Currency = j,
                 };
         }
     }
@@ -2193,7 +2202,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in ExternalLeaveStockOrder
                 from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                from c in Company.Where(x => x.Id == a.CompanyId).DefaultIfEmpty()
+                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
                 from d in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
                 from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
@@ -2205,9 +2214,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     StoreId = a.StoreId,
                     StoreCode = b == null ? null : b.Code,
                     StoreName = b == null ? null : b.Name,
-                    CompanyId = a.CompanyId,
-                    CompanyCode = c == null ? null : c.Code,
-                    CompanyName = c == null ? null : c.Name,
+                    CustomerGroupId = a.CustomerGroupId,
+                    CustomerGroupCode = c == null ? null : c.Code,
+                    CustomerGroupName = c == null ? null : c.Name,
                     CustomerOrderNumber = a.CustomerOrderNumber,
                     CustomerPONumber = a.CustomerPONumber,
                     SalesSpuId = a.SalesSpuId,

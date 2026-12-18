@@ -11,29 +11,29 @@ public sealed class StatementBillDto
     public long Id { get; set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码
+    /// 客户组代码
     /// </summary>
-    public string CompanyCode { get; set; } = string.Empty;
+    public string CustomerGroupCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司名称
+    /// 客户组名称
     /// </summary>
-    public string CompanyName { get; set; } = string.Empty;
+    public string CustomerGroupName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司账户地址(可空)
+    /// 客户组地址(可空)
     /// </summary>
-    public string? CompanyBillingAddress { get; set; }
+    public string? CustomerGroupAddress { get; set; }
 
     /// <summary>
-    /// 公司支付方式(可空)
+    /// 客户组付款方式(可空)
     /// </summary>
-    public string? CompanyPayMode { get; set; }
+    public string? CustomerGroupPayMode { get; set; }
 
     /// <summary>
     /// 开票数量
@@ -71,10 +71,10 @@ public sealed class StatementBillDto
     public List<StatementItemBillDto> StatementItems { get; set; } = [];
 
     /// <summary>
-    /// 对账单号: 公司代码-年月
+    /// 对账单号: 客户组代码-年月
     /// </summary>
     public string StatementNumber =>
-        CompanyCode + "-" + CreationTime.ToString("yyMM");
+        CustomerGroupCode + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 当前月时间区间文本

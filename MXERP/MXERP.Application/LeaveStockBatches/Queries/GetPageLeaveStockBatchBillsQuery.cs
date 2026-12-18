@@ -54,6 +54,10 @@ public sealed class GetPageLeaveStockBatchBillsQuery : PagedResultRequestDto, IQ
     /// </summary>
     public long? CompanyId { get; set; }
     /// <summary>
+    /// 客户组Id
+    /// </summary>
+    public long? CustomerGroupId { get; set; }
+    /// <summary>
     /// 销售产品代码
     /// </summary>
     public string? SalesSpuCode { get; set; }

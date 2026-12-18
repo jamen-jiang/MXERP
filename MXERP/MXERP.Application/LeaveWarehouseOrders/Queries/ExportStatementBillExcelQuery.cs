@@ -16,10 +16,10 @@ public sealed class ExportStatementBillExcelQuery : ExportStatementBillQuery
     /// 构造器
     /// </summary>
     /// <param name="month">月份(yyyy-MM)</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="isShowTitle">是否显示抬头(可空)</param>
-    public ExportStatementBillExcelQuery(string? month, long companyId, bool? isShowTitle)
-        : base(month, companyId, isShowTitle)
+    public ExportStatementBillExcelQuery(string? month, long customerGroupId, bool? isShowTitle)
+        : base(month, customerGroupId, isShowTitle)
     {
     }
 }
@@ -83,7 +83,7 @@ public sealed class ExportStatementBillExcelQueryHandler : IQueryHandler<ExportS
     /// <returns>文件(xlsx)</returns>
     public async Task<FileDto> HandleAsync(ExportStatementBillExcelQuery query, CancellationToken cancellationToken = default)
     {
-        StatementBillDto? bill = await _queryService.BuildStatementBillAsync(query.Month, query.CompanyId, cancellationToken);
+        StatementBillDto? bill = await _queryService.BuildStatementBillAsync(query.Month, query.CustomerGroupId, cancellationToken);
         if (bill is null)
         {
             throw new UserFriendlyException("对账单不存在!");

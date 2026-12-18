@@ -17,12 +17,10 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .ForType<LeaveWarehouseOrderSummary, LeaveWarehouseOrderDto>()
             .Map(dest => dest, src => src)
             .Map(dest => dest, src => src.LeaveWarehouseOrder)
-            .Map(dest => dest.CompanyCode, src => src.Company == null ? null : src.Company.Code)
-            .Map(dest => dest.CompanyName, src => src.Company == null ? null : src.Company.Name)
-            .Map(
-                dest => dest.CompanyBillingAddress,
-                src => src.Company == null ? null : src.Company.BillingAddress
-            )
+            .Map(dest => dest.CustomerGroupCode, src => src.CustomerGroup == null ? null : src.CustomerGroup.Code)
+            .Map(dest => dest.CustomerGroupName, src => src.CustomerGroup == null ? null : src.CustomerGroup.Name)
+            .Map(dest => dest.CustomerGroupAddress, src => src.CustomerGroup == null ? null : src.CustomerGroup.Address)
+            .Map(dest => dest.CustomerGroupPayMode, src => src.CustomerGroup == null ? null : src.CustomerGroup.PayMode)
             .Map(
                 dest => dest.SendCompanyCode,
                 src => src.SendCompany == null ? null : src.SendCompany.Code
@@ -116,9 +114,9 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
                 dto => dto.LastModificationTime,
                 domain => domain.LeaveWarehouseOrder.LastModificationTime
             )
-            .Map(dto => dto.CompanyCode, domain => domain.Company.Code)
-            .Map(dto => dto.CompanyName, domain => domain.Company.Name)
-            .Map(dto => dto.CurrencyCode, domain => domain.Currency.Code)
+            .Map(dto => dto.CustomerGroupCode, domain => domain.CustomerGroup == null ? null : domain.CustomerGroup.Code)
+            .Map(dto => dto.CustomerGroupName, domain => domain.CustomerGroup == null ? null : domain.CustomerGroup.Name)
+            .Map(dto => dto.CurrencyCode, domain => domain.Currency == null ? null : domain.Currency.Code)
             .Map(dto => dto.SendCompanyCode, domain => domain.SendCompany.Code)
             .Map(dto => dto.SendCompanyName, domain => domain.SendCompany.Name)
             .Map(dto => dto.Sender, domain => domain.LeaveWarehouseOrder.Sender)

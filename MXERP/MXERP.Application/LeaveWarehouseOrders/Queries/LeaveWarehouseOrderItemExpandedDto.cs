@@ -63,19 +63,19 @@ public sealed class LeaveWarehouseOrderItemExpandedDto : AuditedEntityDto
     public string? RelationCustomerPONumber { get; set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; set; }
+    public long CustomerGroupId { get; set; }
 
     /// <summary>
-    /// 公司代码(可空)
+    /// 客户组代码(可空)
     /// </summary>
-    public string? CompanyCode { get; set; }
+    public string? CustomerGroupCode { get; set; }
 
     /// <summary>
-    /// 公司名称(可空)
+    /// 客户组名称(可空)
     /// </summary>
-    public string? CompanyName { get; set; }
+    public string? CustomerGroupName { get; set; }
 
     /// <summary>
     /// 发货公司Id
@@ -218,9 +218,9 @@ public sealed class LeaveWarehouseOrderItemExpandedDto : AuditedEntityDto
     public DateTime? PrintedTime { get; set; }
 
     /// <summary>
-    /// 对账单号(计算属性: 公司代码 + "-" + 创建时间 yyMM)
+    /// 对账单号(计算属性: 客户组代码 + "-" + 创建时间 yyMM)
     /// </summary>
-    public string StatementNumber => (CompanyCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
+    public string StatementNumber => (CustomerGroupCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 开票金额(计算属性: 出仓数量 * 单价)

@@ -16,9 +16,9 @@ public class SalesSku : AuditedAggregateRoot
     public string ProductType { get; private set; } = string.Empty;
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 销售产品Id
@@ -56,16 +56,16 @@ public class SalesSku : AuditedAggregateRoot
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="salesSpuId">销售产品Id</param>
     /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="opc">Opc</param>
     /// <param name="specAttributes">关键属性值</param>
     /// <param name="otherAttributes">非关键属性值</param>
-    internal SalesSku(string productType, long companyId, long salesSpuId, string salesSpuCode, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes)
+    internal SalesSku(string productType, long customerGroupId, long salesSpuId, string salesSpuCode, string? opc, SpecAttributeVO? specAttributes, SortedDictionary<string, object?>? otherAttributes)
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         SalesSpuId = salesSpuId;
         Opc = opc;
         ChangeSpecAttributes(specAttributes);

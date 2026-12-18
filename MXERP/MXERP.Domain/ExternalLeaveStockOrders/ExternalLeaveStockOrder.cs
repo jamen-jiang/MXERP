@@ -20,9 +20,9 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     /// </summary>
     public long StoreId { get; private set; }
     /// <summary>
-    /// 公司Id
+    /// 客户分组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
     /// <summary>
     /// 客户单号
     /// </summary>
@@ -190,7 +190,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户分组Id</param>
     /// <param name="customerOrderNumber">客户单号</param>
     /// <param name="customerPONumber">客户PO号（可空）</param>
     /// <param name="salesSpuId">销售产品Id</param>
@@ -218,7 +218,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     internal ExternalLeaveStockOrder(
         string productType,
         long storeId,
-        long companyId,
+        long customerGroupId,
         string customerOrderNumber,
         string? customerPONumber,
         long salesSpuId,
@@ -247,7 +247,7 @@ public class ExternalLeaveStockOrder : OrderAggregateRoot
     {
         ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
         StoreId = storeId;
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         CustomerOrderNumber = customerOrderNumber;
         CustomerPONumber = customerPONumber;
         SalesSpuId = salesSpuId;

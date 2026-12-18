@@ -4,6 +4,7 @@ using MXERP.Application.LeaveStockBatches.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Companies;
+using MXERP.Domain.CustomerGroups;
 using MXERP.Domain.CustomersSpus;
 using MXERP.Domain.Departments;
 using MXERP.Domain.LeaveStockBatches;
@@ -268,6 +269,10 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             x => x.LeaveStockBatch.CompanyId == query.CompanyId
         );
         filtered = filtered.WhereIf(
+            query.CustomerGroupId is not null,
+            x => x.LeaveStockBatch.CustomerGroupId == query.CustomerGroupId
+        );
+        filtered = filtered.WhereIf(
             !query.Status.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.Status == query.Status
         );
@@ -367,6 +372,10 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             x => x.Batch.CompanyId == query.CompanyId
         );
         filtered = filtered.WhereIf(
+            query.CustomerGroupId is not null,
+            x => x.Batch.CustomerGroupId == query.CustomerGroupId
+        );
+        filtered = filtered.WhereIf(
             !query.SalesSpuCode.IsNullOrWhiteSpace(),
             x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCode
         );
@@ -429,6 +438,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         IQueryable<Department> departmentQueryable = _context.Department;
         IQueryable<Store> storeQueryable = _context.Store;
         IQueryable<Company> companyQueryable = _context.Company;
+        IQueryable<CustomerGroup> customerGroupQueryable = _context.CustomerGroup;
         IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
         IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
         IQueryable<Spu> spuQueryable = _context.Spu;
@@ -456,6 +466,10 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             from store in storeGroup.DefaultIfEmpty()
             join company in companyQueryable on batch.CompanyId equals company.Id into companyGroup
             from company in companyGroup.DefaultIfEmpty()
+            join customerGroup in customerGroupQueryable
+                on batch.CustomerGroupId equals customerGroup.Id
+                into customerGroupGroup
+            from customerGroup in customerGroupGroup.DefaultIfEmpty()
             join department in departmentQueryable
                 on batch.DepartmentId equals department.Id
                 into departmentGroup
@@ -477,6 +491,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
                 Department = department,
                 Store = store,
                 Company = company,
+                CustomerGroup = customerGroup,
                 SalesSpu = salesSpu,
                 CustomerSpu = customerSpu,
                 Spu = spu,
@@ -513,6 +528,9 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             CompanyId = batch.CompanyId,
             CompanyCode = row.Company?.Code,
             CompanyName = row.Company?.Name,
+            CustomerGroupId = batch.CustomerGroupId,
+            CustomerGroupCode = row.CustomerGroup?.Code,
+            CustomerGroupName = row.CustomerGroup?.Name,
             SalesSpuId = group.SalesSpuId,
             SalesSpuCode = row.SalesSpu?.Code,
             SalesSpuName = row.SalesSpu?.Name,
@@ -559,6 +577,11 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         /// 公司
         /// </summary>
         public Company? Company { get; set; }
+
+        /// <summary>
+        /// 客户组
+        /// </summary>
+        public CustomerGroup? CustomerGroup { get; set; }
 
         /// <summary>
         /// 销售产品

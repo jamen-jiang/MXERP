@@ -51,8 +51,8 @@ public interface ILeaveWarehouseOrderQueryService
     /// 构建对账单
     /// </summary>
     /// <param name="month">月份(yyyy-MM)</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>对账单; 无数据返回 null</returns>
-    Task<StatementBillDto?> BuildStatementBillAsync(string month, long companyId, CancellationToken cancellationToken = default);
+    Task<StatementBillDto?> BuildStatementBillAsync(string month, long customerGroupId, CancellationToken cancellationToken = default);
 }

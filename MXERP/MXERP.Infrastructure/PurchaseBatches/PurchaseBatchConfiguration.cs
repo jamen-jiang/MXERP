@@ -30,6 +30,7 @@ public sealed class PurchaseBatchConfiguration : IEntityTypeConfiguration<Purcha
         builder.Property(x => x.DepartmentId).IsRequired(false);
         builder.Property(x => x.StoreId).IsRequired(false);
         builder.Property(x => x.CompanyId);
+        builder.Property(x => x.CustomerGroupId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.PurchaseQty);
         builder.Property(x => x.LeaveStockQty);
@@ -55,6 +56,7 @@ public sealed class PurchaseBatchConfiguration : IEntityTypeConfiguration<Purcha
         builder.HasIndex(x => x.DepartmentId).HasDatabaseName("IX_PurchaseBatch_DepartmentId");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_PurchaseBatch_StoreId");
         builder.HasIndex(x => x.CompanyId).HasDatabaseName("IX_PurchaseBatch_CompanyId");
+        builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_PurchaseBatch_CustomerGroupId");
 
         builder.Navigation(x => x.PurchaseBatchItems).AutoInclude();
     }

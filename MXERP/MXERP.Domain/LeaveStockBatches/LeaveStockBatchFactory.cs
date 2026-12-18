@@ -29,7 +29,7 @@ public class LeaveStockBatchFactory
     /// <param name="purchaseBatchId">采购批次Id（可空）</param>
     /// <param name="purchaseBatchNumber">采购批次号（可空）</param>
     /// <param name="storeId">门店Id</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="relationType">关联类型</param>
     /// <param name="relationId">关联Id</param>
     /// <param name="relationItemId">关联项Id（可空）</param>
@@ -40,9 +40,9 @@ public class LeaveStockBatchFactory
     /// <param name="remark">备注（可空）</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>出库批次</returns>
-    public async Task<LeaveStockBatch> CreateAsync(string productType, long? leaveStockPlanId, long? purchaseBatchId, string? purchaseBatchNumber, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark, CancellationToken cancellationToken = default)
+    public async Task<LeaveStockBatch> CreateAsync(string productType, long? leaveStockPlanId, long? purchaseBatchId, string? purchaseBatchNumber, long storeId, long? customerGroupId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark, CancellationToken cancellationToken = default)
     {
-        var model = new LeaveStockBatch(productType, leaveStockPlanId, purchaseBatchId, purchaseBatchNumber, storeId, companyId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
+        var model = new LeaveStockBatch(productType, leaveStockPlanId, purchaseBatchId, purchaseBatchNumber, storeId, customerGroupId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);
         model.AssignNumber(number);
         return model;
@@ -63,7 +63,7 @@ public class LeaveStockBatchFactory
     /// <param name="remark">备注（可空）</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>出库批次</returns>
-    public async Task<LeaveStockBatch> CreateAsync(string productType, long? leaveStockPlanId, long? purchaseBatchId, string? purchaseBatchNumber, long departmentId, long companyId, string relationType, long relationId, string relationNumber, string? remark, CancellationToken cancellationToken = default)
+    public async Task<LeaveStockBatch> CreateAsync(string productType, long? leaveStockPlanId, long? purchaseBatchId, string? purchaseBatchNumber, long departmentId, long? companyId, string relationType, long relationId, string relationNumber, string? remark, CancellationToken cancellationToken = default)
     {
         var model = new LeaveStockBatch(productType, leaveStockPlanId, purchaseBatchId, purchaseBatchNumber, departmentId, companyId, relationType, relationId, relationNumber, remark);
         string number = await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken);

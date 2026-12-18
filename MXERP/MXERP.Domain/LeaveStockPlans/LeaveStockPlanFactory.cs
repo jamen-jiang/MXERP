@@ -27,6 +27,7 @@ public class LeaveStockPlanFactory
     /// <param name="productType">产品类型</param>
     /// <param name="storeId">门店Id</param>
     /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="relationType">关联类型</param>
     /// <param name="relationId">关联Id</param>
     /// <param name="relationItemId">关联项Id（可空）</param>
@@ -37,7 +38,7 @@ public class LeaveStockPlanFactory
     /// <param name="remark">备注（可空）</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>出库计划</returns>
-    public async Task<LeaveStockPlan> CreateAsync(string productType, long storeId, long companyId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark, CancellationToken cancellationToken = default)
+    public async Task<LeaveStockPlan> CreateAsync(string productType, long storeId, long? companyId, long? customerGroupId, string relationType, long relationId, long? relationItemId, string relationNumber, string? relationCustomerOrderNumber, string? relationCustomerPONumber, string? relationOrderRef, string? remark, CancellationToken cancellationToken = default)
     {
         bool isExist = await _leaveStockPlanRepository.IsExistByRelationAsync(relationType, relationId, relationItemId, cancellationToken);
         if (isExist)
@@ -45,7 +46,7 @@ public class LeaveStockPlanFactory
             throw new UserFriendlyException("出库计划已存在!");
         }
 
-        return new LeaveStockPlan(productType, storeId, companyId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
+        return new LeaveStockPlan(productType, storeId, companyId, customerGroupId, relationType, relationId, relationItemId, relationNumber, relationCustomerOrderNumber, relationCustomerPONumber, relationOrderRef, remark);
     }
 
     /// <summary>
@@ -54,13 +55,14 @@ public class LeaveStockPlanFactory
     /// <param name="productType">产品类型</param>
     /// <param name="departmentId">部门Id</param>
     /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="relationType">关联类型</param>
     /// <param name="relationId">关联Id</param>
     /// <param name="relationNumber">关联号</param>
     /// <param name="remark">备注（可空）</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>出库计划</returns>
-    public async Task<LeaveStockPlan> CreateAsync(string productType, long departmentId, long companyId, string relationType, long relationId, string relationNumber, string? remark, CancellationToken cancellationToken = default)
+    public async Task<LeaveStockPlan> CreateAsync(string productType, long departmentId, long? companyId, long? customerGroupId, string relationType, long relationId, string relationNumber, string? remark, CancellationToken cancellationToken = default)
     {
         bool isExist = await _leaveStockPlanRepository.IsExistByRelationAsync(relationType, relationId, null, cancellationToken);
         if (isExist)
@@ -68,6 +70,6 @@ public class LeaveStockPlanFactory
             throw new UserFriendlyException("出库计划已存在!");
         }
 
-        return new LeaveStockPlan(productType, departmentId, companyId, relationType, relationId, relationNumber, remark);
+        return new LeaveStockPlan(productType, departmentId, companyId, customerGroupId, relationType, relationId, relationNumber, remark);
     }
 }

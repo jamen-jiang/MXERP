@@ -26,19 +26,19 @@ public sealed class ExternalLeaveStockOrderImportFormat
     /// 门店代码
     /// </summary>
     [ExcelColumn("门店代码", Required = true)]
-    public string? StoreCode { get; set; }
+    public string StoreCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 销售产品代码
     /// </summary>
     [ExcelColumn("销售产品代码", Required = true)]
-    public string? SalesSpuCode { get; set; }
+    public string SalesSpuCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 订单时间
     /// </summary>
     [ExcelColumn("订单时间", Required = true)]
-    public DateTime? OrderOn { get; set; }
+    public DateTime OrderOn { get; set; }
 
     /// <summary>
     /// 预出货时间

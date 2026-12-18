@@ -41,6 +41,10 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public Store Store { get; set; } = default!;
         /// <summary>
+        /// 客户组
+        /// </summary>
+        public CustomerGroup CustomerGroup { get; set; } = default!;
+        /// <summary>
         /// 公司
         /// </summary>
         public Company Company { get; set; } = default!;

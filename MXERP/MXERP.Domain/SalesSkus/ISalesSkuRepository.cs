@@ -32,12 +32,12 @@ public interface ISalesSkuRepository : IRepository<SalesSku>
     Task<bool> IsExistByAttributesSignatureAsync(string attributesSignature, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 判断公司Id + Opc是否存在(排除指定主键)
+    /// 判断客户组Id + Opc是否存在(排除指定主键)
     /// </summary>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="opc">Opc</param>
     /// <param name="id">排除的主键Id</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>true 表示存在</returns>
-    Task<bool> IsExistByCompanyIdAndOpcExcludeIdAsync(long companyId, string opc, long? id = null, CancellationToken cancellationToken = default);
+    Task<bool> IsExistByCustomerGroupIdAndOpcExcludeIdAsync(long customerGroupId, string opc, long? id = null, CancellationToken cancellationToken = default);
 }

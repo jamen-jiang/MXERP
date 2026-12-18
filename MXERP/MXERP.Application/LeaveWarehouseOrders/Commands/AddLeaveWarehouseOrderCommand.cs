@@ -15,7 +15,7 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
     /// </summary>
     /// <param name="productType">产品类型</param>
     /// <param name="type">类型</param>
-    /// <param name="companyId">公司Id</param>
+    /// <param name="customerGroupId">客户组Id</param>
     /// <param name="sendCompanyId">发货公司Id</param>
     /// <param name="sender">发货人</param>
     /// <param name="senderTelephone">发货人电话(可空)</param>
@@ -27,11 +27,11 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
     /// <param name="deliveryArea">收货地区(可空)</param>
     /// <param name="deliveryAddress">收货地址(可空)</param>
     /// <param name="leaveWarehouseOrderItems">出仓单项列表</param>
-    public AddLeaveWarehouseOrderCommand(string? productType, string? type, long companyId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress, List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems)
+    public AddLeaveWarehouseOrderCommand(string? productType, string? type, long customerGroupId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress, List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems)
     {
         ProductType = productType?.Trim();
         Type = type?.Trim();
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
         SendCompanyId = sendCompanyId;
         Sender = sender;
         SenderTelephone = senderTelephone;
@@ -56,9 +56,9 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
     public string? Type { get; private set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 发货公司Id
@@ -159,7 +159,7 @@ public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLe
         LeaveWarehouseOrder model = await _factory.CreateAsync(
             command.ProductType!,
             command.Type!,
-            command.CompanyId,
+            command.CustomerGroupId,
             command.SendCompanyId,
             command.Sender,
             command.SenderTelephone,
