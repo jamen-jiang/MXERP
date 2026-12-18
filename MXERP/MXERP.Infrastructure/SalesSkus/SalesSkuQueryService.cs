@@ -54,7 +54,7 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
 
         queryable = queryable.WhereIf(query.CustomerGroupId is > 0, x => x.SalesSku.CustomerGroupId == query.CustomerGroupId.GetValueOrDefault());
 
-        queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpuCode != null && x.SalesSpuCode.Contains(query.SalesSpuCode!));
+        queryable = queryable.WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpu != null && x.SalesSpu.Code.Contains(query.SalesSpuCode!));
 
         if (query.SpecAttributes is { Count: > 0 })
         {

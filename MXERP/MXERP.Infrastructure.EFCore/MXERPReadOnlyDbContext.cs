@@ -383,7 +383,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     SalesSku = a,
                     SalesSpu = c,
-                    CustomerGroup = c,
+                    CustomerGroup = b,
                 };
         }
     }
