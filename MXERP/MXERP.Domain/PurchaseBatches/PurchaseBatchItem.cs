@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using MXERP.Domain.Common.ValueObjects;
 using Snow.Domain.Entities;
 using Snow.Exceptions;
@@ -73,7 +72,6 @@ public class PurchaseBatchItem : DeletionAuditedEntity
     /// <summary>
     /// 欠数
     /// </summary>
-    [NotMapped]
     public double OweQty
     {
         get { return Qty - LeaveStockQty; }

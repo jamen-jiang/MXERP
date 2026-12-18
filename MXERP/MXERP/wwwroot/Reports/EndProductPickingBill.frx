@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Report ScriptLanguage="CSharp" ConvertNulls="false" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="11/26/2026 12:33:30" ReportInfo.CreatorVersion="2024.1.0.0">
+<Report ScriptLanguage="CSharp" ConvertNulls="false" ReportInfo.Created="08/02/2023 08:30:29" ReportInfo.Modified="12/18/2026 11:25:12" ReportInfo.CreatorVersion="2024.1.0.0">
   <ScriptText>using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -389,7 +389,7 @@ namespace FastReport
             </Formats>
           </TextObject>
           <TextObject Name="Text66" Left="94.5" Top="18.9" Width="113.4" Height="18.9" Text="[Bills.TransportWay]" Padding="0, 0, 0, 0" HorzAlign="Right" VertAlign="Center" Font="Microsoft JhengHei UI Light, 9pt, style=Bold"/>
-          <TextObject Name="Text54" Left="207.9" Top="18.9" Width="281.61" Height="18.9" Text="[Bills.Type]([Bills.WarehouseCode])" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI Light, 8pt, style=Bold">
+          <TextObject Name="Text54" Left="207.9" Top="18.9" Width="281.61" Height="18.9" Text="[Bills.Type]([Bills.WarehouseCode])" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Microsoft JhengHei UI, 6pt, style=Bold">
             <Formats>
               <GeneralFormat/>
               <GeneralFormat/>

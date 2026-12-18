@@ -29,6 +29,7 @@ public sealed class PurchaseBatchItemConfiguration : IEntityTypeConfiguration<Pu
         builder.Property(x => x.Qty);
         builder.Property(x => x.PurchaseQty);
         builder.Property(x => x.LeaveStockQty);
+        builder.Ignore(x => x.OweQty);
         builder
             .Property(x => x.SpecAttributes)
             .HasSpecAttributeVOJsonConversion()

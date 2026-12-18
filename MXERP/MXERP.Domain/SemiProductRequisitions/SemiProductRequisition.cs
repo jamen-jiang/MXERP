@@ -1,6 +1,7 @@
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
 using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Common.ValueObjects;
 using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 
@@ -63,14 +64,19 @@ public class SemiProductRequisition : OrderAggregateRoot
     public string? Remark { get; private set; }
 
     /// <summary>
-    /// 申请人
-    /// </summary>
-    public string Applicant { get; private set; } = string.Empty;
-
-    /// <summary>
     /// 申请部门
     /// </summary>
     public long ApplicationDepartmentId { get; private set; }
+
+    /// <summary>
+    /// 申请人Id
+    /// </summary>
+    public long ApplicantId { get; private set; }
+
+    /// <summary>
+    /// 申请人
+    /// </summary>
+    public string Applicant { get; private set; } = string.Empty;
 
     /// <summary>
     /// 申请时间
@@ -109,8 +115,9 @@ public class SemiProductRequisition : OrderAggregateRoot
         DateTime deliveryTime,
         string? applicationReason,
         string? remark,
-        string applicant,
         long applicationDepartmentId,
+        long applicantId,
+        string applicant,
         DateTime applicationTime
     )
     {
@@ -124,8 +131,9 @@ public class SemiProductRequisition : OrderAggregateRoot
         DeliveryTime = deliveryTime;
         ApplicationReason = applicationReason;
         Remark = remark;
-        Applicant = applicant;
         ApplicationDepartmentId = applicationDepartmentId;
+        ApplicantId = applicantId;
+        Applicant = applicant;
         ApplicationTime = applicationTime;
     }
 
@@ -140,8 +148,9 @@ public class SemiProductRequisition : OrderAggregateRoot
         DateTime deliveryTime,
         string? applicationReason,
         string? remark,
-        string applicant,
         long applicationDepartmentId,
+        long applicantId,
+        string applicant,
         DateTime applicationTime
     )
     {
@@ -155,8 +164,9 @@ public class SemiProductRequisition : OrderAggregateRoot
         DeliveryTime = deliveryTime;
         ApplicationReason = applicationReason;
         Remark = remark;
-        Applicant = applicant;
         ApplicationDepartmentId = applicationDepartmentId;
+        ApplicantId = applicantId;
+        Applicant = applicant;
         ApplicationTime = applicationTime;
     }
 
@@ -174,10 +184,107 @@ public class SemiProductRequisition : OrderAggregateRoot
             throw new UserFriendlyException($"销售代码 {salesCode} 已存在!");
         }
 
-        var item = new SemiProductRequisitionItem(Id, salesCode, forecastQty);
+        var item = new SemiProductRequisitionItem(salesCode, forecastQty);
         _semiProductRequisitionItems.Add(item);
         UpdateQty();
         return item;
+    }
+
+    /// <summary>
+    /// 修改明细行
+    /// </summary>
+    public void ModifyItem(long itemId, string salesCode, double forecastQty)
+    {
+        SemiProductRequisitionItem? item = _semiProductRequisitionItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
+        if (item == null)
+        {
+            throw new UserFriendlyException($"半成品备货申请{Number}明细行{itemId}不存在!");
+        }
+
+        item.Modify(salesCode, forecastQty);
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 删除明细行(逻辑删除)
+    /// </summary>
+    public void DeleteItem(long itemId)
+    {
+        SemiProductRequisitionItem? item = _semiProductRequisitionItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
+        if (item == null)
+        {
+            return;
+        }
+
+        item.Delete();
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 添加规格行
+    /// </summary>
+    public void AddSku(
+        string salesCode,
+        string spuCode,
+        string? spuDescription,
+        long supplierId,
+        string? eyeType,
+        int diameter,
+        int @base,
+        int add,
+        double qty,
+        decimal price)
+    {
+        SemiProductRequisitionItem item = GetItem(salesCode);
+        item.AddSku(spuCode, spuDescription, supplierId, eyeType, diameter, @base, add, qty, price);
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 修改规格行
+    /// </summary>
+    public void ModifySku(
+        string salesCode,
+        long skuId,
+        string spuCode,
+        string? spuDescription,
+        long supplierId,
+        SpecAttributeVO? specAttributes,
+        double qty,
+        decimal price)
+    {
+        SemiProductRequisitionItem item = GetItem(salesCode);
+        item.ModifySku(skuId, spuCode, spuDescription, supplierId, specAttributes, qty, price);
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 删除规格行
+    /// </summary>
+    public void DeleteSku(string salesCode, long skuId)
+    {
+        SemiProductRequisitionItem item = GetItem(salesCode);
+        item.DeleteSku(skuId);
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 删除全部规格行(逻辑删除)
+    /// </summary>
+    public void RemoveAllSkus(string salesCode)
+    {
+        SemiProductRequisitionItem item = GetItem(salesCode);
+        item.RemoveAllSkus();
+        UpdateQty();
+    }
+
+    /// <summary>
+    /// 按销售代码查找明细行
+    /// </summary>
+    private SemiProductRequisitionItem GetItem(string salesCode)
+    {
+        return _semiProductRequisitionItems.FirstOrDefault(x => !x.IsDeleted && x.SalesCode == salesCode)
+            ?? throw new UserFriendlyException($"销售代码 {salesCode} 不存在!");
     }
 
     /// <summary>
@@ -199,7 +306,7 @@ public class SemiProductRequisition : OrderAggregateRoot
     /// <summary>
     /// 更新申请数量与预估数量
     /// </summary>
-    public void UpdateQty()
+    private void UpdateQty()
     {
         Qty = _semiProductRequisitionItems.Where(x => !x.IsDeleted).Sum(x => x.Qty);
         ForecastQty = _semiProductRequisitionItems.Where(x => !x.IsDeleted).Sum(x => x.ForecastQty);

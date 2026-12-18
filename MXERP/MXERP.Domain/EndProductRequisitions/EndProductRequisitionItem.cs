@@ -20,7 +20,27 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 镜片描述
     /// </summary>
-    public string Description { get; private set; } = string.Empty;
+    public string SpuDescription { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 最小SPH
+    /// </summary>
+    public int MinSph { get; private set; }
+
+    /// <summary>
+    /// 最大SPH
+    /// </summary>
+    public int MaxSph { get; private set; }
+
+    /// <summary>
+    /// 最小CYL
+    /// </summary>
+    public int MinCyl { get; private set; }
+
+    /// <summary>
+    /// 最大CYL
+    /// </summary>
+    public int MaxCyl { get; private set; }
 
     /// <summary>
     /// 第1个月数量
@@ -69,26 +89,6 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
     public decimal Price { get; private set; }
 
     /// <summary>
-    /// 最小SPH
-    /// </summary>
-    public int MinSph { get; private set; }
-
-    /// <summary>
-    /// 最大SPH
-    /// </summary>
-    public int MaxSph { get; private set; }
-
-    /// <summary>
-    /// 最小CYL
-    /// </summary>
-    public int MinCyl { get; private set; }
-
-    /// <summary>
-    /// 最大CYL
-    /// </summary>
-    public int MaxCyl { get; private set; }
-
-    /// <summary>
     /// 构造器(供 EF 使用)
     /// </summary>
     protected EndProductRequisitionItem()
@@ -101,22 +101,26 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
     internal EndProductRequisitionItem(
         long endProductRequisitionId,
         string spuCode,
-        string description,
+        string spuDescription,
+        int minSph,
+        int maxSph,
+        int minCyl,
+        int maxCyl,
         double month1Qty,
         double month2Qty,
         double month3Qty,
         double month4Qty,
         double month5Qty,
         double month6Qty,
-        decimal price,
-        int minSph,
-        int maxSph,
-        int minCyl,
-        int maxCyl)
+        decimal price)
     {
         EndProductRequisitionId = endProductRequisitionId;
         SpuCode = spuCode;
-        Description = description;
+        SpuDescription = spuDescription;
+        MinSph = minSph;
+        MaxSph = maxSph;
+        MinCyl = minCyl;
+        MaxCyl = maxCyl;
         Month1Qty = month1Qty;
         Month2Qty = month2Qty;
         Month3Qty = month3Qty;
@@ -124,9 +128,38 @@ public class EndProductRequisitionItem : DeletionAuditedEntity
         Month5Qty = month5Qty;
         Month6Qty = month6Qty;
         Price = price;
+    }
+
+    /// <summary>
+    /// 修改明细行
+    /// </summary>
+    internal void Modify(
+        string spuCode,
+        string spuDescription,
+        int minSph,
+        int maxSph,
+        int minCyl,
+        int maxCyl,
+        double month1Qty,
+        double month2Qty,
+        double month3Qty,
+        double month4Qty,
+        double month5Qty,
+        double month6Qty,
+        decimal price)
+    {
+        SpuCode = spuCode;
+        SpuDescription = spuDescription;
         MinSph = minSph;
         MaxSph = maxSph;
         MinCyl = minCyl;
         MaxCyl = maxCyl;
+        Month1Qty = month1Qty;
+        Month2Qty = month2Qty;
+        Month3Qty = month3Qty;
+        Month4Qty = month4Qty;
+        Month5Qty = month5Qty;
+        Month6Qty = month6Qty;
+        Price = price;
     }
 }

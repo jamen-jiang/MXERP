@@ -14,7 +14,7 @@ public class EndProductRequisitionItemDto : EntityDto
     /// <summary>
     /// 镜片描述
     /// </summary>
-    public string Description { get; set; } = string.Empty;
+    public string SpuDescription { get; set; } = string.Empty;
     /// <summary>
     /// 第1月数量
     /// </summary>

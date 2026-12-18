@@ -93,7 +93,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         .ToList(),
                     Companies = (
                         from g in SpuCompany
-                        from h in CompanySummary.Where(x => x.Company.Id == g.CompanyId).DefaultIfEmpty()
+                        from h in Company.Where(x => x.Id == g.CompanyId).DefaultIfEmpty()
                         where g.SpuId == a.Id
                         select h
                     ).ToList(),
@@ -2559,7 +2559,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Store = b,
                     Department = c,
                     SalesForecastItemSummarys = SalesForecastItemSummary
-                        .Where(x => x.SalesForecastItem.SalesForecastId == a.Id && !x.SalesForecastItem.IsDeleted)
+                        .Where(x =>
+                            x.SalesForecastItem.SalesForecastId == a.Id
+                            && !x.SalesForecastItem.IsDeleted
+                        )
                         .OrderBy(x => x.SalesForecastItem.Id)
                         .ToList(),
                 };
@@ -2602,7 +2605,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Department = c,
                     SalesForecast = d,
                     SemiProductRequisitionItemSummarys = SemiProductRequisitionItemSummary
-                        .Where(x => x.SemiProductRequisitionItem.SemiProductRequisitionId == a.Id && !x.SemiProductRequisitionItem.IsDeleted)
+                        .Where(x =>
+                            x.SemiProductRequisitionItem.SemiProductRequisitionId == a.Id
+                            && !x.SemiProductRequisitionItem.IsDeleted
+                        )
                         .OrderBy(x => x.SemiProductRequisitionItem.Id)
                         .ToList(),
                 };
@@ -2624,7 +2630,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     SemiProductRequisitionItem = a,
                     SemiProductRequisitionItemSkuSummarys = SemiProductRequisitionItemSkuSummary
-                        .Where(x => x.SemiProductRequisitionItemSku.SemiProductRequisitionItemId == a.Id && !x.SemiProductRequisitionItemSku.IsDeleted)
+                        .Where(x =>
+                            x.SemiProductRequisitionItemSku.SemiProductRequisitionItemId == a.Id
+                            && !x.SemiProductRequisitionItemSku.IsDeleted
+                        )
                         .OrderBy(x => x.SemiProductRequisitionItemSku.Id)
                         .ToList(),
                 };
@@ -2669,7 +2678,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Store = b,
                     Department = c,
                     EndProductRequisitionItemSummarys = EndProductRequisitionItemSummary
-                        .Where(x => x.EndProductRequisitionItem.EndProductRequisitionId == a.Id && !x.EndProductRequisitionItem.IsDeleted)
+                        .Where(x =>
+                            x.EndProductRequisitionItem.EndProductRequisitionId == a.Id
+                            && !x.EndProductRequisitionItem.IsDeleted
+                        )
                         .OrderBy(x => x.EndProductRequisitionItem.Id)
                         .ToList(),
                 };

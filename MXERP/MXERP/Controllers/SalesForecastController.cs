@@ -114,23 +114,4 @@ public sealed class SalesForecastController : ApiControllerBase
         }
     }
 
-    /// <summary>
-    /// 删除销售预估
-    /// </summary>
-    [EndpointSummary("删除销售预估")]
-    [Permission("System_SalesForecast_Remove")]
-    [OperationLog]
-    [HttpDelete]
-    public async Task Remove([FromQuery(Name = "ids")] long[] ids)
-    {
-        if (ids.Length == 0)
-        {
-            throw new UserFriendlyException("请选择要删除的销售预估");
-        }
-
-        foreach (long id in ids)
-        {
-            await _commandBus.SendAsync(new RemoveSalesForecastCommand(id));
-        }
-    }
 }

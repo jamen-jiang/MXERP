@@ -20,7 +20,7 @@ public sealed class EndProductRequisitionItemPayload
     /// <summary>
     /// 产品描述
     /// </summary>
-    public string Description { get; set; } = string.Empty;
+    public string SpuDescription { get; set; } = string.Empty;
     /// <summary>
     /// 第1月数量
     /// </summary>

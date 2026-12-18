@@ -1,8 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
-using MXERP.Domain.SalesForecasts;
 using MXERP.Domain.SemiProductRequisitions;
-using MXERP.Domain.SerialNumbers;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
@@ -40,57 +38,28 @@ public sealed class ModifySemiProductRequisitionCommand : AddSemiProductRequisit
 public sealed class ModifySemiProductRequisitionCommandHandler : ICommandHandler<ModifySemiProductRequisitionCommand, long>
 {
     private readonly ISemiProductRequisitionRepository _repository;
-    private readonly ISalesForecastRepository _salesForecastRepository;
-    private readonly SemiProductRequisitionItemDomainService _semiProductRequisitionItemDomainService;
+    private readonly SemiProductRequisitionDomainService _semiProductRequisitionDomainService;
 
     public ModifySemiProductRequisitionCommandHandler(
         ISemiProductRequisitionRepository repository,
-        ISalesForecastRepository salesForecastRepository,
-        SemiProductRequisitionItemDomainService semiProductRequisitionItemDomainService)
+        SemiProductRequisitionDomainService semiProductRequisitionDomainService)
     {
         _repository = repository;
-        _salesForecastRepository = salesForecastRepository;
-        _semiProductRequisitionItemDomainService = semiProductRequisitionItemDomainService;
+        _semiProductRequisitionDomainService = semiProductRequisitionDomainService;
     }
 
     [DistributedLock(EntityConst.SemiProductRequisition, "command.Id")]
     public async Task<long> HandleAsync(ModifySemiProductRequisitionCommand command, CancellationToken cancellationToken)
     {
-        SemiProductRequisition model = await _repository.GetByIdAsync(command.Id, cancellationToken)
-            ?? throw new UserFriendlyException($"半成品备货申请:{command.Id}不存在!");
-
-        SalesForecast forecast = await _salesForecastRepository.FindAsync(command.SalesForecastId, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"销售预估:{command.SalesForecastId}不存在!");
-        if (forecast.Status != nameof(SalesForecastStatusEnum.Submitted))
-        {
-            throw new UserFriendlyException("只有已提交的销售预估才能生成半成品铺货!");
-        }
-
-        if (await _repository.ExistsBySalesForecastIdAsync(forecast.Id, excludeId: command.Id, cancellationToken: cancellationToken))
-        {
-            throw new UserFriendlyException($"销售预估:{command.SalesForecastId}已生成半成品备货申请, 不允许再次生成!");
-        }
-
-        model.Update(
-            forecast.Id,
-            forecast.Number,
-            forecast.CustomerId,
+        SemiProductRequisition model = await _semiProductRequisitionDomainService.UpdateAsync(
+            command.Id,
+            command.SalesForecastId,
             command.StorageRegion,
             command.DeliveryTime,
             command.ApplicationReason,
             command.Remark,
-            forecast.Creator,
-            forecast.DepartmentId,
-            forecast.CreationTime);
-        model.RemoveAllItems();
-
-        foreach (SemiProductRequisitionItemPayload itemPayload in command.Items)
-        {
-            SemiProductRequisitionItem item = model.AddItem(itemPayload.SalesCode, itemPayload.ForecastQty);
-            _semiProductRequisitionItemDomainService.SyncSkus(item, itemPayload.ToSkuData());
-        }
-
-        model.UpdateQty();
+            cancellationToken);
+        _semiProductRequisitionDomainService.SyncSemiProductRequisitionItems(model, command.Items.Select(x => x.ToData()).ToList());
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
         return model.Id;

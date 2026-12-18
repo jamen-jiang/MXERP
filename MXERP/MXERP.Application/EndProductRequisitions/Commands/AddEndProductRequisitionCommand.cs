@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.EndProductRequisitions;
 using MXERP.Domain.SerialNumbers;
 using Snow.DependencyInjection;
@@ -47,13 +48,9 @@ public class AddEndProductRequisitionCommand : ICommand<long>
     /// </summary>
     public long CustomerId { get; private set; }
     /// <summary>
-    /// 存储区域
+    /// 存货地区
     /// </summary>
     public string StorageRegion { get; private set; } = string.Empty;
-    /// <summary>
-    /// 申请原因
-    /// </summary>
-    public string ApplicationReason { get; private set; } = string.Empty;
     /// <summary>
     /// 包装
     /// </summary>
@@ -71,6 +68,10 @@ public class AddEndProductRequisitionCommand : ICommand<long>
     /// </summary>
     public DateTime LaunchTime { get; private set; }
     /// <summary>
+    /// 申请原因
+    /// </summary>
+    public string ApplicationReason { get; private set; } = string.Empty;
+    /// <summary>
     /// 备注
     /// </summary>
     public string? Remark { get; private set; }
@@ -86,19 +87,19 @@ public class AddEndProductRequisitionCommand : ICommand<long>
 public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<AddEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
-    private readonly ISerialNumberGenerator _serialNumberGenerator;
+    private readonly EndProductRequisitionDomainService _endProductRequisitionDomainService;
 
     public AddEndProductRequisitionCommandHandler(
         IEndProductRequisitionRepository repository,
-        ISerialNumberGenerator serialNumberGenerator)
+        EndProductRequisitionDomainService endProductRequisitionDomainService)
     {
         _repository = repository;
-        _serialNumberGenerator = serialNumberGenerator;
+        _endProductRequisitionDomainService = endProductRequisitionDomainService;
     }
 
     public async Task<long> HandleAsync(AddEndProductRequisitionCommand command, CancellationToken cancellationToken)
     {
-        var model = new EndProductRequisition(
+        EndProductRequisition model = await _endProductRequisitionDomainService.CreateAsync(
             command.DepartmentId,
             command.CustomerId,
             command.StorageRegion,
@@ -107,33 +108,29 @@ public sealed class AddEndProductRequisitionCommandHandler : ICommandHandler<Add
             command.Engraving,
             command.DeliveryTime,
             command.LaunchTime,
-            command.Remark);
+            command.Remark,
+            cancellationToken);
 
-        model.AssignNumber(await _serialNumberGenerator.NextAsync(model.GetSerialNumberType(), cancellationToken));
-        AddItems(model, command.Items);
+        List<EndProductRequisitionItemData> endProductRequisitionItems = command.Items
+            .Select(x => new EndProductRequisitionItemData(
+                x.SpuCode,
+                x.SpuDescription,
+                x.MinSph,
+                x.MaxSph,
+                x.MinCyl,
+                x.MaxCyl,
+                x.Month1Qty,
+                x.Month2Qty,
+                x.Month3Qty,
+                x.Month4Qty,
+                x.Month5Qty,
+                x.Month6Qty,
+                x.Price))
+            .ToList();
+
+        _endProductRequisitionDomainService.SyncEndProductRequisitionItems(model, endProductRequisitionItems);
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);
         return model.Id;
-    }
-
-    internal static void AddItems(EndProductRequisition model, IEnumerable<EndProductRequisitionItemPayload> items)
-    {
-        foreach (EndProductRequisitionItemPayload item in items)
-        {
-            model.AddItem(
-                item.SpuCode,
-                item.Description,
-                item.Month1Qty,
-                item.Month2Qty,
-                item.Month3Qty,
-                item.Month4Qty,
-                item.Month5Qty,
-                item.Month6Qty,
-                item.Price,
-                item.MinSph,
-                item.MaxSph,
-                item.MinCyl,
-                item.MaxCyl);
-        }
     }
 }

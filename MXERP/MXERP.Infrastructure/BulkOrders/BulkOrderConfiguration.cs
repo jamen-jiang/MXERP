@@ -41,6 +41,9 @@ public sealed class BulkOrderConfiguration : IEntityTypeConfiguration<BulkOrder>
         builder.Property(x => x.DeductQty);
         builder.Property(x => x.CustomizedQty);
         builder.Property(x => x.LeaveStockQty);
+        builder.Ignore(x => x.IsAssign);
+        builder.Ignore(x => x.OweQty);
+        builder.Ignore(x => x.NoAssignQty);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_BulkOrder_ProductType");
         builder.HasIndex(x => x.StoreId).HasDatabaseName("IX_BulkOrder_StoreId");

@@ -52,7 +52,6 @@ public class SemiProductRequisitionItemSku : DeletionAuditedEntity
     /// 业务创建入口
     /// </summary>
     internal SemiProductRequisitionItemSku(
-        long semiProductRequisitionItemId,
         string spuCode,
         string? spuDescription,
         long supplierId,
@@ -60,7 +59,6 @@ public class SemiProductRequisitionItemSku : DeletionAuditedEntity
         double qty,
         decimal price)
     {
-        SemiProductRequisitionItemId = semiProductRequisitionItemId;
         SpuCode = spuCode;
         SpuDescription = spuDescription;
         SupplierId = supplierId;

@@ -23,6 +23,8 @@ public sealed class PurchaseRequisitionOrderConfiguration : IEntityTypeConfigura
         builder.Property(x => x.DeductQty);
         builder.Property(x => x.CustomizedQty);
         builder.Property(x => x.LeaveStockQty);
+        builder.Ignore(x => x.OweQty);
+        builder.Ignore(x => x.NoAssignQty);
         builder.Property(x => x.Status).HasMaxLength(50);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.CommitterId).IsRequired(false);

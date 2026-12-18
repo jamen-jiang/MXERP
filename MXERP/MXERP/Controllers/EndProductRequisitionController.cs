@@ -114,23 +114,4 @@ public sealed class EndProductRequisitionController : ApiControllerBase
         }
     }
 
-    /// <summary>
-    /// 删除成品备货申请
-    /// </summary>
-    [EndpointSummary("删除成品备货申请")]
-    [Permission("System_EndProductRequisition_Remove")]
-    [OperationLog]
-    [HttpDelete]
-    public async Task Remove([FromQuery(Name = "ids")] long[] ids)
-    {
-        if (ids.Length == 0)
-        {
-            throw new UserFriendlyException("请选择要删除的成品备货申请");
-        }
-
-        foreach (long id in ids)
-        {
-            await _commandBus.SendAsync(new RemoveEndProductRequisitionCommand(id));
-        }
-    }
 }

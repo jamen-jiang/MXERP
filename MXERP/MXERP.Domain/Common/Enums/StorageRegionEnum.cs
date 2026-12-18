@@ -3,7 +3,7 @@ using System.ComponentModel;
 namespace MXERP.Domain.Common.Enums;
 
 /// <summary>
-/// 存储区域枚举
+/// 存货地区枚举
 /// </summary>
 public enum StorageRegionEnum
 {

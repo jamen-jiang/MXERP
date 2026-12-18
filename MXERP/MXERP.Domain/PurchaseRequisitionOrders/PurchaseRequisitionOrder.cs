@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
@@ -48,7 +47,6 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// <summary>
     /// 欠数
     /// </summary>
-    [NotMapped]
     public double OweQty
     {
         get { return Qty - LeaveStockQty; }
@@ -57,7 +55,6 @@ public class PurchaseRequisitionOrder : OrderAggregateRoot
     /// <summary>
     /// 未分配数量
     /// </summary>
-    [NotMapped]
     public double NoAssignQty
     {
         get { return Qty - DeductQty - CustomizedQty; }

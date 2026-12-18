@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using MXERP.Domain.Common.Enums;
 using MXERP.Domain.Common.ValueObjects;
@@ -46,7 +45,6 @@ public class PurchaseOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 欠数
     /// </summary>
-    [NotMapped]
     public double OweQty
     {
         get { return Qty - EnterStockQty; }

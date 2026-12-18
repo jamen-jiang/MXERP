@@ -14,10 +14,16 @@ public enum EndProductRequisitionStatusEnum
     Pending,
 
     /// <summary>
-    /// 已提交
+    /// 待审批
     /// </summary>
-    [Description("已提交")]
-    Submitted,
+    [Description("待审批")]
+    PendingApproval,
+
+    /// <summary>
+    /// 已批准
+    /// </summary>
+    [Description("已批准")]
+    Approved,
 
     /// <summary>
     /// 已取消

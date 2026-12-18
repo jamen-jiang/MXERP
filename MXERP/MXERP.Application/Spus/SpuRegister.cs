@@ -43,6 +43,7 @@ public sealed class SpuRegister : IRegister
             .Map(dest => dest.UnitCode, src => src.Unit == null ? string.Empty : src.Unit.Code)
             .Map(dest => dest.UnitName, src => src.Unit == null ? string.Empty : src.Unit.Name)
             .Map(dest => dest.TaxRateCode, src => src.TaxRate == null ? null : src.TaxRate.Code)
-            .Map(dest => dest.TaxRateName, src => src.TaxRate == null ? null : src.TaxRate.Name);
+            .Map(dest => dest.TaxRateName, src => src.TaxRate == null ? null : src.TaxRate.Name)
+            .Map(dest => dest.Companies, src => src.Companies);
     }
 }

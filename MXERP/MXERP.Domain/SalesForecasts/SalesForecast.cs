@@ -214,6 +214,11 @@ public class SalesForecast : OrderAggregateRoot
     public void Commit()
     {
         EnsurePending();
+        if (TotalQty <= 0)
+        {
+            throw new UserFriendlyException("销售预估总数量必须大于0!");
+        }
+
         Status = nameof(SalesForecastStatusEnum.Submitted);
         Audit(nameof(AuditActionEnum.Commit));
     }
@@ -226,6 +231,20 @@ public class SalesForecast : OrderAggregateRoot
         EnsurePending();
         Status = nameof(SalesForecastStatusEnum.Canceled);
         Audit(nameof(AuditActionEnum.Cancel));
+    }
+
+    /// <summary>
+    /// 完成
+    /// </summary>
+    public void Finish()
+    {
+        if (Status != nameof(SalesForecastStatusEnum.Submitted))
+        {
+            throw new UserFriendlyException("只有已提交的销售预估才能完成!");
+        }
+
+        Status = nameof(SalesForecastStatusEnum.Finished);
+        Audit(nameof(AuditActionEnum.Finish));
     }
 
     /// <inheritdoc />

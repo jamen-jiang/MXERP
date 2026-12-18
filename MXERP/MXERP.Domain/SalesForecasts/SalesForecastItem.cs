@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using Snow.Domain.Entities;
 
 namespace MXERP.Domain.SalesForecasts;
@@ -66,7 +65,6 @@ public class SalesForecastItem : DeletionAuditedEntity
     /// <summary>
     /// 总计
     /// </summary>
-    [NotMapped]
     public double TotalQty
     {
         get

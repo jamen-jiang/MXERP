@@ -20,6 +20,12 @@ public enum SalesForecastStatusEnum
     Submitted,
 
     /// <summary>
+    /// 已完成
+    /// </summary>
+    [Description("已完成")]
+    Finished,
+
+    /// <summary>
     /// 已取消
     /// </summary>
     [Description("已取消")]

@@ -40,13 +40,9 @@ public class EndProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public string? CustomerName { get; set; }
     /// <summary>
-    /// 存储区域
+    /// 存货地区 (KT/TP/KS/TC/HKOP/SMD/AOS/AOT/AOM/AOV/ALM/COL/BOL/VOL/POI)
     /// </summary>
     public string StorageRegion { get; set; } = string.Empty;
-    /// <summary>
-    /// 申请原因
-    /// </summary>
-    public string ApplicationReason { get; set; } = string.Empty;
     /// <summary>
     /// 包装要求
     /// </summary>
@@ -64,17 +60,21 @@ public class EndProductRequisitionDto : AuditedEntityDto
     /// </summary>
     public DateTime LaunchTime { get; set; }
     /// <summary>
-    /// 备注
+    /// 总数量
     /// </summary>
-    public string? Remark { get; set; }
+    public double TotalQty { get; set; }
     /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; set; } = string.Empty;
     /// <summary>
-    /// 6个月总数量
+    /// 申请原因
     /// </summary>
-    public double TotalQty { get; set; }
+    public string ApplicationReason { get; set; } = string.Empty;
+    /// <summary>
+    /// 备注
+    /// </summary>
+    public string? Remark { get; set; }
     /// <summary>
     /// 明细行
     /// </summary>

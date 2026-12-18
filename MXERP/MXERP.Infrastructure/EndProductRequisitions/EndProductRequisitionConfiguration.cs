@@ -17,13 +17,14 @@ public sealed class EndProductRequisitionConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.DepartmentId);
         builder.Property(x => x.CustomerId);
         builder.Property(x => x.StorageRegion).HasMaxLength(50);
-        builder.Property(x => x.ApplicationReason).HasMaxLength(1000);
-        builder.Property(x => x.Package).HasMaxLength(100);
-        builder.Property(x => x.Engraving).HasMaxLength(100);
+        builder.Property(x => x.Package).HasMaxLength(50);
+        builder.Property(x => x.Engraving).HasMaxLength(50);
         builder.Property(x => x.DeliveryTime);
         builder.Property(x => x.LaunchTime);
-        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
+        builder.Property(x => x.TotalQty);
         builder.Property(x => x.Status).HasMaxLength(50);
+        builder.Property(x => x.ApplicationReason).HasMaxLength(500);
+        builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
 
         builder.HasIndex(x => x.StorageRegion).HasDatabaseName("IX_EndProductRequisition_StorageRegion");
         builder.HasIndex(x => x.Status).HasDatabaseName("IX_EndProductRequisition_Status");

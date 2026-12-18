@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
 using MXERP.Domain.Common.Enums;
@@ -135,8 +134,6 @@ public class BulkOrder : OrderAggregateRoot
     /// <summary>
     /// 是否已分配
     /// </summary>
-    /// <returns>true 表示已分配</returns>
-    [NotMapped]
     public bool IsAssign
     {
         get { return DeductQty + CustomizedQty - Qty == 0; }
@@ -145,8 +142,6 @@ public class BulkOrder : OrderAggregateRoot
     /// <summary>
     /// 欠数
     /// </summary>
-    /// <returns>欠数</returns>
-    [NotMapped]
     public double OweQty
     {
         get { return Qty - LeaveStockQty; }
@@ -155,8 +150,6 @@ public class BulkOrder : OrderAggregateRoot
     /// <summary>
     /// 未分配数量
     /// </summary>
-    /// <returns>未分配数量</returns>
-    [NotMapped]
     public double NoAssignQty
     {
         get { return Qty - DeductQty - CustomizedQty; }

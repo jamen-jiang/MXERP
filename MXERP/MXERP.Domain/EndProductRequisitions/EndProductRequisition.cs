@@ -1,5 +1,6 @@
 using MXERP.Domain.AuditLogs;
 using MXERP.Domain.Common.Aggregates;
+using MXERP.Domain.Common.Enums;
 using MXERP.Domain.SerialNumbers;
 using Snow.Exceptions;
 
@@ -21,14 +22,9 @@ public class EndProductRequisition : OrderAggregateRoot
     public long CustomerId { get; private set; }
 
     /// <summary>
-    /// 存储区域: POI/COL/TOL/ALM/BOL/VOL
+    /// 存货地区: KT/TP/KS/TC/HKOP/SMD/AOS/AOT/AOM/AOV/ALM/COL/BOL/VOL/POI
     /// </summary>
     public string StorageRegion { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// 申请原因
-    /// </summary>
-    public string ApplicationReason { get; private set; } = string.Empty;
 
     /// <summary>
     /// 包装要求
@@ -51,14 +47,24 @@ public class EndProductRequisition : OrderAggregateRoot
     public DateTime LaunchTime { get; private set; }
 
     /// <summary>
-    /// 备注(可空)
+    /// 总数量
     /// </summary>
-    public string? Remark { get; private set; }
+    public double TotalQty { get; private set; }
 
     /// <summary>
     /// 状态
     /// </summary>
     public string Status { get; private set; } = nameof(EndProductRequisitionStatusEnum.Pending);
+
+    /// <summary>
+    /// 申请原因
+    /// </summary>
+    public string ApplicationReason { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 备注(可空)
+    /// </summary>
+    public string? Remark { get; private set; }
 
     /// <summary>
     /// 明细行列表
@@ -84,7 +90,7 @@ public class EndProductRequisition : OrderAggregateRoot
     /// <summary>
     /// 业务创建入口(明细校验与工厂随后补)
     /// </summary>
-    public EndProductRequisition(
+    internal EndProductRequisition(
         long departmentId,
         long customerId,
         string storageRegion,
@@ -98,10 +104,16 @@ public class EndProductRequisition : OrderAggregateRoot
         _endProductRequisitionItems = new List<EndProductRequisitionItem>();
         DepartmentId = departmentId;
         CustomerId = customerId;
-        StorageRegion = storageRegion;
+        StorageRegion = string.IsNullOrWhiteSpace(storageRegion)
+            ? string.Empty
+            : storageRegion.ToEnumName<EndProductRequisitionStorageRegionEnum>("存货地区");
         ApplicationReason = applicationReason;
-        Package = package;
-        Engraving = engraving;
+        Package = string.IsNullOrWhiteSpace(package)
+            ? string.Empty
+            : package.ToEnumName<EndProductRequisitionPackageEnum>("包装要求");
+        Engraving = string.IsNullOrWhiteSpace(engraving)
+            ? string.Empty
+            : engraving.ToEnumName<EndProductRequisitionEngravingEnum>("打嘪要求");
         DeliveryTime = deliveryTime;
         LaunchTime = launchTime;
         Remark = remark;
@@ -124,10 +136,16 @@ public class EndProductRequisition : OrderAggregateRoot
         EnsurePending();
         DepartmentId = departmentId;
         CustomerId = customerId;
-        StorageRegion = storageRegion;
+        StorageRegion = string.IsNullOrWhiteSpace(storageRegion)
+            ? string.Empty
+            : storageRegion.ToEnumName<EndProductRequisitionStorageRegionEnum>("存货地区");
         ApplicationReason = applicationReason;
-        Package = package;
-        Engraving = engraving;
+        Package = string.IsNullOrWhiteSpace(package)
+            ? string.Empty
+            : package.ToEnumName<EndProductRequisitionPackageEnum>("包装要求");
+        Engraving = string.IsNullOrWhiteSpace(engraving)
+            ? string.Empty
+            : engraving.ToEnumName<EndProductRequisitionEngravingEnum>("打嘪要求");
         DeliveryTime = deliveryTime;
         LaunchTime = launchTime;
         Remark = remark;
@@ -138,34 +156,95 @@ public class EndProductRequisition : OrderAggregateRoot
     /// </summary>
     public void AddItem(
         string spuCode,
-        string description,
+        string spuDescription,
+        int minSph,
+        int maxSph,
+        int minCyl,
+        int maxCyl,
         double month1Qty,
         double month2Qty,
         double month3Qty,
         double month4Qty,
         double month5Qty,
         double month6Qty,
-        decimal price,
-        int minSph,
-        int maxSph,
-        int minCyl,
-        int maxCyl)
+        decimal price)
     {
         _endProductRequisitionItems.Add(new EndProductRequisitionItem(
             Id,
             spuCode,
-            description,
+            spuDescription,
+            minSph,
+            maxSph,
+            minCyl,
+            maxCyl,
             month1Qty,
             month2Qty,
             month3Qty,
             month4Qty,
             month5Qty,
             month6Qty,
-            price,
-            minSph,
-            maxSph,
-            minCyl,
-            maxCyl));
+            price));
+
+        UpdateTotalQty();
+    }
+
+    /// <summary>
+    /// 修改明细行
+    /// </summary>
+    /// <param name="itemId">明细行Id</param>
+    /// <param name="spuCode">SPU代码</param>
+    /// <param name="spuDescription">SPU描述</param>
+    /// <param name="minSph">最小SPH</param>
+    /// <param name="maxSph">最大SPH</param>
+    /// <param name="minCyl">最小CYL</param>
+    /// <param name="maxCyl">最大CYL</param>
+    /// <param name="month1Qty">第1个月数量</param>
+    /// <param name="month2Qty">第2个月数量</param>
+    /// <param name="month3Qty">第3个月数量</param>
+    /// <param name="month4Qty">第4个月数量</param>
+    /// <param name="month5Qty">第5个月数量</param>
+    /// <param name="month6Qty">第6个月数量</param>
+    /// <param name="price">单价</param>
+    public void ModifyItem(
+        long itemId,
+        string spuCode,
+        string spuDescription,
+        int minSph,
+        int maxSph,
+        int minCyl,
+        int maxCyl,
+        double month1Qty,
+        double month2Qty,
+        double month3Qty,
+        double month4Qty,
+        double month5Qty,
+        double month6Qty,
+        decimal price)
+    {
+        EndProductRequisitionItem? item = _endProductRequisitionItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
+        if (item == null)
+        {
+            throw new UserFriendlyException($"成品备货申请{Number}明细行{itemId}不存在!");
+        }
+
+        item.Modify(spuCode, spuDescription, minSph, maxSph, minCyl, maxCyl, month1Qty, month2Qty, month3Qty, month4Qty, month5Qty, month6Qty, price);
+        UpdateTotalQty();
+    }
+
+    /// <summary>
+    /// 删除明细行(逻辑删除)
+    /// </summary>
+    /// <param name="itemId">明细行Id</param>
+    public void DeleteItem(long itemId)
+    {
+        EndProductRequisitionItem? item = _endProductRequisitionItems.FirstOrDefault(x => x.Id == itemId && !x.IsDeleted);
+        if (item == null)
+        {
+            return;
+        }
+
+        item.Delete();
+        UpdateTotalQty();
     }
 
     /// <summary>
@@ -177,6 +256,8 @@ public class EndProductRequisition : OrderAggregateRoot
         {
             item.Delete();
         }
+
+        UpdateTotalQty();
     }
 
     /// <summary>
@@ -185,7 +266,7 @@ public class EndProductRequisition : OrderAggregateRoot
     public void Commit()
     {
         EnsurePending();
-        Status = nameof(EndProductRequisitionStatusEnum.Submitted);
+        Status = nameof(EndProductRequisitionStatusEnum.PendingApproval);
         Audit(nameof(AuditActionEnum.Commit));
     }
 
@@ -203,6 +284,14 @@ public class EndProductRequisition : OrderAggregateRoot
     public override string GetSerialNumberType()
     {
         return nameof(SerialNumberTypeEnum.EndProductRequisition);
+    }
+
+    /// <summary>
+    /// 汇总数量
+    /// </summary>
+    private void UpdateTotalQty()
+    {
+        TotalQty = _endProductRequisitionItems.Where(x => !x.IsDeleted).Sum(x => x.TotalQty);
     }
 
     /// <summary>

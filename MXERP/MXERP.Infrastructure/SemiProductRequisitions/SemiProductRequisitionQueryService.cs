@@ -43,6 +43,7 @@ public sealed class SemiProductRequisitionQueryService : ISemiProductRequisition
             .WhereIf(query.CustomerId is > 0, x => x.SemiProductRequisition.CustomerId == query.CustomerId.GetValueOrDefault())
             .WhereIf(!query.Applicant.IsNullOrWhiteSpace(), x => x.SemiProductRequisition.Applicant.Contains(query.Applicant!))
             .WhereIf(query.ApplicationDepartmentId is > 0, x => x.SemiProductRequisition.ApplicationDepartmentId == query.ApplicationDepartmentId.GetValueOrDefault())
+            .WhereIf(query.ApplicantId is > 0, x => x.SemiProductRequisition.ApplicantId == query.ApplicantId.GetValueOrDefault())
             .WhereIf(!query.StorageRegion.IsNullOrWhiteSpace(), x => x.SemiProductRequisition.StorageRegion.Contains(query.StorageRegion!))
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.SemiProductRequisition.Status == query.Status!)
             .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.SemiProductRequisition.Status != nameof(SemiProductRequisitionStatusEnum.Canceled))

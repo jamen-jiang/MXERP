@@ -30,6 +30,9 @@ public sealed class BulkOrderItemConfiguration : IEntityTypeConfiguration<BulkOr
         builder.Property(x => x.CustomizedQty);
         builder.Property(x => x.LeaveStockQty);
         builder.Property(x => x.IsConfirm);
+        builder.Ignore(x => x.IsAssign);
+        builder.Ignore(x => x.OweQty);
+        builder.Ignore(x => x.NoAssignQty);
 
         builder.HasMany(x => x.BulkOrderItemSalesSkus)
             .WithOne()

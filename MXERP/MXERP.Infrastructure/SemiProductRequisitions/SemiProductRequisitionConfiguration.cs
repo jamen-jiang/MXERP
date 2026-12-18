@@ -24,8 +24,9 @@ public sealed class SemiProductRequisitionConfiguration : IEntityTypeConfigurati
         builder.Property(x => x.Status).HasMaxLength(50);
         builder.Property(x => x.ApplicationReason).HasMaxLength(1000).IsRequired(false);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
-        builder.Property(x => x.Applicant).HasMaxLength(40);
         builder.Property(x => x.ApplicationDepartmentId);
+        builder.Property(x => x.ApplicantId);
+        builder.Property(x => x.Applicant).HasMaxLength(40);
         builder.Property(x => x.ApplicationTime);
 
         builder.HasIndex(x => x.SalesForecastId).HasDatabaseName("IX_SemiProductRequisition_SalesForecastId");

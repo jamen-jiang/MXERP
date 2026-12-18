@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217052711_init3";
+    public override string LastMigrationId => "20261218034243_init4";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,7 +47,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -131,7 +131,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("FileExtend")
@@ -210,7 +210,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DataType")
@@ -409,7 +409,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("EntityId")
@@ -467,7 +467,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -675,7 +675,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -901,7 +901,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("CurrencyId")
@@ -1060,7 +1060,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -1129,7 +1129,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<int>("Day")
@@ -1215,7 +1215,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -1297,7 +1297,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Email")
@@ -1390,7 +1390,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDefault")
@@ -1458,7 +1458,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -1570,13 +1570,13 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("ErrorMessage")
                     .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ExceptionText")
+                b.Property<string>("Exception")
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("Exception");
 
@@ -1709,7 +1709,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("DepartmentId")
@@ -1788,7 +1788,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DegreesType")
@@ -1841,15 +1841,10 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ApplicationDepartment")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
                 b.Property<string>("ApplicationReason")
                     .IsRequired()
-                    .HasMaxLength(1000)
-                    .HasColumnType("nvarchar(1000)");
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
 
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
@@ -1859,7 +1854,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("CustomerId")
@@ -1868,10 +1863,13 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("DeliveryTime")
                     .HasColumnType("datetime2");
 
+                b.Property<long>("DepartmentId")
+                    .HasColumnType("bigint");
+
                 b.Property<string>("Engraving")
                     .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("bit");
@@ -1896,8 +1894,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Package")
                     .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
 
                 b.Property<string>("Remark")
                     .HasMaxLength(500)
@@ -1912,6 +1910,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
+
+                b.Property<double>("TotalQty")
+                    .HasColumnType("float");
 
                 b.HasKey("Id");
 
@@ -1936,11 +1937,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("Description")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
 
                 b.Property<long>("EndProductRequisitionId")
                     .HasColumnType("bigint");
@@ -1987,6 +1983,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
+                b.Property<string>("SpuDescription")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
                 b.HasKey("Id");
 
                 b.HasIndex("EndProductRequisitionId")
@@ -2031,7 +2032,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime?>("FinishedTime")
@@ -2248,7 +2249,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerCode")
@@ -2381,7 +2382,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -2563,7 +2564,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("EmployeeId")
@@ -2763,7 +2764,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("EmployeeId")
@@ -2841,7 +2842,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime?>("FinishedTime")
@@ -2991,7 +2992,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Cron")
@@ -3075,7 +3076,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -3345,7 +3346,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("EmployeeId")
@@ -3456,7 +3457,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime?>("FinishedTime")
@@ -3676,7 +3677,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -3876,7 +3877,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DeliveryAddress")
@@ -4184,7 +4185,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -4423,7 +4424,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -4736,7 +4737,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("EndProductCode")
@@ -4810,7 +4811,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("DepartmentId")
@@ -4964,7 +4965,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsCFUsable")
@@ -5057,7 +5058,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -5314,7 +5315,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DeliveryAddress")
@@ -5582,7 +5583,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -5812,7 +5813,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("CustomizedQty")
@@ -5978,7 +5979,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -6046,7 +6047,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("DepartmentId")
@@ -6138,7 +6139,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -6413,7 +6414,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("EmployeeId")
@@ -6490,7 +6491,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -6546,7 +6547,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("Disabled")
@@ -6651,7 +6652,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("CustomerId")
@@ -6694,6 +6695,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
+
+                b.Property<double>("TotalQty")
+                    .HasColumnType("float");
 
                 b.HasKey("Id");
 
@@ -6800,7 +6804,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -6890,7 +6894,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -6969,7 +6973,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Description")
@@ -7160,6 +7164,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(40)
                     .HasColumnType("nvarchar(40)");
 
+                b.Property<long>("ApplicantId")
+                    .HasColumnType("bigint");
+
                 b.Property<long>("ApplicationDepartmentId")
                     .HasColumnType("bigint");
 
@@ -7178,7 +7185,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("CustomerId")
@@ -7352,7 +7359,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DateFormat")
@@ -7550,7 +7557,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("CurrencyId")
@@ -7657,7 +7664,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -7851,7 +7858,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("CurrencyId")
@@ -8030,7 +8037,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<double>("FreezeQty")
@@ -8146,7 +8153,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Email")
@@ -8301,7 +8308,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DeliveryMode")
@@ -8439,7 +8446,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -8537,7 +8544,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerInvoiceTitleNumber")
@@ -8767,7 +8774,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -8832,7 +8839,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Email")
@@ -8974,7 +8981,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDefault")
@@ -9052,7 +9059,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("DepartmentId")
@@ -9137,7 +9144,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CreatorId")
+                b.Property<long>("CreatorId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CurrentTask")

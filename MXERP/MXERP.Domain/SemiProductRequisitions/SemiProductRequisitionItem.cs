@@ -32,7 +32,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 规格行列表
     /// </summary>
-    private readonly List<SemiProductRequisitionItemSku> _skus;
+    private readonly List<SemiProductRequisitionItemSku> _skus = new List<SemiProductRequisitionItemSku>();
 
     /// <summary>
     /// 规格行
@@ -47,19 +47,24 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// </summary>
     protected SemiProductRequisitionItem()
     {
-        _skus = new List<SemiProductRequisitionItemSku>();
     }
 
     /// <summary>
     /// 业务创建入口
     /// </summary>
     internal SemiProductRequisitionItem(
-        long semiProductRequisitionId,
         string salesCode,
         double forecastQty)
     {
-        _skus = new List<SemiProductRequisitionItemSku>();
-        SemiProductRequisitionId = semiProductRequisitionId;
+        SalesCode = salesCode;
+        ForecastQty = forecastQty;
+    }
+
+    /// <summary>
+    /// 修改明细行
+    /// </summary>
+    internal void Modify(string salesCode, double forecastQty)
+    {
         SalesCode = salesCode;
         ForecastQty = forecastQty;
     }
@@ -67,7 +72,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 添加规格行
     /// </summary>
-    public void AddSku(
+    internal void AddSku(
         string spuCode,
         string? spuDescription,
         long supplierId,
@@ -87,7 +92,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
             throw new UserFriendlyException($"毛料代码 {spuCode} 规格 {specAttributes.ToSignature()} 已存在!");
         }
 
-        _skus.Add(new SemiProductRequisitionItemSku(Id, spuCode, spuDescription, supplierId, specAttributes, qty, price));
+        _skus.Add(new SemiProductRequisitionItemSku(spuCode, spuDescription, supplierId, specAttributes, qty, price));
 
         UpdateQty();
     }
@@ -95,7 +100,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 修改规格行
     /// </summary>
-    public void ModifySku(
+    internal void ModifySku(
         long skuId,
         string spuCode,
         string? spuDescription,
@@ -117,7 +122,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 删除规格行
     /// </summary>
-    public void DeleteSku(long skuId)
+    internal void DeleteSku(long skuId)
     {
         SemiProductRequisitionItemSku? sku = _skus.FirstOrDefault(x => x.Id == skuId && !x.IsDeleted);
         if (sku is null)
@@ -132,7 +137,7 @@ public class SemiProductRequisitionItem : DeletionAuditedEntity
     /// <summary>
     /// 删除全部规格行(逻辑删除)
     /// </summary>
-    public void RemoveAllSkus()
+    internal void RemoveAllSkus()
     {
         foreach (SemiProductRequisitionItemSku sku in _skus.Where(x => !x.IsDeleted))
         {

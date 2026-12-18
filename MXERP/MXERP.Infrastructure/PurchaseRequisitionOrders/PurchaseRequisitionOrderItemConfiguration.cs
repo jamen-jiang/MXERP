@@ -25,6 +25,9 @@ public sealed class PurchaseRequisitionOrderItemConfiguration
         builder.Property(x => x.DeductQty);
         builder.Property(x => x.CustomizedQty);
         builder.Property(x => x.LeaveStockQty);
+        builder.Ignore(x => x.OweQty);
+        builder.Ignore(x => x.NoAssignQty);
+        builder.Ignore(x => x.IsAssign);
         builder.Property(x => x.WeeklyUsage);
         builder.Property(x => x.CurrentQty);
         builder.Property(x => x.Purpose).HasMaxLength(500);

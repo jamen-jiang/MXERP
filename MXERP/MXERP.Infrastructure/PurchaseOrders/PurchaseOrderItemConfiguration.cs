@@ -23,6 +23,7 @@ public sealed class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<Pu
         builder.Property(x => x.WarehouseId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.EnterStockQty);
+        builder.Ignore(x => x.OweQty);
         builder.Property(x => x.Price).HasPrecision(18, 2).IsRequired(false);
         builder.Property(x => x.TaxRate).HasPrecision(18, 2).IsRequired(false);
         builder.Property(x => x.Discount).IsRequired(false);

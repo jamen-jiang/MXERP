@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel.DataAnnotations.Schema;
 using Snow.Domain.Entities;
 
 namespace MXERP.Domain.PurchaseRequisitionOrders;
@@ -52,7 +51,6 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 欠数
     /// </summary>
-    [NotMapped]
     public double OweQty
     {
         get { return Qty - LeaveStockQty; }
@@ -61,7 +59,6 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 未分配数量
     /// </summary>
-    [NotMapped]
     public double NoAssignQty
     {
         get { return Qty - DeductQty - CustomizedQty; }
@@ -70,7 +67,6 @@ public class PurchaseRequisitionOrderItem : DeletionAuditedEntity
     /// <summary>
     /// 是否已分配
     /// </summary>
-    [NotMapped]
     public bool IsAssign
     {
         get { return DeductQty + CustomizedQty == Qty; }

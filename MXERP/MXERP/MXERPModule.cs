@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Elsa.Extensions;
 using Elsa.Features.Services;
 using Elsa.Persistence.Dapper.Extensions;
@@ -9,7 +8,6 @@ using Hangfire;
 using Hangfire.Storage.SQLite;
 using Medallion.Threading;
 using Medallion.Threading.Redis;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
@@ -86,15 +84,6 @@ public sealed class MXERPModule : SnowModule
         Configure<SnowClockOptions>(options =>
         {
             options.Kind = DateTimeKind.Local;
-        });
-
-        // 前端按 camelCase 属性名读取 data.status / data.message, 必须显式配置命名策略。
-        // Snow 的 AddSnowJson 只配了转换器, 没有命名策略。
-        // 注意: 这里只配 PropertyNamingPolicy, 不配 DictionaryKeyPolicy —— 字典键是业务属性 Code
-        // (如 SPH/CYL/SAG/CThk), 前端按原值取列, 一旦套上 CamelCase 就会变成 sph/cyl 导致取值全部落空。
-        Configure<JsonOptions>(options =>
-        {
-            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         });
 
         // 框架模块不读配置节(与 ABP 一致): 选项由宿主给出。

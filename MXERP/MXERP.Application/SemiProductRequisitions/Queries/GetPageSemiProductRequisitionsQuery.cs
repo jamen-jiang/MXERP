@@ -26,13 +26,17 @@ public sealed class GetPageSemiProductRequisitionsQuery : PagedResultRequestDto,
     /// </summary>
     public long? CustomerId { get; set; }
     /// <summary>
-    /// 申请人
-    /// </summary>
-    public string? Applicant { get; set; }
-    /// <summary>
     /// 申请部门Id
     /// </summary>
     public long? ApplicationDepartmentId { get; set; }
+    /// <summary>
+    /// 申请人Id
+    /// </summary>
+    public long? ApplicantId { get; set; }
+    /// <summary>
+    /// 申请人
+    /// </summary>
+    public string? Applicant { get; set; }
     /// <summary>
     /// 存货地区
     /// </summary>

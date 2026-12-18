@@ -34,4 +34,12 @@ public sealed class SemiProductRequisitionItemPayload
     {
         return Skus.Select(x => x.ToData()).ToList();
     }
+
+    /// <summary>
+    /// 转换为领域数据
+    /// </summary>
+    public SemiProductRequisitionItemData ToData()
+    {
+        return new SemiProductRequisitionItemData(SalesCode, ForecastQty, ToSkuData());
+    }
 }

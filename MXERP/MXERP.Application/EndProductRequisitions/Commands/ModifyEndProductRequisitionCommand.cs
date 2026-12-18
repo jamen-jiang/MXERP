@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Locking;
 using MXERP.Common.Consts;
+using MXERP.Domain.Common.Dtos;
 using MXERP.Domain.EndProductRequisitions;
 using MXERP.Domain.SerialNumbers;
 using Snow.DependencyInjection;
@@ -43,10 +44,14 @@ public sealed class ModifyEndProductRequisitionCommand : AddEndProductRequisitio
 public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<ModifyEndProductRequisitionCommand, long>
 {
     private readonly IEndProductRequisitionRepository _repository;
+    private readonly EndProductRequisitionDomainService _endProductRequisitionDomainService;
 
-    public ModifyEndProductRequisitionCommandHandler(IEndProductRequisitionRepository repository)
+    public ModifyEndProductRequisitionCommandHandler(
+        IEndProductRequisitionRepository repository,
+        EndProductRequisitionDomainService endProductRequisitionDomainService)
     {
         _repository = repository;
+        _endProductRequisitionDomainService = endProductRequisitionDomainService;
     }
 
     [DistributedLock(EntityConst.EndProductRequisition, "command.Id")]
@@ -65,8 +70,25 @@ public sealed class ModifyEndProductRequisitionCommandHandler : ICommandHandler<
             command.DeliveryTime,
             command.LaunchTime,
             command.Remark);
-        model.RemoveAllItems();
-        AddEndProductRequisitionCommandHandler.AddItems(model, command.Items);
+
+        List<EndProductRequisitionItemData> endProductRequisitionItems = command.Items
+            .Select(x => new EndProductRequisitionItemData(
+                x.SpuCode,
+                x.SpuDescription,
+                x.MinSph,
+                x.MaxSph,
+                x.MinCyl,
+                x.MaxCyl,
+                x.Month1Qty,
+                x.Month2Qty,
+                x.Month3Qty,
+                x.Month4Qty,
+                x.Month5Qty,
+                x.Month6Qty,
+                x.Price))
+            .ToList();
+
+        _endProductRequisitionDomainService.SyncEndProductRequisitionItems(model, endProductRequisitionItems);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
         return model.Id;

@@ -79,7 +79,7 @@ public sealed class StockRegister : IRegister
                 dest => dest.WarehouseName,
                 src => src.Warehouse == null ? null : src.Warehouse.Name
             )
-            .Map(dest => dest.CreatorId, src => src.Stock.CreatorId ?? 0)
+            .Map(dest => dest.CreatorId, src => src.Stock.CreatorId)
             .Map(dest => dest.Creator, src => src.Stock.Creator)
             .Map(dest => dest.CreationTime, src => src.Stock.CreationTime)
             .Map(dest => dest.LastModifierId, src => src.Stock.LastModifierId)
