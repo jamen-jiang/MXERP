@@ -10,9 +10,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public SalesForecast SalesForecast { get; set; } = default!;
         /// <summary>
-        /// 门店
+        /// 客户组
         /// </summary>
-        public Store? Store { get; set; }
+        public CustomerGroup? CustomerGroup { get; set; }
         /// <summary>
         /// 部门
         /// </summary>

@@ -10,9 +10,9 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public EndProductRequisition EndProductRequisition { get; set; } = default!;
         /// <summary>
-        /// 门店
+        /// 客户组
         /// </summary>
-        public Store? Store { get; set; }
+        public CustomerGroup? CustomerGroup { get; set; }
         /// <summary>
         /// 申请部门
         /// </summary>

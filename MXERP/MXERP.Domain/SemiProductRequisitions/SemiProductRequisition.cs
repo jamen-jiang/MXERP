@@ -24,7 +24,7 @@ public class SemiProductRequisition : OrderAggregateRoot
     public string? SalesForecastNumber { get; private set; }
 
     /// <summary>
-    /// 客户Id(自销售预估带出, 快照)
+    /// 客户组Id(自销售预估带出, 快照)
     /// </summary>
     public long CustomerId { get; private set; }
 

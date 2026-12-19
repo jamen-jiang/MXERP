@@ -113,7 +113,7 @@ public sealed class ModifyOrderEventCommandHandler : ICommandHandler<ModifyOrder
         ArgumentNullException.ThrowIfNull(command);
 
         IReadOnlyCollection<OrderEventItemData> items = (command.OrderEventItems ?? [])
-            .Select(x => new OrderEventItemData(x.Id, x.To, x.Cc, x.Remark, x.CompanyIds ?? []))
+            .Select(x => new OrderEventItemData(x.Id, x.To, x.Cc, x.Remark, x.CustomerGroupIds ?? []))
             .ToList();
 
         OrderEvent model = await _orderEventDomainService.ModifyAsync(

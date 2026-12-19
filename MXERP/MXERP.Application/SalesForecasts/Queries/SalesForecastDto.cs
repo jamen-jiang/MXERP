@@ -28,15 +28,15 @@ public class SalesForecastDto : AuditedEntityDto
     /// </summary>
     public string DepartmentName { get; set; } = string.Empty;
     /// <summary>
-    /// 客户Id
+    /// 客户组Id
     /// </summary>
     public long CustomerId { get; set; }
     /// <summary>
-    /// 客户代码(Store.Code)
+    /// 客户组代码(CustomerGroup.Code)
     /// </summary>
     public string? CustomerCode { get; set; }
     /// <summary>
-    /// 客户名称(Store.Name)
+    /// 客户组名称(CustomerGroup.Name)
     /// </summary>
     public string? CustomerName { get; set; }
     /// <summary>

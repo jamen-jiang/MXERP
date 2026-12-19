@@ -83,11 +83,11 @@ public class OrderEventDomainService
         {
             if (item.Id != null && item.Id > 0)
             {
-                orderEvent.ModifyItem(item.Id.Value, item.To, item.Cc, item.Remark, item.CompanyIds);
+                orderEvent.ModifyItem(item.Id.Value, item.To, item.Cc, item.Remark, item.CustomerGroupIds);
             }
             else
             {
-                orderEvent.AddItem(item.To, item.Cc, item.Remark, item.CompanyIds);
+                orderEvent.AddItem(item.To, item.Cc, item.Remark, item.CustomerGroupIds);
             }
         }
     }

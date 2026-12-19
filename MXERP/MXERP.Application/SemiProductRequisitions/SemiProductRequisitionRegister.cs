@@ -18,8 +18,8 @@ public sealed class SemiProductRequisitionRegister : IRegister
             .Map(dest => dest.DepartmentCode, src => src.Department == null ? string.Empty : src.Department.Code)
             .Map(dest => dest.DepartmentNumberCode, src => src.Department == null ? null : src.Department.NumberCode)
             .Map(dest => dest.DepartmentName, src => src.Department == null ? string.Empty : src.Department.Name)
-            .Map(dest => dest.CustomerCode, src => src.Store == null ? null : src.Store.Code)
-            .Map(dest => dest.CustomerName, src => src.Store == null ? null : src.Store.Name)
+            .Map(dest => dest.CustomerCode, src => src.CustomerGroup == null ? null : src.CustomerGroup.Code)
+            .Map(dest => dest.CustomerName, src => src.CustomerGroup == null ? null : src.CustomerGroup.Name)
             .Map(dest => dest.Qty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.Qty))
             .Map(dest => dest.ForecastQty, src => src.SemiProductRequisitionItemSummarys.Sum(x => x.SemiProductRequisitionItem.ForecastQty))
             .Map(dest => dest.Items, src => src.SemiProductRequisitionItemSummarys);

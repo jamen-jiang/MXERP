@@ -2463,7 +2463,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     OrderEventItem = a,
                     Companies = CompanySummary
                         .Where(x =>
-                            a.OrderEventItemCompanys.Select(s => s.CompanyId).Contains(x.Company.Id)
+                            a.OrderEventItemCompanys.Select(s => s.CustomerGroupId).Contains(x.Company.Id)
                         )
                         .ToList(),
                 };
@@ -2560,12 +2560,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         {
             var query =
                 from a in SalesForecast
-                from b in Store.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
                 from c in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 select new SalesForecastSummary
                 {
                     SalesForecast = a,
-                    Store = b,
+                    CustomerGroup = b,
                     Department = c,
                     SalesForecastItemSummarys = SalesForecastItemSummary
                         .Where(x =>
@@ -2604,13 +2604,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         {
             var query =
                 from a in SemiProductRequisition
-                from b in Store.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
                 from c in Department.Where(x => x.Id == a.ApplicationDepartmentId).DefaultIfEmpty()
                 from d in SalesForecast.Where(x => x.Id == a.SalesForecastId).DefaultIfEmpty()
                 select new SemiProductRequisitionSummary
                 {
                     SemiProductRequisition = a,
-                    Store = b,
+                    CustomerGroup = b,
                     Department = c,
                     SalesForecast = d,
                     SemiProductRequisitionItemSummarys = SemiProductRequisitionItemSummary
@@ -2679,12 +2679,12 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         {
             var query =
                 from a in EndProductRequisition
-                from b in Store.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
+                from b in CustomerGroup.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
                 from c in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 select new EndProductRequisitionSummary
                 {
                     EndProductRequisition = a,
-                    Store = b,
+                    CustomerGroup = b,
                     Department = c,
                     EndProductRequisitionItemSummarys = EndProductRequisitionItemSummary
                         .Where(x =>

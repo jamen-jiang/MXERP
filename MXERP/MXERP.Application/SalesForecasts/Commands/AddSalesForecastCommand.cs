@@ -40,7 +40,7 @@ public class AddSalesForecastCommand : ICommand<long>
     /// </summary>
     public long DepartmentId { get; private set; }
     /// <summary>
-    /// 客户Id
+    /// 客户组Id
     /// </summary>
     public long CustomerId { get; private set; }
     /// <summary>

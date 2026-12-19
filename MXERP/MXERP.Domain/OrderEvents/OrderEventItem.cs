@@ -113,7 +113,7 @@ public class OrderEventItem : DeletionAuditedEntity
         IReadOnlyCollection<long> target = companyIds ?? Array.Empty<long>();
 
         List<OrderEventItemCompany> toRemoves = _orderEventItemCompanys
-            .Where(a => !target.Contains(a.CompanyId))
+            .Where(a => !target.Contains(a.CustomerGroupId))
             .ToList();
         foreach (OrderEventItemCompany item in toRemoves)
         {
@@ -122,7 +122,7 @@ public class OrderEventItem : DeletionAuditedEntity
 
         foreach (long companyId in target)
         {
-            if (!_orderEventItemCompanys.Any(x => x.CompanyId == companyId))
+            if (!_orderEventItemCompanys.Any(x => x.CustomerGroupId == companyId))
             {
                 _orderEventItemCompanys.Add(new OrderEventItemCompany(companyId));
             }

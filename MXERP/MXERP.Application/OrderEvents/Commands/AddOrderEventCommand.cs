@@ -122,7 +122,7 @@ public sealed class AddOrderEventCommandHandler : ICommandHandler<AddOrderEventC
             cancellationToken);
 
         IReadOnlyCollection<OrderEventItemData> items = (command.OrderEventItems ?? [])
-            .Select(x => new OrderEventItemData(x.Id, x.To, x.Cc, x.Remark, x.CompanyIds ?? []))
+            .Select(x => new OrderEventItemData(x.Id, x.To, x.Cc, x.Remark, x.CustomerGroupIds ?? []))
             .ToList();
 
         _orderEventDomainService.SyncOrderEventItems(model, items);

@@ -279,7 +279,7 @@ public sealed class SendEmailCommandHandler : ICommandHandler<SendEmailCommand>
                 continue;
             }
 
-            bool matched = item.OrderEventItemCompanys.Any(x => !x.IsDeleted && x.CompanyId == companyId);
+            bool matched = item.OrderEventItemCompanys.Any(x => !x.IsDeleted && x.CustomerGroupId == companyId);
             if (!matched)
             {
                 continue;

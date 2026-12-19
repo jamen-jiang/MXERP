@@ -7,10 +7,10 @@ namespace MXERP.Domain.OrderEvents;
 /// <param name="To">指定收件人</param>
 /// <param name="Cc">指定抄送人</param>
 /// <param name="Remark">备注</param>
-/// <param name="CompanyIds">公司Id列表</param>
+/// <param name="CustomerGroupIds">客户组Id列表</param>
 public sealed record OrderEventItemData(
     long? Id,
     string? To,
     string? Cc,
     string? Remark,
-    IReadOnlyCollection<long> CompanyIds);
+    IReadOnlyCollection<long> CustomerGroupIds);

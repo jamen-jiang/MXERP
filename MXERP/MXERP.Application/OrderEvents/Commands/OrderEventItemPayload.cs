@@ -27,7 +27,7 @@ public sealed class OrderEventItemPayload
     public string? Remark { get; set; }
 
     /// <summary>
-    /// 公司Id列表
+    /// 客户组Id列表
     /// </summary>
-    public List<long>? CompanyIds { get; set; }
+    public List<long>? CustomerGroupIds { get; set; }
 }

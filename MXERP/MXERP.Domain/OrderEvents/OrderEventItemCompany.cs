@@ -13,9 +13,9 @@ public class OrderEventItemCompany : DeletionAuditedEntity
     public long OrderEventItemId { get; private set; }
 
     /// <summary>
-    /// 公司Id
+    /// 客户组Id
     /// </summary>
-    public long CompanyId { get; private set; }
+    public long CustomerGroupId { get; private set; }
 
     /// <summary>
     /// 构造器
@@ -25,9 +25,9 @@ public class OrderEventItemCompany : DeletionAuditedEntity
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="companyId">公司Id</param>
-    internal OrderEventItemCompany(long companyId)
+    /// <param name="customerGroupId">客户组Id</param>
+    internal OrderEventItemCompany(long customerGroupId)
     {
-        CompanyId = companyId;
+        CustomerGroupId = customerGroupId;
     }
 }

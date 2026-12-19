@@ -22,7 +22,7 @@ public sealed class GetPageSemiProductRequisitionsQuery : PagedResultRequestDto,
     /// </summary>
     public string? SalesForecastNumber { get; set; }
     /// <summary>
-    /// 客户Id
+    /// 客户组Id
     /// </summary>
     public long? CustomerId { get; set; }
     /// <summary>
