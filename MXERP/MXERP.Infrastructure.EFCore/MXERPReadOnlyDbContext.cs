@@ -1549,8 +1549,8 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     RetailOrder = a,
                     Store = b,
                     CustomerGroup = c,
-                    RetailOrderItemViewR = r,
-                    RetailOrderItemViewL = l,
+                    RetailOrderItemSummaryR = r,
+                    RetailOrderItemSummaryL = l,
                     RetailOrderTrackingSummarys = RetailOrderTrackingMainSummary
                         .Where(x => x.RetailOrderTracking.RetailOrderId == a.Id)
                         .ToList(),
@@ -1588,6 +1588,14 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Brand = Brand,
                     SpuSummary = SpuSummary,
                     Warehouse = Warehouse,
+                    Shelf1 = JsonFunctions.JsonValue(
+                        EF.Property<string>(SpuSummary.Spu, "Attributes"),
+                        "$.Shelf1"
+                    ),
+                    Shelf2 = JsonFunctions.JsonValue(
+                        EF.Property<string>(SpuSummary.Spu, "Attributes"),
+                        "$.Shelf2"
+                    ),
                 };
             return query;
         }
@@ -2463,7 +2471,8 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     OrderEventItem = a,
                     Companies = CompanySummary
                         .Where(x =>
-                            a.OrderEventItemCompanys.Select(s => s.CustomerGroupId).Contains(x.Company.Id)
+                            a.OrderEventItemCompanys.Select(s => s.CustomerGroupId)
+                                .Contains(x.Company.Id)
                         )
                         .ToList(),
                 };

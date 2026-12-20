@@ -26,5 +26,15 @@ namespace MXERP.Application.Summarys
         /// 仓库
         /// </summary>
         public Warehouse Warehouse { get; set; } = default!;
+
+        /// <summary>
+        /// 镜架位1(可空)
+        /// </summary>
+        public string? Shelf1 { get; set; }
+
+        /// <summary>
+        /// 镜架位2(可空)
+        /// </summary>
+        public string? Shelf2 { get; set; }
     }
 }
