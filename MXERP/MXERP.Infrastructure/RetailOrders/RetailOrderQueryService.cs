@@ -19,16 +19,6 @@ namespace MXERP.Infrastructure.RetailOrders;
 [ScopedService]
 public sealed class RetailOrderQueryService : IRetailOrderQueryService
 {
-    /// <summary>
-    /// 右眼标识
-    /// </summary>
-    private const string EyeTypeR = "R";
-
-    /// <summary>
-    /// 左眼标识
-    /// </summary>
-    private const string EyeTypeL = "L";
-
     private readonly MXERPReadOnlyDbContext _context;
 
     /// <summary>

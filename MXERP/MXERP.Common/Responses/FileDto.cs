@@ -1,10 +1,8 @@
-using System.Text;
-
 namespace MXERP.Common.Responses;
 
 /// <summary>
-/// 文件下载载体: 与 Java 侧 FileResponse 一致
-/// <para>contentDisposition 同时给出 filename 与 filename*(RFC 5987), 中文文件名才不会乱码。</para>
+/// 文件下载载体
+/// <para>Content-Disposition 由 FileContentResult 依 <see cref="FileName"/> 生成, 本类型无需自带响应头。</para>
 /// </summary>
 public sealed class FileDto
 {
@@ -29,22 +27,12 @@ public sealed class FileDto
         FileName = fileName;
         Buffer = buffer;
         ContentType = contentType.IsNullOrWhiteSpace() ? "application/octet-stream" : contentType;
-
-        // 一次编码用于 filename, 两次编码用于 filename*(RFC 5987): 浏览器按后者取真实名字
-        string once = Uri.EscapeDataString(fileName);
-        string twice = Uri.EscapeDataString(once);
-        ContentDisposition = $"attachment; filename={once}; filename*=UTF-8''{twice}";
     }
 
     /// <summary>
     /// 文件名
     /// </summary>
     public string FileName { get; }
-
-    /// <summary>
-    /// Content-Disposition 头
-    /// </summary>
-    public string ContentDisposition { get; }
 
     /// <summary>
     /// 文件内容
@@ -55,9 +43,4 @@ public sealed class FileDto
     /// 内容类型
     /// </summary>
     public string ContentType { get; }
-
-    /// <summary>
-    /// 取文件名编码后的字节长度(便于排查中文名)
-    /// </summary>
-    public int FileNameByteCount => Encoding.UTF8.GetByteCount(FileName);
 }
