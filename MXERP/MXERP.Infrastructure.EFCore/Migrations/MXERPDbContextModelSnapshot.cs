@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218034243_init4";
+    public override string LastMigrationId => "20261221014654_init5";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -664,9 +664,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("CancelerId")
                     .HasColumnType("bigint");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -676,6 +673,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -771,11 +771,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_BulkOrder_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_BulkOrder_CustomerGroupId");
 
                 b.HasIndex("CustomerOrderNumber")
                     .HasDatabaseName("IX_BulkOrder_CustomerOrderNumber");
@@ -1111,6 +1111,82 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_Currency_Name");
 
                 b.ToTable("Currency");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.CustomerGroups.CustomerGroup", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Address")
+                    .HasMaxLength(800)
+                    .HasColumnType("nvarchar(800)");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("LastModifier")
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<long?>("LastModifierId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("PayMode")
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("Remark")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique()
+                    .HasDatabaseName("UX_CustomerGroup_Code")
+                    .HasFilter("[IsDeleted] = 0");
+
+                b.HasIndex("CreationTime")
+                    .IsDescending();
+
+                b.HasIndex("IsDeleted");
+
+                b.HasIndex("Name")
+                    .HasDatabaseName("IX_CustomerGroup_Name");
+
+                b.ToTable("CustomerGroup");
             });
 
         modelBuilder.Entity("MXERP.Domain.CustomerInvoiceTitleNumbers.CustomerInvoiceTitleNumber", b =>
@@ -2371,9 +2447,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("ChuHuoJianCha")
                     .HasColumnType("bit");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -2383,6 +2456,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -2516,11 +2592,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_ExternalLeaveStockOrder_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_ExternalLeaveStockOrder_CustomerGroupId");
 
                 b.HasIndex("CustomerOrderNumber")
                     .HasDatabaseName("IX_ExternalLeaveStockOrder_CustomerOrderNumber");
@@ -3065,7 +3141,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("CancelerId")
                     .HasColumnType("bigint");
 
-                b.Property<long>("CompanyId")
+                b.Property<long?>("CompanyId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime>("CreationTime")
@@ -3077,6 +3153,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -3194,6 +3273,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_LeaveStockBatch_CustomerGroupId");
 
                 b.HasIndex("DepartmentId")
                     .HasDatabaseName("IX_LeaveStockBatch_DepartmentId");
@@ -3666,7 +3748,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long>("CompanyId")
+                b.Property<long?>("CompanyId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime>("CreationTime")
@@ -3678,6 +3760,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -3746,6 +3831,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_LeaveStockPlan_CustomerGroupId");
 
                 b.HasIndex("DepartmentId")
                     .HasDatabaseName("IX_LeaveStockPlan_DepartmentId");
@@ -3866,9 +3954,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -3878,6 +3963,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DeliveryAddress")
@@ -3971,11 +4059,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_LeaveWarehouseOrder_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_LeaveWarehouseOrder_CustomerGroupId");
 
                 b.HasIndex("IsDeleted");
 
@@ -4318,7 +4406,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long>("CompanyId")
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -4329,8 +4417,8 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_OrderEventItem_Company_CompanyId");
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_OrderEventItem_Company_CustomerGroupId");
 
                 b.HasIndex("IsDeleted");
 
@@ -5047,7 +5135,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("CancelerId")
                     .HasColumnType("bigint");
 
-                b.Property<long>("CompanyId")
+                b.Property<long?>("CompanyId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime>("CreationTime")
@@ -5059,6 +5147,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -5158,6 +5249,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_PurchaseBatch_CustomerGroupId");
 
                 b.HasIndex("DepartmentId")
                     .HasDatabaseName("IX_PurchaseBatch_DepartmentId");
@@ -5572,7 +5666,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long>("CompanyId")
+                b.Property<long?>("CompanyId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime>("CreationTime")
@@ -5584,6 +5678,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<long?>("DepartmentId")
@@ -5652,6 +5749,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_PurchasePlan_CustomerGroupId");
 
                 b.HasIndex("DepartmentId")
                     .HasDatabaseName("IX_PurchasePlan_DepartmentId");
@@ -6128,9 +6228,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("CheckerId")
                     .HasColumnType("bigint");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -6140,6 +6237,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerOrderNumber")
@@ -6246,11 +6346,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_RetailOrder_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_RetailOrder_CustomerGroupId");
 
                 b.HasIndex("CustomerOrderNumber")
                     .HasDatabaseName("IX_RetailOrder_CustomerOrderNumber");
@@ -6793,9 +6893,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -6805,6 +6902,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -6848,11 +6948,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UX_SalesSku_AttributesSignature")
                     .HasFilter("[IsDeleted] = 0");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_SalesSku_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_SalesSku_CustomerGroupId");
 
                 b.HasIndex("IsDeleted");
 
@@ -6865,9 +6965,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SalesSpuId")
                     .HasDatabaseName("IX_SalesSku_SalesSpuId");
 
-                b.HasIndex("CompanyId", "Opc")
+                b.HasIndex("CustomerGroupId", "Opc")
                     .IsUnique()
-                    .HasDatabaseName("UX_SalesSku_CompanyId_Opc")
+                    .HasDatabaseName("UX_SalesSku_CustomerGroupId_Opc")
                     .HasFilter("[IsDeleted] = 0 AND [Opc] IS NOT NULL AND [Opc] <> ''");
 
                 b.ToTable("SalesSku");
@@ -6962,9 +7062,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -6974,6 +7071,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Description")
@@ -7016,11 +7116,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Code")
                     .HasDatabaseName("IX_SalesSpu_Code");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_SalesSpu_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_SalesSpu_CustomerGroupId");
 
                 b.HasIndex("IsDeleted");
 
@@ -7030,9 +7130,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProductType")
                     .HasDatabaseName("IX_SalesSpu_ProductType");
 
-                b.HasIndex("ProductType", "CompanyId", "Code")
+                b.HasIndex("ProductType", "CustomerGroupId", "Code")
                     .IsUnique()
-                    .HasDatabaseName("UX_SalesSpu_ProductType_CompanyId_Code")
+                    .HasDatabaseName("UX_SalesSpu_ProductType_CustomerGroupId_Code")
                     .HasFilter("[IsDeleted] = 0");
 
                 b.ToTable("SalesSpu");
@@ -7744,7 +7844,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CompanyId")
+                b.Property<long?>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<DateTime?>("FinishedTime")
@@ -7954,7 +8054,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long?>("CompanyId")
+                b.Property<long?>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("DegreesType")
@@ -8138,9 +8238,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<string>("ConvertCode")
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
@@ -8154,6 +8251,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("Email")
@@ -8221,11 +8321,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UX_Store_Code")
                     .HasFilter("[IsDeleted] = 0");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_Store_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_Store_CustomerGroupId");
 
                 b.HasIndex("IsDeleted");
 
@@ -8533,9 +8633,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<double?>("CenterThicknessR")
                     .HasColumnType("float");
 
-                b.Property<long>("CompanyId")
-                    .HasColumnType("bigint");
-
                 b.Property<DateTime>("CreationTime")
                     .HasColumnType("datetime2");
 
@@ -8545,6 +8642,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CustomerGroupId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("CustomerInvoiceTitleNumber")
@@ -8729,11 +8829,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CompanyId")
-                    .HasDatabaseName("IX_TripleInvoice_CompanyId");
-
                 b.HasIndex("CreationTime")
                     .IsDescending();
+
+                b.HasIndex("CustomerGroupId")
+                    .HasDatabaseName("IX_TripleInvoice_CustomerGroupId");
 
                 b.HasIndex("IsDeleted");
 
