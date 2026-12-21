@@ -1551,7 +1551,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     CustomerGroup = c,
                     RetailOrderItemSummaryR = r,
                     RetailOrderItemSummaryL = l,
-                    RetailOrderTrackingSummarys = RetailOrderTrackingMainSummary
+                    RetailOrderTrackingSummarys = RetailOrderTrackingSummary
                         .Where(x => x.RetailOrderTracking.RetailOrderId == a.Id)
                         .ToList(),
                     AuditLogs = AuditLog
@@ -1611,38 +1611,11 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in RetailOrderTracking
-                join b in RetailOrderSummary on a.RetailOrderId equals b.RetailOrder.Id
                 from c in RetailOrderWorkStep.Where(x => x.Id == a.WorkStepId).DefaultIfEmpty()
                 from d in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
                 from e in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
                 from f in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
                 select new RetailOrderTrackingSummary
-                {
-                    RetailOrderTracking = a,
-                    RetailOrderSummary = b,
-                    RetailOrderWorkStep = c,
-                    Employee = d,
-                    OutDepartment = e,
-                    InDepartment = f,
-                };
-        }
-    }
-    #endregion
-
-    #region 散镜订单跟踪记录
-    /// <summary>
-    /// 散镜订单跟踪记录
-    /// </summary>
-    public IQueryable<RetailOrderTrackingMainSummary> RetailOrderTrackingMainSummary
-    {
-        get
-        {
-            return from a in RetailOrderTracking
-                from c in RetailOrderWorkStep.Where(x => x.Id == a.WorkStepId).DefaultIfEmpty()
-                from d in Employee.Where(x => x.Id == a.EmployeeId).DefaultIfEmpty()
-                from e in Department.Where(x => x.Id == a.OutDepartmentId).DefaultIfEmpty()
-                from f in Department.Where(x => x.Id == a.InDepartmentId).DefaultIfEmpty()
-                select new RetailOrderTrackingMainSummary
                 {
                     RetailOrderTracking = a,
                     RetailOrderWorkStep = c,
@@ -2554,170 +2527,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         )
                         .ToList(),
                 };
-        }
-    }
-    #endregion
-
-
-    #region 销售预估视图
-    /// <summary>
-    /// 销售预估视图
-    /// </summary>
-    public IQueryable<SalesForecastSummary> SalesForecastSummary
-    {
-        get
-        {
-            var query =
-                from a in SalesForecast
-                from b in CustomerGroup.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
-                from c in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
-                select new SalesForecastSummary
-                {
-                    SalesForecast = a,
-                    CustomerGroup = b,
-                    Department = c,
-                    SalesForecastItemSummarys = SalesForecastItemSummary
-                        .Where(x =>
-                            x.SalesForecastItem.SalesForecastId == a.Id
-                            && !x.SalesForecastItem.IsDeleted
-                        )
-                        .OrderBy(x => x.SalesForecastItem.Id)
-                        .ToList(),
-                };
-            return query;
-        }
-    }
-    #endregion
-
-    #region 销售预估产品行视图
-    /// <summary>
-    /// 销售预估产品行视图
-    /// </summary>
-    public IQueryable<SalesForecastItemSummary> SalesForecastItemSummary
-    {
-        get
-        {
-            return from a in SalesForecastItem
-                select new SalesForecastItemSummary { SalesForecastItem = a };
-        }
-    }
-    #endregion
-
-    #region 半成品备货申请视图
-    /// <summary>
-    /// 半成品备货申请视图
-    /// </summary>
-    public IQueryable<SemiProductRequisitionSummary> SemiProductRequisitionSummary
-    {
-        get
-        {
-            var query =
-                from a in SemiProductRequisition
-                from b in CustomerGroup.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
-                from c in Department.Where(x => x.Id == a.ApplicationDepartmentId).DefaultIfEmpty()
-                from d in SalesForecast.Where(x => x.Id == a.SalesForecastId).DefaultIfEmpty()
-                select new SemiProductRequisitionSummary
-                {
-                    SemiProductRequisition = a,
-                    CustomerGroup = b,
-                    Department = c,
-                    SalesForecast = d,
-                    SemiProductRequisitionItemSummarys = SemiProductRequisitionItemSummary
-                        .Where(x =>
-                            x.SemiProductRequisitionItem.SemiProductRequisitionId == a.Id
-                            && !x.SemiProductRequisitionItem.IsDeleted
-                        )
-                        .OrderBy(x => x.SemiProductRequisitionItem.Id)
-                        .ToList(),
-                };
-            return query;
-        }
-    }
-    #endregion
-
-    #region 半成品备货申请明细行视图
-    /// <summary>
-    /// 半成品备货申请明细行视图
-    /// </summary>
-    public IQueryable<SemiProductRequisitionItemSummary> SemiProductRequisitionItemSummary
-    {
-        get
-        {
-            return from a in SemiProductRequisitionItem
-                select new SemiProductRequisitionItemSummary
-                {
-                    SemiProductRequisitionItem = a,
-                    SemiProductRequisitionItemSkuSummarys = SemiProductRequisitionItemSkuSummary
-                        .Where(x =>
-                            x.SemiProductRequisitionItemSku.SemiProductRequisitionItemId == a.Id
-                            && !x.SemiProductRequisitionItemSku.IsDeleted
-                        )
-                        .OrderBy(x => x.SemiProductRequisitionItemSku.Id)
-                        .ToList(),
-                };
-        }
-    }
-    #endregion
-
-    #region 半成品备货申请规格行视图
-    /// <summary>
-    /// 半成品备货申请规格行视图
-    /// </summary>
-    public IQueryable<SemiProductRequisitionItemSkuSummary> SemiProductRequisitionItemSkuSummary
-    {
-        get
-        {
-            return from a in Set<SemiProductRequisitionItemSku>()
-                from b in Supplier.Where(x => x.Id == a.SupplierId).DefaultIfEmpty()
-                select new SemiProductRequisitionItemSkuSummary
-                {
-                    SemiProductRequisitionItemSku = a,
-                    Supplier = b,
-                };
-        }
-    }
-    #endregion
-
-    #region 成品备货申请视图
-    /// <summary>
-    /// 成品备货申请视图
-    /// </summary>
-    public IQueryable<EndProductRequisitionSummary> EndProductRequisitionSummary
-    {
-        get
-        {
-            var query =
-                from a in EndProductRequisition
-                from b in CustomerGroup.Where(x => x.Id == a.CustomerId).DefaultIfEmpty()
-                from c in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
-                select new EndProductRequisitionSummary
-                {
-                    EndProductRequisition = a,
-                    CustomerGroup = b,
-                    Department = c,
-                    EndProductRequisitionItemSummarys = EndProductRequisitionItemSummary
-                        .Where(x =>
-                            x.EndProductRequisitionItem.EndProductRequisitionId == a.Id
-                            && !x.EndProductRequisitionItem.IsDeleted
-                        )
-                        .OrderBy(x => x.EndProductRequisitionItem.Id)
-                        .ToList(),
-                };
-            return query;
-        }
-    }
-    #endregion
-
-    #region 成品备货申请明细行视图
-    /// <summary>
-    /// 成品备货申请明细行视图
-    /// </summary>
-    public IQueryable<EndProductRequisitionItemSummary> EndProductRequisitionItemSummary
-    {
-        get
-        {
-            return from a in EndProductRequisitionItem
-                select new EndProductRequisitionItemSummary { EndProductRequisitionItem = a };
         }
     }
     #endregion

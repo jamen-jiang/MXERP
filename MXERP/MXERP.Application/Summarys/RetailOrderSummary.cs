@@ -30,7 +30,7 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 零售订单跟踪汇总列表
         /// </summary>
-        public IEnumerable<RetailOrderTrackingMainSummary> RetailOrderTrackingSummarys { get; set; } =
+        public IEnumerable<RetailOrderTrackingSummary> RetailOrderTrackingSummarys { get; set; } =
         [];
 
         /// <summary>

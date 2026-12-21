@@ -38,7 +38,9 @@ public sealed class RetailOrderRegister : IRegister
             .Map(
                 dto => dto.RetailOrderTrackings,
                 domain =>
-                    domain.RetailOrderTrackingSummarys.OrderBy(x => x.RetailOrderTracking.CreationTime)
+                    domain.RetailOrderTrackingSummarys.OrderBy(x =>
+                        x.RetailOrderTracking.CreationTime
+                    )
             )
             .Map(
                 dto => dto.AuditLogs,
@@ -122,10 +124,7 @@ public sealed class RetailOrderRegister : IRegister
                         ? null
                         : domain.RetailOrderItemSummaryR.SpuSummary.SpuBrand.Name
             )
-            .Map(
-                dto => dto.SpuIdR,
-                domain => domain.RetailOrderItemSummaryR.RetailOrderItem.SpuId
-            )
+            .Map(dto => dto.SpuIdR, domain => domain.RetailOrderItemSummaryR.RetailOrderItem.SpuId)
             .Map(
                 dto => dto.SpuCodeR,
                 domain =>
@@ -314,10 +313,7 @@ public sealed class RetailOrderRegister : IRegister
                         ? null
                         : domain.RetailOrderItemSummaryL.SpuSummary.SpuBrand.Name
             )
-            .Map(
-                dto => dto.SpuIdL,
-                domain => domain.RetailOrderItemSummaryL.RetailOrderItem.SpuId
-            )
+            .Map(dto => dto.SpuIdL, domain => domain.RetailOrderItemSummaryL.RetailOrderItem.SpuId)
             .Map(
                 dto => dto.SpuCodeL,
                 domain =>
@@ -430,7 +426,7 @@ public sealed class RetailOrderRegister : IRegister
             );
 
         config
-            .ForType<RetailOrderTrackingMainSummary, RetailOrderTrackingDto>()
+            .ForType<RetailOrderTrackingSummary, RetailOrderTrackingDto>()
             .Map(dto => dto, domain => domain.RetailOrderTracking)
             .Map(
                 dto => dto.OutDepartmentName,
@@ -442,8 +438,12 @@ public sealed class RetailOrderRegister : IRegister
             )
             .Map(
                 dto => dto.WorkStepName,
-                domain => domain.RetailOrderWorkStep == null ? null : domain.RetailOrderWorkStep.Name
+                domain =>
+                    domain.RetailOrderWorkStep == null ? null : domain.RetailOrderWorkStep.Name
             )
-            .Map(dto => dto.EmployeeName, domain => domain.Employee == null ? null : domain.Employee.Name);
+            .Map(
+                dto => dto.EmployeeName,
+                domain => domain.Employee == null ? null : domain.Employee.Name
+            );
     }
 }

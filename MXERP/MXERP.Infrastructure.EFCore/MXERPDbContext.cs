@@ -559,35 +559,6 @@ public class MXERPDbContext : SnowDbContext
     public DbSet<LeaveStockOrderRelation> LeaveStockOrderRelation =>
         Set<LeaveStockOrderRelation>();
 
-    /// <summary>
-    /// 销售预估
-    /// </summary>
-    public DbSet<SalesForecast> SalesForecast => Set<SalesForecast>();
-
-    /// <summary>
-    /// 销售预测明细集合
-    /// </summary>
-    public DbSet<SalesForecastItem> SalesForecastItem => Set<SalesForecastItem>();
-
-    /// <summary>
-    /// 半成品采购申请
-    /// </summary>
-    public DbSet<SemiProductRequisition> SemiProductRequisition => Set<SemiProductRequisition>();
-
-    /// <summary>
-    /// 半成品采购申请明细
-    /// </summary>
-    public DbSet<SemiProductRequisitionItem> SemiProductRequisitionItem => Set<SemiProductRequisitionItem>();
-
-    /// <summary>
-    /// 成品备货申请
-    /// </summary>
-    public DbSet<EndProductRequisition> EndProductRequisition => Set<EndProductRequisition>();
-
-    /// <summary>
-    /// 成品备货申请明细
-    /// </summary>
-    public DbSet<EndProductRequisitionItem> EndProductRequisitionItem => Set<EndProductRequisitionItem>();
 
     // 视图(SpuStockView / StockActionLogView / SpuStockActionLogView)不写成 DbSet:
     // Snow 的 SnowEntityFrameworkCoreModule 会为每个 DbSet 实体自动登记 IRepository<TEntity>,

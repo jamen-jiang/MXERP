@@ -697,19 +697,4 @@ public static class EntityConst
     /// 销售产品路线
     /// </summary>
     public const string SalesSpuRouting = "SalesSpuRouting";
-
-    /// <summary>
-    /// 销售预估
-    /// </summary>
-    public const string SalesForecast = "SalesForecast";
-
-    /// <summary>
-    /// 半成品备货申请
-    /// </summary>
-    public const string SemiProductRequisition = "SemiProductRequisition";
-
-    /// <summary>
-    /// 成品备货申请
-    /// </summary>
-    public const string EndProductRequisition = "EndProductRequisition";
 }
