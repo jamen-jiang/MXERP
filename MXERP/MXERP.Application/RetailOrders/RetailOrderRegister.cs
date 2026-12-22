@@ -54,33 +54,15 @@ public sealed class RetailOrderRegister : IRegister
                 dto => dto.SalesSpuIdR,
                 domain => domain.RetailOrderItemSummaryR.RetailOrderItem.SalesSpuId
             )
-            .Map(
-                dto => dto.SalesSpuCodeR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SalesSpu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.SalesSpu.Code
-            )
-            .Map(
-                dto => dto.SalesSpuNameR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SalesSpu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.SalesSpu.Name
-            )
+            .Map(dto => dto.SalesSpuCodeR, domain => domain.RetailOrderItemSummaryR.SalesSpu.Code)
+            .Map(dto => dto.SalesSpuNameR, domain => domain.RetailOrderItemSummaryR.SalesSpu.Name)
             .Map(
                 dto => dto.SalesSpuDescriptionR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SalesSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SalesSpu.Description
+                domain => domain.RetailOrderItemSummaryR.SalesSpu.Description
             )
             .Map(
                 dto => dto.SalesSpuPacketInfoR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SalesSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SalesSpu.RetailOrderPacketInfo
+                domain => domain.RetailOrderItemSummaryR.SalesSpu.RetailOrderPacketInfo
             )
             .Map(
                 dto => dto.CustomerSpuIdR,
@@ -88,117 +70,44 @@ public sealed class RetailOrderRegister : IRegister
             )
             .Map(
                 dto => dto.CustomerSpuCodeR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.CustomerSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.CustomerSpu.Code
+                domain => domain.RetailOrderItemSummaryR.CustomerSpu.Code
             )
             .Map(
                 dto => dto.CustomerSpuBagNumberR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.CustomerSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.CustomerSpu.BagNumber
+                domain => domain.RetailOrderItemSummaryR.CustomerSpu.BagNumber
             )
-            .Map(
-                dto => dto.BrandIdR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Spu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Spu.BrandId
-            )
-            .Map(
-                dto => dto.BrandCodeR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.SpuBrand == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SpuSummary.SpuBrand.Code
-            )
-            .Map(
-                dto => dto.BrandNameR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.SpuBrand == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SpuSummary.SpuBrand.Name
-            )
+            .Map(dto => dto.BrandIdR, domain => domain.RetailOrderItemSummaryR.CustomerSpu.BrandId)
+            .Map(dto => dto.BrandCodeR, domain => domain.RetailOrderItemSummaryR.Brand.Code)
+            .Map(dto => dto.BrandNameR, domain => domain.RetailOrderItemSummaryR.Brand.Name)
             .Map(dto => dto.SpuIdR, domain => domain.RetailOrderItemSummaryR.RetailOrderItem.SpuId)
-            .Map(
-                dto => dto.SpuCodeR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Spu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Spu.Code
-            )
-            .Map(
-                dto => dto.SpuNameR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Spu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Spu.Name
-            )
+            .Map(dto => dto.SpuCodeR, domain => domain.RetailOrderItemSummaryR.SpuSummary.Spu.Code)
+            .Map(dto => dto.SpuNameR, domain => domain.RetailOrderItemSummaryR.SpuSummary.Spu.Name)
             .Map(
                 dto => dto.SpuDescriptionR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Spu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Spu.Description
+                domain => domain.RetailOrderItemSummaryR.SpuSummary.Spu.Description
             )
             .Map(
                 dto => dto.SupplierIdR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Supplier == null
-                        ? (long?)null
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Id
+                domain => domain.RetailOrderItemSummaryR.SpuSummary.Spu.SupplierId
             )
             .Map(
                 dto => dto.SupplierCodeR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Supplier == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Code
+                domain => domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Code
             )
             .Map(
                 dto => dto.SupplierNameR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Supplier == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Name
+                domain => domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Name
             )
             .Map(
                 dto => dto.SupplierNumberR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.SpuSummary == null
-                    || domain.RetailOrderItemSummaryR.SpuSummary.Supplier == null
-                        ? null
-                        : domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Number
+                domain => domain.RetailOrderItemSummaryR.SpuSummary.Supplier.Number
             )
             .Map(
                 dto => dto.WarehouseIdR,
                 domain => domain.RetailOrderItemSummaryR.RetailOrderItem.WarehouseId
             )
-            .Map(
-                dto => dto.WarehouseCodeR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.Warehouse == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.Warehouse.Code
-            )
-            .Map(
-                dto => dto.WarehouseNameR,
-                domain =>
-                    domain.RetailOrderItemSummaryR.Warehouse == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryR.Warehouse.Name
-            )
+            .Map(dto => dto.WarehouseCodeR, domain => domain.RetailOrderItemSummaryR.Warehouse.Code)
+            .Map(dto => dto.WarehouseNameR, domain => domain.RetailOrderItemSummaryR.Warehouse.Name)
             .Map(dto => dto.SphR, domain => domain.RetailOrderItemSummaryR.RetailOrderItem.Sph)
             .Map(dto => dto.CylR, domain => domain.RetailOrderItemSummaryR.RetailOrderItem.Cyl)
             .Map(dto => dto.AddR, domain => domain.RetailOrderItemSummaryR.RetailOrderItem.Add)
@@ -243,33 +152,15 @@ public sealed class RetailOrderRegister : IRegister
                 dto => dto.SalesSpuIdL,
                 domain => domain.RetailOrderItemSummaryL.RetailOrderItem.SalesSpuId
             )
-            .Map(
-                dto => dto.SalesSpuCodeL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SalesSpu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.SalesSpu.Code
-            )
-            .Map(
-                dto => dto.SalesSpuNameL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SalesSpu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.SalesSpu.Name
-            )
+            .Map(dto => dto.SalesSpuCodeL, domain => domain.RetailOrderItemSummaryL.SalesSpu.Code)
+            .Map(dto => dto.SalesSpuNameL, domain => domain.RetailOrderItemSummaryL.SalesSpu.Name)
             .Map(
                 dto => dto.SalesSpuDescriptionL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SalesSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SalesSpu.Description
+                domain => domain.RetailOrderItemSummaryL.SalesSpu.Description
             )
             .Map(
                 dto => dto.SalesSpuPacketInfoL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SalesSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SalesSpu.RetailOrderPacketInfo
+                domain => domain.RetailOrderItemSummaryL.SalesSpu.RetailOrderPacketInfo
             )
             .Map(
                 dto => dto.CustomerSpuIdL,
@@ -277,117 +168,44 @@ public sealed class RetailOrderRegister : IRegister
             )
             .Map(
                 dto => dto.CustomerSpuCodeL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.CustomerSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.CustomerSpu.Code
+                domain => domain.RetailOrderItemSummaryL.CustomerSpu.Code
             )
             .Map(
                 dto => dto.CustomerSpuBagNumberL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.CustomerSpu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.CustomerSpu.BagNumber
+                domain => domain.RetailOrderItemSummaryL.CustomerSpu.BagNumber
             )
-            .Map(
-                dto => dto.BrandIdL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Spu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Spu.BrandId
-            )
-            .Map(
-                dto => dto.BrandCodeL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.SpuBrand == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SpuSummary.SpuBrand.Code
-            )
-            .Map(
-                dto => dto.BrandNameL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.SpuBrand == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SpuSummary.SpuBrand.Name
-            )
+            .Map(dto => dto.BrandIdL, domain => domain.RetailOrderItemSummaryL.CustomerSpu.BrandId)
+            .Map(dto => dto.BrandCodeL, domain => domain.RetailOrderItemSummaryL.Brand.Code)
+            .Map(dto => dto.BrandNameL, domain => domain.RetailOrderItemSummaryL.Brand.Name)
             .Map(dto => dto.SpuIdL, domain => domain.RetailOrderItemSummaryL.RetailOrderItem.SpuId)
-            .Map(
-                dto => dto.SpuCodeL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Spu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Spu.Code
-            )
-            .Map(
-                dto => dto.SpuNameL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Spu == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Spu.Name
-            )
+            .Map(dto => dto.SpuCodeL, domain => domain.RetailOrderItemSummaryL.SpuSummary.Spu.Code)
+            .Map(dto => dto.SpuNameL, domain => domain.RetailOrderItemSummaryL.SpuSummary.Spu.Name)
             .Map(
                 dto => dto.SpuDescriptionL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Spu == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Spu.Description
+                domain => domain.RetailOrderItemSummaryL.SpuSummary.Spu.Description
             )
             .Map(
                 dto => dto.SupplierIdL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Supplier == null
-                        ? (long?)null
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Id
+                domain => domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Id
             )
             .Map(
                 dto => dto.SupplierCodeL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Supplier == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Code
+                domain => domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Code
             )
             .Map(
                 dto => dto.SupplierNameL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Supplier == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Name
+                domain => domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Name
             )
             .Map(
                 dto => dto.SupplierNumberL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.SpuSummary == null
-                    || domain.RetailOrderItemSummaryL.SpuSummary.Supplier == null
-                        ? null
-                        : domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Number
+                domain => domain.RetailOrderItemSummaryL.SpuSummary.Supplier.Number
             )
             .Map(
                 dto => dto.WarehouseIdL,
                 domain => domain.RetailOrderItemSummaryL.RetailOrderItem.WarehouseId
             )
-            .Map(
-                dto => dto.WarehouseCodeL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.Warehouse == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.Warehouse.Code
-            )
-            .Map(
-                dto => dto.WarehouseNameL,
-                domain =>
-                    domain.RetailOrderItemSummaryL.Warehouse == null
-                        ? string.Empty
-                        : domain.RetailOrderItemSummaryL.Warehouse.Name
-            )
+            .Map(dto => dto.WarehouseCodeL, domain => domain.RetailOrderItemSummaryL.Warehouse.Code)
+            .Map(dto => dto.WarehouseNameL, domain => domain.RetailOrderItemSummaryL.Warehouse.Name)
             .Map(dto => dto.SphL, domain => domain.RetailOrderItemSummaryL.RetailOrderItem.Sph)
             .Map(dto => dto.CylL, domain => domain.RetailOrderItemSummaryL.RetailOrderItem.Cyl)
             .Map(dto => dto.AddL, domain => domain.RetailOrderItemSummaryL.RetailOrderItem.Add)
@@ -428,22 +246,9 @@ public sealed class RetailOrderRegister : IRegister
         config
             .ForType<RetailOrderTrackingSummary, RetailOrderTrackingDto>()
             .Map(dto => dto, domain => domain.RetailOrderTracking)
-            .Map(
-                dto => dto.OutDepartmentName,
-                domain => domain.OutDepartment == null ? null : domain.OutDepartment.Name
-            )
-            .Map(
-                dto => dto.InDepartmentName,
-                domain => domain.InDepartment == null ? null : domain.InDepartment.Name
-            )
-            .Map(
-                dto => dto.WorkStepName,
-                domain =>
-                    domain.RetailOrderWorkStep == null ? null : domain.RetailOrderWorkStep.Name
-            )
-            .Map(
-                dto => dto.EmployeeName,
-                domain => domain.Employee == null ? null : domain.Employee.Name
-            );
+            .Map(dto => dto.OutDepartmentName, domain => domain.OutDepartment.Name)
+            .Map(dto => dto.InDepartmentName, domain => domain.InDepartment.Name)
+            .Map(dto => dto.WorkStepName, domain => domain.RetailOrderWorkStep.Name)
+            .Map(dto => dto.EmployeeName, domain => domain.Employee.Name);
     }
 }

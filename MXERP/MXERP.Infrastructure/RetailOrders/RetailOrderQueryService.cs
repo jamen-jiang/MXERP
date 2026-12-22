@@ -284,29 +284,29 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
             if (query.IsBilling.Value)
             {
                 filtered =
-                    from RetailOrderView in filtered
+                    from RetailOrderSummary in filtered
                     where
                         (
                             from LeaveStockBatch in _context.LeaveStockBatch
                             where
-                                LeaveStockBatch.RelationId == RetailOrderView.RetailOrder.Id
+                                LeaveStockBatch.RelationId == RetailOrderSummary.RetailOrder.Id
                                 && LeaveStockBatch.RelationType
                                     == BusinessOrderTypeEnum.RetailOrder.ToString()
                                 && LeaveStockBatch.Status
                                     == LeaveStockBatchStatusEnum.BillIssued.ToString()
                             select LeaveStockBatch.Id
                         ).Any()
-                    select RetailOrderView;
+                    select RetailOrderSummary;
             }
             else
             {
                 filtered =
-                    from RetailOrderView in filtered
+                    from RetailOrderSummary in filtered
                     where
                         (
                             from LeaveStockBatch in _context.LeaveStockBatch
                             where
-                                LeaveStockBatch.RelationId == RetailOrderView.RetailOrder.Id
+                                LeaveStockBatch.RelationId == RetailOrderSummary.RetailOrder.Id
                                 && LeaveStockBatch.RelationType
                                     == BusinessOrderTypeEnum.RetailOrder.ToString()
                                 && (
@@ -317,12 +317,13 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
                                 )
                             select LeaveStockBatch.Id
                         ).Any()
-                    select RetailOrderView;
+                    select RetailOrderSummary;
             }
         }
 
         int totalCount = await filtered.CountAsync(cancellationToken);
         var list = await filtered
+            .AsSingleQuery()
             .OrderByDescending(x => x.RetailOrder.CreationTime)
             .PageBy(query)
             .ProjectToType<RetailOrderDto>()
@@ -339,12 +340,10 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
         DateTime end = start.AddDays(1);
         IQueryable<RetailOrder> orderQueryable = _context.RetailOrder.IgnoreAutoIncludes();
 
-        double total =
-            await orderQueryable
-                .Where(x => x.CreationTime >= start && x.CreationTime <= end)
-                .Select(x => (double?)x.Qty)
-                .SumAsync(cancellationToken)
-            ?? 0;
+        double total = await orderQueryable
+            .Where(x => x.CreationTime >= start && x.CreationTime <= end)
+            .Select(x => x.Qty)
+            .SumAsync(cancellationToken);
 
         return [new EveryDayOrderQtyDto { Name = "当日来单量", Value = total }];
     }

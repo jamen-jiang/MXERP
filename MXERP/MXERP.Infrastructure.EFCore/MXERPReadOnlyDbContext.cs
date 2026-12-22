@@ -71,7 +71,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in Spu
-                from b in Supplier.Where(x => x.Id == a.SupplierId).DefaultIfEmpty()
+                join b in Supplier on a.SupplierId equals b.Id
                 from c in SpuBrand.Where(x => x.Id == a.BrandId).DefaultIfEmpty()
                 from d in Currency.Where(x => x.Id == a.CurrencyId).DefaultIfEmpty()
                 from e in Unit.Where(x => x.Id == a.UnitId).DefaultIfEmpty()
@@ -1531,7 +1531,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in RetailOrder
                 join b in Store on a.StoreId equals b.Id
-                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
+                join c in CustomerGroup on a.CustomerGroupId equals c.Id
                 join r in RetailOrderItemSummary
                     on new { RetailOrderId = a.Id, EyeType = EyeTypeEnum.R.ToString() } equals new
                     {
