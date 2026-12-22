@@ -120,18 +120,6 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     }
 
     /// <inheritdoc />
-    public async Task<List<LeaveStockBatchSpuDto>> GetSpuListAsync(
-        long leaveStockBatchId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context
-            .LeaveStockBatchSpuSummary.Where(x => x.LeaveStockBatchId == leaveStockBatchId)
-            .ProjectToType<LeaveStockBatchSpuDto>()
-            .ToListAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
     public async Task<List<LeaveStockBatchItemDto>> GetItemListAsync(
         long leaveStockBatchId,
         CancellationToken cancellationToken = default

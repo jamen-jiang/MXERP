@@ -23,7 +23,7 @@ namespace MXERP.Infrastructure.LeaveStockOrders;
 /// </summary>
 /// <remarks>
 /// 与 Java 侧 LeaveStockOrderQueryServiceImpl + LeaveStockOrderQueryMapper.xml 对齐:
-/// 关联号(RelationNumber)与产品列表(SkuItems)都是聚合拼接串, 由本服务在投影后回填。
+/// 关联号(RelationNumber)由映射配置在投影后拼接。
 /// </remarks>
 [ScopedService]
 public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService

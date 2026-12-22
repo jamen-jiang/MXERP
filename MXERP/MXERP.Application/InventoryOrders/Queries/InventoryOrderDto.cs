@@ -19,11 +19,6 @@ public sealed class InventoryOrderDto : AuditedEntityDto
     public string Number { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品列表(由盘点单项的 产品代码|仓库代码 去重拼接而成)
-    /// </summary>
-    public string SkuItems { get; set; } = string.Empty;
-
-    /// <summary>
     /// 盘点数量
     /// </summary>
     public double Qty { get; set; }

@@ -11,7 +11,7 @@ namespace MXERP.Application.Mapster;
 /// 盘点单映射配置
 /// </summary>
 /// <remarks>
-/// 盘点单主体、盘点单项、审计日志和产品列表(SkuItems)由 <see cref="InventoryOrderSummary"/> 摊平;
+/// 盘点单主体、盘点单项、审计日志由 <see cref="InventoryOrderSummary"/> 摊平;
 /// 产品项由 <see cref="InventoryOrderItemSummary"/> 摊平产品/供应商/仓库字段。
 /// </remarks>
 public sealed class InventoryOrderRegister : IRegister

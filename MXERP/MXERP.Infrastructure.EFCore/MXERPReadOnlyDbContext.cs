@@ -965,79 +965,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     LeaveStockPlanItemSummarys = LeaveStockPlanItemSummary
                         .Where(x => x.LeaveStockPlanItem.LeaveStockPlanId == a.Id)
                         .ToList(),
-                    SkuItems = string.Join(
-                        " , ",
-                        from LeaveStockPlanItem in LeaveStockPlanItem.Where(x =>
-                            x.LeaveStockPlanId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == LeaveStockPlanItem.SpuId)
-                        from Warehouse in Warehouse.Where(x =>
-                            x.Id == LeaveStockPlanItem.WarehouseId
-                        )
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.WarehouseCode
-                    ),
-                };
-            return query;
-        }
-    }
-    #endregion
-
-    #region 出库批次产品视图
-    /// <summary>
-    /// 出库批次产品视图
-    /// </summary>
-    public IQueryable<LeaveStockBatchSpuSummary> LeaveStockBatchSpuSummary
-    {
-        get
-        {
-            var query =
-                from a in LeaveStockBatchItem
-                    .GroupBy(s => new
-                    {
-                        s.LeaveStockBatchId,
-                        s.SalesSpuId,
-                        s.CustomerSpuId,
-                        s.SpuId,
-                        s.WarehouseId,
-                    })
-                    .Select(s => new
-                    {
-                        LeaveStockBatchId = s.Key.LeaveStockBatchId,
-                        SalesSpuId = s.Key.SalesSpuId,
-                        CustomerSpuId = s.Key.CustomerSpuId,
-                        SpuId = s.Key.SpuId,
-                        WarehouseId = s.Key.WarehouseId,
-                        Qty = s.Sum(sum => sum.Qty),
-                        LeaveStockQty = s.Sum(sum => sum.LeaveStockQty),
-                        BillingQty = s.Sum(sum => sum.BillingQty),
-                    })
-                from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
-                from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
-                from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
-                from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
-                select new LeaveStockBatchSpuSummary
-                {
-                    LeaveStockBatchId = a.LeaveStockBatchId,
-                    SalesSpuId = a.SalesSpuId,
-                    CustomerSpuId = a.CustomerSpuId,
-                    SpuId = a.SpuId,
-                    WarehouseId = a.WarehouseId,
-                    Qty = a.Qty,
-                    LeaveStockQty = a.LeaveStockQty,
-                    BillingQty = a.BillingQty,
-                    SalesSpu = b,
-                    CustomerSpu = c,
-                    Brand = d,
-                    Spu = e,
-                    Supplier = f,
-                    Warehouse = g,
                 };
             return query;
         }
@@ -1094,9 +1021,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Store = c,
                     Company = d,
                     CustomerGroup = e,
-                    LeaveStockBatchSpuSummarys = LeaveStockBatchSpuSummary
-                        .Where(x => x.LeaveStockBatchId == a.Id)
-                        .ToList(),
                     LeaveStockBatchItemSummarys = LeaveStockBatchItemSummary
                         .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
                         .ToList(),
@@ -1339,21 +1263,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     PurchasePlanItemSummarys = PurchasePlanItemSummary
                         .Where(x => x.PurchasePlanItem.PurchasePlanId == a.Id)
                         .ToList(),
-                    SkuItems = string.Join(
-                        " , ",
-                        from PurchasePlanItem in PurchasePlanItem.Where(x =>
-                            x.PurchasePlanId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == PurchasePlanItem.SpuId)
-                        from Warehouse in Warehouse.Where(x => x.Id == PurchasePlanItem.WarehouseId)
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            SpuName = Spu.Name,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.SpuName + "|" + gg.Key.WarehouseCode
-                    ),
                 };
             return query;
         }
@@ -1631,23 +1540,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     AuditLogs = AuditLog
                         .Where(x => x.EntityType == nameof(LeaveStockOrder) && x.EntityId == a.Id)
                         .ToList(),
-                    SkuItems = string.Join(
-                        " , ",
-                        from LeaveStockOrderItem in LeaveStockOrderItem.Where(x =>
-                            x.LeaveStockOrderId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == LeaveStockOrderItem.SpuId)
-                            .DefaultIfEmpty()
-                        from Warehouse in Warehouse
-                            .Where(x => x.Id == LeaveStockOrderItem.WarehouseId)
-                            .DefaultIfEmpty()
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.WarehouseCode
-                    ),
                 };
             return query;
         }
@@ -1696,22 +1588,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     AuditLogs = AuditLog
                         .Where(x => x.EntityType == nameof(EnterStockOrder) && x.EntityId == a.Id)
                         .ToList(),
-                    SkuItems = string.Join(
-                        " , ",
-                        from EnterStockOrderItem in EnterStockOrderItem.Where(x =>
-                            x.EnterStockOrderId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == EnterStockOrderItem.SpuId)
-                        from Warehouse in Warehouse.Where(x =>
-                            x.Id == EnterStockOrderItem.WarehouseId
-                        )
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.WarehouseCode
-                    ),
                 };
             return query;
         }
@@ -1760,22 +1636,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     AuditLogs = AuditLog
                         .Where(x => x.EntityType == nameof(InventoryOrder) && x.EntityId == a.Id)
                         .ToList(),
-                    SkuItems = string.Join(
-                        " , ",
-                        from InventoryOrderItem in InventoryOrderItem.Where(x =>
-                            x.InventoryOrderId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == InventoryOrderItem.SpuId)
-                        from Warehouse in Warehouse.Where(x =>
-                            x.Id == InventoryOrderItem.WarehouseId
-                        )
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.WarehouseCode
-                    ),
                 };
             return query;
         }
@@ -1846,22 +1706,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                                 && x.Status != PurchaseOrderStatusEnum.Canceled.ToString()
                             )
                             .Count() + 1,
-                    SkuItems = string.Join(
-                        " , ",
-                        from PurchaseOrderItem in PurchaseOrderItem.Where(x =>
-                            x.PurchaseOrderId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == PurchaseOrderItem.SpuId)
-                        from Warehouse in Warehouse.Where(x =>
-                            x.Id == PurchaseOrderItem.WarehouseId
-                        )
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.WarehouseCode
-                    ),
                     RelationNumber = PurchaseOrderItem.Any(item =>
                         item.PurchaseOrderId == a.Id && item.PurchaseOrderRelations.Any()
                     )

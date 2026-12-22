@@ -48,17 +48,6 @@ public interface ILeaveStockBatchQueryService
     /// <param name="leaveStockBatchId">出库批次Id</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>产品明细列表</returns>
-    Task<List<LeaveStockBatchSpuDto>> GetSpuListAsync(
-        long leaveStockBatchId,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 按出库批次Id查询产品明细
-    /// </summary>
-    /// <param name="leaveStockBatchId">出库批次Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>产品明细列表</returns>
     Task<List<LeaveStockBatchItemDto>> GetItemListAsync(
         long leaveStockBatchId,
         CancellationToken cancellationToken = default

@@ -26,10 +26,5 @@ namespace MXERP.Application.Summarys
         /// 采购计划明细汇总列表
         /// </summary>
         public List<PurchasePlanItemSummary> PurchasePlanItemSummarys { get; set; } = [];
-
-        /// <summary>
-        /// 产品列表
-        /// </summary>
-        public string SkuItems { get; set; } = string.Empty;
     }
 }

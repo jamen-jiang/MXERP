@@ -6,20 +6,13 @@ namespace MXERP.Application.LeaveStockBatches.Queries;
 /// <summary>
 /// 查询出库批次产品明细
 /// </summary>
-public sealed class GetLeaveStockBatchSpusQuery : IQuery<List<LeaveStockBatchSpuDto>>
+public sealed class GetLeaveStockBatchSkuInfosQuery : IQuery<List<LeaveStockBatchItemDto>>
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    public GetLeaveStockBatchSpusQuery()
-    {
-    }
-
-    /// <summary>
-    /// 构造器
-    /// </summary>
     /// <param name="id">出库批次Id</param>
-    public GetLeaveStockBatchSpusQuery(long id)
+    public GetLeaveStockBatchSkuInfosQuery(long id)
     {
         Id = id;
     }
@@ -27,15 +20,14 @@ public sealed class GetLeaveStockBatchSpusQuery : IQuery<List<LeaveStockBatchSpu
     /// <summary>
     /// 出库批次Id
     /// </summary>
-    public long Id { get; set; }
+    public long Id { get; private set; }
 }
 
 /// <summary>
 /// 查询出库批次产品明细处理器
 /// </summary>
 [TransientService]
-public sealed class GetLeaveStockBatchSpusQueryHandler
-    : IQueryHandler<GetLeaveStockBatchSpusQuery, List<LeaveStockBatchSpuDto>>
+public sealed class GetLeaveStockBatchSkuInfosQueryHandler : IQueryHandler<GetLeaveStockBatchSkuInfosQuery, List<LeaveStockBatchItemDto>>
 {
     private readonly ILeaveStockBatchQueryService _queryService;
 
@@ -43,17 +35,14 @@ public sealed class GetLeaveStockBatchSpusQueryHandler
     /// 构造器
     /// </summary>
     /// <param name="queryService">出库批次查询服务</param>
-    public GetLeaveStockBatchSpusQueryHandler(ILeaveStockBatchQueryService queryService)
+    public GetLeaveStockBatchSkuInfosQueryHandler(ILeaveStockBatchQueryService queryService)
     {
         _queryService = queryService;
     }
 
     /// <inheritdoc />
-    public Task<List<LeaveStockBatchSpuDto>> HandleAsync(
-        GetLeaveStockBatchSpusQuery query,
-        CancellationToken cancellationToken
-    )
+    public Task<List<LeaveStockBatchItemDto>> HandleAsync(GetLeaveStockBatchSkuInfosQuery query, CancellationToken cancellationToken)
     {
-        return _queryService.GetSpuListAsync(query.Id, cancellationToken);
+        return _queryService.GetItemListAsync(query.Id, cancellationToken);
     }
 }

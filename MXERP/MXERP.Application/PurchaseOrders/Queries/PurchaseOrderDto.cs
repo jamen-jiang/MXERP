@@ -119,11 +119,6 @@ public sealed class PurchaseOrderDto : AuditedEntityDto
     public string? SupplierAddress { get; set; }
 
     /// <summary>
-    /// 产品汇总(产品编码|仓库编码, 用 " , " 连接)
-    /// </summary>
-    public string SkuItems { get; set; } = string.Empty;
-
-    /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; set; }

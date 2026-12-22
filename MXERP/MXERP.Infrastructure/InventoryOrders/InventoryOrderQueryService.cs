@@ -14,7 +14,7 @@ namespace MXERP.Infrastructure.InventoryOrders;
 /// 盘点单查询服务实现: 对应 Java 侧 InventoryOrderQueryServiceImpl + 两个 Mapper
 /// </summary>
 /// <remarks>
-/// 盘点单主体、盘点单项、审计日志和产品列表(SkuItems)均由 <see cref="InventoryOrderSummary"/> 带出,
+/// 盘点单主体、盘点单项、审计日志均由 <see cref="InventoryOrderSummary"/> 带出,
 /// 不再手工左连产品/供应商/仓库, 也不再逐单回填明细。
 /// </remarks>
 [ScopedService]

@@ -26,10 +26,5 @@ namespace MXERP.Application.Summarys
         /// 出库计划明细汇总列表
         /// </summary>
         public List<LeaveStockPlanItemSummary> LeaveStockPlanItemSummarys { get; set; } = [];
-
-        /// <summary>
-        /// 产品列表
-        /// </summary>
-        public string SkuItems { get; set; } = string.Empty;
     }
 }

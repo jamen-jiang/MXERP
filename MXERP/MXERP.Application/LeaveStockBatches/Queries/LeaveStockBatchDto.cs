@@ -221,11 +221,6 @@ public sealed class LeaveStockBatchDto : AuditedEntityDto
     /// <summary>
     /// 产品明细
     /// </summary>
-    public List<LeaveStockBatchSpuDto> LeaveStockBatchSpus { get; set; } = [];
-
-    /// <summary>
-    /// 产品明细
-    /// </summary>
     public List<LeaveStockBatchItemDto> SkuInfos { get; set; } = [];
 
     /// <summary>

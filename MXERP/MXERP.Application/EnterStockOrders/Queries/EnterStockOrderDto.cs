@@ -34,11 +34,6 @@ public sealed class EnterStockOrderDto : AuditedEntityDto
     public string? RelationNumber { get; set; }
 
     /// <summary>
-    /// 产品列表(由入库单项的 产品代码|仓库代码 去重拼接而成)
-    /// </summary>
-    public string SkuItems { get; set; } = string.Empty;
-
-    /// <summary>
     /// 入库数量
     /// </summary>
     public double Qty { get; set; }

@@ -40,7 +40,6 @@ public sealed class PurchaseOrderRegister : IRegister
             .Map(dest => dest.SupplierFax, src => src.Supplier.Fax)
             .Map(dest => dest.SupplierContactPerson, src => src.Supplier.ContactPerson)
             .Map(dest => dest.SupplierAddress, src => src.Supplier.Address)
-            .Map(dest => dest.SkuItems, src => src.SkuItems)
             .Map(
                 dto => dto.RelationNumber,
                 domain =>
