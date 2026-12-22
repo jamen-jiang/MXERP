@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.PurchaseBatches.Commands;
 using MXERP.Application.PurchaseBatches.Queries;
 using MXERP.Common.Responses;
-using Snow.AspNetCore.Security;
-using Snow.Application.Dtos;
-using Snow.Messaging;
 using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -40,7 +40,9 @@ public sealed class PurchaseBatchController : ApiControllerBase
     [Permission("System_PurchaseBatch_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<PurchaseBatchDto>> Query([FromQuery] GetPagePurchaseBatchsQuery query)
+    public Task<PagedResultDto<PurchaseBatchDto>> Query(
+        [FromQuery] GetPagePurchaseBatchsQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -54,7 +56,7 @@ public sealed class PurchaseBatchController : ApiControllerBase
     [Permission("System_PurchaseBatch_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PurchaseBatchDto?> Detail([FromQuery] long id)
+    public Task<PurchaseBatchDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetPurchaseBatchByIdQuery(id));
     }
@@ -72,9 +74,12 @@ public sealed class PurchaseBatchController : ApiControllerBase
     public Task<List<PurchaseBatchDto>> GetByRelation(
         [FromQuery] string relationType,
         [FromQuery] long relationId,
-        [FromQuery] long? relationItemId)
+        [FromQuery] long? relationItemId
+    )
     {
-        return _queryBus.QueryAsync(new GetPurchaseBatchsByRelationQuery(relationType, relationId, relationItemId));
+        return _queryBus.QueryAsync(
+            new GetPurchaseBatchsByRelationQuery(relationType, relationId, relationItemId)
+        );
     }
 
     /// <summary>
@@ -180,7 +185,9 @@ public sealed class PurchaseBatchController : ApiControllerBase
     [EndpointSummary("导出采购批次明细汇总")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetailSummary([FromBody] ExportPurchaseBatchDetailSummarysQuery query)
+    public async Task<IActionResult> ExportDetailSummary(
+        [FromBody] ExportPurchaseBatchDetailSummarysQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
 
@@ -195,7 +202,9 @@ public sealed class PurchaseBatchController : ApiControllerBase
     [Permission("System_PurchaseBatch_GenerateLeaveStockBatch")]
     [OperationLog]
     [HttpPost]
-    public async Task GenerateLeaveStockBatch([FromBody] GenerateLeaveStockBatchFromPurchaseBatchCommand command)
+    public async Task GenerateLeaveStockBatch(
+        [FromBody] GenerateLeaveStockBatchFromPurchaseBatchCommand command
+    )
     {
         await _commandBus.SendAsync(command);
     }
@@ -217,7 +226,9 @@ public sealed class PurchaseBatchController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new AutomaticGenerateLeaveStockBatchFromPurchaseBatchCommand(id));
+            await _commandBus.SendAsync(
+                new AutomaticGenerateLeaveStockBatchFromPurchaseBatchCommand(id)
+            );
         }
     }
 
@@ -229,7 +240,9 @@ public sealed class PurchaseBatchController : ApiControllerBase
     [Permission("System_PurchaseBatch_GeneratePurchaseOrder")]
     [OperationLog]
     [HttpPost]
-    public async Task GeneratePurchaseOrder([FromBody] GeneratePurchaseOrderFromPurchaseBatchesCommand command)
+    public async Task GeneratePurchaseOrder(
+        [FromBody] GeneratePurchaseOrderFromPurchaseBatchesCommand command
+    )
     {
         await _commandBus.SendAsync(command);
     }

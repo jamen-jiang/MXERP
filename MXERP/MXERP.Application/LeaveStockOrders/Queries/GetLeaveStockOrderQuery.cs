@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockOrders.Queries;
@@ -6,7 +7,7 @@ namespace MXERP.Application.LeaveStockOrders.Queries;
 /// <summary>
 /// 按Id或单号获取出库单(对应 Java GetLeaveStockOrderQuery)
 /// </summary>
-public sealed class GetLeaveStockOrderQuery : IQuery<LeaveStockOrderDto?>
+public sealed class GetLeaveStockOrderQuery : IQuery<LeaveStockOrderDto>
 {
     /// <summary>
     /// 构造器
@@ -34,7 +35,8 @@ public sealed class GetLeaveStockOrderQuery : IQuery<LeaveStockOrderDto?>
 /// 按Id或单号获取出库单处理器
 /// </summary>
 [TransientService]
-public sealed class GetLeaveStockOrderQueryHandler : IQueryHandler<GetLeaveStockOrderQuery, LeaveStockOrderDto?>
+public sealed class GetLeaveStockOrderQueryHandler
+    : IQueryHandler<GetLeaveStockOrderQuery, LeaveStockOrderDto>
 {
     private readonly ILeaveStockOrderQueryService _queryService;
 
@@ -48,8 +50,12 @@ public sealed class GetLeaveStockOrderQueryHandler : IQueryHandler<GetLeaveStock
     }
 
     /// <inheritdoc />
-    public Task<LeaveStockOrderDto?> HandleAsync(GetLeaveStockOrderQuery query, CancellationToken cancellationToken)
+    public async Task<LeaveStockOrderDto> HandleAsync(
+        GetLeaveStockOrderQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        return _queryService.GetByIdOrNumberAsync(query.Id, query.Number, cancellationToken);
+        return await _queryService.GetByIdOrNumberAsync(query.Id, query.Number, cancellationToken)
+            ?? throw new UserFriendlyException("出库单不存在!");
     }
 }

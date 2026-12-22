@@ -1,25 +1,19 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
-using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.LeaveStockOrders.Queries;
 using MXERP.Application.Stores.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
-using MXERP.Domain.Companies;
-using MXERP.Domain.ExpressOrders;
 using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.LeaveStockOrders;
 using MXERP.Domain.RetailOrders;
 using MXERP.Domain.Skus;
 using MXERP.Domain.Spus;
-using MXERP.Domain.Stores;
-using MXERP.Domain.Suppliers;
 using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
-using Snow.Domain.Repositories;
 using Snow.Exceptions;
 
 namespace MXERP.Infrastructure.LeaveStockOrders;
@@ -82,17 +76,9 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             queryable = queryable.Where(x => x.LeaveStockOrder.Number == number);
         }
 
-        LeaveStockOrderDto? dto = await queryable
+        return await queryable
             .ProjectToType<LeaveStockOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
-        if (dto is null)
-        {
-            return null;
-        }
-
-        await FillRelationNumbersAsync([dto], cancellationToken);
-
-        return dto;
     }
 
     /// <inheritdoc />
@@ -112,8 +98,6 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .OrderByDescending(x => x.LeaveStockOrder.CreationTime)
             .ProjectToType<LeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
-
-        await FillRelationNumbersAsync(list, cancellationToken);
 
         return list;
     }
@@ -259,8 +243,8 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         CancellationToken cancellationToken = default
     )
     {
-        var queryable = _context.LeaveStockOrderSummary
-            .WhereIf(
+        var queryable = _context
+            .LeaveStockOrderSummary.WhereIf(
                 !query.ProductType.IsNullOrWhiteSpace(),
                 x => x.LeaveStockOrder.ProductType == query.ProductType
             )
@@ -338,8 +322,6 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
             .ProjectToType<LeaveStockOrderDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
 
-        await FillRelationNumbersAsync(list, cancellationToken);
-
         return new PagedResultDto<LeaveStockOrderDto>(totalCount, list);
     }
 
@@ -382,64 +364,6 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
 
         // 分支 3: 出库批次号 / 客户采购单号
         return await BuildSortingFromBatchesAsync(waveCode, cancellationToken);
-    }
-
-    /// <summary>
-    /// 回填出库单的关联号
-    /// </summary>
-    /// <param name="list">出库单列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillRelationNumbersAsync(
-        List<LeaveStockOrderDto> list,
-        CancellationToken cancellationToken
-    )
-    {
-        if (list.Count == 0)
-        {
-            return;
-        }
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-        ILookup<long, string> relationNumberLookup = await BuildRelationNumberLookupAsync(
-            ids,
-            cancellationToken
-        );
-
-        foreach (LeaveStockOrderDto dto in list)
-        {
-            List<string> numbers = relationNumberLookup[dto.Id].ToList();
-            dto.RelationNumber = numbers.Count == 0 ? null : string.Join(" , ", numbers);
-        }
-    }
-
-    /// <summary>
-    /// 构建出库单项的关联号查找表
-    /// </summary>
-    /// <param name="ids">出库单Id列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>按出库单Id分组的关联号</returns>
-    private async Task<ILookup<long, string>> BuildRelationNumberLookupAsync(
-        List<long> ids,
-        CancellationToken cancellationToken
-    )
-    {
-        IQueryable<LeaveStockOrderItem> itemQueryable = _context.LeaveStockOrderItem;
-        IQueryable<LeaveStockOrderRelation> relationQueryable = _context.LeaveStockOrderRelation;
-
-        List<RelationNumberRow> rows = await (
-            from item in itemQueryable
-            join relation in relationQueryable on item.Id equals relation.LeaveStockOrderItemId
-            where ids.Contains(item.LeaveStockOrderId)
-            where !string.IsNullOrEmpty(relation.RelationNumber)
-            select new RelationNumberRow
-            {
-                LeaveStockOrderId = item.LeaveStockOrderId,
-                RelationNumber = relation.RelationNumber,
-            }
-        ).ToListAsync(cancellationToken);
-
-        return rows.DistinctBy(x => (x.LeaveStockOrderId, x.RelationNumber))
-            .ToLookup(x => x.LeaveStockOrderId, x => x.RelationNumber);
     }
 
     /// <summary>
@@ -669,22 +593,6 @@ public sealed class LeaveStockOrderQueryService : ILeaveStockOrderQueryService
         }
 
         return text.Contains("转寄") || text.Contains("轉寄");
-    }
-
-    /// <summary>
-    /// 关联号行
-    /// </summary>
-    private sealed class RelationNumberRow
-    {
-        /// <summary>
-        /// 出库单Id
-        /// </summary>
-        public long LeaveStockOrderId { get; set; }
-
-        /// <summary>
-        /// 关联号
-        /// </summary>
-        public string RelationNumber { get; set; } = string.Empty;
     }
 
     /// <summary>

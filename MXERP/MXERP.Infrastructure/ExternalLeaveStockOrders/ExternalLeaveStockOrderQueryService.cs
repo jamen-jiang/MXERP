@@ -4,10 +4,10 @@ using MXERP.Application.AuditLogs.Queries;
 using MXERP.Application.ExternalLeaveStockOrders.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.ExternalLeaveStockOrders;
+using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Domain.Repositories;
-using MXERP.Infrastructure.EFCore;
 
 namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 
@@ -23,48 +23,50 @@ namespace MXERP.Infrastructure.ExternalLeaveStockOrders;
 public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
-    private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="context">只读数据库上下文</param>
     /// <param name="auditLogQueryService">审计日志查询服务</param>
-    public ExternalLeaveStockOrderQueryService(MXERPReadOnlyDbContext context, IAuditLogQueryService auditLogQueryService)
+    public ExternalLeaveStockOrderQueryService(
+        MXERPReadOnlyDbContext context,
+        IAuditLogQueryService auditLogQueryService
+    )
     {
         _context = context;
-        _auditLogQueryService = auditLogQueryService;
     }
 
     /// <inheritdoc />
-    public async Task<ExternalLeaveStockOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<ExternalLeaveStockOrderDto?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        ExternalLeaveStockOrderDto? dto = await _context.ExternalLeaveStockOrderSummary
-            .Where(x => x.Id == id)
+        ExternalLeaveStockOrderDto? dto = await _context
+            .ExternalLeaveStockOrderSummary.Where(x => x.Id == id)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
-
-        if (dto is not null)
-        {
-            await FillDetailsAsync([dto], cancellationToken);
-        }
 
         return dto;
     }
 
     /// <inheritdoc />
-    public async Task<List<ExternalLeaveStockOrderDto>> GetListAsync(CancellationToken cancellationToken = default)
+    public async Task<List<ExternalLeaveStockOrderDto>> GetListAsync(
+        CancellationToken cancellationToken = default
+    )
     {
-        List<ExternalLeaveStockOrderDto> list = await _context.ExternalLeaveStockOrderSummary
-            .ProjectToType<ExternalLeaveStockOrderDto>()
+        List<ExternalLeaveStockOrderDto> list = await _context
+            .ExternalLeaveStockOrderSummary.ProjectToType<ExternalLeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
-
-        await FillDetailsAsync(list, cancellationToken);
         return list;
     }
 
     /// <inheritdoc />
-    public async Task<List<ExternalLeaveStockOrderDto>> GetListByIdsAsync(List<long>? ids, CancellationToken cancellationToken = default)
+    public async Task<List<ExternalLeaveStockOrderDto>> GetListByIdsAsync(
+        List<long>? ids,
+        CancellationToken cancellationToken = default
+    )
     {
         List<long> idList = ids?.Distinct().ToList() ?? [];
         if (idList.Count == 0)
@@ -72,47 +74,92 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             return [];
         }
 
-        List<ExternalLeaveStockOrderDto> list = await _context.ExternalLeaveStockOrderSummary
-            .Where(x => idList.Contains(x.Id))
+        List<ExternalLeaveStockOrderDto> list = await _context
+            .ExternalLeaveStockOrderSummary.Where(x => idList.Contains(x.Id))
             .OrderBy(x => x.CreationTime)
             .ThenBy(x => x.Number)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
-
-        await FillDetailsAsync(list, cancellationToken);
         return list;
     }
 
     /// <inheritdoc />
-    public async Task<PagedResultDto<ExternalLeaveStockOrderDto>> GetPageAsync(GetPageExternalLeaveStockOrdersQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedResultDto<ExternalLeaveStockOrderDto>> GetPageAsync(
+        GetPageExternalLeaveStockOrdersQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        var queryable = _context.ExternalLeaveStockOrderSummary
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x => x.ProductType == query.ProductType)
+        var queryable = _context
+            .ExternalLeaveStockOrderSummary.WhereIf(
+                !query.ProductType.IsNullOrWhiteSpace(),
+                x => x.ProductType == query.ProductType
+            )
             .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
-            .WhereIf(!query.CustomerOrderNumber.IsNullOrWhiteSpace(), x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!))
-            .WhereIf(!query.CustomerPONumber.IsNullOrWhiteSpace(), x => x.CustomerPONumber != null && x.CustomerPONumber.Contains(query.CustomerPONumber!))
+            .WhereIf(
+                !query.CustomerOrderNumber.IsNullOrWhiteSpace(),
+                x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!)
+            )
+            .WhereIf(
+                !query.CustomerPONumber.IsNullOrWhiteSpace(),
+                x =>
+                    x.CustomerPONumber != null
+                    && x.CustomerPONumber.Contains(query.CustomerPONumber!)
+            )
             .WhereIf(query.StoreId is not null, x => x.StoreId == query.StoreId!.Value)
-            .WhereIf(query.CustomerGroupId is not null, x => x.CustomerGroupId == query.CustomerGroupId!.Value)
-            .WhereIf(!query.SalesSpuCode.IsNullOrWhiteSpace(), x => x.SalesSpuCode == query.SalesSpuCode)
+            .WhereIf(
+                query.CustomerGroupId is not null,
+                x => x.CustomerGroupId == query.CustomerGroupId!.Value
+            )
+            .WhereIf(
+                !query.SalesSpuCode.IsNullOrWhiteSpace(),
+                x => x.SalesSpuCode == query.SalesSpuCode
+            )
             .WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId!.Value)
             .WhereIf(query.OrderOnStart is not null, x => x.OrderOn >= query.OrderOnStart)
             .WhereIf(query.OrderOnEnd is not null, x => x.OrderOn <= query.OrderOnEnd)
             .WhereIf(query.DeliveryOnStart is not null, x => x.DeliveryOn >= query.DeliveryOnStart)
             .WhereIf(query.DeliveryOnEnd is not null, x => x.DeliveryOn <= query.DeliveryOnEnd)
             .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.Creator!))
-            .WhereIf(query.CreationTimeStart is not null, x => x.CreationTime >= query.CreationTimeStart)
-            .WhereIf(query.CreationTimeEnd is not null, x => x.CreationTime <= query.CreationTimeEnd)
-            .WhereIf(query.FinishedTimeStart is not null, x => x.FinishedTime >= query.FinishedTimeStart)
-            .WhereIf(query.FinishedTimeEnd is not null, x => x.FinishedTime <= query.FinishedTimeEnd)
+            .WhereIf(
+                query.CreationTimeStart is not null,
+                x => x.CreationTime >= query.CreationTimeStart
+            )
+            .WhereIf(
+                query.CreationTimeEnd is not null,
+                x => x.CreationTime <= query.CreationTimeEnd
+            )
+            .WhereIf(
+                query.FinishedTimeStart is not null,
+                x => x.FinishedTime >= query.FinishedTimeStart
+            )
+            .WhereIf(
+                query.FinishedTimeEnd is not null,
+                x => x.FinishedTime <= query.FinishedTimeEnd
+            )
             // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
             .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status)
-            .WhereIf(query.Status.IsNullOrWhiteSpace(), x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled))
+            .WhereIf(
+                query.Status.IsNullOrWhiteSpace(),
+                x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled)
+            )
             // 未录入工序: 跟踪里不存在该工序
-            .WhereIf(query.NoInputWorkStepId is not null, order => !_context.ExternalLeaveStockOrderTracking.Any(tracking =>
-                tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()))
+            .WhereIf(
+                query.NoInputWorkStepId is not null,
+                order =>
+                    !_context.ExternalLeaveStockOrderTracking.Any(tracking =>
+                        tracking.ExternalLeaveStockOrderId == order.Id
+                        && tracking.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()
+                    )
+            )
             // 已录入工序: 跟踪里存在该工序
-            .WhereIf(query.InputWorkStepId is not null, order => _context.ExternalLeaveStockOrderTracking.Any(tracking =>
-                tracking.ExternalLeaveStockOrderId == order.Id && tracking.WorkStepId == query.InputWorkStepId.GetValueOrDefault()));
+            .WhereIf(
+                query.InputWorkStepId is not null,
+                order =>
+                    _context.ExternalLeaveStockOrderTracking.Any(tracking =>
+                        tracking.ExternalLeaveStockOrderId == order.Id
+                        && tracking.WorkStepId == query.InputWorkStepId.GetValueOrDefault()
+                    )
+            );
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
@@ -122,38 +169,6 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
             .PageBy(query)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
-
-        await FillDetailsAsync(list, cancellationToken);
         return new PagedResultDto<ExternalLeaveStockOrderDto>(totalCount, list);
-    }
-
-    /// <summary>
-    /// 批量回填工序跟踪和审计日志
-    /// </summary>
-    /// <param name="list">外部出库单列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillDetailsAsync(List<ExternalLeaveStockOrderDto> list, CancellationToken cancellationToken)
-    {
-        if (list.Count == 0)
-        {
-            return;
-        }
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-
-        List<ExternalLeaveStockOrderTrackingDto> trackings = await _context.ExternalLeaveStockOrderTrackingSummary
-            .Where(x => ids.Contains(x.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId))
-            .OrderBy(x => x.ExternalLeaveStockOrderTracking.CreationTime)
-            .ThenBy(x => x.ExternalLeaveStockOrderTracking.Id)
-            .ProjectToType<ExternalLeaveStockOrderTrackingDto>()
-            .ToListAsync(cancellationToken);
-
-        ILookup<long, ExternalLeaveStockOrderTrackingDto> trackingLookup = trackings.ToLookup(x => x.ExternalLeaveStockOrderId);
-
-        foreach (ExternalLeaveStockOrderDto dto in list)
-        {
-            dto.ExternalLeaveStockOrderTrackings = trackingLookup[dto.Id].ToList();
-            dto.AuditLogs = await _auditLogQueryService.GetListByAggregateAsync(nameof(ExternalLeaveStockOrder), dto.Id, cancellationToken);
-        }
     }
 }

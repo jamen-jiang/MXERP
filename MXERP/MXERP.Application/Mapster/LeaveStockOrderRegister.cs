@@ -22,35 +22,25 @@ public sealed class LeaveStockOrderRegister : IRegister
 
         config
             .ForType<LeaveStockOrderSummary, LeaveStockOrderDto>()
-            .Map(dest => dest.Id, src => src.LeaveStockOrder.Id)
-            .Map(dest => dest.ProductType, src => src.LeaveStockOrder.ProductType)
-            .Map(dest => dest.Number, src => src.LeaveStockOrder.Number)
-            .Map(dest => dest.RelationType, src => src.LeaveStockOrder.RelationType)
-            .Map(dest => dest.BusinessType, src => src.LeaveStockOrder.BusinessType)
-            .Map(dest => dest.SkuItems, src => src.SkuItems)
-            .Map(dest => dest.Qty, src => src.LeaveStockOrder.Qty)
-            .Map(dest => dest.ReversalQty, src => src.LeaveStockOrder.ReversalQty)
-            .Map(dest => dest.Status, src => src.LeaveStockOrder.Status)
-            .Map(dest => dest.FinisherId, src => src.LeaveStockOrder.FinisherId)
-            .Map(dest => dest.Finisher, src => src.LeaveStockOrder.Finisher)
-            .Map(dest => dest.FinishedTime, src => src.LeaveStockOrder.FinishedTime)
-            .Map(dest => dest.CancelerId, src => src.LeaveStockOrder.CancelerId)
-            .Map(dest => dest.Canceler, src => src.LeaveStockOrder.Canceler)
-            .Map(dest => dest.CanceledTime, src => src.LeaveStockOrder.CanceledTime)
-            .Map(dest => dest.Remark, src => src.LeaveStockOrder.Remark)
+            .Map(dest => dest, src => src)
+            .Map(dest => dest, src => src.LeaveStockOrder)
             .Map(dest => dest.SkuInfos, src => src.LeaveStockOrderItemSummarys)
+            .Map(
+                dto => dto.RelationNumber,
+                domain =>
+                    string.Join(
+                        ',',
+                        domain
+                            .LeaveStockOrderItemSummarys.SelectMany(s =>
+                                s.LeaveStockOrderItem.LeaveStockOrderRelations
+                            )
+                            .Select(s => s.RelationNumber)
+                            .Distinct()
+                    )
+            )
             .Map(
                 dest => dest.AuditLogs,
                 src => src.AuditLogs.OrderByDescending(x => x.CreationTime)
-            )
-            .Map(dest => dest.CreatorId, src => src.LeaveStockOrder.CreatorId)
-            .Map(dest => dest.Creator, src => src.LeaveStockOrder.Creator)
-            .Map(dest => dest.CreationTime, src => src.LeaveStockOrder.CreationTime)
-            .Map(dest => dest.LastModifierId, src => src.LeaveStockOrder.LastModifierId)
-            .Map(dest => dest.LastModifier, src => src.LeaveStockOrder.LastModifier)
-            .Map(
-                dest => dest.LastModificationTime,
-                src => src.LeaveStockOrder.LastModificationTime
             );
 
         config

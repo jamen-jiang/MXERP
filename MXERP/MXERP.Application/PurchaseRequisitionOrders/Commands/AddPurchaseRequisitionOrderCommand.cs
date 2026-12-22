@@ -13,7 +13,7 @@ namespace MXERP.Application.PurchaseRequisitionOrders.Commands;
 /// <remarks>
 /// 不 sealed: 修改命令在它基础上多一个 Id, 对应 Java 的 ModifyPurchaseRequisitionOrderCommand extends AddPurchaseRequisitionOrderCommand。
 /// </remarks>
-public class AddPurchaseRequisitionOrderCommand : ICommand<long>
+public class AddPurchaseRequisitionOrderCommand : ICommand<string>
 {
     /// <summary>
     /// 构造器
@@ -21,7 +21,11 @@ public class AddPurchaseRequisitionOrderCommand : ICommand<long>
     /// <param name="departmentId">部门Id</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="purchaseRequisitionOrderItems">项列表</param>
-    public AddPurchaseRequisitionOrderCommand(long departmentId, string? remark, List<PurchaseRequisitionOrderItemPayload> purchaseRequisitionOrderItems)
+    public AddPurchaseRequisitionOrderCommand(
+        long departmentId,
+        string? remark,
+        List<PurchaseRequisitionOrderItemPayload> purchaseRequisitionOrderItems
+    )
     {
         DepartmentId = departmentId;
         Remark = remark;
@@ -41,14 +45,19 @@ public class AddPurchaseRequisitionOrderCommand : ICommand<long>
     /// <summary>
     /// 项列表
     /// </summary>
-    public List<PurchaseRequisitionOrderItemPayload> PurchaseRequisitionOrderItems { get; private set; }
+    public List<PurchaseRequisitionOrderItemPayload> PurchaseRequisitionOrderItems
+    {
+        get;
+        private set;
+    }
 }
 
 /// <summary>
 /// 添加申购单命令处理器
 /// </summary>
 [TransientService]
-public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<AddPurchaseRequisitionOrderCommand, long>
+public sealed class AddPurchaseRequisitionOrderCommandHandler
+    : ICommandHandler<AddPurchaseRequisitionOrderCommand, string>
 {
     private readonly PurchaseRequisitionOrderFactory _factory;
     private readonly PurchaseRequisitionOrderDomainService _domainService;
@@ -66,7 +75,8 @@ public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<
         PurchaseRequisitionOrderFactory factory,
         PurchaseRequisitionOrderDomainService domainService,
         IPurchaseRequisitionOrderRepository repository,
-        IDepartmentRepository departmentRepository)
+        IDepartmentRepository departmentRepository
+    )
     {
         _factory = factory;
         _domainService = domainService;
@@ -75,15 +85,26 @@ public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<
     }
 
     /// <inheritdoc />
-    public async Task<long> HandleAsync(AddPurchaseRequisitionOrderCommand command, CancellationToken cancellationToken)
+    public async Task<string> HandleAsync(
+        AddPurchaseRequisitionOrderCommand command,
+        CancellationToken cancellationToken
+    )
     {
-        Department department = await _departmentRepository.FindAsync(command.DepartmentId, cancellationToken: cancellationToken)
-            ?? throw new UserFriendlyException($"部门{command.DepartmentId}不存在!");
+        Department department =
+            await _departmentRepository.FindAsync(
+                command.DepartmentId,
+                cancellationToken: cancellationToken
+            ) ?? throw new UserFriendlyException($"部门{command.DepartmentId}不存在!");
 
-        PurchaseRequisitionOrder model = await _factory.CreateAsync(command.DepartmentId, department.CompanyId, command.Remark, cancellationToken);
+        PurchaseRequisitionOrder model = await _factory.CreateAsync(
+            command.DepartmentId,
+            department.CompanyId,
+            command.Remark,
+            cancellationToken
+        );
 
-        List<PurchaseRequisitionOrderItemData> items = command.PurchaseRequisitionOrderItems
-            .Select(x => new PurchaseRequisitionOrderItemData(
+        List<PurchaseRequisitionOrderItemData> items = command
+            .PurchaseRequisitionOrderItems.Select(x => new PurchaseRequisitionOrderItemData(
                 x.SkuId,
                 x.IsFirst,
                 x.Qty,
@@ -93,12 +114,17 @@ public sealed class AddPurchaseRequisitionOrderCommandHandler : ICommandHandler<
                 x.MustDeliveryOn,
                 x.DeliveryAddress,
                 x.DeliveryOn,
-                x.Remark))
+                x.Remark
+            ))
             .ToList();
 
-        await _domainService.SyncPurchaseRequisitionOrderItemsAsync(model, items, cancellationToken);
+        await _domainService.SyncPurchaseRequisitionOrderItemsAsync(
+            model,
+            items,
+            cancellationToken
+        );
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);
 
-        return model.Id;
+        return model.Number;
     }
 }

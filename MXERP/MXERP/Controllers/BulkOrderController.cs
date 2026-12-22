@@ -5,12 +5,12 @@ using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.BulkOrders.Services;
 using MXERP.Common.Responses;
-using Snow.AspNetCore.Security;
-using Snow.Application.Dtos;
-using Snow.Messaging;
-using MXERP.Loggings;
 using MXERP.Domain.ExternalOrderLogs;
+using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -30,7 +30,11 @@ public sealed class BulkOrderController : ApiControllerBase
     /// <param name="commandBus">命令总线</param>
     /// <param name="queryBus">查询总线</param>
     /// <param name="bulkOrderService">批量订单应用服务</param>
-    public BulkOrderController(ICommandBus commandBus, IQueryBus queryBus, BulkOrderService bulkOrderService)
+    public BulkOrderController(
+        ICommandBus commandBus,
+        IQueryBus queryBus,
+        BulkOrderService bulkOrderService
+    )
     {
         _commandBus = commandBus;
         _queryBus = queryBus;
@@ -60,7 +64,9 @@ public sealed class BulkOrderController : ApiControllerBase
     [Permission("System_BulkOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<List<BulkOrderItemDto>> GetItems([FromQuery] GetBulkOrderItemsByBulkOrderIdQuery query)
+    public Task<List<BulkOrderItemDto>> GetItems(
+        [FromQuery] GetBulkOrderItemsByBulkOrderIdQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -74,7 +80,9 @@ public sealed class BulkOrderController : ApiControllerBase
     [Permission("System_BulkOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<List<BulkOrderItemSalesSkuInfoDto>> GetSkuInfos([FromQuery] GetBulkOrderItemSalesSkusByBulkOrderIdQuery query)
+    public Task<List<BulkOrderItemSalesSkuInfoDto>> GetSkuInfos(
+        [FromQuery] GetBulkOrderItemSalesSkusByBulkOrderIdQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -88,7 +96,7 @@ public sealed class BulkOrderController : ApiControllerBase
     [Permission("System_BulkOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<BulkOrderDto?> Detail([FromQuery] GetBulkOrderByIdOrNumberQuery query)
+    public Task<BulkOrderDto> Detail([FromQuery] GetBulkOrderQuery query)
     {
         return _queryBus.QueryAsync(query);
     }
@@ -221,7 +229,11 @@ public sealed class BulkOrderController : ApiControllerBase
     [Permission("System_BulkOrder_Modify")]
     [OperationLog]
     [HttpPut]
-    public async Task BatchModify([FromQuery] long[] ids, [FromQuery] string? transportWay, [FromQuery] DateTime? deliveryOn)
+    public async Task BatchModify(
+        [FromQuery] long[] ids,
+        [FromQuery] string? transportWay,
+        [FromQuery] DateTime? deliveryOn
+    )
     {
         if (ids.Length == 0)
         {
@@ -230,7 +242,9 @@ public sealed class BulkOrderController : ApiControllerBase
 
         foreach (long id in ids)
         {
-            await _commandBus.SendAsync(new ModifyBulkOrderDeliveryOnCommand(id, transportWay, deliveryOn));
+            await _commandBus.SendAsync(
+                new ModifyBulkOrderDeliveryOnCommand(id, transportWay, deliveryOn)
+            );
         }
     }
 
@@ -272,9 +286,9 @@ public sealed class BulkOrderController : ApiControllerBase
     [EndpointSummary("按单号查询批量订单")]
     [AllowAnonymous]
     [HttpGet]
-    public Task<BulkOrderDto?> GetByNumber([FromQuery] string number)
+    public Task<BulkOrderDto> GetByNumber([FromQuery] string number)
     {
-        return _queryBus.QueryAsync(new GetBulkOrderByIdOrNumberQuery { Number = number });
+        return _queryBus.QueryAsync(new GetBulkOrderQuery(null, number));
     }
 
     /// <summary>

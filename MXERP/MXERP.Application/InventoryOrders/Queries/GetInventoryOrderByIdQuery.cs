@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.InventoryOrders.Queries;
@@ -6,7 +7,7 @@ namespace MXERP.Application.InventoryOrders.Queries;
 /// <summary>
 /// 按Id获取盘点单(对应 Java GetInventoryOrderByIdQuery)
 /// </summary>
-public sealed class GetInventoryOrderByIdQuery : IQuery<InventoryOrderDto?>
+public sealed class GetInventoryOrderByIdQuery : IQuery<InventoryOrderDto>
 {
     /// <summary>
     /// 构造器
@@ -30,7 +31,8 @@ public sealed class GetInventoryOrderByIdQuery : IQuery<InventoryOrderDto?>
 /// 与 Java 一致: 查不到返回 null, 不抛异常。
 /// </remarks>
 [TransientService]
-public sealed class GetInventoryOrderByIdQueryHandler : IQueryHandler<GetInventoryOrderByIdQuery, InventoryOrderDto?>
+public sealed class GetInventoryOrderByIdQueryHandler
+    : IQueryHandler<GetInventoryOrderByIdQuery, InventoryOrderDto>
 {
     private readonly IInventoryOrderQueryService _queryService;
 
@@ -44,8 +46,12 @@ public sealed class GetInventoryOrderByIdQueryHandler : IQueryHandler<GetInvento
     }
 
     /// <inheritdoc />
-    public Task<InventoryOrderDto?> HandleAsync(GetInventoryOrderByIdQuery query, CancellationToken cancellationToken)
+    public async Task<InventoryOrderDto> HandleAsync(
+        GetInventoryOrderByIdQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        return _queryService.GetByIdAsync(query.Id, cancellationToken);
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken)
+            ?? throw new UserFriendlyException("盘点单不存在!");
     }
 }

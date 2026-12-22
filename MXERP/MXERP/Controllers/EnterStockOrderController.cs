@@ -1,13 +1,13 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using MXERP.Application.EnterStockOrders.Commands;
 using MXERP.Application.EnterStockOrders.Queries;
 using MXERP.Common.Responses;
-using Snow.AspNetCore.Security;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Snow.Application.Dtos;
-using Snow.Messaging;
 using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -40,7 +40,9 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [Permission("System_EnterStockOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<EnterStockOrderDto>> Query([FromQuery] GetPageEnterStockOrdersQuery query)
+    public Task<PagedResultDto<EnterStockOrderDto>> Query(
+        [FromQuery] GetPageEnterStockOrdersQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -55,7 +57,7 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [Permission("System_EnterStockOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<EnterStockOrderDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
+    public Task<EnterStockOrderDto> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetEnterStockOrderQuery(id, number));
     }
@@ -168,7 +170,9 @@ public sealed class EnterStockOrderController : ApiControllerBase
     [Permission("System_EnterStockOrder_View")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] ExportEnterStockOrderDetailsQuery query)
+    public async Task<IActionResult> ExportDetail(
+        [FromBody] ExportEnterStockOrderDetailsQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
 

@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockBatches.Queries;
@@ -6,14 +7,12 @@ namespace MXERP.Application.LeaveStockBatches.Queries;
 /// <summary>
 /// 查询出库批次详情
 /// </summary>
-public sealed class GetLeaveStockBatchQuery : IQuery<LeaveStockBatchDto?>
+public sealed class GetLeaveStockBatchQuery : IQuery<LeaveStockBatchDto>
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    public GetLeaveStockBatchQuery()
-    {
-    }
+    public GetLeaveStockBatchQuery() { }
 
     /// <summary>
     /// 构造器(按Id)
@@ -59,7 +58,8 @@ public sealed class GetLeaveStockBatchQuery : IQuery<LeaveStockBatchDto?>
 /// 查询出库批次详情处理器
 /// </summary>
 [TransientService]
-public sealed class GetLeaveStockBatchQueryHandler : IQueryHandler<GetLeaveStockBatchQuery, LeaveStockBatchDto?>
+public sealed class GetLeaveStockBatchQueryHandler
+    : IQueryHandler<GetLeaveStockBatchQuery, LeaveStockBatchDto>
 {
     private readonly ILeaveStockBatchQueryService _queryService;
 
@@ -73,18 +73,12 @@ public sealed class GetLeaveStockBatchQueryHandler : IQueryHandler<GetLeaveStock
     }
 
     /// <inheritdoc />
-    public async Task<LeaveStockBatchDto?> HandleAsync(GetLeaveStockBatchQuery query, CancellationToken cancellationToken)
+    public async Task<LeaveStockBatchDto> HandleAsync(
+        GetLeaveStockBatchQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        if (query.Id is > 0)
-        {
-            return await _queryService.GetByIdAsync(query.Id.Value, cancellationToken);
-        }
-
-        if (!query.Number.IsNullOrWhiteSpace())
-        {
-            return await _queryService.GetByNumberAsync(query.Number, cancellationToken);
-        }
-
-        return null;
+        return await _queryService.GetByIdOrNumberAsync(query.Id, query.Number, cancellationToken)
+            ?? throw new UserFriendlyException("出库批次不存在!");
     }
 }

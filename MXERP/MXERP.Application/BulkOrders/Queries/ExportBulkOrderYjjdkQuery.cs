@@ -1,10 +1,10 @@
-using Snow.DependencyInjection;
 using System.Data;
 using System.IO.Compression;
+using MXERP.Application.Abstractions.Excel;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Excel;
-using MXERP.Application.Abstractions.Excel;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
 
@@ -23,9 +23,7 @@ public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
     /// <summary>
     /// 构造器
     /// </summary>
-    public ExportBulkOrderYjjdkQuery()
-    {
-    }
+    public ExportBulkOrderYjjdkQuery() { }
 
     /// <summary>
     /// 构造器
@@ -53,7 +51,8 @@ public sealed class ExportBulkOrderYjjdkQuery : IQuery<FileDto>
 /// 导出批量订单眼镜袋处理器
 /// </summary>
 [TransientService]
-public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkOrderYjjdkQuery, FileDto>
+public sealed class ExportBulkOrderYjjdkQueryHandler
+    : IQueryHandler<ExportBulkOrderYjjdkQuery, FileDto>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
     private readonly IXlsWriter _xlsWriter;
@@ -74,13 +73,20 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
 
     /// <inheritdoc />
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    public async Task<FileDto> HandleAsync(ExportBulkOrderYjjdkQuery query, CancellationToken cancellationToken = default)
+    public async Task<FileDto> HandleAsync(
+        ExportBulkOrderYjjdkQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         var list = new List<BulkOrderDto>();
 
         foreach (long id in query.Ids)
         {
-            BulkOrderDto? model = await _bulkOrderQueryService.GetByIdOrNumberAsync(new GetBulkOrderByIdOrNumberQuery(id), cancellationToken);
+            BulkOrderDto? model = await _bulkOrderQueryService.GetByIdOrNumberAsync(
+                id,
+                null,
+                cancellationToken
+            );
 
             if (model is not null)
             {
@@ -105,7 +111,8 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
                     byte[] content = _xlsWriter.Write(table);
                     ZipArchiveEntry entry = archive.CreateEntry(
                         item.Number + "-" + item.Qty.ToString() + ".xls",
-                        CompressionLevel.Optimal);
+                        CompressionLevel.Optimal
+                    );
 
                     using Stream entryStream = entry.Open();
                     entryStream.Write(content, 0, content.Length);
@@ -119,7 +126,11 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
 
         string stamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
 
-        return new FileDto("转换散镜订单格式列表" + stamp + ".zip", zipStream.ToArray(), "application/zip");
+        return new FileDto(
+            "转换散镜订单格式列表" + stamp + ".zip",
+            zipStream.ToArray(),
+            "application/zip"
+        );
     }
 
     /// <summary>
@@ -277,8 +288,6 @@ public sealed class ExportBulkOrderYjjdkQueryHandler : IQueryHandler<ExportBulkO
             return intValue;
         }
 
-        return int.TryParse(Convert.ToString(value), out int parsed)
-            ? parsed
-            : 0;
+        return int.TryParse(Convert.ToString(value), out int parsed) ? parsed : 0;
     }
 }

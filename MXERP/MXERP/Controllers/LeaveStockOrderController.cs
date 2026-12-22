@@ -5,11 +5,11 @@ using Microsoft.Extensions.Primitives;
 using MXERP.Application.LeaveStockOrders.Commands;
 using MXERP.Application.LeaveStockOrders.Queries;
 using MXERP.Common.Responses;
-using Snow.AspNetCore.Security;
-using Snow.Application.Dtos;
-using Snow.Messaging;
 using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -47,7 +47,9 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [Permission("System_LeaveStockOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<LeaveStockOrderDto>> Query([FromQuery] GetPageLeaveStockOrdersQuery query)
+    public Task<PagedResultDto<LeaveStockOrderDto>> Query(
+        [FromQuery] GetPageLeaveStockOrdersQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -62,7 +64,7 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [Permission("System_LeaveStockOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<LeaveStockOrderDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
+    public Task<LeaveStockOrderDto> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetLeaveStockOrderQuery(id, number));
     }
@@ -174,7 +176,9 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("导出出库单明细列表")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] ExportLeaveStockOrderDetailsQuery query)
+    public async Task<IActionResult> ExportDetail(
+        [FromBody] ExportLeaveStockOrderDetailsQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
 
@@ -189,7 +193,9 @@ public sealed class LeaveStockOrderController : ApiControllerBase
     [EndpointSummary("导出产品用量明细")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportSpuUsageDetails([FromBody] ExportSpuUsageDetailsQuery query)
+    public async Task<IActionResult> ExportSpuUsageDetails(
+        [FromBody] ExportSpuUsageDetailsQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
 
@@ -230,9 +236,11 @@ public sealed class LeaveStockOrderController : ApiControllerBase
 
         foreach (KeyValuePair<string, StringValues> pair in Request.Query)
         {
-            if (!pair.Key.Contains("wave", StringComparison.OrdinalIgnoreCase)
+            if (
+                !pair.Key.Contains("wave", StringComparison.OrdinalIgnoreCase)
                 && !pair.Key.Contains("code", StringComparison.OrdinalIgnoreCase)
-                && !pair.Key.Contains("sort", StringComparison.OrdinalIgnoreCase))
+                && !pair.Key.Contains("sort", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 continue;
             }

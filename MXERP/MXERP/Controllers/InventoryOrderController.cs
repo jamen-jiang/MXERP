@@ -1,12 +1,12 @@
-using MXERP.Application.InventoryOrders.Commands;
-using MXERP.Application.InventoryOrders.Queries;
-using Snow.AspNetCore.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Snow.Application.Dtos;
-using Snow.Messaging;
+using MXERP.Application.InventoryOrders.Commands;
+using MXERP.Application.InventoryOrders.Queries;
 using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -39,7 +39,9 @@ public sealed class InventoryOrderController : ApiControllerBase
     [Permission("System_InventoryOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<InventoryOrderDto>> Query([FromQuery] GetPageInventoryOrdersQuery query)
+    public Task<PagedResultDto<InventoryOrderDto>> Query(
+        [FromQuery] GetPageInventoryOrdersQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -53,7 +55,7 @@ public sealed class InventoryOrderController : ApiControllerBase
     [Permission("System_InventoryOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<InventoryOrderDto?> Detail([FromQuery] long id)
+    public Task<InventoryOrderDto> Detail([FromQuery] long id)
     {
         return _queryBus.QueryAsync(new GetInventoryOrderByIdQuery(id));
     }

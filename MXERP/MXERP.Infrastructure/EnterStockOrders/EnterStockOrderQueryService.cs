@@ -70,16 +70,9 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             return null;
         }
 
-        EnterStockOrderDto? dto = await queryable
+        return await queryable
             .ProjectToType<EnterStockOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
-
-        if (dto is not null)
-        {
-            await FillRelationNumbersAsync([dto], cancellationToken);
-        }
-
-        return dto;
     }
 
     /// <inheritdoc />
@@ -99,8 +92,6 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .OrderByDescending(x => x.EnterStockOrder.CreationTime)
             .ProjectToType<EnterStockOrderDto>()
             .ToListAsync(cancellationToken);
-
-        await FillRelationNumbersAsync(list, cancellationToken);
 
         return list;
     }
@@ -201,8 +192,6 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .ProjectToType<EnterStockOrderDto>(_pageMapsterConfig)
             .ToListAsync(cancellationToken);
 
-        await FillRelationNumbersAsync(list, cancellationToken);
-
         return new PagedResultDto<EnterStockOrderDto>(totalCount, list);
     }
 
@@ -219,81 +208,5 @@ public sealed class EnterStockOrderQueryService : IEnterStockOrderQueryService
             .OrderBy(x => x.EnterStockOrderItem.Id)
             .ProjectToType<EnterStockOrderItemDto>()
             .ToListAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// 回填关联号串
-    /// </summary>
-    /// <param name="list">入库单列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    private async Task FillRelationNumbersAsync(
-        List<EnterStockOrderDto> list,
-        CancellationToken cancellationToken
-    )
-    {
-        if (list.Count == 0)
-        {
-            return;
-        }
-
-        List<long> ids = list.Select(x => x.Id).ToList();
-        ILookup<long, string> relationNumbers = await BuildRelationNumberLookupAsync(
-            ids,
-            cancellationToken
-        );
-
-        foreach (EnterStockOrderDto dto in list)
-        {
-            List<string> numbers = relationNumbers[dto.Id].ToList();
-            dto.RelationNumber = numbers.Count == 0 ? null : string.Join(" , ", numbers);
-        }
-    }
-
-    /// <summary>
-    /// 按入库单Id汇总关联号(去重)
-    /// </summary>
-    /// <param name="ids">入库单Id列表</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>入库单Id → 关联号集合</returns>
-    private async Task<ILookup<long, string>> BuildRelationNumberLookupAsync(
-        List<long> ids,
-        CancellationToken cancellationToken
-    )
-    {
-        IQueryable<EnterStockOrderItem> items = _context.EnterStockOrderItem.Where(x =>
-            ids.Contains(x.EnterStockOrderId)
-        );
-
-        IQueryable<EnterStockOrderRelation> relations = _context.EnterStockOrderRelation;
-
-        List<RelationNumberRow> rows = await (
-            from item in items
-            join relation in relations on item.Id equals relation.EnterStockOrderItemId
-            where !string.IsNullOrEmpty(relation.RelationNumber)
-            select new RelationNumberRow
-            {
-                EnterStockOrderId = item.EnterStockOrderId,
-                RelationNumber = relation.RelationNumber,
-            }
-        ).ToListAsync(cancellationToken);
-
-        return rows.DistinctBy(x => (x.EnterStockOrderId, x.RelationNumber))
-            .ToLookup(x => x.EnterStockOrderId, x => x.RelationNumber);
-    }
-
-    /// <summary>
-    /// 关联号查询中间形状
-    /// </summary>
-    private sealed class RelationNumberRow
-    {
-        /// <summary>
-        /// 入库单Id
-        /// </summary>
-        public long EnterStockOrderId { get; set; }
-
-        /// <summary>
-        /// 关联号
-        /// </summary>
-        public string RelationNumber { get; set; } = string.Empty;
     }
 }

@@ -27,12 +27,14 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
     /// <summary>
     /// 分页列表投影：不加载申购项集合和审计日志，保留列表需要的工作流状态。
     /// </summary>
-    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(fork =>
-    {
-        fork.ForType<PurchaseRequisitionOrderSummary, PurchaseRequisitionOrderDto>()
-            .Ignore(dest => dest.PurchaseRequisitionOrderItems)
-            .Ignore(dest => dest.AuditLogs);
-    });
+    private readonly TypeAdapterConfig _pageMapsterConfig = TypeAdapterConfig.GlobalSettings.Fork(
+        fork =>
+        {
+            fork.ForType<PurchaseRequisitionOrderSummary, PurchaseRequisitionOrderDto>()
+                .Ignore(dest => dest.PurchaseRequisitionOrderItems)
+                .Ignore(dest => dest.AuditLogs);
+        }
+    );
 
     /// <summary>
     /// 构造器
@@ -43,16 +45,44 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
     }
 
     /// <inheritdoc />
-    public async Task<PurchaseRequisitionOrderDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<PurchaseRequisitionOrderDto?> GetByIdOrNumberAsync(
+        long? id,
+        string? number,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.PurchaseRequisitionOrderSummary
-            .Where(x => x.PurchaseRequisitionOrder.Id == id)
+        if (id is null && number.IsNullOrWhiteSpace())
+        {
+            return null;
+        }
+        IQueryable<PurchaseRequisitionOrderSummary> queryable =
+            _context.PurchaseRequisitionOrderSummary;
+        if (id is not null && !number.IsNullOrWhiteSpace())
+        {
+            queryable = queryable.Where(x =>
+                x.PurchaseRequisitionOrder.Id == id.Value
+                || x.PurchaseRequisitionOrder.Number == number
+            );
+        }
+        else if (id is not null)
+        {
+            queryable = queryable.Where(x => x.PurchaseRequisitionOrder.Id == id.Value);
+        }
+        else
+        {
+            queryable = queryable.Where(x => x.PurchaseRequisitionOrder.Number == number);
+        }
+
+        return await queryable
             .ProjectToType<PurchaseRequisitionOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<PurchaseRequisitionOrderDto>> GetListByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken = default)
+    public async Task<List<PurchaseRequisitionOrderDto>> GetListByIdsAsync(
+        IEnumerable<long> ids,
+        CancellationToken cancellationToken = default
+    )
     {
         List<long> idList = ids.Distinct().ToList();
         if (idList.Count == 0)
@@ -60,17 +90,24 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
             return [];
         }
 
-        return await _context.PurchaseRequisitionOrderSummary
-            .Where(x => idList.Contains(x.PurchaseRequisitionOrder.Id))
+        return await _context
+            .PurchaseRequisitionOrderSummary.Where(x =>
+                idList.Contains(x.PurchaseRequisitionOrder.Id)
+            )
             .ProjectToType<PurchaseRequisitionOrderDto>()
             .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<PurchaseRequisitionOrderItemDto>> GetItemListAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<List<PurchaseRequisitionOrderItemDto>> GetItemListAsync(
+        long id,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.PurchaseRequisitionOrderItemSummary
-            .Where(x => x.PurchaseRequisitionOrderItem.PurchaseRequisitionOrderId == id)
+        return await _context
+            .PurchaseRequisitionOrderItemSummary.Where(x =>
+                x.PurchaseRequisitionOrderItem.PurchaseRequisitionOrderId == id
+            )
             .OrderBy(x => x.PurchaseRequisitionOrderItem.Id)
             .ProjectToType<PurchaseRequisitionOrderItemDto>()
             .ToListAsync(cancellationToken);
@@ -79,26 +116,58 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
     /// <inheritdoc />
     public async Task<PagedResultDto<PurchaseRequisitionOrderDto>> GetPageAsync(
         GetPagePurchaseRequisitionOrdersQuery query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
-        IQueryable<PurchaseRequisitionOrderSummary> queryable = _context.PurchaseRequisitionOrderSummary;
+        IQueryable<PurchaseRequisitionOrderSummary> queryable =
+            _context.PurchaseRequisitionOrderSummary;
 
-        queryable = queryable.WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.PurchaseRequisitionOrder.Number.Contains(query.Number!));
-        queryable = queryable.WhereIf(query.DepartmentId is > 0, x => x.PurchaseRequisitionOrder.DepartmentId == query.DepartmentId!.Value);
-        queryable = queryable.WhereIf(query.CompanyId is > 0, x => x.PurchaseRequisitionOrder.CompanyId == query.CompanyId!.Value);
-        queryable = queryable.WhereIf(query.SpuId is > 0,
-            x => x.PurchaseRequisitionOrder.PurchaseRequisitionOrderItems.Any(item => item.SpuId == query.SpuId!.Value));
-        queryable = queryable.WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.PurchaseRequisitionOrder.Creator.Contains(query.Creator!));
-        queryable = queryable.WhereIf(query.CreationTimeStart is not null, x => x.PurchaseRequisitionOrder.CreationTime >= query.CreationTimeStart!.Value);
-        queryable = queryable.WhereIf(query.CreationTimeEnd is not null, x => x.PurchaseRequisitionOrder.CreationTime <= query.CreationTimeEnd!.Value);
+        queryable = queryable.WhereIf(
+            !query.Number.IsNullOrWhiteSpace(),
+            x => x.PurchaseRequisitionOrder.Number.Contains(query.Number!)
+        );
+        queryable = queryable.WhereIf(
+            query.DepartmentId is > 0,
+            x => x.PurchaseRequisitionOrder.DepartmentId == query.DepartmentId!.Value
+        );
+        queryable = queryable.WhereIf(
+            query.CompanyId is > 0,
+            x => x.PurchaseRequisitionOrder.CompanyId == query.CompanyId!.Value
+        );
+        queryable = queryable.WhereIf(
+            query.SpuId is > 0,
+            x =>
+                x.PurchaseRequisitionOrder.PurchaseRequisitionOrderItems.Any(item =>
+                    item.SpuId == query.SpuId!.Value
+                )
+        );
+        queryable = queryable.WhereIf(
+            !query.Creator.IsNullOrWhiteSpace(),
+            x => x.PurchaseRequisitionOrder.Creator.Contains(query.Creator!)
+        );
+        queryable = queryable.WhereIf(
+            query.CreationTimeStart is not null,
+            x => x.PurchaseRequisitionOrder.CreationTime >= query.CreationTimeStart!.Value
+        );
+        queryable = queryable.WhereIf(
+            query.CreationTimeEnd is not null,
+            x => x.PurchaseRequisitionOrder.CreationTime <= query.CreationTimeEnd!.Value
+        );
 
         queryable = !query.Status.IsNullOrWhiteSpace()
             ? queryable.Where(x => x.PurchaseRequisitionOrder.Status == query.Status)
-            : queryable.Where(x => x.PurchaseRequisitionOrder.Status != nameof(PurchaseRequisitionOrderStatusEnum.Canceled));
+            : queryable.Where(x =>
+                x.PurchaseRequisitionOrder.Status
+                != nameof(PurchaseRequisitionOrderStatusEnum.Canceled)
+            );
 
         if (!query.SerialNumber.IsNullOrWhiteSpace())
         {
-            queryable = await ApplySerialNumberFilterAsync(queryable, query.SerialNumber!, cancellationToken);
+            queryable = await ApplySerialNumberFilterAsync(
+                queryable,
+                query.SerialNumber!,
+                cancellationToken
+            );
         }
 
         long totalCount = await queryable.LongCountAsync(cancellationToken);
@@ -117,11 +186,12 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
     private async Task<IQueryable<PurchaseRequisitionOrderSummary>> ApplySerialNumberFilterAsync(
         IQueryable<PurchaseRequisitionOrderSummary> queryable,
         string serialNumber,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         SerialNumberParts parts = ParseSerialNumber(serialNumber);
-        List<long> departmentIds = await _context.Department
-            .Where(x => (x.NumberCode ?? string.Empty) == parts.DepartmentNumberCode)
+        List<long> departmentIds = await _context
+            .Department.Where(x => (x.NumberCode ?? string.Empty) == parts.DepartmentNumberCode)
             .Select(x => x.Id)
             .ToListAsync(cancellationToken);
 
@@ -132,11 +202,16 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
 
         queryable = queryable
             .Where(x => departmentIds.Contains(x.PurchaseRequisitionOrder.DepartmentId))
-            .Where(x => x.PurchaseRequisitionOrder.CreationTime.Year == parts.Year
-                && x.PurchaseRequisitionOrder.CreationTime.Month == parts.Month);
+            .Where(x =>
+                x.PurchaseRequisitionOrder.CreationTime.Year == parts.Year
+                && x.PurchaseRequisitionOrder.CreationTime.Month == parts.Month
+            );
 
         List<PurchaseRequisitionOrderSequenceRow> rows = await queryable
-            .Where(x => x.PurchaseRequisitionOrder.Status != nameof(PurchaseRequisitionOrderStatusEnum.Canceled))
+            .Where(x =>
+                x.PurchaseRequisitionOrder.Status
+                != nameof(PurchaseRequisitionOrderStatusEnum.Canceled)
+            )
             .Select(x => new PurchaseRequisitionOrderSequenceRow
             {
                 Id = x.PurchaseRequisitionOrder.Id,
@@ -145,9 +220,13 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
             })
             .ToListAsync(cancellationToken);
 
-        Dictionary<long, List<PurchaseRequisitionOrderSequenceRow>> groups = rows
-            .GroupBy(x => x.DepartmentId)
-            .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Number, StringComparer.Ordinal).ToList());
+        Dictionary<long, List<PurchaseRequisitionOrderSequenceRow>> groups = rows.GroupBy(x =>
+                x.DepartmentId
+            )
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderBy(x => x.Number, StringComparer.Ordinal).ToList()
+            );
 
         List<long> matchedIds = [];
         foreach (PurchaseRequisitionOrderSequenceRow row in rows)
@@ -205,14 +284,17 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         /// 部门编号代码
         /// </summary>
         public string DepartmentNumberCode { get; set; } = string.Empty;
+
         /// <summary>
         /// 年份
         /// </summary>
         public int Year { get; set; }
+
         /// <summary>
         /// 月份
         /// </summary>
         public int Month { get; set; }
+
         /// <summary>
         /// 流水号
         /// </summary>
@@ -228,10 +310,12 @@ public sealed class PurchaseRequisitionOrderQueryService : IPurchaseRequisitionO
         /// 主键Id
         /// </summary>
         public long Id { get; set; }
+
         /// <summary>
         /// 部门Id
         /// </summary>
         public long DepartmentId { get; set; }
+
         /// <summary>
         /// 申购单号
         /// </summary>

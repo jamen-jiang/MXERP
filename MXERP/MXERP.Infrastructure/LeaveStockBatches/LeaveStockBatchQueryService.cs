@@ -1,5 +1,6 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using MXERP.Application.EnterStockOrders.Queries;
 using MXERP.Application.LeaveStockBatches.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
@@ -41,29 +42,39 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     );
 
     /// <inheritdoc />
-    public async Task<LeaveStockBatchDto> GetByIdAsync(
-        long id,
+    public async Task<LeaveStockBatchDto?> GetByIdOrNumberAsync(
+        long? id,
+        string? number,
         CancellationToken cancellationToken = default
     )
     {
-        LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary
-            .ProjectToType<LeaveStockBatchDto>()
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        return dto ?? throw new UserFriendlyException("出库批次不存在!");
-    }
+        IQueryable<LeaveStockBatchSummary> queryable = _context.LeaveStockBatchSummary;
 
-    /// <inheritdoc />
-    public async Task<LeaveStockBatchDto> GetByNumberAsync(
-        string number,
-        CancellationToken cancellationToken = default
-    )
-    {
+        // 与 Java 的 choose 一致: 两个都传时命中任一即可, 都没传时返回空
+        if (id is > 0 && !number.IsNullOrWhiteSpace())
+        {
+            queryable = queryable.Where(x =>
+                x.LeaveStockBatch.Id == id!.Value || x.LeaveStockBatch.Number == number
+            );
+        }
+        else if (id is > 0)
+        {
+            queryable = queryable.Where(x => x.LeaveStockBatch.Id == id!.Value);
+        }
+        else if (!number.IsNullOrWhiteSpace())
+        {
+            queryable = queryable.Where(x => x.LeaveStockBatch.Number == number);
+        }
+        else
+        {
+            return null;
+        }
+
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary
+            .LeaveStockBatchSummary.Where(x => x.LeaveStockBatch.Id == id)
             .ProjectToType<LeaveStockBatchDto>()
-            .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
-        return dto ?? throw new UserFriendlyException("出库批次不存在!");
+            .FirstOrDefaultAsync(cancellationToken);
+        return dto;
     }
 
     /// <inheritdoc />
@@ -79,8 +90,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         }
 
         return await _context
-            .LeaveStockBatchSummary
-            .Where(x => idList.Contains(x.LeaveStockBatch.Id))
+            .LeaveStockBatchSummary.Where(x => idList.Contains(x.LeaveStockBatch.Id))
             .OrderBy(x => x.LeaveStockBatch.RelationItemId)
             .ThenByDescending(x => x.LeaveStockBatch.CreationTime)
             .ProjectToType<LeaveStockBatchDto>()
@@ -94,8 +104,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary
-            .ProjectToType<LeaveStockBatchDto>()
+            .LeaveStockBatchSummary.ProjectToType<LeaveStockBatchDto>()
             .FirstOrDefaultAsync(x => x.Number == number, cancellationToken);
         if (dto is not null)
         {
@@ -103,8 +112,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         }
 
         return await _context
-            .LeaveStockBatchSummary
-            .Where(x => x.LeaveStockBatch.RelationCustomerPONumber == number)
+            .LeaveStockBatchSummary.Where(x => x.LeaveStockBatch.RelationCustomerPONumber == number)
             .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
             .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
             .ProjectToType<LeaveStockBatchDto>()
@@ -147,8 +155,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         return await _context
-            .LeaveStockBatchSummary
-            .Where(x => x.LeaveStockBatch.RelationType == relationType)
+            .LeaveStockBatchSummary.Where(x => x.LeaveStockBatch.RelationType == relationType)
             .Where(x => x.LeaveStockBatch.RelationId == relationId)
             .Where(x => x.LeaveStockBatch.RelationItemId == relationItemId)
             .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
@@ -164,8 +171,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
     )
     {
         LeaveStockBatchDto? dto = await _context
-            .LeaveStockBatchSummary
-            .ProjectToType<LeaveStockBatchDto>()
+            .LeaveStockBatchSummary.ProjectToType<LeaveStockBatchDto>()
             .FirstOrDefaultAsync(
                 x => x.Number == number && x.Status != nameof(LeaveStockBatchStatusEnum.Canceled),
                 cancellationToken
@@ -176,8 +182,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         }
 
         List<LeaveStockBatchDto> list = await _context
-            .LeaveStockBatchSummary
-            .Where(x => x.LeaveStockBatch.RelationNumber == number)
+            .LeaveStockBatchSummary.Where(x => x.LeaveStockBatch.RelationNumber == number)
             .Where(x => x.LeaveStockBatch.RelationType == nameof(BusinessOrderTypeEnum.RetailOrder))
             .Where(x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled))
             .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
@@ -192,8 +197,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         CancellationToken cancellationToken = default
     )
     {
-        IQueryable<LeaveStockBatchSummary> filtered =
-            _context.LeaveStockBatchSummary;
+        IQueryable<LeaveStockBatchSummary> filtered = _context.LeaveStockBatchSummary;
         filtered = filtered.WhereIf(
             !query.ProductType.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.ProductType == query.ProductType

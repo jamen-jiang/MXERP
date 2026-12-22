@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.BulkOrders.Queries;
@@ -9,29 +10,26 @@ namespace MXERP.Application.BulkOrders.Queries;
 /// <remarks>
 /// 对应 Java 侧 GetBulkOrderByIdOrNumberQuery。
 /// </remarks>
-public sealed class GetBulkOrderByIdOrNumberQuery : IQuery<BulkOrderDto?>
+public sealed class GetBulkOrderQuery : IQuery<BulkOrderDto>
 {
     /// <summary>
     /// 构造器
     /// </summary>
-    public GetBulkOrderByIdOrNumberQuery()
-    {
-    }
+    public GetBulkOrderQuery() { }
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">批量订单Id(可空)</param>
-    public GetBulkOrderByIdOrNumberQuery(long? id) : this(id, null)
-    {
-    }
+    public GetBulkOrderQuery(long? id)
+        : this(id, null) { }
 
     /// <summary>
     /// 构造器
     /// </summary>
     /// <param name="id">批量订单Id(可空)</param>
     /// <param name="number">批量订单号(可空)</param>
-    public GetBulkOrderByIdOrNumberQuery(long? id, string? number)
+    public GetBulkOrderQuery(long? id, string? number)
     {
         Id = id;
         Number = number;
@@ -52,7 +50,7 @@ public sealed class GetBulkOrderByIdOrNumberQuery : IQuery<BulkOrderDto?>
 /// 按Id或单号获取批量订单处理器
 /// </summary>
 [TransientService]
-public sealed class GetBulkOrderByIdOrNumberQueryHandler : IQueryHandler<GetBulkOrderByIdOrNumberQuery, BulkOrderDto?>
+public sealed class GetBulkOrderQueryHandler : IQueryHandler<GetBulkOrderQuery, BulkOrderDto>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
 
@@ -60,14 +58,21 @@ public sealed class GetBulkOrderByIdOrNumberQueryHandler : IQueryHandler<GetBulk
     /// 构造器
     /// </summary>
     /// <param name="bulkOrderQueryService">批量订单查询服务</param>
-    public GetBulkOrderByIdOrNumberQueryHandler(IBulkOrderQueryService bulkOrderQueryService)
+    public GetBulkOrderQueryHandler(IBulkOrderQueryService bulkOrderQueryService)
     {
         _bulkOrderQueryService = bulkOrderQueryService;
     }
 
     /// <inheritdoc />
-    public async Task<BulkOrderDto?> HandleAsync(GetBulkOrderByIdOrNumberQuery query, CancellationToken cancellationToken = default)
+    public async Task<BulkOrderDto> HandleAsync(
+        GetBulkOrderQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _bulkOrderQueryService.GetByIdOrNumberAsync(query, cancellationToken);
+        return await _bulkOrderQueryService.GetByIdOrNumberAsync(
+                query.Id,
+                query.Number,
+                cancellationToken
+            ) ?? throw new UserFriendlyException("批量订单不存在!");
     }
 }

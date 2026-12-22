@@ -1,6 +1,7 @@
 using System.Linq.Dynamic.Core;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using MXERP.Application.EnterStockOrders.Queries;
 using MXERP.Application.RetailOrders.Queries;
 using MXERP.Application.Summarys;
 using MXERP.Domain.Common.Enums;
@@ -31,39 +32,37 @@ public sealed class RetailOrderQueryService : IRetailOrderQueryService
     }
 
     /// <inheritdoc />
-    public async Task<RetailOrderDto?> GetByIdAsync(
-        long id,
+    public async Task<RetailOrderDto?> GetByIdOrNumberAsync(
+        long? id,
+        string? number,
         CancellationToken cancellationToken = default
     )
     {
-        RetailOrderDto? model = await _context
-            .RetailOrderSummary.Where(x => x.RetailOrder.Id == id)
-            .ProjectToType<RetailOrderDto>()
-            .FirstOrDefaultAsync(cancellationToken);
-        if (model is null)
+        IQueryable<RetailOrderSummary> queryable = _context.RetailOrderSummary;
+
+        // 与 Java 的 choose 一致: 两个都传时命中任一即可, 都没传时返回空
+        if (id is > 0 && !number.IsNullOrWhiteSpace())
         {
-            throw new UserFriendlyException("散镜订单不存在!");
+            queryable = queryable.Where(x =>
+                x.RetailOrder.Id == id!.Value || x.RetailOrder.Number == number
+            );
+        }
+        else if (id is > 0)
+        {
+            queryable = queryable.Where(x => x.RetailOrder.Id == id!.Value);
+        }
+        else if (!number.IsNullOrWhiteSpace())
+        {
+            queryable = queryable.Where(x => x.RetailOrder.Number == number);
+        }
+        else
+        {
+            return null;
         }
 
-        return model;
-    }
-
-    /// <inheritdoc />
-    public async Task<RetailOrderDto?> GetByNumberAsync(
-        string number,
-        CancellationToken cancellationToken = default
-    )
-    {
-        RetailOrderDto? model = await _context
-            .RetailOrderSummary.Where(x => x.RetailOrder.Number == number)
+        return await queryable
             .ProjectToType<RetailOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
-        if (model is null)
-        {
-            throw new UserFriendlyException($"散镜订单{number}不存在!");
-        }
-
-        return model;
     }
 
     /// <inheritdoc />

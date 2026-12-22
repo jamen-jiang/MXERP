@@ -18,7 +18,12 @@ public sealed class ModifyPurchaseRequisitionOrderCommand : AddPurchaseRequisiti
     /// <param name="departmentId">部门Id</param>
     /// <param name="remark">备注(可空)</param>
     /// <param name="purchaseRequisitionOrderItems">项列表</param>
-    public ModifyPurchaseRequisitionOrderCommand(long id, long departmentId, string? remark, List<PurchaseRequisitionOrderItemPayload> purchaseRequisitionOrderItems)
+    public ModifyPurchaseRequisitionOrderCommand(
+        long id,
+        long departmentId,
+        string? remark,
+        List<PurchaseRequisitionOrderItemPayload> purchaseRequisitionOrderItems
+    )
         : base(departmentId, remark, purchaseRequisitionOrderItems)
     {
         Id = id;
@@ -34,7 +39,8 @@ public sealed class ModifyPurchaseRequisitionOrderCommand : AddPurchaseRequisiti
 /// 修改申购单命令处理器
 /// </summary>
 [TransientService]
-public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandler<ModifyPurchaseRequisitionOrderCommand, long>
+public sealed class ModifyPurchaseRequisitionOrderCommandHandler
+    : ICommandHandler<ModifyPurchaseRequisitionOrderCommand, string>
 {
     private readonly PurchaseRequisitionOrderDomainService _domainService;
     private readonly IPurchaseRequisitionOrderRepository _repository;
@@ -46,7 +52,8 @@ public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandl
     /// <param name="repository">申购单仓储</param>
     public ModifyPurchaseRequisitionOrderCommandHandler(
         PurchaseRequisitionOrderDomainService domainService,
-        IPurchaseRequisitionOrderRepository repository)
+        IPurchaseRequisitionOrderRepository repository
+    )
     {
         _domainService = domainService;
         _repository = repository;
@@ -54,12 +61,20 @@ public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandl
 
     /// <inheritdoc />
     [DistributedLock(EntityConst.PurchaseRequisitionOrder, "command.Id")]
-    public async Task<long> HandleAsync(ModifyPurchaseRequisitionOrderCommand command, CancellationToken cancellationToken)
+    public async Task<string> HandleAsync(
+        ModifyPurchaseRequisitionOrderCommand command,
+        CancellationToken cancellationToken
+    )
     {
-        PurchaseRequisitionOrder model = await _domainService.ModifyAsync(command.Id, command.DepartmentId, command.Remark, cancellationToken);
+        PurchaseRequisitionOrder model = await _domainService.ModifyAsync(
+            command.Id,
+            command.DepartmentId,
+            command.Remark,
+            cancellationToken
+        );
 
-        List<PurchaseRequisitionOrderItemData> items = command.PurchaseRequisitionOrderItems
-            .Select(x => new PurchaseRequisitionOrderItemData(
+        List<PurchaseRequisitionOrderItemData> items = command
+            .PurchaseRequisitionOrderItems.Select(x => new PurchaseRequisitionOrderItemData(
                 x.SkuId,
                 x.IsFirst,
                 x.Qty,
@@ -69,12 +84,17 @@ public sealed class ModifyPurchaseRequisitionOrderCommandHandler : ICommandHandl
                 x.MustDeliveryOn,
                 x.DeliveryAddress,
                 x.DeliveryOn,
-                x.Remark))
+                x.Remark
+            ))
             .ToList();
 
-        await _domainService.SyncPurchaseRequisitionOrderItemsAsync(model, items, cancellationToken);
+        await _domainService.SyncPurchaseRequisitionOrderItemsAsync(
+            model,
+            items,
+            cancellationToken
+        );
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);
 
-        return model.Id;
+        return model.Number;
     }
 }

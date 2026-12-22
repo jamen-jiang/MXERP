@@ -109,7 +109,8 @@ public sealed class ExportBulkOrderBillQueryHandler
     )
     {
         BulkOrderDto? model = await _bulkOrderQueryService.GetByIdOrNumberAsync(
-            new GetBulkOrderByIdOrNumberQuery(query.Id),
+            query.Id,
+            null,
             cancellationToken
         );
         if (model is null)

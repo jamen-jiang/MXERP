@@ -8,21 +8,15 @@ namespace MXERP.Application.LeaveStockBatches.Queries;
 public interface ILeaveStockBatchQueryService
 {
     /// <summary>
-    /// 按Id查询出库批次(不存在抛异常)
+    /// 按Id或出库批次号查询出库批次(不存在抛异常)
     /// </summary>
     /// <param name="id">出库批次Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>出库批次</returns>
-    Task<LeaveStockBatchDto> GetByIdAsync(long id, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// 按出库批次号查询(不存在抛异常)
-    /// </summary>
     /// <param name="number">出库批次号</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>出库批次</returns>
-    Task<LeaveStockBatchDto> GetByNumberAsync(
-        string number,
+    Task<LeaveStockBatchDto?> GetByIdOrNumberAsync(
+        long? id,
+        string? number,
         CancellationToken cancellationToken = default
     );
 

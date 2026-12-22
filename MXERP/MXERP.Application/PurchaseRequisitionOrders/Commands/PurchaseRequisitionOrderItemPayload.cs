@@ -23,7 +23,7 @@ public sealed class PurchaseRequisitionOrderItemPayload
     /// <param name="remark">备注(可空)</param>
     public PurchaseRequisitionOrderItemPayload(
         long skuId,
-        bool? isFirst,
+        bool isFirst,
         double qty,
         double weeklyUsage,
         double currentQty,
@@ -31,10 +31,11 @@ public sealed class PurchaseRequisitionOrderItemPayload
         DateTime mustDeliveryOn,
         string? deliveryAddress,
         DateTime? deliveryOn,
-        string? remark)
+        string? remark
+    )
     {
         SkuId = skuId;
-        IsFirst = isFirst ?? false;
+        IsFirst = isFirst;
         Qty = qty;
         WeeklyUsage = weeklyUsage;
         CurrentQty = currentQty;

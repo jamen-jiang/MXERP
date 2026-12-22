@@ -1,5 +1,5 @@
-using MXERP.Application.Common.Reports;
 using MXERP.Application.Abstractions.Reports;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
 using MXERP.Domain.SalesSpus;
 using Snow.DependencyInjection;
@@ -43,7 +43,8 @@ public sealed class ExportRetailOrderRXBagQuery : IQuery<FileDto>
 /// 导出散镜订单镜袋处理器
 /// </summary>
 [TransientService]
-public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRetailOrderRXBagQuery, FileDto>
+public sealed class ExportRetailOrderRXBagQueryHandler
+    : IQueryHandler<ExportRetailOrderRXBagQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
     private const string ContentType = "application/octet-stream";
@@ -60,7 +61,11 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
     /// <param name="queryService">散镜订单查询服务</param>
     /// <param name="salesSpuRepository">销售产品仓储</param>
     /// <param name="renderer">报表渲染器</param>
-    public ExportRetailOrderRXBagQueryHandler(IRetailOrderQueryService queryService, ISalesSpuRepository salesSpuRepository, IFastReportRenderer renderer)
+    public ExportRetailOrderRXBagQueryHandler(
+        IRetailOrderQueryService queryService,
+        ISalesSpuRepository salesSpuRepository,
+        IFastReportRenderer renderer
+    )
     {
         _queryService = queryService;
         _salesSpuRepository = salesSpuRepository;
@@ -68,9 +73,16 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportRetailOrderRXBagQuery query, CancellationToken cancellationToken)
+    public async Task<FileDto> HandleAsync(
+        ExportRetailOrderRXBagQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
+        RetailOrderDto? model = await _queryService.GetByIdOrNumberAsync(
+            null,
+            query.Number,
+            cancellationToken
+        );
         if (model is null)
         {
             throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
@@ -79,8 +91,14 @@ public sealed class ExportRetailOrderRXBagQueryHandler : IQueryHandler<ExportRet
         string? salesSpuType = null;
         if (model.SalesSpuIdR is not null)
         {
-            SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(model.SalesSpuIdR.Value, cancellationToken);
-            if (salesSpu?.Attributes is not null && salesSpu.Attributes.TryGetValue("Type", out object? typeValue))
+            SalesSpu? salesSpu = await _salesSpuRepository.FindAsync(
+                model.SalesSpuIdR.Value,
+                cancellationToken
+            );
+            if (
+                salesSpu?.Attributes is not null
+                && salesSpu.Attributes.TryGetValue("Type", out object? typeValue)
+            )
             {
                 salesSpuType = typeValue?.ToString();
             }

@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Queries;
@@ -6,7 +7,7 @@ namespace MXERP.Application.PurchaseBatches.Queries;
 /// <summary>
 /// 按Id查询采购批次: 对应 Java 侧 GetPurchaseBatchByIdQuery
 /// </summary>
-public sealed class GetPurchaseBatchByIdQuery : IQuery<PurchaseBatchDto?>
+public sealed class GetPurchaseBatchByIdQuery : IQuery<PurchaseBatchDto>
 {
     /// <summary>
     /// 构造器
@@ -27,7 +28,8 @@ public sealed class GetPurchaseBatchByIdQuery : IQuery<PurchaseBatchDto?>
 /// 按Id查询采购批次处理器
 /// </summary>
 [TransientService]
-public sealed class GetPurchaseBatchByIdQueryHandler : IQueryHandler<GetPurchaseBatchByIdQuery, PurchaseBatchDto?>
+public sealed class GetPurchaseBatchByIdQueryHandler
+    : IQueryHandler<GetPurchaseBatchByIdQuery, PurchaseBatchDto>
 {
     private readonly IPurchaseBatchQueryService _queryService;
 
@@ -41,9 +43,12 @@ public sealed class GetPurchaseBatchByIdQueryHandler : IQueryHandler<GetPurchase
     }
 
     /// <inheritdoc />
-    public Task<PurchaseBatchDto?> HandleAsync(GetPurchaseBatchByIdQuery query, CancellationToken cancellationToken = default)
+    public async Task<PurchaseBatchDto> HandleAsync(
+        GetPurchaseBatchByIdQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        return _queryService.GetByIdAsync(query.Id, cancellationToken);
+        return await _queryService.GetByIdAsync(query.Id, cancellationToken)
+            ?? throw new UserFriendlyException("采购批次不存在!");
     }
 }
-

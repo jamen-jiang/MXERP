@@ -1,11 +1,11 @@
 using MXERP.Application.Abstractions.Integration.Mddb;
-using MXERP.Application.Common.Reports;
 using MXERP.Application.Abstractions.Reports;
+using MXERP.Application.Common.Reports;
 using MXERP.Common.Responses;
+using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Exceptions;
 using Snow.Messaging;
-using Snow.Application.Dtos;
 
 namespace MXERP.Application.RetailOrders.Queries;
 
@@ -41,7 +41,8 @@ public sealed class ExportRetailOrderBarCodeQuery : IQuery<FileDto>
 /// <para>与 Java 一致: 按类型组装模板行, 用 FastReport 渲染为 .fpx; JINS/JINS_174/TW_JINS/RODEN_STOCK 的镜种基础资料只做校验, 行为空(Java 侧 toJinsBill/toRodenstockBill 即返回空对象)。</para>
 /// </summary>
 [TransientService]
-public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportRetailOrderBarCodeQuery, FileDto>
+public sealed class ExportRetailOrderBarCodeQueryHandler
+    : IQueryHandler<ExportRetailOrderBarCodeQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
@@ -62,7 +63,8 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     public ExportRetailOrderBarCodeQueryHandler(
         IRetailOrderQueryService queryService,
         IMddb65127Client mddbClient,
-        IFastReportRenderer fastReportRenderer)
+        IFastReportRenderer fastReportRenderer
+    )
     {
         _queryService = queryService;
         _mddbClient = mddbClient;
@@ -70,9 +72,16 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportRetailOrderBarCodeQuery query, CancellationToken cancellationToken)
+    public async Task<FileDto> HandleAsync(
+        ExportRetailOrderBarCodeQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
+        RetailOrderDto? model = await _queryService.GetByIdOrNumberAsync(
+            null,
+            query.Number,
+            cancellationToken
+        );
         if (model is null)
         {
             throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
@@ -81,7 +90,12 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         MemoryStream stream = query.Type.ToUpperInvariant() switch
         {
             "JINS" => await BuildJinsAsync(model, "JinsBill", isTw: false, cancellationToken),
-            "JINS_174" => await BuildJinsAsync(model, "Jins174Bill", isTw: false, cancellationToken),
+            "JINS_174" => await BuildJinsAsync(
+                model,
+                "Jins174Bill",
+                isTw: false,
+                cancellationToken
+            ),
             "TW_JINS" => await BuildJinsAsync(model, "JinsTWBill", isTw: true, cancellationToken),
             "KTASAHIS" => await BuildKtAsahisAsync(model, cancellationToken),
             "OD" => BuildOdBills(model),
@@ -109,7 +123,12 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     /// <summary>
     /// JINS / JINS_174 / TW_JINS: 只校验镜种基础资料, 行内为空(对齐 Java toJinsBill)
     /// </summary>
-    private async Task<MemoryStream> BuildJinsAsync(RetailOrderDto model, string templateName, bool isTw, CancellationToken cancellationToken)
+    private async Task<MemoryStream> BuildJinsAsync(
+        RetailOrderDto model,
+        string templateName,
+        bool isTw,
+        CancellationToken cancellationToken
+    )
     {
         string spuCodeR = model.SalesSpuCodeR;
         string spuCodeL = model.SalesSpuCodeL;
@@ -123,13 +142,23 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         if (isTw)
         {
-            ApiResult<BaseJinsLensTwResult>? lensR = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
+            ApiResult<BaseJinsLensTwResult>? lensR = await _mddbClient.GetBaseJinsLensTwAsync(
+                spuCodeR,
+                model.SphR,
+                model.CylR,
+                cancellationToken
+            );
             if (lensR?.Data is null)
             {
                 throw new UserFriendlyException($"R{NoBaseDataMessage}");
             }
 
-            ApiResult<BaseJinsLensTwResult>? lensL = await _mddbClient.GetBaseJinsLensTwAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
+            ApiResult<BaseJinsLensTwResult>? lensL = await _mddbClient.GetBaseJinsLensTwAsync(
+                spuCodeL,
+                model.SphL,
+                model.CylL,
+                cancellationToken
+            );
             if (lensL?.Data is null)
             {
                 throw new UserFriendlyException($"L{NoBaseDataMessage}");
@@ -137,13 +166,23 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
         }
         else
         {
-            ApiResult<BaseJinsLensResult>? lensR = await _mddbClient.GetBaseJinsLensAsync(spuCodeR, model.SphR, model.CylR, cancellationToken);
+            ApiResult<BaseJinsLensResult>? lensR = await _mddbClient.GetBaseJinsLensAsync(
+                spuCodeR,
+                model.SphR,
+                model.CylR,
+                cancellationToken
+            );
             if (lensR?.Data is null)
             {
                 throw new UserFriendlyException($"R{NoBaseDataMessage}");
             }
 
-            ApiResult<BaseJinsLensResult>? lensL = await _mddbClient.GetBaseJinsLensAsync(spuCodeL, model.SphL, model.CylL, cancellationToken);
+            ApiResult<BaseJinsLensResult>? lensL = await _mddbClient.GetBaseJinsLensAsync(
+                spuCodeL,
+                model.SphL,
+                model.CylL,
+                cancellationToken
+            );
             if (lensL?.Data is null)
             {
                 throw new UserFriendlyException($"L{NoBaseDataMessage}");
@@ -171,20 +210,33 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     /// <summary>
     /// KTASAHIS: R数量+L数量 > 2 不允许打印
     /// </summary>
-    private async Task<MemoryStream> BuildKtAsahisAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    private async Task<MemoryStream> BuildKtAsahisAsync(
+        RetailOrderDto model,
+        CancellationToken cancellationToken
+    )
     {
         if (model.QtyR + model.QtyL > 2)
         {
             throw new UserFriendlyException("R数量+L数量>2，無法進行打印操作!");
         }
 
-        ApiResult<BaseKtLensResult>? lensR = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        ApiResult<BaseKtLensResult>? lensR = await _mddbClient.GetBaseKtLensAsync(
+            model.SalesSpuCodeR,
+            model.SphR,
+            model.CylR,
+            cancellationToken
+        );
         if (lensR?.Data is null)
         {
             throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
-        ApiResult<BaseKtLensResult>? lensL = await _mddbClient.GetBaseKtLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        ApiResult<BaseKtLensResult>? lensL = await _mddbClient.GetBaseKtLensAsync(
+            model.SalesSpuCodeL,
+            model.SphL,
+            model.CylL,
+            cancellationToken
+        );
         if (lensL?.Data is null)
         {
             throw new UserFriendlyException($"L{NoBaseDataMessage}");
@@ -194,28 +246,32 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new KtBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = lensR.Data.MirrorSpecies,
-                Sph = lensR.Data.Sph,
-                Cyl = lensR.Data.Cyl,
-                Axis = model.AxisR ?? 0,
-                EyeType = model.QtyR == 2 ? "RL" : "R",
-            });
+            rows.Add(
+                new KtBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = lensR.Data.MirrorSpecies,
+                    Sph = lensR.Data.Sph,
+                    Cyl = lensR.Data.Cyl,
+                    Axis = model.AxisR ?? 0,
+                    EyeType = model.QtyR == 2 ? "RL" : "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new KtBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = lensL.Data.MirrorSpecies,
-                Sph = lensL.Data.Sph,
-                Cyl = lensL.Data.Cyl,
-                Axis = model.AxisL ?? 0,
-                EyeType = model.QtyL == 2 ? "RL" : "L",
-            });
+            rows.Add(
+                new KtBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = lensL.Data.MirrorSpecies,
+                    Sph = lensL.Data.Sph,
+                    Cyl = lensL.Data.Cyl,
+                    Axis = model.AxisL ?? 0,
+                    EyeType = model.QtyL == 2 ? "RL" : "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("KtAsahisBill", rows);
@@ -231,20 +287,24 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new OdBillRow
-            {
-                DateCode = dateCode,
-                BarCode = model.SalesSpuCodeR + " " + FormatDegrees(model.SphR, model.CylR),
-            });
+            rows.Add(
+                new OdBillRow
+                {
+                    DateCode = dateCode,
+                    BarCode = model.SalesSpuCodeR + " " + FormatDegrees(model.SphR, model.CylR),
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new OdBillRow
-            {
-                DateCode = dateCode,
-                BarCode = model.SalesSpuCodeL + " " + FormatDegrees(model.SphL, model.CylL),
-            });
+            rows.Add(
+                new OdBillRow
+                {
+                    DateCode = dateCode,
+                    BarCode = model.SalesSpuCodeL + " " + FormatDegrees(model.SphL, model.CylL),
+                }
+            );
         }
 
         return _fastReportRenderer.Render("OdBill", rows);
@@ -253,40 +313,58 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     /// <summary>
     /// TWOD: 日期码为 yyMMdd + 年月码, 条码取 MDDB 镜种/条码
     /// </summary>
-    private async Task<MemoryStream> BuildTwOdAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    private async Task<MemoryStream> BuildTwOdAsync(
+        RetailOrderDto model,
+        CancellationToken cancellationToken
+    )
     {
-        ApiResult<BaseTwOdLensResult>? lensR = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        ApiResult<BaseTwOdLensResult>? lensR = await _mddbClient.GetBaseTwOdLensAsync(
+            model.SalesSpuCodeR,
+            model.SphR,
+            model.CylR,
+            cancellationToken
+        );
         if (lensR?.Data is null)
         {
             throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
-        ApiResult<BaseTwOdLensResult>? lensL = await _mddbClient.GetBaseTwOdLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        ApiResult<BaseTwOdLensResult>? lensL = await _mddbClient.GetBaseTwOdLensAsync(
+            model.SalesSpuCodeL,
+            model.SphL,
+            model.CylL,
+            cancellationToken
+        );
         if (lensL?.Data is null)
         {
             throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
-        string dateCode = model.CreationTime.ToString("yyMMdd") + " " + BuildDateCode(model.CreationTime);
+        string dateCode =
+            model.CreationTime.ToString("yyMMdd") + " " + BuildDateCode(model.CreationTime);
 
         List<OdBillRow> rows = [];
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new OdBillRow
-            {
-                DateCode = dateCode,
-                BarCode = lensR.Data.MirrorSpecies + " " + lensR.Data.BarCode,
-            });
+            rows.Add(
+                new OdBillRow
+                {
+                    DateCode = dateCode,
+                    BarCode = lensR.Data.MirrorSpecies + " " + lensR.Data.BarCode,
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new OdBillRow
-            {
-                DateCode = dateCode,
-                BarCode = lensL.Data.MirrorSpecies + " " + lensL.Data.BarCode,
-            });
+            rows.Add(
+                new OdBillRow
+                {
+                    DateCode = dateCode,
+                    BarCode = lensL.Data.MirrorSpecies + " " + lensL.Data.BarCode,
+                }
+            );
         }
 
         return _fastReportRenderer.Render("OdTWBill", rows);
@@ -295,15 +373,28 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     /// <summary>
     /// RODEN_STOCK: 只校验镜种基础资料, 行内为空(对齐 Java toRodenstockBill)
     /// </summary>
-    private async Task<MemoryStream> BuildRodenstockAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    private async Task<MemoryStream> BuildRodenstockAsync(
+        RetailOrderDto model,
+        CancellationToken cancellationToken
+    )
     {
-        ApiResult<BaseRodenstockLensResult>? lensR = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
+        ApiResult<BaseRodenstockLensResult>? lensR = await _mddbClient.GetBaseRodenstockLensAsync(
+            model.SalesSpuCodeR,
+            model.SphR,
+            model.CylR,
+            cancellationToken
+        );
         if (lensR?.Data is null)
         {
             throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
-        ApiResult<BaseRodenstockLensResult>? lensL = await _mddbClient.GetBaseRodenstockLensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        ApiResult<BaseRodenstockLensResult>? lensL = await _mddbClient.GetBaseRodenstockLensAsync(
+            model.SalesSpuCodeL,
+            model.SphL,
+            model.CylL,
+            cancellationToken
+        );
         if (lensL?.Data is null)
         {
             throw new UserFriendlyException($"L{NoBaseDataMessage}");
@@ -327,60 +418,82 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     /// <summary>
     /// SMD: 先按镜种取 2 表校验, 再按度数取 1 表校验; 双眼同号同度数时眼别合并为 R/L
     /// </summary>
-    private async Task<MemoryStream> BuildSmdAsync(RetailOrderDto model, CancellationToken cancellationToken)
+    private async Task<MemoryStream> BuildSmdAsync(
+        RetailOrderDto model,
+        CancellationToken cancellationToken
+    )
     {
-        ApiResult<BaseSumindaLens2Result>? sumindaR = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeR, cancellationToken);
+        ApiResult<BaseSumindaLens2Result>? sumindaR = await _mddbClient.GetBaseSumindaLens2Async(
+            model.SalesSpuCodeR,
+            cancellationToken
+        );
         if (sumindaR?.Data is null)
         {
             throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
-        ApiResult<BaseSumindaLens2Result>? sumindaL = await _mddbClient.GetBaseSumindaLens2Async(model.SalesSpuCodeL, cancellationToken);
+        ApiResult<BaseSumindaLens2Result>? sumindaL = await _mddbClient.GetBaseSumindaLens2Async(
+            model.SalesSpuCodeL,
+            cancellationToken
+        );
         if (sumindaL?.Data is null)
         {
             throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
-        ApiResult<BaseSumindaLens1Result>? lensR = await _mddbClient.GetBaseSumindaLens1Async(model.SphR, model.CylR, cancellationToken);
+        ApiResult<BaseSumindaLens1Result>? lensR = await _mddbClient.GetBaseSumindaLens1Async(
+            model.SphR,
+            model.CylR,
+            cancellationToken
+        );
         if (lensR?.Data is null)
         {
             throw new UserFriendlyException($"R{NoBaseDataMessage}");
         }
 
-        ApiResult<BaseSumindaLens1Result>? lensL = await _mddbClient.GetBaseSumindaLens1Async(model.SphL, model.CylL, cancellationToken);
+        ApiResult<BaseSumindaLens1Result>? lensL = await _mddbClient.GetBaseSumindaLens1Async(
+            model.SphL,
+            model.CylL,
+            cancellationToken
+        );
         if (lensL?.Data is null)
         {
             throw new UserFriendlyException($"L{NoBaseDataMessage}");
         }
 
-        bool same = lensR.Data.No is not null && lensR.Data.No == lensL.Data.No && model.SphR == model.SphL;
+        bool same =
+            lensR.Data.No is not null && lensR.Data.No == lensL.Data.No && model.SphR == model.SphL;
 
         List<SmdBillRow> rows = [];
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new SmdBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeR,
-                Sph = model.SphR,
-                Cyl = model.CylR,
-                Add = model.AddR,
-                EyeType = same ? "R/L" : "R",
-            });
+            rows.Add(
+                new SmdBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeR,
+                    Sph = model.SphR,
+                    Cyl = model.CylR,
+                    Add = model.AddR,
+                    EyeType = same ? "R/L" : "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new SmdBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeL,
-                Sph = model.SphL,
-                Cyl = model.CylL,
-                Add = model.AddL,
-                EyeType = same ? "R/L" : "L",
-            });
+            rows.Add(
+                new SmdBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeL,
+                    Sph = model.SphL,
+                    Cyl = model.CylL,
+                    Add = model.AddL,
+                    EyeType = same ? "R/L" : "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("SmdBill", rows);
@@ -395,28 +508,32 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new SeaBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeR,
-                Sph = model.SphR,
-                Cyl = model.CylR,
-                Axis = model.AxisR ?? 0,
-                EyeType = model.QtyR == 2 ? "RL" : "R",
-            });
+            rows.Add(
+                new SeaBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeR,
+                    Sph = model.SphR,
+                    Cyl = model.CylR,
+                    Axis = model.AxisR ?? 0,
+                    EyeType = model.QtyR == 2 ? "RL" : "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new SeaBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeL,
-                Sph = model.SphL,
-                Cyl = model.CylL,
-                Axis = model.AxisL ?? 0,
-                EyeType = model.QtyL == 2 ? "RL" : "L",
-            });
+            rows.Add(
+                new SeaBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeL,
+                    Sph = model.SphL,
+                    Cyl = model.CylL,
+                    Axis = model.AxisL ?? 0,
+                    EyeType = model.QtyL == 2 ? "RL" : "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("SeaBill", rows);
@@ -431,28 +548,32 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new KtBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeR,
-                Sph = model.SphR,
-                Cyl = model.CylR,
-                Axis = model.AxisR ?? 0,
-                EyeType = model.QtyR == 2 ? "RL" : "R",
-            });
+            rows.Add(
+                new KtBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeR,
+                    Sph = model.SphR,
+                    Cyl = model.CylR,
+                    Axis = model.AxisR ?? 0,
+                    EyeType = model.QtyR == 2 ? "RL" : "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new KtBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeL,
-                Sph = model.SphL,
-                Cyl = model.CylL,
-                Axis = model.AxisL ?? 0,
-                EyeType = model.QtyL == 2 ? "RL" : "L",
-            });
+            rows.Add(
+                new KtBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeL,
+                    Sph = model.SphL,
+                    Cyl = model.CylL,
+                    Axis = model.AxisL ?? 0,
+                    EyeType = model.QtyL == 2 ? "RL" : "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("KtBill", rows);
@@ -467,30 +588,34 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new As704BillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeR,
-                Description = model.SalesSpuDescriptionR ?? string.Empty,
-                Sph = model.SphR,
-                Cyl = model.CylR,
-                Axis = model.AxisR ?? 0,
-                EyeType = model.QtyR == 2 ? "RL" : "R",
-            });
+            rows.Add(
+                new As704BillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeR,
+                    Description = model.SalesSpuDescriptionR ?? string.Empty,
+                    Sph = model.SphR,
+                    Cyl = model.CylR,
+                    Axis = model.AxisR ?? 0,
+                    EyeType = model.QtyR == 2 ? "RL" : "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new As704BillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeL,
-                Description = model.SalesSpuDescriptionL ?? string.Empty,
-                Sph = model.SphL,
-                Cyl = model.CylL,
-                Axis = model.AxisL ?? 0,
-                EyeType = model.QtyL == 2 ? "RL" : "L",
-            });
+            rows.Add(
+                new As704BillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeL,
+                    Description = model.SalesSpuDescriptionL ?? string.Empty,
+                    Sph = model.SphL,
+                    Cyl = model.CylL,
+                    Axis = model.AxisL ?? 0,
+                    EyeType = model.QtyL == 2 ? "RL" : "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("AS704Bill", rows);
@@ -499,51 +624,68 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
     /// <summary>
     /// AS214: 镜种基础资料缺失时条码为空, 不抛异常
     /// </summary>
-    private async Task<MemoryStream> BuildAs214Async(RetailOrderDto model, CancellationToken cancellationToken)
+    private async Task<MemoryStream> BuildAs214Async(
+        RetailOrderDto model,
+        CancellationToken cancellationToken
+    )
     {
-        ApiResult<BaseAs214LensResult>? lensR = await _mddbClient.GetBaseAs214LensAsync(model.SalesSpuCodeR, model.SphR, model.CylR, cancellationToken);
-        ApiResult<BaseAs214LensResult>? lensL = await _mddbClient.GetBaseAs214LensAsync(model.SalesSpuCodeL, model.SphL, model.CylL, cancellationToken);
+        ApiResult<BaseAs214LensResult>? lensR = await _mddbClient.GetBaseAs214LensAsync(
+            model.SalesSpuCodeR,
+            model.SphR,
+            model.CylR,
+            cancellationToken
+        );
+        ApiResult<BaseAs214LensResult>? lensL = await _mddbClient.GetBaseAs214LensAsync(
+            model.SalesSpuCodeL,
+            model.SphL,
+            model.CylL,
+            cancellationToken
+        );
 
         List<As214BillRow> rows = [];
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new As214BillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                CustomerCode = model.StoreCode,
-                CustomerName = model.StoreName,
-                SalesLensCode = model.SalesSpuCodeR,
-                SalesLensName = model.SalesSpuNameR,
-                BarCode = lensR?.Data?.BarCode,
-                Sph2 = null,
-                Cyl2 = null,
-                Sph3 = null,
-                Cyl3 = null,
-                Add = model.AddR,
-                Axis = model.AxisR,
-                EyeType = "R",
-            });
+            rows.Add(
+                new As214BillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    CustomerCode = model.StoreCode,
+                    CustomerName = model.StoreName,
+                    SalesLensCode = model.SalesSpuCodeR,
+                    SalesLensName = model.SalesSpuNameR,
+                    BarCode = lensR?.Data?.BarCode,
+                    Sph2 = null,
+                    Cyl2 = null,
+                    Sph3 = null,
+                    Cyl3 = null,
+                    Add = model.AddR,
+                    Axis = model.AxisR,
+                    EyeType = "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new As214BillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                CustomerCode = model.StoreCode,
-                CustomerName = model.StoreName,
-                SalesLensCode = model.SalesSpuCodeL,
-                SalesLensName = model.SalesSpuNameL,
-                BarCode = lensL?.Data?.BarCode,
-                Sph2 = null,
-                Cyl2 = null,
-                Sph3 = null,
-                Cyl3 = null,
-                Add = model.AddL,
-                Axis = model.AxisL,
-                EyeType = "L",
-            });
+            rows.Add(
+                new As214BillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    CustomerCode = model.StoreCode,
+                    CustomerName = model.StoreName,
+                    SalesLensCode = model.SalesSpuCodeL,
+                    SalesLensName = model.SalesSpuNameL,
+                    BarCode = lensL?.Data?.BarCode,
+                    Sph2 = null,
+                    Cyl2 = null,
+                    Sph3 = null,
+                    Cyl3 = null,
+                    Add = model.AddL,
+                    Axis = model.AxisL,
+                    EyeType = "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("As214Bill", rows);
@@ -558,30 +700,34 @@ public sealed class ExportRetailOrderBarCodeQueryHandler : IQueryHandler<ExportR
 
         for (int i = 0; i < (int)model.QtyR; i++)
         {
-            rows.Add(new KhBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeR,
-                Description = model.SalesSpuDescriptionR ?? string.Empty,
-                Sph = model.SphR,
-                Cyl = model.CylR,
-                Axis = model.AxisR ?? 0,
-                EyeType = model.QtyR == 2 ? "RL" : "R",
-            });
+            rows.Add(
+                new KhBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeR,
+                    Description = model.SalesSpuDescriptionR ?? string.Empty,
+                    Sph = model.SphR,
+                    Cyl = model.CylR,
+                    Axis = model.AxisR ?? 0,
+                    EyeType = model.QtyR == 2 ? "RL" : "R",
+                }
+            );
         }
 
         for (int i = 0; i < (int)model.QtyL; i++)
         {
-            rows.Add(new KhBillRow
-            {
-                CustomerOrderNumber = model.CustomerOrderNumber,
-                MirrorSpecies = model.SalesSpuCodeL,
-                Description = model.SalesSpuDescriptionL ?? string.Empty,
-                Sph = model.SphL,
-                Cyl = model.CylL,
-                Axis = model.AxisL ?? 0,
-                EyeType = model.QtyL == 2 ? "RL" : "L",
-            });
+            rows.Add(
+                new KhBillRow
+                {
+                    CustomerOrderNumber = model.CustomerOrderNumber,
+                    MirrorSpecies = model.SalesSpuCodeL,
+                    Description = model.SalesSpuDescriptionL ?? string.Empty,
+                    Sph = model.SphL,
+                    Cyl = model.CylL,
+                    Axis = model.AxisL ?? 0,
+                    EyeType = model.QtyL == 2 ? "RL" : "L",
+                }
+            );
         }
 
         return _fastReportRenderer.Render("KhBill", rows);

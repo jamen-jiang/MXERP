@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.RetailOrders.Queries;
@@ -6,14 +7,12 @@ namespace MXERP.Application.RetailOrders.Queries;
 /// <summary>
 /// 查询散镜订单详情(对应 Java GetRetailOrderQuery)
 /// </summary>
-public sealed class GetRetailOrderQuery : IQuery<RetailOrderDto?>
+public sealed class GetRetailOrderQuery : IQuery<RetailOrderDto>
 {
     /// <summary>
     /// 构造器(无参: 都查不到返回 null)
     /// </summary>
-    public GetRetailOrderQuery()
-    {
-    }
+    public GetRetailOrderQuery() { }
 
     /// <summary>
     /// 构造器(按Id)
@@ -59,7 +58,7 @@ public sealed class GetRetailOrderQuery : IQuery<RetailOrderDto?>
 /// 查询散镜订单详情处理器
 /// </summary>
 [TransientService]
-public sealed class GetRetailOrderQueryHandler : IQueryHandler<GetRetailOrderQuery, RetailOrderDto?>
+public sealed class GetRetailOrderQueryHandler : IQueryHandler<GetRetailOrderQuery, RetailOrderDto>
 {
     private readonly IRetailOrderQueryService _queryService;
 
@@ -74,18 +73,12 @@ public sealed class GetRetailOrderQueryHandler : IQueryHandler<GetRetailOrderQue
     /// <summary>
     /// 处理查询散镜订单详情
     /// </summary>
-    public async Task<RetailOrderDto?> HandleAsync(GetRetailOrderQuery query, CancellationToken cancellationToken = default)
+    public async Task<RetailOrderDto> HandleAsync(
+        GetRetailOrderQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        if (query.Id is > 0)
-        {
-            return await _queryService.GetByIdAsync(query.Id.Value, cancellationToken);
-        }
-
-        if (!query.Number.IsNullOrWhiteSpace())
-        {
-            return await _queryService.GetByNumberAsync(query.Number, cancellationToken);
-        }
-
-        return null;
+        return await _queryService.GetByIdOrNumberAsync(query.Id, query.Number, cancellationToken)
+            ?? throw new UserFriendlyException("散镜订单不存在!");
     }
 }

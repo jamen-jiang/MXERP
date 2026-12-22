@@ -7,12 +7,12 @@ using MXERP.Application.RetailOrders.Services;
 using MXERP.Application.TripleInvoices.Commands;
 using MXERP.Application.TripleInvoices.Queries;
 using MXERP.Common.Responses;
-using Snow.AspNetCore.Security;
-using Snow.Application.Dtos;
-using Snow.Messaging;
-using MXERP.Loggings;
 using MXERP.Domain.ExternalOrderLogs;
+using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -32,7 +32,11 @@ public sealed class RetailOrderController : ApiControllerBase
     /// <param name="commandBus">命令总线</param>
     /// <param name="queryBus">查询总线</param>
     /// <param name="retailOrderService">散镜订单应用服务</param>
-    public RetailOrderController(ICommandBus commandBus, IQueryBus queryBus, RetailOrderService retailOrderService)
+    public RetailOrderController(
+        ICommandBus commandBus,
+        IQueryBus queryBus,
+        RetailOrderService retailOrderService
+    )
     {
         _commandBus = commandBus;
         _queryBus = queryBus;
@@ -47,7 +51,9 @@ public sealed class RetailOrderController : ApiControllerBase
     [EndpointSummary("获取散镜订单列表基础数据")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<RetailOrderDto>> GetBasicRetailOrders([FromQuery] GetPageRetailOrdersQuery query)
+    public Task<PagedResultDto<RetailOrderDto>> GetBasicRetailOrders(
+        [FromQuery] GetPageRetailOrdersQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -76,7 +82,7 @@ public sealed class RetailOrderController : ApiControllerBase
     [Permission("System_RetailOrder_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<RetailOrderDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
+    public Task<RetailOrderDto> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetRetailOrderQuery(id, number));
     }
@@ -302,7 +308,9 @@ public sealed class RetailOrderController : ApiControllerBase
     [EndpointSummary("导出质保卡")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportWarrantyCard([FromBody] ExportRetailOrderWarrantyCardQuery query)
+    public async Task<IActionResult> ExportWarrantyCard(
+        [FromBody] ExportRetailOrderWarrantyCardQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);

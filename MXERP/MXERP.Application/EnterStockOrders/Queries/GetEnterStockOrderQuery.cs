@@ -1,4 +1,5 @@
 using Snow.DependencyInjection;
+using Snow.Exceptions;
 using Snow.Messaging;
 
 namespace MXERP.Application.EnterStockOrders.Queries;
@@ -6,7 +7,7 @@ namespace MXERP.Application.EnterStockOrders.Queries;
 /// <summary>
 /// 按Id或单号获取入库单(对应 Java GetEnterStockOrderQuery)
 /// </summary>
-public sealed class GetEnterStockOrderQuery : IQuery<EnterStockOrderDto?>
+public sealed class GetEnterStockOrderQuery : IQuery<EnterStockOrderDto>
 {
     /// <summary>
     /// 构造器
@@ -34,7 +35,8 @@ public sealed class GetEnterStockOrderQuery : IQuery<EnterStockOrderDto?>
 /// 按Id或单号获取入库单处理器
 /// </summary>
 [TransientService]
-public sealed class GetEnterStockOrderQueryHandler : IQueryHandler<GetEnterStockOrderQuery, EnterStockOrderDto?>
+public sealed class GetEnterStockOrderQueryHandler
+    : IQueryHandler<GetEnterStockOrderQuery, EnterStockOrderDto>
 {
     private readonly IEnterStockOrderQueryService _queryService;
 
@@ -48,8 +50,12 @@ public sealed class GetEnterStockOrderQueryHandler : IQueryHandler<GetEnterStock
     }
 
     /// <inheritdoc />
-    public Task<EnterStockOrderDto?> HandleAsync(GetEnterStockOrderQuery query, CancellationToken cancellationToken)
+    public async Task<EnterStockOrderDto> HandleAsync(
+        GetEnterStockOrderQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        return _queryService.GetByIdOrNumberAsync(query.Id, query.Number, cancellationToken);
+        return await _queryService.GetByIdOrNumberAsync(query.Id, query.Number, cancellationToken)
+            ?? throw new UserFriendlyException("入库单不存在!");
     }
 }

@@ -6,11 +6,11 @@ using MXERP.Application.LeaveStockBatches.Commands;
 using MXERP.Application.LeaveStockBatches.Queries;
 using MXERP.Application.LeaveStockOrders.Commands;
 using MXERP.Common.Responses;
-using Snow.AspNetCore.Security;
-using Snow.Application.Dtos;
-using Snow.Messaging;
 using MXERP.Loggings;
+using Snow.Application.Dtos;
+using Snow.AspNetCore.Security;
 using Snow.Exceptions;
+using Snow.Messaging;
 
 namespace MXERP.Controllers;
 
@@ -43,7 +43,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [Permission("System_LeaveStockBatch_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<PagedResultDto<LeaveStockBatchDto>> Query([FromQuery] GetPageLeaveStockBatchsQuery query)
+    public Task<PagedResultDto<LeaveStockBatchDto>> Query(
+        [FromQuery] GetPageLeaveStockBatchsQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -58,7 +60,7 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [Permission("System_LeaveStockBatch_View")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<LeaveStockBatchDto?> Detail([FromQuery] long? id, [FromQuery] string? number)
+    public Task<LeaveStockBatchDto> Detail([FromQuery] long? id, [FromQuery] string? number)
     {
         return _queryBus.QueryAsync(new GetLeaveStockBatchQuery(id, number));
     }
@@ -73,9 +75,15 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [EndpointSummary("根据关联单Id获取出库批次列表")]
     [OperationLog(false)]
     [HttpGet]
-    public Task<List<LeaveStockBatchDto>> GetByRelation([FromQuery] string relationType, [FromQuery] long relationId, [FromQuery] long? relationItemId)
+    public Task<List<LeaveStockBatchDto>> GetByRelation(
+        [FromQuery] string relationType,
+        [FromQuery] long relationId,
+        [FromQuery] long? relationItemId
+    )
     {
-        return _queryBus.QueryAsync(new GetLeaveStockBatchsByRelationQuery(relationType, relationId, relationItemId));
+        return _queryBus.QueryAsync(
+            new GetLeaveStockBatchsByRelationQuery(relationType, relationId, relationItemId)
+        );
     }
 
     /// <summary>
@@ -115,9 +123,13 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [Permission("System_LeaveStockBatch_GenerateLeaveStockOrder")]
     [OperationLog]
     [HttpPost]
-    public Task GenerateLeaveStockOrder([FromBody] List<GenerateLeaveStockOrderFromLeaveStockBatchPayload> request)
+    public Task GenerateLeaveStockOrder(
+        [FromBody] List<GenerateLeaveStockOrderFromLeaveStockBatchPayload> request
+    )
     {
-        return _commandBus.SendAsync(new GenerateLeaveStockOrderFromLeaveStockBatchesCommand(request ?? []));
+        return _commandBus.SendAsync(
+            new GenerateLeaveStockOrderFromLeaveStockBatchesCommand(request ?? [])
+        );
     }
 
     /// <summary>
@@ -129,7 +141,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [Permission("System_LeaveStockBatch_GenerateLeaveStockOrder")]
     [OperationLog]
     [HttpGet]
-    public async Task<LeaveStockBatchDto> GenerateLeaveStockOrderFromNumber([FromQuery] string number)
+    public async Task<LeaveStockBatchDto> GenerateLeaveStockOrderFromNumber(
+        [FromQuery] string number
+    )
     {
         LeaveStockBatchDto? batch = await _queryBus.QueryAsync(new GetLeaveStockBatchQuery(number));
         if (batch is null)
@@ -137,7 +151,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
             throw new UserFriendlyException("出库批次不存在!");
         }
 
-        await _commandBus.SendAsync(new GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand(number));
+        await _commandBus.SendAsync(
+            new GenerateLeaveStockOrderFromLeaveStockBatchNumberCommand(number)
+        );
         return batch;
     }
 
@@ -150,7 +166,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [Permission("System_LeaveStockBatch_GenerateLeaveStockOrder")]
     [OperationLog]
     [HttpPut]
-    public Task GenerateLeaveStockOrderFromRetailOrder([FromBody] GenerateLeaveStockOrderFromRetailOrderBatchCommand command)
+    public Task GenerateLeaveStockOrderFromRetailOrder(
+        [FromBody] GenerateLeaveStockOrderFromRetailOrderBatchCommand command
+    )
     {
         return _commandBus.SendAsync(command);
     }
@@ -222,7 +240,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [EndpointSummary("导出出库批次捡料单")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportPickingBill([FromBody] ExportLeaveStockBatchBillQuery query)
+    public async Task<IActionResult> ExportPickingBill(
+        [FromBody] ExportLeaveStockBatchBillQuery query
+    )
     {
         foreach (long id in query.Ids)
         {
@@ -241,7 +261,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [EndpointSummary("导出出库批次明细列表")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportDetail([FromBody] ExportLeaveStockBatchDetailsQuery query)
+    public async Task<IActionResult> ExportDetail(
+        [FromBody] ExportLeaveStockBatchDetailsQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
@@ -255,7 +277,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [EndpointSummary("导出出库批次装箱列表")]
     [OperationLog(false)]
     [HttpPost]
-    public async Task<IActionResult> ExportPackingList([FromBody] ExportLeaveStockBatchPackingListQuery query)
+    public async Task<IActionResult> ExportPackingList(
+        [FromBody] ExportLeaveStockBatchPackingListQuery query
+    )
     {
         FileDto file = await _queryBus.QueryAsync(query);
         return Download(file);
@@ -269,7 +293,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [EndpointSummary("分页查询出库批次可开单列表")]
     [OperationLog(false)]
     [HttpPost]
-    public Task<PagedResultDto<LeaveStockBatchBillDto>> GetBills([FromBody] GetPageLeaveStockBatchBillsQuery query)
+    public Task<PagedResultDto<LeaveStockBatchBillDto>> GetBills(
+        [FromBody] GetPageLeaveStockBatchBillsQuery query
+    )
     {
         return _queryBus.QueryAsync(query);
     }
@@ -296,7 +322,9 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     [Permission("System_LeaveStockBatch_GenerateLeaveStockOrder")]
     [OperationLog]
     [HttpPost]
-    public Task GenerateEnterStockOrder([FromBody] GenerateEnterStockOrderFromLeaveStockBatchCommand command)
+    public Task GenerateEnterStockOrder(
+        [FromBody] GenerateEnterStockOrderFromLeaveStockBatchCommand command
+    )
     {
         return _commandBus.SendAsync(command);
     }

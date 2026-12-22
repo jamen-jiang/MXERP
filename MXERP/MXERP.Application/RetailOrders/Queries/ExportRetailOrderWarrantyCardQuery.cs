@@ -41,7 +41,8 @@ public sealed class ExportRetailOrderWarrantyCardQuery : IQuery<FileDto>
 /// 导出散镜订单质保卡处理器
 /// </summary>
 [TransientService]
-public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<ExportRetailOrderWarrantyCardQuery, FileDto>
+public sealed class ExportRetailOrderWarrantyCardQueryHandler
+    : IQueryHandler<ExportRetailOrderWarrantyCardQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
     private const string ContentType = "application/octet-stream";
@@ -64,16 +65,26 @@ public sealed class ExportRetailOrderWarrantyCardQueryHandler : IQueryHandler<Ex
     /// </summary>
     /// <param name="queryService">散镜订单查询服务</param>
     /// <param name="renderer">报表渲染器</param>
-    public ExportRetailOrderWarrantyCardQueryHandler(IRetailOrderQueryService queryService, IFastReportRenderer renderer)
+    public ExportRetailOrderWarrantyCardQueryHandler(
+        IRetailOrderQueryService queryService,
+        IFastReportRenderer renderer
+    )
     {
         _queryService = queryService;
         _renderer = renderer;
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportRetailOrderWarrantyCardQuery query, CancellationToken cancellationToken)
+    public async Task<FileDto> HandleAsync(
+        ExportRetailOrderWarrantyCardQuery query,
+        CancellationToken cancellationToken
+    )
     {
-        RetailOrderDto? model = await _queryService.GetByNumberAsync(query.Number, cancellationToken);
+        RetailOrderDto? model = await _queryService.GetByIdOrNumberAsync(
+            null,
+            query.Number,
+            cancellationToken
+        );
         if (model is null)
         {
             throw new UserFriendlyException($"散镜订单{query.Number}不存在!");
