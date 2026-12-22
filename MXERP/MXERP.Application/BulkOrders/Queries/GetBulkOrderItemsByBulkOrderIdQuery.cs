@@ -11,30 +11,29 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQuery : IQuery<List<BulkOrderI
     /// <summary>
     /// 构造器
     /// </summary>
-    public GetBulkOrderItemsByBulkOrderIdQuery()
-    {
-    }
+    public GetBulkOrderItemsByBulkOrderIdQuery() { }
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="bulkOrderId">批量订单Id</param>
-    public GetBulkOrderItemsByBulkOrderIdQuery(long bulkOrderId)
+    /// <param name="id">批量订单Id</param>
+    public GetBulkOrderItemsByBulkOrderIdQuery(long id)
     {
-        BulkOrderId = bulkOrderId;
+        Id = id;
     }
 
     /// <summary>
     /// 批量订单Id
     /// </summary>
-    public long BulkOrderId { get; set; }
+    public long Id { get; set; }
 }
 
 /// <summary>
 /// 按批量订单Id查询订单项处理器
 /// </summary>
 [TransientService]
-public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<GetBulkOrderItemsByBulkOrderIdQuery, List<BulkOrderItemDto>>
+public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler
+    : IQueryHandler<GetBulkOrderItemsByBulkOrderIdQuery, List<BulkOrderItemDto>>
 {
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
 
@@ -48,8 +47,11 @@ public sealed class GetBulkOrderItemsByBulkOrderIdQueryHandler : IQueryHandler<G
     }
 
     /// <inheritdoc />
-    public async Task<List<BulkOrderItemDto>> HandleAsync(GetBulkOrderItemsByBulkOrderIdQuery query, CancellationToken cancellationToken = default)
+    public async Task<List<BulkOrderItemDto>> HandleAsync(
+        GetBulkOrderItemsByBulkOrderIdQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _bulkOrderQueryService.GetItemListAsync(query.BulkOrderId, cancellationToken);
+        return await _bulkOrderQueryService.GetItemListAsync(query.Id, cancellationToken);
     }
 }
