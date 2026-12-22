@@ -10,6 +10,6 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 产品(左连接, 可能为空)
         /// </summary>
-        public Spu? Spu { get; set; }
+        public Spu Spu { get; set; } = default!;
     }
 }

@@ -16,6 +16,6 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 税率
         /// </summary>
-        public TaxRate? TaxRate { get; set; }
+        public TaxRate TaxRate { get; set; } = default!;
     }
 }

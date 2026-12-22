@@ -16,6 +16,6 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 客户分组
         /// </summary>
-        public CustomerGroup? CustomerGroup { get; set; }
+        public CustomerGroup CustomerGroup { get; set; } = default!;
     }
 }

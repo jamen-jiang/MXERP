@@ -152,8 +152,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Stock = a,
                     SkuSummary = b,
                     Warehouse = c,
-                    SpuCode = b == null || b.Spu == null ? null : b.Spu.Code,
-                    WarehouseCode = c == null ? null : c.Code,
                     DegreesType =
                         Convert.ToInt32(
                             JsonFunctions.JsonValue(
@@ -625,10 +623,8 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         get
         {
             return from a in Employee
-                from b in DepartmentSummary
-                    .Where(x => x.Department.Id == a.DepartmentId)
-                    .DefaultIfEmpty()
-                select new EmployeeSummary { Employee = a, DepartmentSummary = b };
+                from b in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
+                select new EmployeeSummary { Employee = a, Department = b };
         }
     }
     #endregion
@@ -648,15 +644,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in WorkStep
                     .Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence + 1)
                     .DefaultIfEmpty()
-                from d in DepartmentSummary
-                    .Where(x => x.Department.Id == a.DepartmentId)
-                    .DefaultIfEmpty()
+                from d in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 select new WorkStepSummary
                 {
                     WorkStep = a,
                     PrevWorkStep = b,
                     NextWorkStep = c,
-                    DepartmentSummary = d,
+                    Department = d,
                 };
         }
     }
@@ -677,15 +671,13 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from c in RetailOrderWorkStep
                     .Where(x => x.DepartmentId == a.DepartmentId && x.Sequence == a.Sequence + 1)
                     .DefaultIfEmpty()
-                from d in DepartmentSummary
-                    .Where(x => x.Department.Id == a.DepartmentId)
-                    .DefaultIfEmpty()
+                from d in Department.Where(x => x.Id == a.DepartmentId).DefaultIfEmpty()
                 select new RetailOrderWorkStepSummary
                 {
                     WorkStep = a,
                     PrevWorkStep = b,
                     NextWorkStep = c,
-                    DepartmentSummary = d,
+                    Department = d,
                 };
         }
     }
@@ -756,12 +748,10 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
             var query =
                 from a in BulkOrderItem
                 from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                from c in CustomerSpu.Where(x => x.Id == (a.CustomerSpuId ?? 0)).DefaultIfEmpty()
+                from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
+                from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
                 from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                from d in Brand.Where(x => x.Id == (e == null ? 0 : e.BrandId)).DefaultIfEmpty()
-                from f in Supplier
-                    .Where(x => x.Id == (e == null ? 0 : e.SupplierId))
-                    .DefaultIfEmpty()
+                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
                 from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new BulkOrderItemSummary
                 {
@@ -924,15 +914,11 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     .DefaultIfEmpty()
                 from salesSpu in SalesSpu.Where(x => x.Id == item.SalesSpuId).DefaultIfEmpty()
                 from customerSpu in CustomerSpu
-                    .Where(x => x.Id == (item.CustomerSpuId ?? 0))
+                    .Where(x => x.Id == item.CustomerSpuId)
                     .DefaultIfEmpty()
+                from brand in Brand.Where(x => x.Id == customerSpu.BrandId).DefaultIfEmpty()
                 from spu in Spu.Where(x => x.Id == item.SpuId).DefaultIfEmpty()
-                from brand in Brand
-                    .Where(x => x.Id == (spu == null ? 0 : spu.BrandId))
-                    .DefaultIfEmpty()
-                from supplier in Supplier
-                    .Where(x => x.Id == (spu == null ? 0 : spu.SupplierId))
-                    .DefaultIfEmpty()
+                from supplier in Supplier.Where(x => x.Id == spu.SupplierId).DefaultIfEmpty()
                 from warehouse in Warehouse.Where(x => x.Id == item.WarehouseId).DefaultIfEmpty()
                 select new BulkOrderItemExpandedSummary
                 {
@@ -942,8 +928,8 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     CustomerGroup = customerGroup,
                     SalesSpu = salesSpu,
                     CustomerSpu = customerSpu,
-                    Spu = spu,
                     Brand = brand,
+                    Spu = spu,
                     Supplier = supplier,
                     Warehouse = warehouse,
                     BulkOrderItemSkuSummarys = BulkOrderItemSkuSummary
@@ -1452,23 +1438,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         )
                         .OrderBy(x => x.PurchaseBatchItem.Id)
                         .FirstOrDefault(),
-                    SkuItems = string.Join(
-                        " , ",
-                        from PurchaseBatchItem in PurchaseBatchItem.Where(x =>
-                            x.PurchaseBatchId == a.Id
-                        )
-                        from Spu in Spu.Where(x => x.Id == PurchaseBatchItem.SpuId)
-                        from Warehouse in Warehouse.Where(x =>
-                            x.Id == PurchaseBatchItem.WarehouseId
-                        )
-                        group new { Spu, Warehouse } by new
-                        {
-                            SpuCode = Spu.Code,
-                            SpuName = Spu.Name,
-                            WarehouseCode = Warehouse.Code,
-                        } into gg
-                        select gg.Key.SpuCode + "|" + gg.Key.SpuName + "|" + gg.Key.WarehouseCode
-                    ),
                     RelationId = e != null ? e.RelationId : a.RelationId,
                     RelationItemId = e != null ? e.RelationItemId : a.RelationItemId,
                     PendingLeaveStockQty = LeaveStockBatch

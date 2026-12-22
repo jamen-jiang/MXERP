@@ -6,10 +6,11 @@ namespace MXERP.Application.Summarys
         /// 批量订单明细规格
         /// </summary>
         public BulkOrderItemSalesSku BulkOrderItemSku { get; set; } = default!;
+
         /// <summary>
         /// 销售产品
         /// </summary>
-        public SalesSpu? SalesSpu { get; set; }
+        public SalesSpu SalesSpu { get; set; } = default!;
 
         /// <summary>
         /// 批量订单Id

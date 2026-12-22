@@ -6,18 +6,22 @@ namespace MXERP.Application.Summarys
         /// 批量订单
         /// </summary>
         public BulkOrder BulkOrder { get; set; } = default!;
+
         /// <summary>
         /// 门店
         /// </summary>
-        public Store? Store { get; set; }
+        public Store Store { get; set; } = default!;
+
         /// <summary>
         /// 客户分组
         /// </summary>
-        public CustomerGroup? CustomerGroup { get; set; }
+        public CustomerGroup CustomerGroup { get; set; } = default!;
+
         /// <summary>
         /// 批量订单明细汇总列表
         /// </summary>
         public IEnumerable<BulkOrderItemSummary> BulkOrderItemSummarys { get; set; } = [];
+
         /// <summary>
         /// 审核日志
         /// </summary>

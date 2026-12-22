@@ -6,9 +6,10 @@ namespace MXERP.Application.Summarys
         /// 命令日志
         /// </summary>
         public CommandLog CommandLog { get; set; } = default!;
+
         /// <summary>
         /// 操作日志
         /// </summary>
-        public OperationLog? OperationLog { get; set; }
+        public OperationLog OperationLog { get; set; } = default!;
     }
 }
