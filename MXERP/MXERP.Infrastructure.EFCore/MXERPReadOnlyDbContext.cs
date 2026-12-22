@@ -480,8 +480,8 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 {
                     Department = a,
                     Company = c,
-                    ParentCode = b == null ? null : b.Code,
-                    ParentName = b == null ? null : b.Name,
+                    ParentCode = b.Code,
+                    ParentName = b.Name,
                 };
         }
     }
@@ -509,7 +509,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         from d in PostRole
                         from e in Role.Where(x => x.Id == d.RoleId).DefaultIfEmpty()
                         where d.PostId == a.Id
-                        orderby e.CreationTime descending
                         select e
                     ).ToList(),
                 };
@@ -765,14 +764,6 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     BulkOrderItemSkuSummarys = BulkOrderItemSkuSummary
                         .Where(x => x.BulkOrderItemSku.BulkOrderItemId == a.Id)
                         .OrderBy(x => x.BulkOrderItemSku.Id)
-                        .ToList(),
-                    AttachmentIds = Attachment
-                        .Where(x =>
-                            x.OwnerType == AttachmentOwnerTypeEnum.BulkOrderItem.ToString()
-                            && x.OwnerId == a.Id
-                        )
-                        .OrderBy(s => s.Id)
-                        .Select(s => s.Id)
                         .ToList(),
                     PendingLeaveStockQty = LeaveStockBatch
                         .Where(x =>

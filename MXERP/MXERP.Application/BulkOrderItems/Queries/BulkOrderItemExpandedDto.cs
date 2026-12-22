@@ -237,11 +237,6 @@ public sealed class BulkOrderItemExpandedDto : AuditedEntityDto
     public string? BulkOrderRemark { get; set; }
 
     /// <summary>
-    /// 附件Id列表(可空)
-    /// </summary>
-    public List<long>? AttachmentIds { get; set; }
-
-    /// <summary>
     /// 销售Sku信息列表
     /// </summary>
     public List<BulkOrderItemSalesSkuInfoDto> SkuInfos { get; set; } = [];

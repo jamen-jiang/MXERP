@@ -7,11 +7,11 @@ namespace MXERP.Domain.Attachments;
 /// </summary>
 public enum AttachmentOwnerTypeEnum
 {
-    /// <summary>
-    /// 批量订单项
-    /// </summary>
-    [Description("批量订单项")]
-    BulkOrderItem,
+    ///// <summary>
+    ///// 批量订单项
+    ///// </summary>
+    //[Description("批量订单项")]
+    //BulkOrderItem,
 
     /// <summary>
     /// 销售镜种
@@ -41,5 +41,5 @@ public enum AttachmentOwnerTypeEnum
     /// 产品
     /// </summary>
     [Description("产品")]
-    Spu
+    Spu,
 }

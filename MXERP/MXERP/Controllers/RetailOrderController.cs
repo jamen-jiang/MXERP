@@ -95,7 +95,7 @@ public sealed class RetailOrderController : ApiControllerBase
     [EndpointSummary("根据单号获取散镜订单")]
     [AllowAnonymous]
     [HttpGet]
-    public Task<RetailOrderDto?> GetByNumber([FromQuery] string number)
+    public Task<RetailOrderDto> GetByNumber([FromQuery] string number)
     {
         return _queryBus.QueryAsync(new GetRetailOrderQuery(null, number));
     }

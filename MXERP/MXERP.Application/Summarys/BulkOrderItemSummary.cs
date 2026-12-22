@@ -43,11 +43,6 @@ namespace MXERP.Application.Summarys
         public IEnumerable<BulkOrderItemSkuSummary> BulkOrderItemSkuSummarys { get; set; } = [];
 
         /// <summary>
-        /// 附件Id列表
-        /// </summary>
-        public IEnumerable<long> AttachmentIds { get; set; } = [];
-
-        /// <summary>
         /// 待出库数量
         /// </summary>
         public double PendingLeaveStockQty { get; set; }

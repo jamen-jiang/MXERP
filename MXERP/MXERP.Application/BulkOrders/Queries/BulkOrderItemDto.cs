@@ -157,9 +157,4 @@ public sealed class BulkOrderItemDto : EntityDto
     /// Sku信息列表
     /// </summary>
     public List<BulkOrderItemSalesSkuInfoDto> SkuInfos { get; set; } = [];
-
-    /// <summary>
-    /// 附件Id列表
-    /// </summary>
-    public List<long> AttachmentIds { get; set; } = [];
 }

@@ -18,16 +18,17 @@ namespace MXERP.Application.Attachments.Events;
 /// 保存事件由 SnowDbContext 在写库之后派发, 处理器自己改的实体必须显式落库。
 /// </remarks>
 [TransientService]
-public sealed class AttachmentEventHandler :
-    IEventHandler<BulkOrderItemSavedEvent>,
-    IEventHandler<SpuSavedEvent>,
-    IEventHandler<SalesSpuSavedEvent>,
-    IEventHandler<CustomerSpuSavedEvent>
+public sealed class AttachmentEventHandler
+    : IEventHandler<SpuSavedEvent>,
+        IEventHandler<SalesSpuSavedEvent>,
+        IEventHandler<CustomerSpuSavedEvent>
 {
     /// <summary>
     /// 允许的图片后缀(对应 Java 侧 upload 的白名单)
     /// </summary>
-    private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> AllowedExtensions = new(
+        StringComparer.OrdinalIgnoreCase
+    )
     {
         ".jpg",
         ".jpeg",
@@ -49,41 +50,52 @@ public sealed class AttachmentEventHandler :
     }
 
     /// <inheritdoc />
-    public async Task HandleAsync(BulkOrderItemSavedEvent @event, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(
+        SpuSavedEvent @event,
+        CancellationToken cancellationToken = default
+    )
+    {
+        await AssignAsync(
+            @event.AggregateRoot.Id,
+            nameof(AttachmentOwnerTypeEnum.Spu),
+            @event.AttachmentIds,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc />
+    public async Task HandleAsync(
+        SalesSpuSavedEvent @event,
+        CancellationToken cancellationToken = default
+    )
     {
         long ownerId = @event.AggregateRoot.Id;
-        string ownerType = nameof(AttachmentOwnerTypeEnum.BulkOrderItem);
-
-        if (@event.AttachmentIds is { Count: > 0 })
-        {
-            await AssignAsync(ownerId, ownerType, @event.AttachmentIds, cancellationToken);
-            return;
-        }
-
-        if (@event.Attachments is { Count: > 0 })
-        {
-            await UploadAsync(ownerId, ownerType, @event.Attachments, cancellationToken);
-        }
+        await AssignAsync(
+            ownerId,
+            nameof(AttachmentOwnerTypeEnum.SalesLens),
+            @event.AttachmentIds,
+            cancellationToken
+        );
+        await AssignAsync(
+            ownerId,
+            nameof(AttachmentOwnerTypeEnum.SalesLensMarking),
+            @event.MarkingAttachmentIds,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc />
-    public async Task HandleAsync(SpuSavedEvent @event, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(
+        CustomerSpuSavedEvent @event,
+        CancellationToken cancellationToken = default
+    )
     {
-        await AssignAsync(@event.AggregateRoot.Id, nameof(AttachmentOwnerTypeEnum.Spu), @event.AttachmentIds, cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task HandleAsync(SalesSpuSavedEvent @event, CancellationToken cancellationToken = default)
-    {
-        long ownerId = @event.AggregateRoot.Id;
-        await AssignAsync(ownerId, nameof(AttachmentOwnerTypeEnum.SalesLens), @event.AttachmentIds, cancellationToken);
-        await AssignAsync(ownerId, nameof(AttachmentOwnerTypeEnum.SalesLensMarking), @event.MarkingAttachmentIds, cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task HandleAsync(CustomerSpuSavedEvent @event, CancellationToken cancellationToken = default)
-    {
-        await AssignAsync(@event.AggregateRoot.Id, nameof(AttachmentOwnerTypeEnum.CustomerLens), @event.AttachmentIds, cancellationToken);
+        await AssignAsync(
+            @event.AggregateRoot.Id,
+            nameof(AttachmentOwnerTypeEnum.CustomerLens),
+            @event.AttachmentIds,
+            cancellationToken
+        );
     }
 
     /// <summary>
@@ -93,10 +105,19 @@ public sealed class AttachmentEventHandler :
     /// <param name="ownerType">持有者类型</param>
     /// <param name="attachments">文件名到内容的映射</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task UploadAsync(long ownerId, string ownerType, IReadOnlyDictionary<string, byte[]> attachments, CancellationToken cancellationToken)
+    private async Task UploadAsync(
+        long ownerId,
+        string ownerType,
+        IReadOnlyDictionary<string, byte[]> attachments,
+        CancellationToken cancellationToken
+    )
     {
         // 先软删该归属下的旧附件
-        List<Attachment> existList = await _attachmentRepository.GetByOwnerTypeAndOwnerIdAsync(ownerType, ownerId, cancellationToken);
+        List<Attachment> existList = await _attachmentRepository.GetByOwnerTypeAndOwnerIdAsync(
+            ownerType,
+            ownerId,
+            cancellationToken
+        );
         foreach (Attachment exist in existList)
         {
             exist.Delete();
@@ -115,7 +136,12 @@ public sealed class AttachmentEventHandler :
             var attachment = new Attachment(ownerId, ownerType, fileExtend, item.Value.LongLength);
             await using (var stream = new MemoryStream(item.Value, writable: false))
             {
-                await _ftpClient.UploadAsync(stream, attachment.SavePath, overwrite: true, cancellationToken);
+                await _ftpClient.UploadAsync(
+                    stream,
+                    attachment.SavePath,
+                    overwrite: true,
+                    cancellationToken
+                );
             }
 
             await _attachmentRepository.InsertAsync(attachment, autoSave: true, cancellationToken);
@@ -129,11 +155,20 @@ public sealed class AttachmentEventHandler :
     /// <param name="ownerType">持有者类型</param>
     /// <param name="attachmentIds">要保留/归属的附件Id集合(为空表示清空该归属)</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task AssignAsync(long ownerId, string ownerType, IReadOnlyCollection<long>? attachmentIds, CancellationToken cancellationToken)
+    private async Task AssignAsync(
+        long ownerId,
+        string ownerType,
+        IReadOnlyCollection<long>? attachmentIds,
+        CancellationToken cancellationToken
+    )
     {
         if (attachmentIds is null || attachmentIds.Count == 0)
         {
-            List<Attachment> all = await _attachmentRepository.GetByOwnerTypeAndOwnerIdAsync(ownerType, ownerId, cancellationToken);
+            List<Attachment> all = await _attachmentRepository.GetByOwnerTypeAndOwnerIdAsync(
+                ownerType,
+                ownerId,
+                cancellationToken
+            );
             foreach (Attachment item in all)
             {
                 item.Delete();
@@ -144,7 +179,13 @@ public sealed class AttachmentEventHandler :
         }
 
         // 不在本次 ids 里的旧附件软删
-        List<Attachment> removed = await _attachmentRepository.GetByOwnerTypeAndOwnerIdExcludeIdsAsync(ownerType, ownerId, attachmentIds, cancellationToken);
+        List<Attachment> removed =
+            await _attachmentRepository.GetByOwnerTypeAndOwnerIdExcludeIdsAsync(
+                ownerType,
+                ownerId,
+                attachmentIds,
+                cancellationToken
+            );
         foreach (Attachment item in removed)
         {
             item.Delete();
@@ -153,16 +194,30 @@ public sealed class AttachmentEventHandler :
 
         foreach (long attachmentId in attachmentIds)
         {
-            Attachment? attachment = await _attachmentRepository.FindAsync(attachmentId, cancellationToken);
+            Attachment? attachment = await _attachmentRepository.FindAsync(
+                attachmentId,
+                cancellationToken
+            );
             if (attachment is null)
             {
                 continue;
             }
 
-            if (attachment.OwnerId is not null && (attachment.OwnerId != ownerId || attachment.OwnerType != ownerType))
+            if (
+                attachment.OwnerId is not null
+                && (attachment.OwnerId != ownerId || attachment.OwnerType != ownerType)
+            )
             {
                 // 已被别的归属占用: 复制一条新记录, 原记录不动
-                var copy = new Attachment(ownerId, ownerType, attachment.FileName, attachment.FileExtend, attachment.FileSize, attachment.SavePath, attachment.BasePath);
+                var copy = new Attachment(
+                    ownerId,
+                    ownerType,
+                    attachment.FileName,
+                    attachment.FileExtend,
+                    attachment.FileSize,
+                    attachment.SavePath,
+                    attachment.BasePath
+                );
                 await _attachmentRepository.InsertAsync(copy, autoSave: true, cancellationToken);
                 continue;
             }

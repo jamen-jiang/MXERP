@@ -64,4 +64,8 @@ public sealed class PostDto : AuditedEntityDto
     /// 角色列表
     /// </summary>
     public List<RoleDto> Roles { get; set; } = [];
+    public List<long> RoleIds
+    {
+        get { return Roles.Select(s => s.Id).ToList(); }
+    }
 }

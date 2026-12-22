@@ -702,26 +702,17 @@ public sealed class ExportBulkOrderBillQueryHandler
         CancellationToken cancellationToken
     )
     {
-        List<byte[]> contents = await _attachmentFileReader.GetContentsAsync(
-            nameof(AttachmentOwnerTypeEnum.BulkOrderItem),
-            item.Id,
-            cancellationToken
-        );
-
-        if (contents.Count == 0)
-        {
-            contents = item.CustomerSpuId is not null
-                ? await _attachmentFileReader.GetContentsAsync(
-                    nameof(AttachmentOwnerTypeEnum.CustomerLens),
-                    item.CustomerSpuId.Value,
-                    cancellationToken
-                )
-                : await _attachmentFileReader.GetContentsAsync(
-                    nameof(AttachmentOwnerTypeEnum.SalesLens),
-                    item.SalesSpuId,
-                    cancellationToken
-                );
-        }
+        List<byte[]> contents = item.CustomerSpuId is not null
+            ? await _attachmentFileReader.GetContentsAsync(
+                nameof(AttachmentOwnerTypeEnum.CustomerLens),
+                item.CustomerSpuId.Value,
+                cancellationToken
+            )
+            : await _attachmentFileReader.GetContentsAsync(
+                nameof(AttachmentOwnerTypeEnum.SalesLens),
+                item.SalesSpuId,
+                cancellationToken
+            );
 
         if (contents.Count == 0)
         {

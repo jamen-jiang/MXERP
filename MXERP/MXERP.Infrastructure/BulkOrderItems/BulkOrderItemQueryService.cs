@@ -88,7 +88,6 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             return null;
         }
 
-        await FillAttachmentsAsync([item], cancellationToken);
         return item;
     }
 
@@ -110,7 +109,6 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             .ProjectToType<BulkOrderItemExpandedDto>()
             .ToListAsync(cancellationToken);
 
-        await FillAttachmentsAsync(items, cancellationToken);
         return items;
     }
 
@@ -132,8 +130,6 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
             .PageBy(query)
             .ProjectToType<BulkOrderItemExpandedDto>(_mapsterConfig)
             .ToListAsync(cancellationToken);
-
-        await FillDetailsAsync(items, cancellationToken);
 
         return new PagedResultDto<BulkOrderItemExpandedDto>(totalCount, items);
     }
@@ -292,70 +288,5 @@ public sealed class BulkOrderItemQueryService : IBulkOrderItemQueryService
         );
 
         return queryable;
-    }
-
-    /// <summary>
-    /// 回填分页所需的销售Sku与附件Id
-    /// </summary>
-    private async Task FillDetailsAsync(
-        List<BulkOrderItemExpandedDto> items,
-        CancellationToken cancellationToken
-    )
-    {
-        if (items.Count == 0)
-        {
-            return;
-        }
-
-        List<long> itemIds = items.Select(x => x.Id).ToList();
-        List<BulkOrderItemSalesSkuInfoDto> skuList = await _context
-            .BulkOrderItemSkuSummary.Where(x =>
-                itemIds.Contains(x.BulkOrderItemSku.BulkOrderItemId)
-            )
-            .OrderBy(x => x.BulkOrderItemSku.Id)
-            .ProjectToType<BulkOrderItemSalesSkuInfoDto>()
-            .ToListAsync(cancellationToken);
-
-        ILookup<long?, BulkOrderItemSalesSkuInfoDto> skuLookup = skuList.ToLookup(x =>
-            x.BulkOrderItemId
-        );
-        foreach (BulkOrderItemExpandedDto item in items)
-        {
-            item.SkuInfos = skuLookup[item.Id].ToList();
-        }
-
-        await FillAttachmentsAsync(items, cancellationToken);
-    }
-
-    /// <summary>
-    /// 回填附件Id
-    /// </summary>
-    private async Task FillAttachmentsAsync(
-        List<BulkOrderItemExpandedDto> items,
-        CancellationToken cancellationToken
-    )
-    {
-        if (items.Count == 0)
-        {
-            return;
-        }
-
-        List<long> itemIds = items.Select(x => x.Id).ToList();
-        string ownerType = nameof(AttachmentOwnerTypeEnum.BulkOrderItem);
-        List<Attachment> attachments = await _context
-            .Attachment.Where(x =>
-                x.OwnerType == ownerType && x.OwnerId != null && itemIds.Contains(x.OwnerId.Value)
-            )
-            .OrderBy(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        ILookup<long, long> attachmentLookup = attachments.ToLookup(
-            x => x.OwnerId!.Value,
-            x => x.Id
-        );
-        foreach (BulkOrderItemExpandedDto item in items)
-        {
-            item.AttachmentIds = attachmentLookup[item.Id].ToList();
-        }
     }
 }

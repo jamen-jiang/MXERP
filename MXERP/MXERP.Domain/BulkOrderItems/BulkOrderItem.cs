@@ -162,7 +162,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
         WarehouseId = warehouseId;
         PacketInfo = packetInfo;
         Remark = remark;
-        AddDomainEvent(new BulkOrderItemSavedEvent(this, attachmentIds, attachments));
+        AddDomainEvent(new BulkOrderItemSavedEvent(this));
     }
 
     /// <summary>
@@ -206,7 +206,7 @@ public class BulkOrderItem : DeletionAuditedAggregateRoot
         WarehouseId = warehouseId;
         PacketInfo = packetInfo;
         Remark = remark;
-        AddDomainEvent(new BulkOrderItemSavedEvent(this, attachmentIds, attachments));
+        AddDomainEvent(new BulkOrderItemSavedEvent(this));
     }
 
     /// <summary>
