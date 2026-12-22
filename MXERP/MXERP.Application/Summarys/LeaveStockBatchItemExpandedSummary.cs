@@ -47,32 +47,44 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public LeaveStockBatch LeaveStockBatch { get; set; } = default!;
         /// <summary>
+        /// 部门
+        /// </summary>
+        public Department? Department { get; set; }
+        /// <summary>
         /// 门店
         /// </summary>
-        public Store Store { get; set; } = default!;
+        public Store? Store { get; set; }
         /// <summary>
         /// 公司
         /// </summary>
-        public Company Company { get; set; } = default!;
+        public Company? Company { get; set; }
         /// <summary>
-        /// 部门汇总
+        /// 客户组
         /// </summary>
-        public DepartmentSummary DepartmentSummary { get; set; } = default!;
+        public CustomerGroup? CustomerGroup { get; set; }
         /// <summary>
         /// 销售产品
         /// </summary>
-        public SalesSpu SalesSpu { get; set; } = default!;
+        public SalesSpu? SalesSpu { get; set; }
         /// <summary>
         /// 客人产品
         /// </summary>
-        public CustomerSpu CustomerSpu { get; set; } = default!;
+        public CustomerSpu? CustomerSpu { get; set; }
+        /// <summary>
+        /// 品牌
+        /// </summary>
+        public Brand? Brand { get; set; }
         /// <summary>
         /// 产品
         /// </summary>
-        public Spu Spu { get; set; } = default!;
+        public Spu? Spu { get; set; }
+        /// <summary>
+        /// 供应商
+        /// </summary>
+        public Supplier? Supplier { get; set; }
         /// <summary>
         /// 仓库
         /// </summary>
-        public Warehouse Warehouse { get; set; } = default!;
+        public Warehouse? Warehouse { get; set; }
     }
 }

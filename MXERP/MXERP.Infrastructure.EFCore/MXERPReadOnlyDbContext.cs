@@ -1180,16 +1180,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         BillingQty = s.Sum(sum => sum.BillingQty),
                     })
                 from b in LeaveStockBatch.Where(x => x.Id == a.LeaveStockBatchId).DefaultIfEmpty()
-                from c in Store.Where(x => x.Id == b.StoreId).DefaultIfEmpty()
-                from d in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
-                from e in DepartmentSummary
-                    .Where(x => x.Department.Id == b.DepartmentId)
-                    .DefaultIfEmpty()
-                from f in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                from g in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
-                from h in Brand.Where(x => x.Id == g.BrandId).DefaultIfEmpty()
-                from i in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                from j in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
+                from c in Department.Where(x => x.Id == b.DepartmentId).DefaultIfEmpty()
+                from d in Store.Where(x => x.Id == b.StoreId).DefaultIfEmpty()
+                from e in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
+                from f in CustomerGroup.Where(x => x.Id == b.CustomerGroupId).DefaultIfEmpty()
+                from g in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                from h in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
+                from i in Brand.Where(x => x.Id == h.BrandId).DefaultIfEmpty()
+                from j in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from k in Supplier.Where(x => x.Id == j.SupplierId).DefaultIfEmpty()
+                from l in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new LeaveStockBatchItemExpandedSummary
                 {
                     LeaveStockBatchId = a.LeaveStockBatchId,
@@ -1201,13 +1201,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     LeaveStockQty = a.LeaveStockQty,
                     BillingQty = a.BillingQty,
                     LeaveStockBatch = b,
-                    Store = c,
-                    Company = d,
-                    DepartmentSummary = e,
-                    SalesSpu = f,
-                    CustomerSpu = g,
-                    Spu = i,
-                    Warehouse = j,
+                    Department = c,
+                    Store = d,
+                    Company = e,
+                    CustomerGroup = f,
+                    SalesSpu = g,
+                    CustomerSpu = h,
+                    Brand = i,
+                    Spu = j,
+                    Supplier = k,
+                    Warehouse = l,
                 };
             return query;
         }
