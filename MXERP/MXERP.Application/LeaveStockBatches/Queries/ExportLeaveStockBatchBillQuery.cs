@@ -1,5 +1,6 @@
 using MXERP.Application.Abstractions.Reports;
 using MXERP.Application.Attachments.Queries;
+using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Dtos;
@@ -60,6 +61,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
     private readonly ISkuQueryService _skuQueryService;
     private readonly IFastReportRenderer _renderer;
     private readonly IBulkOrderQueryService _bulkOrderQueryService;
+    private readonly IBulkOrderItemQueryService _bulkOrderItemQueryService;
     private readonly ISpuQueryService _spuQueryService;
     private readonly IWarehouseQueryService _warehouseQueryService;
     private readonly IAttachmentFileReader _attachmentFileReader;
@@ -73,6 +75,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
     /// <param name="skuQueryService">Sku 查询服务</param>
     /// <param name="renderer">报表渲染器</param>
     /// <param name="bulkOrderQueryService">批量订单查询服务</param>
+    /// <param name="bulkOrderItemQueryService">批量订单项查询服务</param>
     /// <param name="spuQueryService">产品查询服务</param>
     /// <param name="warehouseQueryService">仓库查询服务</param>
     /// <param name="attachmentFileReader">附件文件读取器</param>
@@ -83,6 +86,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
         ISkuQueryService skuQueryService,
         IFastReportRenderer renderer,
         IBulkOrderQueryService bulkOrderQueryService,
+        IBulkOrderItemQueryService bulkOrderItemQueryService,
         ISpuQueryService spuQueryService,
         IWarehouseQueryService warehouseQueryService,
         IAttachmentFileReader attachmentFileReader,
@@ -94,6 +98,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
         _skuQueryService = skuQueryService;
         _renderer = renderer;
         _bulkOrderQueryService = bulkOrderQueryService;
+        _bulkOrderItemQueryService = bulkOrderItemQueryService;
         _spuQueryService = spuQueryService;
         _warehouseQueryService = warehouseQueryService;
         _attachmentFileReader = attachmentFileReader;
@@ -670,7 +675,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
         BulkOrderItemDto? item = null;
         if (bulkOrder is not null)
         {
-            List<BulkOrderItemDto> items = await _bulkOrderQueryService.GetItemListAsync(
+            List<BulkOrderItemDto> items = await _bulkOrderItemQueryService.GetListByBulkOrderIdAsync(
                 bulkOrder.Id,
                 cancellationToken
             );

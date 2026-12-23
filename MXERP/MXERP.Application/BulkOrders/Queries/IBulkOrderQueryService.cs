@@ -42,25 +42,4 @@ public interface IBulkOrderQueryService
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>
-    /// 按批量订单Id查询订单项
-    /// </summary>
-    /// <param name="bulkOrderId">批量订单Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>订单项列表</returns>
-    Task<List<BulkOrderItemDto>> GetItemListAsync(
-        long bulkOrderId,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 按批量订单Id查询销售Sku信息
-    /// </summary>
-    /// <param name="bulkOrderId">批量订单Id</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>销售Sku信息列表</returns>
-    Task<List<BulkOrderItemSalesSkuInfoDto>> GetSalesSkuListAsync(
-        long bulkOrderId,
-        CancellationToken cancellationToken = default
-    );
 }

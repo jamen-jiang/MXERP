@@ -262,29 +262,4 @@ public sealed class BulkOrderQueryService : IBulkOrderQueryService
         return new PagedResultDto<BulkOrderDto>(totalCount, list);
     }
 
-    /// <inheritdoc />
-    public async Task<List<BulkOrderItemDto>> GetItemListAsync(
-        long bulkOrderId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context
-            .BulkOrderItemSummary.Where(x => x.BulkOrderItem.BulkOrderId == bulkOrderId)
-            .OrderBy(x => x.BulkOrderItem.Id)
-            .ProjectToType<BulkOrderItemDto>()
-            .ToListAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task<List<BulkOrderItemSalesSkuInfoDto>> GetSalesSkuListAsync(
-        long bulkOrderId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context
-            .BulkOrderItemSkuSummary.Where(x => x.BulkOrderId == bulkOrderId)
-            .OrderBy(x => x.BulkOrderItemSku.Id)
-            .ProjectToType<BulkOrderItemSalesSkuInfoDto>()
-            .ToListAsync(cancellationToken);
-    }
 }

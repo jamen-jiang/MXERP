@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using MXERP.Application.BulkOrderItems.Queries;
 using MXERP.Application.BulkOrders.Commands;
 using MXERP.Application.BulkOrders.Queries;
 using MXERP.Application.BulkOrders.Services;
