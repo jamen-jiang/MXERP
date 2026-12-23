@@ -150,6 +150,7 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
                     foreach (ExcelSheet sheet in sheets)
                     {
                         workbook.AddSheet(sheet);
+                        sheet.InsertRow(1);
                         sheet.Cell(1, 1).Value = "客人单号:";
                         sheet.Cell(1, 2).Value = batch.RelationCustomerOrderNumber;
                         sheet.Cell(1, 4).Value = "销售产品:";

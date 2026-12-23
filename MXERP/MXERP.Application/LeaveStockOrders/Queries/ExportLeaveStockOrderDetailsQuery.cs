@@ -106,6 +106,7 @@ public sealed class ExportLeaveStockOrderDetailsQueryHandler
                     foreach (ExcelSheet sheet in sheets)
                     {
                         workbook.AddSheet(sheet);
+                        sheet.InsertRow(1);
                         sheet.Cell(1, 1).Value = order.Number;
                         sheet.Cell(1, 13).Value = group.Key.SpuCode;
                         sheet.Cell(1, 16).Value = group.Key.SpuName;

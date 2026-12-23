@@ -102,9 +102,7 @@ public sealed class ExportPurchaseBatchItemDetailsQueryHandler
             WriteSummarySheet(workbook, list, qtyType);
 
             // 2. 明细总数
-            var allSkuInfos = list
-                .SelectMany(x => x.SkuInfos)
-                .ToList();
+            var allSkuInfos = list.SelectMany(x => x.SkuInfos).ToList();
 
             if (allSkuInfos.Count > 0)
             {
@@ -137,6 +135,7 @@ public sealed class ExportPurchaseBatchItemDetailsQueryHandler
                 foreach (ExcelSheet sheet in sheets)
                 {
                     workbook.AddSheet(sheet);
+                    sheet.InsertRow(1);
                     sheet.Cell(1, 1).Value = "客人单号:";
                     sheet.Cell(1, 2).Value = item.RelationCustomerOrderNumber;
                     sheet.Cell(1, 4).Value = "销售产品:";
@@ -146,15 +145,15 @@ public sealed class ExportPurchaseBatchItemDetailsQueryHandler
                     sheet.Cell(1, 10).Value = "客人产品:";
                     sheet.Cell(1, 11).Value = item.CustomerSpuCode;
                     sheet.Cell(1, 13).Value = "完成时间:";
-                    sheet.Cell(1, 14).Value = item.FinishedTime?.ToString(
-                        "yyyy-MM-dd HH:mm:ss"
-                    ) ?? string.Empty;
+                    sheet.Cell(1, 14).Value =
+                        item.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
                     sheet.AutoBorder = true;
                 }
             }
 
             byte[] buffer = _excelWriter.Write(workbook);
-            string fileName = "采购批次项明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
+            string fileName =
+                "采购批次项明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
             return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
         }
         catch (Exception exception) when (exception is not BusinessException)
@@ -196,8 +195,8 @@ public sealed class ExportPurchaseBatchItemDetailsQueryHandler
             sheet.Cell(rowIndex, 2).Value = item.SalesSpuCode;
             sheet.Cell(rowIndex, 3).Value = item.CustomerSpuCode;
             sheet.Cell(rowIndex, 4).Value = item.SpuCode;
-            sheet.Cell(rowIndex, 5).Value = item.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss")
-                ?? string.Empty;
+            sheet.Cell(rowIndex, 5).Value =
+                item.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
             if (!isSemiProduct)
             {
                 sheet.Cell(rowIndex, 6).Value = skuInfos
@@ -248,5 +247,4 @@ public sealed class ExportPurchaseBatchItemDetailsQueryHandler
             _ => skuInfo.Qty,
         };
     }
-
 }
