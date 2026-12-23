@@ -13,6 +13,7 @@ using MXERP.Domain.LeaveStockBatches;
 using MXERP.Domain.SalesSpus;
 using MXERP.Domain.Spus;
 using MXERP.Domain.Stores;
+using MXERP.Domain.Warehouses;
 using MXERP.Infrastructure.EFCore;
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
@@ -492,6 +493,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         IQueryable<SalesSpu> salesSpuQueryable = _context.SalesSpu;
         IQueryable<CustomerSpu> customerSpuQueryable = _context.CustomerSpu;
         IQueryable<Spu> spuQueryable = _context.Spu;
+        IQueryable<Warehouse> warehouseQueryable = _context.Warehouse;
 
         IQueryable<BillGroup> groupQueryable = itemQueryable
             .GroupBy(x => new
@@ -500,6 +502,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
                 x.SalesSpuId,
                 x.CustomerSpuId,
                 x.SpuId,
+                x.WarehouseId,
             })
             .Select(g => new BillGroup
             {
@@ -507,6 +510,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
                 SalesSpuId = g.Key.SalesSpuId,
                 CustomerSpuId = g.Key.CustomerSpuId,
                 SpuId = g.Key.SpuId,
+                WarehouseId = g.Key.WarehouseId,
                 Qty = g.Sum(x => x.LeaveStockQty - x.BillingQty),
             });
 
@@ -534,6 +538,10 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             from customerSpu in customerSpuGroup.DefaultIfEmpty()
             join spu in spuQueryable on groupRow.SpuId equals spu.Id into spuGroup
             from spu in spuGroup.DefaultIfEmpty()
+            join warehouse in warehouseQueryable
+                on groupRow.WarehouseId equals warehouse.Id
+                into warehouseGroup
+            from warehouse in warehouseGroup.DefaultIfEmpty()
             select new LeaveStockBatchBillRow
             {
                 Batch = batch,
@@ -545,6 +553,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
                 SalesSpu = salesSpu,
                 CustomerSpu = customerSpu,
                 Spu = spu,
+                Warehouse = warehouse,
             };
     }
 
@@ -560,7 +569,7 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         return new LeaveStockBatchBillDto
         {
             Id = batch.Id,
-            Key = batch.Id + "|" + (group.SalesSpuId ?? 0) + "|" + group.SpuId,
+            Key = batch.Id + "|" + (group.SalesSpuId ?? 0) + "|" + group.SpuId + "|" + group.WarehouseId,
             ProductType = batch.ProductType,
             Number = batch.Number,
             RelationType = batch.RelationType,
@@ -590,6 +599,9 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             SpuId = group.SpuId,
             SpuCode = row.Spu?.Code ?? string.Empty,
             SpuName = row.Spu?.Name ?? string.Empty,
+            WarehouseId = group.WarehouseId,
+            WarehouseCode = row.Warehouse?.Code,
+            WarehouseName = row.Warehouse?.Name,
             Qty = group.Qty,
             CreationTime = batch.CreationTime,
             Creator = batch.Creator,
@@ -647,6 +659,11 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         /// 产品
         /// </summary>
         public Spu? Spu { get; set; }
+
+        /// <summary>
+        /// 仓库
+        /// </summary>
+        public Warehouse? Warehouse { get; set; }
     }
 
     /// <summary>
@@ -673,6 +690,11 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
         /// 产品Id
         /// </summary>
         public long SpuId { get; set; }
+
+        /// <summary>
+        /// 仓库Id
+        /// </summary>
+        public long WarehouseId { get; set; }
 
         /// <summary>
         /// 未开单数量

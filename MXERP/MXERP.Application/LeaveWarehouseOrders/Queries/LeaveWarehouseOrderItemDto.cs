@@ -73,12 +73,27 @@ public sealed class LeaveWarehouseOrderItemDto
     /// <summary>
     /// 产品代码(可空)
     /// </summary>
-    public string? SpuCode { get; set; }
+    public string SpuCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 产品名称(可空)
     /// </summary>
-    public string? SpuName { get; set; }
+    public string SpuName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long WarehouseId { get; set; }
+
+    /// <summary>
+    /// 仓库代码
+    /// </summary>
+    public string WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 仓库名称
+    /// </summary>
+    public string WarehouseName { get; set; } = string.Empty;
 
     /// <summary>
     /// 出仓数量
@@ -103,6 +118,5 @@ public sealed class LeaveWarehouseOrderItemDto
     /// <summary>
     /// 金额: 数量 * 单价
     /// </summary>
-    public decimal Money =>
-        (decimal)Qty * Price;
+    public decimal Money => (decimal)Qty * Price;
 }

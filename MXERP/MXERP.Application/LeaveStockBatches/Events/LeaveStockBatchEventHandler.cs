@@ -223,7 +223,7 @@ public sealed class LeaveStockBatchEventHandler :
             async () =>
             {
                 LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, cancellationToken) ?? throw new UserFriendlyException($"出库批次{@event.LeaveStockBatchId}不存在!");
-                model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.Qty);
+                model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.WarehouseId, @event.Qty);
                 await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
             },
             cancellationToken: cancellationToken);
@@ -242,7 +242,7 @@ public sealed class LeaveStockBatchEventHandler :
             async () =>
             {
                 LeaveStockBatch model = await _leaveStockBatchRepository.FindAsync(@event.LeaveStockBatchId, cancellationToken) ?? throw new UserFriendlyException($"出库批次{@event.LeaveStockBatchId}不存在!");
-                model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, -@event.Qty);
+                model.UpdateBillingQty(@event.SalesSpuId, @event.SpuId, @event.WarehouseId, -@event.Qty);
                 await _leaveStockBatchRepository.UpdateAsync(model, autoSave: true, cancellationToken);
             },
             cancellationToken: cancellationToken);

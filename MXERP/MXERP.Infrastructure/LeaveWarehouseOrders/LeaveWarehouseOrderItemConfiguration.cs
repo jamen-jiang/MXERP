@@ -21,6 +21,7 @@ public class LeaveWarehouseOrderItemConfiguration
         builder.Property(x => x.SalesSpuId).IsRequired(false);
         builder.Property(x => x.SalesSpuCode).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.SpuId);
+        builder.Property(x => x.WarehouseId);
         builder.Property(x => x.Qty);
         builder.Property(x => x.Price).HasPrecision(18, 2);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);

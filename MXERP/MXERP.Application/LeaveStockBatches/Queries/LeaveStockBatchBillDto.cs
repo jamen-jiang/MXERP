@@ -128,6 +128,18 @@ public sealed class LeaveStockBatchBillDto : AuditedEntityDto
     /// </summary>
     public string SpuName { get; set; } = string.Empty;
     /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long WarehouseId { get; set; }
+    /// <summary>
+    /// 仓库代码(可空)
+    /// </summary>
+    public string? WarehouseCode { get; set; }
+    /// <summary>
+    /// 仓库名称(可空)
+    /// </summary>
+    public string? WarehouseName { get; set; }
+    /// <summary>
     /// 可开单数量
     /// </summary>
     public double Qty { get; set; }

@@ -2062,6 +2062,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from d in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
                 from e in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
                 from f in Currency.Where(x => x.Id == e.CurrencyId).DefaultIfEmpty()
+                from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new LeaveWarehouseOrderItemSummary
                 {
                     LeaveWarehouseOrderItem = a,
@@ -2070,6 +2071,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Spu = d,
                     Company = e,
                     Currency = f,
+                    Warehouse = g,
                 };
         }
     }
@@ -2095,6 +2097,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from h in Company.Where(x => x.Id == e.DeliveryCompanyId).DefaultIfEmpty()
                 from i in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
                 from j in Currency.Where(x => x.Id == i.CurrencyId).DefaultIfEmpty()
+                from k in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new LeaveWarehouseOrderItemExpandedSummary
                 {
                     LeaveWarehouseOrderItem = a,
@@ -2106,6 +2109,7 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     SendCompany = g,
                     DeliveryCompany = h,
                     Currency = j,
+                    Warehouse = k,
                 };
         }
     }

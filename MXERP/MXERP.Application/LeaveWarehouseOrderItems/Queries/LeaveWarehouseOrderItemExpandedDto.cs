@@ -170,12 +170,27 @@ public sealed class LeaveWarehouseOrderItemExpandedDto : AuditedEntityDto
     /// <summary>
     /// 产品代码(可空)
     /// </summary>
-    public string? SpuCode { get; set; }
+    public string SpuCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 产品名称(可空)
     /// </summary>
-    public string? SpuName { get; set; }
+    public string SpuName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long WarehouseId { get; set; }
+
+    /// <summary>
+    /// 仓库代码
+    /// </summary>
+    public string WarehouseCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 仓库名称
+    /// </summary>
+    public string WarehouseName { get; set; } = string.Empty;
 
     /// <summary>
     /// 出仓数量(可空)
@@ -220,10 +235,12 @@ public sealed class LeaveWarehouseOrderItemExpandedDto : AuditedEntityDto
     /// <summary>
     /// 对账单号(计算属性: 客户组代码 + "-" + 创建时间 yyMM)
     /// </summary>
-    public string StatementNumber => (CustomerGroupCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
+    public string StatementNumber =>
+        (CustomerGroupCode ?? string.Empty) + "-" + CreationTime.ToString("yyMM");
 
     /// <summary>
     /// 开票金额(计算属性: 出仓数量 * 单价)
     /// </summary>
-    public decimal Money => Qty is null || Price is null ? decimal.Zero : (decimal)Qty.Value * Price.Value;
+    public decimal Money =>
+        Qty is null || Price is null ? decimal.Zero : (decimal)Qty.Value * Price.Value;
 }

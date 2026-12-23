@@ -57,13 +57,13 @@ public class LeaveWarehouseOrderDomainService
         HashSet<BusinessKey> keys = [];
         foreach (LeaveWarehouseOrderItemData data in finalItems)
         {
-            if (!keys.Add(new BusinessKey(data.LeaveStockBatchId, data.SalesSpuId, data.SpuId)))
+            if (!keys.Add(new BusinessKey(data.LeaveStockBatchId, data.SalesSpuId, data.SpuId, data.WarehouseId)))
             {
-                throw new UserFriendlyException($"出库批次 {data.LeaveStockBatchId} 销售产品 {data.SalesSpuId} 产品 {data.SpuId} 已存在!");
+                throw new UserFriendlyException($"出库批次 {data.LeaveStockBatchId} 销售产品 {data.SalesSpuId} 产品 {data.SpuId} 仓库 {data.WarehouseId} 已存在!");
             }
         }
 
-        IEnumerable<LeaveWarehouseOrderItem> toRemoves = leaveWarehouseOrder.LeaveWarehouseOrderItems.Where(a => !keys.Contains(new BusinessKey(a.LeaveStockBatchId, a.SalesSpuId, a.SpuId)));
+        IEnumerable<LeaveWarehouseOrderItem> toRemoves = leaveWarehouseOrder.LeaveWarehouseOrderItems.Where(a => !keys.Contains(new BusinessKey(a.LeaveStockBatchId, a.SalesSpuId, a.SpuId, a.WarehouseId)));
 
         foreach (LeaveWarehouseOrderItem item in toRemoves)
         {
@@ -107,7 +107,7 @@ public class LeaveWarehouseOrderDomainService
                 price = salesSpu.Price;
             }
 
-            leaveWarehouseOrder.AddItem(leaveStockBatch.Id, leaveStockBatch.Number, item.SalesSpuId, salesSpuCode, spu.Id, item.Qty, price, item.Remark);
+            leaveWarehouseOrder.AddItem(leaveStockBatch.Id, leaveStockBatch.Number, item.SalesSpuId, salesSpuCode, spu.Id, item.WarehouseId, item.Qty, price, item.Remark);
         }
     }
 
@@ -117,5 +117,6 @@ public class LeaveWarehouseOrderDomainService
     /// <param name="LeaveStockBatchId">出库批次Id</param>
     /// <param name="SalesSpuId">销售产品Id(可空)</param>
     /// <param name="SpuId">产品Id</param>
-    private sealed record BusinessKey(long LeaveStockBatchId, long? SalesSpuId, long SpuId);
+    /// <param name="WarehouseId">仓库Id</param>
+    private sealed record BusinessKey(long LeaveStockBatchId, long? SalesSpuId, long SpuId, long WarehouseId);
 }

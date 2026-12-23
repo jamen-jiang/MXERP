@@ -46,7 +46,10 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.SalesSpuName, src => src.SalesSpu.Name)
             .Map(dest => dest.SpuCode, src => src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu.Name)
-            .Map(dest => dest.CurrencyCode, src => src.Currency.Code);
+            .Map(dest => dest.CurrencyCode, src => src.Currency.Code)
+            .Map(dest => dest.WarehouseId, src => src.LeaveWarehouseOrderItem.WarehouseId)
+            .Map(dest => dest.WarehouseCode, src => src.Warehouse.Code)
+            .Map(dest => dest.WarehouseName, src => src.Warehouse.Name);
 
         config
             .ForType<LeaveWarehouseOrderItemExpandedSummary, LeaveWarehouseOrderItemExpandedDto>()
@@ -85,6 +88,9 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dto => dto.CustomerGroupCode, domain => domain.CustomerGroup.Code)
             .Map(dto => dto.CustomerGroupName, domain => domain.CustomerGroup.Name)
             .Map(dto => dto.CurrencyCode, domain => domain.Currency.Code)
+            .Map(dto => dto.WarehouseId, domain => domain.LeaveWarehouseOrderItem.WarehouseId)
+            .Map(dto => dto.WarehouseCode, domain => domain.Warehouse.Code)
+            .Map(dto => dto.WarehouseName, domain => domain.Warehouse.Name)
             .Map(dto => dto.SendCompanyCode, domain => domain.SendCompany.Code)
             .Map(dto => dto.SendCompanyName, domain => domain.SendCompany.Name)
             .Map(dto => dto.Sender, domain => domain.LeaveWarehouseOrder.Sender)

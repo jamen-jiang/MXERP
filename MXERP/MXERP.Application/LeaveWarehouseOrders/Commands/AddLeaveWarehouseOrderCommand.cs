@@ -173,7 +173,7 @@ public sealed class AddLeaveWarehouseOrderCommandHandler : ICommandHandler<AddLe
             cancellationToken);
 
         List<LeaveWarehouseOrderItemData> items = command.LeaveWarehouseOrderItems
-            .Select(x => new LeaveWarehouseOrderItemData(x.LeaveStockBatchId, x.SalesSpuId, x.SpuId, x.Qty, x.Remark))
+            .Select(x => new LeaveWarehouseOrderItemData(x.LeaveStockBatchId, x.SalesSpuId, x.SpuId, x.WarehouseId, x.Qty, x.Remark))
             .ToList();
         await _domainService.SyncLeaveWarehouseOrderItemsAsync(model, items, cancellationToken);
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

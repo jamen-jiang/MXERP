@@ -197,13 +197,14 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
     /// <param name="salesSpuId">销售产品Id(可空)</param>
     /// <param name="salesSpuCode">销售产品Code(可空)</param>
     /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
     /// <param name="qty">数量</param>
     /// <param name="price">价格</param>
     /// <param name="remark">备注(可空)</param>
-    internal void AddItem(long leaveStockBatchId, string leaveStockBatchNumber, long? salesSpuId, string? salesSpuCode, long spuId, double qty, decimal price, string? remark)
+    internal void AddItem(long leaveStockBatchId, string leaveStockBatchNumber, long? salesSpuId, string? salesSpuCode, long spuId, long warehouseId, double qty, decimal price, string? remark)
     {
         LeaveWarehouseOrderItem? item = _leaveWarehouseOrderItems
-            .FirstOrDefault(x => x.LeaveStockBatchId == leaveStockBatchId && x.SalesSpuId == salesSpuId && x.SpuId == spuId && !x.IsDeleted);
+            .FirstOrDefault(x => x.LeaveStockBatchId == leaveStockBatchId && x.SalesSpuId == salesSpuId && x.SpuId == spuId && x.WarehouseId == warehouseId && !x.IsDeleted);
 
         if (item is not null)
         {
@@ -216,9 +217,9 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
             DeleteItem(item.Id);
         }
 
-        item = new LeaveWarehouseOrderItem(leaveStockBatchId, leaveStockBatchNumber, salesSpuId, salesSpuCode, spuId, qty, price, remark);
+        item = new LeaveWarehouseOrderItem(leaveStockBatchId, leaveStockBatchNumber, salesSpuId, salesSpuCode, spuId, warehouseId, qty, price, remark);
         _leaveWarehouseOrderItems.Add(item);
-        AddDomainEvent(new LeaveWarehouseOrderItemAddedEvent(this, item.LeaveStockBatchId, item.SalesSpuId, item.SpuId, item.Qty));
+        AddDomainEvent(new LeaveWarehouseOrderItemAddedEvent(this, item.LeaveStockBatchId, item.SalesSpuId, item.SpuId, item.WarehouseId, item.Qty));
         UpdateQty();
         UpdateMoney();
     }
@@ -236,7 +237,7 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
         }
 
         item.Delete();
-        AddDomainEvent(new LeaveWarehouseOrderItemDeletedEvent(this, item.LeaveStockBatchId, item.SalesSpuId, item.SpuId, item.Qty));
+        AddDomainEvent(new LeaveWarehouseOrderItemDeletedEvent(this, item.LeaveStockBatchId, item.SalesSpuId, item.SpuId, item.WarehouseId, item.Qty));
         UpdateQty();
         UpdateMoney();
     }
@@ -262,7 +263,7 @@ public class LeaveWarehouseOrder : OrderAggregateRoot
         base.Delete();
         foreach (LeaveWarehouseOrderItem item in _leaveWarehouseOrderItems)
         {
-            AddDomainEvent(new LeaveWarehouseOrderItemDeletedEvent(this, item.LeaveStockBatchId, item.SalesSpuId, item.SpuId, item.Qty));
+            AddDomainEvent(new LeaveWarehouseOrderItemDeletedEvent(this, item.LeaveStockBatchId, item.SalesSpuId, item.SpuId, item.WarehouseId, item.Qty));
         }
     }
 

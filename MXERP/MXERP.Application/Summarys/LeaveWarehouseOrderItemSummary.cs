@@ -26,5 +26,9 @@ namespace MXERP.Application.Summarys
         /// 币种
         /// </summary>
         public Currency Currency { get; set; } = default!;
+        /// <summary>
+        /// 仓库
+        /// </summary>
+        public Warehouse Warehouse { get; set; } = default!;
     }
 }

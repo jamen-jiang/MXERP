@@ -11,13 +11,15 @@ public sealed class LeaveWarehouseOrderItemPayload
     /// <param name="leaveStockBatchId">出库批次Id</param>
     /// <param name="salesSpuId">销售产品Id(可空)</param>
     /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
     /// <param name="qty">数量</param>
     /// <param name="remark">备注(可空)</param>
-    public LeaveWarehouseOrderItemPayload(long leaveStockBatchId, long? salesSpuId, long spuId, double? qty, string? remark)
+    public LeaveWarehouseOrderItemPayload(long leaveStockBatchId, long? salesSpuId, long spuId, long warehouseId, double? qty, string? remark)
     {
         LeaveStockBatchId = leaveStockBatchId;
         SalesSpuId = salesSpuId;
         SpuId = spuId;
+        WarehouseId = warehouseId;
         Qty = qty ?? 0;
         Remark = remark;
     }
@@ -36,6 +38,11 @@ public sealed class LeaveWarehouseOrderItemPayload
     /// 产品Id
     /// </summary>
     public long SpuId { get; }
+
+    /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long WarehouseId { get; }
 
     /// <summary>
     /// 数量

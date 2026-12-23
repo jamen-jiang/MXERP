@@ -480,15 +480,16 @@ public class LeaveStockBatch : OrderAggregateRoot
     /// </summary>
     /// <param name="salesSpuId">销售产品Id（可空）</param>
     /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
     /// <param name="qty">数量</param>
-    public void UpdateBillingQty(long? salesSpuId, long spuId, double qty)
+    public void UpdateBillingQty(long? salesSpuId, long spuId, long warehouseId, double qty)
     {
         if (qty == 0)
         {
             return;
         }
 
-        List<LeaveStockBatchItem> items = _leaveStockBatchItems.Where(x => x.SalesSpuId == salesSpuId && x.SpuId == spuId).ToList();
+        List<LeaveStockBatchItem> items = _leaveStockBatchItems.Where(x => x.SalesSpuId == salesSpuId && x.SpuId == spuId && x.WarehouseId == warehouseId).ToList();
 
         bool isAdd = qty > 0;
         double remaining = Math.Abs(qty);

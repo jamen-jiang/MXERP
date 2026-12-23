@@ -23,6 +23,11 @@ public class LeaveWarehouseOrderItemAddedEvent : DomainEvent
     public long SpuId { get; }
 
     /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long WarehouseId { get; }
+
+    /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; }
@@ -33,12 +38,14 @@ public class LeaveWarehouseOrderItemAddedEvent : DomainEvent
     /// <param name="leaveStockBatchId">出库批次Id</param>
     /// <param name="salesSpuId">销售产品Id(可空)</param>
     /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
     /// <param name="qty">数量</param>
-    public LeaveWarehouseOrderItemAddedEvent(LeaveWarehouseOrder leaveWarehouseOrder, long leaveStockBatchId, long? salesSpuId, long spuId, double qty) : base(leaveWarehouseOrder)
+    public LeaveWarehouseOrderItemAddedEvent(LeaveWarehouseOrder leaveWarehouseOrder, long leaveStockBatchId, long? salesSpuId, long spuId, long warehouseId, double qty) : base(leaveWarehouseOrder)
     {
         LeaveStockBatchId = leaveStockBatchId;
         SalesSpuId = salesSpuId;
         SpuId = spuId;
+        WarehouseId = warehouseId;
         Qty = qty;
     }
 }

@@ -38,6 +38,11 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
     public long SpuId { get; private set; }
 
     /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long WarehouseId { get; private set; }
+
+    /// <summary>
     /// 出仓数量
     /// </summary>
     public double Qty { get; private set; }
@@ -68,6 +73,7 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
     /// <param name="salesSpuId">销售产品Id(可空)</param>
     /// <param name="salesSpuCode">销售产品Code(可空)</param>
     /// <param name="spuId">产品Id</param>
+    /// <param name="warehouseId">仓库Id</param>
     /// <param name="qty">数量</param>
     /// <param name="price">价格</param>
     /// <param name="remark">备注(可空)</param>
@@ -77,6 +83,7 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
         long? salesSpuId,
         string? salesSpuCode,
         long spuId,
+        long warehouseId,
         double qty,
         decimal price,
         string? remark
@@ -87,6 +94,7 @@ public class LeaveWarehouseOrderItem : DeletionAuditedEntity
         SalesSpuId = salesSpuId;
         SalesSpuCode = salesSpuCode;
         SpuId = spuId;
+        WarehouseId = warehouseId;
         Qty = qty;
         Price = price;
         Remark = remark;
