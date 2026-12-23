@@ -156,6 +156,11 @@ public sealed class GetPageLeaveStockBatchItemsQuery
     /// 状态
     /// </summary>
     public string? Status { get; set; }
+
+    /// <summary>
+    /// 排除的Key列表
+    /// </summary>
+    public List<string> NotInKeys { get; set; } = [];
 }
 
 /// <summary>
