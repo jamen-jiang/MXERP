@@ -317,4 +317,25 @@ public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
     /// 出库批次明细汇总列表
     /// </summary>
     public List<LeaveStockBatchItemDto> SkuInfos { get; set; } = [];
+
+    /// <summary>
+    /// 工序列表
+    /// </summary>
+    public List<LeaveStockBatchWorkStepDto> LeaveStockBatchWorkSteps { get; set; } = [];
+
+    /// <summary>
+    /// 跟踪列表
+    /// </summary>
+    public List<LeaveStockBatchTrackingDto> LeaveStockBatchTrackings { get; set; } = [];
+
+    /// <summary>
+    /// 当前跟踪记录(按创建时间取最后一条)
+    /// </summary>
+    public LeaveStockBatchTrackingDto? CurrentLeaveStockBatchTracking =>
+        LeaveStockBatchTrackings.OrderBy(x => x.CreationTime).LastOrDefault();
+
+    /// <summary>
+    /// 工序Id列表
+    /// </summary>
+    public List<long> WorkStepIds => LeaveStockBatchWorkSteps.Select(x => x.WorkStepId).ToList();
 }

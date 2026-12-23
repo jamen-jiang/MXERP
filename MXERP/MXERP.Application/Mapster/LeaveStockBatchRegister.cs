@@ -102,14 +102,8 @@ public sealed class LeaveStockBatchRegister : IRegister
                 domain => domain.Company == null ? null : domain.Company.Name
             )
             .Map(dto => dto.StoreId, domain => domain.LeaveStockBatch.StoreId)
-            .Map(
-                dto => dto.StoreCode,
-                domain => domain.Store == null ? null : domain.Store.Code
-            )
-            .Map(
-                dto => dto.StoreName,
-                domain => domain.Store == null ? null : domain.Store.Name
-            )
+            .Map(dto => dto.StoreCode, domain => domain.Store == null ? null : domain.Store.Code)
+            .Map(dto => dto.StoreName, domain => domain.Store == null ? null : domain.Store.Name)
             .Map(dto => dto.CustomerGroupId, domain => domain.LeaveStockBatch.CustomerGroupId)
             .Map(
                 dto => dto.CustomerGroupCode,
@@ -155,14 +149,8 @@ public sealed class LeaveStockBatchRegister : IRegister
                 dto => dto.BrandId,
                 domain => domain.CustomerSpu == null ? (long?)null : domain.CustomerSpu.BrandId
             )
-            .Map(
-                dto => dto.BrandCode,
-                domain => domain.Brand == null ? null : domain.Brand.Code
-            )
-            .Map(
-                dto => dto.BrandName,
-                domain => domain.Brand == null ? null : domain.Brand.Name
-            )
+            .Map(dto => dto.BrandCode, domain => domain.Brand == null ? null : domain.Brand.Code)
+            .Map(dto => dto.BrandName, domain => domain.Brand == null ? null : domain.Brand.Name)
             .Map(dto => dto.SpuCode, domain => domain.Spu == null ? null : domain.Spu.Code)
             .Map(dto => dto.SpuName, domain => domain.Spu == null ? null : domain.Spu.Name)
             .Map(
@@ -197,6 +185,14 @@ public sealed class LeaveStockBatchRegister : IRegister
             .Map(
                 dto => dto.LastModificationTime,
                 domain => domain.LeaveStockBatch.LastModificationTime
+            )
+            .Map(
+                dto => dto.LeaveStockBatchWorkSteps,
+                domain => domain.LeaveStockBatchWorkStepSummarys
+            )
+            .Map(
+                dto => dto.LeaveStockBatchTrackings,
+                domain => domain.LeaveStockBatchTrackingSummarys
             );
 
         config

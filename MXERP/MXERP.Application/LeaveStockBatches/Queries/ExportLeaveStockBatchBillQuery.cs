@@ -5,6 +5,7 @@ using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Reports;
 using MXERP.Application.Diameters.Queries;
+using MXERP.Application.SalesSpus.Queries;
 using MXERP.Application.Skus.Queries;
 using MXERP.Application.Spus.Queries;
 using MXERP.Application.Warehouses.Queries;
@@ -62,6 +63,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
     private readonly ISpuQueryService _spuQueryService;
     private readonly IWarehouseQueryService _warehouseQueryService;
     private readonly IAttachmentFileReader _attachmentFileReader;
+    private readonly ISalesSpuQueryService _salesSpuQueryService;
 
     /// <summary>
     /// 构造器
@@ -74,6 +76,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
     /// <param name="spuQueryService">产品查询服务</param>
     /// <param name="warehouseQueryService">仓库查询服务</param>
     /// <param name="attachmentFileReader">附件文件读取器</param>
+    /// <param name="salesSpuQueryService">销售产品查询服务</param>
     public ExportLeaveStockBatchBillQueryHandler(
         ILeaveStockBatchQueryService queryService,
         IDiameterQueryService diameterQueryService,
@@ -82,7 +85,8 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
         IBulkOrderQueryService bulkOrderQueryService,
         ISpuQueryService spuQueryService,
         IWarehouseQueryService warehouseQueryService,
-        IAttachmentFileReader attachmentFileReader
+        IAttachmentFileReader attachmentFileReader,
+        ISalesSpuQueryService salesSpuQueryService
     )
     {
         _queryService = queryService;
@@ -93,6 +97,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
         _spuQueryService = spuQueryService;
         _warehouseQueryService = warehouseQueryService;
         _attachmentFileReader = attachmentFileReader;
+        _salesSpuQueryService = salesSpuQueryService;
     }
 
     /// <inheritdoc />
@@ -185,9 +190,9 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
 
             foreach (
                 IGrouping<
-                    (long? SpuId, long? WarehouseId),
+                    (long? SalesSpuId, long? SpuId, long? WarehouseId),
                     LeaveStockBatchItemDto
-                > group in batch.SkuInfos.GroupBy(x => (x.SpuId, x.WarehouseId))
+                > group in batch.SkuInfos.GroupBy(x => (x.SalesSpuId, x.SpuId, x.WarehouseId))
             )
             {
                 List<LeaveStockBatchItemDto> items = group.ToList();
@@ -198,6 +203,16 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
 
                 long spuId = group.Key.SpuId ?? 0;
                 long warehouseId = group.Key.WarehouseId ?? 0;
+                long salesSpuId = group.Key.SalesSpuId ?? 0;
+                var salesSpu = await _salesSpuQueryService.GetByIdAsync(
+                    salesSpuId,
+                    cancellationToken
+                );
+                if (salesSpu is null)
+                {
+                    throw new UserFriendlyException("销售产品不存在!");
+                }
+
                 SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
                 if (spu is null)
                 {
@@ -258,6 +273,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
                         salesBatchItem,
                         bulkOrder,
                         bulkOrderItem,
+                        salesSpu,
                         spu,
                         warehouse,
                         degreesType,
@@ -294,6 +310,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
         LeaveStockBatchItemDto salesBatchItem,
         BulkOrderDto? bulkOrder,
         BulkOrderItemDto bulkOrderItem,
+        SalesSpuDto salesSpu,
         SpuDto spu,
         WarehouseDto warehouse,
         DegreesTypeEnum degreesType,
@@ -335,7 +352,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
             WarehouseName = warehouse.Name,
             DegreesType = degreesType.ToValue(),
             PacketInfo = bulkOrderItem.PacketInfo.IsNullOrWhiteSpace()
-                ? batch.SalesSpuPacketInfo
+                ? salesSpu.BulkOrderPacketInfo
                 : bulkOrderItem.PacketInfo,
             Remark = bulkOrder?.Remark,
             DetailRemark = bulkOrderItem.Remark,
@@ -457,9 +474,9 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
 
             foreach (
                 IGrouping<
-                    (long? SpuId, long? WarehouseId),
+                    (long? SalesSpuId, long? SpuId, long? WarehouseId),
                     LeaveStockBatchItemDto
-                > group in batch.SkuInfos.GroupBy(x => (x.SpuId, x.WarehouseId))
+                > group in batch.SkuInfos.GroupBy(x => (x.SalesSpuId, x.SpuId, x.WarehouseId))
             )
             {
                 List<LeaveStockBatchItemDto> items = group.ToList();
@@ -470,6 +487,15 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
 
                 long spuId = group.Key.SpuId ?? 0;
                 long warehouseId = group.Key.WarehouseId ?? 0;
+                long salesSpuId = group.Key.SalesSpuId ?? 0;
+                var salesSpu = await _salesSpuQueryService.GetByIdAsync(
+                    salesSpuId,
+                    cancellationToken
+                );
+                if (salesSpu is null)
+                {
+                    throw new UserFriendlyException("销售产品不存在!");
+                }
                 SpuDto? spu = await _spuQueryService.GetByIdAsync(spuId, cancellationToken);
                 if (spu is null)
                 {
@@ -542,7 +568,7 @@ public sealed class ExportLeaveStockBatchBillQueryHandler
                     WarehouseCode = warehouse.Code,
                     WarehouseName = warehouse.Name,
                     PacketInfo = bulkOrderItem.PacketInfo.IsNullOrWhiteSpace()
-                        ? batch.SalesSpuPacketInfo
+                        ? salesSpu.BulkOrderPacketInfo
                         : bulkOrderItem.PacketInfo,
                     Remark = bulkOrder?.Remark,
                     DetailRemark = bulkOrderItem.Remark,

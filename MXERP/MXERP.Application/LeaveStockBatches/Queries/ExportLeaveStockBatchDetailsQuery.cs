@@ -121,16 +121,21 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
             // 3. 按 (产品, 仓库) 分 sheet
             foreach (LeaveStockBatchDto batch in list)
             {
-                List<SpuWarehouseKey> keys = batch
-                    .SkuInfos.Select(x => new SpuWarehouseKey(
+                var keys = batch
+                    .SkuInfos.Select(x => new
+                    {
+                        x.SalesSpuId,
+                        x.CustomerSpuId,
                         x.SpuId,
                         x.WarehouseId,
+                        x.SalesSpuCode,
+                        x.CustomerSpuCode,
                         x.SpuCode,
-                        x.WarehouseCode
-                    ))
+                        x.WarehouseCode,
+                    })
                     .Distinct()
                     .ToList();
-                foreach (SpuWarehouseKey key in keys)
+                foreach (var key in keys)
                 {
                     var items = batch
                         .SkuInfos.Where(x =>
@@ -154,11 +159,11 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
                         sheet.Cell(1, 1).Value = "客人单号:";
                         sheet.Cell(1, 2).Value = batch.RelationCustomerOrderNumber;
                         sheet.Cell(1, 4).Value = "销售产品:";
-                        sheet.Cell(1, 5).Value = batch.SalesSpuCode;
+                        sheet.Cell(1, 5).Value = key.SalesSpuCode;
                         sheet.Cell(1, 7).Value = "仓库产品:";
                         sheet.Cell(1, 8).Value = key.SpuCode;
                         sheet.Cell(1, 10).Value = "客人产品:";
-                        sheet.Cell(1, 11).Value = batch.CustomerSpuCode;
+                        sheet.Cell(1, 11).Value = key.CustomerSpuCode;
                         sheet.Cell(1, 13).Value = "扣账时间:";
                         sheet.Cell(1, 14).Value =
                             batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
@@ -199,10 +204,24 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
         int rowIndex = 2;
         foreach (LeaveStockBatchDto batch in list)
         {
-            string warehouseProducts = string.Join(
+            string salesSpuCodes = string.Join(
+                " , ",
+                batch
+                    .SkuInfos.Select(x => x.SalesSpuCode)
+                    .Where(x => !string.IsNullOrEmpty(x))
+                    .Distinct()
+            );
+            string spuCodes = string.Join(
                 " , ",
                 batch
                     .SkuInfos.Select(x => x.SpuCode)
+                    .Where(x => !string.IsNullOrEmpty(x))
+                    .Distinct()
+            );
+            string customerSpuCodes = string.Join(
+                " , ",
+                batch
+                    .SkuInfos.Select(x => x.CustomerSpuCode)
                     .Where(x => !string.IsNullOrEmpty(x))
                     .Distinct()
             );
@@ -212,9 +231,9 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
                 StringComparison.Ordinal
             );
             sheet.Cell(rowIndex, 1).Value = batch.RelationCustomerOrderNumber;
-            sheet.Cell(rowIndex, 2).Value = batch.SalesSpuCode;
-            sheet.Cell(rowIndex, 3).Value = batch.CustomerSpuCode;
-            sheet.Cell(rowIndex, 4).Value = warehouseProducts;
+            sheet.Cell(rowIndex, 2).Value = salesSpuCodes;
+            sheet.Cell(rowIndex, 3).Value = customerSpuCodes;
+            sheet.Cell(rowIndex, 4).Value = spuCodes;
             sheet.Cell(rowIndex, 5).Value =
                 batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
             if (!isSemiProduct)
@@ -259,14 +278,4 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
     {
         return qtyType == QtyTypeEnum.LeaveStockQty ? skuInfo.LeaveStockQty ?? 0 : skuInfo.Qty;
     }
-
-    /// <summary>
-    /// 产品 + 仓库去重键
-    /// </summary>
-    private sealed record SpuWarehouseKey(
-        long? SpuId,
-        long? WarehouseId,
-        string? SpuCode,
-        string? WarehouseCode
-    );
 }

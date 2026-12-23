@@ -1230,6 +1230,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                             && x.LeaveStockBatchItem.WarehouseId == a.WarehouseId
                         )
                         .ToList(),
+                    LeaveStockBatchWorkStepSummarys = LeaveStockBatchWorkStepSummary
+                        .Where(x =>
+                            x.LeaveStockBatchWorkStep.LeaveStockBatchId == a.LeaveStockBatchId
+                        )
+                        .ToList(),
+                    LeaveStockBatchTrackingSummarys = LeaveStockBatchTrackingSummary
+                        .Where(x =>
+                            x.LeaveStockBatchTracking.LeaveStockBatchId == a.LeaveStockBatchId
+                        )
+                        .ToList(),
                 };
             return query;
         }

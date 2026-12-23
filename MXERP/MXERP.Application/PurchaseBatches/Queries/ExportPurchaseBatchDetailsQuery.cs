@@ -1,13 +1,13 @@
-using Snow.DependencyInjection;
-using Snow.Excel;
 using MXERP.Application.Common.Attributes;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
-using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.DependencyInjection;
+using Snow.Excel;
 using Snow.Exceptions;
+using Snow.Http;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Queries;
@@ -48,7 +48,8 @@ public sealed class ExportPurchaseBatchDetailsQuery : IQuery<FileDto>
 /// 导出采购批次明细列表处理器
 /// </summary>
 [TransientService]
-public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<ExportPurchaseBatchDetailsQuery, FileDto>
+public sealed class ExportPurchaseBatchDetailsQueryHandler
+    : IQueryHandler<ExportPurchaseBatchDetailsQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
@@ -65,7 +66,8 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
     public ExportPurchaseBatchDetailsQueryHandler(
         IPurchaseBatchQueryService queryService,
         SkuInfoService skuInfoService,
-        IExcelWriter excelWriter)
+        IExcelWriter excelWriter
+    )
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
@@ -73,14 +75,25 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportPurchaseBatchDetailsQuery query, CancellationToken cancellationToken = default)
+    public async Task<FileDto> HandleAsync(
+        ExportPurchaseBatchDetailsQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {
             QtyTypeEnum qtyType = ResolveQtyType(query.QtyType);
-            List<PurchaseBatchDto> batches = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
-            bool isEndProduct = batches.Count > 0
-                && string.Equals(batches[0].ProductType, nameof(ProductTypeEnum.EndProduct), StringComparison.Ordinal);
+            List<PurchaseBatchDto> batches = await _queryService.GetListByIdsAsync(
+                query.Ids,
+                cancellationToken
+            );
+            bool isEndProduct =
+                batches.Count > 0
+                && string.Equals(
+                    batches[0].ProductType,
+                    nameof(ProductTypeEnum.EndProduct),
+                    StringComparison.Ordinal
+                );
 
             using var zipPackage = new ZipPackage();
 
@@ -90,7 +103,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
                 {
                     continue;
                 }
-
+                string? salesSpuCode = batch.SkuInfos[0].SalesSpuCode;
                 string? spuCode = batch.SkuInfos[0].SpuCode;
                 string? spuName = batch.SkuInfos[0].SpuName;
 
@@ -102,7 +115,12 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
                 }
 
                 List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
-                    sheetItems, null, isShowEmpty: false, qtyType, cancellationToken);
+                    sheetItems,
+                    null,
+                    isShowEmpty: false,
+                    qtyType,
+                    cancellationToken
+                );
 
                 if (sheets.Count == 0)
                 {
@@ -114,13 +132,28 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
                 {
                     workbook.AddSheet(sheet);
                     sheet.InsertRow(1);
-                    WriteHeadRow(sheet, batch, spuCode, spuName, batch.SkuInfos, isEndProduct);
+                    WriteHeadRow(
+                        sheet,
+                        batch,
+                        salesSpuCode,
+                        spuCode,
+                        spuName,
+                        batch.SkuInfos,
+                        isEndProduct
+                    );
                     sheet.AutoBorder = true;
                 }
 
                 byte[] content = _excelWriter.Write(workbook);
-                string entryName = batch.Number + "-" + (spuCode ?? string.Empty) + "-" + (spuName ?? string.Empty)
-                    + "-(" + PickBatchQty(batch, qtyType).ToString() + ").xlsx";
+                string entryName =
+                    batch.Number
+                    + "-"
+                    + (spuCode ?? string.Empty)
+                    + "-"
+                    + (spuName ?? string.Empty)
+                    + "-("
+                    + PickBatchQty(batch, qtyType).ToString()
+                    + ").xlsx";
 
                 await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
             }
@@ -140,6 +173,7 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
     /// </summary>
     /// <param name="sheet">工作表</param>
     /// <param name="batch">采购批次</param>
+    /// <param name="salesSpuCode">销售产品代码</param>
     /// <param name="spuCode">产品代码</param>
     /// <param name="spuName">产品名称</param>
     /// <param name="skuInfos">明细行</param>
@@ -147,16 +181,18 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
     private static void WriteHeadRow(
         ExcelSheet sheet,
         PurchaseBatchDto batch,
+        string? salesSpuCode,
         string? spuCode,
         string? spuName,
         List<PurchaseBatchItemDto> skuInfos,
-        bool isEndProduct)
+        bool isEndProduct
+    )
     {
-        sheet.Cell(1, 4).Value = batch.RelationCustomerOrderNumber ?? string.Empty;
-        sheet.Cell(1, 7).Value = batch.RelationOrderRef ?? string.Empty;
-        sheet.Cell(1, 10).Value = batch.SalesSpuCode ?? string.Empty;
-        sheet.Cell(1, 13).Value = spuCode ?? string.Empty;
-        sheet.Cell(1, 16).Value = spuName ?? string.Empty;
+        sheet.Cell(1, 4).Value = batch.RelationCustomerOrderNumber;
+        sheet.Cell(1, 7).Value = batch.RelationOrderRef;
+        sheet.Cell(1, 10).Value = salesSpuCode;
+        sheet.Cell(1, 13).Value = spuCode;
+        sheet.Cell(1, 16).Value = spuName;
 
         if (!isEndProduct)
         {
@@ -209,7 +245,9 @@ public sealed class ExportPurchaseBatchDetailsQueryHandler : IQueryHandler<Expor
             return QtyTypeEnum.Qty;
         }
 
-        return Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum result) ? result : QtyTypeEnum.Qty;
+        return Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum result)
+            ? result
+            : QtyTypeEnum.Qty;
     }
 
     /// <summary>

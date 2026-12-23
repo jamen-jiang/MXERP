@@ -229,6 +229,22 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             !query.RelationOrderRef.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.RelationOrderRef!.Contains(query.RelationOrderRef!)
         );
+        if (query.NoInputWorkStepId != null)
+        {
+            filtered = filtered.Where(x =>
+                !x.LeaveStockBatchTrackingSummarys.Any(x =>
+                    x.LeaveStockBatchTracking.WorkStepId == query.NoInputWorkStepId
+                )
+            );
+        }
+        if (query.InputWorkStepId != null)
+        {
+            filtered = filtered.Where(x =>
+                x.LeaveStockBatchTrackingSummarys.Any(x =>
+                    x.LeaveStockBatchTracking.WorkStepId == query.InputWorkStepId
+                )
+            );
+        }
         filtered = filtered.WhereIf(
             !query.Creator.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.Creator.Contains(query.Creator!)
@@ -266,6 +282,47 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             x => x.LeaveStockBatch.CustomerGroupId == query.CustomerGroupId
         );
         filtered = filtered.WhereIf(
+            !query.SalesSpuCode.IsNullOrWhiteSpace(),
+            x =>
+                x.LeaveStockBatchItemSummarys.Any(x1 =>
+                    x1.LeaveStockBatchItem.SalesSpuCode!.Contains(query.SalesSpuCode!)
+                )
+        );
+        filtered = filtered.WhereIf(
+            !query.CustomerSpuCode.IsNullOrWhiteSpace(),
+            x =>
+                x.LeaveStockBatchItemSummarys.Any(x1 =>
+                    x1.LeaveStockBatchItem.CustomerSpuCode!.Contains(query.CustomerSpuCode!)
+                )
+        );
+        filtered = filtered.WhereIf(
+            !query.CustomerSpuBagNumber.IsNullOrWhiteSpace(),
+            x =>
+                x.LeaveStockBatchItemSummarys.Any(x1 =>
+                    x1.CustomerSpu.BagNumber!.Contains(query.CustomerSpuBagNumber!)
+                )
+        );
+        filtered = filtered.WhereIf(
+            query.SpuId.HasValue,
+            x =>
+                x.LeaveStockBatchItemSummarys.Any(x1 => x1.LeaveStockBatchItem.SpuId == query.SpuId)
+        );
+        filtered = filtered.WhereIf(
+            query.SupplierId.HasValue,
+            x =>
+                x.LeaveStockBatchItemSummarys.Any(x1 =>
+                    x1.SkuSummary.Spu.SupplierId == query.SupplierId
+                )
+        );
+        filtered = filtered.WhereIf(
+            query.WarehouseId.HasValue,
+            x =>
+                x.LeaveStockBatchItemSummarys.Any(x1 =>
+                    x1.LeaveStockBatchItem.WarehouseId == query.WarehouseId
+                )
+        );
+
+        filtered = filtered.WhereIf(
             !query.Status.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.Status == query.Status
         );
@@ -284,7 +341,6 @@ public sealed class LeaveStockBatchQueryService(MXERPReadOnlyDbContext context)
             .ToListAsync(cancellationToken);
         return new PagedResultDto<LeaveStockBatchDto>(totalCount, list);
     }
-
 
     /// <inheritdoc />
     public async Task<List<LeaveStockBatchBillDto>> GetBillsByNumberAsync(

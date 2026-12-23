@@ -101,6 +101,22 @@ public sealed class LeaveStockBatchItemQueryService(MXERPReadOnlyDbContext conte
                 x.LeaveStockBatch.RelationOrderRef != null
                 && x.LeaveStockBatch.RelationOrderRef.Contains(query.RelationOrderRef!)
         );
+        if (query.NoInputWorkStepId != null)
+        {
+            filtered = filtered.Where(x =>
+                !x.LeaveStockBatchTrackingSummarys.Any(x =>
+                    x.LeaveStockBatchTracking.WorkStepId == query.NoInputWorkStepId
+                )
+            );
+        }
+        if (query.InputWorkStepId != null)
+        {
+            filtered = filtered.Where(x =>
+                x.LeaveStockBatchTrackingSummarys.Any(x =>
+                    x.LeaveStockBatchTracking.WorkStepId == query.InputWorkStepId
+                )
+            );
+        }
         filtered = filtered.WhereIf(
             query.DepartmentId is not null,
             x => x.LeaveStockBatch.DepartmentId == query.DepartmentId
@@ -119,15 +135,11 @@ public sealed class LeaveStockBatchItemQueryService(MXERPReadOnlyDbContext conte
         );
         filtered = filtered.WhereIf(
             !query.SalesSpuCode.IsNullOrWhiteSpace(),
-            x =>
-                x.SalesSpu != null
-                && x.SalesSpu.Code == query.SalesSpuCode
+            x => x.SalesSpu != null && x.SalesSpu.Code == query.SalesSpuCode
         );
         filtered = filtered.WhereIf(
             !query.CustomerSpuCode.IsNullOrWhiteSpace(),
-            x =>
-                x.CustomerSpu != null
-                && x.CustomerSpu.Code.Contains(query.CustomerSpuCode!)
+            x => x.CustomerSpu != null && x.CustomerSpu.Code.Contains(query.CustomerSpuCode!)
         );
         filtered = filtered.WhereIf(
             !query.CustomerSpuBagNumber.IsNullOrWhiteSpace(),
@@ -156,6 +168,14 @@ public sealed class LeaveStockBatchItemQueryService(MXERPReadOnlyDbContext conte
         filtered = filtered.WhereIf(
             query.CreationTimeEnd is not null,
             x => x.LeaveStockBatch.CreationTime <= query.CreationTimeEnd
+        );
+        filtered = filtered.WhereIf(
+            query.FinishedTimeStart is not null,
+            x => x.LeaveStockBatch.FinishedTime >= query.FinishedTimeStart
+        );
+        filtered = filtered.WhereIf(
+            query.FinishedTimeEnd is not null,
+            x => x.LeaveStockBatch.FinishedTime <= query.FinishedTimeEnd
         );
         filtered = filtered.WhereIf(
             query.IsPrinted is not null,
@@ -208,5 +228,4 @@ public sealed class LeaveStockBatchItemQueryService(MXERPReadOnlyDbContext conte
             .ProjectToType<LeaveStockBatchItemExpandedDto>()
             .ToListAsync(cancellationToken);
     }
-
 }

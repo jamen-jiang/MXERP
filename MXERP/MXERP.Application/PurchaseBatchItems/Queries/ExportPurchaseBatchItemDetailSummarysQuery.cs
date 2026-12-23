@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Spreadsheet;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.PurchaseBatches.Queries;
@@ -99,18 +100,23 @@ public sealed class ExportPurchaseBatchItemDetailSummarysQueryHandler
         try
         {
             // 按产品去重(SpuId + SpuCode + SpuName)
-            List<PurchaseBatchItemSpuKey> spus = list
-                .SelectMany(x => x.SkuInfos)
-                .Select(x => new PurchaseBatchItemSpuKey(x.SpuId, x.SpuCode, x.SpuName))
+            var spus = list.SelectMany(x => x.SkuInfos)
+                .Select(x => new
+                {
+                    x.SpuId,
+                    x.SpuCode,
+                    x.SpuName,
+                })
                 .Distinct()
                 .ToList();
 
             using var zipPackage = new ZipPackage();
 
-            foreach (PurchaseBatchItemSpuKey spu in spus)
+            foreach (var spu in spus)
             {
-                List<PurchaseBatchItemExpandedDto> matchedItems = list
-                    .Where(x => x.SkuInfos.Any(s => s.SpuId == spu.SpuId))
+                List<PurchaseBatchItemExpandedDto> matchedItems = list.Where(x =>
+                        x.SkuInfos.Any(s => s.SpuId == spu.SpuId)
+                    )
                     .ToList();
 
                 if (matchedItems.Count == 0)
@@ -139,10 +145,9 @@ public sealed class ExportPurchaseBatchItemDetailSummarysQueryHandler
 
                 List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                     sheetItems,
-                    null,
                     isShowEmpty: false,
-                    qtyType,
-                    cancellationToken
+                    qtyType: qtyType,
+                    cancellationToken: cancellationToken
                 );
 
                 if (sheets.Count == 0)
@@ -155,7 +160,39 @@ public sealed class ExportPurchaseBatchItemDetailSummarysQueryHandler
                 {
                     workbook.AddSheet(sheet);
                     sheet.InsertRow(1);
-                    WriteHeadRow(sheet, matchedItems, spu, isEndProduct);
+                    IEnumerable<PurchaseBatchItemExpandedDto> source = matchedItems;
+
+                    if (isEndProduct)
+                    {
+                        // Java: 正散/负散各自只统计本表覆盖的批次
+                        bool isZhengSan = sheet.Name.Contains('+', StringComparison.Ordinal);
+                        source = matchedItems.Where(x =>
+                            x.SkuInfos.Any(s => IsZhengSan(s) == isZhengSan)
+                        );
+                    }
+
+                    List<PurchaseBatchItemExpandedDto> listTemp = source.ToList();
+
+                    string number = string.Join(
+                        ",",
+                        listTemp
+                            .Select(x => x.RelationCustomerOrderNumber)
+                            .Where(x => x is not null)
+                            .Distinct()
+                    );
+
+                    string businessOrderRef = string.Join(
+                        ",",
+                        listTemp
+                            .Select(x => x.RelationOrderRef)
+                            .Where(x => x is not null)
+                            .Distinct()
+                    );
+
+                    sheet.Cell(1, 1).Value = number;
+                    sheet.Cell(1, 7).Value = businessOrderRef;
+                    sheet.Cell(1, 13).Value = spu.SpuCode;
+                    sheet.Cell(1, 16).Value = spu.SpuName;
                     sheet.AutoBorder = true;
                 }
 
@@ -178,43 +215,6 @@ public sealed class ExportPurchaseBatchItemDetailSummarysQueryHandler
         {
             throw new UserFriendlyException($"导出采购批次项明细汇总失败: {exception.Message}");
         }
-    }
-
-    /// <summary>
-    /// 写表头行: 关联客户订单号(逗号拼接) / 关联订单参考号(逗号拼接) / 产品代码 / 产品名称
-    /// </summary>
-    private static void WriteHeadRow(
-        ExcelSheet sheet,
-        List<PurchaseBatchItemExpandedDto> items,
-        PurchaseBatchItemSpuKey spu,
-        bool isEndProduct
-    )
-    {
-        IEnumerable<PurchaseBatchItemExpandedDto> source = items;
-
-        if (isEndProduct)
-        {
-            // Java: 正散/负散各自只统计本表覆盖的批次
-            bool isZhengSan = sheet.Name.Contains('+', StringComparison.Ordinal);
-            source = items.Where(x => x.SkuInfos.Any(s => IsZhengSan(s) == isZhengSan));
-        }
-
-        List<PurchaseBatchItemExpandedDto> list = source.ToList();
-
-        string number = string.Join(
-            ",",
-            list.Select(x => x.RelationCustomerOrderNumber).Where(x => x is not null).Distinct()
-        );
-
-        string businessOrderRef = string.Join(
-            ",",
-            list.Select(x => x.RelationOrderRef).Where(x => x is not null).Distinct()
-        );
-
-        sheet.Cell(1, 1).Value = number;
-        sheet.Cell(1, 7).Value = businessOrderRef;
-        sheet.Cell(1, 13).Value = spu.SpuCode ?? string.Empty;
-        sheet.Cell(1, 16).Value = spu.SpuName ?? string.Empty;
     }
 
     /// <summary>
@@ -255,9 +255,4 @@ public sealed class ExportPurchaseBatchItemDetailSummarysQueryHandler
             _ => skuInfos.Sum(x => x.Qty),
         };
     }
-
-    /// <summary>
-    /// 产品去重键
-    /// </summary>
-    private sealed record PurchaseBatchItemSpuKey(long? SpuId, string? SpuCode, string? SpuName);
 }

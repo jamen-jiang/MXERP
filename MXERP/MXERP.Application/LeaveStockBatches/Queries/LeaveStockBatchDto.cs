@@ -129,56 +129,6 @@ public sealed class LeaveStockBatchDto : AuditedEntityDto
     public string? CustomerGroupName { get; set; }
 
     /// <summary>
-    /// 销售产品Id(可空)
-    /// </summary>
-    public long? SalesSpuId { get; set; }
-
-    /// <summary>
-    /// 销售产品代码(可空)
-    /// </summary>
-    public string? SalesSpuCode { get; set; }
-
-    /// <summary>
-    /// 销售产品名称(可空)
-    /// </summary>
-    public string? SalesSpuName { get; set; }
-
-    /// <summary>
-    /// 销售产品描述(可空)
-    /// </summary>
-    public string? SalesSpuDescription { get; set; }
-
-    /// <summary>
-    /// 销售产品包装信息(可空)
-    /// </summary>
-    public string? SalesSpuPacketInfo { get; set; }
-
-    /// <summary>
-    /// 客人产品Id(可空)
-    /// </summary>
-    public long? CustomerSpuId { get; set; }
-
-    /// <summary>
-    /// 客人产品代码(可空)
-    /// </summary>
-    public string? CustomerSpuCode { get; set; }
-
-    /// <summary>
-    /// 客人产品镜袋编号(可空)
-    /// </summary>
-    public string? CustomerSpuBagNumber { get; set; }
-
-    /// <summary>
-    /// 产品代码(可空)
-    /// </summary>
-    public string? SpuCode { get; set; }
-
-    /// <summary>
-    /// 仓库代码(可空)
-    /// </summary>
-    public string? WarehouseCode { get; set; }
-
-    /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; set; }

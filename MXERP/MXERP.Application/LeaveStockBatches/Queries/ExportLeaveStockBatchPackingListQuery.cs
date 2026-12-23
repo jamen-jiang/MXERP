@@ -1,10 +1,10 @@
-using Snow.DependencyInjection;
 using System.Data;
 using MXERP.Application.Common.Attributes;
-using Snow.Http;
 using MXERP.Common.Responses;
+using Snow.DependencyInjection;
 using Snow.Excel;
 using Snow.Exceptions;
+using Snow.Http;
 using Snow.Messaging;
 
 namespace MXERP.Application.LeaveStockBatches.Queries;
@@ -33,7 +33,8 @@ public sealed class ExportLeaveStockBatchPackingListQuery : IQuery<FileDto>
 /// 导出出库批次装箱列表处理器
 /// </summary>
 [TransientService]
-public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler<ExportLeaveStockBatchPackingListQuery, FileDto>
+public sealed class ExportLeaveStockBatchPackingListQueryHandler
+    : IQueryHandler<ExportLeaveStockBatchPackingListQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
@@ -41,7 +42,12 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
 
     private static readonly string[] Headers =
     [
-        "PO number", "Diameter", "Sku", "HKO code", "Description", "Shipment qty/pc",
+        "PO number",
+        "Diameter",
+        "Sku",
+        "HKO code",
+        "Description",
+        "Shipment qty/pc",
     ];
 
     private readonly ILeaveStockBatchQueryService _queryService;
@@ -53,18 +59,27 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
     /// </summary>
     /// <param name="queryService">出库批次查询服务</param>
     /// <param name="excelWriter">Excel 写端口</param>
-    public ExportLeaveStockBatchPackingListQueryHandler(ILeaveStockBatchQueryService queryService, IExcelWriter excelWriter)
+    public ExportLeaveStockBatchPackingListQueryHandler(
+        ILeaveStockBatchQueryService queryService,
+        IExcelWriter excelWriter
+    )
     {
         _queryService = queryService;
         _excelWriter = excelWriter;
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportLeaveStockBatchPackingListQuery query, CancellationToken cancellationToken)
+    public async Task<FileDto> HandleAsync(
+        ExportLeaveStockBatchPackingListQuery query,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
-            List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
+            List<LeaveStockBatchDto> list = await _queryService.GetListByIdsAsync(
+                query.Ids,
+                cancellationToken
+            );
 
             DataTable table = BuildDataTable(list);
 
@@ -102,20 +117,20 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
             string? number = BuildPoNumber(batch);
 
             // 近视(SPH <= 0): CYL 降序、SPH 降序
-            List<LeaveStockBatchItemDto> near = batch.SkuInfos
-                .Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
+            List<LeaveStockBatchItemDto> near = batch
+                .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
                 .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
                 .ThenByDescending(x => (x.SpecAttributes?.Sph ?? 0))
                 .ToList();
-            AppendRows(table, near, batch, number);
+            AppendRows(table, near, number);
 
             // 老花(SPH > 0): CYL 降序、SPH 升序
-            List<LeaveStockBatchItemDto> presbyopia = batch.SkuInfos
-                .Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
+            List<LeaveStockBatchItemDto> presbyopia = batch
+                .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
                 .OrderByDescending(x => (x.SpecAttributes?.Cyl ?? 0))
                 .ThenBy(x => (x.SpecAttributes?.Sph ?? 0))
                 .ToList();
-            AppendRows(table, presbyopia, batch, number);
+            AppendRows(table, presbyopia, number);
         }
 
         return table;
@@ -126,9 +141,12 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
     /// </summary>
     /// <param name="table">数据表</param>
     /// <param name="items">明细</param>
-    /// <param name="batch">出库批次</param>
     /// <param name="number">PO number</param>
-    private static void AppendRows(DataTable table, List<LeaveStockBatchItemDto> items, LeaveStockBatchDto batch, string? number)
+    private static void AppendRows(
+        DataTable table,
+        List<LeaveStockBatchItemDto> items,
+        string? number
+    )
     {
         foreach (LeaveStockBatchItemDto item in items)
         {
@@ -142,11 +160,11 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
             object? size = AttributeValueReader.Get(item.OtherAttributes, "Size");
 
             DataRow row = table.NewRow();
-            row[0] = number ?? string.Empty;
+            row[0] = number;
             row[1] = (size is null ? string.Empty : size.ToString()) + "mm";
             row[2] = FormatSku(sph, cyl);
-            row[3] = batch.SalesSpuCode ?? string.Empty;
-            row[4] = batch.SalesSpuDescription ?? string.Empty;
+            row[3] = item.SalesSpuCode;
+            row[4] = item.SalesSpuDescription;
             row[5] = item.LeaveStockQty;
             table.Rows.Add(row);
         }
@@ -185,5 +203,4 @@ public sealed class ExportLeaveStockBatchPackingListQueryHandler : IQueryHandler
         string cylText = "C-" + (Math.Abs(cyl) / 100d).ToString("0.00");
         return sphText + ";" + cylText;
     }
-
 }

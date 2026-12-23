@@ -1,12 +1,14 @@
-using Snow.DependencyInjection;
-using Snow.Excel;
+using System.Reflection.Emit;
+using Elsa.Workflows.Activities;
 using MXERP.Application.Common.Dtos;
 using MXERP.Application.Common.Excel;
 using MXERP.Common.Compression;
-using Snow.Http;
 using MXERP.Common.Responses;
 using MXERP.Domain.Common.Enums;
+using Snow.DependencyInjection;
+using Snow.Excel;
 using Snow.Exceptions;
+using Snow.Http;
 using Snow.Messaging;
 
 namespace MXERP.Application.PurchaseBatches.Queries;
@@ -46,7 +48,8 @@ public sealed class ExportPurchaseBatchDetailSummarysQuery : IQuery<FileDto>
 /// 导出采购批次明细汇总列表处理器
 /// </summary>
 [TransientService]
-public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandler<ExportPurchaseBatchDetailSummarysQuery, FileDto>
+public sealed class ExportPurchaseBatchDetailSummarysQueryHandler
+    : IQueryHandler<ExportPurchaseBatchDetailSummarysQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
 
@@ -63,7 +66,8 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     public ExportPurchaseBatchDetailSummarysQueryHandler(
         IPurchaseBatchQueryService queryService,
         SkuInfoService skuInfoService,
-        IExcelWriter excelWriter)
+        IExcelWriter excelWriter
+    )
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
@@ -71,10 +75,16 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportPurchaseBatchDetailSummarysQuery query, CancellationToken cancellationToken = default)
+    public async Task<FileDto> HandleAsync(
+        ExportPurchaseBatchDetailSummarysQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
         QtyTypeEnum qtyType = ResolveQtyType(query.QtyType);
-        List<PurchaseBatchDto> batches = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
+        List<PurchaseBatchDto> batches = await _queryService.GetListByIdsAsync(
+            query.Ids,
+            cancellationToken
+        );
         string fileName = "采购批次明细汇总列表" + DateTime.Now.ToString(FileTimeFormat) + ".zip";
 
         if (batches.Count == 0)
@@ -82,20 +92,29 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
             return new FileDto(fileName, [], MimeTypes.GetByFileName(fileName));
         }
 
-        bool isEndProduct = string.Equals(batches[0].ProductType, nameof(ProductTypeEnum.EndProduct), StringComparison.Ordinal);
+        bool isEndProduct = string.Equals(
+            batches[0].ProductType,
+            nameof(ProductTypeEnum.EndProduct),
+            StringComparison.Ordinal
+        );
 
         try
         {
             // 按产品去重(SpuId + SpuCode + SpuName)
-            List<SpuKey> spus = batches
+            var spus = batches
                 .SelectMany(x => x.SkuInfos)
-                .Select(x => new SpuKey(x.SpuId, x.SpuCode, x.SpuName))
+                .Select(x => new
+                {
+                    x.SpuId,
+                    x.SpuCode,
+                    x.SpuName,
+                })
                 .Distinct()
                 .ToList();
 
             using var zipPackage = new ZipPackage();
 
-            foreach (SpuKey spu in spus)
+            foreach (var spu in spus)
             {
                 List<PurchaseBatchDto> matchedBatches = batches
                     .Where(x => x.SkuInfos.Any(s => s.SpuId == spu.SpuId))
@@ -106,25 +125,17 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                     continue;
                 }
 
-                List<PurchaseBatchItemDto> skuInfos = matchedBatches.SelectMany(x => x.SkuInfos).ToList();
-                List<SkuInfoDto> sheetItems = [.. skuInfos];
-
-                // 占位: 无明细行时也要按产品出表
-                if (isEndProduct && spu.SpuId is not null)
-                {
-                    if (sheetItems.Count == 0)
-                    {
-                        sheetItems.Add(new SkuInfoDto { SpuId = spu.SpuId });
-                    }
-                    else
-                    {
-                        sheetItems[0].SalesSpuId = null;
-                        sheetItems[0].SpuId = spu.SpuId;
-                    }
-                }
+                List<PurchaseBatchItemDto> skuInfos = matchedBatches
+                    .SelectMany(x => x.SkuInfos)
+                    .ToList();
 
                 List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
-                    sheetItems, null, isShowEmpty: false, qtyType, cancellationToken);
+                    skuInfos,
+                    null,
+                    isShowEmpty: false,
+                    qtyType,
+                    cancellationToken
+                );
 
                 if (sheets.Count == 0)
                 {
@@ -136,14 +147,41 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
                 {
                     workbook.AddSheet(sheet);
                     sheet.InsertRow(1);
-                    WriteHeadRow(sheet, matchedBatches, spu, isEndProduct);
+                    IEnumerable<PurchaseBatchDto> source = batches;
+
+                    if (isEndProduct)
+                    {
+                        // Java: 正散/负散各自只统计本表覆盖的批次
+                        bool isZhengSan = sheet.Name.Contains('+', StringComparison.Ordinal);
+                        source = batches.Where(x =>
+                            x.SkuInfos.Any(s => IsZhengSan(s) == isZhengSan)
+                        );
+                    }
+
+                    List<PurchaseBatchDto> list = source.ToList();
+
+                    string number = string.Join(
+                        ",",
+                        list.Select(x => x.RelationCustomerOrderNumber)
+                            .Where(x => x is not null)
+                            .Distinct()
+                    );
+
+                    string businessOrderRef = string.Join(
+                        ",",
+                        list.Select(x => x.RelationOrderRef).Where(x => x is not null).Distinct()
+                    );
+
+                    sheet.Cell(1, 1).Value = number;
+                    sheet.Cell(1, 7).Value = businessOrderRef;
+                    sheet.Cell(1, 13).Value = spu.SpuCode;
+                    sheet.Cell(1, 16).Value = spu.SpuName;
                     sheet.AutoBorder = true;
                 }
 
                 byte[] content = _excelWriter.Write(workbook);
                 double qty = PickSummaryQty(skuInfos, qtyType);
-                string entryName = (spu.SpuCode ?? string.Empty) + "-" + (spu.SpuName ?? string.Empty)
-                    + "-(" + qty.ToString() + ").xlsx";
+                string entryName = spu.SpuCode + "-" + spu.SpuName + "-(" + qty + ").xlsx";
 
                 await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
             }
@@ -157,42 +195,6 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     }
 
     /// <summary>
-    /// 写表头行: 关联客户订单号(逗号拼接) / 关联订单参考号(逗号拼接) / 产品代码 / 产品名称
-    /// </summary>
-    /// <param name="sheet">工作表</param>
-    /// <param name="batches">参与合并的采购批次</param>
-    /// <param name="spu">产品键</param>
-    /// <param name="isEndProduct">是否成品</param>
-    private static void WriteHeadRow(ExcelSheet sheet, List<PurchaseBatchDto> batches, SpuKey spu, bool isEndProduct)
-    {
-        IEnumerable<PurchaseBatchDto> source = batches;
-
-        if (isEndProduct)
-        {
-            // Java: 正散/负散各自只统计本表覆盖的批次
-            bool isZhengSan = sheet.Name.Contains('+', StringComparison.Ordinal);
-            source = batches.Where(x => x.SkuInfos.Any(s => IsZhengSan(s) == isZhengSan));
-        }
-
-        List<PurchaseBatchDto> list = source.ToList();
-
-        string number = string.Join(",", list
-            .Select(x => x.RelationCustomerOrderNumber)
-            .Where(x => x is not null)
-            .Distinct());
-
-        string businessOrderRef = string.Join(",", list
-            .Select(x => x.RelationOrderRef)
-            .Where(x => x is not null)
-            .Distinct());
-
-        sheet.Cell(1, 1).Value = number;
-        sheet.Cell(1, 7).Value = businessOrderRef;
-        sheet.Cell(1, 13).Value = spu.SpuCode ?? string.Empty;
-        sheet.Cell(1, 16).Value = spu.SpuName ?? string.Empty;
-    }
-
-    /// <summary>
     /// 判断明细行是否正散(SPH &gt; 0)
     /// </summary>
     /// <param name="skuInfo">明细行</param>
@@ -200,22 +202,6 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
     private static bool IsZhengSan(PurchaseBatchItemDto skuInfo)
     {
         return (skuInfo.SpecAttributes?.Sph ?? 0) > 0;
-    }
-
-    /// <summary>
-    /// 取整型属性值
-    /// </summary>
-    /// <param name="attributes">属性字典</param>
-    /// <param name="key">键</param>
-    /// <returns>属性值, 缺失返回 0</returns>
-    private static int ToInt(SortedDictionary<string, object?>? attributes, string key)
-    {
-        if (attributes is null || !attributes.TryGetValue(key, out object? value) || value is null)
-        {
-            return 0;
-        }
-
-        return value is IConvertible convertible ? convertible.ToInt32(null) : 0;
     }
 
     /// <summary>
@@ -230,7 +216,9 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
             return QtyTypeEnum.Qty;
         }
 
-        return Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum result) ? result : QtyTypeEnum.Qty;
+        return Enum.TryParse(qtyType, ignoreCase: true, out QtyTypeEnum result)
+            ? result
+            : QtyTypeEnum.Qty;
     }
 
     /// <summary>
@@ -250,12 +238,4 @@ public sealed class ExportPurchaseBatchDetailSummarysQueryHandler : IQueryHandle
             _ => skuInfos.Sum(x => x.Qty),
         };
     }
-
-    /// <summary>
-    /// 产品去重键
-    /// </summary>
-    /// <param name="SpuId">产品Id</param>
-    /// <param name="SpuCode">产品代码</param>
-    /// <param name="SpuName">产品名称</param>
-    private sealed record SpuKey(long? SpuId, string? SpuCode, string? SpuName);
 }

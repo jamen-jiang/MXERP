@@ -117,31 +117,6 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     public string? CustomerGroupName { get; set; }
 
     /// <summary>
-    /// 销售产品Id(可空, 取批次首项)
-    /// </summary>
-    public long? SalesSpuId { get; set; }
-
-    /// <summary>
-    /// 销售产品代码(可空)
-    /// </summary>
-    public string? SalesSpuCode { get; set; }
-
-    /// <summary>
-    /// 销售产品名称(可空)
-    /// </summary>
-    public string? SalesSpuName { get; set; }
-
-    /// <summary>
-    /// 销售产品描述(可空)
-    /// </summary>
-    public string? SalesSpuDescription { get; set; }
-
-    /// <summary>
-    /// 产品列表拼接串(产品代码|产品名称|仓库代码)
-    /// </summary>
-    public string SkuItems { get; set; } = string.Empty;
-
-    /// <summary>
     /// 数量
     /// </summary>
     public double Qty { get; set; }
@@ -189,6 +164,5 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     /// <summary>
     /// 可出货数量(欠数 - 待出货数量): 对应 Java 侧 getCanLeaveStockQty
     /// </summary>
-    public double CanLeaveStockQty =>
-        OweQty - PendingLeaveStockQty;
+    public double CanLeaveStockQty => OweQty - PendingLeaveStockQty;
 }
