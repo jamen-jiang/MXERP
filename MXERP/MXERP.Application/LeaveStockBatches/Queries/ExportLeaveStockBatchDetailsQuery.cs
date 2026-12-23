@@ -48,7 +48,6 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
     : IQueryHandler<ExportLeaveStockBatchDetailsQuery, FileDto>
 {
     private const string FileTimeFormat = "yyyyMMddHHmmssfff";
-    private const int MaxSheetNameLength = 30;
 
     private static readonly string[] SummaryHeaders =
     [
@@ -120,7 +119,6 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
             }
 
             // 3. 按 (产品, 仓库) 分 sheet
-            HashSet<string> usedBaseNames = [];
             foreach (LeaveStockBatchDto batch in list)
             {
                 List<SpuWarehouseKey> keys = batch
@@ -134,32 +132,14 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
                     .ToList();
                 foreach (SpuWarehouseKey key in keys)
                 {
-                    List<SkuInfoDto> items = batch
+                    var items = batch
                         .SkuInfos.Where(x =>
                             x.SpuId == key.SpuId && x.WarehouseId == key.WarehouseId
                         )
-                        .Cast<SkuInfoDto>()
                         .ToList();
 
-                    if (items.Count == 0 && key.SpuId is not null)
-                    {
-                        items.Add(new SkuInfoDto { SpuId = key.SpuId });
-                    }
-
-                    if (key.SpuId is not null && items.Count > 0)
-                    {
-                        items[0].SalesSpuId = null;
-                        items[0].SpuId = key.SpuId;
-                    }
-
-                    string rawName =
-                        SanitizeSheetName(batch.RelationCustomerOrderNumber)
-                        + "("
-                        + Nvl(key.SpuCode)
-                        + ")("
-                        + Nvl(key.WarehouseCode)
-                        + ")";
-                    string sheetName = UniqueSheetName(rawName, usedBaseNames, MaxSheetNameLength);
+                    string sheetName =
+                        $"{batch.RelationCustomerOrderNumber}({key.SpuCode})({key.WarehouseCode})";
                     List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                         items,
                         sheetName,
@@ -170,26 +150,21 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
                     foreach (ExcelSheet sheet in sheets)
                     {
                         workbook.AddSheet(sheet);
-                    }
-                    foreach (ExcelSheet sheet in sheets)
-                    {
                         sheet.Cell(1, 1).Value = "客人单号:";
-                        sheet.Cell(1, 2).Value = Nvl(batch.RelationCustomerOrderNumber);
+                        sheet.Cell(1, 2).Value = batch.RelationCustomerOrderNumber;
                         sheet.Cell(1, 4).Value = "销售产品:";
-                        sheet.Cell(1, 5).Value = Nvl(batch.SalesSpuCode);
+                        sheet.Cell(1, 5).Value = batch.SalesSpuCode;
                         sheet.Cell(1, 7).Value = "仓库产品:";
-                        sheet.Cell(1, 8).Value = Nvl(key.SpuCode);
+                        sheet.Cell(1, 8).Value = key.SpuCode;
                         sheet.Cell(1, 10).Value = "客人产品:";
-                        sheet.Cell(1, 11).Value = Nvl(batch.CustomerSpuCode);
+                        sheet.Cell(1, 11).Value = batch.CustomerSpuCode;
                         sheet.Cell(1, 13).Value = "扣账时间:";
-                        sheet.Cell(1, 14).Value = batch.FinishedTime?.ToString(
-                            "yyyy-MM-dd HH:mm:ss"
-                        ) ?? string.Empty;
+                        sheet.Cell(1, 14).Value =
+                            batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
                         sheet.AutoBorder = true;
                     }
                 }
             }
-
             byte[] buffer = _excelWriter.Write(workbook);
             string fileName = "出库批次明细列表" + DateTime.Now.ToString(FileTimeFormat) + ".xlsx";
             return new FileDto(fileName, buffer, MimeTypes.GetByFileName(fileName));
@@ -230,22 +205,27 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
                     .Where(x => !string.IsNullOrEmpty(x))
                     .Distinct()
             );
-            double near = batch
-                .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
-                .Sum(x => PickQty(x, qtyType));
-            double presbyopia = batch
-                .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
-                .Sum(x => PickQty(x, qtyType));
-
-            sheet.Cell(rowIndex, 1).Value = Nvl(batch.RelationCustomerOrderNumber);
-            sheet.Cell(rowIndex, 2).Value = Nvl(batch.SalesSpuCode);
-            sheet.Cell(rowIndex, 3).Value = Nvl(batch.CustomerSpuCode);
+            bool isSemiProduct = string.Equals(
+                batch.ProductType,
+                nameof(ProductTypeEnum.SemiProduct),
+                StringComparison.Ordinal
+            );
+            sheet.Cell(rowIndex, 1).Value = batch.RelationCustomerOrderNumber;
+            sheet.Cell(rowIndex, 2).Value = batch.SalesSpuCode;
+            sheet.Cell(rowIndex, 3).Value = batch.CustomerSpuCode;
             sheet.Cell(rowIndex, 4).Value = warehouseProducts;
-            sheet.Cell(rowIndex, 5).Value = batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss")
-                ?? string.Empty;
-            sheet.Cell(rowIndex, 6).Value = near;
-            sheet.Cell(rowIndex, 7).Value = presbyopia;
-            sheet.Cell(rowIndex, 8).Value = near + presbyopia;
+            sheet.Cell(rowIndex, 5).Value =
+                batch.FinishedTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
+            if (!isSemiProduct)
+            {
+                sheet.Cell(rowIndex, 6).Value = batch
+                    .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) <= 0)
+                    .Sum(x => PickQty(x, qtyType));
+                sheet.Cell(rowIndex, 7).Value = batch
+                    .SkuInfos.Where(x => (x.SpecAttributes?.Sph ?? 0) > 0)
+                    .Sum(x => PickQty(x, qtyType));
+            }
+            sheet.Cell(rowIndex, 8).Value = batch.SkuInfos.Sum(x => PickQty(x, qtyType));
             rowIndex++;
         }
     }
@@ -277,81 +257,6 @@ public sealed class ExportLeaveStockBatchDetailsQueryHandler
     private static double PickQty(SkuInfoDto skuInfo, QtyTypeEnum qtyType)
     {
         return qtyType == QtyTypeEnum.LeaveStockQty ? skuInfo.LeaveStockQty ?? 0 : skuInfo.Qty;
-    }
-
-    /// <summary>
-    /// 空值兜底
-    /// </summary>
-    /// <param name="value">值</param>
-    /// <returns>字符串</returns>
-    private static string Nvl(string? value)
-    {
-        return value ?? string.Empty;
-    }
-
-    /// <summary>
-    /// 过滤 sheet 名非法字符
-    /// </summary>
-    /// <param name="name">原始名</param>
-    /// <returns>过滤后的名</returns>
-    private static string SanitizeSheetName(string? name)
-    {
-        if (name.IsNullOrWhiteSpace())
-        {
-            return string.Empty;
-        }
-
-        char[] invalid = ['\\', '/', '?', '*', '[', ']'];
-        char[] chars = name.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (Array.IndexOf(invalid, chars[i]) >= 0)
-            {
-                chars[i] = '-';
-            }
-        }
-
-        return new string(chars);
-    }
-
-    /// <summary>
-    /// 生成不重名的 sheet 名
-    /// </summary>
-    /// <param name="rawName">原始名</param>
-    /// <param name="usedBaseNames">已用名集合</param>
-    /// <param name="maxLength">最大长度</param>
-    /// <returns>sheet 名</returns>
-    private static string UniqueSheetName(
-        string rawName,
-        HashSet<string> usedBaseNames,
-        int maxLength
-    )
-    {
-        string sanitized = rawName.Length > maxLength ? rawName[..maxLength] : rawName;
-        if (sanitized.Length == 0)
-        {
-            sanitized = "Sheet";
-        }
-
-        if (!usedBaseNames.Contains(sanitized))
-        {
-            usedBaseNames.Add(sanitized);
-            return sanitized;
-        }
-
-        string candidate = sanitized;
-        int index = 1;
-        while (usedBaseNames.Contains(candidate))
-        {
-            string suffix = "(" + index + ")";
-            int limit = maxLength - suffix.Length;
-            string body = sanitized.Length > limit ? sanitized[..limit] : sanitized;
-            candidate = body + suffix;
-            index++;
-        }
-
-        usedBaseNames.Add(candidate);
-        return candidate;
     }
 
     /// <summary>

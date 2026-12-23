@@ -1,6 +1,6 @@
 using Snow.Application.Dtos;
 
-namespace MXERP.Application.LeaveWarehouseOrders.Queries;
+namespace MXERP.Application.LeaveWarehouseOrderItems.Queries;
 
 /// <summary>
 /// 出仓单项分页响应: 与 Java 侧 LeaveWarehouseOrderItemQueryResponse 字段一致

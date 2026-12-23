@@ -1,0 +1,132 @@
+using Snow.Application.Dtos;
+using Snow.DependencyInjection;
+using Snow.Messaging;
+
+namespace MXERP.Application.PurchaseBatchItems.Queries;
+
+/// <summary>
+/// 分页查询采购批次项
+/// </summary>
+public sealed class GetPagePurchaseBatchItemsQuery : PagedResultRequestDto, IQuery<PagedResultDto<PurchaseBatchItemExpandedDto>>
+{
+    /// <summary>
+    /// 产品类型
+    /// </summary>
+    public string? ProductType { get; set; }
+    /// <summary>
+    /// 采购批次号
+    /// </summary>
+    public string? Number { get; set; }
+    /// <summary>
+    /// 采购单号
+    /// </summary>
+    public string? PurchaseOrderNumber { get; set; }
+    /// <summary>
+    /// 关联类型
+    /// </summary>
+    public string? RelationType { get; set; }
+    /// <summary>
+    /// 关联Id
+    /// </summary>
+    public long? RelationId { get; set; }
+    /// <summary>
+    /// 关联项Id
+    /// </summary>
+    public long? RelationItemId { get; set; }
+    /// <summary>
+    /// 关联号
+    /// </summary>
+    public string? RelationNumber { get; set; }
+    /// <summary>
+    /// 业务单客户单号
+    /// </summary>
+    public string? RelationCustomerOrderNumber { get; set; }
+    /// <summary>
+    /// 业务单客户PO号
+    /// </summary>
+    public string? RelationCustomerPONumber { get; set; }
+    /// <summary>
+    /// 业务单公司订单编号
+    /// </summary>
+    public string? RelationOrderRef { get; set; }
+    /// <summary>
+    /// 部门Id
+    /// </summary>
+    public long? DepartmentId { get; set; }
+    /// <summary>
+    /// 公司Id
+    /// </summary>
+    public long? CompanyId { get; set; }
+    /// <summary>
+    /// 门店Id
+    /// </summary>
+    public long? StoreId { get; set; }
+    /// <summary>
+    /// 客户组Id
+    /// </summary>
+    public long? CustomerGroupId { get; set; }
+    /// <summary>
+    /// 销售产品代码
+    /// </summary>
+    public string? SalesSpuCode { get; set; }
+    /// <summary>
+    /// 客人产品代码
+    /// </summary>
+    public string? CustomerSpuCode { get; set; }
+    /// <summary>
+    /// 客人产品镜袋编号
+    /// </summary>
+    public string? CustomerSpuBagNumber { get; set; }
+    /// <summary>
+    /// 产品Id
+    /// </summary>
+    public long? SpuId { get; set; }
+    /// <summary>
+    /// 供应商Id
+    /// </summary>
+    public long? SupplierId { get; set; }
+    /// <summary>
+    /// 仓库Id
+    /// </summary>
+    public long? WarehouseId { get; set; }
+    /// <summary>
+    /// 创建人
+    /// </summary>
+    public string? Creator { get; set; }
+    /// <summary>
+    /// 创建开始时间
+    /// </summary>
+    public DateTime? CreationTimeStart { get; set; }
+    /// <summary>
+    /// 创建结束时间
+    /// </summary>
+    public DateTime? CreationTimeEnd { get; set; }
+    /// <summary>
+    /// 状态
+    /// </summary>
+    public string? Status { get; set; }
+}
+
+/// <summary>
+/// 分页查询采购批次项处理器
+/// </summary>
+[TransientService]
+public sealed class GetPagePurchaseBatchItemsQueryHandler : IQueryHandler<GetPagePurchaseBatchItemsQuery, PagedResultDto<PurchaseBatchItemExpandedDto>>
+{
+    private readonly IPurchaseBatchItemQueryService _queryService;
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="queryService">采购批次项查询服务</param>
+    public GetPagePurchaseBatchItemsQueryHandler(IPurchaseBatchItemQueryService queryService)
+    {
+        _queryService = queryService;
+    }
+
+    /// <inheritdoc />
+    public Task<PagedResultDto<PurchaseBatchItemExpandedDto>> HandleAsync(GetPagePurchaseBatchItemsQuery query, CancellationToken cancellationToken)
+    {
+        return _queryService.GetPageAsync(query, cancellationToken);
+    }
+}

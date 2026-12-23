@@ -1,8 +1,9 @@
 using Snow.Application.Dtos;
 using Snow.DependencyInjection;
 using Snow.Messaging;
+using MXERP.Application.LeaveStockBatches.Queries;
 
-namespace MXERP.Application.LeaveStockBatches.Queries;
+namespace MXERP.Application.LeaveStockBatchItems.Queries;
 
 /// <summary>
 /// 分页查询出库批次项
@@ -117,13 +118,13 @@ public sealed class GetPageLeaveStockBatchItemsQuery : PagedResultRequestDto, IQ
 [TransientService]
 public sealed class GetPageLeaveStockBatchItemsQueryHandler : IQueryHandler<GetPageLeaveStockBatchItemsQuery, PagedResultDto<LeaveStockBatchItemExpandedDto>>
 {
-    private readonly ILeaveStockBatchQueryService _queryService;
+    private readonly ILeaveStockBatchItemQueryService _queryService;
 
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="queryService">出库批次查询服务</param>
-    public GetPageLeaveStockBatchItemsQueryHandler(ILeaveStockBatchQueryService queryService)
+    /// <param name="queryService">出库批次项查询服务</param>
+    public GetPageLeaveStockBatchItemsQueryHandler(ILeaveStockBatchItemQueryService queryService)
     {
         _queryService = queryService;
     }
@@ -131,6 +132,6 @@ public sealed class GetPageLeaveStockBatchItemsQueryHandler : IQueryHandler<GetP
     /// <inheritdoc />
     public Task<PagedResultDto<LeaveStockBatchItemExpandedDto>> HandleAsync(GetPageLeaveStockBatchItemsQuery query, CancellationToken cancellationToken)
     {
-        return _queryService.GetPageItemsAsync(query, cancellationToken);
+        return _queryService.GetPageAsync(query, cancellationToken);
     }
 }

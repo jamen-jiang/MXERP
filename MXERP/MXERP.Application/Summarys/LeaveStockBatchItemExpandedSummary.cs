@@ -3,6 +3,11 @@ namespace MXERP.Application.Summarys
     public class LeaveStockBatchItemExpandedSummary
     {
         /// <summary>
+        /// 唯一键
+        /// </summary>
+        public string UniqueKey { get; set; } = string.Empty;
+
+        /// <summary>
         /// 出库批次Id
         /// </summary>
         public long LeaveStockBatchId { get; set; }
@@ -86,5 +91,10 @@ namespace MXERP.Application.Summarys
         /// 仓库
         /// </summary>
         public Warehouse? Warehouse { get; set; }
+        /// <summary>
+        /// 出库批次明细汇总列表
+        /// </summary>
+        public IEnumerable<LeaveStockBatchItemSummary> LeaveStockBatchItemSummarys { get; set; } =
+            [];
     }
 }

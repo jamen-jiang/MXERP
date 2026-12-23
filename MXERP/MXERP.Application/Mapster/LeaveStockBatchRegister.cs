@@ -1,6 +1,7 @@
 using Mapster;
 using MXERP.Application.LeaveStockBatches;
 using MXERP.Application.LeaveStockBatches.Queries;
+using MXERP.Application.LeaveStockBatchItems.Queries;
 using MXERP.Application.Summarys;
 using Snow.DependencyInjection;
 
@@ -50,6 +51,8 @@ public sealed class LeaveStockBatchRegister : IRegister
 
         config
             .ForType<LeaveStockBatchItemExpandedSummary, LeaveStockBatchItemExpandedDto>()
+            .Map(dto => dto.UniqueKey, domain => domain.UniqueKey)
+            .Map(dto => dto.SkuInfos, domain => domain.LeaveStockBatchItemSummarys)
             .Map(dto => dto.Id, domain => domain.LeaveStockBatchId)
             .Map(dto => dto.LeaveStockBatchId, domain => domain.LeaveStockBatchId)
             .Map(dto => dto.SalesSpuId, domain => domain.SalesSpuId)

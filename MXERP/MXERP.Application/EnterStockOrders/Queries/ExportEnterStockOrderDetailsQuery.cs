@@ -37,7 +37,8 @@ public sealed class ExportEnterStockOrderDetailsQuery : IQuery<FileDto>
 /// 导出入库单明细列表处理器
 /// </summary>
 [TransientService]
-public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<ExportEnterStockOrderDetailsQuery, FileDto>
+public sealed class ExportEnterStockOrderDetailsQueryHandler
+    : IQueryHandler<ExportEnterStockOrderDetailsQuery, FileDto>
 {
     private readonly IEnterStockOrderQueryService _queryService;
     private readonly SkuInfoService _skuInfoService;
@@ -55,7 +56,8 @@ public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<Exp
         IEnterStockOrderQueryService queryService,
         SkuInfoService skuInfoService,
         IWarehouseQueryService warehouseQueryService,
-        IExcelWriter excelWriter)
+        IExcelWriter excelWriter
+    )
     {
         _queryService = queryService;
         _skuInfoService = skuInfoService;
@@ -64,9 +66,15 @@ public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<Exp
     }
 
     /// <inheritdoc />
-    public async Task<FileDto> HandleAsync(ExportEnterStockOrderDetailsQuery query, CancellationToken cancellationToken = default)
+    public async Task<FileDto> HandleAsync(
+        ExportEnterStockOrderDetailsQuery query,
+        CancellationToken cancellationToken = default
+    )
     {
-        List<EnterStockOrderDto> orders = await _queryService.GetListByIdsAsync(query.Ids, cancellationToken);
+        List<EnterStockOrderDto> orders = await _queryService.GetListByIdsAsync(
+            query.Ids,
+            cancellationToken
+        );
 
         try
         {
@@ -75,19 +83,18 @@ public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<Exp
             foreach (EnterStockOrderDto order in orders)
             {
                 // 同一单据内按 (SpuId, WarehouseId) 分组, 每个组合一份 xlsx
-                foreach (var group in order.SkuInfos.GroupBy(x => (x.SpuId, x.WarehouseId)))
+                foreach (
+                    var group in order.SkuInfos.GroupBy(x =>
+                        (x.SpuId, x.WarehouseId, x.SpuCode, x.SpuName, x.WarehouseCode)
+                    )
+                )
                 {
-                    if (group.Key.SpuId is null)
-                    {
-                        continue;
-                    }
-
-                    List<EnterStockOrderItemDto> items = [.. group];
+                    List<EnterStockOrderItemDto> items = group.ToList();
                     List<ExcelSheet> sheets = await _skuInfoService.WriteSheetsAsync(
                         items,
-                        sheetName: null,
                         isShowEmpty: false,
-                        cancellationToken: cancellationToken);
+                        cancellationToken: cancellationToken
+                    );
 
                     if (sheets.Count == 0)
                     {
@@ -99,27 +106,25 @@ public sealed class ExportEnterStockOrderDetailsQueryHandler : IQueryHandler<Exp
                     {
                         workbook.AddSheet(sheet);
                         sheet.Cell(1, 1).Value = order.Number;
-                        sheet.Cell(1, 13).Value = items[0].SpuCode ?? string.Empty;
-                        sheet.Cell(1, 16).Value = items[0].SpuName ?? string.Empty;
+                        sheet.Cell(1, 13).Value = group.Key.SpuCode;
+                        sheet.Cell(1, 16).Value = group.Key.SpuName;
                         sheet.AutoBorder = true;
                     }
 
                     byte[] content = _excelWriter.Write(workbook);
-                    string warehouseCode = string.Empty;
-
-                    if (group.Key.WarehouseId is not null)
-                    {
-                        WarehouseDto? warehouse = await _warehouseQueryService.GetByIdAsync(
-                            group.Key.WarehouseId.Value, cancellationToken);
-                        warehouseCode = warehouse?.Code ?? string.Empty;
-                    }
 
                     string entryName = string.Concat(
-                        order.Number, "-",
-                        items[0].SpuCode ?? string.Empty, "-",
-                        items[0].SpuName ?? string.Empty, "-",
-                        warehouseCode, "-(",
-                        items.Sum(x => x.Qty).ToString("0.####"), ").xlsx");
+                        order.Number,
+                        "-",
+                        group.Key.SpuCode,
+                        "-",
+                        group.Key.SpuName,
+                        "-",
+                        group.Key.WarehouseCode,
+                        "-(",
+                        items.Sum(x => x.Qty).ToString("0.####"),
+                        ").xlsx"
+                    );
 
                     await zipPackage.AddEntryAsync(entryName, content, cancellationToken);
                 }

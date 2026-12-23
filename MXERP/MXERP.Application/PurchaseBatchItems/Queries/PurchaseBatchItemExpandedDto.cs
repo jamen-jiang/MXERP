@@ -1,16 +1,22 @@
+using MXERP.Application.PurchaseBatches.Queries;
 using Snow.Application.Dtos;
 
-namespace MXERP.Application.LeaveStockBatches.Queries;
+namespace MXERP.Application.PurchaseBatchItems.Queries;
 
 /// <summary>
-/// 出库批次项分页响应: 出库批次项按 销售产品/客人产品/产品/仓库 分组汇总 + 所属出库批次上下文
+/// 采购批次项分页响应: 采购批次项按 销售产品/客人产品/产品/仓库 分组汇总 + 所属采购批次上下文
 /// </summary>
-public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
+public sealed class PurchaseBatchItemExpandedDto : AuditedEntityDto
 {
     /// <summary>
-    /// 出库批次Id
+    /// 唯一键
     /// </summary>
-    public long LeaveStockBatchId { get; set; }
+    public string UniqueKey { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 采购批次Id
+    /// </summary>
+    public long PurchaseBatchId { get; set; }
 
     /// <summary>
     /// 产品类型
@@ -18,34 +24,29 @@ public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 出库批次号
+    /// 采购批次号
     /// </summary>
     public string Number { get; set; } = string.Empty;
 
     /// <summary>
-    /// 出库计划Id(可空)
+    /// 采购单号(可空)
     /// </summary>
-    public long? LeaveStockPlanId { get; set; }
+    public string? PurchaseOrderNumber { get; set; }
 
     /// <summary>
-    /// 采购批次Id(可空)
+    /// 采购计划Id(可空)
     /// </summary>
-    public long? PurchaseBatchId { get; set; }
+    public long? PurchasePlanId { get; set; }
 
     /// <summary>
-    /// 采购批次号(可空)
+    /// 关联类型(可空)
     /// </summary>
-    public string? PurchaseBatchNumber { get; set; }
+    public string? RelationType { get; set; }
 
     /// <summary>
-    /// 关联类型
+    /// 关联Id(可空)
     /// </summary>
-    public string RelationType { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 关联Id
-    /// </summary>
-    public long RelationId { get; set; }
+    public long? RelationId { get; set; }
 
     /// <summary>
     /// 关联项Id(可空)
@@ -53,9 +54,9 @@ public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
     public long? RelationItemId { get; set; }
 
     /// <summary>
-    /// 关联号
+    /// 关联号(可空)
     /// </summary>
-    public string RelationNumber { get; set; } = string.Empty;
+    public string? RelationNumber { get; set; }
 
     /// <summary>
     /// 业务单客户单号(可空)
@@ -138,24 +139,9 @@ public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
     public string Status { get; set; } = string.Empty;
 
     /// <summary>
-    /// 是否打印
+    /// 备注(可空)
     /// </summary>
-    public bool IsPrinted { get; set; }
-
-    /// <summary>
-    /// 打印人Id(可空)
-    /// </summary>
-    public long? PrinterId { get; set; }
-
-    /// <summary>
-    /// 打印人(可空)
-    /// </summary>
-    public string? Printer { get; set; }
-
-    /// <summary>
-    /// 打印时间(可空)
-    /// </summary>
-    public DateTime? PrintedTime { get; set; }
+    public string? Remark { get; set; }
 
     /// <summary>
     /// 完成人Id(可空)
@@ -186,11 +172,6 @@ public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
     /// 取消时间(可空)
     /// </summary>
     public DateTime? CanceledTime { get; set; }
-
-    /// <summary>
-    /// 备注(可空)
-    /// </summary>
-    public string? Remark { get; set; }
 
     /// <summary>
     /// 销售产品Id(可空)
@@ -298,12 +279,32 @@ public sealed class LeaveStockBatchItemExpandedDto : AuditedEntityDto
     public double Qty { get; set; }
 
     /// <summary>
+    /// 采购数量
+    /// </summary>
+    public double PurchaseQty { get; set; }
+
+    /// <summary>
     /// 出库数量
     /// </summary>
     public double LeaveStockQty { get; set; }
 
     /// <summary>
-    /// 开单数量
+    /// 欠数(数量 - 出库数量)
     /// </summary>
-    public double BillingQty { get; set; }
+    public double OweQty => Qty - LeaveStockQty;
+
+    /// <summary>
+    /// 待出库数量(待处理出库批次的合计)
+    /// </summary>
+    public double PendingLeaveStockQty { get; set; }
+
+    /// <summary>
+    /// 可出库数量(欠数 - 待出库数量)
+    /// </summary>
+    public double CanLeaveStockQty => OweQty - PendingLeaveStockQty;
+
+    /// <summary>
+    /// 采购批次项明细
+    /// </summary>
+    public List<PurchaseBatchItemDto> SkuInfos { get; set; } = [];
 }

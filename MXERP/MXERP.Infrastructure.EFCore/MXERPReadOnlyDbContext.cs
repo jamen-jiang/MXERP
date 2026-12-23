@@ -1192,6 +1192,16 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                 from l in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
                 select new LeaveStockBatchItemExpandedSummary
                 {
+                    UniqueKey =
+                        a.LeaveStockBatchId.ToString()
+                        + "|"
+                        + a.SalesSpuId.ToString()
+                        + "|"
+                        + a.CustomerSpuId.ToString()
+                        + "|"
+                        + a.SpuId.ToString()
+                        + "|"
+                        + a.WarehouseId.ToString(),
                     LeaveStockBatchId = a.LeaveStockBatchId,
                     SalesSpuId = a.SalesSpuId,
                     CustomerSpuId = a.CustomerSpuId,
@@ -1211,6 +1221,15 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Spu = j,
                     Supplier = k,
                     Warehouse = l,
+                    LeaveStockBatchItemSummarys = LeaveStockBatchItemSummary
+                        .Where(x =>
+                            x.LeaveStockBatchItem.LeaveStockBatchId == a.LeaveStockBatchId
+                            && x.LeaveStockBatchItem.SalesSpuId == a.SalesSpuId
+                            && x.LeaveStockBatchItem.CustomerSpuId == a.CustomerSpuId
+                            && x.LeaveStockBatchItem.SpuId == a.SpuId
+                            && x.LeaveStockBatchItem.WarehouseId == a.WarehouseId
+                        )
+                        .ToList(),
                 };
             return query;
         }
@@ -1386,6 +1405,109 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                         .SelectMany(s => s.LeaveStockBatchItems)
                         .Where(x => x.PurchaseBatchItemId == a.Id)
                         .Sum(s => s.Qty),
+                };
+            return query;
+        }
+    }
+    #endregion
+
+    #region 采购批次项查询视图
+    /// <summary>
+    /// 采购批次项查询视图
+    /// </summary>
+    public IQueryable<PurchaseBatchItemExpandedSummary> PurchaseBatchItemExpandedSummary
+    {
+        get
+        {
+            var query =
+                from a in PurchaseBatchItem
+                    .GroupBy(g => new
+                    {
+                        g.PurchaseBatchId,
+                        g.SalesSpuId,
+                        g.CustomerSpuId,
+                        g.SpuId,
+                        g.WarehouseId,
+                    })
+                    .Select(s => new
+                    {
+                        s.Key.PurchaseBatchId,
+                        s.Key.SalesSpuId,
+                        s.Key.CustomerSpuId,
+                        s.Key.SpuId,
+                        s.Key.WarehouseId,
+                        Qty = s.Sum(sum => sum.Qty),
+                        PurchaseQty = s.Sum(sum => sum.PurchaseQty),
+                        LeaveStockQty = s.Sum(sum => sum.LeaveStockQty),
+                    })
+                from b in PurchaseBatch.Where(x => x.Id == a.PurchaseBatchId).DefaultIfEmpty()
+                from c in Department.Where(x => x.Id == b.DepartmentId).DefaultIfEmpty()
+                from d in Store.Where(x => x.Id == b.StoreId).DefaultIfEmpty()
+                from e in Company.Where(x => x.Id == b.CompanyId).DefaultIfEmpty()
+                from f in CustomerGroup.Where(x => x.Id == b.CustomerGroupId).DefaultIfEmpty()
+                from g in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                from h in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
+                from i in Brand.Where(x => x.Id == h.BrandId).DefaultIfEmpty()
+                from j in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from k in Supplier.Where(x => x.Id == j.SupplierId).DefaultIfEmpty()
+                from l in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
+                from m in LeaveStockBatch
+                    .Where(x =>
+                        b.RelationType == BusinessOrderTypeEnum.LeaveStockBatch.ToString()
+                        && x.Id == b.RelationId
+                    )
+                    .DefaultIfEmpty()
+                select new PurchaseBatchItemExpandedSummary
+                {
+                    UniqueKey =
+                        a.PurchaseBatchId.ToString()
+                        + "|"
+                        + a.SalesSpuId.ToString()
+                        + "|"
+                        + a.CustomerSpuId.ToString()
+                        + "|"
+                        + a.SpuId.ToString()
+                        + "|"
+                        + a.WarehouseId.ToString(),
+                    PurchaseBatchId = a.PurchaseBatchId,
+                    SalesSpuId = a.SalesSpuId,
+                    CustomerSpuId = a.CustomerSpuId,
+                    SpuId = a.SpuId,
+                    WarehouseId = a.WarehouseId,
+                    Qty = a.Qty,
+                    PurchaseQty = a.PurchaseQty,
+                    LeaveStockQty = a.LeaveStockQty,
+                    PendingLeaveStockQty = PurchaseBatchItemSummary
+                        .Where(x =>
+                            x.PurchaseBatchItem.PurchaseBatchId == a.PurchaseBatchId
+                            && x.PurchaseBatchItem.SalesSpuId == a.SalesSpuId
+                            && x.PurchaseBatchItem.CustomerSpuId == a.CustomerSpuId
+                            && x.PurchaseBatchItem.SpuId == a.SpuId
+                            && x.PurchaseBatchItem.WarehouseId == a.WarehouseId
+                        )
+                        .Sum(x => x.PendingLeaveStockQty),
+                    RelationId = m != null ? m.RelationId : b.RelationId,
+                    RelationItemId = m != null ? m.RelationItemId : b.RelationItemId,
+                    PurchaseBatch = b,
+                    Department = c,
+                    Store = d,
+                    Company = e,
+                    CustomerGroup = f,
+                    SalesSpu = g,
+                    CustomerSpu = h,
+                    Brand = i,
+                    Spu = j,
+                    Supplier = k,
+                    Warehouse = l,
+                    PurchaseBatchItemSummarys = PurchaseBatchItemSummary
+                        .Where(x =>
+                            x.PurchaseBatchItem.PurchaseBatchId == a.PurchaseBatchId
+                            && x.PurchaseBatchItem.SalesSpuId == a.SalesSpuId
+                            && x.PurchaseBatchItem.CustomerSpuId == a.CustomerSpuId
+                            && x.PurchaseBatchItem.SpuId == a.SpuId
+                            && x.PurchaseBatchItem.WarehouseId == a.WarehouseId
+                        )
+                        .ToList(),
                 };
             return query;
         }

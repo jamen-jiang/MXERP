@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MXERP.Application.LeaveStockBatches.Queries;
+using MXERP.Application.LeaveStockBatchItems.Queries;
+using MXERP.Common.Responses;
 using MXERP.Loggings;
 using Snow.Application.Dtos;
 using Snow.AspNetCore.Security;
@@ -37,5 +38,37 @@ public sealed class LeaveStockBatchItemController : ApiControllerBase
     public Task<PagedResultDto<LeaveStockBatchItemExpandedDto>> Query([FromQuery] GetPageLeaveStockBatchItemsQuery query)
     {
         return _queryBus.QueryAsync(query);
+    }
+
+    /// <summary>
+    /// 导出出库批次项明细列表
+    /// </summary>
+    /// <param name="query">导出条件</param>
+    /// <returns>文件</returns>
+    [EndpointSummary("导出出库批次项明细列表")]
+    [OperationLog(false)]
+    [HttpPost]
+    public async Task<IActionResult> ExportDetail(
+        [FromBody] ExportLeaveStockBatchItemDetailsQuery query
+    )
+    {
+        FileDto file = await _queryBus.QueryAsync(query);
+        return Download(file);
+    }
+
+    /// <summary>
+    /// 导出出库批次项装箱列表
+    /// </summary>
+    /// <param name="query">导出条件</param>
+    /// <returns>文件</returns>
+    [EndpointSummary("导出出库批次项装箱列表")]
+    [OperationLog(false)]
+    [HttpPost]
+    public async Task<IActionResult> ExportPackingList(
+        [FromBody] ExportLeaveStockBatchItemPackingListQuery query
+    )
+    {
+        FileDto file = await _queryBus.QueryAsync(query);
+        return Download(file);
     }
 }

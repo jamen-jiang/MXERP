@@ -112,14 +112,4 @@ public interface ILeaveStockBatchQueryService
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>
-    /// 分页查询出库批次项
-    /// </summary>
-    /// <param name="query">查询条件</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>分页结果</returns>
-    Task<PagedResultDto<LeaveStockBatchItemExpandedDto>> GetPageItemsAsync(
-        GetPageLeaveStockBatchItemsQuery query,
-        CancellationToken cancellationToken = default
-    );
 }

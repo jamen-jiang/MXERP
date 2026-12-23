@@ -49,5 +49,5 @@ public interface IPurchaseBatchQueryService
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果</returns>
     Task<PagedResultDto<PurchaseBatchDto>> GetPageAsync(GetPagePurchaseBatchsQuery query, CancellationToken cancellationToken = default);
-}
 
+}

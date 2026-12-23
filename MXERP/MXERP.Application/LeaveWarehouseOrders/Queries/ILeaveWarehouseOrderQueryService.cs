@@ -40,14 +40,6 @@ public interface ILeaveWarehouseOrderQueryService
     Task<PagedResultDto<LeaveWarehouseOrderDto>> GetPageAsync(GetPageLeaveWarehouseOrdersQuery query, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 分页查询出仓单项
-    /// </summary>
-    /// <param name="query">查询条件</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>分页结果</returns>
-    Task<PagedResultDto<LeaveWarehouseOrderItemExpandedDto>> GetPageItemsAsync(GetPageLeaveWarehouseOrderItemsQuery query, CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// 构建对账单
     /// </summary>
     /// <param name="month">月份(yyyy-MM)</param>

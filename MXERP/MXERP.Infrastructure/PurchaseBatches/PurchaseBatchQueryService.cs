@@ -257,4 +257,5 @@ public sealed class PurchaseBatchQueryService : IPurchaseBatchQueryService
 
         return new PagedResultDto<PurchaseBatchDto>(totalCount, list);
     }
+
 }
