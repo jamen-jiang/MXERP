@@ -28,4 +28,15 @@ public interface ILeaveStockBatchItemQueryService
         IReadOnlyCollection<string> uniqueKeys,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// 按单号查询可开单的出库批次项
+    /// </summary>
+    /// <param name="number">出库批次号或散镜订单号</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>出库批次项列表</returns>
+    Task<List<LeaveStockBatchItemExpandedDto>> GetByNumberAsync(
+        string number,
+        CancellationToken cancellationToken = default
+    );
 }

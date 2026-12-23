@@ -158,6 +158,11 @@ public sealed class GetPageLeaveStockBatchItemsQuery
     public string? Status { get; set; }
 
     /// <summary>
+    /// 是否只查询可开单(出库数量 - 开单数量 > 0)
+    /// </summary>
+    public bool? OnlyBillable { get; set; }
+
+    /// <summary>
     /// 排除的Key列表
     /// </summary>
     public List<string> NotInKeys { get; set; } = [];

@@ -66,6 +66,12 @@ public sealed class LeaveWarehouseOrderItemQueryService(MXERPReadOnlyDbContext c
                     )
             )
             .WhereIf(
+                query.WarehouseId is not null,
+                x =>
+                    x.LeaveWarehouseOrderItem.WarehouseId
+                    == query.WarehouseId.GetValueOrDefault()
+            )
+            .WhereIf(
                 !query.RelationType.IsNullOrWhiteSpace(),
                 x =>
                     x.LeaveStockBatch != null

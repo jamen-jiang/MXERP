@@ -189,6 +189,25 @@ public sealed class LeaveStockBatchItemQueryService(MXERPReadOnlyDbContext conte
             query.Status.IsNullOrWhiteSpace(),
             x => x.LeaveStockBatch.Status != nameof(LeaveStockBatchStatusEnum.Canceled)
         );
+        filtered = filtered.WhereIf(
+            query.OnlyBillable == true,
+            x => x.LeaveStockQty - x.BillingQty > 0
+        );
+        if (query.NotInKeys is { Count: > 0 })
+        {
+            List<string> notInKeys = query.NotInKeys;
+            filtered = filtered.Where(x =>
+                !notInKeys.Contains(
+                    x.LeaveStockBatchId.ToString()
+                        + "|"
+                        + (x.SalesSpuId ?? 0).ToString()
+                        + "|"
+                        + x.SpuId.ToString()
+                        + "|"
+                        + x.WarehouseId.ToString()
+                )
+            );
+        }
 
         int totalCount = await filtered.CountAsync(cancellationToken);
         List<LeaveStockBatchItemExpandedDto> list = await filtered
@@ -227,5 +246,51 @@ public sealed class LeaveStockBatchItemQueryService(MXERPReadOnlyDbContext conte
             .ThenBy(x => x.WarehouseId)
             .ProjectToType<LeaveStockBatchItemExpandedDto>()
             .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<List<LeaveStockBatchItemExpandedDto>> GetByNumberAsync(
+        string number,
+        CancellationToken cancellationToken = default
+    )
+    {
+        IQueryable<LeaveStockBatchItemExpandedSummary> billableQueryable =
+            _context.LeaveStockBatchItemExpandedSummary.Where(x =>
+                x.LeaveStockQty - x.BillingQty > 0
+            );
+        List<LeaveStockBatchItemExpandedDto> list = await billableQueryable
+            .Where(x => x.LeaveStockBatch.Number == number)
+            .OrderBy(x => x.LeaveStockBatch.RelationItemId)
+            .ThenByDescending(x => x.LeaveStockBatch.CreationTime)
+            .ThenBy(x => x.LeaveStockBatchId)
+            .ThenBy(x => x.SalesSpuId)
+            .ThenBy(x => x.CustomerSpuId)
+            .ThenBy(x => x.SpuId)
+            .ThenBy(x => x.WarehouseId)
+            .ProjectToType<LeaveStockBatchItemExpandedDto>(_pageMapsterConfig)
+            .ToListAsync(cancellationToken);
+        if (list.Count == 0)
+        {
+            list = await billableQueryable
+                .Where(x =>
+                    x.LeaveStockBatch.RelationNumber == number
+                    && x.LeaveStockBatch.RelationType == nameof(BusinessOrderTypeEnum.RetailOrder)
+                )
+                .OrderByDescending(x => x.LeaveStockBatch.CreationTime)
+                .ThenBy(x => x.LeaveStockBatchId)
+                .ThenBy(x => x.SalesSpuId)
+                .ThenBy(x => x.CustomerSpuId)
+                .ThenBy(x => x.SpuId)
+                .ThenBy(x => x.WarehouseId)
+                .ProjectToType<LeaveStockBatchItemExpandedDto>(_pageMapsterConfig)
+                .ToListAsync(cancellationToken);
+        }
+
+        if (list.Count == 0)
+        {
+            throw new UserFriendlyException("出库批次不存在!");
+        }
+
+        return list;
     }
 }

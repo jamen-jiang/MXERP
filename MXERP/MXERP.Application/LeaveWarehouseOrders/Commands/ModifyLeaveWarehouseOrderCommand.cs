@@ -30,8 +30,39 @@ public sealed class ModifyLeaveWarehouseOrderCommand : AddLeaveWarehouseOrderCom
     /// <param name="deliveryArea">收货地区(可空)</param>
     /// <param name="deliveryAddress">收货地址(可空)</param>
     /// <param name="leaveWarehouseOrderItems">出仓单项列表</param>
-    public ModifyLeaveWarehouseOrderCommand(long id, string? productType, string? type, long customerGroupId, long sendCompanyId, string sender, string? senderTelephone, string? sendArea, string? sendAddress, long deliveryCompanyId, string deliveryer, string? deliveryerTelephone, string? deliveryArea, string? deliveryAddress, List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems)
-        : base(productType, type, customerGroupId, sendCompanyId, sender, senderTelephone, sendArea, sendAddress, deliveryCompanyId, deliveryer, deliveryerTelephone, deliveryArea, deliveryAddress, leaveWarehouseOrderItems)
+    public ModifyLeaveWarehouseOrderCommand(
+        long id,
+        string productType,
+        string type,
+        long customerGroupId,
+        long sendCompanyId,
+        string sender,
+        string? senderTelephone,
+        string? sendArea,
+        string? sendAddress,
+        long deliveryCompanyId,
+        string deliveryer,
+        string? deliveryerTelephone,
+        string? deliveryArea,
+        string? deliveryAddress,
+        List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems
+    )
+        : base(
+            productType,
+            type,
+            customerGroupId,
+            sendCompanyId,
+            sender,
+            senderTelephone,
+            sendArea,
+            sendAddress,
+            deliveryCompanyId,
+            deliveryer,
+            deliveryerTelephone,
+            deliveryArea,
+            deliveryAddress,
+            leaveWarehouseOrderItems
+        )
     {
         Id = id;
     }
@@ -46,7 +77,8 @@ public sealed class ModifyLeaveWarehouseOrderCommand : AddLeaveWarehouseOrderCom
 /// 修改出仓单命令处理器
 /// </summary>
 [TransientService]
-public sealed class ModifyLeaveWarehouseOrderCommandHandler : ICommandHandler<ModifyLeaveWarehouseOrderCommand, long>
+public sealed class ModifyLeaveWarehouseOrderCommandHandler
+    : ICommandHandler<ModifyLeaveWarehouseOrderCommand, long>
 {
     private readonly LeaveWarehouseOrderDomainService _domainService;
     private readonly ILeaveWarehouseOrderRepository _repository;
@@ -56,7 +88,10 @@ public sealed class ModifyLeaveWarehouseOrderCommandHandler : ICommandHandler<Mo
     /// </summary>
     /// <param name="domainService">出仓单领域服务</param>
     /// <param name="repository">出仓单仓储</param>
-    public ModifyLeaveWarehouseOrderCommandHandler(LeaveWarehouseOrderDomainService domainService, ILeaveWarehouseOrderRepository repository)
+    public ModifyLeaveWarehouseOrderCommandHandler(
+        LeaveWarehouseOrderDomainService domainService,
+        ILeaveWarehouseOrderRepository repository
+    )
     {
         _domainService = domainService;
         _repository = repository;
@@ -68,7 +103,10 @@ public sealed class ModifyLeaveWarehouseOrderCommandHandler : ICommandHandler<Mo
     /// <param name="command">命令</param>
     /// <param name="cancellationToken">取消令牌</param>
     [DistributedLock(EntityConst.LeaveWarehouseOrder, "command.Id")]
-    public async Task<long> HandleAsync(ModifyLeaveWarehouseOrderCommand command, CancellationToken cancellationToken = default)
+    public async Task<long> HandleAsync(
+        ModifyLeaveWarehouseOrderCommand command,
+        CancellationToken cancellationToken = default
+    )
     {
         LeaveWarehouseOrder model = await _repository.FindAsync(command.Id, cancellationToken)
             ?? throw new UserFriendlyException($"出仓单:{command.Id}不存在!");
@@ -83,10 +121,18 @@ public sealed class ModifyLeaveWarehouseOrderCommandHandler : ICommandHandler<Mo
             command.Deliveryer,
             command.DeliveryerTelephone,
             command.DeliveryArea,
-            command.DeliveryAddress);
+            command.DeliveryAddress
+        );
 
-        List<LeaveWarehouseOrderItemData> items = command.LeaveWarehouseOrderItems
-            .Select(x => new LeaveWarehouseOrderItemData(x.LeaveStockBatchId, x.SalesSpuId, x.SpuId, x.WarehouseId, x.Qty, x.Remark))
+        List<LeaveWarehouseOrderItemData> items = command
+            .LeaveWarehouseOrderItems.Select(x => new LeaveWarehouseOrderItemData(
+                x.LeaveStockBatchId,
+                x.SalesSpuId,
+                x.SpuId,
+                x.WarehouseId,
+                x.Qty,
+                x.Remark
+            ))
             .ToList();
         await _domainService.SyncLeaveWarehouseOrderItemsAsync(model, items, cancellationToken);
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

@@ -41,6 +41,19 @@ public sealed class LeaveStockBatchItemController : ApiControllerBase
     }
 
     /// <summary>
+    /// 按单号查询可开单的出库批次项列表
+    /// </summary>
+    /// <param name="number">出库批次号或散镜订单号</param>
+    /// <returns>出库批次项列表</returns>
+    [EndpointSummary("按单号查询可开单的出库批次项列表")]
+    [OperationLog(false)]
+    [HttpGet]
+    public Task<List<LeaveStockBatchItemExpandedDto>> GetByNumber([FromQuery] string number)
+    {
+        return _queryBus.QueryAsync(new GetLeaveStockBatchItemsByNumberQuery(number));
+    }
+
+    /// <summary>
     /// 导出出库批次项明细列表
     /// </summary>
     /// <param name="query">导出条件</param>

@@ -35,7 +35,7 @@ namespace MXERP.Application.Summarys
         /// <summary>
         /// 完成时间
         /// </summary>
-        public DateTime? FinishedOn { get; set; }
+        public DateTime? FinishedTime { get; set; }
 
         /// <summary>
         /// 出库数量

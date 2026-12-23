@@ -29,7 +29,7 @@ public sealed class EmailConfiguration : IEntityTypeConfiguration<Email>
         builder.HasIndex(x => x.To).HasDatabaseName("IX_Email_To");
         builder.HasIndex(x => x.Name).HasDatabaseName("IX_Email_Name");
         builder.HasIndex(x => x.IsSuccess).HasDatabaseName("IX_Email_IsSuccess");
-        builder.HasIndex(x => x.SendedTime).IsDescending().HasDatabaseName("IX_Email_SendedOn");
+        builder.HasIndex(x => x.SendedTime).IsDescending().HasDatabaseName("IX_Email_SendedTime");
         builder.HasMany(x => x.EmailAttachments).WithOne().HasForeignKey(a => a.EmailId).OnDelete(DeleteBehavior.Cascade);
 
         builder.Navigation(x => x.EmailAttachments).AutoInclude();

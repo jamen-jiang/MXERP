@@ -35,6 +35,11 @@ public sealed class GetPageLeaveWarehouseOrderItemsQuery : PagedResultRequestDto
     public string? LeaveStockBatchNumber { get; set; }
 
     /// <summary>
+    /// 仓库Id(可空)
+    /// </summary>
+    public long? WarehouseId { get; set; }
+
+    /// <summary>
     /// 关联类型(可空)
     /// </summary>
     public string? RelationType { get; set; }
