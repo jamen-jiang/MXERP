@@ -80,28 +80,6 @@ public interface ILeaveStockBatchQueryService
     );
 
     /// <summary>
-    /// 按单号查询可开单列表(含散镜订单回退)
-    /// </summary>
-    /// <param name="number">单号</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>可开单列表</returns>
-    Task<List<LeaveStockBatchBillDto>> GetBillsByNumberAsync(
-        string number,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 分页查询可开单列表
-    /// </summary>
-    /// <param name="query">查询条件</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>分页结果</returns>
-    Task<PagedResultDto<LeaveStockBatchBillDto>> GetPageBillsAsync(
-        GetPageLeaveStockBatchBillsQuery query,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
     /// 分页查询出库批次
     /// </summary>
     /// <param name="query">查询条件</param>

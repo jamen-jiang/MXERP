@@ -272,34 +272,6 @@ public sealed class LeaveStockBatchController : ApiControllerBase
     }
 
     /// <summary>
-    /// 分页查询出库批次可开单列表
-    /// </summary>
-    /// <param name="query">查询条件</param>
-    /// <returns>分页结果</returns>
-    [EndpointSummary("分页查询出库批次可开单列表")]
-    [OperationLog(false)]
-    [HttpPost]
-    public Task<PagedResultDto<LeaveStockBatchBillDto>> GetBills(
-        [FromBody] GetPageLeaveStockBatchBillsQuery query
-    )
-    {
-        return _queryBus.QueryAsync(query);
-    }
-
-    /// <summary>
-    /// 按出库批次号查询可开单列表
-    /// </summary>
-    /// <param name="number">单号</param>
-    /// <returns>可开单列表</returns>
-    [EndpointSummary("按出库批次号查询可开单列表")]
-    [OperationLog(false)]
-    [HttpGet]
-    public Task<List<LeaveStockBatchBillDto>> GetBillsByNumber([FromQuery] string number)
-    {
-        return _queryBus.QueryAsync(new GetLeaveStockBatchBillsByNumberQuery(number));
-    }
-
-    /// <summary>
     /// 出库批次生成入库单
     /// </summary>
     /// <param name="command">生成命令</param>

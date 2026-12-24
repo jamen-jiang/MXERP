@@ -42,5 +42,8 @@ public class LeaveWarehouseOrderItemConfiguration
             .HasIndex(x => x.SalesSpuCode)
             .HasDatabaseName("IX_LeaveWarehouseOrderItem_SalesSpuCode");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_LeaveWarehouseOrderItem_SpuId");
+        builder
+            .HasIndex(x => x.WarehouseId)
+            .HasDatabaseName("IX_LeaveWarehouseOrderItem_WarehouseId");
     }
 }

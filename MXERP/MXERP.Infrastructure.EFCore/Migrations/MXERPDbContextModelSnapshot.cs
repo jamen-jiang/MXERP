@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221014654_init5";
+    public override string LastMigrationId => "20261224015329_init6";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1718,7 +1718,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("SendedTime")
                     .IsDescending()
-                    .HasDatabaseName("IX_Email_SendedOn");
+                    .HasDatabaseName("IX_Email_SendedTime");
 
                 b.HasIndex("Subject")
                     .HasDatabaseName("IX_Email_Subject");
@@ -1907,174 +1907,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[IsDeleted] = 0");
 
                 b.ToTable("EndProductCodeConfig");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.EndProductRequisitions.EndProductRequisition", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("ApplicationReason")
-                    .IsRequired()
-                    .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
-
-                b.Property<DateTime>("CreationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("Creator")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long>("CreatorId")
-                    .HasColumnType("bigint");
-
-                b.Property<long>("CustomerId")
-                    .HasColumnType("bigint");
-
-                b.Property<DateTime>("DeliveryTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<long>("DepartmentId")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("Engraving")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<DateTime?>("LastModificationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("LastModifier")
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long?>("LastModifierId")
-                    .HasColumnType("bigint");
-
-                b.Property<DateTime>("LaunchTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("Number")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
-
-                b.Property<string>("Package")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<string>("Remark")
-                    .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<string>("StorageRegion")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<double>("TotalQty")
-                    .HasColumnType("float");
-
-                b.HasKey("Id");
-
-                b.HasIndex("CreationTime")
-                    .IsDescending();
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("Status")
-                    .HasDatabaseName("IX_EndProductRequisition_Status");
-
-                b.HasIndex("StorageRegion")
-                    .HasDatabaseName("IX_EndProductRequisition_StorageRegion");
-
-                b.ToTable("EndProductRequisition");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.EndProductRequisitions.EndProductRequisitionItem", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<long>("EndProductRequisitionId")
-                    .HasColumnType("bigint");
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<int>("MaxCyl")
-                    .HasColumnType("int");
-
-                b.Property<int>("MaxSph")
-                    .HasColumnType("int");
-
-                b.Property<int>("MinCyl")
-                    .HasColumnType("int");
-
-                b.Property<int>("MinSph")
-                    .HasColumnType("int");
-
-                b.Property<double>("Month1Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month2Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month3Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month4Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month5Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month6Qty")
-                    .HasColumnType("float");
-
-                b.Property<decimal>("Price")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
-
-                b.Property<string>("SpuCode")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
-
-                b.Property<string>("SpuDescription")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
-                b.HasKey("Id");
-
-                b.HasIndex("EndProductRequisitionId")
-                    .HasDatabaseName("IX_EndProductRequisitionItem_EndProductRequisitionId");
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("SpuCode")
-                    .HasDatabaseName("IX_EndProductRequisitionItem_SpuCode");
-
-                b.ToTable("EndProductRequisitionItem");
             });
 
         modelBuilder.Entity("MXERP.Domain.EnterStockOrders.EnterStockOrder", b =>
@@ -4122,6 +3954,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SpuId")
                     .HasColumnType("bigint");
 
+                b.Property<long>("WarehouseId")
+                    .HasColumnType("bigint");
+
                 b.HasKey("Id");
 
                 b.HasIndex("IsDeleted");
@@ -4143,6 +3978,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("SpuId")
                     .HasDatabaseName("IX_LeaveWarehouseOrderItem_SpuId");
+
+                b.HasIndex("WarehouseId")
+                    .HasDatabaseName("IX_LeaveWarehouseOrderItem_WarehouseId");
 
                 b.ToTable("LeaveWarehouseOrderItem");
             });
@@ -6736,150 +6574,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RoutingStep");
             });
 
-        modelBuilder.Entity("MXERP.Domain.SalesForecasts.SalesForecast", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<DateTime>("CreationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("Creator")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long>("CreatorId")
-                    .HasColumnType("bigint");
-
-                b.Property<long>("CustomerId")
-                    .HasColumnType("bigint");
-
-                b.Property<long>("DepartmentId")
-                    .HasColumnType("bigint");
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<DateTime?>("LastModificationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("LastModifier")
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long?>("LastModifierId")
-                    .HasColumnType("bigint");
-
-                b.Property<DateTime>("LaunchTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("Number")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
-
-                b.Property<string>("ProjectName")
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
-                b.Property<string>("SalesRegion")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<double>("TotalQty")
-                    .HasColumnType("float");
-
-                b.HasKey("Id");
-
-                b.HasIndex("CreationTime")
-                    .IsDescending();
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("LaunchTime")
-                    .HasDatabaseName("IX_SalesForecast_LaunchTime");
-
-                b.HasIndex("Status")
-                    .HasDatabaseName("IX_SalesForecast_Status");
-
-                b.ToTable("SalesForecast");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SalesForecasts.SalesForecastItem", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("BrandCode")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<double>("Month1Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month2Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month3Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month4Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month5Qty")
-                    .HasColumnType("float");
-
-                b.Property<double>("Month6Qty")
-                    .HasColumnType("float");
-
-                b.Property<string>("SalesCode")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
-
-                b.Property<long>("SalesForecastId")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("SalesName")
-                    .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
-
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.HasKey("Id");
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("SalesCode")
-                    .HasDatabaseName("IX_SalesForecastItem_SalesCode");
-
-                b.HasIndex("SalesForecastId")
-                    .HasDatabaseName("IX_SalesForecastItem_SalesForecastId");
-
-                b.ToTable("SalesForecastItem");
-            });
-
         modelBuilder.Entity("MXERP.Domain.SalesSkus.SalesSku", b =>
             {
                 var id = b.Property<long>("Id")
@@ -7249,198 +6943,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_SalesSpuWorkStep_WorkStepId");
 
                 b.ToTable("SalesSpuWorkStep");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisition", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("Applicant")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)");
-
-                b.Property<long>("ApplicantId")
-                    .HasColumnType("bigint");
-
-                b.Property<long>("ApplicationDepartmentId")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("ApplicationReason")
-                    .HasMaxLength(1000)
-                    .HasColumnType("nvarchar(1000)");
-
-                b.Property<DateTime>("ApplicationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<DateTime>("CreationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("Creator")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long>("CreatorId")
-                    .HasColumnType("bigint");
-
-                b.Property<long>("CustomerId")
-                    .HasColumnType("bigint");
-
-                b.Property<DateTime>("DeliveryTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<double>("ForecastQty")
-                    .HasColumnType("float");
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<DateTime?>("LastModificationTime")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("LastModifier")
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<long?>("LastModifierId")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("Number")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
-
-                b.Property<double>("Qty")
-                    .HasColumnType("float");
-
-                b.Property<string>("Remark")
-                    .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
-
-                b.Property<long>("SalesForecastId")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("SalesForecastNumber")
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<string>("StorageRegion")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.HasKey("Id");
-
-                b.HasIndex("CreationTime")
-                    .IsDescending();
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("SalesForecastId")
-                    .HasDatabaseName("IX_SemiProductRequisition_SalesForecastId");
-
-                b.HasIndex("Status")
-                    .HasDatabaseName("IX_SemiProductRequisition_Status");
-
-                b.HasIndex("StorageRegion")
-                    .HasDatabaseName("IX_SemiProductRequisition_StorageRegion");
-
-                b.ToTable("SemiProductRequisition");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<double>("ForecastQty")
-                    .HasColumnType("float");
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<double>("Qty")
-                    .HasColumnType("float");
-
-                b.Property<string>("SalesCode")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
-
-                b.Property<long>("SemiProductRequisitionId")
-                    .HasColumnType("bigint");
-
-                b.HasKey("Id");
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("SalesCode")
-                    .HasDatabaseName("IX_SemiProductRequisitionItem_SalesCode");
-
-                b.HasIndex("SemiProductRequisitionId")
-                    .HasDatabaseName("IX_SemiProductRequisitionItem_SemiProductRequisitionId");
-
-                b.ToTable("SemiProductRequisitionItem");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItemSku", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<bool>("IsDeleted")
-                    .HasColumnType("bit");
-
-                b.Property<decimal>("Price")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
-
-                b.Property<double>("Qty")
-                    .HasColumnType("float");
-
-                b.Property<long>("SemiProductRequisitionItemId")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("SpecAttributes")
-                    .HasColumnType("nvarchar(max)")
-                    .HasColumnName("SpecAttributes");
-
-                b.Property<string>("SpuCode")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
-
-                b.Property<string>("SpuDescription")
-                    .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
-
-                b.Property<long>("SupplierId")
-                    .HasColumnType("bigint");
-
-                b.HasKey("Id");
-
-                b.HasIndex("IsDeleted");
-
-                b.HasIndex("SemiProductRequisitionItemId")
-                    .HasDatabaseName("IX_SemiProductRequisitionItemSku_SemiProductRequisitionItemId");
-
-                b.ToTable("SemiProductRequisitionItemSku");
             });
 
         modelBuilder.Entity("MXERP.Domain.SerialNumbers.SerialNumber", b =>
@@ -9478,15 +8980,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MXERP.Domain.EndProductRequisitions.EndProductRequisitionItem", b =>
-            {
-                b.HasOne("MXERP.Domain.EndProductRequisitions.EndProductRequisition", null)
-                    .WithMany("EndProductRequisitionItems")
-                    .HasForeignKey("EndProductRequisitionId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("MXERP.Domain.EnterStockOrders.EnterStockOrderItem", b =>
             {
                 b.HasOne("MXERP.Domain.EnterStockOrders.EnterStockOrder", null)
@@ -9794,15 +9287,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MXERP.Domain.SalesForecasts.SalesForecastItem", b =>
-            {
-                b.HasOne("MXERP.Domain.SalesForecasts.SalesForecast", null)
-                    .WithMany("SalesForecastItems")
-                    .HasForeignKey("SalesForecastId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("MXERP.Domain.SalesSpus.SalesSpuAssignItem", b =>
             {
                 b.HasOne("MXERP.Domain.SalesSpus.SalesSpu", null)
@@ -9826,24 +9310,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("MXERP.Domain.SalesSpus.SalesSpu", null)
                     .WithMany("SalesSpuWorkSteps")
                     .HasForeignKey("SalesSpuId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", b =>
-            {
-                b.HasOne("MXERP.Domain.SemiProductRequisitions.SemiProductRequisition", null)
-                    .WithMany("SemiProductRequisitionItems")
-                    .HasForeignKey("SemiProductRequisitionId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItemSku", b =>
-            {
-                b.HasOne("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", null)
-                    .WithMany("Skus")
-                    .HasForeignKey("SemiProductRequisitionItemId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -9909,11 +9375,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("MXERP.Domain.Emails.Email", b =>
             {
                 b.Navigation("EmailAttachments");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.EndProductRequisitions.EndProductRequisition", b =>
-            {
-                b.Navigation("EndProductRequisitionItems");
             });
 
         modelBuilder.Entity("MXERP.Domain.EnterStockOrders.EnterStockOrder", b =>
@@ -10024,11 +9485,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RoutingSteps");
             });
 
-        modelBuilder.Entity("MXERP.Domain.SalesForecasts.SalesForecast", b =>
-            {
-                b.Navigation("SalesForecastItems");
-            });
-
         modelBuilder.Entity("MXERP.Domain.SalesSpus.SalesSpu", b =>
             {
                 b.Navigation("SalesSpuAssignItems");
@@ -10036,16 +9492,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SalesSpuRoutings");
 
                 b.Navigation("SalesSpuWorkSteps");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisition", b =>
-            {
-                b.Navigation("SemiProductRequisitionItems");
-            });
-
-        modelBuilder.Entity("MXERP.Domain.SemiProductRequisitions.SemiProductRequisitionItem", b =>
-            {
-                b.Navigation("Skus");
             });
 
         modelBuilder.Entity("MXERP.Domain.Stores.Store", b =>
