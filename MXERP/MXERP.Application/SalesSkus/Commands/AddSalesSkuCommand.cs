@@ -24,7 +24,7 @@ public class AddSalesSkuCommand : ICommand
         SalesSpuId = salesSpuId;
         Opc = opc;
         SpecAttributes = specAttributes;
-        OtherAttributes = otherAttributes;
+        Attributes = otherAttributes;
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ public class AddSalesSkuCommand : ICommand
     /// <summary>
     /// 非关键属性
     /// </summary>
-    public Dictionary<string, object?>? OtherAttributes { get; private set; }
+    public Dictionary<string, object?>? Attributes { get; private set; }
 }
 
 /// <summary>
@@ -83,7 +83,7 @@ public sealed class AddSalesSkuCommandHandler : ICommandHandler<AddSalesSkuComma
             command.SalesSpuId,
             command.Opc,
             command.SpecAttributes?.ToValueObject(),
-            AttributeValueNormalizer.Normalize(command.OtherAttributes),
+            AttributeValueNormalizer.Normalize(command.Attributes),
             cancellationToken);
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

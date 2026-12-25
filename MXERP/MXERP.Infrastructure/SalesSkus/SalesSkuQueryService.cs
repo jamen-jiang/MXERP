@@ -71,6 +71,21 @@ public sealed class SalesSkuQueryService : ISalesSkuQueryService
             }
         }
 
+        if (query.Attributes is { Count: > 0 })
+        {
+            foreach (KeyValuePair<string, string?> pair in query.Attributes)
+            {
+                if (pair.Key.IsNullOrWhiteSpace() || !AttributeKeyPattern.IsMatch(pair.Key) || pair.Value.IsNullOrWhiteSpace())
+                {
+                    continue;
+                }
+
+                string path = "$." + pair.Key;
+                string value = pair.Value!;
+                queryable = queryable.Where(x => JsonFunctions.JsonValue(EF.Property<string>(x.SalesSku, "Attributes"), path) == value);
+            }
+        }
+
         int totalCount = await queryable.CountAsync(cancellationToken);
 
         List<SalesSkuSummary> rows = await queryable

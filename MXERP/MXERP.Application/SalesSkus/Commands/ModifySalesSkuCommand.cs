@@ -62,7 +62,7 @@ public sealed class ModifySalesSkuCommandHandler : ICommandHandler<ModifySalesSk
         SalesSku model = await _domainService.ModifyAsync(
             command.Id,
             command.Opc,
-            AttributeValueNormalizer.Normalize(command.OtherAttributes),
+            AttributeValueNormalizer.Normalize(command.Attributes),
             cancellationToken);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

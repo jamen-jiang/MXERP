@@ -68,7 +68,7 @@ public class Sku : AuditedAggregateRoot
     /// <summary>
     /// 非关键属性值(不参与唯一性判断)
     /// </summary>
-    public SortedDictionary<string, object?>? OtherAttributes { get; private set; }
+    public SortedDictionary<string, object?>? Attributes { get; private set; }
 
     /// <summary>
     /// 供EF使用的无参构造器
@@ -113,7 +113,7 @@ public class Sku : AuditedAggregateRoot
         TaxRateId = taxRateId;
         Moq = moq;
         ChangeSpecAttributes(specAttributes);
-        ChangeOtherAttributes(otherAttributes);
+        ChangeAttributes(otherAttributes);
         AttributesSignature = CalculateSignature(spuCode);
     }
 
@@ -142,7 +142,7 @@ public class Sku : AuditedAggregateRoot
         UnitId = unitId;
         TaxRateId = taxRateId;
         Moq = moq;
-        ChangeOtherAttributes(otherAttributes);
+        ChangeAttributes(otherAttributes);
     }
 
     /// <summary>
@@ -220,8 +220,8 @@ public class Sku : AuditedAggregateRoot
     /// 变更非关键属性值(自动包装为有序字典)
     /// </summary>
     /// <param name="attributes">非关键属性值</param>
-    private void ChangeOtherAttributes(SortedDictionary<string, object?>? attributes)
+    private void ChangeAttributes(SortedDictionary<string, object?>? attributes)
     {
-        OtherAttributes = attributes == null ? null : new SortedDictionary<string, object?>(attributes);
+        Attributes = attributes == null ? null : new SortedDictionary<string, object?>(attributes);
     }
 }

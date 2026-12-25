@@ -72,7 +72,7 @@ public sealed class ModifySkuCommandHandler : ICommandHandler<ModifySkuCommand>
             command.UnitId,
             command.TaxRateId,
             command.Moq,
-            AttributeValueNormalizer.Normalize(command.OtherAttributes),
+            AttributeValueNormalizer.Normalize(command.Attributes),
             cancellationToken);
 
         await _repository.UpdateAsync(model, autoSave: true, cancellationToken);

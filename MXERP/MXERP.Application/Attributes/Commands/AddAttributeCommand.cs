@@ -16,10 +16,9 @@ public class AddAttributeCommand : ICommand<long>
     /// 构造器
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="scope">范围:Sku或Spu</param>
+    /// <param name="entityType">实体类型:Sku或Spu</param>
     /// <param name="code">属性代码</param>
     /// <param name="name">属性名称</param>
-    /// <param name="isKey">是否关键属性</param>
     /// <param name="inputType">输入类型</param>
     /// <param name="dataType">数据类型</param>
     /// <param name="isRequired">是否必填</param>
@@ -28,13 +27,12 @@ public class AddAttributeCommand : ICommand<long>
     /// <param name="remark">备注(可空)</param>
     /// <param name="attributeItems">属性项列表(可空)</param>
     /// <param name="attributeValidateRules">属性校验规则列表(可空)</param>
-    public AddAttributeCommand(string productType, string scope, string code, string name, bool isKey, string inputType, string dataType, bool isRequired, bool isFilter, int? sort, string? remark, IReadOnlyList<AttributeItemPayload>? attributeItems, IReadOnlyList<AttributeValidateRulePayload>? attributeValidateRules)
+    public AddAttributeCommand(string productType, string entityType, string code, string name, string inputType, string dataType, bool isRequired, bool isFilter, int? sort, string? remark, IReadOnlyList<AttributeItemPayload>? attributeItems, IReadOnlyList<AttributeValidateRulePayload>? attributeValidateRules)
     {
         ProductType = productType;
-        Scope = scope;
+        EntityType = entityType;
         Code = code;
         Name = name;
-        IsKey = isKey;
         InputType = inputType;
         DataType = dataType;
         IsRequired = isRequired;
@@ -51,9 +49,9 @@ public class AddAttributeCommand : ICommand<long>
     public string ProductType { get; private set; }
 
     /// <summary>
-    /// 范围:Sku或Spu
+    /// 实体类型:Sku或Spu
     /// </summary>
-    public string Scope { get; private set; }
+    public string EntityType { get; private set; }
 
     /// <summary>
     /// 属性代码
@@ -64,11 +62,6 @@ public class AddAttributeCommand : ICommand<long>
     /// 属性名称
     /// </summary>
     public string Name { get; private set; }
-
-    /// <summary>
-    /// 是否关键属性
-    /// </summary>
-    public bool IsKey { get; private set; }
 
     /// <summary>
     /// 输入类型
@@ -137,13 +130,12 @@ public sealed class AddAttributeCommandHandler : ICommandHandler<AddAttributeCom
     /// <inheritdoc />
     public async Task<long> HandleAsync(AddAttributeCommand command, CancellationToken cancellationToken)
     {
-        // 1. 工厂创建聚合(内部校验 产品类型+范围+代码 唯一)
+        // 1. 工厂创建聚合(内部校验 产品类型+实体类型+代码 唯一)
         Domain.Attributes.Attribute model = await _factory.CreateAsync(
             command.ProductType,
-            command.Scope,
+            command.EntityType,
             command.Code,
             command.Name,
-            command.IsKey,
             command.InputType,
             command.DataType,
             command.IsRequired,

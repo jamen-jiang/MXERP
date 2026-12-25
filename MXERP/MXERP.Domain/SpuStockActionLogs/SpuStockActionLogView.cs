@@ -54,17 +54,17 @@ public class SpuStockActionLogView
     /// <summary>
     /// 产品Id
     /// </summary>
-    public long? SpuId { get; set; }
+    public long SpuId { get; set; }
 
     /// <summary>
     /// 仓库Id
     /// </summary>
-    public long? WarehouseId { get; set; }
+    public long WarehouseId { get; set; }
 
     /// <summary>
     /// 出入库数量(汇总值)
     /// </summary>
-    public double? Qty { get; set; }
+    public double Qty { get; set; }
 
     /// <summary>
     /// 备注(可空)

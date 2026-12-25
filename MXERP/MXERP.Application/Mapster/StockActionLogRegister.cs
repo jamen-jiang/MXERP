@@ -30,6 +30,6 @@ public sealed class StockActionLogRegister : IRegister
             .Map(dest => dest.WarehouseCode, src => src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse.Name)
             .Map(dest => dest.SpuAttributes, src => src.SkuSummary.Spu.Attributes)
-            .Map(dest => dest.OtherAttributes, src => src.SkuSummary.Sku.OtherAttributes);
+            .Map(dest => dest.OtherAttributes, src => src.SkuSummary.Sku.Attributes);
     }
 }

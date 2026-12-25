@@ -15,9 +15,9 @@ public sealed class GetPageAttributesQuery : PagedResultRequestDto, IQuery<Paged
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 范围:Sku或Spu(可空, 精确匹配)
+    /// 实体类型:Sku或Spu(可空, 精确匹配)
     /// </summary>
-    public string? Scope { get; set; }
+    public string? EntityType { get; set; }
 
     /// <summary>
     /// 属性代码(可空, 模糊匹配)

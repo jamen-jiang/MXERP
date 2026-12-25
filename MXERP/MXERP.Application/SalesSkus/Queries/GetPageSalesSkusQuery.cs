@@ -28,6 +28,11 @@ public sealed class GetPageSalesSkusQuery : PagedResultRequestDto, IQuery<PagedR
     /// 关键属性过滤条件(键为属性代码, 值为精确匹配值)
     /// </summary>
     public Dictionary<string, string?>? SpecAttributes { get; set; }
+
+    /// <summary>
+    /// 非关键属性过滤条件(键为属性代码, 值为精确匹配值)
+    /// </summary>
+    public Dictionary<string, string?>? Attributes { get; set; }
 }
 
 /// <summary>

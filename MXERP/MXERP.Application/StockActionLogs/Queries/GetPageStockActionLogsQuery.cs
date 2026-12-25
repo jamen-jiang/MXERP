@@ -58,6 +58,11 @@ public sealed class GetPageStockActionLogsQuery : PagedResultRequestDto, IQuery<
     public Dictionary<string, string?>? SpecAttributes { get; set; }
 
     /// <summary>
+    /// 非关键属性过滤(键值精确匹配)
+    /// </summary>
+    public Dictionary<string, string?>? Attributes { get; set; }
+
+    /// <summary>
     /// 完成人名称(模糊)
     /// </summary>
     public string? Creator { get; set; }

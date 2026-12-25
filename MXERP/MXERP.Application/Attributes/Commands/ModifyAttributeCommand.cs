@@ -20,10 +20,9 @@ public sealed class ModifyAttributeCommand : AddAttributeCommand
     /// </summary>
     /// <param name="id">属性Id</param>
     /// <param name="productType">产品类型</param>
-    /// <param name="scope">范围:Sku或Spu</param>
+    /// <param name="entityType">实体类型:Sku或Spu</param>
     /// <param name="code">属性代码(仅反序列化需要, 修改时不生效)</param>
     /// <param name="name">属性名称</param>
-    /// <param name="isKey">是否关键属性</param>
     /// <param name="inputType">输入类型</param>
     /// <param name="dataType">数据类型</param>
     /// <param name="isRequired">是否必填</param>
@@ -32,8 +31,8 @@ public sealed class ModifyAttributeCommand : AddAttributeCommand
     /// <param name="remark">备注(可空)</param>
     /// <param name="attributeItems">属性项列表(可空)</param>
     /// <param name="attributeValidateRules">属性校验规则列表(可空)</param>
-    public ModifyAttributeCommand(long id, string productType, string scope, string code, string name, bool isKey, string inputType, string dataType, bool isRequired, bool isFilter, int? sort, string? remark, IReadOnlyList<AttributeItemPayload>? attributeItems, IReadOnlyList<AttributeValidateRulePayload>? attributeValidateRules)
-        : base(productType, scope, code, name, isKey, inputType, dataType, isRequired, isFilter, sort, remark, attributeItems, attributeValidateRules)
+    public ModifyAttributeCommand(long id, string productType, string entityType, string code, string name, string inputType, string dataType, bool isRequired, bool isFilter, int? sort, string? remark, IReadOnlyList<AttributeItemPayload>? attributeItems, IReadOnlyList<AttributeValidateRulePayload>? attributeValidateRules)
+        : base(productType, entityType, code, name, inputType, dataType, isRequired, isFilter, sort, remark, attributeItems, attributeValidateRules)
     {
         Id = id;
     }

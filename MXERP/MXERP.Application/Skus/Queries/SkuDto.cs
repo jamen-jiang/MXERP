@@ -140,29 +140,7 @@ public sealed class SkuDto : AuditedEntityDto
     public SpecAttributesDto? SpecAttributes { get; set; }
 
     /// <summary>
-    /// 非关键属性值
+    /// 属性值
     /// </summary>
-    public SortedDictionary<string, object?>? OtherAttributes { get; set; }
-
-    /// <summary>
-    /// 属性值(关键属性 + 非关键属性合并, 对应 Java 侧 getAttributes())
-    /// </summary>
-    public SortedDictionary<string, object?> Attributes
-    {
-        get
-        {
-            var merged = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-            SpecAttributes?.AppendTo(merged);
-
-            if (OtherAttributes is not null)
-            {
-                foreach (KeyValuePair<string, object?> pair in OtherAttributes)
-                {
-                    merged[pair.Key] = pair.Value;
-                }
-            }
-
-            return merged;
-        }
-    }
+    public SortedDictionary<string, object?>? Attributes { get; set; }
 }

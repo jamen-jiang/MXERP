@@ -29,7 +29,7 @@ public sealed class ImportSalesSkuCommand : ICommand
         SalesSpuCode = salesSpuCode;
         Opc = opc;
         SpecAttributes = specAttributes;
-        OtherAttributes = otherAttributes;
+        Attributes = otherAttributes;
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed class ImportSalesSkuCommand : ICommand
     /// <summary>
     /// 非关键属性
     /// </summary>
-    public Dictionary<string, object?>? OtherAttributes { get; private set; }
+    public Dictionary<string, object?>? Attributes { get; private set; }
 }
 
 /// <summary>
@@ -131,7 +131,7 @@ public sealed class ImportSalesSkuCommandHandler : ICommandHandler<ImportSalesSk
             salesSpu!.Id,
             command.Opc,
             command.SpecAttributes?.ToValueObject(),
-            AttributeValueNormalizer.Normalize(command.OtherAttributes),
+            AttributeValueNormalizer.Normalize(command.Attributes),
             cancellationToken);
 
         if (model.Id == 0)

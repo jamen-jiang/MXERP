@@ -34,7 +34,7 @@ public class AddSkuCommand : ICommand
         TaxRateId = taxRateId;
         Moq = moq;
         SpecAttributes = specAttributes;
-        OtherAttributes = otherAttributes;
+        Attributes = otherAttributes;
     }
 
     /// <summary>
@@ -85,7 +85,7 @@ public class AddSkuCommand : ICommand
     /// <summary>
     /// 非关键属性
     /// </summary>
-    public Dictionary<string, object?>? OtherAttributes { get; private set; }
+    public Dictionary<string, object?>? Attributes { get; private set; }
 }
 
 /// <summary>
@@ -123,7 +123,7 @@ public sealed class AddSkuCommandHandler : ICommandHandler<AddSkuCommand>
             command.TaxRateId,
             command.Moq,
             command.SpecAttributes?.ToValueObject(),
-            AttributeValueNormalizer.Normalize(command.OtherAttributes),
+            AttributeValueNormalizer.Normalize(command.Attributes),
             cancellationToken);
 
         await _repository.InsertAsync(model, autoSave: true, cancellationToken);

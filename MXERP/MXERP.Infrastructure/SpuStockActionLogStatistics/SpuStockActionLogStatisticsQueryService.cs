@@ -84,8 +84,6 @@ public sealed class SpuStockActionLogStatisticsQueryService
         );
         // 1. 主数据: 对齐 Java 的 ORDER BY spu.Code, wh.Code
         var stocks = await spuStockSummaryQuery
-            .OrderBy(x => x.SpuStockView.SpuId)
-            .ThenBy(x => x.SpuStockView.WarehouseId)
             .Select(s => new
             {
                 SpuId = s.SpuStockView.SpuId,
@@ -99,6 +97,8 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 WarehouseName = s.Warehouse.Name,
                 Qty = s.SpuStockView.Qty,
             })
+            .OrderBy(x => x.SpuCode)
+            .ThenBy(x => x.WarehouseCode)
             .PageBy(query.PageIndex, query.PageSize)
             .ToListAsync(cancellationToken);
 
@@ -120,7 +120,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
             {
                 a.StockActionOrderType,
                 a.BusinessType,
-                CompanyCode = co == null ? null : co.Code,
+                CompanyCode = co.Code,
                 a.SpuId,
                 a.WarehouseId,
             } into g
@@ -131,7 +131,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 g.Key.CompanyCode,
                 g.Key.SpuId,
                 g.Key.WarehouseId,
-                Qty = g.Sum(x => x.Qty ?? 0),
+                Qty = g.Sum(x => x.Qty),
             }
         ).ToListAsync(cancellationToken);
 
@@ -343,7 +343,7 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 SpecAttributes = SpecAttributesDto.From(
                     g.First().StockActionLogView.SpecAttributes
                 ),
-                Qty = g.Sum(x => x.StockActionLogView.Qty ?? 0),
+                Qty = g.Sum(x => x.StockActionLogView.Qty),
             })
             .ToListAsync(cancellationToken);
 
@@ -598,9 +598,9 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 g.Key.WarehouseId,
                 Qty = g.Sum(x =>
                     x.StockActionOrderType == nameof(BusinessOrderTypeEnum.EnterStockOrder)
-                        ? -(x.Qty ?? 0)
+                        ? -(x.Qty)
                     : x.StockActionOrderType == nameof(BusinessOrderTypeEnum.LeaveStockOrder)
-                        ? (x.Qty ?? 0)
+                        ? (x.Qty)
                     : 0
                 ),
             }
@@ -646,9 +646,9 @@ public sealed class SpuStockActionLogStatisticsQueryService
                 g.Key.WarehouseId,
                 Qty = g.Sum(x =>
                     x.StockActionOrderType == nameof(BusinessOrderTypeEnum.EnterStockOrder)
-                        ? -(x.Qty ?? 0)
+                        ? -(x.Qty)
                     : x.StockActionOrderType == nameof(BusinessOrderTypeEnum.LeaveStockOrder)
-                        ? (x.Qty ?? 0)
+                        ? (x.Qty)
                     : 0
                 ),
             }

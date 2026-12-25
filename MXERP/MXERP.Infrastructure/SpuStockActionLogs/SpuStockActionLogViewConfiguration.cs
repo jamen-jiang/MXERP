@@ -24,9 +24,9 @@ public sealed class SpuStockActionLogViewConfiguration
         builder.Property(x => x.BusinessType).HasMaxLength(50);
         builder.Property(x => x.StoreId).IsRequired(false);
         builder.Property(x => x.CustomerGroupId).IsRequired(false);
-        builder.Property(x => x.SpuId).IsRequired(false);
-        builder.Property(x => x.WarehouseId).IsRequired(false);
-        builder.Property(x => x.Qty).IsRequired(false);
+        builder.Property(x => x.SpuId);
+        builder.Property(x => x.WarehouseId);
+        builder.Property(x => x.Qty);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);
         builder.Property(x => x.FinisherId).IsRequired(false);
         builder.Property(x => x.Finisher).HasMaxLength(50).IsRequired(false);

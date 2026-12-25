@@ -1,0 +1,263 @@
+using Snow.Domain.Entities;
+using Snow.Exceptions;
+using MXERP.Domain.Common.Enums;
+using MXERP.Domain.Attributes;
+
+namespace MXERP.Domain.SpecAttributes;
+
+/// <summary>
+/// 属性
+/// </summary>
+public class SpecAttribute : AuditedAggregateRoot
+{
+    /// <summary>
+    /// 产品类型
+    /// </summary>
+    public string ProductType { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 属性代码
+    /// </summary>
+    public string Code { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 属性名称
+    /// </summary>
+    public string Name { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 输入类型
+    /// </summary>
+    public string InputType { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 数据类型
+    /// </summary>
+    public string DataType { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// 排序
+    /// </summary>
+    public int? Sort { get; private set; }
+
+    /// <summary>
+    /// 备注
+    /// </summary>
+    public string? Remark { get; private set; }
+
+    /// <summary>
+    /// 属性项列表
+    /// </summary>
+    private readonly List<SpecAttributeItem> _attributeItems;
+
+    /// <summary>
+    /// 属性项列表
+    /// </summary>
+    public IReadOnlyCollection<SpecAttributeItem> SpecAttributeItems
+    {
+        get { return _attributeItems.AsReadOnly(); }
+    }
+
+    /// <summary>
+    /// 校验规则列表
+    /// </summary>
+    private readonly List<SpecAttributeValidateRule> _attributeValidateRules;
+
+    /// <summary>
+    /// 校验规则列表
+    /// </summary>
+    public IReadOnlyCollection<SpecAttributeValidateRule> SpecAttributeValidateRules
+    {
+        get { return _attributeValidateRules.AsReadOnly(); }
+    }
+
+    /// <summary>
+    /// 供EF使用的无参构造器
+    /// </summary>
+    protected SpecAttribute()
+    {
+        _attributeItems = new List<SpecAttributeItem>();
+        _attributeValidateRules = new List<SpecAttributeValidateRule>();
+    }
+
+    /// <summary>
+    /// 构造器
+    /// </summary>
+    /// <param name="productType">产品类型</param>
+    /// <param name="code">属性代码</param>
+    /// <param name="name">属性名称</param>
+    /// <param name="inputType">输入类型</param>
+    /// <param name="dataType">数据类型</param>
+    /// <param name="sort">排序</param>
+    /// <param name="remark">备注</param>
+    internal SpecAttribute(
+        string productType,
+        string code,
+        string name,
+        string inputType,
+        string dataType,
+        int? sort,
+        string? remark)
+        : this()
+    {
+        string? trimmedCode = code?.Trim();
+        string? trimmedName = name?.Trim();
+        if (string.IsNullOrEmpty(trimmedCode))
+        {
+            throw new UserFriendlyException("属性代码不能为空");
+        }
+
+        if (string.IsNullOrEmpty(trimmedName))
+        {
+            throw new UserFriendlyException("属性名称不能为空");
+        }
+
+        ProductType = productType.ToEnumName<ProductTypeEnum>("产品类型");
+        Code = trimmedCode;
+        Name = trimmedName;
+        InputType = inputType.ToEnumName<InputTypeEnum>("输入类型");
+        DataType = dataType.ToEnumName<DataTypeEnum>("数据类型");
+        Sort = sort;
+        Remark = remark;
+    }
+
+    /// <summary>
+    /// 修改
+    /// </summary>
+    /// <param name="name">属性名称</param>
+    /// <param name="inputType">输入类型</param>
+    /// <param name="sort">排序</param>
+    /// <param name="remark">备注</param>
+    public void Modify(string name, string inputType, int? sort, string? remark)
+    {
+        string? trimmedName = name?.Trim();
+        if (string.IsNullOrEmpty(trimmedName))
+        {
+            throw new UserFriendlyException("属性名称不能为空");
+        }
+
+        Name = trimmedName;
+        InputType = inputType.ToEnumName<InputTypeEnum>("输入类型");
+        Sort = sort;
+        Remark = remark;
+    }
+
+    /// <summary>
+    /// 添加属性项
+    /// </summary>
+    /// <param name="value">属性值</param>
+    /// <param name="name">属性值名称</param>
+    /// <param name="isDefault">是否默认</param>
+    /// <param name="sort">排序</param>
+    public void AddItem(string value, string name, bool isDefault, int? sort)
+    {
+        if (IsExistItem(value))
+        {
+            throw new UserFriendlyException($"属性{Name}:属性项{value} 已存在!");
+        }
+
+        _attributeItems.Add(new SpecAttributeItem(value, name, isDefault, sort));
+    }
+
+    /// <summary>
+    /// 修改属性项
+    /// </summary>
+    /// <param name="itemId">属性项Id</param>
+    /// <param name="name">属性值名称</param>
+    /// <param name="isDefault">是否默认</param>
+    /// <param name="sort">排序</param>
+    public void ModifyItem(long itemId, string name, bool isDefault, int? sort)
+    {
+        SpecAttributeItem? item = _attributeItems.FirstOrDefault(i => i.Id == itemId);
+        if (item == null)
+        {
+            throw new UserFriendlyException($"属性{Name}:属性项不存在!");
+        }
+
+        item.Modify(name, isDefault, sort);
+    }
+
+    /// <summary>
+    /// 删除属性项
+    /// </summary>
+    /// <param name="itemId">属性项Id</param>
+    public void DeleteItem(long itemId)
+    {
+        SpecAttributeItem? item = _attributeItems.FirstOrDefault(i => i.Id == itemId);
+        if (item == null)
+        {
+            return;
+        }
+
+        item.Delete();
+    }
+
+    /// <summary>
+    /// 添加校验规则
+    /// </summary>
+    /// <param name="expression">表达式</param>
+    /// <param name="errorMessage">错误提示</param>
+    /// <param name="sort">排序</param>
+    public void AddValidateRule(string expression, string errorMessage, int? sort)
+    {
+        if (IsExistValidateRule(expression))
+        {
+            throw new UserFriendlyException($"属性{Name}:校验规则已存在!");
+        }
+
+        _attributeValidateRules.Add(new SpecAttributeValidateRule(expression, errorMessage, sort));
+    }
+
+    /// <summary>
+    /// 修改校验规则
+    /// </summary>
+    /// <param name="validateRuleId">校验规则Id</param>
+    /// <param name="expression">表达式</param>
+    /// <param name="errorMessage">错误提示</param>
+    /// <param name="sort">排序</param>
+    public void ModifyValidateRule(long validateRuleId, string expression, string errorMessage, int? sort)
+    {
+        SpecAttributeValidateRule? validateRule = _attributeValidateRules.FirstOrDefault(r => r.Id == validateRuleId);
+        if (validateRule == null)
+        {
+            throw new UserFriendlyException($"属性{Name}:校验规则不存在!");
+        }
+
+        validateRule.Modify(expression, errorMessage, sort);
+    }
+
+    /// <summary>
+    /// 删除校验规则
+    /// </summary>
+    /// <param name="validateRuleId">校验规则Id</param>
+    public void DeleteValidateRule(long validateRuleId)
+    {
+        SpecAttributeValidateRule? validateRule = _attributeValidateRules.FirstOrDefault(r => r.Id == validateRuleId);
+        if (validateRule == null)
+        {
+            return;
+        }
+
+        validateRule.Delete();
+    }
+
+    /// <summary>
+    /// 判断属性项是否存在
+    /// </summary>
+    /// <param name="value">属性值</param>
+    /// <returns>是否存在</returns>
+    private bool IsExistItem(string value)
+    {
+        return _attributeItems.Any(i => i.Value == value && !i.IsDeleted);
+    }
+
+    /// <summary>
+    /// 判断校验规则是否存在
+    /// </summary>
+    /// <param name="expression">表达式</param>
+    /// <returns>是否存在</returns>
+    private bool IsExistValidateRule(string expression)
+    {
+        return _attributeValidateRules.Any(r => r.Expression == expression && !r.IsDeleted);
+    }
+}

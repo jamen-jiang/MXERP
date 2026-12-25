@@ -1,4 +1,5 @@
 using MXERP.Application.Attributes.Queries;
+using MXERP.Application.SpecAttributes.Queries;
 using MXERP.Application.Common.Commands;
 using MXERP.Application.Common.Excel;
 using MXERP.Application.Skus.Commands;
@@ -16,7 +17,7 @@ namespace MXERP.Application.Skus.Services;
 /// SKU服务: 导入
 /// </summary>
 /// <remarks>
-/// 对应 Java 侧 SkuService.importFile。EAV 属性列由 ExcelAttributeColumns 按属性表 Sku 范围展开,
+/// 对应 Java 侧 SkuService.importFile。属性列由 ExcelAttributeColumns 按产品类型的属性 + 规格属性展开,
 /// 服务只负责把行对象转成命令。
 /// </remarks>
 [ScopedService]
@@ -27,6 +28,7 @@ public sealed class SkuService
     private readonly ICommandBus _commandBus;
     private readonly IExcelReader _excelReader;
     private readonly IAttributeQueryService _attributeQueryService;
+    private readonly ISpecAttributeQueryService _specAttributeQueryService;
 
     /// <summary>
     /// 构造器
@@ -34,11 +36,17 @@ public sealed class SkuService
     /// <param name="commandBus">命令总线</param>
     /// <param name="excelReader">Excel 读写端口</param>
     /// <param name="attributeQueryService">属性查询服务</param>
-    public SkuService(ICommandBus commandBus, IExcelReader excelReader, IAttributeQueryService attributeQueryService)
+    /// <param name="specAttributeQueryService">规格属性查询服务</param>
+    public SkuService(
+        ICommandBus commandBus,
+        IExcelReader excelReader,
+        IAttributeQueryService attributeQueryService,
+        ISpecAttributeQueryService specAttributeQueryService)
     {
         _commandBus = commandBus;
         _excelReader = excelReader;
         _attributeQueryService = attributeQueryService;
+        _specAttributeQueryService = specAttributeQueryService;
     }
 
     /// <summary>
@@ -59,11 +67,14 @@ public sealed class SkuService
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndScopeAsync(
+        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndEntityTypeAsync(
             productType,
-            AttributeScopeEnum.Sku,
+            EntityTypeEnum.Sku,
             cancellationToken);
-        List<SkuImportFormat> rows = _excelReader.Read<SkuImportFormat>(stream, attributes.ToExcelColumns());
+        List<SpecAttributeDto> specAttributeDtos = await _specAttributeQueryService.GetListByProductTypeAsync(
+            productType,
+            cancellationToken);
+        List<SkuImportFormat> rows = _excelReader.Read<SkuImportFormat>(stream, specAttributeDtos.ToExcelColumns(attributes));
 
         List<OperationResultDto> results = [];
         for (int index = 0; index < rows.Count; index++)
@@ -73,8 +84,7 @@ public sealed class SkuService
 
             try
             {
-                HashSet<string> keyCodes = attributes.Where(x => x.IsKey).Select(x => x.Code).ToHashSet(StringComparer.Ordinal);
-                SpecAttributesPayload? specAttributes = SpecAttributesPayload.FromAttributes(row.Attributes, keyCodes, out Dictionary<string, object?> otherAttributes);
+                SpecAttributesPayload? specAttributes = SpecAttributesPayload.FromAttributes(row.Attributes, out Dictionary<string, object?> otherAttributes);
                 await _commandBus.SendAsync(
                     new ImportSkuCommand(
                         productType,

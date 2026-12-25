@@ -228,6 +228,21 @@ public class MXERPDbContext : SnowDbContext
     public DbSet<AttributeValidateRule> AttributeValidateRule => Set<AttributeValidateRule>();
 
     /// <summary>
+    /// 属性
+    /// </summary>
+    public DbSet<SpecAttribute> SpecAttribute => Set<SpecAttribute>();
+
+    /// <summary>
+    /// 属性项
+    /// </summary>
+    public DbSet<SpecAttributeItem> SpecAttributeItem => Set<SpecAttributeItem>();
+
+    /// <summary>
+    /// 属性校验规则
+    /// </summary>
+    public DbSet<SpecAttributeValidateRule> SpecAttributeValidateRule => Set<SpecAttributeValidateRule>();
+
+    /// <summary>
     /// 产品
     /// </summary>
     public DbSet<Spu> Spu => Set<Spu>();

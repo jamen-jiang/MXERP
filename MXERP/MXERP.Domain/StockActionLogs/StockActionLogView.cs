@@ -56,22 +56,22 @@ public class StockActionLogView
     /// <summary>
     /// 产品Id
     /// </summary>
-    public long? SpuId { get; set; }
+    public long SpuId { get; set; }
 
     /// <summary>
     /// SkuId
     /// </summary>
-    public long? SkuId { get; set; }
+    public long SkuId { get; set; }
 
     /// <summary>
     /// 仓库Id
     /// </summary>
-    public long? WarehouseId { get; set; }
+    public long WarehouseId { get; set; }
 
     /// <summary>
     /// 出入库数量
     /// </summary>
-    public double? Qty { get; set; }
+    public double Qty { get; set; }
 
     /// <summary>
     /// Sku 属性值(JSON, 可空)

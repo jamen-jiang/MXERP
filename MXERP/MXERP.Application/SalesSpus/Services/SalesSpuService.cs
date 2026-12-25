@@ -54,9 +54,9 @@ public sealed class SalesSpuService
             throw new UserFriendlyException("产品类型不能为空!");
         }
 
-        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndScopeAsync(
+        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndEntityTypeAsync(
             productType,
-            AttributeScopeEnum.SalesSpu,
+            EntityTypeEnum.SalesSpu,
             cancellationToken);
         List<SalesSpuImportFormat> rows = _excelReader.Read<SalesSpuImportFormat>(stream, attributes.ToExcelColumns());
 

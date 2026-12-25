@@ -28,8 +28,8 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
     /// <param name="deliveryAddress">收货地址(可空)</param>
     /// <param name="leaveWarehouseOrderItems">出仓单项列表</param>
     public AddLeaveWarehouseOrderCommand(
-        string? productType,
-        string? type,
+        string productType,
+        string type,
         long customerGroupId,
         long sendCompanyId,
         string sender,
@@ -44,8 +44,8 @@ public class AddLeaveWarehouseOrderCommand : ICommand<long>
         List<LeaveWarehouseOrderItemPayload>? leaveWarehouseOrderItems
     )
     {
-        ProductType = productType?.Trim();
-        Type = type?.Trim();
+        ProductType = productType.Trim();
+        Type = type.Trim();
         CustomerGroupId = customerGroupId;
         SendCompanyId = sendCompanyId;
         Sender = sender;

@@ -56,7 +56,7 @@ public class AttributeQueryService : IAttributeQueryService
     }
 
     /// <inheritdoc />
-    public async Task<List<AttributeDto>> GetListByProductTypeAndScopeAsync(string productType, AttributeScopeEnum scope, CancellationToken cancellationToken = default)
+    public async Task<List<AttributeDto>> GetListByProductTypeAndEntityTypeAsync(string productType, EntityTypeEnum entityType, CancellationToken cancellationToken = default)
     {
         if (productType.IsNullOrWhiteSpace()
             || !Enum.TryParse(productType, ignoreCase: true, out ProductTypeEnum parsedType))
@@ -65,15 +65,15 @@ public class AttributeQueryService : IAttributeQueryService
         }
 
         string productTypeName = parsedType.ToString();
-        string scopeName = scope.ToString();
+        string entityTypeName = entityType.ToString();
         return await _context.Attribute
-            .Where(x => x.ProductType == productTypeName && x.Scope == scopeName)
+            .Where(x => x.ProductType == productTypeName && x.EntityType == entityTypeName)
             .OrderBy(x => x.Sort ?? 0)
             .ThenBy(x => x.Code)
             .Select(x => new AttributeDto
             {
                 ProductType = x.ProductType,
-                Scope = x.Scope,
+                EntityType = x.EntityType,
                 Code = x.Code,
                 Name = x.Name,
                 IsRequired = x.IsRequired,
@@ -85,10 +85,10 @@ public class AttributeQueryService : IAttributeQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<AttributeDto>> GetPageAsync(GetPageAttributesQuery query, CancellationToken cancellationToken = default)
     {
-        // productType / scope 精确, code / name 模糊(与 Java XML 一致)
+        // productType / entityType 精确, code / name 模糊(与 Java XML 一致)
         var queryable = _context.Attribute
             .Where(x => x.ProductType == query.ProductType)
-            .WhereIf(!query.Scope.IsNullOrWhiteSpace(), x => x.Scope == query.Scope!)
+            .WhereIf(!query.EntityType.IsNullOrWhiteSpace(), x => x.EntityType == query.EntityType!)
             .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
             .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
 

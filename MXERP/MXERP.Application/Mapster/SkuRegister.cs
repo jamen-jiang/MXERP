@@ -47,7 +47,7 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.SpuCode, src => src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu.Name)
             .Map(dest => dest.SpecAttributes, src => src.Sku.SpecAttributes)
-            .Map(dest => dest.OtherAttributes, src => src.Sku.OtherAttributes)
+            .Map(dest => dest.OtherAttributes, src => src.Sku.Attributes)
             .Map(dest => dest.SpuAttributes, src => src.Spu.Attributes);
 
         config
@@ -61,7 +61,7 @@ public sealed class SkuRegister : IRegister
             .Map(dest => dest.SpuCode, src => src.SkuSummary.Spu.Code)
             .Map(dest => dest.SpuName, src => src.SkuSummary.Spu.Name)
             .Map(dest => dest.SpecAttributes, src => src.SkuSummary.Sku.SpecAttributes)
-            .Map(dest => dest.OtherAttributes, src => src.SkuSummary.Sku.OtherAttributes)
+            .Map(dest => dest.OtherAttributes, src => src.SkuSummary.Sku.Attributes)
             .Map(dest => dest.SpuAttributes, src => src.SkuSummary.Spu.Attributes);
 
         config

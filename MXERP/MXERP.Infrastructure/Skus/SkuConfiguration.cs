@@ -27,7 +27,7 @@ public sealed class SkuConfiguration : IEntityTypeConfiguration<Sku>
         builder.Property(x => x.IsDisabled);
         builder.Property(x => x.Moq).HasPrecision(18, 2).IsRequired(false);
         builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").HasMaxLength(500).IsRequired(false);
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
+        builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_Sku_ProductType");
         builder.HasIndex(x => x.SpuId).HasDatabaseName("IX_Sku_SpuId");

@@ -24,13 +24,13 @@ public interface IAttributeQueryService
     Task<List<AttributeDto>> GetListAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 按「产品类型 + 范围」查询属性(只投影基础字段, 不含属性项与校验规则)
+    /// 按「产品类型 + 实体类型」查询属性(只投影基础字段, 不含属性项与校验规则)
     /// </summary>
     /// <param name="productType">产品类型</param>
-    /// <param name="scope">属性范围</param>
+    /// <param name="entityType">属性实体类型</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>属性响应列表</returns>
-    Task<List<AttributeDto>> GetListByProductTypeAndScopeAsync(string productType, AttributeScopeEnum scope, CancellationToken cancellationToken = default);
+    Task<List<AttributeDto>> GetListByProductTypeAndEntityTypeAsync(string productType, EntityTypeEnum entityType, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 分页查询属性(含属性项与校验规则)

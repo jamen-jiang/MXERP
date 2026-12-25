@@ -106,6 +106,24 @@ public sealed class SpecAttributesPayload
         return hasValue ? payload : null;
     }
 
+    /// <summary>
+    /// 从导入行拆分关键/非关键属性(未配置关键属性时, 六个固定代码即关键属性)
+    /// </summary>
+    /// <param name="attributes">导入行属性列</param>
+    /// <param name="otherAttributes">非关键属性</param>
+    /// <returns>关键属性; 六字段全空时返回 null</returns>
+    public static SpecAttributesPayload? FromAttributes(
+        IReadOnlyDictionary<string, object?> attributes,
+        out Dictionary<string, object?> otherAttributes)
+    {
+        return FromAttributes(attributes, SpecAttributeCodes, out otherAttributes);
+    }
+
+    /// <summary>
+    /// 固定关键属性代码
+    /// </summary>
+    private static readonly string[] SpecAttributeCodes = ["SPH", "CYL", "EYETYPE", "DIAMETER", "BASE", "ADD"];
+
     private static int? ToInt(object? value)
     {
         object? normalized = Normalize(value);

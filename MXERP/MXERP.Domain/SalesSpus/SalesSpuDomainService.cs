@@ -288,7 +288,7 @@ public class SalesSpuDomainService
 
         foreach (string attributeCode in attributes.Keys)
         {
-            if (!await _attributeRepository.IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(productType, nameof(AttributeScopeEnum.SalesSpu), attributeCode, null, cancellationToken))
+            if (!await _attributeRepository.IsExistByProductTypeAndEntityTypeAndCodeExcludeIdAsync(productType, nameof(EntityTypeEnum.SalesSpu), attributeCode, null, cancellationToken))
             {
                 throw new UserFriendlyException($"属性{attributeCode}:不存在!");
             }

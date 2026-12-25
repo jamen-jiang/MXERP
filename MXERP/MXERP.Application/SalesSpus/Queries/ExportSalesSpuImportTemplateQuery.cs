@@ -52,9 +52,9 @@ public sealed class ExportSalesSpuImportTemplateQueryHandler : IQueryHandler<Exp
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndScopeAsync(
+        List<AttributeDto> attributes = await _attributeQueryService.GetListByProductTypeAndEntityTypeAsync(
             query.ProductType,
-            AttributeScopeEnum.SalesSpu,
+            EntityTypeEnum.SalesSpu,
             cancellationToken);
         byte[] buffer = _excelWriter.Write<SalesSpuImportFormat>(attributes.ToExcelColumns());
         string stamp = DateTime.Now.ToString(FileTimeFormat);

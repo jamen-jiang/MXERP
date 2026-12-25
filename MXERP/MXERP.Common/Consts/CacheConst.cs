@@ -111,6 +111,11 @@ public static class CacheConst
     public const string Attributes = "Sys:Attributes";
 
     /// <summary>
+    /// 属性
+    /// </summary>
+    public const string SpecAttributes = "Sys:SpecAttributes";
+
+    /// <summary>
     /// SPU
     /// </summary>
     public const string Spus = "Sys:Spus";

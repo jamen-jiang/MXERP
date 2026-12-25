@@ -2245,73 +2245,27 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
         {
             var query =
                 from a in ExternalLeaveStockOrder
-                from b in Store.Where(x => x.Id == a.StoreId).DefaultIfEmpty()
-                from c in CustomerGroup.Where(x => x.Id == a.CustomerGroupId).DefaultIfEmpty()
-                from d in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
-                from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
-                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
+                join b in Store on a.StoreId equals b.Id
+                join c in CustomerGroup on a.CustomerGroupId equals c.Id
+                join d in SalesSpu on a.SalesSpuId equals d.Id
+                join e in SpuSummary on a.SpuId equals e.Spu.Id
                 select new ExternalLeaveStockOrderSummary
                 {
-                    Id = a.Id,
-                    Number = a.Number,
-                    ProductType = a.ProductType,
-                    StoreId = a.StoreId,
-                    StoreCode = b == null ? null : b.Code,
-                    StoreName = b == null ? null : b.Name,
-                    CustomerGroupId = a.CustomerGroupId,
-                    CustomerGroupCode = c == null ? null : c.Code,
-                    CustomerGroupName = c == null ? null : c.Name,
-                    CustomerOrderNumber = a.CustomerOrderNumber,
-                    CustomerPONumber = a.CustomerPONumber,
-                    SalesSpuId = a.SalesSpuId,
-                    SalesSpuCode = d == null ? a.SalesSpuCode : d.Code,
-                    SalesSpuName = d == null ? null : d.Name,
-                    SalesSpuDescription = d == null ? null : d.Description,
-                    SalesSpuPacketInfo = d == null ? null : d.BulkOrderPacketInfo,
-                    SpuId = a.SpuId,
-                    SpuCode = e == null ? null : e.Code,
-                    SpuName = e == null ? null : e.Name,
-                    SpuDescription = e == null ? null : e.Description,
-                    SupplierId = f == null ? null : f.Id,
-                    SupplierCode = f == null ? null : f.Code,
-                    SupplierName = f == null ? null : f.Name,
-                    SupplierNumber = f == null ? null : f.Number,
-                    OrderOn = a.OrderOn,
-                    DeliveryOn = a.DeliveryOn,
-                    OrderQty = a.OrderQty,
-                    Qty = a.Qty,
-                    Status = a.Status,
-                    SongCangKu = a.SongCangKu,
-                    FaLiao = a.FaLiao,
-                    KouZhang = a.KouZhang,
-                    SongBaoZhuang = a.SongBaoZhuang,
-                    Etc = a.Etc,
-                    DaMai = a.DaMai,
-                    HuangYou = a.HuangYou,
-                    DaYinTiaoMa = a.DaYinTiaoMa,
-                    HuanJingDai = a.HuanJingDai,
-                    TieBeiTie = a.TieBeiTie,
-                    DaBao = a.DaBao,
-                    ZhuangXiangMingXi = a.ZhuangXiangMingXi,
-                    ChuHuoJianCha = a.ChuHuoJianCha,
-                    FengXiang = a.FengXiang,
-                    Remark = a.Remark,
-                    IsPrinted = a.IsPrinted,
-                    PrinterId = a.PrinterId,
-                    Printer = a.Printer,
-                    PrintedTime = a.PrintedTime,
-                    FinisherId = a.FinisherId,
-                    Finisher = a.Finisher,
-                    FinishedTime = a.FinishedTime,
-                    CancelerId = a.CancelerId,
-                    Canceler = a.Canceler,
-                    CanceledTime = a.CanceledTime,
-                    CreatorId = a.CreatorId,
-                    Creator = a.Creator,
-                    CreationTime = a.CreationTime,
-                    LastModifierId = a.LastModifierId,
-                    LastModifier = a.LastModifier,
-                    LastModificationTime = a.LastModificationTime,
+                    ExternalLeaveStockOrder = a,
+                    Store = b,
+                    CustomerGroup = c,
+                    SalesSpu = d,
+                    SpuSummary = e,
+                    ExternalLeaveStockOrderTrackingSummarys = ExternalLeaveStockOrderTrackingSummary
+                        .Where(x =>
+                            x.ExternalLeaveStockOrderTracking.ExternalLeaveStockOrderId == a.Id
+                        )
+                        .ToList(),
+                    AuditLogs = AuditLog
+                        .Where(x =>
+                            x.EntityType == nameof(ExternalLeaveStockOrder) && x.EntityId == a.Id
+                        )
+                        .ToList(),
                 };
             return query;
         }

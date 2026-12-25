@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224015329_init6";
+    public override string LastMigrationId => "20261225075834_init10";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -218,6 +218,11 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
+                b.Property<string>("EntityType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
                 b.Property<string>("InputType")
                     .IsRequired()
                     .HasMaxLength(50)
@@ -227,9 +232,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit");
 
                 b.Property<bool>("IsFilter")
-                    .HasColumnType("bit");
-
-                b.Property<bool>("IsKey")
                     .HasColumnType("bit");
 
                 b.Property<bool>("IsRequired")
@@ -259,11 +261,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<string>("Scope")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
                 b.Property<int?>("Sort")
                     .HasColumnType("int");
 
@@ -275,6 +272,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CreationTime")
                     .IsDescending();
 
+                b.HasIndex("EntityType")
+                    .HasDatabaseName("IX_Attribute_EntityType");
+
                 b.HasIndex("IsDeleted");
 
                 b.HasIndex("Name")
@@ -283,15 +283,12 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProductType")
                     .HasDatabaseName("IX_Attribute_ProductType");
 
-                b.HasIndex("Scope")
-                    .HasDatabaseName("IX_Attribute_Scope");
-
                 b.HasIndex("Sort")
                     .HasDatabaseName("IX_Attribute_Sort");
 
-                b.HasIndex("ProductType", "Scope", "Code")
+                b.HasIndex("ProductType", "EntityType", "Code")
                     .IsUnique()
-                    .HasDatabaseName("UX_Attribute_ProductType_Scope_Code")
+                    .HasDatabaseName("UX_Attribute_ProductType_EntityType_Code")
                     .HasFilter("[IsDeleted] = 0");
 
                 b.ToTable("Attribute");
@@ -6582,6 +6579,10 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
+                b.Property<string>("Attributes")
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("Attributes");
+
                 b.Property<string>("AttributesSignature")
                     .IsRequired()
                     .HasMaxLength(500)
@@ -6617,10 +6618,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Opc")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
-
-                b.Property<string>("OtherAttributes")
-                    .HasColumnType("nvarchar(max)")
-                    .HasColumnName("OtherAttributes");
 
                 b.Property<string>("ProductType")
                     .IsRequired()
@@ -7146,6 +7143,10 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
+                b.Property<string>("Attributes")
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("Attributes");
+
                 b.Property<string>("AttributesSignature")
                     .IsRequired()
                     .HasMaxLength(500)
@@ -7188,10 +7189,6 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Opc")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
-
-                b.Property<string>("OtherAttributes")
-                    .HasColumnType("nvarchar(max)")
-                    .HasColumnName("OtherAttributes");
 
                 b.Property<string>("ProductType")
                     .IsRequired()
@@ -7243,6 +7240,188 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[IsDeleted] = 0 AND [Opc] IS NOT NULL AND [Opc] <> ''");
 
                 b.ToTable("Sku");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SpecAttributes.SpecAttribute", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("DataType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("InputType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("LastModifier")
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<long?>("LastModifierId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("ProductType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("Remark")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<int?>("Sort")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .HasDatabaseName("IX_SpecAttribute_Code");
+
+                b.HasIndex("CreationTime")
+                    .IsDescending();
+
+                b.HasIndex("IsDeleted");
+
+                b.HasIndex("Name")
+                    .HasDatabaseName("IX_SpecAttribute_Name");
+
+                b.HasIndex("ProductType")
+                    .HasDatabaseName("IX_SpecAttribute_ProductType");
+
+                b.HasIndex("Sort")
+                    .HasDatabaseName("IX_SpecAttribute_Sort");
+
+                b.HasIndex("ProductType", "Code")
+                    .IsUnique()
+                    .HasDatabaseName("UX_SpecAttribute_ProductType_Code")
+                    .HasFilter("[IsDeleted] = 0");
+
+                b.ToTable("SpecAttribute");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SpecAttributes.SpecAttributeItem", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<int?>("Sort")
+                    .HasColumnType("int");
+
+                b.Property<long>("SpecAttributeId")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Value")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IsDeleted");
+
+                b.HasIndex("Sort")
+                    .HasDatabaseName("IX_SpecAttributeItem_Sort");
+
+                b.HasIndex("SpecAttributeId")
+                    .HasDatabaseName("IX_SpecAttributeItem_SpecAttributeId");
+
+                b.HasIndex("Value")
+                    .HasDatabaseName("IX_SpecAttributeItem_Value");
+
+                b.HasIndex("SpecAttributeId", "Value")
+                    .IsUnique()
+                    .HasDatabaseName("UX_SpecAttributeItem_SpecAttributeId_Value")
+                    .HasFilter("[IsDeleted] = 0");
+
+                b.ToTable("SpecAttributeItem");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SpecAttributes.SpecAttributeValidateRule", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("ErrorMessage")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("Expression")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<int?>("Sort")
+                    .HasColumnType("int");
+
+                b.Property<long>("SpecAttributeId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IsDeleted");
+
+                b.HasIndex("Sort")
+                    .HasDatabaseName("IX_SpecAttributeValidateRule_Sort");
+
+                b.HasIndex("SpecAttributeId")
+                    .HasDatabaseName("IX_SpecAttributeValidateRule_SpecAttributeId");
+
+                b.ToTable("SpecAttributeValidateRule");
             });
 
         modelBuilder.Entity("MXERP.Domain.SpuBrands.SpuBrand", b =>
@@ -9314,6 +9493,24 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("MXERP.Domain.SpecAttributes.SpecAttributeItem", b =>
+            {
+                b.HasOne("MXERP.Domain.SpecAttributes.SpecAttribute", null)
+                    .WithMany("SpecAttributeItems")
+                    .HasForeignKey("SpecAttributeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SpecAttributes.SpecAttributeValidateRule", b =>
+            {
+                b.HasOne("MXERP.Domain.SpecAttributes.SpecAttribute", null)
+                    .WithMany("SpecAttributeValidateRules")
+                    .HasForeignKey("SpecAttributeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("MXERP.Domain.Stores.StoreContact", b =>
             {
                 b.HasOne("MXERP.Domain.Stores.Store", null)
@@ -9492,6 +9689,13 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SalesSpuRoutings");
 
                 b.Navigation("SalesSpuWorkSteps");
+            });
+
+        modelBuilder.Entity("MXERP.Domain.SpecAttributes.SpecAttribute", b =>
+            {
+                b.Navigation("SpecAttributeItems");
+
+                b.Navigation("SpecAttributeValidateRules");
             });
 
         modelBuilder.Entity("MXERP.Domain.Stores.Store", b =>

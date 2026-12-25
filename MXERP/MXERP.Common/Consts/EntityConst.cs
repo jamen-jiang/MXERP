@@ -74,6 +74,21 @@ public static class EntityConst
     public const string AttributeValidateRule = "AttributeValidateRule";
 
     /// <summary>
+    /// 属性
+    /// </summary>
+    public const string SpecAttribute = "SpecAttribute";
+
+    /// <summary>
+    /// 属性项
+    /// </summary>
+    public const string SpecAttributeItem = "SpecAttributeItem";
+
+    /// <summary>
+    /// 属性校验规则
+    /// </summary>
+    public const string SpecAttributeValidateRule = "SpecAttributeValidateRule";
+
+    /// <summary>
     /// 审计日志
     /// </summary>
     public const string AuditLog = "AuditLog";

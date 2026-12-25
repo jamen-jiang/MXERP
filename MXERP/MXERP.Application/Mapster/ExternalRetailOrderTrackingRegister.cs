@@ -1,25 +1,20 @@
-using Mapster;
-using MXERP.Application.ExternalRetailOrderTrackings;
+﻿using Mapster;
 using MXERP.Application.ExternalRetailOrderTrackings.Queries;
 using MXERP.Application.Summarys;
 
-namespace MXERP.Application.Mapster;
-
-/// <summary>
-/// 外部散镜订单跟踪查询映射: 把「跟踪左连接出部门/入部门/工序/员工」的视图摊平成 <see cref="ExternalRetailOrderTrackingDto"/>
-/// <para>部门/工序/员工缺失时名称为空串, 与 Java 侧 Mapper 的 IFNULL 语义一致。</para>
-/// </summary>
-public sealed class ExternalRetailOrderTrackingRegister : IRegister
+namespace MXERP.Application.Mapster
 {
-    /// <inheritdoc />
-    public void Register(TypeAdapterConfig config)
+    public class ExternalRetailOrderTrackingRegister : IRegister
     {
-        config
-            .ForType<ExternalRetailOrderTrackingSummary, ExternalRetailOrderTrackingDto>()
-            .Map(dest => dest, src => src.ExternalRetailOrderTracking)
-            .Map(dest => dest.OutDepartmentName, src => src.OutDepartment.Name)
-            .Map(dest => dest.InDepartmentName, src => src.InDepartment.Name)
-            .Map(dest => dest.WorkStepName, src => src.RetailOrderWorkStep.Name)
-            .Map(dest => dest.EmployeeName, src => src.Employee.Name);
+        public void Register(TypeAdapterConfig config)
+        {
+            config
+                .ForType<ExternalRetailOrderTrackingSummary, ExternalRetailOrderTrackingDto>()
+                .Map(dto => dto, domain => domain.ExternalRetailOrderTracking)
+                .Map(dto => dto.OutDepartmentName, domain => domain.OutDepartment.Name)
+                .Map(dto => dto.InDepartmentName, domain => domain.InDepartment.Name)
+                .Map(dto => dto.WorkStepName, domain => domain.RetailOrderWorkStep.Name)
+                .Map(dto => dto.EmployeeName, domain => domain.Employee.Name);
+        }
     }
 }

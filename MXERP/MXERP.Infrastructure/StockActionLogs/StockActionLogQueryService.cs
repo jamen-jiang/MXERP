@@ -92,6 +92,12 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
             query.SpecAttributes,
             cancellationToken
         );
+        logQueryable = await BuildAttributesQueryableAsync(
+            dbContext,
+            logQueryable,
+            query.Attributes,
+            cancellationToken
+        );
 
         string? stockActionOrderNumber = query.StockActionOrderNumber;
         string? creator = query.Creator;
@@ -99,40 +105,52 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
         IQueryable<Spu> spuQueryable = DbContext.Set<Spu>();
 
         IQueryable<StockActionLogSummary> filtered = logQueryable
-            .WhereIf(!query.ProductType.IsNullOrWhiteSpace(), x =>
-                x.StockActionLogView.ProductType == query.ProductType
+            .WhereIf(
+                !query.ProductType.IsNullOrWhiteSpace(),
+                x => x.StockActionLogView.ProductType == query.ProductType
             )
-            .WhereIf(!query.StockActionOrderType.IsNullOrWhiteSpace(), x =>
-                x.StockActionLogView.StockActionOrderType == query.StockActionOrderType
+            .WhereIf(
+                !query.StockActionOrderType.IsNullOrWhiteSpace(),
+                x => x.StockActionLogView.StockActionOrderType == query.StockActionOrderType
             )
-            .WhereIf(!stockActionOrderNumber.IsNullOrWhiteSpace(), x =>
-                x.StockActionLogView.StockActionOrderNumber.Contains(stockActionOrderNumber!)
+            .WhereIf(
+                !stockActionOrderNumber.IsNullOrWhiteSpace(),
+                x => x.StockActionLogView.StockActionOrderNumber.Contains(stockActionOrderNumber!)
             )
-            .WhereIf(!query.RelationType.IsNullOrWhiteSpace(), x =>
-                x.StockActionLogView.RelationType == query.RelationType
+            .WhereIf(
+                !query.RelationType.IsNullOrWhiteSpace(),
+                x => x.StockActionLogView.RelationType == query.RelationType
             )
-            .WhereIf(!query.BusinessType.IsNullOrWhiteSpace(), x =>
-                x.StockActionLogView.BusinessType == query.BusinessType
+            .WhereIf(
+                !query.BusinessType.IsNullOrWhiteSpace(),
+                x => x.StockActionLogView.BusinessType == query.BusinessType
             )
             .WhereIf(query.SpuId.HasValue, x => x.StockActionLogView.SpuId == query.SpuId)
-            .WhereIf(query.WarehouseId.HasValue, x =>
-                x.StockActionLogView.WarehouseId == query.WarehouseId
+            .WhereIf(
+                query.WarehouseId.HasValue,
+                x => x.StockActionLogView.WarehouseId == query.WarehouseId
             )
-            .WhereIf(!creator.IsNullOrWhiteSpace(), x =>
-                x.StockActionLogView.Finisher != null
-                && x.StockActionLogView.Finisher.Contains(creator!)
+            .WhereIf(
+                !creator.IsNullOrWhiteSpace(),
+                x =>
+                    x.StockActionLogView.Finisher != null
+                    && x.StockActionLogView.Finisher.Contains(creator!)
             )
-            .WhereIf(query.FinishedTimeStart.HasValue, x =>
-                x.StockActionLogView.FinishedTime >= query.FinishedTimeStart
+            .WhereIf(
+                query.FinishedTimeStart.HasValue,
+                x => x.StockActionLogView.FinishedTime >= query.FinishedTimeStart
             )
-            .WhereIf(query.FinishedTimeEnd.HasValue, x =>
-                x.StockActionLogView.FinishedTime <= query.FinishedTimeEnd
+            .WhereIf(
+                query.FinishedTimeEnd.HasValue,
+                x => x.StockActionLogView.FinishedTime <= query.FinishedTimeEnd
             )
-            .WhereIf(query.SupplierId.HasValue, x =>
-                spuQueryable.Any(spu =>
-                    spu.Id == x.StockActionLogView.SpuId
-                    && spu.SupplierId == query.SupplierId.GetValueOrDefault()
-                )
+            .WhereIf(
+                query.SupplierId.HasValue,
+                x =>
+                    spuQueryable.Any(spu =>
+                        spu.Id == x.StockActionLogView.SpuId
+                        && spu.SupplierId == query.SupplierId.GetValueOrDefault()
+                    )
             )
             .OrderByDescending(x => x.StockActionLogView.FinishedTime);
 
@@ -191,9 +209,52 @@ public sealed class StockActionLogQueryService : IStockActionLogQueryService
 
         return skuIds.Count == 0
             ? queryable.Where(x => false)
-            : queryable.Where(x =>
-                x.StockActionLogView.SkuId.HasValue
-                && skuIds.Contains(x.StockActionLogView.SkuId.Value)
+            : queryable.Where(x => skuIds.Contains(x.StockActionLogView.SkuId));
+    }
+
+    /// <summary>
+    /// 按 Sku 非关键属性过滤出入库记录
+    /// </summary>
+    private static async Task<IQueryable<StockActionLogSummary>> BuildAttributesQueryableAsync(
+        MXERPReadOnlyDbContext dbContext,
+        IQueryable<StockActionLogSummary> queryable,
+        Dictionary<string, string?>? skuAttributes,
+        CancellationToken cancellationToken
+    )
+    {
+        if (skuAttributes is null || skuAttributes.Count == 0)
+        {
+            return queryable;
+        }
+
+        IQueryable<Sku> skuQueryable = dbContext.Set<Sku>();
+
+        foreach (KeyValuePair<string, string?> pair in skuAttributes)
+        {
+            if (
+                pair.Key.IsNullOrWhiteSpace()
+                || !AttributeKeyPattern.IsMatch(pair.Key)
+                || pair.Value.IsNullOrWhiteSpace()
+            )
+            {
+                continue;
+            }
+
+            string path = "$." + pair.Key;
+            string value = pair.Value!;
+            skuQueryable = skuQueryable.Where(x =>
+                JsonFunctions.JsonValue(EF.Property<string>(x, nameof(Sku.Attributes)), path)
+                == value
             );
+        }
+
+        List<long> skuIds = await skuQueryable
+            .Select(x => x.Id)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        return skuIds.Count == 0
+            ? queryable.Where(x => false)
+            : queryable.Where(x => skuIds.Contains(x.StockActionLogView.SkuId));
     }
 }

@@ -13,9 +13,9 @@ public sealed class AttributeDto : AuditedEntityDto
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 范围:Sku或Spu
+    /// 实体类型:Sku或Spu
     /// </summary>
-    public string Scope { get; set; } = string.Empty;
+    public string EntityType { get; set; } = string.Empty;
 
     /// <summary>
     /// 属性代码
@@ -26,11 +26,6 @@ public sealed class AttributeDto : AuditedEntityDto
     /// 属性名称
     /// </summary>
     public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 是否关键属性
-    /// </summary>
-    public bool IsKey { get; set; }
 
     /// <summary>
     /// 输入类型

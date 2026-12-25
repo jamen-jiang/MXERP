@@ -22,7 +22,7 @@ public sealed class SalesSkuConfiguration : IEntityTypeConfiguration<SalesSku>
         builder.Property(x => x.AttributesSignature).HasMaxLength(500);
         builder.Property(x => x.Opc).HasMaxLength(100).IsRequired(false);
         builder.Property(x => x.SpecAttributes).HasSpecAttributeVOJsonConversion().HasColumnName("SpecAttributes").HasMaxLength(500).IsRequired(false);
-        builder.Property(x => x.OtherAttributes).HasSortedDictionaryJsonConversion().HasColumnName("OtherAttributes").IsRequired(false);
+        builder.Property(x => x.Attributes).HasSortedDictionaryJsonConversion().HasColumnName("Attributes").IsRequired(false);
 
         builder.HasIndex(x => x.ProductType).HasDatabaseName("IX_SalesSku_ProductType");
         builder.HasIndex(x => x.CustomerGroupId).HasDatabaseName("IX_SalesSku_CustomerGroupId");

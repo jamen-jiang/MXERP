@@ -56,6 +56,7 @@ global using MXERP.Domain.SalesSpus;
 global using MXERP.Domain.SerialNumbers;
 global using MXERP.Domain.SignInLogs;
 global using MXERP.Domain.Skus;
+global using MXERP.Domain.SpecAttributes;
 global using MXERP.Domain.SpuBrands;
 global using MXERP.Domain.SpuCompanies;
 global using MXERP.Domain.SpuStockActionLogs;

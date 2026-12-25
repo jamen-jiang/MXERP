@@ -44,7 +44,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
     )
     {
         ExternalLeaveStockOrderDto? dto = await _context
-            .ExternalLeaveStockOrderSummary.Where(x => x.Id == id)
+            .ExternalLeaveStockOrderSummary.Where(x => x.ExternalLeaveStockOrder.Id == id)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -75,9 +75,11 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
         }
 
         List<ExternalLeaveStockOrderDto> list = await _context
-            .ExternalLeaveStockOrderSummary.Where(x => idList.Contains(x.Id))
-            .OrderBy(x => x.CreationTime)
-            .ThenBy(x => x.Number)
+            .ExternalLeaveStockOrderSummary.Where(x =>
+                idList.Contains(x.ExternalLeaveStockOrder.Id)
+            )
+            .OrderBy(x => x.ExternalLeaveStockOrder.CreationTime)
+            .ThenBy(x => x.ExternalLeaveStockOrder.Number)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .ToListAsync(cancellationToken);
         return list;
@@ -92,62 +94,94 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
         var queryable = _context
             .ExternalLeaveStockOrderSummary.WhereIf(
                 !query.ProductType.IsNullOrWhiteSpace(),
-                x => x.ProductType == query.ProductType
+                x => x.ExternalLeaveStockOrder.ProductType == query.ProductType
             )
-            .WhereIf(!query.Number.IsNullOrWhiteSpace(), x => x.Number.Contains(query.Number!))
+            .WhereIf(
+                !query.Number.IsNullOrWhiteSpace(),
+                x => x.ExternalLeaveStockOrder.Number.Contains(query.Number!)
+            )
             .WhereIf(
                 !query.CustomerOrderNumber.IsNullOrWhiteSpace(),
-                x => x.CustomerOrderNumber.Contains(query.CustomerOrderNumber!)
+                x =>
+                    x.ExternalLeaveStockOrder.CustomerOrderNumber.Contains(
+                        query.CustomerOrderNumber!
+                    )
             )
             .WhereIf(
                 !query.CustomerPONumber.IsNullOrWhiteSpace(),
                 x =>
-                    x.CustomerPONumber != null
-                    && x.CustomerPONumber.Contains(query.CustomerPONumber!)
+                    x.ExternalLeaveStockOrder.CustomerPONumber != null
+                    && x.ExternalLeaveStockOrder.CustomerPONumber.Contains(query.CustomerPONumber!)
             )
-            .WhereIf(query.StoreId is not null, x => x.StoreId == query.StoreId!.Value)
+            .WhereIf(
+                query.StoreId is not null,
+                x => x.ExternalLeaveStockOrder.StoreId == query.StoreId!.Value
+            )
             .WhereIf(
                 query.CustomerGroupId is not null,
-                x => x.CustomerGroupId == query.CustomerGroupId!.Value
+                x => x.ExternalLeaveStockOrder.CustomerGroupId == query.CustomerGroupId!.Value
             )
             .WhereIf(
                 !query.SalesSpuCode.IsNullOrWhiteSpace(),
-                x => x.SalesSpuCode == query.SalesSpuCode
+                x => x.ExternalLeaveStockOrder.SalesSpuCode == query.SalesSpuCode
             )
-            .WhereIf(query.SpuId is not null, x => x.SpuId == query.SpuId!.Value)
-            .WhereIf(query.OrderOnStart is not null, x => x.OrderOn >= query.OrderOnStart)
-            .WhereIf(query.OrderOnEnd is not null, x => x.OrderOn <= query.OrderOnEnd)
-            .WhereIf(query.DeliveryOnStart is not null, x => x.DeliveryOn >= query.DeliveryOnStart)
-            .WhereIf(query.DeliveryOnEnd is not null, x => x.DeliveryOn <= query.DeliveryOnEnd)
-            .WhereIf(!query.Creator.IsNullOrWhiteSpace(), x => x.Creator.Contains(query.Creator!))
+            .WhereIf(
+                query.SpuId is not null,
+                x => x.ExternalLeaveStockOrder.SpuId == query.SpuId!.Value
+            )
+            .WhereIf(
+                query.OrderOnStart is not null,
+                x => x.ExternalLeaveStockOrder.OrderOn >= query.OrderOnStart
+            )
+            .WhereIf(
+                query.OrderOnEnd is not null,
+                x => x.ExternalLeaveStockOrder.OrderOn <= query.OrderOnEnd
+            )
+            .WhereIf(
+                query.DeliveryOnStart is not null,
+                x => x.ExternalLeaveStockOrder.DeliveryOn >= query.DeliveryOnStart
+            )
+            .WhereIf(
+                query.DeliveryOnEnd is not null,
+                x => x.ExternalLeaveStockOrder.DeliveryOn <= query.DeliveryOnEnd
+            )
+            .WhereIf(
+                !query.Creator.IsNullOrWhiteSpace(),
+                x => x.ExternalLeaveStockOrder.Creator.Contains(query.Creator!)
+            )
             .WhereIf(
                 query.CreationTimeStart is not null,
-                x => x.CreationTime >= query.CreationTimeStart
+                x => x.ExternalLeaveStockOrder.CreationTime >= query.CreationTimeStart
             )
             .WhereIf(
                 query.CreationTimeEnd is not null,
-                x => x.CreationTime <= query.CreationTimeEnd
+                x => x.ExternalLeaveStockOrder.CreationTime <= query.CreationTimeEnd
             )
             .WhereIf(
                 query.FinishedTimeStart is not null,
-                x => x.FinishedTime >= query.FinishedTimeStart
+                x => x.ExternalLeaveStockOrder.FinishedTime >= query.FinishedTimeStart
             )
             .WhereIf(
                 query.FinishedTimeEnd is not null,
-                x => x.FinishedTime <= query.FinishedTimeEnd
+                x => x.ExternalLeaveStockOrder.FinishedTime <= query.FinishedTimeEnd
             )
             // 状态: 传了就等值过滤, 没传默认排除已取消(与 Java 一致)
-            .WhereIf(!query.Status.IsNullOrWhiteSpace(), x => x.Status == query.Status)
+            .WhereIf(
+                !query.Status.IsNullOrWhiteSpace(),
+                x => x.ExternalLeaveStockOrder.Status == query.Status
+            )
             .WhereIf(
                 query.Status.IsNullOrWhiteSpace(),
-                x => x.Status != nameof(ExternalLeaveStockOrderStatusEnum.Canceled)
+                x =>
+                    x.ExternalLeaveStockOrder.Status
+                    != nameof(ExternalLeaveStockOrderStatusEnum.Canceled)
             )
             // 未录入工序: 跟踪里不存在该工序
             .WhereIf(
                 query.NoInputWorkStepId is not null,
                 order =>
                     !_context.ExternalLeaveStockOrderTracking.Any(tracking =>
-                        tracking.ExternalLeaveStockOrderId == order.Id
+                        tracking.ExternalLeaveStockOrderId == order.ExternalLeaveStockOrder.Id
                         && tracking.WorkStepId == query.NoInputWorkStepId.GetValueOrDefault()
                     )
             )
@@ -156,7 +190,7 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
                 query.InputWorkStepId is not null,
                 order =>
                     _context.ExternalLeaveStockOrderTracking.Any(tracking =>
-                        tracking.ExternalLeaveStockOrderId == order.Id
+                        tracking.ExternalLeaveStockOrderId == order.ExternalLeaveStockOrder.Id
                         && tracking.WorkStepId == query.InputWorkStepId.GetValueOrDefault()
                     )
             );
@@ -164,8 +198,8 @@ public sealed class ExternalLeaveStockOrderQueryService : IExternalLeaveStockOrd
         int totalCount = await queryable.CountAsync(cancellationToken);
 
         List<ExternalLeaveStockOrderDto> list = await queryable
-            .OrderByDescending(x => x.CreationTime)
-            .ThenBy(x => x.IsPrinted)
+            .OrderByDescending(x => x.ExternalLeaveStockOrder.CreationTime)
+            .ThenBy(x => x.ExternalLeaveStockOrder.IsPrinted)
             .PageBy(query)
             .ProjectToType<ExternalLeaveStockOrderDto>()
             .ToListAsync(cancellationToken);

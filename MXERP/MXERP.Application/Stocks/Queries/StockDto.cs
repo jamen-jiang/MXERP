@@ -13,11 +13,6 @@ public sealed class StockDto : SkuInfoDto
     public string ProductType { get; set; } = string.Empty;
 
     /// <summary>
-    /// 单位编码
-    /// </summary>
-    public string? UnitCode { get; set; }
-
-    /// <summary>
     /// 创建人Id
     /// </summary>
     public long CreatorId { get; set; }

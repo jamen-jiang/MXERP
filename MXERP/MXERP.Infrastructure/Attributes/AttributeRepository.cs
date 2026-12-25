@@ -27,25 +27,25 @@ public class AttributeRepository : EfRepository<MXERPDbContext, AttributeEntity>
     }
 
     /// <inheritdoc />
-    public async Task<AttributeEntity?> GetByProductTypeAndScopeAndCodeAsync(string productType, string scope, string code, CancellationToken cancellationToken = default)
+    public async Task<AttributeEntity?> GetByProductTypeAndEntityTypeAndCodeAsync(string productType, string entityType, string code, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .FirstOrDefaultAsync(x => x.ProductType == productType && x.Scope == scope && x.Code == code, cancellationToken);
+            .FirstOrDefaultAsync(x => x.ProductType == productType && x.EntityType == entityType && x.Code == code, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<AttributeEntity>> GetListByProductTypeAndScopeAsync(string productType, string scope, CancellationToken cancellationToken = default)
+    public async Task<List<AttributeEntity>> GetListByProductTypeAndEntityTypeAsync(string productType, string entityType, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .Where(x => x.ProductType == productType && x.Scope == scope)
+            .Where(x => x.ProductType == productType && x.EntityType == entityType)
             .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsExistByProductTypeAndScopeAndCodeExcludeIdAsync(string productType, string scope, string code, long? id = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsExistByProductTypeAndEntityTypeAndCodeExcludeIdAsync(string productType, string entityType, string code, long? id = null, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .AnyAsync(x => x.ProductType == productType && x.Scope == scope && x.Code == code && x.Id != id, cancellationToken);
+            .AnyAsync(x => x.ProductType == productType && x.EntityType == entityType && x.Code == code && x.Id != id, cancellationToken);
     }
 
     /// <inheritdoc />
