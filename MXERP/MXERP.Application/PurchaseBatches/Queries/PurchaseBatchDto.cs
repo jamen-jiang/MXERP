@@ -154,6 +154,11 @@ public sealed class PurchaseBatchDto : AuditedEntityDto
     /// <summary>
     /// 产品明细
     /// </summary>
+    public List<PurchaseBatchSpuDto> PurchaseBatchSpus { get; set; } = [];
+
+    /// <summary>
+    /// 产品明细
+    /// </summary>
     public List<PurchaseBatchItemDto> SkuInfos { get; set; } = [];
 
     /// <summary>

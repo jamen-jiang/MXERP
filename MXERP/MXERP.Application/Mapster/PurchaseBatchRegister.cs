@@ -28,7 +28,29 @@ public sealed class PurchaseBatchRegister : IRegister
             .Map(dest => dest.CustomerGroupName, src => src.CustomerGroup.Name)
             .Map(dest => dest.AuditLogs, src => src.AuditLogs.OrderByDescending(x => x.Id))
             .Map(dto => dto.RelationId, domain => domain.RelationId)
-            .Map(dto => dto.RelationItemId, domain => domain.RelationItemId);
+            .Map(dto => dto.RelationItemId, domain => domain.RelationItemId)
+            .Map(dto => dto.PurchaseBatchSpus, domain => domain.PurchaseBatchSpuSummarys);
+
+        config
+            .ForType<PurchaseBatchSpuSummary, PurchaseBatchSpuDto>()
+            .Map(dto => dto, domain => domain)
+            .Map(dto => dto.SalesSpuCode, domain => domain.SalesSpu.Code)
+            .Map(dto => dto.SalesSpuName, domain => domain.SalesSpu.Name)
+            .Map(dto => dto.SalesSpuDescription, domain => domain.SalesSpu.Description)
+            .Map(dto => dto.CustomerSpuCode, domain => domain.CustomerSpu.Code)
+            .Map(dto => dto.CustomerSpuBagNumber, domain => domain.CustomerSpu.BagNumber)
+            .Map(dto => dto.BrandId, domain => domain.CustomerSpu.BrandId)
+            .Map(dto => dto.BrandCode, domain => domain.Brand.Code)
+            .Map(dto => dto.BrandName, domain => domain.Brand.Name)
+            .Map(dto => dto.SpuCode, domain => domain.Spu.Code)
+            .Map(dto => dto.SpuName, domain => domain.Spu.Name)
+            .Map(dto => dto.SpuDescription, domain => domain.Spu.Description)
+            .Map(dto => dto.SupplierId, domain => domain.Supplier.Id)
+            .Map(dto => dto.SupplierCode, domain => domain.Supplier.Code)
+            .Map(dto => dto.SupplierOldCode, domain => domain.Supplier.OldCode)
+            .Map(dto => dto.SupplierName, domain => domain.Supplier.Name)
+            .Map(dto => dto.WarehouseCode, domain => domain.Warehouse.Code)
+            .Map(dto => dto.WarehouseName, domain => domain.Warehouse.Name);
 
         config
             .ForType<PurchaseBatchItemSummary, PurchaseBatchItemDto>()

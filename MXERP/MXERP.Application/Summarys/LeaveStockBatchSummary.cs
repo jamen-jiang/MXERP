@@ -23,6 +23,10 @@ namespace MXERP.Application.Summarys
         /// </summary>
         public CustomerGroup CustomerGroup { get; set; } = default!;
         /// <summary>
+        /// 出库批次产品汇总列表
+        /// </summary>
+        public IEnumerable<LeaveStockBatchSpuSummary> LeaveStockBatchSpuSummarys { get; set; } = [];
+        /// <summary>
         /// 出库批次明细汇总列表
         /// </summary>
         public IEnumerable<LeaveStockBatchItemSummary> LeaveStockBatchItemSummarys { get; set; } =

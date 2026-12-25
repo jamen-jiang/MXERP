@@ -28,6 +28,11 @@ namespace MXERP.Application.Summarys
         public CustomerGroup CustomerGroup { get; set; } = default!;
 
         /// <summary>
+        /// 采购批次产品汇总列表
+        /// </summary>
+        public IEnumerable<PurchaseBatchSpuSummary> PurchaseBatchSpuSummarys { get; set; } = [];
+
+        /// <summary>
         /// 采购批次明细汇总列表
         /// </summary>
         public List<PurchaseBatchItemSummary> PurchaseBatchItemSummarys { get; set; } = [];

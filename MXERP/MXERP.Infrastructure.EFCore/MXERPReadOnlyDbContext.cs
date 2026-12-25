@@ -971,6 +971,63 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     }
     #endregion
 
+    #region 出库批次产品视图
+    /// <summary>
+    /// 出库批次产品视图
+    /// </summary>
+    public IQueryable<LeaveStockBatchSpuSummary> LeaveStockBatchSpuSummary
+    {
+        get
+        {
+            var query =
+                from a in LeaveStockBatchItem
+                    .GroupBy(s => new
+                    {
+                        s.LeaveStockBatchId,
+                        s.SalesSpuId,
+                        s.CustomerSpuId,
+                        s.SpuId,
+                        s.WarehouseId,
+                    })
+                    .Select(s => new
+                    {
+                        LeaveStockBatchId = s.Key.LeaveStockBatchId,
+                        SalesSpuId = s.Key.SalesSpuId,
+                        CustomerSpuId = s.Key.CustomerSpuId,
+                        SpuId = s.Key.SpuId,
+                        WarehouseId = s.Key.WarehouseId,
+                        Qty = s.Sum(sum => sum.Qty),
+                        LeaveStockQty = s.Sum(sum => sum.LeaveStockQty),
+                        BillingQty = s.Sum(sum => sum.BillingQty),
+                    })
+                from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
+                from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
+                from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
+                from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
+                select new LeaveStockBatchSpuSummary
+                {
+                    LeaveStockBatchId = a.LeaveStockBatchId,
+                    SalesSpuId = a.SalesSpuId,
+                    CustomerSpuId = a.CustomerSpuId,
+                    SpuId = a.SpuId,
+                    WarehouseId = a.WarehouseId,
+                    Qty = a.Qty,
+                    LeaveStockQty = a.LeaveStockQty,
+                    BillingQty = a.BillingQty,
+                    SalesSpu = b,
+                    CustomerSpu = c,
+                    Brand = d,
+                    Spu = e,
+                    Supplier = f,
+                    Warehouse = g,
+                };
+            return query;
+        }
+    }
+    #endregion
+
     #region 出库计划项视图
     /// <summary>
     /// 出库计划项视图
@@ -1021,6 +1078,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Store = c,
                     Company = d,
                     CustomerGroup = e,
+                    LeaveStockBatchSpuSummarys = LeaveStockBatchSpuSummary
+                        .Where(x => x.LeaveStockBatchId == a.Id)
+                        .ToList(),
                     LeaveStockBatchItemSummarys = LeaveStockBatchItemSummary
                         .Where(x => x.LeaveStockBatchItem.LeaveStockBatchId == a.Id)
                         .ToList(),
@@ -1330,6 +1390,63 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     }
     #endregion
 
+    #region 采购批次产品视图
+    /// <summary>
+    /// 采购批次产品视图
+    /// </summary>
+    public IQueryable<PurchaseBatchSpuSummary> PurchaseBatchSpuSummary
+    {
+        get
+        {
+            var query =
+                from a in PurchaseBatchItem
+                    .GroupBy(s => new
+                    {
+                        s.PurchaseBatchId,
+                        s.SalesSpuId,
+                        s.CustomerSpuId,
+                        s.SpuId,
+                        s.WarehouseId,
+                    })
+                    .Select(s => new
+                    {
+                        PurchaseBatchId = s.Key.PurchaseBatchId,
+                        SalesSpuId = s.Key.SalesSpuId,
+                        CustomerSpuId = s.Key.CustomerSpuId,
+                        SpuId = s.Key.SpuId,
+                        WarehouseId = s.Key.WarehouseId,
+                        Qty = s.Sum(sum => sum.Qty),
+                        PurchaseQty = s.Sum(sum => sum.PurchaseQty),
+                        LeaveStockQty = s.Sum(sum => sum.LeaveStockQty),
+                    })
+                from b in SalesSpu.Where(x => x.Id == a.SalesSpuId).DefaultIfEmpty()
+                from c in CustomerSpu.Where(x => x.Id == a.CustomerSpuId).DefaultIfEmpty()
+                from d in Brand.Where(x => x.Id == c.BrandId).DefaultIfEmpty()
+                from e in Spu.Where(x => x.Id == a.SpuId).DefaultIfEmpty()
+                from f in Supplier.Where(x => x.Id == e.SupplierId).DefaultIfEmpty()
+                from g in Warehouse.Where(x => x.Id == a.WarehouseId).DefaultIfEmpty()
+                select new PurchaseBatchSpuSummary
+                {
+                    PurchaseBatchId = a.PurchaseBatchId,
+                    SalesSpuId = a.SalesSpuId,
+                    CustomerSpuId = a.CustomerSpuId,
+                    SpuId = a.SpuId,
+                    WarehouseId = a.WarehouseId,
+                    Qty = a.Qty,
+                    PurchaseQty = a.PurchaseQty,
+                    LeaveStockQty = a.LeaveStockQty,
+                    SalesSpu = b,
+                    CustomerSpu = c,
+                    Brand = d,
+                    Spu = e,
+                    Supplier = f,
+                    Warehouse = g,
+                };
+            return query;
+        }
+    }
+    #endregion
+
     #region 采购批次视图
     /// <summary>
     /// 采购批次视图
@@ -1357,6 +1474,9 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
                     Store = c,
                     Company = d,
                     CustomerGroup = f,
+                    PurchaseBatchSpuSummarys = PurchaseBatchSpuSummary
+                        .Where(x => x.PurchaseBatchId == a.Id)
+                        .ToList(),
                     PurchaseBatchItemSummarys = PurchaseBatchItemSummary
                         .Where(x => x.PurchaseBatchItem.PurchaseBatchId == a.Id)
                         .ToList(),
