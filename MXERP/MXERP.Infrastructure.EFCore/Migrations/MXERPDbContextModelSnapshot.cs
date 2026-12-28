@@ -16,7 +16,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225075834_init10";
+    public override string LastMigrationId => "20261225095317_init11";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1136,6 +1136,9 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(50)");
 
                 b.Property<long>("CreatorId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("CurrencyId")
                     .HasColumnType("bigint");
 
                 b.Property<bool>("IsDeleted")
@@ -7543,7 +7546,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<double?>("Qty")
+                b.Property<double>("Qty")
                     .HasColumnType("float");
 
                 b.Property<string>("RelationType")
@@ -7554,7 +7557,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<long?>("SpuId")
+                b.Property<long>("SpuId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("StockActionOrderId")
@@ -7573,7 +7576,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("StoreId")
                     .HasColumnType("bigint");
 
-                b.Property<long?>("WarehouseId")
+                b.Property<long>("WarehouseId")
                     .HasColumnType("bigint");
 
                 b.ToTable((string)null);
@@ -7757,7 +7760,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
-                b.Property<double?>("Qty")
+                b.Property<double>("Qty")
                     .HasColumnType("float");
 
                 b.Property<string>("RelationType")
@@ -7768,14 +7771,14 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
-                b.Property<long?>("SkuId")
+                b.Property<long>("SkuId")
                     .HasColumnType("bigint");
 
                 b.Property<string>("SpecAttributes")
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("SpecAttributes");
 
-                b.Property<long?>("SpuId")
+                b.Property<long>("SpuId")
                     .HasColumnType("bigint");
 
                 b.Property<long>("StockActionOrderId")
@@ -7794,7 +7797,7 @@ partial class MXERPDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("StoreId")
                     .HasColumnType("bigint");
 
-                b.Property<long?>("WarehouseId")
+                b.Property<long>("WarehouseId")
                     .HasColumnType("bigint");
 
                 b.ToTable((string)null);

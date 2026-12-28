@@ -1,7 +1,7 @@
 using Mapster;
+using MXERP.Application.LeaveWarehouseOrderItems.Queries;
 using MXERP.Application.LeaveWarehouseOrders;
 using MXERP.Application.LeaveWarehouseOrders.Queries;
-using MXERP.Application.LeaveWarehouseOrderItems.Queries;
 using MXERP.Application.Summarys;
 using Snow.DependencyInjection;
 
@@ -25,11 +25,11 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.SendCompanyCode, src => src.SendCompany.Code)
             .Map(dest => dest.SendCompanyName, src => src.SendCompany.Name)
             .Map(dest => dest.DeliveryCompanyCode, src => src.DeliveryCompany.Code)
-            .Map(dest => dest.DeliveryCompanyName, src => src.DeliveryCompany.Name);
+            .Map(dest => dest.DeliveryCompanyName, src => src.DeliveryCompany.Name)
+            .Map(dest => dest.LeaveWarehouseOrderItems, src => src.LeaveWarehouseOrderItemSummarys);
 
         config
             .ForType<LeaveWarehouseOrderItemSummary, LeaveWarehouseOrderItemDto>()
-            .Map(dest => dest, src => src)
             .Map(dest => dest, src => src.LeaveWarehouseOrderItem)
             .Map(dest => dest.RelationType, src => src.LeaveStockBatch.RelationType)
             .Map(dest => dest.RelationId, src => src.LeaveStockBatch.RelationId)
@@ -47,7 +47,6 @@ public sealed class LeaveWarehouseOrderRegister : IRegister
             .Map(dest => dest.SpuCode, src => src.Spu.Code)
             .Map(dest => dest.SpuName, src => src.Spu.Name)
             .Map(dest => dest.CurrencyCode, src => src.Currency.Code)
-            .Map(dest => dest.WarehouseId, src => src.LeaveWarehouseOrderItem.WarehouseId)
             .Map(dest => dest.WarehouseCode, src => src.Warehouse.Code)
             .Map(dest => dest.WarehouseName, src => src.Warehouse.Name);
 

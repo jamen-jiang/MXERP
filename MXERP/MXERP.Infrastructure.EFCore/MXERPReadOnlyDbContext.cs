@@ -533,6 +533,21 @@ public sealed class MXERPReadOnlyDbContext : MXERPDbContext
     }
     #endregion
 
+    #region 客户分组视图
+    /// <summary>
+    /// 客户分组视图
+    /// </summary>
+    public IQueryable<CustomerGroupSummary> CustomerGroupSummary
+    {
+        get
+        {
+            return from a in CustomerGroup
+                from c in Currency.Where(x => x.Id == a.CurrencyId).DefaultIfEmpty()
+                select new CustomerGroupSummary { CustomerGroup = a, Currency = c };
+        }
+    }
+    #endregion
+
     #region 门店视图
     /// <summary>
     /// 门店视图

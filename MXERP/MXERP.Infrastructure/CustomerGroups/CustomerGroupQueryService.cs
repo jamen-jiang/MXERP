@@ -28,8 +28,8 @@ public class CustomerGroupQueryService : ICustomerGroupQueryService
     /// <inheritdoc />
     public async Task<CustomerGroupDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        return await _context.CustomerGroup
-            .Where(x => x.Id == id)
+        return await _context.CustomerGroupSummary
+            .Where(x => x.CustomerGroup.Id == id)
             .ProjectToType<CustomerGroupDto>()
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -37,8 +37,8 @@ public class CustomerGroupQueryService : ICustomerGroupQueryService
     /// <inheritdoc />
     public async Task<List<CustomerGroupDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.CustomerGroup
-            .OrderByDescending(x => x.CreationTime)
+        return await _context.CustomerGroupSummary
+            .OrderByDescending(x => x.CustomerGroup.CreationTime)
             .ProjectToType<CustomerGroupDto>()
             .ToListAsync(cancellationToken);
     }
@@ -46,14 +46,14 @@ public class CustomerGroupQueryService : ICustomerGroupQueryService
     /// <inheritdoc />
     public async Task<PagedResultDto<CustomerGroupDto>> GetPageAsync(GetPageCustomerGroupsQuery query, CancellationToken cancellationToken = default)
     {
-        var queryable = _context.CustomerGroup
-            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.Code.Contains(query.Code!))
-            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.Name.Contains(query.Name!));
+        var queryable = _context.CustomerGroupSummary
+            .WhereIf(!query.Code.IsNullOrWhiteSpace(), x => x.CustomerGroup.Code.Contains(query.Code!))
+            .WhereIf(!query.Name.IsNullOrWhiteSpace(), x => x.CustomerGroup.Name.Contains(query.Name!));
 
         int totalCount = await queryable.CountAsync(cancellationToken);
 
         List<CustomerGroupDto> list = await queryable
-            .OrderByDescending(x => x.CreationTime)
+            .OrderByDescending(x => x.CustomerGroup.CreationTime)
             .PageBy(query)
             .ProjectToType<CustomerGroupDto>()
             .ToListAsync(cancellationToken);

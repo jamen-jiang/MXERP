@@ -17,6 +17,7 @@ public sealed class CustomerGroupConfiguration : IEntityTypeConfiguration<Custom
         builder.Property(x => x.Type).HasMaxLength(50).IsRequired(false);
         builder.Property(x => x.Code).HasMaxLength(50);
         builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.CurrencyId);
         builder.Property(x => x.PayMode).HasMaxLength(50);
         builder.Property(x => x.Address).HasMaxLength(800);
         builder.Property(x => x.Remark).HasMaxLength(500).IsRequired(false);

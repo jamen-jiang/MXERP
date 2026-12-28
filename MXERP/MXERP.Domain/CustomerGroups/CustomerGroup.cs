@@ -26,6 +26,11 @@ public class CustomerGroup : AuditedAggregateRoot
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>
+    /// 币种Id
+    /// </summary>
+    public long CurrencyId { get; private set; }
+
+    /// <summary>
     /// 付款方式(可空)
     /// </summary>
     public string? PayMode { get; private set; }
@@ -53,10 +58,11 @@ public class CustomerGroup : AuditedAggregateRoot
     /// <param name="type">类型(可空, 必须是 CustomerGroupTypeEnum)</param>
     /// <param name="code">客户分组代码</param>
     /// <param name="name">客户分组名称</param>
+    /// <param name="currencyId">币种Id</param>
     /// <param name="payMode">付款方式(可空)</param>
     /// <param name="address">地址(可空)</param>
     /// <param name="remark">备注</param>
-    internal CustomerGroup(string? type, string code, string name, string? payMode, string? address, string? remark)
+    internal CustomerGroup(string? type, string code, string name, long currencyId, string? payMode, string? address, string? remark)
     {
         if (code.IsNullOrWhiteSpace())
         {
@@ -71,6 +77,7 @@ public class CustomerGroup : AuditedAggregateRoot
         Type = type.IsNullOrWhiteSpace() ? null : type.ToEnumName<CustomerGroupTypeEnum>("类型");
         Code = code.Trim();
         Name = name.Trim();
+        CurrencyId = currencyId;
         PayMode = payMode;
         Address = address;
         Remark = remark;
@@ -82,10 +89,11 @@ public class CustomerGroup : AuditedAggregateRoot
     /// <param name="type">类型(可空, 必须是 CustomerGroupTypeEnum)</param>
     /// <param name="code">客户分组代码</param>
     /// <param name="name">客户分组名称</param>
+    /// <param name="currencyId">币种Id</param>
     /// <param name="payMode">付款方式(可空)</param>
     /// <param name="address">地址(可空)</param>
     /// <param name="remark">备注</param>
-    internal void Modify(string? type, string code, string name, string? payMode, string? address, string? remark)
+    internal void Modify(string? type, string code, string name, long currencyId, string? payMode, string? address, string? remark)
     {
         if (code.IsNullOrWhiteSpace())
         {
@@ -100,6 +108,7 @@ public class CustomerGroup : AuditedAggregateRoot
         Type = type.IsNullOrWhiteSpace() ? null : type.ToEnumName<CustomerGroupTypeEnum>("类型");
         Code = code.Trim();
         Name = name.Trim();
+        CurrencyId = currencyId;
         PayMode = payMode;
         Address = address;
         Remark = remark;

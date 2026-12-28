@@ -23,6 +23,16 @@ public sealed class CustomerGroupDto : AuditedEntityDto
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
+    /// 币种Id
+    /// </summary>
+    public long CurrencyId { get; set; }
+
+    /// <summary>
+    /// 币种代码
+    /// </summary>
+    public string CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 付款方式
     /// </summary>
     public string? PayMode { get; set; }

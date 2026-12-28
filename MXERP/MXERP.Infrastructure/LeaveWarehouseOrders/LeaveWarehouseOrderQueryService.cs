@@ -29,7 +29,6 @@ namespace MXERP.Infrastructure.LeaveWarehouseOrders;
 public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryService
 {
     private readonly MXERPReadOnlyDbContext _context;
-    private readonly IAuditLogQueryService _auditLogQueryService;
 
     /// <summary>
     /// 分页查询不返回明细集合, 使用独立的 Mapster 配置忽略明细与审计日志。
@@ -46,15 +45,10 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
     /// <summary>
     /// 构造器
     /// </summary>
-    /// <param name="auditLogQueryService">审计日志查询服务</param>
     /// <param name="context">只读数据库上下文</param>
-    public LeaveWarehouseOrderQueryService(
-        MXERPReadOnlyDbContext context,
-        IAuditLogQueryService auditLogQueryService
-    )
+    public LeaveWarehouseOrderQueryService(MXERPReadOnlyDbContext context)
     {
         _context = context;
-        _auditLogQueryService = auditLogQueryService;
     }
 
     /// <summary>
@@ -296,5 +290,4 @@ public sealed class LeaveWarehouseOrderQueryService : ILeaveWarehouseOrderQueryS
         bill.StatementItems = statementItems;
         return bill;
     }
-
 }
